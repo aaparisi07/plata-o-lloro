@@ -29,6 +29,7 @@
       "confuse": "{rival} sigue liado con los bizums. Pierde el turno.",
       "blind": "{rival} sigue deslumbrado por las sandalias. Falla."
     },
+    "awayFail": "Pero ya no cuela: le han pillado detrás de un contenedor.",
     "awayReturn": ["...", "¡JOSEJA reaparece con el bebé en brazos!", "{rival} no puede decir que no a eso. ¡Es muy eficaz!"],
     "shield": "...pero no te llega. Ni te enteras.",
     "hurt": "{name} pierde {n} de paciencia.",

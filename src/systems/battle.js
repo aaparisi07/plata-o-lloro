@@ -33,7 +33,8 @@ export function foeMaxHp(def, teamSize, data) {
 
 export function createBattle(rivalId, team, data, opts = {}) {
   const def = rivalDef(rivalId, data);
-  const max = foeMaxHp(def, team.length, data);
+  const size = opts.scaleAs || team.length; // scaleAs: solo para el simulador
+  const max = foeMaxHp(def, size, data);
   const b = {
     rivalId, def, team,
     out: new Set(), // índices que se han ido a casa en este combate
@@ -41,13 +42,14 @@ export function createBattle(rivalId, team, data, opts = {}) {
     foe: { hp: max, max },
     breath: data.balance.breathUses,
     used: {}, flags: {},
-    foeDmgMult: opts.foeDmgMult || 1, // Cis picado
+    // Cis picado tras el truquet, y el rival aprieta más cuanto más grande es el equipo
+    foeDmgMult: (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
     // a tu favor (se pierden al cambiar de amigo)
     shield: false, guard: false, boost: false,
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
     foeShield: false, foeGuard: false,
-    // a ti (se pierden al cambiar de amigo)
+    // a ti (se pierden al cambiar de amigo). weak cuenta los ataques que quedan flojos
     my: { stun: false, weak: false, blind: false, confuse: false, miss: false },
   };
   // empieza el primero que tenga Paciencia
@@ -134,7 +136,12 @@ export function playerTurn(b, action, data, rng = Math.random) {
   }
   if (e === 'dodge') { b.shield = true; msg.push(T.dodge); }
   if (e === 'guard') { b.guard = true; msg.push(T.guard); }
-  if (e === 'away') b.away = true;
+  // Desaparecer no cuela dos veces seguidas
+  if (e === 'away') {
+    if (b.awayLast) { b.awayLast = false; msg.push(T.awayFail); return { msg, hit: null, next: 'foe' }; }
+    b.away = true;
+  }
+  b.awayLast = e === 'away';
 
   if (e === 'stall' && rng() < B.stallChance) {
     msg.push(T.stall);
@@ -157,7 +164,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     const [mult, why] = b.def.eff[mv.id] || [1];
     const [lo, hi] = B.damageVariance;
     let dmg = mv.dmg * mult * (lo + rng() * (hi - lo)) * (b.boost ? B.boostMultiplier : 1);
-    if (b.my.weak) dmg *= B.weakMultiplier;
+    if (b.my.weak) { dmg *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { dmg *= B.guardMultiplier; b.foeGuard = false; }
     dmg = Math.round(dmg);
     b.boost = false;
@@ -165,7 +172,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     if (mult > 1) msg.push(T.superEffective);
     else if (mult < 1) msg.push(T.notEffective);
     if (e === 'stun') { b.stun = true; msg.push(fmt(T.status.stun, { rival: R })); }
-    if (e === 'weak') { b.weak = true; msg.push(fmt(T.status.weak, { rival: R })); }
+    if (e === 'weak') { b.weak = B.weakTurns; msg.push(fmt(T.status.weak, { rival: R })); }
     if (e === 'blind') { b.blind = true; msg.push(fmt(T.status.blind, { rival: R })); }
     if (e === 'confuse') { b.confuse = true; msg.push(fmt(T.status.confuse, { rival: R })); }
     if (dmg > 0) {
@@ -201,16 +208,23 @@ function pickAction(b, ai, rng) {
 const HARMFUL = ['stunYou', 'weakYou', 'blindYou', 'confuseYou', 'missYou'];
 
 export function foeTurn(b, data, rng = Math.random) {
+  // Joseja vuelve de Desaparecer con el bebé: hace daño y luego el rival juega su turno normal
+  if (b.away) {
+    b.away = false;
+    b.foe.hp = Math.max(0, b.foe.hp - data.balance.awayDamage);
+    const pre = data.texts.battle.awayReturn.map((s) => fmt(s, { rival: b.def.name }));
+    if (b.foe.hp <= 0) return { msg: pre, hit: 'foe', next: 'win' };
+    const r = foeAct(b, data, rng);
+    return { ...r, msg: [...pre, ...r.msg], preHit: 'foe' };
+  }
+  return foeAct(b, data, rng);
+}
+
+function foeAct(b, data, rng) {
   const T = data.texts.battle;
   const B = data.balance;
   const R = b.def.name;
   const myName = () => nameOf(activeMember(b).id, data);
-
-  if (b.away) {
-    b.away = false;
-    b.foe.hp = Math.max(0, b.foe.hp - B.awayDamage);
-    return { msg: T.awayReturn.map((s) => fmt(s, { rival: R })), hit: 'foe', next: b.foe.hp <= 0 ? 'win' : 'menu' };
-  }
   if (b.stun) {
     b.stun = false;
     return { msg: [fmt(T.foeStatus.stun, { rival: R })], hit: null, next: 'menu' };
@@ -243,7 +257,7 @@ export function foeTurn(b, data, rng = Math.random) {
     return { msg, hit: null, next: 'menu' };
   }
   if (HARMFUL.includes(a.effect)) {
-    b.my[a.effect.replace('You', '')] = true;
+    b.my[a.effect.replace('You', '')] = a.effect === 'weakYou' ? B.weakTurns : true;
     msg.push(fmt(T.myStatus[a.effect], { name: myName() }));
   }
 
@@ -251,7 +265,7 @@ export function foeTurn(b, data, rng = Math.random) {
   if (a.dmg) {
     let d = Array.isArray(a.dmg) ? a.dmg[0] + Math.floor(rng() * (a.dmg[1] - a.dmg[0] + 1)) : a.dmg;
     d *= b.foeDmgMult;
-    if (b.weak) d *= B.weakMultiplier;
+    if (b.weak) { d *= B.weakMultiplier; b.weak--; }
     if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
     d = Math.round(d);
     if (d) {

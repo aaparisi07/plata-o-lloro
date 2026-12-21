@@ -36,13 +36,13 @@
   ],
   "joseja": [
     { "id": "desaparecer", "name": "Desaparecer", "desc": "Vuelve con el bebé. Mucho daño.", "effect": "away", "say": "JOSEJA desaparece. Nadie sabe dónde está." },
-    { "id": "foto_del_bebe", "name": "Foto del bebé", "desc": "El rival se ablanda. Baja su ataque.", "dmg": 14, "effect": "weak", "say": "JOSEJA enseña una foto del bebé. Y otra. Y otra." },
+    { "id": "foto_del_bebe", "name": "Foto del bebé", "desc": "El rival se ablanda. Baja su ataque.", "dmg": 12, "effect": "weak", "say": "JOSEJA enseña una foto del bebé. Y otra. Y otra." },
     { "id": "me_voy_a_torrent", "name": "Me voy a Torrent", "desc": "Esquiva el siguiente ataque.", "effect": "dodge", "say": "JOSEJA se vuelve a Torrent." }
   ],
   "gregor": [
-    { "id": "hyundai_i20", "name": "Hyundai i20", "desc": "Mucho daño. A veces se cala.", "dmg": 28, "effect": "stall", "say": "¡GREGOR embiste con su Hyundai i20 nuevo!" },
+    { "id": "hyundai_i20", "name": "Hyundai i20", "desc": "Mucho daño. A veces se cala.", "dmg": 32, "effect": "stall", "say": "¡GREGOR embiste con su Hyundai i20 nuevo!" },
     { "id": "me_voy_a_pescar", "name": "Me voy a pescar", "desc": "Se cura.", "effect": "heal", "heal": 28, "say": "GREGOR se va un rato a pescar. No pesca nada. Pero se relaja." },
-    { "id": "peinarse_la_barba", "name": "Peinarse barba", "desc": "Sube su defensa.", "effect": "guard", "say": "GREGOR se peina la barba. Con calma." }
+    { "id": "peinarse_la_barba", "name": "Peinarse barba", "desc": "Algo de daño y sube su defensa.", "dmg": 14, "effect": "guard", "say": "GREGOR se peina la barba. Con calma." }
   ],
   "javi": [
     { "id": "sacar_musculo", "name": "Sacar músculo", "desc": "Daño y defensa.", "dmg": 20, "effect": "guard", "say": "JAVI saca músculo." },
