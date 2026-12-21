@@ -1,0 +1,2043 @@
+{
+ "_info": "Ataques personalizados por duelo. Cada duelo vale en los dos sentidos: clave 'a|b' y dentro los 3 ataques de cada uno contra el otro. 'eff': 2 muy eficaz, 1 normal, 0.5 poco eficaz. 'why': frase tras el ataque. 'fx': foeHeal = el otro recupera (sale por la culata); selfHeal = el que ataca recupera; foeRage = el siguiente ataque del otro x1.5; skipTurn = el otro pierde turno; nextMiss = el siguiente ataque del otro falla; villaRhyme = ataque especial de Villa (ver _villaRhymes). Si un duelo no existe, se usan los ataques de moves.json.",
+ "_villaRhymes": {
+  "_info": "Villa rima con la última cifra de la última subida de vida del rival en este combate (si aún no ha subido, con su vida actual). Texto: VILLA: \"¿Ganas {n}? {rima}\"",
+  "0": "¿Cero? ¡Con tu prima en el ropero!",
+  "1": "A tu prima me desayuno.",
+  "2": "Con tu hermana me pongo feroz.",
+  "3": "Me la coges del revés.",
+  "4": "Con tu prima me pongo como un gato.",
+  "5": "Por el culo te la hinco.",
+  "6": "Con tu prima me veréis.",
+  "7": "Ojo que me la mete.",
+  "8": "Por el culo te la embrocho.",
+  "9": "Con tu prima, llueva o nieve."
+ },
+ "alex|juan": {
+  "alex": [
+   {
+    "n": "Levante>Valencia",
+    "say": "ALEX: \"El Levante es mejor que el Valencia.\"",
+    "eff": 1,
+    "why": "Juan es del Valencia, pero le da un poco igual."
+   },
+   {
+    "n": "¿Hacemos un Tricount?",
+    "say": "ALEX: \"¿Hacemos un Tricount?\"",
+    "eff": 2,
+    "why": "\"¿Y eso qué es? ¿Hay que descargarlo? ¿Es gratis? ¿Y quién paga qué?\" Juan colapsa."
+   },
+   {
+    "n": "Juan, lee el grupo",
+    "say": "ALEX: \"Juan, porfa, lee el grupo.\"",
+    "eff": 0.5,
+    "why": "Juan no lo va a leer.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "juan": [
+   {
+    "n": "Pregunta tras pregunta",
+    "say": "JUAN: \"¿A qué hora? ¿Dónde? ¿Quiénes? ¿Y luego?\"",
+    "eff": 1,
+    "why": "Alex aguanta. A Juan preguntar le da vida.",
+    "fx": {
+     "selfHeal": 10
+    }
+   },
+   {
+    "n": "Conozco un sitio mejor",
+    "say": "JUAN: \"Yo conozco un sitio para comer mejor que este.\"",
+    "eff": 2,
+    "why": "Alex lo organiza todo y no soporta que le critiquen el plan."
+   },
+   {
+    "n": "¿Vamos al cine mañana?",
+    "say": "JUAN: \"¿Vamos al cine mañana?\"",
+    "eff": 0.5,
+    "why": "Alex no quiere ir."
+   }
+  ]
+ },
+ "alex|cis": {
+  "alex": [
+   {
+    "n": "Pádel 1vs1",
+    "say": "ALEX: \"¿Jugamos un 1vs1 al pádel?\"",
+    "eff": 2,
+    "why": "Cis se lleva un palizón."
+   },
+   {
+    "n": "Discutir de política",
+    "say": "ALEX se pone a discutir de política.",
+    "eff": 0.5,
+    "why": "Cis te lo rebate todo."
+   },
+   {
+    "n": "¿Una ensalada o algo?",
+    "say": "ALEX: \"¿Pedimos algo de cena? ¿Una ensalada o algo?\"",
+    "eff": 1,
+    "why": "CIS: \"De lo que come el grillo, poquillo.\" Alex se siente superior por comer mejor.",
+    "fx": {
+     "selfHeal": 12
+    }
+   }
+  ],
+  "cis": [
+   {
+    "n": "Los árbitros",
+    "say": "CIS: \"El Madrid es el equipo más perjudicado por los árbitros.\"",
+    "eff": 2,
+    "why": "Alex es del Levante y sabe que es mentira."
+   },
+   {
+    "n": "Trabajo duro",
+    "say": "CIS: \"Trabajar en un hospital es muy pesado y muy duro.\"",
+    "eff": 0.5,
+    "why": "Alex entiende que es duro. Cis se viene arriba.",
+    "fx": {
+     "selfHeal": 12
+    }
+   },
+   {
+    "n": "Uuuh correazo",
+    "say": "CIS: \"¿Puedes quedar mañana? ¿No? Uuuuh, correazo.\"",
+    "eff": 1
+   }
+  ]
+ },
+ "alex|alvarito": {
+  "alex": [
+   {
+    "n": "El Valencia desciende",
+    "say": "ALEX: \"El Valencia va a descender.\"",
+    "eff": 2,
+    "why": "Alvarito se enrabieta.",
+    "fx": {
+     "foeRage": true
+    }
+   },
+   {
+    "n": "Esconder el Monster",
+    "say": "ALEX le esconde el Monster.",
+    "eff": 1,
+    "why": "Alvarito levanta la vista para buscarlo."
+   },
+   {
+    "n": "Lista de *PAGOS*",
+    "say": "ALEX: \"Os paso la lista de *PAGOS*.\"",
+    "eff": 0.5,
+    "why": "Ni la abre. Se pide otro Monster.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "alvarito": [
+   {
+    "n": "Sí, sí, ahora bajo",
+    "say": "ALVARITO: \"Sí, sí, ahora bajo.\"",
+    "eff": 2,
+    "why": "Y no baja. Alex no soporta las largas."
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 1
+   },
+   {
+    "n": "La pantalla del BMW",
+    "say": "ALVARITO: \"Mira la pantalla que le he puesto al BMW.\"",
+    "eff": 0.5,
+    "why": "\"Ojo, ¿CarPlay inalámbrico?\" A Alex le mola.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "alex|ra": {
+  "alex": [
+   {
+    "n": "Tiré de ti en la media",
+    "say": "ALEX: \"Mucho entrenamiento y tuve que tirar de ti en la media maratón de Valencia.\"",
+    "eff": 2
+   },
+   {
+    "n": "La paella la haces tú",
+    "say": "ALEX: \"Ra, la paella este año la haces tú.\"",
+    "eff": 1,
+    "why": "RA: \"Los entrenadores no juegan.\""
+   },
+   {
+    "n": "Vídeo del oso y el tigre",
+    "say": "ALEX: \"¿Has visto el vídeo del oso contra el tigre?\"",
+    "eff": 0.5,
+    "why": "Ra se viene arriba y te pone tres más.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "ra": [
+   {
+    "n": "El plan lo hago yo",
+    "say": "RA: \"Esta vez el plan lo hago yo.\"",
+    "eff": 2,
+    "why": "Le quita el mando al organizador."
+   },
+   {
+    "n": "Cocodrilo vs búfalo",
+    "say": "RA: \"Mira este vídeo de un cocodrilo contra un búfalo.\"",
+    "eff": 1
+   },
+   {
+    "n": "Post de LinkedIn",
+    "say": "RA publica un post de LinkedIn sobre liderazgo.",
+    "eff": 0.5,
+    "why": "Alex le da like.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "alex|villa": {
+  "alex": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "ALEX: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Vaya merchandising",
+    "say": "ALEX: \"Vaya mierda de merchandising has comprado, un día y se me rompe la riñonera.\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Qué rima con Alex?",
+    "say": "ALEX: \"A ver, ¿qué rima con Alex?\"",
+    "eff": 0.5,
+    "why": "Le acabas de dar munición.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\"",
+    "eff": 0.5,
+    "why": "ALEX ya se sabe la broma."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 2,
+    "why": "ALEX no soporta esas rimas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ]
+ },
+ "alex|joseja": {
+  "alex": [
+   {
+    "n": "Despedida de soltero",
+    "say": "ALEX: \"¿Vienes a la despedida de soltero?\"",
+    "eff": 2,
+    "why": "Esa no se la puede perder."
+   },
+   {
+    "n": "Levante>Valencia",
+    "say": "ALEX: \"El Levante es mejor que el Valencia.\"",
+    "eff": 1
+   },
+   {
+    "n": "23:30 en Valencia",
+    "say": "ALEX: \"Quedamos a las 23:30 en Valencia.\"",
+    "eff": 0.5,
+    "why": "Desde Torrent, ni de broma.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "joseja": [
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 2,
+    "why": "Alex se derrite."
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 1,
+    "fx": {
+     "nextMiss": true
+    }
+   },
+   {
+    "n": "Me voy a Torrent",
+    "say": "JOSEJA: \"Me voy a Torrent.\"",
+    "eff": 0.5,
+    "why": "ALEX: \"Te recojo yo.\"",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "alex|gregor": {
+  "alex": [
+   {
+    "n": "50 bizums de 1 céntimo",
+    "say": "ALEX le manda 50 bizums de un céntimo.",
+    "eff": 2,
+    "why": "Le vuelve a bloquear el Bizum."
+   },
+   {
+    "n": "¿Has pescado algo?",
+    "say": "ALEX: \"¿Has pescado algo alguna vez?\"",
+    "eff": 1
+   },
+   {
+    "n": "Tocar el i20",
+    "say": "ALEX toca el i20.",
+    "eff": 0.5,
+    "why": "\"¡Que está recién lavado!\" Se enfada y ahora baja menos.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba. Con toda la calma.",
+    "eff": 2,
+    "why": "Alex esperando y el plan atrasándose."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Me voy a pescar",
+    "say": "GREGOR: \"Me voy a pescar.\"",
+    "eff": 0.5,
+    "fx": {
+     "selfHeal": 12
+    }
+   }
+  ]
+ },
+ "alex|javi": {
+  "alex": [
+   {
+    "n": "Me debes el bus",
+    "say": "ALEX: \"Javi, me debes el bus.\"",
+    "eff": 2
+   },
+   {
+    "n": "Te llamo",
+    "say": "ALEX le llama.",
+    "eff": 1,
+    "why": "No lo coge, pero ve la llamada perdida."
+   },
+   {
+    "n": "Encuesta en el grupo",
+    "say": "ALEX hace una encuesta en el grupo.",
+    "eff": 0.5,
+    "why": "En visto.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Aparezco a las 23:30",
+    "say": "¡JAVI aparece a las 23:30 sin avisar!",
+    "eff": 2,
+    "why": "Le rompe toda la planificación."
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "JAVI: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "A un granota le da exactamente igual."
+   }
+  ]
+ },
+ "alex|felix": {
+  "alex": [
+   {
+    "n": "Mañana se madruga",
+    "say": "ALEX: \"Félix, mañana hay que madrugar para ir al chalet.\"",
+    "eff": 2,
+    "why": "Félix no quiere tener que salir de la cama."
+   },
+   {
+    "n": "Levante>Valencia",
+    "say": "ALEX: \"El Levante es mejor que el Valencia.\"",
+    "eff": 1
+   },
+   {
+    "n": "Si no bajas, no te apunto",
+    "say": "ALEX: \"Si no bajas, no te apunto.\"",
+    "eff": 0.5,
+    "why": "FÉLIX: \"Ñah, mejor.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 2,
+    "why": "Alex no soporta que le tumben un plan.",
+    "fx": {
+     "skipTurn": true
+    }
+   },
+   {
+    "n": "Menudo vividor",
+    "say": "FÉLIX: \"Menudo vividor.\"",
+    "eff": 1,
+    "why": "Croacia con el embajador."
+   },
+   {
+    "n": "El Levante a Segunda",
+    "say": "FÉLIX: \"El Levante, a Segunda.\"",
+    "eff": 0.5,
+    "why": "A Alex le da igual que le digan eso."
+   }
+  ]
+ },
+ "villa|alvarito": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\"",
+    "eff": 0.5,
+    "why": "ALVARITO ya se sabe la broma."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 2,
+    "why": "ALVARITO no soporta esas rimas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "alvarito": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "ALVARITO: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Sí, sí, te escucho",
+    "say": "ALVARITO: \"Sí, sí, te escucho.\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 0.5,
+    "why": "Villa ya está abajo, como siempre."
+   }
+  ]
+ },
+ "villa|ra": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\"",
+    "eff": 0.5,
+    "why": "RA ya se sabe la broma."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 2,
+    "why": "RA no soporta esas rimas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "ra": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "RA: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Os conozco, macarras",
+    "say": "RA: \"Os conozco, macarras.\"",
+    "eff": 1
+   },
+   {
+    "n": "Vídeo de animales",
+    "say": "RA le pone un vídeo de animales peleándose.",
+    "eff": 0.5,
+    "why": "Villa le saca una rima al vídeo.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "villa|juan": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\" / JUAN: \"¿Qué bolsa?\" / VILLA: \"La de mis pelotas.\"",
+    "eff": 2,
+    "why": "JUAN ha caído otra vez."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 0.5,
+    "why": "JUAN ya está cansado de esas bromas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "juan": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "JUAN: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "¿Cuántas rimas sabes?",
+    "say": "JUAN: \"¿Cuántas rimas te sabes? ¿Y cuál es la mejor?\"",
+    "eff": 1
+   },
+   {
+    "n": "Amunt Valencia",
+    "say": "JUAN: \"Amunt Valencia.\"",
+    "eff": 0.5,
+    "why": "Los dos son del Valencia.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "villa|cis": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\"",
+    "eff": 0.5,
+    "why": "CIS ya se sabe la broma."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 2,
+    "why": "CIS no soporta esas rimas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "cis": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "CIS: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "¿Un truquet?",
+    "say": "CIS: \"¿Un truquet?\"",
+    "eff": 1
+   },
+   {
+    "n": "Hoy he hecho 12 horas",
+    "say": "CIS: \"Hoy he hecho 12 horas.\"",
+    "eff": 0.5,
+    "why": "Villa le saca una rima.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "villa|joseja": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\" / JOSEJA: \"¿Qué bolsa?\" / VILLA: \"La de mis pelotas.\"",
+    "eff": 2,
+    "why": "JOSEJA ha caído otra vez."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 0.5,
+    "why": "JOSEJA ya está cansado de esas bromas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "joseja": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "JOSEJA: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 1
+   },
+   {
+    "n": "Me voy a Torrent",
+    "say": "JOSEJA: \"Me voy a Torrent.\"",
+    "eff": 0.5,
+    "why": "VILLA: \"Te acompaño rimando todo el camino.\"",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "villa|gregor": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\" / GREGOR: \"¿Qué bolsa?\" / VILLA: \"La de mis pelotas.\"",
+    "eff": 2,
+    "why": "GREGOR ha caído otra vez."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 0.5,
+    "why": "GREGOR ya está cansado de esas bromas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "gregor": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "GREGOR: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba.",
+    "eff": 0.5,
+    "why": "Villa le rima la barba.",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "villa|javi": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\"",
+    "eff": 0.5,
+    "why": "JAVI ya se sabe la broma."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 2,
+    "why": "JAVI no soporta esas rimas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "javi": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "JAVI: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "JAVI: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "Villa es del Valencia y le contesta con una rima."
+   }
+  ]
+ },
+ "villa|felix": {
+  "villa": [
+   {
+    "n": "¿Quiere bolsa?",
+    "say": "VILLA: \"¿Que si quiere bolsa?\" / FÉLIX: \"¿Qué bolsa?\" / VILLA: \"La de mis pelotas.\"",
+    "eff": 2,
+    "why": "FÉLIX ha caído otra vez."
+   },
+   {
+    "n": "Rimar la vida",
+    "say": "VILLA rima tu subida de vida.",
+    "eff": 0.5,
+    "why": "FÉLIX ya está cansado de esas bromas.",
+    "fx": {
+     "villaRhyme": true
+    }
+   },
+   {
+    "n": "El amor de esta noche",
+    "say": "VILLA saca el Tinder y te enseña el amor de su vida de esta noche.",
+    "eff": 1,
+    "why": "Todos saben que mañana será otra."
+   }
+  ],
+  "felix": [
+   {
+    "n": "¿Ya pasa de ti?",
+    "say": "FÉLIX: \"¿Ya ha pasado de ti la muchacha esa del Tinder?\"",
+    "eff": 2,
+    "why": "VILLA se rebota: ninguna le hace caso."
+   },
+   {
+    "n": "Pues ya sabes la rima",
+    "say": "FÉLIX: \"Pues ya sabes la rima.\"",
+    "eff": 1,
+    "why": "La de Graciano."
+   },
+   {
+    "n": "Toreto",
+    "say": "¡FÉLIX llega con el Toreto!",
+    "eff": 0.5,
+    "why": "VILLA: \"¡Toreto, coche de paleto!\"",
+    "fx": {
+     "foeHeal": 10
+    }
+   }
+  ]
+ },
+ "juan|alvarito": {
+  "juan": [
+   {
+    "n": "Monster y Mercadona",
+    "say": "JUAN: \"¿Qué Monster es ese? ¿Está bueno? ¿Cuánto cuesta en el Mercadona?\"",
+    "eff": 2,
+    "why": "Alvarito tiene que levantar la vista para contestar."
+   },
+   {
+    "n": "¿Un futbolín?",
+    "say": "JUAN: \"¿Echamos un futbolín?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Me pasas el enlace?",
+    "say": "JUAN: \"¿Me pasas el enlace del grupo?\"",
+    "eff": 0.5,
+    "why": "Más excusa para seguir con el móvil.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "alvarito": [
+   {
+    "n": "Son fallas, Juan",
+    "say": "ALVARITO: \"Son fallas, Juan, tú qué crees.\"",
+    "eff": 2
+   },
+   {
+    "n": "Definición de lista",
+    "say": "ALVARITO le pega la definición de \"lista\".",
+    "eff": 1
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 0.5,
+    "why": "JUAN: \"¿Y nos vamos a dónde? ¿A qué hora?\"",
+    "fx": {
+     "selfHeal": 10
+    }
+   }
+  ]
+ },
+ "juan|ra": {
+  "juan": [
+   {
+    "n": "¿Décimos o papeletas?",
+    "say": "JUAN: \"¿La lotería son décimos o papeletas?\"",
+    "eff": 2,
+    "why": "RA: \"MISMA PREGUNTA DEL AÑO PASADO.\" El lotero se derrumba."
+   },
+   {
+    "n": "¿Y la paella?",
+    "say": "JUAN: \"¿Y la paella cuándo la haces tú?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Me pones un vídeo?",
+    "say": "JUAN: \"¿Me pones un vídeo?\"",
+    "eff": 0.5,
+    "why": "Ra se viene arriba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "ra": [
+   {
+    "n": "¿Microondas o fría?",
+    "say": "RA: \"¿Y la cena la calentáis en el microondas o fría?\"",
+    "eff": 2
+   },
+   {
+    "n": "Vídeo de animales",
+    "say": "RA pone un vídeo de animales peleándose.",
+    "eff": 1,
+    "why": "JUAN: \"¿Y quién gana?\""
+   },
+   {
+    "n": "Un euro de comisión",
+    "say": "RA: \"Te cobro un euro de comisión.\"",
+    "eff": 0.5,
+    "why": "Juan paga y se queda tan ancho."
+   }
+  ]
+ },
+ "juan|cis": {
+  "juan": [
+   {
+    "n": "Se acabó tu gracia",
+    "say": "JUAN: \"Lo que se acabó fue tu gracia, bro.\"",
+    "eff": 2
+   },
+   {
+    "n": "¿Qué es envidar?",
+    "say": "JUAN: \"¿Un truquet? ¿Cómo se juega? ¿Qué es envidar?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Cuántas horas hoy?",
+    "say": "JUAN: \"¿Cuántas horas has hecho hoy? ¿Y ayer? ¿Cobras más?\"",
+    "eff": 0.5,
+    "why": "A Cis le encanta contestar.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "cis": [
+   {
+    "n": "Alarga tu promesa",
+    "say": "CIS: \"Juan, alarga un poco más tu promesa de no preguntar.\"",
+    "eff": 2
+   },
+   {
+    "n": "¿Y la cremà, melón?",
+    "say": "CIS: \"¿Cómo no vas a venir a la cremà, melón?\"",
+    "eff": 1
+   },
+   {
+    "n": "Discutir de política",
+    "say": "CIS se pone a discutir de política.",
+    "eff": 0.5,
+    "why": "Juan está en su salsa.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "juan|joseja": {
+  "juan": [
+   {
+    "n": "¿Cuánto pesa?",
+    "say": "JUAN: \"¿Cuánto pesa? ¿Duerme? ¿Come bien? ¿A quién se parece?\"",
+    "eff": 2,
+    "why": "Joseja se queda encantado hablando del bebé."
+   },
+   {
+    "n": "Amunt Valencia",
+    "say": "JUAN: \"Amunt Valencia.\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Vienes al chalet?",
+    "say": "JUAN: \"¿Te vienes al chalet? Desde Torrent son 30 minutos.\"",
+    "eff": 0.5,
+    "why": "Otro viaje en coche.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "joseja": [
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 2,
+    "why": "JUAN: \"¿Dónde está? ¿Se ha ido? ¿Vuelve?\" Juan colapsa."
+   },
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 1
+   },
+   {
+    "n": "Me voy a Torrent",
+    "say": "JOSEJA: \"Me voy a Torrent.\"",
+    "eff": 0.5,
+    "why": "Juan vive aún más lejos."
+   }
+  ]
+ },
+ "juan|gregor": {
+  "juan": [
+   {
+    "n": "¿Por qué no un Civic?",
+    "say": "JUAN: \"¿Cuánto te costó el i20? ¿Consume mucho? ¿Por qué no un Civic?\"",
+    "eff": 2
+   },
+   {
+    "n": "¿Qué cebo usas?",
+    "say": "JUAN: \"¿Dónde pescas? ¿Qué cebo usas?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Me llevas a pescar?",
+    "say": "JUAN: \"¿Mañana sales a pescar? ¿Me llevas?\"",
+    "eff": 0.5,
+    "why": "Gregor se pone a planear la pesca.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Vente a la playa",
+    "say": "GREGOR: \"Vente a pescar a la playa.\"",
+    "eff": 2,
+    "why": "A Juan no le gusta la playa."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba.",
+    "eff": 0.5,
+    "why": "JUAN: \"¿Qué peine usas? ¿Cada cuánto te la cortas?\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "juan|javi": {
+  "juan": [
+   {
+    "n": "¿Has visto el mensaje?",
+    "say": "JUAN: \"¿Por qué no contestas? ¿Has visto el mensaje? ¿Lo has leído?\"",
+    "eff": 2,
+    "why": "Le obliga a contestar."
+   },
+   {
+    "n": "Donkey Kong otra vez",
+    "say": "JUAN: \"¿Nos disfrazamos los dos de Donkey Kong otra vez?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Me mandas un audio?",
+    "say": "JUAN: \"¿Me mandas un audio?\"",
+    "eff": 0.5,
+    "why": "En visto.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Aparezco a las 23:30",
+    "say": "¡JAVI aparece a las 23:30!",
+    "eff": 2,
+    "why": "JUAN: \"¿De dónde sales? ¿Has cenado?\""
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "JAVI: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "JUAN: \"Amunt.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "juan|felix": {
+  "juan": [
+   {
+    "n": "¿De qué pasas?",
+    "say": "JUAN: \"¿Pero pasas de bajar o de qué pasas?\"",
+    "eff": 2,
+    "why": "Le toca dar explicaciones. Muchísima pereza."
+   },
+   {
+    "n": "Amunt Valencia",
+    "say": "JUAN: \"Amunt Valencia.\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Cine mañana?",
+    "say": "JUAN: \"¿Vamos al cine mañana?\"",
+    "eff": 0.5,
+    "why": "FÉLIX: \"Ñah.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "Haber bajado",
+    "say": "FÉLIX: \"Dame el dinero y te apunto. Haber bajado.\"",
+    "eff": 2
+   },
+   {
+    "n": "Tu derecha al alza",
+    "say": "FÉLIX: \"Juan, tu derecha al alza, y no me refiero a la mano.\"",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "JUAN: \"¿Que pasas de qué?\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "alvarito|ra": {
+  "alvarito": [
+   {
+    "n": "Mañana no puedo",
+    "say": "ALVARITO: \"Mañana no puedo, he quedado para montar la pantalla del coche del primo lejano de la tía abuela del nieto de un amigo de la facultad de Erika.\"",
+    "eff": 2,
+    "why": "Ra se enerva: quiere que Alvarito le ayude a él, no a un desconocido."
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Un trago de Monster?",
+    "say": "ALVARITO: \"¿Quieres un trago de Monster?\"",
+    "eff": 0.5,
+    "why": "Ra se lo acaba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "ra": [
+   {
+    "n": "Tu aporte es nulo",
+    "say": "RA: \"Estás bajando muchos puntos, tu aporte es nulo, vaya viajecito nos estás dando...\"",
+    "eff": 2,
+    "why": "Alvarito quiere aportar, pero Ra le baja la moral."
+   },
+   {
+    "n": "¿Estás cagando otra vez?",
+    "say": "RA: \"Alvaret, ¿estás cagando otra vez?\"",
+    "eff": 1
+   },
+   {
+    "n": "La penúltima",
+    "say": "RA se pide la penúltima.",
+    "eff": 0.5,
+    "why": "Alvarito tiene el récord de cubatas y se viene arriba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "alvarito|cis": {
+  "alvarito": [
+   {
+    "n": "Departamento de truc",
+    "say": "ALVARITO: \"¿Un truquet? Yo soy del departamento de truc de la falla.\"",
+    "eff": 2,
+    "why": "Cis pierde y se pica."
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 1
+   },
+   {
+    "n": "La pantalla del BMW",
+    "say": "ALVARITO: \"Mira la pantalla del BMW.\"",
+    "eff": 0.5,
+    "why": "CIS: \"Eso no se instala así.\" Se pone a discutir.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "cis": [
+   {
+    "n": "Te escondo el mechero",
+    "say": "CIS le esconde el mechero.",
+    "eff": 2,
+    "why": "Alvarito levanta la vista del móvil de golpe."
+   },
+   {
+    "n": "Es que no es así",
+    "say": "CIS: \"Que no, que no es así.\"",
+    "eff": 1
+   },
+   {
+    "n": "Turno de 12 horas",
+    "say": "CIS: \"Te cuento mi turno de 12 horas.\"",
+    "eff": 0.5,
+    "why": "Alvarito asiente sin mirar."
+   }
+  ]
+ },
+ "alvarito|joseja": {
+  "alvarito": [
+   {
+    "n": "¿Un piti fuera?",
+    "say": "ALVARITO: \"¿Un piti fuera de casa?\"",
+    "eff": 2,
+    "why": "Una escapada le tienta."
+   },
+   {
+    "n": "Pongo música",
+    "say": "ALVARITO pone música.",
+    "eff": 1
+   },
+   {
+    "n": "Mirar el móvil",
+    "say": "ALVARITO se pone con el móvil.",
+    "eff": 0.5,
+    "why": "Joseja aprovecha y desaparece.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "joseja": [
+   {
+    "n": "Foto por WhatsApp",
+    "say": "JOSEJA le manda una foto del bebé por WhatsApp.",
+    "eff": 2,
+    "why": "Es lo único que mira."
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 1,
+    "fx": {
+     "nextMiss": true
+    }
+   },
+   {
+    "n": "Me voy a Torrent",
+    "say": "JOSEJA: \"Me voy a Torrent.\"",
+    "eff": 0.5,
+    "why": "Alvarito ni se había enterado de que estaba."
+   }
+  ]
+ },
+ "alvarito|gregor": {
+  "alvarito": [
+   {
+    "n": "Más caballos",
+    "say": "ALVARITO: \"Mi BMW tiene más caballos que tu i20.\"",
+    "eff": 2
+   },
+   {
+    "n": "A pescar a la playa",
+    "say": "ALVARITO: \"Vamos a pescar a la playa.\"",
+    "eff": 1
+   },
+   {
+    "n": "Pon tú la música",
+    "say": "ALVARITO: \"Pon tú la música.\"",
+    "eff": 0.5,
+    "why": "Gregor pone algo tranquilo y se relaja.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Deja el Monster",
+    "say": "GREGOR: \"Alvarito, ¿puedes hacer el favor de dejar de beber Monster?\"",
+    "eff": 2,
+    "why": "Alvarito quiere probar su nuevo Monster sabor sardina ahumada."
+   },
+   {
+    "n": "Me voy a pescar",
+    "say": "GREGOR: \"Me voy a pescar.\"",
+    "eff": 1
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 0.5,
+    "why": "ALVARITO: \"Bah, yo tengo un BMW.\""
+   }
+  ]
+ },
+ "alvarito|javi": {
+  "alvarito": [
+   {
+    "n": "Contesto por ti",
+    "say": "ALVARITO le coge el móvil a Javi y contesta por él.",
+    "eff": 2
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 1
+   },
+   {
+    "n": "Te escribo",
+    "say": "ALVARITO le escribe por WhatsApp.",
+    "eff": 0.5,
+    "why": "En visto.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Tu último piti",
+    "say": "¡JAVI aparece a las 23:30 y se fuma el último piti de Alvarito!",
+    "eff": 2
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1,
+    "why": "Sentadilla al fallo."
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 0.5,
+    "why": "Empate: ninguno de los dos contesta."
+   }
+  ]
+ },
+ "alvarito|felix": {
+  "alvarito": [
+   {
+    "n": "Mal aparcado",
+    "say": "ALVARITO: \"Félix, tienes el coche mal aparcado al lado de la carpa.\"",
+    "eff": 2,
+    "why": "Su gran trauma."
+   },
+   {
+    "n": "¿Un piti y nos vamos?",
+    "say": "ALVARITO: \"¿Un piti y nos vamos?\"",
+    "eff": 1
+   },
+   {
+    "n": "Mirar el móvil",
+    "say": "ALVARITO se pone con el móvil.",
+    "eff": 0.5,
+    "why": "Félix aprovecha para echarse la siesta.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 2,
+    "why": "Alguien que pasa más que él."
+   },
+   {
+    "n": "Bueno, un rato sí",
+    "say": "FÉLIX: \"Ñah... Bueno, un rato sí.\"",
+    "eff": 1
+   },
+   {
+    "n": "Puta Sevilla",
+    "say": "FÉLIX: \"¡Puta Sevilla, puta Sevilla!\"",
+    "eff": 0.5,
+    "why": "Alvarito también odia al Sevilla."
+   }
+  ]
+ },
+ "ra|cis": {
+  "ra": [
+   {
+    "n": "Media vs 5K",
+    "say": "RA: \"Yo corrí la media. Tú, un 5K.\"",
+    "eff": 2,
+    "why": "Donde más le duele: su lado competitivo."
+   },
+   {
+    "n": "Para un día que curras",
+    "say": "RA: \"Bah, para un día que curras...\"",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "RA: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "Cis también es del Madrid y se viene arriba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "cis": [
+   {
+    "n": "Es que no es así",
+    "say": "CIS: \"Es que no es así.\"",
+    "eff": 2,
+    "why": "Ra necesita tener la razón."
+   },
+   {
+    "n": "¿Un truquet?",
+    "say": "CIS: \"¿Un truquet?\"",
+    "eff": 1
+   },
+   {
+    "n": "Mis horas en el hospi",
+    "say": "CIS: \"Hoy he hecho 12 horas.\"",
+    "eff": 0.5,
+    "why": "RA: \"Yo entreno a niños, eso sí que cansa.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "ra|joseja": {
+  "ra": [
+   {
+    "n": "Lo apunto a mi equipo",
+    "say": "RA: \"Tráete al bebé, que lo apunto a mi equipo.\"",
+    "eff": 2,
+    "why": "El padre se hincha de orgullo."
+   },
+   {
+    "n": "Vídeo de animales",
+    "say": "RA pone un vídeo de animales peleándose.",
+    "eff": 1
+   },
+   {
+    "n": "La penúltima",
+    "say": "RA se pide la penúltima.",
+    "eff": 0.5,
+    "why": "Joseja se vuelve a Torrent.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "joseja": [
+   {
+    "n": "Un gato para el bebé",
+    "say": "JOSEJA: \"Le hemos comprado un gato al bebé.\"",
+    "eff": 2,
+    "why": "Ra odia a los gatos."
+   },
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 1
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 0.5,
+    "why": "RA: \"Os conozco, ya volverás.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "ra|gregor": {
+  "ra": [
+   {
+    "n": "35 papeletas por Bizum",
+    "say": "RA: \"Te mando la lotería por Bizum: 35 papeletas.\"",
+    "eff": 2,
+    "why": "Otra vez el Bizum bloqueado."
+   },
+   {
+    "n": "Tiburón vs pez",
+    "say": "RA pone un vídeo de un tiburón comiéndose un pez.",
+    "eff": 1
+   },
+   {
+    "n": "Post de LinkedIn",
+    "say": "RA publica un post de LinkedIn.",
+    "eff": 0.5,
+    "why": "Gregor se va a pescar.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba con toda la calma.",
+    "eff": 2,
+    "why": "Ra lo intenta, pero su barba no consigue fluir."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Me voy a pescar",
+    "say": "GREGOR: \"Me voy a pescar.\"",
+    "eff": 0.5,
+    "why": "RA: \"Y yo a beber.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "ra|javi": {
+  "ra": [
+   {
+    "n": "Buena lista, Javi",
+    "say": "RA: \"Buena lista, Javi.\"",
+    "eff": 2,
+    "why": "A Javi se le complica hasta copiar una lista."
+   },
+   {
+    "n": "Os conozco, macarras",
+    "say": "RA: \"Os conozco, macarras.\"",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "RA: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "Los dos son del Madrid y Javi se viene arriba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Aparezco a las 23:30",
+    "say": "¡JAVI aparece a las 23:30!",
+    "eff": 2,
+    "why": "El entrenador odia la impuntualidad."
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1,
+    "why": "El atleta híbrido se pica."
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 0.5,
+    "why": "RA: \"Hermano, nadie lee el grupo.\" Ya lo sabía."
+   }
+  ]
+ },
+ "ra|felix": {
+  "ra": [
+   {
+    "n": "Mañana a las 9",
+    "say": "RA: \"Félix, mañana entrenamos a las 9.\"",
+    "eff": 2,
+    "why": "Madrugar."
+   },
+   {
+    "n": "Vídeo de animales",
+    "say": "RA pone un vídeo de animales peleándose.",
+    "eff": 1
+   },
+   {
+    "n": "Te cobro la lotería",
+    "say": "RA: \"Te cobro la lotería.\"",
+    "eff": 0.5,
+    "why": "FÉLIX: \"Ñah.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "No ha tocado nunca",
+    "say": "FÉLIX: \"¿La lotería otra vez? Si no ha tocado nunca.\"",
+    "eff": 2,
+    "why": "Donde duele al lotero."
+   },
+   {
+    "n": "Toreto",
+    "say": "¡FÉLIX llega con el Toreto!",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "RA: \"Tú te lo pierdes.\""
+   }
+  ]
+ },
+ "cis|joseja": {
+  "cis": [
+   {
+    "n": "Pádel por el pañal",
+    "say": "CIS: \"¿Un pádel? El que pierda cambia el pañal.\"",
+    "eff": 2
+   },
+   {
+    "n": "Es que no es así",
+    "say": "CIS: \"Es que no es así.\"",
+    "eff": 1
+   },
+   {
+    "n": "Mis horas en el hospi",
+    "say": "CIS: \"Hoy he hecho 12 horas.\"",
+    "eff": 0.5,
+    "why": "JOSEJA: \"¿Horas? Yo no duermo.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "joseja": [
+   {
+    "n": "Ni una bandeja",
+    "say": "JOSEJA: \"Pero si no sabes hacer ni una bandeja.\"",
+    "eff": 2,
+    "why": "Cis lo siente en el orgullo."
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 1,
+    "fx": {
+     "nextMiss": true
+    }
+   },
+   {
+    "n": "Me voy a Torrent",
+    "say": "JOSEJA: \"Me voy a Torrent.\"",
+    "eff": 0.5,
+    "why": "A Cis le da igual."
+   }
+  ]
+ },
+ "cis|gregor": {
+  "cis": [
+   {
+    "n": "Bizum bloqueado",
+    "say": "CIS: \"¿Me haces el Bizum de la cena? Ah, no, que lo tienes bloqueado.\"",
+    "eff": 2
+   },
+   {
+    "n": "Es que no es así",
+    "say": "CIS: \"Es que no es así.\"",
+    "eff": 1
+   },
+   {
+    "n": "¿Un truquet?",
+    "say": "CIS: \"¿Un truquet?\"",
+    "eff": 0.5,
+    "why": "Gregor juega con toda la calma, le gana y encima se relaja.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Mbappé es una mentira",
+    "say": "GREGOR: \"Mbappé es una mentira, solo sabe meter penaltis. Hasta Adeyemi es mejor.\"",
+    "eff": 2,
+    "why": "El madridista se pica."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Me voy a pescar",
+    "say": "GREGOR: \"Me voy a pescar.\"",
+    "eff": 0.5,
+    "why": "CIS: \"Qué bien vives.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "cis|javi": {
+  "cis": [
+   {
+    "n": "Yo ya llevo 12 horas",
+    "say": "CIS: \"Cuando tú apareces a las 23:30, yo ya llevo 12 horas currando.\"",
+    "eff": 2
+   },
+   {
+    "n": "No sabéis jugar al truc",
+    "say": "CIS: \"No sabéis ni jugar al truc.\"",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "CIS: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "Los dos son del Madrid y Javi se viene arriba.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 2,
+    "why": "Cis está ganando músculo, pero Javi le da una torta y lo pone en órbita."
+   },
+   {
+    "n": "Aparezco a las 23:30",
+    "say": "¡JAVI aparece a las 23:30!",
+    "eff": 1
+   },
+   {
+    "n": "Hala Madrid",
+    "say": "JAVI: \"Hala Madrid.\"",
+    "eff": 0.5,
+    "why": "Cis se viene arriba con él.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "cis|felix": {
+  "cis": [
+   {
+    "n": "Es que no es así",
+    "say": "CIS: \"Es que no es así.\"",
+    "eff": 2,
+    "why": "Félix se calienta discutiendo."
+   },
+   {
+    "n": "No sabéis jugar al truc",
+    "say": "CIS: \"No sabéis ni jugar al truc.\"",
+    "eff": 1
+   },
+   {
+    "n": "Mis horas en el hospi",
+    "say": "CIS: \"Hoy he hecho 12 horas.\"",
+    "eff": 0.5,
+    "why": "FÉLIX: \"Ñah.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "No puedes más de 5K",
+    "say": "FÉLIX: \"Pero si corres un 5K y no puedes más.\"",
+    "eff": 2
+   },
+   {
+    "n": "Pizza Connection",
+    "say": "FÉLIX: \"¿Hamburguesa para cenar? Yo prefiero Pizza Connection.\"",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "CIS: \"Pues no vengas.\"",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ]
+ },
+ "joseja|gregor": {
+  "joseja": [
+   {
+    "n": "¿Le enseñas a pescar?",
+    "say": "JOSEJA: \"Gregor, ¿le enseñas al niño a pescar?\"",
+    "eff": 2,
+    "why": "Gregor se ilusiona."
+   },
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 1
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 0.5,
+    "why": "Gregor aprovecha y se va a pescar.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "gregor": [
+   {
+    "n": "Duelo de barbas",
+    "say": "GREGOR propone un duelo de barbas.",
+    "eff": 2,
+    "why": "La puntiaguda contra la poblada. Joseja se pica."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1,
+    "why": "Ojo, que la sillita no cabe."
+   },
+   {
+    "n": "Me voy a pescar",
+    "say": "GREGOR: \"Me voy a pescar.\"",
+    "eff": 0.5,
+    "why": "Joseja ni se inmuta."
+   }
+  ]
+ },
+ "joseja|javi": {
+  "joseja": [
+   {
+    "n": "¿Cuándo sientas la cabeza?",
+    "say": "JOSEJA: \"Javi, ¿tú cuándo vas a sentar la cabeza?\"",
+    "eff": 2,
+    "why": "Al alma libre no le gusta nada la pregunta."
+   },
+   {
+    "n": "Foto del bebé",
+    "say": "JOSEJA enseña una foto del bebé.",
+    "eff": 1
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 0.5,
+    "why": "En desaparecer, Javi es el rey.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Aparezco a las 23:30",
+    "say": "¡JAVI aparece a las 23:30!",
+    "eff": 2,
+    "why": "Y despierta al bebé."
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1,
+    "why": "Joseja también es grande."
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 0.5,
+    "why": "Joseja tampoco mira el móvil."
+   }
+  ]
+ },
+ "joseja|felix": {
+  "joseja": [
+   {
+    "n": "Te dejo al bebé",
+    "say": "JOSEJA: \"Félix, te dejo al bebé esta noche, que llora cada dos horas.\"",
+    "eff": 2,
+    "why": "Adiós al sueño."
+   },
+   {
+    "n": "Pasapalabra es un timo",
+    "say": "JOSEJA: \"Félix, Pasapalabra es un timo de programa.\"",
+    "eff": 1
+   },
+   {
+    "n": "Desaparecer",
+    "say": "JOSEJA desaparece.",
+    "eff": 0.5,
+    "why": "Félix aprovecha para echarse la siesta.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "Hasta las 12",
+    "say": "FÉLIX: \"Mañana duermo hasta las 12.\"",
+    "eff": 2,
+    "why": "Al padre reciente le da envidia."
+   },
+   {
+    "n": "Pasapalabra con el bebé",
+    "say": "FÉLIX: \"Tráete al bebé a ver Pasapalabra conmigo.\"",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "A Joseja le da igual."
+   }
+  ]
+ },
+ "gregor|javi": {
+  "gregor": [
+   {
+    "n": "Allí no hay cobertura",
+    "say": "GREGOR: \"Javi, vente a pescar: allí no hay cobertura y no tienes que contestar a nadie.\"",
+    "eff": 2,
+    "why": "El plan perfecto para él."
+   },
+   {
+    "n": "Hyundai i20",
+    "say": "¡GREGOR embiste con su Hyundai i20!",
+    "eff": 1
+   },
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba.",
+    "eff": 0.5,
+    "why": "Javi se aburre y se va.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "javi": [
+   {
+    "n": "Mano sudada en el i20",
+    "say": "JAVI se apoya en el i20 con la mano sudada.",
+    "eff": 2
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 0.5,
+    "why": "Gregor ni se entera."
+   }
+  ]
+ },
+ "gregor|felix": {
+  "gregor": [
+   {
+    "n": "Eso sí es un coche",
+    "say": "GREGOR: \"El i20 sí que es un coche, no el Toreto.\"",
+    "eff": 2,
+    "why": "Pique de coches."
+   },
+   {
+    "n": "¿Vienes a pescar?",
+    "say": "GREGOR: \"Me voy a pescar, ¿vienes?\"",
+    "eff": 1
+   },
+   {
+    "n": "Peinarse la barba",
+    "say": "GREGOR se peina la barba.",
+    "eff": 0.5,
+    "why": "Félix aprovecha para echarse una siesta.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "El Toreto adelanta",
+    "say": "FÉLIX: \"El Toreto adelanta al i20.\"",
+    "eff": 2
+   },
+   {
+    "n": "Comido por las moscas",
+    "say": "FÉLIX: \"Con vosotros a pescar vuelvo comido por las moscas.\"",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "Gregor se va a pescar tan tranquilo."
+   }
+  ]
+ },
+ "javi|felix": {
+  "javi": [
+   {
+    "n": "Te saco de la cama",
+    "say": "JAVI se presenta en casa de Félix a las 23:30 y lo saca de la cama.",
+    "eff": 2
+   },
+   {
+    "n": "Sacar músculo",
+    "say": "JAVI saca músculo.",
+    "eff": 1
+   },
+   {
+    "n": "Visto y no contesto",
+    "say": "JAVI deja el mensaje en visto.",
+    "eff": 0.5,
+    "why": "Félix tampoco contesta.",
+    "fx": {
+     "foeHeal": 12
+    }
+   }
+  ],
+  "felix": [
+   {
+    "n": "El pelo de hace 15 años",
+    "say": "FÉLIX: \"Llevas el mismo pelo que hace 15 años.\"",
+    "eff": 2
+   },
+   {
+    "n": "Toreto",
+    "say": "¡FÉLIX llega con el Toreto!",
+    "eff": 1
+   },
+   {
+    "n": "Ñah, yo paso",
+    "say": "FÉLIX: \"Ñah, yo paso.\"",
+    "eff": 0.5,
+    "why": "Alma libre: le da igual."
+   }
+  ]
+ }
+}
