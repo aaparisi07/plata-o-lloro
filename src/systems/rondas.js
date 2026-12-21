@@ -6,7 +6,8 @@
 // un jugador distinto, por turnos) y quien no acierta pierde una vida. El reparto de 1 es "la de la frente":
 // ves las cartas de los demás y no la tuya, y se dice GANO o PIERDO.
 //
-// Las manías de cada personaje se aplican SIEMPRE, lleve el personaje la máquina o el jugador:
+// Las manías de cada personaje se aplican SIEMPRE, lleve el personaje la máquina o el jugador
+// (salvo la de Alex, Ra y Alvarito, que desde la fase 4 solo toca la apuesta: las cartas las echan libres):
 // bidOptions()/playOptions() devuelven qué se puede elegir, qué es obligado y la frase cuando algo se bloquea,
 // y tanto la IA (decide) como la escena solo pueden hacer lo que esas opciones dejan.
 
@@ -51,6 +52,7 @@ export function newGame(rd, chars, opts = {}) {
     lives: chars.map(() => rd.rules.vidas),
     cycle: 0, opener: Math.floor(rng() * chars.length),
     over: false, winner: null, log: [], dealNo: 0,
+    events: [], // para la escena: apuestas, cartas echadas y bazas (globos y piques); el simulador no las mira
   };
   startDeal(g);
   return g;
@@ -79,6 +81,11 @@ export function startDeal(g) {
 }
 
 // quién tiene que decidir ahora (null si el reparto ha acabado)
+export function trickOpener(g) {
+  const d = g.deal;
+  return d.order[d.trick.k % d.order.length];
+}
+
 export function actor(g) {
   const d = g.deal;
   if (g.over || d.phase === 'done') return null;
@@ -158,11 +165,7 @@ export function playOptions(g, seat) {
     const high = byVal[byVal.length - 1];
     if (valueOf(hand[high]) > topV) only(high);
   }
-  if (m.type === 'aCero') {
-    // la más alta que no gane la baza; si todas ganan, la más baja
-    const lose = byVal.filter((i) => top && valueOf(hand[i]) <= topV);
-    only(lose.length ? lose[lose.length - 1] : byVal[0]);
-  }
+  // aCero (Alex, Ra, Alvarito): sin bloqueo de cartas (docs/fase4.md, 5.2). La máquina juega a no ganar (logicCard).
   if (m.type === 'inconsciente' && !needs(g, seat) && hand.length > 1) {
     // Javi: si ya no necesita bazas, en vez de la más baja echa un 6 o un 7 (o la del medio)
     const six = byVal.find((i) => !hand[i].joker && (hand[i].rank === 7 || hand[i].rank === 6));
@@ -191,6 +194,7 @@ export function apply(g, seat, action) {
     if (!v) return false;
     d.bids[seat] = v.n;
     d.bidIdx++;
+    g.events.push({ type: 'bid', seat, n: v.n, frente: d.frente });
     g.log.push(d.frente ? fmt(rd.ui.saysFrente, { name: g.names[seat], word: v.n ? rd.ui.gano : rd.ui.pierdo })
       : fmt(rd.ui.says, { name: g.names[seat], n: v.n }));
     if (d.bidIdx >= d.order.length) {
@@ -208,10 +212,17 @@ export function apply(g, seat, action) {
     if (m.type === 'bebe' && g.rng() < rd.ai.josejaRandom) {
       c = o.cards[Math.floor(g.rng() * o.cards.length)];
       g.log.push(`${g.names[seat]}: ${m.line}`);
+      g.events.push({ type: 'say', seat, line: m.line });
     }
+    const needed = needs(g, seat);
+    const prev = topPlay(g);
     const [card] = d.cards[seat].splice(c.i, 1);
     d.trick.plays.push({ seat, card });
     g.log.push(fmt(rd.ui.plays, { name: g.names[seat], card: cardText(rd, card) }));
+    // si pasa a ganar la baza, a quién se la quita (y si ese la necesitaba)
+    const isTop = topPlay(g).seat === seat;
+    if (isTop && prev) (d.trick.beats ||= {})[seat] = { victim: prev.seat, needed: needs(g, prev.seat) };
+    g.events.push({ type: 'play', seat, card, needed, top: isTop, last: d.trick.plays.length === d.order.length });
     if (d.trick.plays.length === d.order.length) closeTrick(g);
     return true;
   }
@@ -223,6 +234,8 @@ function closeTrick(g) {
   const w = topPlay(g).seat;
   d.won[w]++;
   d.tricks.push({ plays: d.trick.plays, winner: w });
+  const beat = d.trick.beats && d.trick.beats[w];
+  g.events.push({ type: 'trick', winner: w, victim: beat ? beat.victim : null, victimNeeded: !!(beat && beat.needed) });
   g.log.push(fmt(g.rd.ui.trick, { name: g.names[w] }));
   d.trick = { k: d.trick.k + 1, plays: [] };
   if (d.trick.k >= d.size) endDeal(g);

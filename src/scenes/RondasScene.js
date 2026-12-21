@@ -6,16 +6,20 @@ import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
+import { Bubbles } from '../systems/bubbles.js';
 import {
-  newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, topPlay, valueOf,
+  newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, trickOpener,
 } from '../systems/rondas.js';
 
-// LAS RONDAS (docs/fase3.md, sección 6). chars = [tú, ...los demás]; los demás van en círculo arriba
-// con su nombre, sus vidas y "apuesta / ganadas"; tus cartas abajo a la izquierda y las apuestas a la derecha.
-// Tus manías también cuentan: lo prohibido sale en gris y al pulsarlo sale la frase del personaje.
+// LAS RONDAS (docs/fase3.md, sección 6, y docs/fase4.md, sección 5). chars = [tú, ...los demás].
+// La mesa es una fila de izquierda a derecha en el orden de juego del reparto (con más de 5, dos filas
+// que se leen seguidas). Cada uno lleva debajo su nombre, sus vidas, "apuesta/ganadas" y su carta jugada;
+// la flecha ▼ marca a quien le toca y la ficha amarilla al que abre la baza. Tu mano va abajo, en grande.
+// Las apuestas salen en globo grande; los piques y los rezos, en globo pequeño que no para el juego.
+// La caja de abajo cuenta solo la partida; B enseña el historial del reparto.
 // Si te eliminan, el resto se juega solo (B para acelerar). Al acabar llama a onEnd({ win, winner }).
 
-const SUIT_LETTER = { oros: 'O', copas: 'C', espadas: 'E', bastos: 'B' };
+const SAY_RE = /^[^\s:]+: /; // "NOMBRE: frase" va en globo, no en la caja de abajo
 
 export default class RondasScene extends Phaser.Scene {
   constructor() { super('Rondas'); }
@@ -23,22 +27,69 @@ export default class RondasScene extends Phaser.Scene {
   init({ chars, onEnd }) {
     this.rd = data.rondas;
     this.U = this.rd.ui;
+    this.B = data.banter?.rondas || {};
     this.onEnd = onEnd;
     this.g = newGame(this.rd, chars, { names: chars.map((c) => charName(c)) });
     this.phase = 'play'; // play | summary | sim | end
     this.sel = 0;
-    this.say = '';
     this.optsKey = '';
     this.aiAt = 0;
     this.fast = false;
     this.outSaid = new Set();
+    this.history = null;
+    this.dealLogStart = 0;
+    this.dealSeen = this.g.dealNo;
   }
 
   create() {
     this.cameras.main.setBackgroundColor('#1d3a4a');
-    this.layer = this.add.container(0, Math.max(0, Math.floor((H - 180) / 2)));
+    this.layer = this.add.container(0, 0);
+    this.bubbles = new Bubbles(this, { depth: 100, place: (it, w, h) => this.placeBubble(it, w, h) });
     this.aiAt = this.time.now + 600;
+    this.layout();
     this.redraw();
+  }
+
+  // ---------- sitio de cada uno ----------
+
+  // orden de la fila: el de juego del reparto y, al final, los eliminados
+  rowSeats() {
+    const g = this.g, d = g.deal;
+    return [...d.order, ...g.chars.map((_, s) => s).filter((s) => !d.order.includes(s))];
+  }
+
+  layout() {
+    const seats = this.rowSeats();
+    const n = seats.length;
+    const rows = n > 5 ? 2 : 1;
+    const per = Math.ceil(n / rows);
+    // cartas grandes con una fila, o con dos si la pantalla es alta (móvil en vertical)
+    const big = rows === 1 || H - 104 - rows * 76 >= 60;
+    const slotW = Math.min(76, Math.floor((W - 4) / per));
+    const slotH = big ? 76 : 66;
+    const cw = big ? 30 : 24, ch = big ? 40 : 32;
+    const rowsH = rows * slotH;
+    // centrado en el hueco de arriba, dejando sitio debajo para los globos
+    const free = H - 90 - 14 - rowsH;
+    const top = 14 + Math.max(0, Math.floor((free - 44) / 3));
+    const x0 = Math.floor((W - per * slotW) / 2);
+    this.L = { top, rowsEnd: top + rowsH, slotW, slotH, cw, ch, logY: H - 88, handY: H - 50 };
+    this.pos = {};
+    seats.forEach((s, i) => {
+      const r = Math.floor(i / per), c = i % per;
+      this.pos[s] = { x: x0 + c * slotW + Math.floor(slotW / 2), y: top + r * slotH, row: r };
+    });
+    this.layoutKey = `${this.g.dealNo}|${seats.join(',')}`;
+  }
+
+  // el globo va debajo de la fila (no tapa ninguna carta), con la colita hacia la columna de quien habla
+  placeBubble(it, w, h) {
+    const L = this.L;
+    const p = this.pos[it.who] || { x: W / 2 };
+    const x = Math.max(2, Math.min(W - 2 - w, p.x - w / 2));
+    let y = L.rowsEnd + 6;
+    if (y + h > L.handY - 4) y = L.handY - 4 - h;
+    return { x, y, tx: p.x, ty: L.rowsEnd };
   }
 
   // ---------- pintar ----------
@@ -63,70 +114,86 @@ export default class RondasScene extends Phaser.Scene {
     }));
   }
 
-  // dónde va cada uno de los demás: en arco por arriba, de izquierda a derecha
-  slots() {
-    const others = this.g.chars.map((_, s) => s).filter((s) => s !== 0);
-    const k = others.length;
-    return others.map((s, i) => {
-      const a = Math.PI + ((i + 1) * Math.PI) / (k + 1);
-      const r = k > 5 && i % 2 ? 0.6 : 1; // con mucha gente, uno sí y otro no más adentro
-      return { s, x: 160 + Math.cos(a) * 138 * r, y: 92 + Math.sin(a) * 80 * r };
-    });
-  }
-
   redraw() {
     this.layer.removeAll(true);
     const g = this.g, d = g.deal, U = this.U;
+    if (this.layoutKey !== `${g.dealNo}|${this.rowSeats().join(',')}`) this.layout();
+    const L = this.L;
     const o = this.opts;
     const myTurn = this.phase === 'play' && o && o.seat === 0;
     const plays = d.trick.plays;
-    const shown = plays.length || !d.tricks.length ? plays : d.tricks[d.tricks.length - 1].plays; // la última baza se queda a la vista
+    const last = d.tricks[d.tricks.length - 1];
+    const showingLast = !plays.length && !!last; // la última baza se queda a la vista hasta que se echa otra
+    const shown = showingLast ? last.plays : plays;
     const playOf = (s) => shown.find((p) => p.seat === s);
+    const turn = ['play', 'sim'].includes(this.phase) ? actor(g) : null;
+    const opener = d.phase === 'play' ? trickOpener(g) : d.phase === 'bid' ? d.order[0] : null;
+    const vidas = this.rd.rules.vidas;
 
-    // los demás
-    this.slots().forEach(({ s, x, y }) => {
+    // barra de arriba
+    this.text(4, 2, U.title, COLORS.acc);
+    this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : U.historyHint, COLORS.soft).setOrigin(1, 0);
+
+    // la fila
+    this.rowSeats().forEach((s) => {
+      const { x, y } = this.pos[s];
       const alive = isAlive(g, s);
-      const col = !alive ? '#6c6577' : actor(g) === s && this.phase === 'play' ? COLORS.acc : COLORS.ink;
-      this.text(x, y - 8, g.names[s].slice(0, 8), col).setOrigin(0.5, 0);
-      for (let v = 0; v < this.rd.rules.vidas; v++) this.heart(x - 18 + v * 9, y + 2, g.lives[s] > v);
-      if (alive && d.bids[s] !== null) this.text(x + 2, y + 1, `${d.bids[s]}/${d.won[s]}`, COLORS.soft);
-      // la de la frente: las de los demás se ven
-      if (d.frente && alive && d.cards[s][0] && d.phase !== 'done') this.card(x - 8, y + 11, d.cards[s][0]);
+      const inDeal = d.order.includes(s);
+      if (turn === s) this.text(x, y, '▼', COLORS.acc).setOrigin(0.5, 0);
+      const col = !alive ? '#6c6577' : turn === s ? COLORS.acc : s === 0 ? '#9fe6ff' : COLORS.ink;
+      this.text(x, y + 9, g.names[s].slice(0, Math.max(8, Math.floor(L.slotW / 8))), col).setOrigin(0.5, 0);
+      // ficha del que abre, vidas y apuesta/ganadas
+      const hasBid = alive && inDeal && d.bids[s] !== null;
+      const lineW = 6 + vidas * 9 + (hasBid ? 26 : 0);
+      let lx = x - Math.floor(lineW / 2);
+      if (s === opener && alive) {
+        const chip = this.add.graphics();
+        chip.fillStyle(0x14101e).fillCircle(lx + 2, y + 22, 3).fillStyle(0xffcf3f).fillCircle(lx + 2, y + 22, 2);
+        this.layer.add(chip);
+      }
+      lx += 6;
+      for (let v = 0; v < vidas; v++) this.heart(lx + v * 9, y + 19, g.lives[s] > v);
+      lx += vidas * 9 + 2;
+      if (hasBid) this.text(lx, y + 18, `${d.bids[s]}/${d.won[s]}`, COLORS.soft);
+      // su carta: la jugada, o en la de la frente la que lleva en la frente (la tuya no la ves)
+      const cx = x - Math.floor(L.cw / 2), cy = y + 30;
       const p = playOf(s);
-      if (p) this.card(x + (160 - x) * 0.35 - 8, y + 11 + (70 - y) * 0.25, p.card);
+      if (p) this.card(cx, cy, p.card, { w: L.cw, h: L.ch, sel: showingLast && last.winner === s });
+      else if (d.frente && alive && inDeal && d.cards[s][0] && d.phase !== 'done') this.card(cx, cy, d.cards[s][0], { w: L.cw, h: L.ch, back: s === 0 });
+      else if (alive && inDeal) {
+        const slot = this.add.graphics();
+        slot.lineStyle(1, 0x2e5a6e).strokeRect(cx + 0.5, cy + 0.5, L.cw - 1, L.ch - 1);
+        this.layer.add(slot);
+      }
     });
 
-    // tú
-    const mine = playOf(0);
-    if (mine) this.card(152, 96, mine.card, { sel: d.phase === 'done' && topPlay(g)?.seat === 0 });
-    this.text(4, 118, g.names[0], isAlive(g, 0) ? COLORS.acc : '#6c6577');
-    for (let v = 0; v < this.rd.rules.vidas; v++) this.heart(4 + g.names[0].length * 8 + 4 + v * 9, 119, g.lives[0] > v);
-    if (d.bids[0] !== null) this.text(4 + g.names[0].length * 8 + 26, 118, `${d.bids[0]}/${d.won[0]}`, COLORS.soft);
+    // la caja de abajo: lo que pasa en la partida
+    this.layer.add(drawBox(this.add.graphics(), 2, L.logY, W - 4, 34));
+    const t = this.text(8, L.logY + 6, '').setWordWrapWidth(W - 16, true).setLineSpacing(2);
+    const rows = t.getWrappedText(this.gameLog().slice(-4).join('\n'));
+    t.setText(rows.slice(-2).join('\n'));
 
-    // tus cartas (en la frente, la tuya boca abajo)
+    // tu mano, en grande
     if (isAlive(g, 0)) {
       d.cards[0].forEach((c, i) => {
         const oc = myTurn && o.kind === 'card' ? o.cards[i] : null;
         const on = myTurn && o.kind === 'card' && !o.random && i === this.sel;
-        this.card(4 + i * 27, 133 - (on ? 3 : 0), c, {
-          w: 24, h: 32, back: d.frente && d.phase !== 'done', gray: oc ? !oc.enabled : false, sel: on, forced: oc?.forced,
+        this.card(4 + i * 37, L.handY - (on ? 4 : 0), c, {
+          w: 34, h: 44, back: d.frente && d.phase !== 'done', gray: oc ? !oc.enabled : false, sel: on, forced: oc?.forced,
         });
       });
     }
-
-    // panel de la derecha: lo último que ha pasado y las apuestas
-    this.layer.add(drawBox(this.add.graphics(), 140, 116, W - 142, 62));
-    const lines = this.say ? [this.say] : g.log.slice(-2);
-    const t = this.text(146, 121, '').setWordWrapWidth(W - 154, true).setLineSpacing(2);
-    const rows = t.getWrappedText(lines.join('\n'));
-    const room = 5;
-    t.setText((this.say ? rows.slice(0, room) : rows.slice(-room)).join('\n'));
-    if (this.say) t.setColor(COLORS.acc);
     if (myTurn && o.kind === 'bid' && this.betsVisible()) this.drawBids(o);
-    if (this.phase === 'sim') this.text(W - 8, 4, this.fast ? U.fast : '', COLORS.acc).setOrigin(1, 0);
 
     if (this.phase === 'summary') this.drawSummary();
     if (this.phase === 'end') this.drawEnd();
+    if (this.history) this.drawHistory();
+    this.bubbles.setHidden(!!this.history);
+  }
+
+  // el log sin las frases de los personajes (esas van en globo)
+  gameLog() {
+    return this.g.log.filter((l) => !SAY_RE.test(l));
   }
 
   // Gregor (calma): las apuestas salen tras 1,8 s, también si lo llevas tú
@@ -134,36 +201,38 @@ export default class RondasScene extends Phaser.Scene {
     return maniaOf(this.g, 0).type !== 'calma' || this.time.now - this.turnAt >= this.rd.ai.gregorThinkMs;
   }
 
-  // el selector de apuesta va en el centro de la mesa, que mientras se apuesta está vacío
+  // el selector de apuesta va a la derecha de tu mano
   drawBids(o) {
     const d = this.g.deal;
-    const U = this.U;
+    const U = this.U, L = this.L;
     const vals = d.frente ? [...o.values].reverse() : o.values; // en la frente: GANO / PIERDO
-    const bw = d.frente ? 64 : 18;
-    const total = vals.length * (bw + 4) - 4;
-    const x0 = Math.round(W / 2 - total / 2);
-    const y = 94;
-    this.layer.add(drawBox(this.add.graphics(), 56, y - 16, W - 112, 42));
-    this.text(W / 2, y - 10, d.frente ? U.bidFrente : U.bidTitle, COLORS.soft).setOrigin(0.5, 0);
+    const x0 = 4 + Math.max(1, d.cards[0].length) * 37 + 4;
+    const room = W - 4 - x0;
+    const bw = d.frente ? Math.floor((room - 4) / 2) : Math.min(18, Math.floor((room + 4) / vals.length) - 4);
+    const title = this.text(x0, L.handY, '', COLORS.soft).setWordWrapWidth(room, true);
+    title.setText(title.getWrappedText(d.frente ? U.bidFrente : U.bidTitle).slice(0, 2).join('\n'));
+    const y = L.handY + 24;
     vals.forEach((v, k) => {
       const x = x0 + k * (bw + 4);
       const on = k === this.sel;
       const g = this.add.graphics();
-      g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(x - 1, y + 3, bw + 2, 16);
-      g.fillStyle(!v.enabled ? 0x55505e : v.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y + 4, bw, 14);
+      g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(x - 1, y - 1, bw + 2, 18);
+      g.fillStyle(!v.enabled ? 0x55505e : v.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, bw, 16);
       this.layer.add(g);
       const label = d.frente ? (v.n ? U.gano : U.pierdo) : String(v.n);
-      this.text(x + bw / 2, y + 7, label, v.enabled ? COLORS.ink : '#8b8794').setOrigin(0.5, 0);
+      this.text(x + bw / 2, y + 4, label, v.enabled ? COLORS.ink : '#8b8794').setOrigin(0.5, 0);
     });
   }
 
   drawSummary() {
     const g = this.g, d = g.deal, U = this.U;
     const n = d.order.length;
-    this.layer.add(drawBox(this.add.graphics(), 20, 8, W - 40, 22 + n * 10 + 22));
-    this.text(28, 14, U.summary, COLORS.acc);
+    const bh = 22 + n * 10 + 22;
+    const y0 = Math.max(8, Math.floor((this.L.handY - bh) / 2));
+    this.layer.add(drawBox(this.add.graphics(), 20, y0, W - 40, bh));
+    this.text(28, y0 + 6, U.summary, COLORS.acc);
     d.order.forEach((s, i) => {
-      const y = 26 + i * 10;
+      const y = y0 + 18 + i * 10;
       const lost = d.summary.losers.some((l) => l.seat === s);
       const out = d.summary.out.includes(s);
       this.text(28, y, g.names[s], out ? '#ff6b6b' : lost ? '#ffb3b3' : COLORS.ink);
@@ -172,22 +241,81 @@ export default class RondasScene extends Phaser.Scene {
       if (out) this.text(196, y, U.outShort, '#ff6b6b');
     });
     const foot = d.summary.repeat ? U.allOut : !d.summary.losers.length ? U.nobody : U.next;
-    const f = this.text(28, 26 + n * 10 + 2, '', COLORS.acc).setWordWrapWidth(W - 60, true);
+    const f = this.text(28, y0 + 18 + n * 10 + 2, '', COLORS.acc).setWordWrapWidth(W - 60, true);
     f.setText(f.getWrappedText(foot).slice(0, 2).join('\n'));
   }
 
   drawEnd() {
     const g = this.g;
-    this.layer.add(drawBox(this.add.graphics(), 40, 50, W - 80, 40));
-    this.text(W / 2, 58, fmt(this.U.winner, { name: g.names[g.winner] }), COLORS.acc).setOrigin(0.5, 0);
-    this.text(W / 2, 72, this.U.end).setOrigin(0.5, 0);
-    if (blink(this.time.now)) this.text(W - 50, 80, '▼', COLORS.acc);
+    const y0 = Math.floor(this.L.handY / 2) - 20;
+    this.layer.add(drawBox(this.add.graphics(), 40, y0, W - 80, 40));
+    this.text(W / 2, y0 + 8, fmt(this.U.winner, { name: g.names[g.winner] }), COLORS.acc).setOrigin(0.5, 0);
+    this.text(W / 2, y0 + 22, this.U.end).setOrigin(0.5, 0);
+    if (blink(this.time.now)) this.text(W - 50, y0 + 30, '▼', COLORS.acc);
+  }
+
+  // B: todo lo que se ha dicho y echado en este reparto
+  drawHistory() {
+    const lines = this.g.log.slice(this.dealLogStart);
+    if (!lines.length) lines.push('—');
+    this.layer.add(drawBox(this.add.graphics(), 4, 4, W - 8, H - 8));
+    this.text(12, 10, this.U.history, COLORS.acc);
+    this.text(W - 12, 10, this.U.historyHelp, COLORS.soft).setOrigin(1, 0);
+    const t = this.text(12, 24, '').setWordWrapWidth(W - 24, true).setLineSpacing(2);
+    const rows = t.getWrappedText(lines.join('\n'));
+    const fit = Math.floor((H - 34) / 10);
+    const max = Math.max(0, rows.length - fit);
+    this.history.scroll = Math.max(0, Math.min(max, this.history.scroll ?? max));
+    t.setText(rows.slice(this.history.scroll, this.history.scroll + fit).join('\n'));
+  }
+
+  // ---------- globos ----------
+
+  pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // lo que ha pasado en el motor: apuestas (globo grande), rezos, piques y manías (pequeño)
+  takeEvents() {
+    const g = this.g;
+    const evs = g.events.splice(0);
+    const sim = this.phase === 'sim';
+    if (sim && this.fast) return;
+    const R = this.B.rezo;
+    const pique = (s) => maniaOf(g, s).type === 'pique';
+    evs.forEach((ev) => {
+      if (ev.type === 'bid' && !sim) {
+        const text = ev.frente ? fmt(this.U.bidSayFrente, { word: ev.n ? this.U.gano : this.U.pierdo }) : fmt(this.U.bidSay, { n: ev.n });
+        this.bubbles.say(ev.seat, text, { big: true, wait: ev.seat === 0 ? 900 : 1500, name: g.names[ev.seat] });
+      }
+      if (ev.type === 'say') this.bubbles.say(ev.seat, ev.line, { name: g.names[ev.seat] });
+      // Alex, Ra y Alvarito echan una del 7 al 11 sin querer ganar y va ganando: rezan antes de que se cierre
+      if (ev.type === 'play' && R && R.who.includes(g.chars[ev.seat]) && !ev.needed && ev.top && !ev.last
+        && !ev.card.joker && ev.card.rank >= 7 && ev.card.rank <= 11) {
+        this.bubbles.say(ev.seat, this.pick(R.lines), { name: g.names[ev.seat] });
+      }
+      // Villa, Juan o Cis le quitan a otro de los tres una baza que necesitaba
+      if (ev.type === 'trick' && ev.victim !== null && ev.victimNeeded && pique(ev.winner) && pique(ev.victim) && this.B.piqueGanador) {
+        this.bubbles.say(ev.winner, this.pick(this.B.piqueGanador), { name: g.names[ev.winner] });
+        this.bubbles.say(ev.victim, this.pick(this.B.piqueAfectado), { name: g.names[ev.victim], wait: 2400 });
+      }
+    });
+  }
+
+  // tu manía o por qué no puedes: en globo pequeño encima de ti, hasta que decides
+  mySay(line) {
+    if (!line) return;
+    this.bubbles.clearSticky();
+    this.bubbles.say(0, line, { name: this.g.names[0], wait: 'sticky' });
   }
 
   // ---------- flujo ----------
 
   refreshOptions() {
     const g = this.g;
+    if (g.dealNo !== this.dealSeen) {
+      this.dealSeen = g.dealNo;
+      const head = this.U.deal.split('{')[0];
+      this.dealLogStart = Math.max(0, g.log.map((l) => l.startsWith(head)).lastIndexOf(true));
+    }
     const s = actor(g);
     if (s === null) { this.opts = null; return; }
     const o = options(g, s);
@@ -205,13 +333,13 @@ export default class RondasScene extends Phaser.Scene {
         const f = o.cards.findIndex((c) => c.forced && c.enabled);
         this.sel = f >= 0 ? f : Math.max(0, o.cards.findIndex((c) => c.enabled));
       }
-      const line = o.lines[0] || (o.random ? maniaOf(g, 0).line : null);
-      this.say = line ? `${g.names[0]}: ${line}` : '';
+      this.mySay(o.lines[0] || (o.random ? maniaOf(g, 0).line : null));
     }
   }
 
   afterMove() {
     const g = this.g;
+    this.takeEvents();
     if (g.deal.phase === 'done') {
       // el chat comenta las eliminaciones
       g.deal.summary.out.forEach((s) => {
@@ -235,15 +363,14 @@ export default class RondasScene extends Phaser.Scene {
   playerAct(a) {
     if (!apply(this.g, 0, a)) { sfx.bump(); return; }
     sfx.confirm();
-    this.say = '';
+    this.bubbles.clearSticky();
     this.aiAt = this.time.now;
     this.afterMove();
   }
 
   blocked(reason) {
     sfx.bump();
-    this.say = `${this.g.names[0]}: ${reason || maniaOf(this.g, 0).line || ''}`;
-    this.redraw();
+    this.mySay(reason || maniaOf(this.g, 0).line || '');
   }
 
   finish() {
@@ -257,6 +384,14 @@ export default class RondasScene extends Phaser.Scene {
 
   update(time) {
     const g = this.g;
+    this.bubbles.update(time);
+
+    if (this.history) {
+      if (input.dir === 'up') { this.history.scroll -= 3; this.redraw(); }
+      if (input.dir === 'down') { this.history.scroll += 3; this.redraw(); }
+      if (input.b || input.a) { this.history = null; sfx.cursor(); this.redraw(); }
+      return;
+    }
 
     if (this.phase === 'end') {
       if (blink(time) !== this.lastBlink) { this.lastBlink = blink(time); this.redraw(); }
@@ -264,14 +399,25 @@ export default class RondasScene extends Phaser.Scene {
       return;
     }
 
+    // B: historial del reparto (en la partida sola, B acelera)
+    if (input.b && this.phase !== 'sim') { this.history = {}; sfx.cursor(); this.redraw(); return; }
+
+    // las apuestas en globo grande paran la mesa un momento (A las adelanta)
+    if (this.bubbles.blocking) {
+      if (input.a) this.bubbles.skip();
+      this.aiAt = time;
+      return;
+    }
+
     if (this.phase === 'summary') {
       if (!input.a) return;
       sfx.confirm();
+      this.bubbles.clear();
       if (g.over) { this.phase = 'end'; sfx.fanfare(); this.redraw(); return; }
       nextDeal(g);
       // si te han eliminado, el resto de la partida se juega solo
       this.phase = isAlive(g, 0) ? 'play' : 'sim';
-      if (this.phase === 'sim') this.say = this.U.youOut;
+      if (this.phase === 'sim') this.bubbles.say(0, this.U.youOut, { wait: 3000 });
       this.aiAt = time + 400;
       this.refreshOptions();
       this.redraw();
@@ -280,9 +426,10 @@ export default class RondasScene extends Phaser.Scene {
 
     if (this.phase === 'sim') {
       if (input.b) { this.fast = !this.fast; sfx.cursor(); }
-      if (time - this.aiAt < (this.fast ? 40 : 220)) return;
+      if (time - this.aiAt < (this.fast ? 40 : 320)) return;
       this.aiAt = time;
       step(g);
+      this.takeEvents();
       if (g.deal.phase === 'done') {
         this.afterMove();
         if (!g.over) { nextDeal(g); }

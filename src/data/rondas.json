@@ -58,6 +58,11 @@
     "end": "A para seguir",
     "comodin": "COMODÍN",
     "as": "AS",
-    "joker": "Comodín"
+    "joker": "Comodín",
+    "historyHint": "B: historial",
+    "history": "HISTORIAL DEL REPARTO",
+    "historyHelp": "B: cerrar",
+    "bidSay": "Digo {n}.",
+    "bidSayFrente": "¡{word}!"
   }
 }

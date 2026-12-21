@@ -57,6 +57,6 @@
   "rondas": {
     "piqueGanador": ["JAJAJAJA, ¡toma!", "¿Esa la querías? Pues no."],
     "piqueAfectado": ["¡AAAAAAHHH, ES QUE ERES TONTO! ¿NO SABES JUGAR O QUÉ?", "¡¿PERO POR QUÉ ME LA MATAS?!", "¡QUE TÚ NO LA NECESITABAS, ANIMAL!"],
-    "rezo": { "who": ["alex", "ra", "alvarito"], "lines": ["Por favor que alguien la mate…", "Virgencita, que me la maten.", "Matadla, por lo que más queráis."] }
+    "rezo": { "who": ["alex", "ra", "alvarito"], "lines": ["Por favor que alguien la mate…", "Virgencita, que me la maten.", "🙏", "Matadla, por lo que más queráis."] }
   }
 }

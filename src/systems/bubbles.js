@@ -11,6 +11,33 @@ import { addText } from './dialog.js';
 
 const INK = '#14101e';
 
+// textos que la fuente no tiene (emojis) y se dibujan en píxeles: # borde, s piel, d raya, b manga
+const ICONS = {
+  '🙏': [
+    '....###....',
+    '...#sds#...',
+    '...#sds#...',
+    '...#sds#...',
+    '..#ssdss#..',
+    '..#ssdss#..',
+    '.#sssdsss#.',
+    '.#sssdsss#.',
+    '.#sssdsss#.',
+    '#ssssdssss#',
+    '#bbbb#bbbb#',
+    '#bbbb#bbbb#',
+    '###########',
+  ],
+};
+const ICON_COL = { '#': 0x14101e, s: 0xf2c28b, d: 0xb07a4a, b: 0x3d6fd6 };
+
+function iconGraphics(sc, rows, k = 2) {
+  const g = sc.add.graphics();
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ICON_COL[ch] !== undefined) g.fillStyle(ICON_COL[ch]).fillRect(x * k, y * k, k, k); }));
+  g.width = rows[0].length * k; g.height = rows.length * k;
+  return g;
+}
+
 export class Bubbles {
   constructor(scene, { depth = 8000, place, scroll = false } = {}) {
     this.scene = scene;
@@ -41,6 +68,11 @@ export class Bubbles {
   // A: se quita el globo grande que espera
   dismiss() {
     if (this.waitingA) this.hide();
+  }
+
+  // A con un globo grande con tiempo: se adelanta
+  skip() {
+    if (this.cur && this.cur.big) this.hide();
   }
 
   // el consejo se va cuando el jugador decide
@@ -79,7 +111,9 @@ export class Bubbles {
   show(item, time) {
     const sc = this.scene;
     const pad = item.big ? 5 : 4;
-    const body = addText(sc, 0, 0, item.text, INK).setShadow(0, 0, INK, 0).setWordWrapWidth(item.maxW - pad * 2, true).setLineSpacing(2);
+    const icon = ICONS[item.text.trim()];
+    const body = icon ? iconGraphics(sc, icon)
+      : addText(sc, 0, 0, item.text, INK).setShadow(0, 0, INK, 0).setWordWrapWidth(item.maxW - pad * 2, true).setLineSpacing(2);
     let nameT = null;
     if (item.name) nameT = addText(sc, 0, 0, item.name, '#7a3e9a').setShadow(0, 0, INK, 0);
     const w = Math.max(body.width, nameT ? nameT.width : 0) + pad * 2;
