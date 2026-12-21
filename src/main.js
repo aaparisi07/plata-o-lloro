@@ -16,6 +16,8 @@ import FutbolinScene from './scenes/FutbolinScene.js';
 import RondasScene from './scenes/RondasScene.js';
 import PhoneScene from './scenes/PhoneScene.js';
 import CocinaScene from './scenes/CocinaScene.js';
+import MezclaScene from './scenes/MezclaScene.js';
+import BusScene from './scenes/BusScene.js';
 import { setupChat } from './systems/chat.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
@@ -58,7 +60,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, PhoneScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, PhoneScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());

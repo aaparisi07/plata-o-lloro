@@ -12,12 +12,14 @@ const B_KEYS = ['Escape', 'KeyX', 'Backspace'];
 
 const held = { up: false, down: false, left: false, right: false };
 let pressA = false, pressB = false, pressDir = null;
+let holdA = false; // A mantenido (llenar las garrafas)
 
 export const input = {
   held,
   get a() { return pressA; },
   get b() { return pressB; },
   get dir() { return pressDir; },
+  get holdA() { return holdA; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
   endFrame() { pressA = false; pressB = false; pressDir = null; },
@@ -29,22 +31,22 @@ export function setupInput(gameEl) {
   addEventListener('keydown', (e) => {
     const k = KEYS[e.code];
     if (k) { held[k] = true; if (!e.repeat) pressDir = k; e.preventDefault(); }
-    if (A_KEYS.includes(e.code)) { if (!e.repeat) pressA = true; e.preventDefault(); }
+    if (A_KEYS.includes(e.code)) { if (!e.repeat) pressA = true; holdA = true; e.preventDefault(); }
     if (B_KEYS.includes(e.code)) { if (!e.repeat) pressB = true; e.preventDefault(); }
     initAudio();
   });
-  addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) held[k] = false; });
-  addEventListener('blur', () => { for (const k in held) held[k] = false; });
+  addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) held[k] = false; if (A_KEYS.includes(e.code)) holdA = false; });
+  addEventListener('blur', () => { for (const k in held) held[k] = false; holdA = false; });
 
   for (const btn of document.querySelectorAll('[data-k]')) {
     const k = btn.dataset.k;
     const down = (e) => {
       e.preventDefault(); btn.classList.add('on'); initAudio();
-      if (k === 'a') pressA = true;
+      if (k === 'a') { pressA = true; holdA = true; }
       else if (k === 'b') pressB = true;
       else { held[k] = true; pressDir = k; }
     };
-    const up = () => { btn.classList.remove('on'); if (k in held) held[k] = false; };
+    const up = () => { btn.classList.remove('on'); if (k in held) held[k] = false; if (k === 'a') holdA = false; };
     btn.addEventListener('pointerdown', down);
     btn.addEventListener('pointerup', up);
     btn.addEventListener('pointerleave', up);
@@ -52,5 +54,7 @@ export function setupInput(gameEl) {
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // tocar la pantalla = A
-  gameEl.addEventListener('pointerdown', () => { pressA = true; initAudio(); });
+  gameEl.addEventListener('pointerdown', () => { pressA = true; holdA = true; initAudio(); });
+  addEventListener('pointerup', () => { holdA = false; });
+  addEventListener('pointercancel', () => { holdA = false; });
 }

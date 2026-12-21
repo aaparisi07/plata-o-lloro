@@ -76,7 +76,18 @@ const clockMin = (s) => { const [h, m] = s.split(':').map(Number); return (h < 1
 const B = data.balance;
 const walk = () => 3 + Math.floor(Math.random() * 6); // minutos andando hasta el siguiente (≈ 12-35 casillas)
 
-function night(me, policy = randomAction, beforeFight = null) {
+// Misiones de la falla hechas (docs/misiones-falla.md): la paella al principio (unos 60 min con la cocina),
+// 3 raciones; el bus si Gregor está antes de las 23:00 (de 23:00 a 00:30, más 15 de preparar): 6 vasos y
+// moral alta en los 3 combates siguientes. El jugador usa PAELLA con poca Paciencia y VASO a menudo.
+const FB = B.falla;
+function itemPolicy(b) {
+  const me = b.team[b.active];
+  if (b.items && b.items.paella > 0 && me.hp <= 40) return { item: 'paella' };
+  if (b.items && b.items.vaso > 0 && b.vaso === 0 && Math.random() < 0.5) return { item: 'vaso' };
+  return randomAction(b);
+}
+
+function night(me, policy = randomAction, beforeFight = null, falla = false) {
   const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
@@ -84,9 +95,18 @@ function night(me, policy = randomAction, beforeFight = null) {
   let time = clockMin(M.start);
   const end = clockMin(M.end);
   const fights = [];
-  const fromOf = Object.fromEntries(data.npcs.npcs.filter((n) => n.from).map((n) => [n.id, clockMin(n.from)]));
+  const fromOf = Object.fromEntries(data.npcs.npcs.filter((n) => n.from && data.rivals[n.id]).map((n) => [n.id, clockMin(n.from)]));
   let josejaSeen = 0;
+  const items = { paella: 0, vaso: 0 };
+  let moralFights = 0, bus = false;
+  if (falla) { time += 60; items.paella = FB.raciones.concurso; }
   while (time < end) {
+    if (falla && !bus && (done.gregor || me === 'gregor') && time < clockMin(FB.busSale) && time >= clockMin(FB.busFrom)) {
+      bus = true;
+      time = clockMin(FB.busFin) + 15;
+      items.vaso += 6;
+      moralFights = FB.moralFights;
+    }
     const pending = missions.filter((id) => !done[id]);
     if (!pending.length) break;
     let rival;
@@ -99,7 +119,8 @@ function night(me, policy = randomAction, beforeFight = null) {
       time += walk();
       if (rival === 'joseja') while (josejaSeen < 3) { josejaSeen++; time += walk(); }
     }
-    const opts = {};
+    const opts = falla ? { items } : {};
+    if (moralFights > 0) { opts.moral = true; moralFights--; }
     if (data.rivals[rival].special === 'truquet') {
       const r = cisTrap(team[0].id);
       if (r === 'lose') opts.patiencePenalty = data.truc.cisTruquet.loseCost;
@@ -108,7 +129,7 @@ function night(me, policy = randomAction, beforeFight = null) {
     if (beforeFight) beforeFight(rival, team);
     const size = team.length;
     const t0 = turnCount.turns;
-    const won = fight(rival, team, policy, opts);
+    const won = fight(rival, team, falla ? itemPolicy : policy, opts);
     fights.push({ rival, size, won, time, turns: turnCount.turns - t0 });
     time += won ? B.winMinutes : B.loseMinutes;
     if (won) {
@@ -121,7 +142,7 @@ function night(me, policy = randomAction, beforeFight = null) {
       time += walk(); // vuelta desde casa
     }
   }
-  return { rec, fights, ids: team.map((m) => m.id) };
+  return { rec, fights, ids: team.map((m) => m.id), bus };
 }
 
 function nights() {
@@ -161,7 +182,17 @@ function nights() {
     });
   }
   console.log(`\nJavi (23:30) con todo el equipo: ${pct(byRival.javi)}   solo con el primero que sale: ${pct(solo)}`);
-  const ok = wins / total >= 0.5 && wins / total <= 0.7;
+  // con las misiones de la falla hechas: PAELLA y VASO en el menú y moral alta tras el bus (máximo 75%)
+  const fw = [0, 0];
+  let buses = 0, nf = 0;
+  for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
+    const r = night(me, randomAction, null, true);
+    nf++; if (r.bus) buses++;
+    r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
+  }
+  const fallaOk = fw[0] / fw[1] <= 0.75;
+  console.log(`\nCon las misiones de la falla (PAELLA x3, VASO x6, moral 3 combates; bus en ${Math.round((100 * buses) / nf)}% de las noches): ${pct(fw)}  (máximo 75%) ${fallaOk ? 'OK' : 'PASADO'}`);
+  const ok = wins / total >= 0.5 && wins / total <= 0.7 && fallaOk;
   console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: ${pct([wins, total])} de combates ganados.`);
   return ok;
 }

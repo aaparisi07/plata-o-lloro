@@ -98,6 +98,7 @@ export default class WorldScene extends Phaser.Scene {
     if (n.requires && !state.done[n.requires]) return false;
     if (n.kind === 'rival' && !this.isActiveRival(n.id)) return false;
     if (n.from && state.time < parseClock(n.from)) return false;
+    if (n.until && state.time >= parseClock(n.until)) return false;
     return true;
   }
 
@@ -106,6 +107,7 @@ export default class WorldScene extends Phaser.Scene {
       if (n.spots) { const { x, y } = n.spots[state.joseja.spot]; return { ...n, x, y }; }
       return { ...n };
     });
+    list.push(...this.strandedNpcs()); // los que se quedaron en tierra en la ruta del bus
     if (state.javi.appeared && state.javi.zone === state.zone && this.isActiveRival('javi')) {
       list.push({ id: 'javi', sprite: 'javi', x: state.javi.x, y: state.javi.y, dir: 'down', kind: 'rival' });
     }
@@ -219,6 +221,10 @@ export default class WorldScene extends Phaser.Scene {
     } else if (after === 'win') {
       this.cameras.main.flash(330, 255, 255, 255);
       this.dialog(data.rivals[id].win, () => this.time.delayedCall(200, () => this.checkEvents()));
+    } else if (after === 'bus') {
+      this.cameras.main.fadeIn(300, 0, 0, 0);
+      const pages = this.params.pages || [];
+      if (pages.length) this.dialog(pages, () => this.checkEvents()); else this.checkEvents();
     } else if (after === 'lose') {
       this.dialog(M.lose, () => this.checkEvents());
     } else {
@@ -231,6 +237,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.busy || state.final) return;
     const over = this.nightOver();
     if (over || !pendingMissions().length) { this.startFinal(over); return; }
+    if (this.checkBus()) return; // bus fallero: Gregor lo cuenta, o se va sin ti a las 23:00
     this.checkJavi();
   }
 

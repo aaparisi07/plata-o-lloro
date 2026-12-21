@@ -4,20 +4,27 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { sfx } from '../systems/sfx.js';
-import { state, addMinutes } from '../systems/state.js';
+import { state, addMinutes, parseClock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { addText, COLORS } from '../systems/dialog.js';
 import { TILE } from '../systems/map.js';
 import { notify } from '../systems/chat.js';
-import { hasAll, soniaOptions } from '../systems/falla.js';
+import { hasAll, soniaOptions, bizumPayers } from '../systems/falla.js';
 
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const P = () => state.falla.paella;
+const BU = () => state.falla.bus;
+const ACTIVE = ['bizum', 'blocked', 'mezcla', 'ready']; // misión del bus en marcha (antes de subir)
+const STRANDED_SPOTS = [[3, 16], [12, 18], [22, 16]]; // dónde esperan en la falla los que se quedaron en tierra
 
 // cosas que no son personas pero se pueden mirar (y no se pueden pisar)
 const PROPS = [
   { id: 'nevera', zone: 'cedro', x: 31, y: 6, when: () => P().claudiaAsked && !P().tofu && !P().got.pollo },
+  { id: 'garrafas', zone: 'bares', x: 22, y: 11, when: () => ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
+  // el bus, en la calle de la falla, de las 22:00 a las 23:00
+  { id: 'bus', zone: 'falla', x: 3, y: 8, w: 8, h: 2, when: () => state.time >= parseClock(data.balance.falla.busFrom) && state.time < parseClock(data.balance.falla.busSale) },
 ];
+const inProp = (p, x, y) => x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < p.y + (p.h || 1);
 
 export const FallaWorld = {
   // ---------- props ----------
@@ -27,7 +34,7 @@ export const FallaWorld = {
   },
 
   propAt(x, y) {
-    return this.propList().find((p) => p.x === x && p.y === y) || null;
+    return this.propList().find((p) => inProp(p, x, y)) || null;
   },
 
   buildProps() {
@@ -40,6 +47,23 @@ export const FallaWorld = {
         g.fillStyle(0xdfe8ee).fillRect(x + 2, y - 7, 12, 21);
         g.fillStyle(0xb8c6d0).fillRect(x + 2, y + 1, 12, 1);
         g.fillStyle(0x6c7a86).fillRect(x + 11, y - 4, 1, 3).fillRect(x + 11, y + 4, 1, 4);
+      }
+      if (p.id === 'garrafas') {
+        [0, 5, 10].forEach((dx, i) => {
+          g.fillStyle(0x14101e).fillRect(x + dx, y + 3, 6, 11);
+          g.fillStyle(BU().stage === 'mezcla' ? 0xdfe8ee : [0xffa21a, 0xf0b040, 0xffc060][i]).fillRect(x + dx + 1, y + 4, 4, 9);
+          g.fillStyle(0x3d6fd6).fillRect(x + dx + 2, y + 2, 2, 2);
+        });
+      }
+      if (p.id === 'bus') {
+        const w = p.w * TILE, h = p.h * TILE;
+        g.setDepth(y + h);
+        g.fillStyle(0x14101e).fillRoundedRect(x - 1, y - 10, w + 2, h + 10, 4);
+        g.fillStyle(0xe8e0c8).fillRoundedRect(x, y - 9, w, h + 8, 3);
+        for (let i = 0; i < 7; i++) g.fillStyle(0x3a4a6a).fillRect(x + 6 + i * 17, y - 5, 12, 9);
+        g.fillStyle(0xd93b3b).fillRect(x, y + 8, w, 3);
+        g.fillStyle(0x2a1a10).fillRect(x + w - 14, y - 5, 10, h + 3);
+        g.fillStyle(0x14101e).fillCircle(x + 18, y + h, 4).fillCircle(x + w - 26, y + h, 4);
       }
       return g;
     });
@@ -55,11 +79,15 @@ export const FallaWorld = {
     if (npc.falla === 'claudia') return this.claudia(npc), true;
     if (npc.falla === 'franSara') return this.franSara(npc), true;
     if (npc.id === 'fu' && P().franAsked && !P().got.conejo) return this.fu(), true;
-    if (npc.falla === 'saraBus') return this.saraBus(), true;
+    if (npc.falla === 'saraBus') return this.saraBus(npc), true;
+    if (npc.falla === 'stranded') return this.rejoin(npc), true;
+    if (npc.id === 'santi' && state.me === 'gregor' && BU().stage === 'none' && this.busOpen()) return this.busStart(), true;
     return false;
   },
 
   propInteract(p) {
+    if (p.id === 'garrafas') { this.garrafas(); return; }
+    if (p.id === 'bus') { this.dialog(data.falla.juego.bus.busCartel); return; }
     if (p.id === 'nevera') {
       const N = data.falla.paella.claudia;
       this.dialog([...N.nevera, ['', fmt(data.falla.juego.tienes, { item: 'tofu' })]], () => {
@@ -91,12 +119,12 @@ export const FallaWorld = {
 
   groupHasTalk(id) {
     if (id === 'juan' && P().stage === 'listed' && !P().got.paella) return true;
-    return this.busGroupHasTalk ? this.busGroupHasTalk(id) : false;
+    return this.busGroupHasTalk(id);
   },
 
   groupTalkTo(id) {
     if (id === 'juan' && P().stage === 'listed' && !P().got.paella) { this.gotItem('paella', data.falla.paella.juan); return; }
-    if (this.busGroupTalk) this.busGroupTalk(id);
+    this.busGroupTalk(id);
   },
 
   // ---------- concurso de paellas ----------
@@ -305,5 +333,219 @@ export const FallaWorld = {
   stepMs(base) {
     return this.carrying() ? data.balance.falla.canasStepMs : base;
   },
+
+  // ---------- bus fallero ----------
+
+  busOpen() {
+    const B = data.balance.falla;
+    return state.time >= parseClock(B.busFrom) && state.time < parseClock(B.busSale);
+  },
+
+  // Gregor lo cuenta al bajar (después de ganarle) o, si eres tú, a las 22:00
+  checkBus() {
+    const bu = BU();
+    const B = data.balance.falla;
+    if (ACTIVE.includes(bu.stage) && state.time >= parseClock(B.busSale)) {
+      bu.stage = 'missed';
+      this.buildNpcs();
+      this.buildProps();
+      this.dialog([['', data.falla.bus.seFue]], () => this.checkEvents());
+      return true;
+    }
+    if (bu.stage === 'none' && state.time >= parseClock(B.busSale)) bu.stage = 'missed';
+    if (bu.stage === 'none' && this.busOpen() && (state.me === 'gregor' || state.rec.includes('gregor'))) {
+      this.busStart();
+      return true;
+    }
+    return false;
+  },
+
+  busStart() {
+    const F = data.falla.bus, J = data.falla.juego.bus;
+    const bu = BU();
+    bu.stage = 'bizum';
+    const E = F.encuesta;
+    this.dialog(F.gregor.map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]), () => {
+      notify('gregor', fmt(J.encuestaChat, { q: E.pregunta, si: E.si, no: E.no }));
+      notify('villa', E.villa);
+      this.busAfterPay();
+    });
+  },
+
+  payers() {
+    const bu = BU();
+    return bizumPayers(state.me, state.rec).filter((id) => !(id === 'felix' && bu.felixOut));
+  },
+
+  busGroupHasTalk(id) {
+    const bu = BU();
+    if (bu.stage === 'blocked') return id === 'gregor';
+    return bu.stage === 'bizum' && this.payers().includes(id) && !bu.paid[id];
+  },
+
+  busGroupTalk(id) {
+    const bu = BU();
+    const F = data.falla.bus, J = data.falla.juego.bus;
+    const who = charName(id).toUpperCase();
+    if (bu.stage === 'blocked' && id === 'gregor') {
+      bu.stage = 'bizum';
+      this.dialog(J.gregorSigue);
+      return;
+    }
+    if (bu.paid[id]) { this.dialog([['', J.yaPagado]]); return; }
+    if (id === 'felix') {
+      bu.felixOut = true;
+      this.dialog([[who, F.bizum.felix]], () => this.busAfterPay());
+      return;
+    }
+    if (id === 'juan' && bu.juanAsks < F.bizum.juan.length - 1) {
+      this.dialog([[who, F.bizum.juan[bu.juanAsks]]]);
+      bu.juanAsks++;
+      return;
+    }
+    const line = id === 'juan' ? F.bizum.juan[F.bizum.juan.length - 1] : id === 'villa' ? F.bizum.villa : F.bizum.default;
+    bu.paid[id] = true;
+    sfx.confirm();
+    this.dialog([[who, line], ['', fmt(J.pagado, { name: charName(id) })]], () => this.busAfterPay());
+  },
+
+  // tras cada pago: a la mitad se bloquea el banco de Gregor; con todo pagado, a por las garrafas
+  busAfterPay() {
+    const bu = BU();
+    const F = data.falla.bus, J = data.falla.juego.bus;
+    const payers = this.payers();
+    const paid = payers.filter((id) => bu.paid[id]).length;
+    if (paid >= payers.length) {
+      bu.stage = 'mezcla';
+      this.buildProps();
+      F.erikaJuan.forEach(([n, t]) => notify(n === 'JUAN' ? 'juan' : 'erika', t));
+      this.dialog(J.gregorTodo.map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]), () => this.refreshHud());
+      return;
+    }
+    if (!bu.blockedOnce && state.me !== 'gregor' && payers.length >= 2 && paid >= Math.ceil(payers.length / 2)) {
+      bu.blockedOnce = true;
+      bu.stage = 'blocked';
+      this.dialog(F.gregorBloqueo);
+    }
+  },
+
+  garrafas() {
+    const bu = BU();
+    const J = data.falla.juego.bus;
+    if (bu.stage !== 'mezcla') { this.dialog(J.garrafasYa); return; }
+    this.dialog(J.garrafas, () => {
+      this.busy = true;
+      this.stopAnims();
+      this.scene.launch('Mezcla', {
+        onEnd: (out) => {
+          bu.vasos = out.vasos;
+          bu.garrafas = out.results;
+          bu.stage = 'ready';
+          addMinutes(data.balance.falla.mezclaMinutes);
+          this.busy = false;
+          this.buildProps();
+          this.refreshHud();
+          const pages = [];
+          if (state.rec.includes('juan') || state.me === 'juan') pages.push(['JUAN', data.falla.bus.mezcla.juan]);
+          pages.push(...J.gregorYa.map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]));
+          this.dialog(pages, () => this.checkEvents());
+        },
+      });
+      this.scene.bringToTop('Mezcla');
+    });
+  },
+
+  saraBus(npc) {
+    const bu = BU();
+    const F = data.falla.bus, J = data.falla.juego.bus;
+    if (bu.stage === 'ready') {
+      this.dialog([['SARA', J.subir]], (ci) => {
+        if (ci !== 0) return;
+        const pages = [...F.lista];
+        if (state.me === 'juan' || state.rec.includes('juan')) pages.push(...F.listaJuan);
+        if (state.rec.includes('felix')) pages.push(['', J.felix]);
+        this.dialog(pages, () => this.boardBus());
+      }, J.subirOpc);
+      return;
+    }
+    if (ACTIVE.includes(bu.stage)) { this.dialog(J.sinPagar); return; }
+    this.dialog(npc.lines);
+  },
+
+  boardBus() {
+    const B = data.balance.falla;
+    const bu = BU();
+    this.busy = true;
+    this.stopAnims();
+    if (state.time < parseClock(B.busSale)) addMinutes(parseClock(B.busSale) - state.time); // el bus sale a las 23:00
+    const aboard = [state.me, ...state.rec.filter((id) => id !== 'felix')];
+    sfx.page();
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      this.scene.launch('Bus', { aboard, onEnd: (res) => this.busEnd(res, bu) });
+      this.scene.bringToTop('Bus');
+    });
+  },
+
+  // vuelta a la falla con el premio
+  busEnd(res) {
+    const B = data.balance.falla;
+    const bu = BU();
+    const J = data.falla.juego.bus;
+    bu.promesasRotas = res.promesasRotas;
+    bu.kicked = res.kicked;
+    // los que se quedaron en tierra salen del equipo y esperan en la falla
+    res.stranded.forEach((id, i) => {
+      const k = state.rec.indexOf(id);
+      if (k < 0) return;
+      const m = state.team.find((t) => t.id === id);
+      state.rec.splice(k, 1);
+      state.team = state.team.filter((t) => t.id !== id);
+      const [x, y] = STRANDED_SPOTS[(bu.stranded.length + i) % STRANDED_SPOTS.length];
+      bu.stranded.push({ id, hp: m ? m.hp : data.balance.maxHp, x, y });
+    });
+    const vasos = Math.max(0, bu.vasos - res.promesasRotas);
+    state.items.vaso += vasos;
+    const pages = [];
+    if (res.completed) {
+      bu.stage = 'done';
+      addMinutes(Math.max(0, parseClock(B.busFin) - state.time));
+      if (!res.kicked) { state.moralFights = B.moralFights; pages.push(['', J.premioMoral]); } else pages.push(['', J.sinMoral]);
+      notify('sara', data.falla.bus.chatPremio);
+    } else {
+      bu.stage = 'left';
+      bu.leftAt = data.falla.bus.paradas[res.leftIdx];
+      addMinutes(Math.max(0, parseClock(B.busParadas[res.leftIdx]) + B.dejadoMinutes - state.time));
+    }
+    if (res.bunuelos) state.moral = true;
+    if (vasos) pages.push(['', fmt(J.tienesVasos, { n: vasos })]);
+    // todos en la falla, junto a donde estaba el bus
+    Object.assign(state, { zone: 'falla', x: 11, y: 11, dir: 'down' });
+    state.trail = state.rec.map(() => ({ x: 11, y: 11, dir: 'down' }));
+    this.scene.restart({ after: 'bus', pages });
+  },
+
+  rejoin(npc) {
+    const bu = BU();
+    const s = bu.stranded.find((x) => x.id === npc.id);
+    if (!s) return;
+    const J = data.falla.juego.bus;
+    this.dialog(J.tierraVuelve.map(([n, t]) => [fmt(n, { name: charName(s.id).toUpperCase() }), t]), () => {
+      bu.stranded = bu.stranded.filter((x) => x !== s);
+      state.rec.push(s.id);
+      state.team.push({ id: s.id, hp: s.hp });
+      state.trail.push({ x: state.x, y: state.y, dir: state.dir });
+      this.buildNpcs();
+      this.buildFollowers();
+      this.refreshHud();
+    });
+  },
+
+  // amigos en tierra que se ven en la falla
+  strandedNpcs() {
+    if (state.zone !== 'falla') return [];
+    return BU().stranded.map((s) => ({ id: s.id, sprite: s.id, x: s.x, y: s.y, dir: 'down', kind: 'talk', falla: 'stranded', lines: [] }));
+  },
 };
 
+function upMe() { return charName(state.me).toUpperCase(); }

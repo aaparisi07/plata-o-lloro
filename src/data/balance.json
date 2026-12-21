@@ -29,7 +29,7 @@
   "loseRestore": 50,
   "falla": {
     "_info": "Misiones de la falla (docs/misiones-falla.md). Minutos de reloj, objetos y tiempos de los minijuegos.",
-    "cocinaMinutes": 30,
+    "cocinaMinutes": 30, "mezclaMinutes": 5,
     "raciones": {"concurso": 3, "bien": 2, "mal": 1},
     "paellaHeal": 0.5,
     "vasoMultiplier": 1.2,

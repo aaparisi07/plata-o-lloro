@@ -277,7 +277,7 @@
       "aciertos": "Aciertos {n}",
       "pillado": "Pillado {n}/3",
       "eh": "¿Eh?",
-      "golpe": "¡Ay! ¿Quién me ha tirado {obj}?",
+      "golpe": "¡Ay! {obj}... ¿Quién ha sido?",
       "parada": "PARADA: {x}",
       "volver": "Vuelve a la puerta del bus",
       "pita": "¡PIIIII!",
@@ -316,7 +316,12 @@
       ],
       "premioMoral": "Moral alta para los 3 combates siguientes.",
       "sinMoral": "Te han bajado del bus: te quedas sin moral alta.",
-      "conductor": "CONDUCTOR"
+      "conductor": "CONDUCTOR",
+      "encuestaChat": "ENCUESTA: {q}  Sí: {si}  No: {no}",
+      "ireneQ": "¿Qué día era la boda?",
+      "ireneBien": "Bien. Por esta vez te salvas.",
+      "tienesVasos": "{n} vasos de agua de Valencia para los combates.",
+      "todos": "TODOS"
     },
     "movil": {
       "tab": "FALLA",
