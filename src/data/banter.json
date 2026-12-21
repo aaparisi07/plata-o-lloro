@@ -1,4 +1,5 @@
 {
+  "walkEvery": 40,
   "_info": "Diálogos (docs/fase4.md). 'walk': conversaciones al andar; solo salen si van en el equipo todos los de 'who'. Cada línea [personaje, texto]. Editable: añade las que quieras.",
 
   "walk": [

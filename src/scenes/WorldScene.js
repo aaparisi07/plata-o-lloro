@@ -10,6 +10,7 @@ import { createZone, walkableIn, zoneWidth, frameZone, TILE } from '../systems/m
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
+import { Bubbles } from '../systems/bubbles.js';
 
 const STEP_MS = 93; // lo que tarda en andar una casilla (×1,5 más rápido que al principio: docs/fase4.md)
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -45,6 +46,8 @@ export default class WorldScene extends Phaser.Scene {
     // jugador y grupo
     this.player = this.add.sprite(footX(state.x), footY(state.y), `${state.me}_mapa`, standFrame(state.dir)).setOrigin(0.5, 1);
     this.followers = [];
+    // conversaciones al andar (docs/fase4.md, sección 6): globo sobre la cabeza, sin parar el juego
+    this.talk = new Bubbles(this, { depth: 9500, scroll: true, place: (it, w, h) => this.placeTalk(it, w, h) });
     this.buildFollowers();
 
     const cam = this.cameras.main;
@@ -590,8 +593,43 @@ export default class WorldScene extends Phaser.Scene {
     });
   }
 
+  // ---------- conversaciones al andar ----------
+
+  spriteOf(id) {
+    if (id === state.me) return this.player;
+    return this.followers[state.rec.indexOf(id)] || null;
+  }
+
+  placeTalk(it, w, h) {
+    const s = this.spriteOf(it.who.id) || this.player;
+    const wv = this.cameras.main.worldView;
+    const head = s.y - 30;
+    const x = Math.max(wv.x + 2, Math.min(wv.right - 2 - w, s.x - w / 2));
+    const y = Math.max(wv.y + 16, head - 6 - h);
+    return { x, y, tx: s.x, ty: head };
+  }
+
+  // cada ~40 casillas con al menos 2 amigos: una conversación de dos que vayan en el equipo y no se haya dicho
+  checkBanter() {
+    const Bn = data.banter;
+    const st = state.banter;
+    st.steps++;
+    if (st.steps < (Bn.walkEvery || 40) || state.rec.length < 2 || this.talk.busy) return;
+    st.steps = 0;
+    const team = [state.me, ...state.rec];
+    const free = (Bn.walk || []).map((c, i) => ({ c, i }))
+      .filter(({ c, i }) => !st.used.includes(i) && c.who.every((id) => team.includes(id)));
+    if (!free.length) return;
+    const { c, i } = free[Math.floor(Math.random() * free.length)];
+    st.used.push(i);
+    c.lines.forEach(([id, text]) => {
+      this.talk.say({ id, follow: true }, text, { name: charName(id), wait: Math.min(4000, Math.max(1800, 1200 + text.length * 45)) });
+    });
+  }
+
   // después de cada casilla andada
   afterStep() {
+    this.checkBanter();
     // el reloj: +5 minutos cada 20 casillas
     const B = data.balance;
     state.steps++;
@@ -612,6 +650,9 @@ export default class WorldScene extends Phaser.Scene {
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
+    // si se abre un diálogo o un combate, la conversación se corta
+    if (this.busy && this.talk.busy) this.talk.clear();
+    this.talk.update(time);
     if (this.busy) return;
 
     if (this.walk) {

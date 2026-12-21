@@ -34,6 +34,7 @@ export function resetState() {
     endChatFrom: 0, // desde qué mensaje del chat se enseña en el final
     minis: {}, // truc y futbolín ya jugados esta noche: { 'truc:rioja': true, futbolin: true }
     moral: false, // moral alta para el siguiente combate
+    banter: { steps: 0, used: [] }, // conversaciones al andar: casillas desde la última y las ya dichas
   });
 }
 
