@@ -80,6 +80,14 @@ Si algo choca con docs anteriores, manda este documento. Los textos nuevos van e
 
 ---
 
+## 5b. Dónde salen los diálogos en truc, futbolín y Las Rondas
+- **Globo de cómic** encima de quien habla, pegado a su nombre o a su sprite en la mesa, con la colita apuntando hacia él.
+  - **Cantos y decisiones** (envido, truque, quiero, apuestas de Las Rondas): globo grande que **espera a A**, como dice el punto 3.2.
+  - **Piques y comentarios** (Federated, panoli, rezos…): globo más pequeño que **no para el juego** y desaparece a los 2 s.
+- Si hablan dos a la vez (pique y respuesta), salen **en cadena**: primero uno y luego el otro, nunca solapados.
+- Los globos **no pueden tapar las cartas jugadas, las cartas de tu mano ni los marcadores**. Si no caben encima, van al lado.
+- La **caja de texto de abajo** se queda solo para lo que pasa en la partida ("Juan echa as de bastos", "Gana la baza Cis"). Con **B** se puede ver el historial de la mano.
+
 ## 6. Conversaciones al andar
 - Cada **cierto rato andando** (unas 40 casillas) y con al menos 2 amigos en el equipo, sale **una conversación corta** entre dos de ellos. Va en un globo sobre sus cabezas, sin parar el juego, y se pasa sola.
 - Solo salen si **los dos personajes van en el equipo**. Si no, se usa otra.
