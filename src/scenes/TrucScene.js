@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import truc from '../data/truc.json';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { deal, compare, cardName } from '../systems/truc.js';
+import { deal, compare, cardName, cardLabel } from '../systems/truc.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink } from '../systems/dialog.js';
 
-// Truquet de una baza antes del combate con Cis. Cis tira primero; tú eliges una de tus 3 cartas.
+const CT = truc.cisTruquet;
+
+// Una baza de truc antes del combate con Cis (textos y premios en truc.json > cisTruquet). Cis tira primero; tú eliges una de tus 3 cartas.
 // Al acabar llama a onEnd('win' | 'lose' | 'tie').
 export default class TrucScene extends Phaser.Scene {
   constructor() { super('Truc'); }
@@ -25,7 +27,7 @@ export default class TrucScene extends Phaser.Scene {
     g.fillStyle(0xf4ead5).fillRect(x, y, 60, 56);
     const col = truc.suitColors[card.suit];
     g.fillStyle(Phaser.Display.Color.HexStringToColor(col).color).fillRect(x + 4, y + 4, 52, 3).fillRect(x + 4, y + 49, 52, 3);
-    const r = truc.rankNames[card.rank] ? truc.rankNames[card.rank].toUpperCase() : String(card.rank);
+    const r = cardLabel(card);
     const big = r.length > 2 ? 8 : 16;
     const t1 = this.add.text(x + 30, y + (big === 16 ? 14 : 18), r, { fontFamily: '"Press Start 2P"', fontSize: `${big}px`, color: '#14101e' }).setOrigin(0.5, 0);
     const t2 = this.add.text(x + 30, y + 37, card.suit.toUpperCase(), { fontFamily: '"Press Start 2P"', fontSize: '8px', color: col }).setOrigin(0.5, 0);
@@ -34,7 +36,7 @@ export default class TrucScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor('#1d4a2c');
-    this.title = addText(this, 6, 2, truc.texts.title, COLORS.acc);
+    this.title = addText(this, 6, 2, CT.texts.title, COLORS.acc);
     addText(this, 70, 34, 'CIS');
     this.drawCard(W / 2 - 30, 14, this.cisCard);
     addText(this, 6, 96, 'TÚ');
@@ -42,7 +44,7 @@ export default class TrucScene extends Phaser.Scene {
     this.renderHand();
     addBox(this, 4, H - 42, W - 8, 40);
     this.msg = addText(this, 12, H - 35, '').setWordWrapWidth(W - 24, true).setLineSpacing(1);
-    this.msg.setText(fmt(truc.texts.cisPlays, { card: cardName(this.cisCard, truc) }));
+    this.msg.setText(fmt(CT.texts.cisPlays, { card: cardName(this.cisCard) }));
     this.cont = addText(this, W - 6, 2, '', COLORS.soft).setOrigin(1, 0).setDepth(10);
   }
 
@@ -60,15 +62,15 @@ export default class TrucScene extends Phaser.Scene {
       if (input.dir === 'right') { this.sel = (this.sel + 1) % 3; sfx.cursor(); this.renderHand(); }
       if (input.a) {
         this.played = this.hand.mine[this.sel];
-        this.result = compare(this.played, this.cisCard, truc);
+        this.result = compare(this.played, this.cisCard);
         this.renderHand();
-        this.msg.setText(`${fmt(truc.texts.youPlay, { card: cardName(this.played, truc) })} ${truc.texts[this.result]}`);
+        this.msg.setText(`${fmt(CT.texts.youPlay, { card: cardName(this.played) })} ${CT.texts[this.result]}`);
         if (this.result === 'win') sfx.fanfare(); else sfx.hitMe();
       }
       return;
     }
     this.title.setVisible(false);
-    this.cont.setText(blink(time) ? truc.texts.continue : '');
+    this.cont.setText(blink(time) ? CT.texts.continue : '');
     if (input.a) {
       input.consume();
       sfx.confirm();

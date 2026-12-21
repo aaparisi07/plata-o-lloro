@@ -294,8 +294,8 @@ export default class WorldScene extends Phaser.Scene {
     this.scene.launch('Truc', {
       onEnd: (r) => {
         const opts = {};
-        if (r === 'lose') opts.patiencePenalty = truc.loseCost;
-        if (r === 'win') opts.foeDmgMult = 1 + truc.winFoeDmgBonus;
+        if (r === 'lose') opts.patiencePenalty = truc.cisTruquet.loseCost;
+        if (r === 'win') opts.foeDmgMult = 1 + truc.cisTruquet.winFoeDmgBonus;
         emit(`truquet:${r}`);
         this.startBattle(id, opts);
       },

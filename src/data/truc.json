@@ -98,6 +98,9 @@
       "title": "UNA MANO DE TRUC CON CIS",
       "win": "¡Le ganas la mano! CIS se pica: empieza con un 10% más de mala leche.",
       "lose": "CIS te gana la mano. Empiezas con -20 de Paciencia.",
+      "cisPlays": "CIS tira: {card}. Elige tu carta.",
+      "youPlay": "Tiras: {card}.",
+      "tie": "Parda. CIS: \"Esto no cuenta.\" Nadie gana.",
       "continue": "A para empezar el combate"
     }
   }

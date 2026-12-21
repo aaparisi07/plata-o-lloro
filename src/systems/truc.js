@@ -1,20 +1,17 @@
-// Reglas del mini-truc de una baza (sin Phaser, para poder probarlas desde Node).
+// Reglas del truc de una baza que se juega antes del combate con Cis (sin Phaser, para poder probarlas desde Node).
+// Usa la baraja de 22 cartas de src/data/truc.json: 'power' mayor gana la baza; igual = parda.
+// El truc completo con envit (docs/minijuegos.md) llega con los minijuegos.
 
-export function makeDeck(truc) {
-  const deck = [];
-  for (const suit of truc.suits) for (const rank of truc.ranks) deck.push({ rank, suit });
-  return deck;
+export const makeDeck = (truc) => truc.deck.map((c) => ({ ...c }));
+
+export const cardPower = (card) => card.power;
+
+export function cardName(card) {
+  return card.name || `${card.rank} de ${card.suit}`;
 }
 
-// Valor de una carta: 0 es la más alta (as de espadas).
-export function cardPower(card, truc) {
-  return truc.hierarchy.findIndex((h) => h.rank === card.rank && (!h.suit || h.suit === card.suit));
-}
-
-export function cardName(card, truc) {
-  const r = truc.rankNames[card.rank] || String(card.rank);
-  return `${r} de ${card.suit}`;
-}
+// lo que se pinta en grande en la carta
+export const cardLabel = (card) => (card.rank === 1 ? 'AS' : String(card.rank));
 
 export function deal(truc, rng = Math.random) {
   const deck = makeDeck(truc);
@@ -26,8 +23,7 @@ export function deal(truc, rng = Math.random) {
 }
 
 // 'win' | 'lose' | 'tie' desde tu punto de vista
-export function compare(mine, cis, truc) {
-  const a = cardPower(mine, truc), b = cardPower(cis, truc);
-  if (a === b) return 'tie';
-  return a < b ? 'win' : 'lose';
+export function compare(mine, cis) {
+  if (mine.power === cis.power) return 'tie';
+  return mine.power > cis.power ? 'win' : 'lose';
 }
