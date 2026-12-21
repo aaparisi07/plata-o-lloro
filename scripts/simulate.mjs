@@ -7,13 +7,13 @@ import { readFileSync } from 'node:fs';
 import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets } from '../src/systems/battle.js';
 import { playAI, newGame, options, decide, apply, actor } from '../src/systems/trucEngine.js';
 import { playAI as playRondas } from '../src/systems/rondas.js';
-import { soniaOptions } from '../src/systems/falla.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
 const data = {
   characters: load('characters'), moves: load('moves'), effectiveness: load('effectiveness'),
   rivals: load('rivals'), texts: load('texts'), balance: load('balance'), missions: load('missions'), npcs: load('npcs'),
   truc: load('truc'), duels: load('duels'), rondas: load('rondas'), falla: load('falla'),
+  modos: load('modos'), estanco: load('estanco'),
 };
 const ORDER = data.characters.order;
 const MAX = data.balance.maxHp;
@@ -77,26 +77,48 @@ const clockMin = (s) => { const [h, m] = s.split(':').map(Number); return (h < 1
 const B = data.balance;
 const walk = () => 3 + Math.floor(Math.random() * 6); // minutos andando hasta el siguiente (≈ 12-35 casillas)
 
-// Misiones de la falla hechas (docs/misiones-falla.md): la paella al principio (unos 60 min con la cocina),
-// 3 raciones; el bus si Gregor está antes de las 23:00 (de 23:00 a 00:30, más 15 de preparar): 6 vasos y
-// moral alta en los 3 combates siguientes. Dos jugadores: el del azar (PAELLA y VASO son dos opciones más
-// del menú, como RESPIRAR) y el listo (PAELLA solo con 40 o menos de Paciencia; VASO si no tiene uno activo).
-const FB = B.falla;
+// LA NOCHE con plata y objetos (docs/fase5.md): empiezas con 20 de plata, +10 por combate ganado y lo que saques
+// en los minijuegos del mapa. Antes de cada combate pasas por el estanco y compras "normal": un objeto de combate
+// al azar de los que te puedes permitir (el Monster solo si llevas a Gregor o a Alvarito, el Tinder solo con Villa)
+// y el tabaco a Alvarito antes de su combate (-25% de Pereza). En combate, OBJETO es una opción más del menú.
+const P = data.modos.plata, E = B.estanco;
+const PRICE = Object.fromEntries(data.estanco.items.map((i) => [i.id, i.price]));
+const BUYABLE = ['tabaco', 'vaper', 'monster', 'pipas', 'chicles', 'tinder'];
+function shopNormal(plata, bag, team, rival, maxBuys = 1) {
+  const ids = team.map((m) => m.id);
+  for (let n = 0; n < maxBuys; n++) {
+    const ok = BUYABLE.filter((id) => PRICE[id] <= plata
+      && (id !== 'monster' || ids.some((x) => E.monsterSi.includes(x)))
+      && (id !== 'tinder' || (ids.includes('villa') && !bag.tinder)));
+    if (rival === 'alvarito' && !bag.tabaco && PRICE.tabaco <= plata) ok.push('tabaco', 'tabaco');
+    if (!ok.length) break;
+    const id = pick(ok);
+    plata -= PRICE[id];
+    bag[id] = (bag[id] || 0) + 1;
+  }
+  return plata;
+}
 function itemRandom(b) {
-  const extra = ['paella', 'vaso'].filter((k) => b.items && b.items[k] > 0);
+  const has = BUYABLE.filter((k) => b.bag && b.bag[k] > 0);
   const n = 4 + (switchTargets(b).length ? 1 : 0);
-  if (extra.length && Math.random() < extra.length / (n + extra.length)) return { item: pick(extra) };
+  if (has.length && Math.random() < 1 / (n + 1)) return { item: pick(has) };
   return randomAction(b);
 }
 function itemSmart(b) {
-  const me = b.team[b.active];
-  if (b.items && b.items.paella > 0 && me.hp <= 40) return { item: 'paella' };
-  if (b.items && b.items.vaso > 0 && b.vaso === 0 && Math.random() < 0.5) return { item: 'vaso' };
+  const me = b.team[b.active], bag = b.bag || {};
+  if (me.id === 'villa' && bag.tinder > 0 && !b.tinder) return { item: 'tinder' };
+  if (me.hp <= 45) {
+    if (bag.monster > 0 && E.monsterSi.includes(me.id)) return { item: 'monster' };
+    if (bag.tabaco > 0 && me.id === 'alvarito') return { item: 'tabaco' };
+    for (const id of ['vaper', 'pipas', 'tabaco']) if (bag[id] > 0) return { item: id };
+  }
+  if (bag.chicles > 0 && !b.sure && Math.random() < 0.3) return { item: 'chicles' };
   return randomAction(b);
 }
 let itemPolicy = itemRandom;
+let shopBuys = 1, miniPlata = 0;
 
-function night(me, policy = randomAction, beforeFight = null, falla = false, forceBus = false) {
+function night(me, policy = randomAction, beforeFight = null, shop = false) {
   const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
@@ -106,16 +128,9 @@ function night(me, policy = randomAction, beforeFight = null, falla = false, for
   const fights = [];
   const fromOf = Object.fromEntries(data.npcs.npcs.filter((n) => n.from && data.rivals[n.id]).map((n) => [n.id, clockMin(n.from)]));
   let josejaSeen = 0;
-  const items = { paella: 0, vaso: 0 };
-  let moralFights = 0, bus = false;
-  if (falla) { time += 60; items.paella = FB.raciones.concurso; }
+  const bag = {};
+  let plata = P.inicio, spent = 0;
   while (time < end) {
-    if (falla && !bus && (done.gregor || me === 'gregor' || forceBus) && time < clockMin(FB.busSale) && time >= clockMin(FB.busFrom)) {
-      bus = true;
-      time = clockMin(FB.busFin) + 15;
-      items.vaso += 6;
-      moralFights = FB.moralFights;
-    }
     const pending = missions.filter((id) => !done[id]);
     if (!pending.length) break;
     let rival;
@@ -128,8 +143,14 @@ function night(me, policy = randomAction, beforeFight = null, falla = false, for
       time += walk();
       if (rival === 'joseja') while (josejaSeen < 3) { josejaSeen++; time += walk(); }
     }
-    const opts = falla ? { items } : {};
-    if (moralFights > 0) { opts.moral = true; moralFights--; }
+    const opts = {};
+    if (shop) {
+      const before = plata;
+      plata = shopNormal(plata, bag, team, rival, shopBuys);
+      spent += before - plata;
+      if (rival === 'alvarito' && bag.tabaco > 0) { bag.tabaco--; opts.foeStartFrac = 1 - E.tabacoPereza; }
+      opts.bag = bag;
+    }
     if (data.rivals[rival].special === 'truquet') {
       const r = cisTrap(team[0].id);
       if (r === 'lose') opts.patiencePenalty = data.truc.cisTruquet.loseCost;
@@ -138,9 +159,10 @@ function night(me, policy = randomAction, beforeFight = null, falla = false, for
     if (beforeFight) beforeFight(rival, team);
     const size = team.length;
     const t0 = turnCount.turns;
-    const won = fight(rival, team, falla ? itemPolicy : policy, opts);
+    const won = fight(rival, team, shop ? itemPolicy : policy, opts);
     fights.push({ rival, size, won, time, turns: turnCount.turns - t0 });
     time += won ? B.winMinutes : B.loseMinutes;
+    if (shop) plata += (won ? P.combate : 0) + (Math.random() < miniPlata ? P.truc : 0);
     if (won) {
       done[rival] = true;
       if (data.characters.characters[rival]) { team.push({ id: rival, hp: MAX }); rec++; }
@@ -151,7 +173,7 @@ function night(me, policy = randomAction, beforeFight = null, falla = false, for
       time += walk(); // vuelta desde casa
     }
   }
-  return { rec, fights, ids: team.map((m) => m.id), bus };
+  return { rec, fights, ids: team.map((m) => m.id), spent, plata };
 }
 
 function nights() {
@@ -191,28 +213,26 @@ function nights() {
     });
   }
   console.log(`\nJavi (23:30) con todo el equipo: ${pct(byRival.javi)}   solo con el primero que sale: ${pct(solo)}`);
-  // con las misiones de la falla hechas: PAELLA y VASO en el menú y moral alta tras el bus (máximo 75%)
-  const runFalla = (pol, forceBus) => {
-    itemPolicy = pol;
-    const fw = [0, 0];
+  // LA NOCHE con plata y objetos del estanco (máximo 75% de combates ganados con compras normales)
+  const runShop = (pol, buys, mini) => {
+    itemPolicy = pol; shopBuys = buys; miniPlata = mini;
+    const fw = [0, 0]; let spent = 0, nn = 0;
     for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
-      const r = night(me, randomAction, null, true, forceBus);
+      const r = night(me, randomAction, null, true);
       r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
+      spent += r.spent; nn++;
     }
-    return fw;
+    return [fw, Math.round(spent / nn)];
   };
-  const fw = runFalla(itemRandom, true);
-  const fallaOk = fw[0] / fw[1] <= 0.75;
-  const fwSmart = runFalla(itemSmart, true);
-  const fwNat = runFalla(itemRandom, false);
-  // Sonia: los comentarios "PENDIENTE_ALEX" no salen y el umbral baja a lo que se pueda sumar
-  const so = soniaOptions(data.falla.paella.sonia);
-  console.log(`\nSonia: ${so.list.length} comentarios en el menú (de ${data.falla.paella.sonia.comentarios.length}), umbral ${so.umbral}`);
-  console.log('\nCon las dos misiones de la falla hechas (PAELLA x3, VASO x6 y moral alta 3 combates tras el bus):');
-  console.log(`  al azar (como la tabla de arriba)        ${pct(fw)}  (máximo 75%) ${fallaOk ? 'OK' : 'PASADO'}`);
-  console.log(`  usando bien la paella y el vaso          ${pct(fwSmart)}`);
-  console.log(`  bus solo si Gregor llega a tiempo        ${pct(fwNat)}`);
-  const ok = wins / total >= 0.5 && wins / total <= 0.7 && fallaOk;
+  const [fw, sp] = runShop(itemRandom, 1, 0);
+  const shopOk = fw[0] / fw[1] <= 0.75;
+  const [fwSmart, sp2] = runShop(itemSmart, 1, 0);
+  const [fwRich, sp3] = runShop(itemSmart, 3, 0.5);
+  console.log('\nLA NOCHE con plata y objetos (20 al empezar, +10 por combate ganado, 1 compra antes de cada combate):');
+  console.log(`  compras normales, objetos al azar        ${pct(fw)}  (máximo 75%) ${shopOk ? 'OK' : 'PASADO'}   gasta ${sp} de plata por noche`);
+  console.log(`  compras normales, objetos bien usados    ${pct(fwSmart)}   gasta ${sp2}`);
+  console.log(`  hasta 3 compras + plata de minijuegos    ${pct(fwRich)}   gasta ${sp3}`);
+  const ok = wins / total >= 0.5 && wins / total <= 0.7 && shopOk;
   console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: ${pct([wins, total])} de combates ganados.`);
   return ok;
 }
