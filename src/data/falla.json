@@ -1,0 +1,138 @@
+{
+  "_info": "Textos de las misiones de la falla (docs/misiones-falla.md). Todo editable.",
+
+  "paella": {
+    "erikaIntro": [
+      ["ERIKA", "Este año ganamos el concurso de paellas. Escucha bien que solo lo digo UNA vez."],
+      ["ERIKA", "Uno: la paella, el trébede y la paleta. Los tiene Juan en el chalet, los de su madre."],
+      ["ERIKA", "Dos: el garrofó, Sandra. Tres: el azafrán, Irene. Cuatro: la bajoqueta, Sonia."],
+      ["ERIKA", "Cinco: el pollo, Claudia. Seis: el conejo, Fran y Sara, que andan por el Tkedas."],
+      ["ERIKA", "Lo demás lo tengo yo. Venga, que no tenemos todo el día."]
+    ],
+    "erikaBLV": [["ERIKA", "BLV: Búscate la vida."]],
+    "erikaCocinar": [["ERIKA", "Ahora a cocinar. Y no quiero ni un grano quemado."]],
+
+    "juan": [["JUAN", "La paella de mi madre: 59 centímetros. Tengo más grandes, ¿eh?"]],
+
+    "sandra": {
+      "intro": [["SANDRA", "¡Mira mi cobaya nueva! ¿A que es preciosa?"]],
+      "turnos": [
+        { "buena": "Es la cosa más bonita que he visto en mi vida.", "malas": ["Parece una rata.", "¿Eso se come?"] },
+        { "buena": "Mira qué carita tiene, por favor.", "malas": ["¿Muerde?", "Huele un poco, ¿no?"] },
+        { "buena": "Tiene el pelo más suave que el mío.", "malas": ["¿Cuánto vive esto?", "Mi primo tenía un hámster mejor."] },
+        { "buena": "Deberías hacerle un Instagram.", "malas": ["Es un poco gorda.", "Parece una zapatilla."] },
+        { "buena": "Si un día te la dejas, me la quedo.", "malas": ["Bueno, ¿y el garrofó?", "Vale, ya la he visto."] }
+      ],
+      "fallo": [["SANDRA", "¿Cómo que eso? Fuera de aquí."]],
+      "exito": [["SANDRA", "Ay, que le has caído bien. Toma, el garrofó."]]
+    },
+
+    "irene": {
+      "intro": [["IRENE", "¿Sabes que me caso con Alex? A ver si te lo sabes todo."]],
+      "introAlex": [["IRENE", "Alex, como falles esto, no hay boda."]],
+      "preguntas": [
+        { "q": "¿Qué día es la boda?", "ok": "16 de octubre", "ko": ["19 de octubre"] },
+        { "q": "¿Dónde es la boda?", "ok": "En El Puig", "ko": ["En Puçol"] },
+        { "q": "¿Es de día o de noche?", "ok": "De noche", "ko": ["De día"] }
+      ],
+      "fallo": [["IRENE", "Vuelve cuando te lo sepas."]],
+      "exito": [["IRENE", "¡Perfecto! Toma el azafrán, y estás invitado. Bueno, ya veremos."]],
+      "busFallo": "Ya hablaremos en casa."
+    },
+
+    "sonia": {
+      "intro": [["SONIA", "Te lo digo yo: la derecha nos va a arruinar los próximos cuatro años."]],
+      "umbral": 12,
+      "comentarios": [
+        { "text": "PENDIENTE_ALEX", "pts": 7 },
+        { "text": "PENDIENTE_ALEX", "pts": 5 },
+        { "text": "¿Los pantalones esos qué son? ¿Un mantel o una cortina?", "pts": 1 },
+        { "text": "Pues yo creo que Abascal es un buen tipo.", "pts": 3 },
+        { "text": "Mañana hemos quedado para ir a los toros.", "pts": 3 },
+        { "text": "Haces buena pareja con Villa, ¿cuándo os liáis?", "pts": 7 }
+      ],
+      "rabia": [["SONIA", "¡¿PERO TÚ TE OYES?! ¡Toma la bajoqueta y vete de mi vista!"]],
+      "charla": [["SONIA", "...y por eso, si lo miras bien, la vivienda...(20 minutos después)..."], ["", "No ha rabiado. Prueba otra vez."]]
+    },
+
+    "claudia": {
+      "pide": [["CLAUDIA", "¿El pollo? Tráeme un plato de tofu y hablamos."]],
+      "pistaErika": "Pregunta en el Hookah.",
+      "nevera": [["", "Una nevera olvidada en la puerta del Hookah."], ["", "Un plato de tofu. Nadie sabe cuánto tiempo lleva aquí."]],
+      "exito": [["CLAUDIA", "Perfecto. Toma el pollo."]]
+    },
+
+    "franSara": {
+      "pide": [["FRAN", "¿El conejo? Invítanos a una ronda primero."], ["SARA", "Del Rioja, que aquí tardan."]],
+      "fu": [["FU", "¿Lo de siempre? Dos cañas. Despacito, que rebosan."]],
+      "derrame": [["", "Se te han caído. A la barra otra vez."]],
+      "rivalesPaso": "Ve, ve, que se calientan.",
+      "exito": [["FRAN", "Esto es un amigo."], ["SARA", "Toma, el conejo."]]
+    },
+
+    "cocina": {
+      "orden": ["aceite", "pollo y conejo", "bajoqueta y garrofó", "tomate", "agua", "azafrán", "arroz"],
+      "resultados": {
+        "concurso": "¡Paella de concurso!",
+        "bien": "Se puede comer.",
+        "mal": "Pedimos pizza.",
+        "sinSocarrat": "Sin socarrat…",
+        "quemada": "Quemada. Erika no te habla."
+      },
+      "chatPremio": "Hemos ganado algo: reconocimiento."
+    }
+  },
+
+  "bus": {
+    "gregor": [
+      ["GREGOR", "Agua de Valencia para el bus. 6 garrafas de 8 litros… bueno, 3, que somos los que somos."],
+      ["GREGOR", "Bizum de 10 € cada uno, y rapidito, que me lo bloquea el banco."]
+    ],
+    "gregorBloqueo": [["GREGOR", "¡Pagadme por grupos, que se me bloquea!"]],
+    "bizum": {
+      "juan": ["¿Cuánto era?", "¿A quién?", "¿Por bizum?"],
+      "felix": "Ñah, ya no voy al bus fallero.",
+      "villa": "¿Hace falta tanta ginebra?",
+      "default": "Hecho. Bizumeado."
+    },
+    "encuesta": { "pregunta": "¿Agua de Valencia en el bus?", "si": 15, "no": 4, "villa": "¿Hace falta preguntar?" },
+    "erikaJuan": [["ERIKA", "Juan, el bus sale a las 11 y la cena nos la traen a las 12. Bájate un bocadillo."], ["JUAN", "Vale, cariño."]],
+    "mezcla": {
+      "ingredientes": ["zumo de naranja", "cava", "vodka", "ginebra"],
+      "gasolina": "Esto es gasolina.",
+      "abuela": "Esto es el zumo de la abuela.",
+      "bien": "Esto entra solo.",
+      "juan": "Yo beberé, pero ni de lejos lo que vosotros."
+    },
+    "lista": [["SARA", "¿Qué número eres?"]],
+    "listaJuan": [["JUAN", "Pone Juan… pensaba que era otro Juan."], ["SARA", "Eres el 41. Estás empanado."], ["SONIA", "Los que tengáis el mismo nombre poned algo, novatos."]],
+    "seFue": "El bus no espera a nadie.",
+    "ambiente": [
+      "¡Alvarito, suelta el vaper!",
+      "¡Alvarito, suelta el vaper!",
+      "¡{x}, suelta el vaper!",
+      "¡EL BUS NO ESPERA A NADIE!",
+      "¡Chupito!",
+      "FRAN: ¡Esto es la grada de animación!",
+      "CLAUDIA: ¿Quién tiene el vaso vacío? ¡Eso no puede ser!",
+      "SONIA: ¡PAGADME POR GRUPOS QUE SE ME BLOQUEA EL MÓVIL!",
+      "SANDRA: ¿Has visto la última foto de la cobaya?"
+    ],
+    "erikaParadas": ["Estamos en Convento.", "Esto es Na Jordana.", "¡El Ayuntamiento!"],
+    "paradas": ["Convento Jerusalén", "Na Jordana", "Plaza del Ayuntamiento"],
+    "juanPromesa": { "empieza": "Oye, ¿a qué hora…", "tapada": "Una promesa es una promesa, crack.", "rota": "¡JUAN, LA PROMESA!" },
+    "guerra": {
+      "objetos": ["servilleta", "hielo", "cáscaras de pipas", "gominola", "tapón"],
+      "pillado": "¡HAS SIDO TÚ!",
+      "conductor": "¡Al próximo que tire algo lo bajo del bus!",
+      "culpaVilla": "¡¿HAS SIDO TÚ, VILLA?!",
+      "villa": "Solo soy un mandado.",
+      "juan": "¿Quién ha sido? ¿Ha sido alguien?",
+      "cisAcusa": "Ha sido Villa. Seguro."
+    },
+    "saraCuenta": { "faltan": "Faltan {n}.", "todos": "Estamos todos." },
+    "chatPremio": "Gracias por esta noche, sois todos maravillosos."
+  },
+
+  "cartelCarpa": [["", "Carpa de la falla Portugal-Fragata."], ["", "Disfraces de Mario Kart… muy pronto."]]
+}
