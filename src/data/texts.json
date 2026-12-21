@@ -3,8 +3,23 @@
   "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
   "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: "},
   "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO", "phone": "B MÓVIL", "unread": "B MÓVIL ({n})"},
+  "minis": {
+    "_info": "Truc y futbolín en el Rioja, el Tkedas y la carpa (docs/minijuegos.md, secciones 1.9, 2.4 y 3). Minutos y premios en balance.json > minis.",
+    "offer": {"truc": "¿Echamos un truc?", "futbolin": "¿Una de futbolín?", "both": "¿Truc o futbolín?"},
+    "choices": {"truc": "Truc 30 min", "futbolin": "Futbolín 15m", "no": "Ahora no", "more": "Más…"},
+    "noFriends": "Para esto hacen falta dos. Id a buscar a alguien del grupo primero.",
+    "played": "Ya habéis jugado aquí esta noche. No seáis viciosos.",
+    "pickPartner": "¿Quién va contigo de pareja?",
+    "pickRole": "¿Dónde te pones?",
+    "roles": ["Delante", "Portería"],
+    "rivals": "Os toca contra {a} y {b}.",
+    "win": "Ganáis. El equipo recupera un 40% de Paciencia y va con la moral alta al siguiente combate.",
+    "jocFora": "JOC FORA. Paciencia llena para todos y la moral por las nubes.",
+    "lose": "Perdéis. Solo habéis perdido el tiempo. Y un poco la dignidad."
+  },
   "battle": {
     "foeBar": "PEREZA",
+    "moral": "¡Moral alta! Tu primer ataque pega x1,5.",
     "meBar": "PACIENCIA",
     "breatheDesc": "+25 de paciencia. Quedan {n}.",
     "breatheUse": ["Respiras hondo. Cuentas hasta diez.", "(Paciencia +{n})"],

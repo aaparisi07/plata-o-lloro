@@ -77,7 +77,31 @@
       "y": 6,
       "dir": "down",
       "kind": "talk",
-      "lines": [["FU", "¿Lo de siempre?"], ["FU", "Hoy no ha venido nadie de los vuestros. Raro."]]
+      "lines": [["FU", "¿Lo de siempre?"], ["FU", "Hoy no ha venido nadie de los vuestros. Raro."]],
+      "minis": ["truc"],
+      "venue": "rioja"
+    },
+    {
+      "id": "camarero",
+      "sprite": "camarero",
+      "x": 21,
+      "y": 6,
+      "dir": "down",
+      "kind": "talk",
+      "lines": [["CAMARERO", "Aquí se viene a beber y a jugar al truc. En ese orden."]],
+      "minis": ["truc"],
+      "venue": "tkedas"
+    },
+    {
+      "id": "fallero",
+      "sprite": "fallero",
+      "x": 12,
+      "y": 14,
+      "dir": "left",
+      "kind": "talk",
+      "lines": [["FALLERO", "La carpa es de la falla, pero el futbolín es de todos."]],
+      "minis": ["truc", "futbolin"],
+      "venue": "carpa"
     },
     {
       "id": "marz",
@@ -107,6 +131,8 @@
     "_info": "Aspecto de los NPC que no son jugables, solo para los placeholders.",
     "erika": {"hair": "#1d1410", "hs": "long", "beard": "none", "shirt": "#e07a9b", "pants": "#2a2440"},
     "fu": {"hair": "#111111", "hs": "buzz", "beard": "none", "shirt": "#f5f5f5", "pants": "#222222"},
+    "camarero": {"hair": "#3a2a1a", "hs": "short", "beard": "short", "shirt": "#3b6e8f", "pants": "#1d1d1d"},
+    "fallero": {"hair": "#6b4a2a", "hs": "short", "beard": "none", "shirt": "#d93b3b", "pants": "#f4ead5"},
     "marz": {"hair": "#2a1d14", "hs": "curly", "beard": "short", "shirt": "#ffb703", "pants": "#333333", "earring": true},
     "juan_valencia": {
       "hair": "#4a3423",

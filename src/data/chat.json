@@ -88,6 +88,17 @@
     {"when": "lose", "nth": 2, "from": "alex", "text": "Vuelve a intentarlo. Todo está en el Excel"},
     {"when": "lose", "nth": 3, "from": "villa", "text": "Levántate, papi, que la noche no se para"},
     {"when": "lose", "nth": 4, "from": "felix", "text": "Ñah, si total. Quédate en casa como yo"},
-    {"when": "night_over", "from": "ra", "text": "Las dos. El que no esté, que no venga ya"}
+    {"when": "night_over", "from": "ra", "text": "Las dos. El que no esté, que no venga ya"},
+    {"when": "truc_win", "repeat": true, "from": "$partner", "text": "{a}-{b} en camas y a casa. La primera es la de los niños"},
+    {"when": "truc_win", "repeat": true, "from": "$rival", "text": "Las cartas venían marcadas. Exijo revancha"},
+    {"when": "truc_jocfora", "repeat": true, "from": "$partner", "text": "JOC FORA QUERIDO. Enmarcad esto"},
+    {"when": "truc_jocfora", "repeat": true, "from": "$rival", "text": "No ha pasado. Si nadie lo cuenta, no ha pasado"},
+    {"when": "truc_jocfora", "repeat": true, "from": "$rival2", "text": "Borrad este grupo"},
+    {"when": "truc_lose", "repeat": true, "from": "$rival", "text": "Gracias por la ronda, chavales"},
+    {"when": "truc_lose", "repeat": true, "from": "$rival2", "text": "{b}-{a}. La primera es la de los niños y la segunda también"},
+    {"when": "futbolin_win", "repeat": true, "from": "$partner", "text": "{a}-{b} al futbolín. Esa mesa es nuestra"},
+    {"when": "futbolin_win", "repeat": true, "from": "$rival", "text": "Esa mesa está torcida, lo sabe todo el mundo"},
+    {"when": "futbolin_lose", "repeat": true, "from": "$rival", "text": "{b}-{a} al futbolín. Gracias por la ronda, chavales"},
+    {"when": "futbolin_lose", "repeat": true, "from": "$rival2", "text": "Os falta muñeca. Y portero. Y de todo"}
   ]
 }

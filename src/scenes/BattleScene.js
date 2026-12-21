@@ -70,7 +70,8 @@ export default class BattleScene extends Phaser.Scene {
     this.showMenus();
     sfx.battleStart();
     this.cameras.main.flash(250, 255, 255, 255);
-    this.say([data.rivals[this.rivalId].appear], 'menu');
+    const T = data.texts.battle;
+    this.say([data.rivals[this.rivalId].appear, ...(this.b.moral ? [T.moral] : [])], 'menu');
   }
 
   // ---------- pintar ----------

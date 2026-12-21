@@ -28,6 +28,8 @@ export function resetState() {
     fired: {}, // eventos de chat ya lanzados
     unread: 0,
     end: null, // destino elegido al final
+    minis: {}, // truc y futbolín ya jugados esta noche: { 'truc:rioja': true, futbolin: true }
+    moral: false, // moral alta para el siguiente combate
   });
 }
 

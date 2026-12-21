@@ -111,6 +111,7 @@ function duelHit(b, m, side, data, rng) {
   let d = B.duelDmg * m.eff * (lo + rng() * (hi - lo));
   if (side === 'me') {
     if (b.boost) { d *= B.boostMultiplier; b.boost = false; }
+    if (b.moral) { d *= B.moralMultiplier; b.moral = false; }
     if (b.my.rage) { d *= B.rageMultiplier; b.my.rage = false; }
     if (b.my.weak) { d *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { d *= B.guardMultiplier; b.foeGuard = false; }
@@ -150,6 +151,8 @@ export function createBattle(rivalId, team, data, opts = {}) {
     foeDmgMult: (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
     // a tu favor (se pierden al cambiar de amigo)
     shield: false, guard: false, boost: false,
+    // moral alta (ganar al truc o al futbolín): el primer ataque que pega hace x moralMultiplier
+    moral: !!opts.moral,
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
     foeShield: false, foeGuard: false, foeMiss: false, foeRage: false,
@@ -280,6 +283,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     let dmg = mv.dmg * mult * (lo + rng() * (hi - lo)) * (b.boost ? B.boostMultiplier : 1);
     if (b.my.weak) { dmg *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { dmg *= B.guardMultiplier; b.foeGuard = false; }
+    if (b.moral) { dmg *= B.moralMultiplier; b.moral = false; }
     dmg = Math.round(dmg);
     b.boost = false;
     if (why) msg.push(why);

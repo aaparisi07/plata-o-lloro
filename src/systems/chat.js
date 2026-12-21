@@ -3,7 +3,10 @@
 //   "if": "pending" -> solo si quien escribe todavía no ha bajado (y no eres tú)
 //   "if": "with"    -> solo si quien escribe ya está en el grupo (o eres tú)
 //   "nth": N        -> solo la N-ésima vez que pasa el evento (por defecto, la primera)
+//   "repeat": true  -> cada vez que pasa el evento (truc y futbolín)
 // En el texto valen {me}, {n} (cuántos sois) y {joseja} (dónde se ha escondido Joseja).
+// Los avisos del truc y el futbolín traen además {partner}, {rival}, {rival2}, {a} y {b} (el marcador),
+// y "from" puede ser "$partner", "$rival" o "$rival2" (el personaje de esa partida).
 import { data, charName } from '../data/index.js';
 import { on } from './events.js';
 import { state, clock, missionList } from './state.js';
@@ -30,12 +33,16 @@ function vars() {
   };
 }
 
-export function handleEvent(ev) {
+export function handleEvent(ev, extra = {}) {
   const count = (state.fired[ev] || 0) + 1;
   state.fired[ev] = count;
-  const v = vars();
+  const ids = extra.ids || {};
+  const v = { ...vars(), ...extra };
+  Object.entries(ids).forEach(([k, id]) => { v[k] = charName(id); });
   data.chat.messages
-    .filter((m) => m.when === ev && (m.nth || 1) === count && passes(m))
+    .filter((m) => m.when === ev && (m.repeat || (m.nth || 1) === count))
+    .map((m) => (m.from?.startsWith('$') ? { ...m, from: ids[m.from.slice(1)] } : m))
+    .filter((m) => m.from && passes(m))
     .forEach((m) => {
       const msg = { from: m.from, text: fmt(m.text, v), t: clock() };
       state.chat.push(msg);

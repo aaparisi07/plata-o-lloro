@@ -7,6 +7,8 @@
   "damageVariance": [0.85, 1.15],
   "boostMultiplier": 1.5,
   "rageMultiplier": 1.5,
+  "moralMultiplier": 1.5,
+  "minis": {"trucMinutes": 30, "futbolinMinutes": 15, "winHeal": 0.4},
   "duelDmg": 16,
   "weakMultiplier": 0.6,
   "weakTurns": 3,

@@ -147,7 +147,7 @@
     "senyaTitle": "¿Qué seña le haces a {name}?",
     "senyaSent": "Le haces una seña a {name}: {text}.",
     "senyaOf": "{name}: {icon} {text}",
-    "spied": "(la has pillado)",
+    "spied": "(pillada)",
     "blockedDefault": "No puede, va contra sus principios.",
     "partnerPick": "¿Con quién juegas de pareja?",
     "rivalsAre": "Enfrente: {a} y {b}.",

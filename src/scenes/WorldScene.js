@@ -307,8 +307,109 @@ export default class WorldScene extends Phaser.Scene {
     this.scene.bringToTop('Truc');
   }
 
+  // ---------- truc y futbolín (Rioja, Tkedas y carpa) ----------
+
+  // elegir de una lista larga con el diálogo: de 3 en 3 con "Más…"
+  choose(page, items, labels, cb, from = 0) {
+    const T = data.texts.minis;
+    const slice = items.slice(from, from + 3);
+    const more = from + 3 < items.length;
+    const opts = slice.map((x) => labels(x));
+    if (more) opts.push(T.choices.more);
+    this.dialog([page], (ci) => {
+      if (more && ci === opts.length - 1) this.choose(page, items, labels, cb, from + 3);
+      else cb(slice[ci]);
+    }, opts);
+  }
+
+  minis(npc) {
+    const T = data.texts.minis;
+    const who = npc.lines[0][0];
+    const games = npc.minis.filter((g) => !state.minis[g === 'futbolin' ? 'futbolin' : `truc:${npc.venue}`]);
+    if (!state.rec.length) { this.dialog([...npc.lines, [who, T.noFriends]]); return; }
+    if (!games.length) { this.dialog([...npc.lines, [who, T.played]]); return; }
+    const offer = games.length > 1 ? T.offer.both : T.offer[games[0]];
+    const opts = [...games.map((g) => T.choices[g]), T.choices.no];
+    this.dialog([...npc.lines, [who, offer]], (ci) => {
+      const game = games[ci];
+      if (!game) return;
+      this.choose(['', T.pickPartner], state.rec, (id) => charName(id), (partner) => {
+        if (game === 'truc') this.playTruc(npc, partner);
+        else this.dialog([['', T.pickRole]], (r) => this.playFutbolin(partner, r === 1 ? 'gk' : 'fwd'), T.roles);
+      });
+    }, opts);
+  }
+
+  // pareja rival: dos que aún no has reclutado, mejor de los que saben jugar al truc
+  miniRivals(partner, preferKnow) {
+    const noSaben = data.truc.noSaben;
+    const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+    const free = shuffle(data.characters.order.filter((id) => id !== state.me && !state.rec.includes(id)));
+    let pool = preferKnow ? [...free.filter((id) => !noSaben.includes(id)), ...free.filter((id) => noSaben.includes(id))] : free;
+    // si ya los has reclutado a casi todos, juegan amigos del grupo
+    if (pool.length < 2) pool = [...pool, ...shuffle(state.rec.filter((id) => id !== partner))];
+    return pool.slice(0, 2);
+  }
+
+  // premios (docs/minijuegos.md, sección 3)
+  miniPrize(game, out, ids) {
+    const T = data.texts.minis, B = data.balance;
+    const max = B.maxHp;
+    const vars = { ids, a: out.score[0], b: out.score[1] };
+    if (out.win) {
+      const heal = out.jocFora ? max : Math.round(max * B.minis.winHeal);
+      state.team.forEach((m) => { m.hp = Math.min(max, m.hp + heal); });
+      state.moral = true;
+      emit(out.jocFora ? 'truc_jocfora' : `${game}_win`, vars);
+      return [['', out.jocFora ? T.jocFora : T.win]];
+    }
+    emit(`${game}_lose`, vars);
+    return [['', T.lose]];
+  }
+
+  afterMini(pages) {
+    this.refreshHud();
+    this.dialog(pages, () => this.checkEvents());
+  }
+
+  playTruc(npc, partner) {
+    const [r1, r2] = this.miniRivals(partner, true);
+    state.minis[`truc:${npc.venue}`] = true;
+    this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })]], () => {
+      this.busy = true;
+      this.scene.launch('Truc', {
+        mode: 'game',
+        seats: [state.me, r1, partner, r2],
+        onEnd: (out) => {
+          addMinutes(data.balance.minis.trucMinutes);
+          this.afterMini(this.miniPrize('truc', out, { partner, rival: r1, rival2: r2 }));
+        },
+      });
+      this.scene.bringToTop('Truc');
+    });
+  }
+
+  playFutbolin(partner, role) {
+    const [r1, r2] = this.miniRivals(partner, false);
+    state.minis.futbolin = true;
+    const mine = role === 'fwd' ? { fwd: state.me, gk: partner } : { fwd: partner, gk: state.me };
+    this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })]], () => {
+      this.busy = true;
+      this.scene.launch('Futbolin', {
+        teams: [mine, { fwd: r1, gk: r2 }],
+        role,
+        onEnd: (out) => {
+          addMinutes(data.balance.minis.futbolinMinutes);
+          this.afterMini(this.miniPrize('futbolin', out, { partner, rival: r1, rival2: r2 }));
+        },
+      });
+      this.scene.bringToTop('Futbolin');
+    });
+  }
+
   startBattle(id, opts = {}) {
     this.busy = true;
+    if (state.moral) { opts.moral = true; state.moral = false; }
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id, opts }));
   }
@@ -338,6 +439,7 @@ export default class WorldScene extends Phaser.Scene {
     if (npc) {
       if (!npc.sit) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
       if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
+      else if (npc.minis) this.minis(npc);
       else this.dialog(npc.lines);
       return;
     }

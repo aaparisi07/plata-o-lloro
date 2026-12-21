@@ -7,6 +7,7 @@ export function on(fn) {
   return () => listeners.splice(listeners.indexOf(fn), 1);
 }
 
-export function emit(name) {
-  listeners.slice().forEach((fn) => fn(name));
+// extra: datos del aviso para los textos del chat (truc y futbolín: quién ganó, el marcador...)
+export function emit(name, extra) {
+  listeners.slice().forEach((fn) => fn(name, extra));
 }
