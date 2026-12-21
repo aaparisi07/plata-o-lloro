@@ -57,7 +57,7 @@ export default class WorldScene extends Phaser.Scene {
 
     // HUD
     this.hudText = data.texts.hud;
-    addBox(this, 4, 4, 124, 41).setScrollFactor(0).setDepth(9001);
+    this.hudBox = addBox(this, 4, 4, state.final ? 152 : 124, 41).setScrollFactor(0).setDepth(9001);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
     this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
     this.hudPhone = addText(this, 10, 32, '').setScrollFactor(0).setDepth(9002);
@@ -65,6 +65,9 @@ export default class WorldScene extends Phaser.Scene {
 
     // notificación de WhatsApp arriba a la derecha
     this.toast = null;
+
+    this.doorMark = null;
+    this.markDoor();
 
     if (this.params.after === 'zone') this.zoneBanner();
     this.handleArrival();
@@ -139,6 +142,13 @@ export default class WorldScene extends Phaser.Scene {
     this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`)
       .setColor(state.time >= parseClock(data.missions.main.lateFrom) ? '#ff5a5a' : COLORS.acc);
     this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
+    if (state.final) {
+      // camino del bar elegido: con flecha si está en otra zona
+      const Z = data.npcs.zones.order;
+      const d = Z.indexOf(state.final.zone) - Z.indexOf(state.zone);
+      this.hudGroup.setText(`${fmt(data.missions.main.final.hint, { bar: state.final.name.toUpperCase() })}${d > 0 ? ' >' : d < 0 ? ' <' : ''}`)
+        .setColor(COLORS.acc);
+    }
     this.hudPhone.setText(state.unread ? fmt(this.hudText.unread, { n: state.unread }) : this.hudText.phone)
       .setColor(state.unread ? '#25d366' : COLORS.soft);
   }
@@ -209,11 +219,11 @@ export default class WorldScene extends Phaser.Scene {
     }
   }
 
-  // Lo que puede saltar solo: el final o la aparición de Javi.
+  // Lo que puede saltar solo: la votación del final o la aparición de Javi.
   checkEvents() {
-    if (this.busy) return;
-    if (this.nightOver()) { this.dialog(data.missions.main.nightOver, () => this.finale()); return; }
-    if (!pendingMissions().length) { this.finale(); return; }
+    if (this.busy || state.final) return;
+    const over = this.nightOver();
+    if (over || !pendingMissions().length) { this.startFinal(over); return; }
     this.checkJavi();
   }
 
@@ -229,13 +239,75 @@ export default class WorldScene extends Phaser.Scene {
     return true;
   }
 
-  finale() {
-    const F = data.missions.main.finale;
-    this.dialog(F.pages, (ci) => {
-      state.end = ci;
-      sfx.fanfare();
-      this.scene.start('End');
-    }, F.choices);
+  // ---------- el final (docs/fase3.md, sección 3) ----------
+
+  // ya no queda nadie o son las 02:00: votación en el móvil (o a casa solo si no has bajado a nadie)
+  startFinal(over) {
+    const M = data.missions.main, F = M.final;
+    const pages = over ? M.nightOver : F.ready;
+    if (!state.rec.length) { this.dialog([...pages, ...F.solo], () => this.endNight('solo')); return; }
+    this.dialog(pages, () => {
+      this.busy = true;
+      this.stopAnims();
+      this.dropToast();
+      clearToasts();
+      this.scene.launch('Phone', {
+        vote: {
+          onPick: (bar) => {
+            state.final = { bar: bar.id, name: bar.name, zone: bar.zone };
+            this.busy = false;
+            this.hudBox.destroy();
+            this.hudBox = addBox(this, 4, 4, 152, 41).setScrollFactor(0).setDepth(9001);
+            this.refreshHud();
+            this.markDoor();
+            this.dialog(F.go.map(([n, t]) => [n, fmt(t, { bar: bar.name })]));
+          },
+        },
+      });
+      this.scene.bringToTop('Phone');
+    });
+  }
+
+  finalDoor() {
+    if (!state.final || state.final.zone !== state.zone) return null;
+    return this.world.doors.find((d) => d.id === state.final.bar) || null;
+  }
+
+  // flecha encima de la puerta del bar elegido
+  markDoor() {
+    this.doorMark?.destroy();
+    this.doorMark = null;
+    const d = this.finalDoor();
+    if (!d) return;
+    this.doorMark = addText(this, footX(d.x), (d.y - 1) * TILE - 14, '▼', COLORS.acc).setOrigin(0.5, 0).setDepth(5002);
+  }
+
+  // en la puerta: entráis todos y a Las Rondas
+  enterBar() {
+    const F = data.missions.main.final;
+    const bar = state.final.name;
+    this.dialog(F.enter.map(([n, t]) => [n, fmt(t, { bar })]), () => {
+      this.busy = true;
+      sfx.page();
+      this.cameras.main.fadeOut(300, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', () => {
+        this.scene.launch('Rondas', {
+          chars: [state.me, ...state.rec],
+          onEnd: ({ win, winner }) => this.endNight(win ? 'plata' : 'lloro', winner),
+        });
+        this.scene.bringToTop('Rondas');
+      });
+    });
+  }
+
+  endNight(ending, winner = null) {
+    state.ending = ending;
+    state.winner = winner;
+    state.endChatFrom = state.chat.length;
+    clearToasts();
+    if (ending !== 'solo') emit(`final_${ending}`, { ids: { winner }, bar: state.final?.name });
+    if (ending === 'plata') sfx.fanfare();
+    this.scene.start('End');
   }
 
   // ---------- Javi: aparece en la falla a las 23:30 o con 5 reclutados ----------
@@ -256,7 +328,7 @@ export default class WorldScene extends Phaser.Scene {
 
   checkJoseja() {
     const j = this.npcs.find((n) => n.id === 'joseja');
-    if (!j || this.busy) return;
+    if (!j || this.busy || state.final) return;
     const dist = Math.max(Math.abs(j.x - state.x), Math.abs(j.y - state.y));
     if (dist > j.vanishAt) return;
     if (state.joseja.seen >= j.stayAfter) { this.encounter('joseja'); return; }
@@ -472,7 +544,9 @@ export default class WorldScene extends Phaser.Scene {
     const npc = this.npcAt(fx, fy);
     if (npc) {
       if (!npc.sit) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
-      if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
+      if (state.final && (npc.minis || (npc.kind === 'rival' && this.isActiveRival(npc.id)))) {
+        this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
+      } else if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
       else if (npc.minis) this.minis(npc);
       else this.dialog(npc.lines);
       return;
@@ -528,12 +602,15 @@ export default class WorldScene extends Phaser.Scene {
       // si a esta hora llega alguien, aparece en el mapa
       if (this.npcList().map((n) => n.id).join() !== this.visibleKey) this.buildNpcs();
     }
+    const door = this.finalDoor();
+    if (door && door.x === state.x && door.y === state.y) { this.enterBar(); return; }
     this.checkJoseja();
     if (!this.busy) this.checkEvents();
   }
 
   update(time, delta) {
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
+    this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
     if (this.busy) return;
 

@@ -121,12 +121,12 @@ function night(me, policy = randomAction, beforeFight = null) {
       time += walk(); // vuelta desde casa
     }
   }
-  return { rec, fights };
+  return { rec, fights, ids: team.map((m) => m.id) };
 }
 
 function nights() {
   const N = Number(process.env.SIM_N) || 3000;
-  const tiers = M.tiers;
+  const ENDS = ['plata', 'lloro', 'solo'];
   const byRival = {}, bySize = {}, ends = {}, byMe = {}, turnsBySize = {};
   let total = 0, wins = 0, recSum = 0;
   const add = (o, k, w) => { o[k] = o[k] || [0, 0]; o[k][0] += w; o[k][1]++; };
@@ -134,7 +134,9 @@ function nights() {
     for (let k = 0; k < N; k++) {
       const r = night(me);
       recSum += r.rec;
-      ends[tiers.find((t) => r.rec >= t.min).title] = (ends[tiers.find((t) => r.rec >= t.min).title] || 0) + 1;
+      // el final: Las Rondas con los que has bajado (tú eres el asiento 0); sin nadie, a casa solo
+      const end = !r.rec ? 'solo' : playRondas(data.rondas, r.ids).winner === 0 ? 'plata' : 'lloro';
+      ends[end] = (ends[end] || 0) + 1;
       add(byMe, me, r.rec);
       r.fights.forEach((f) => { total++; wins += f.won; add(byRival, f.rival, f.won); add(bySize, f.size, f.won); add(turnsBySize, f.size, f.turns); });
     }
@@ -150,7 +152,7 @@ function nights() {
   console.log('\nReclutados de media por personaje:');
   Object.entries(byMe).forEach(([k, [s, n]]) => console.log(`  ${k.padEnd(14)} ${(s / n).toFixed(1)}`));
   console.log(`\nFinales (media ${(recSum / (N * ORDER.length)).toFixed(1)} reclutados):`);
-  tiers.forEach((t) => console.log(`  ${t.title.padEnd(18)} ${String(Math.round((100 * (ends[t.title] || 0)) / (N * ORDER.length))).padStart(3)}%`));
+  ENDS.forEach((k) => console.log(`  ${M.final.endings[k].title.padEnd(20)} ${String(Math.round((100 * (ends[k] || 0)) / (N * ORDER.length))).padStart(3)}%`));
   // los de las 23:30 piden tirar del equipo: el mismo combate contra Javi, pero solo con el que sale primero
   const solo = [0, 0];
   for (const me of ORDER) for (let k = 0; k < N / 5; k++) {

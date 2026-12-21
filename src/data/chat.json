@@ -35,7 +35,7 @@
     {"when": "start", "from": "juan", "text": "¿A qué hora bajáis? ¿Dónde?"},
     {"when": "start", "from": "ra", "text": "Estoy en el Tkedas. Venid ya macarras"},
     {"when": "start", "from": "alvarito", "text": "(ha enviado un sticker)"},
-    {"when": "start", "from": "alex", "text": "He hecho una encuesta: ¿Chino Carpa o Cedro? Votad, panda de vagos"},
+    {"when": "start", "from": "alex", "text": "Cuando estemos todos hago una encuesta para elegir bar. Id pensando, panda de vagos"},
     {"when": "hour:22", "from": "cis", "text": "Salgo del hospi. 12 horas hoy. Voy al Teu Lloc"},
     {"when": "hour:22", "from": "gregor", "text": "Voy con el i20. Recién lavado, ojo"},
     {"when": "hour:22", "from": "felix", "text": "Ñah"},
@@ -99,6 +99,14 @@
     {"when": "futbolin_lose", "repeat": true, "from": "$rival", "text": "{b}-{a} al futbolín. Gracias por la ronda, chavales"},
     {"when": "futbolin_lose", "repeat": true, "from": "$rival2", "text": "Os falta muñeca. Y portero. Y de todo"},
     {"when": "rondas_out", "repeat": true, "from": "$mocker", "text": "{out} fuera de Las Rondas. Hasta luego, Maricarmen"},
-    {"when": "rondas_out", "repeat": true, "from": "$out", "text": "Esta baraja está trucada y lo sabéis"}
+    {"when": "rondas_out", "repeat": true, "from": "$out", "text": "Esta baraja está trucada y lo sabéis"},
+    {"when": "final_plata", "if": "with", "from": "villa", "text": "{me} el rey de Las Rondas, papi, esto lo rimo mañana"},
+    {"when": "final_plata", "if": "with", "from": "ra", "text": "Vale, {me} ha ganado. Lo subo a LinkedIn"},
+    {"when": "final_plata", "if": "with", "from": "alex", "text": "Apuntado en el Excel: {me}, campeón. PLATA"},
+    {"when": "final_plata", "if": "with", "from": "cis", "text": "Revancha el viernes que viene. No acepto un no"},
+    {"when": "final_plata", "if": "with", "from": "juan", "text": "¿Cómo lo has hecho? ¿Contabas las cartas? ¿Me enseñas?"},
+    {"when": "final_plata", "if": "with", "from": "felix", "text": "Ñah, felicidades. Yo me voy a dormir"},
+    {"when": "final_lloro", "from": "$winner", "text": "{winner} 1 - {me} 0. LLORO. Fijad este mensaje"},
+    {"when": "final_lloro", "from": "$winner", "text": "Tanto bajar a todo el mundo para esto, {me}"}
   ]
 }

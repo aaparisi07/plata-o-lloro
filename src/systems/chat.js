@@ -58,3 +58,10 @@ export function setupChat() {
 }
 
 export function clearToasts() { toasts.length = 0; }
+
+// un mensaje suelto al grupo (las frases de la votación del final, que ya se ven en el móvil: no cuentan como no leídas)
+export function post(from, text) {
+  const msg = { from, text, t: clock() };
+  state.chat.push(msg);
+  return msg;
+}

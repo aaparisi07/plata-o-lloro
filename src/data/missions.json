@@ -13,22 +13,138 @@
       ["", "Se te ha acabado la paciencia."],
       ["", "Te vuelves a casa a ver una peli. Pero el viernes sigue..."]
     ],
-    "finale": {"pages": [["TODOS", "Bueno, ¿y dónde vamos?"]], "choices": ["Chino Carpa", "Cedro"]},
-    "endings": [
-      {"place": "CHINO CARPA", "text": "Mesa al fondo. Como siempre. Nadie mira la carta."},
-      {"place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio."}
-    ],
     "endRestart": "A para volver a empezar",
     "end": "02:00",
     "javi": {"at": "23:30", "recruits": 5, "zone": "falla", "x": 17, "y": 17},
     "lateFrom": "01:30",
-    "nightOver": [["", "Son las 02:00. La noche no da para más."], ["", "Os juntáis los que hay."]],
-    "tiers": [
-      {"min": 9, "title": "NOCHE LEGENDARIA", "text": "Esta va al grupo fijada."},
-      {"min": 5, "title": "LO DE SIEMPRE", "text": "Ni tan mal."},
-      {"min": 2, "title": "CUATRO GATOS", "text": "Al final cenamos en casa."},
-      {"min": 0, "title": "PLATA O LLORO", "text": "Lloro."}
-    ],
-    "endCount": "Habéis bajado {n} de {total}."
+    "nightOver": [["", "Son las 02:00. Ya no baja nadie más."], ["", "Os juntáis los que hay."]],
+    "final": {
+      "_info": "Final (docs/fase3.md, sección 3). Cuando no queda nadie por reclutar o a las 02:00, votación en el móvil; cada amigo reclutado suelta su frase sobre el bar elegido (lines[bar][personaje]); el grupo te sigue hasta la puerta y se juega a Las Rondas. Sin nadie reclutado: final 'solo', sin minijuego.",
+      "ready": [["", "Ya no queda nadie por bajar. ¡Estáis todos!"]],
+      "voteTitle": "¿A dónde vamos?",
+        "voteHelp": "A: votar",
+      "voteNext": "A: seguir",
+      "voted": "{me} ha votado: {bar}",
+      "bars": [
+        {"id": "teu_lloc", "name": "Teu Lloc", "zone": "bares"},
+        {"id": "bar_santi", "name": "Bar Santi", "zone": "bares"},
+        {"id": "chino_carpa", "name": "Chino Carpa", "zone": "bares"},
+        {"id": "rioja", "name": "Rioja", "zone": "bares"},
+        {"id": "tkedas", "name": "Tkedas", "zone": "bares"},
+        {"id": "falla", "name": "Falla", "zone": "falla"},
+        {"id": "friends", "name": "Friends", "zone": "cedro"},
+        {"id": "hookah", "name": "Hookah", "zone": "cedro"}
+      ],
+      "lines": {
+        "teu_lloc": {
+          "alex": "Teu Lloc. Ya he mirado la carta y he hecho un Excel de precios",
+          "alvarito": "Vale pero salgo a fumar cada diez minutos",
+          "ra": "Teu Lloc, mi casa. Primera ronda la pido yo y la pagáis vosotros",
+          "villa": "Teu Lloc, papi, el lugar donde ligo, ¿me sigues el flow?",
+          "juan": "¿El Teu Lloc? ¿El de la esquina? ¿Hay sitio para todos? ¿Y abren hasta tarde?",
+          "cis": "Teu Lloc. Mañana entro a las 8, os lo digo ya",
+          "joseja": "Venga, que tengo pase hasta la una y media",
+          "gregor": "Tranquilos, el i20 lo dejo bien aparcado y vamos",
+          "javi": "Yo ya estaba allí, iba a escribir pero nada",
+          "felix": "Ñah, me da igual mientras haya silla"
+        },
+        "bar_santi": {
+          "alex": "Bar Santi. Que conste que el whisky no entra en el bote",
+          "alvarito": "Donde Santi, que tiene la tele grande y pongo yo la música",
+          "ra": "Al Santi. Whisky para todos, y al que diga que no, dos",
+          "villa": "Donde Santi, que el whisky es premium, papi, en mi mente lo rimo",
+          "juan": "¿El Santi? ¿El del whisky? ¿Tiene futbolín?",
+          "cis": "Al Santi. Apuesto a que me bebo dos antes que vosotros uno",
+          "joseja": "Vale, pero uno y me voy, que el crío se despierta",
+          "gregor": "El i20 está ahí mismo. Que nadie se apoye, ¿eh?",
+          "javi": "¿El Santi? Pues vale, voy detrás",
+          "felix": "Ñah, ¿hay que andar mucho? ¿No? Pues vale"
+        },
+        "chino_carpa": {
+          "alex": "Chino Carpa, como siempre. Mesa al fondo, ya la tengo apuntada",
+          "alvarito": "Al Chino que está Erika. Y dejo el BMW en la puerta",
+          "ra": "Chino Carpa. Hola mi amol, ponme cinco",
+          "villa": "Chino Carpa, el templo, papi, aquí empieza la leyenda",
+          "juan": "¿Al Chino? ¿Otra vez? ¿Y por qué siempre al Chino?",
+          "cis": "Al Chino, que allí os gano al truc a los dos a la vez",
+          "joseja": "El Chino me pilla de camino a Torrent, venga",
+          "gregor": "Tranquilos, en el Chino no se pesca, pero se está bien",
+          "javi": "Chino Carpa. Llego en diez. O en cuarenta",
+          "felix": "Ñah, el Chino. Lo de siempre y sin pensar"
+        },
+        "rioja": {
+          "alex": "Al Rioja. Fu ya sabe lo que pedimos, así no pierdo tiempo",
+          "alvarito": "Rioja, que fuera hay sitio para fumar",
+          "ra": "Al Rioja, que Fu me pone los cubatas cargados",
+          "villa": "Rioja, papi, la casa de Fu, lo de siempre, lo de siempre, ¿sí o qué?",
+          "juan": "¿El Rioja? ¿Fu nos guarda la mesa? ¿Y la de fuera o la de dentro?",
+          "cis": "Al Rioja. Y si Fu se equivoca con la cuenta, se lo digo",
+          "joseja": "El Rioja está bien, hay cobertura para la videollamada",
+          "gregor": "Al Rioja. Os cuento lo de la pesca del domingo",
+          "javi": "Rioja. ¿Lo de siempre? Lo de siempre",
+          "felix": "Ñah, Fu ya sabe lo mío. Ni tengo que hablar"
+        },
+        "tkedas": {
+          "alex": "Tkedas, vale, pero esta vez llevamos la cuenta bien",
+          "alvarito": "Al Tkedas, que el wifi va bien y subo historias",
+          "ra": "¡Al Tkedas, macarras! Llevo aquí desde las nueve",
+          "villa": "Tkedas, papi, ahí el ambiente es otro, mucho flow",
+          "juan": "¿El Tkedas? ¿Ese es el de Ra? ¿Y Ra sigue allí?",
+          "cis": "Al Tkedas. A ver quién aguanta más, que gano yo",
+          "joseja": "Me toca coger el último, pero venga",
+          "gregor": "Tkedas. Tranquilos, sin prisa",
+          "javi": "¡Tkedas! Ni había leído el grupo y voy",
+          "felix": "Ñah, mucho jaleo. Pero vale"
+        },
+        "falla": {
+          "alex": "A la falla. Soy el de las cuentas, ya me pagaréis la cuota",
+          "alvarito": "¡A la falla! Pongo yo la música, ya tengo la lista",
+          "ra": "La falla. Que alguien me compre lotería, que la vendo yo",
+          "villa": "A la falla, papi, la carpa es nuestra, la gente nos espera",
+          "juan": "¿En la carpa? ¿Hay futbolín? ¿Y Borja está?",
+          "cis": "A la carpa, que Borja me debe un futbolín",
+          "joseja": "La falla, venga, que hace mucho que no piso la carpa",
+          "gregor": "Tranquilos, a la carpa. Hay sitio para el i20 detrás",
+          "javi": "Yo ya estaba en la falla, si es que no leéis",
+          "felix": "Ñah, la carpa está al lado. Me vale"
+        },
+        "friends": {
+          "alex": "Al Friends. He mirado la ruta y son doce minutos andando",
+          "alvarito": "Friends, que tienen la shisha de menta",
+          "ra": "Al Friends, que Sam me hace precio de amego",
+          "villa": "Friends, papi, shisha y reggaeton, el plan perfecto, ¿me entiendes?",
+          "juan": "¿El Friends? ¿Eso está en el Cedro? ¿Y vamos andando?",
+          "cis": "Al Friends. Os gano a echar el humo en círculos",
+          "joseja": "El Cedro, venga, pero me piden un taxi luego",
+          "gregor": "Al Cedro en el i20 no, que no se toca. Andando",
+          "javi": "Friends. Ni idea de dónde está, os sigo",
+          "felix": "Ñah, eso está lejos. Llévame en brazos"
+        },
+        "hookah": {
+          "alex": "¿El Hookah? Según mis datos ahí no va nadie. Me apunto por la ciencia",
+          "alvarito": "El Hookah está vacío, pero pongo yo música",
+          "ra": "¿Al Hookah? No hay nadie. Mejor, el bar entero para nosotros",
+          "villa": "Hookah, papi, vacío, VIP total, nosotros somos el ambiente",
+          "juan": "¿El Hookah? ¿Y por qué está vacío? ¿Está abierto?",
+          "cis": "Al Hookah. Si está vacío, ganamos todo",
+          "joseja": "Si está vacío, mejor, que aquí se oye la videollamada",
+          "gregor": "Tranquilos, un sitio tranquilo. Me gusta",
+          "javi": "¿Hookah? Ni sé dónde es, voy",
+          "felix": "Ñah, si está vacío seguro que hay sofá"
+        }
+      },
+      "go": [["", "Vamos todos al {bar}. El grupo te sigue: ve hasta la puerta."]],
+      "hint": "IR: {bar}",
+      "tooLate": "Ya habéis elegido bar. Hoy te vas con los que tienes.",
+      "enter": [["", "Entráis todos en el {bar}."], ["TODOS", "¡Una de Las Rondas!"]],
+      "solo": [["", "No has bajado a nadie."], ["", "Te vas a casa solo."]],
+      "endings": {
+        "plata": {"title": "PLATA", "text": "Ganas Las Rondas en el {bar}. Esta noche va al grupo fijada."},
+        "lloro": {"title": "LLORO", "text": "{winner} gana Las Rondas en el {bar}. Y no te lo va a dejar olvidar."},
+        "solo": {"title": "TE VAS A CASA SOLO", "text": "Nadie ha bajado. Peli, sofá y el grupo en silencio."}
+      },
+      "endCount": "Habéis bajado {n} de {total}.",
+      "endChat": "En el grupo:"
+    }
   }
 }

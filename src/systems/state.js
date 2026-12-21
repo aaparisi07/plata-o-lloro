@@ -28,7 +28,10 @@ export function resetState() {
     chat: [], // mensajes del grupo recibidos
     fired: {}, // eventos de chat ya lanzados
     unread: 0,
-    end: null, // destino elegido al final
+    final: null, // bar elegido en la votación del final: { bar, name, zone }
+    ending: null, // 'plata' | 'lloro' | 'solo'
+    winner: null, // quién gana Las Rondas
+    endChatFrom: 0, // desde qué mensaje del chat se enseña en el final
     minis: {}, // truc y futbolín ya jugados esta noche: { 'truc:rioja': true, futbolin: true }
     moral: false, // moral alta para el siguiente combate
   });

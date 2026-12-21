@@ -5,9 +5,11 @@ import { sfx } from '../systems/sfx.js';
 import { state, clock, missionList, parseClock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText } from '../systems/dialog.js';
+import { post } from '../systems/chat.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado) y HORA.
+// Con vote: la encuesta del final "¿A dónde vamos?" (docs/fase3.md, sección 3): eliges bar y cada amigo contesta.
 
 const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
 const TOP = 42, BOTTOM = H - 13; // zona de contenido
@@ -28,8 +30,9 @@ function nameColor(id) {
 export default class PhoneScene extends Phaser.Scene {
   constructor() { super('Phone'); }
 
-  init({ onClose }) {
+  init({ onClose, vote }) {
     this.onClose = onClose;
+    this.vote = vote ? { phase: 'poll', sel: 0, onPick: vote.onPick, queue: [] } : null;
     this.tab = 0;
     this.scroll = 0;
     this.row = 0;
@@ -79,10 +82,88 @@ export default class PhoneScene extends Phaser.Scene {
     } else {
       this.subText.setText('');
     }
+    if (this.vote) { this.renderVote(); return; }
     if (priv) { this.renderBubbles(this.privateMessages(priv)); this.help.setText(ui.helpPrivate); return; }
     if (this.tab === 0) { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
     if (this.tab === 1) { this.renderTeam(); this.help.setText(ui.helpTeam); }
     if (this.tab === 2) { this.renderHour(); this.help.setText(ui.help); }
+  }
+
+  // ---------- la encuesta del final ----------
+
+  renderVote() {
+    const F = data.missions.main.final;
+    const v = this.vote;
+    this.tabTexts.forEach((t) => t.setVisible(false));
+    this.tabLine.clear();
+    if (v.phase !== 'poll') {
+      this.renderBubbles(state.chat);
+      this.help.setText(v.queue.length ? '' : F.voteNext);
+      return;
+    }
+    this.subText.setText('');
+    const g = this.add.graphics();
+    g.fillStyle(WA.theirs).fillRoundedRect(PX + 6, TOP + 2, PW - 12, BOTTOM - TOP - 2, 3);
+    this.content.add(g);
+    this.content.add(addText(this, PX + 12, TOP + 6, F.voteTitle, WA.ink));
+    F.bars.forEach((b, i) => {
+      const y = TOP + 20 + i * 13;
+      const on = i === v.sel;
+      const r = this.add.graphics();
+      if (on) r.fillStyle(WA.line).fillRect(PX + 8, y - 2, PW - 16, 12);
+      r.lineStyle(1, on ? WA.green : 0x8696a0).strokeCircle(PX + 17, y + 3, 4);
+      if (on) r.fillStyle(WA.green).fillCircle(PX + 17, y + 3, 2);
+      this.content.add(r);
+      this.content.add(addText(this, PX + 26, y - 1, b.name, on ? WA.greenTxt : WA.ink));
+    });
+    this.content.y = 0;
+    this.help.setText(F.voteHelp);
+  }
+
+  pickBar() {
+    const F = data.missions.main.final;
+    const v = this.vote;
+    const bar = F.bars[v.sel];
+    v.bar = bar;
+    v.phase = 'lines';
+    post(state.me, fmt(F.voted, { me: charName(state.me), bar: bar.name }));
+    // cada amigo reclutado suelta su frase sobre el bar
+    v.queue = state.rec.map((id) => [id, F.lines[bar.id]?.[id]]).filter(([, t]) => t);
+    sfx.confirm();
+    this.stickBottom = undefined;
+    this.render();
+    this.time.addEvent({
+      delay: 650,
+      repeat: Math.max(0, v.queue.length - 1),
+      callback: () => {
+        const [id, text] = v.queue.shift() || [];
+        if (id) { post(id, text); sfx.notif(); }
+        this.render();
+      },
+    });
+  }
+
+  updateVote() {
+    const v = this.vote;
+    const n = data.missions.main.final.bars.length;
+    if (v.phase === 'poll') {
+      if (input.dir === 'up' || input.dir === 'down') {
+        v.sel = (v.sel + (input.dir === 'down' ? 1 : n - 1)) % n;
+        sfx.cursor();
+        this.render();
+      }
+      if (input.a) this.pickBar();
+      return;
+    }
+    if (v.queue.length) return;
+    this.scrollKeys();
+    if (input.a) {
+      input.consume();
+      sfx.confirm();
+      const { onPick, bar } = v;
+      this.scene.stop();
+      onPick(bar);
+    }
   }
 
   privateMessages(id) {
@@ -246,6 +327,7 @@ export default class PhoneScene extends Phaser.Scene {
 
   update() {
     this.clockText.setText(clock());
+    if (this.vote) { this.updateVote(); return; }
     if (this.privateId) {
       if (input.b) { this.privateId = null; this.stickBottom = undefined; sfx.cursor(); input.consume(); this.render(); return; }
       this.scrollKeys();

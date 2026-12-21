@@ -1,7 +1,7 @@
 # Plata o lloro: documento de diseño
 
 ## Concepto
-RPG de navegador con el aspecto de Pokémon Blanco/Negro. Es viernes por la noche en Marxalenes y el grupo de WhatsApp "Plata o lloro" lleva una hora con el mismo mensaje: "¿Quién baja?". Nadie baja. Eliges a uno de los 10 amigos y recorres el barrio convenciendo a los demás, uno a uno, en combates por turnos. Cuando ganas un combate, ese amigo se une al grupo y te sigue por el mapa. La noche termina eligiendo destino: el Chino Carpa o el Cedro.
+RPG de navegador con el aspecto de Pokémon Blanco/Negro. Es viernes por la noche en Marxalenes y el grupo de WhatsApp "Plata o lloro" lleva una hora con el mismo mensaje: "¿Quién baja?". Nadie baja. Eliges a uno de los 10 amigos y recorres el barrio convenciendo a los demás, uno a uno, en combates por turnos. Cuando ganas un combate, ese amigo se une al grupo y te sigue por el mapa. La noche termina votando bar en el móvil y jugando a Las Rondas con los que hayas bajado (docs/fase3.md).
 
 ## Personajes jugables (10)
 Alex, Alvarito, Ra, Villa, Juan, Cis, Joseja, Gregor, Javi y Félix. El aspecto y los rasgos de cada uno están en `personajes.md`.
@@ -33,7 +33,7 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - Reloj en pantalla: empieza el viernes a las 21:00 y avanza con cada amigo que reclutas.
 - HUD con el reloj y el contador "Grupo X/10".
 - Los amigos reclutados te siguen en fila por el mapa, como en Pokémon.
-- Cuando ya están todos, eliges destino: Chino Carpa o Cedro. Cada uno tiene su final.
+- Cuando ya no queda nadie o a las 02:00, votáis bar en el móvil, vais todos a la puerta y jugáis a Las Rondas (docs/fase3.md, sección 3).
 
 ## Combate
 - Pantalla al estilo Blanco/Negro: el rival arriba a la derecha con su barra de **PEREZA**, tú abajo a la izquierda (de espaldas) con tu barra de **PACIENCIA**.
@@ -210,10 +210,8 @@ La eficacia es normal salvo que se indique lo contrario. Cada ataque eficaz o po
   - Mis horas en el hospi ("¿horas? yo no duermo").
   - Ñah, yo paso.
 
-### 11. Final — Chino Carpa contra Cedro
-- **Chino Carpa:** "Mesa al fondo. Como siempre. Nadie mira la carta".
-- **Cedro:** "¿Y quién conduce a la vuelta? …silencio".
-- Pantalla final con el grupo reunido.
+### 11. Final — votación y Las Rondas
+Sustituido por docs/fase3.md, sección 3: votación "¿A dónde vamos?" con los 8 bares, el grupo va en fila a la puerta y se juega a Las Rondas. Finales: PLATA (ganas tú), LLORO (gana otro y vacila en el chat) y TE VAS A CASA SOLO (no has bajado a nadie).
 
 ## Misiones secundarias (carpa de la falla)
 1. **Concurso de paellas.** Nadie quiere cocinar. Hay que conseguir la paella de la madre de Juan (de 55 cm: "el Nacho Vidal de las paellas"), el trébede y la leña, y repartir tareas. Alex "ayuda desde la silla con la cerveza en la mano". Los ingredientes los marca la Denominación de Origen: arroz, pollo, conejo, bajoqueta, garrofó, aceite, agua, tomate, azafrán y sal.
