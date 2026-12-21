@@ -1,0 +1,34 @@
+{
+  "_info": "Mini-truc de una baza antes del combate con Cis (docs/fase2.md). 'hierarchy' va de la carta más alta a la más baja: la primera regla que encaja da el valor (si no se indica palo, vale cualquiera). Baraja española de 40: 1-7, sota (10), caballo (11) y rey (12).",
+  "suits": ["oros", "copas", "espadas", "bastos"],
+  "ranks": [1, 2, 3, 4, 5, 6, 7, 10, 11, 12],
+  "rankNames": { "1": "As", "10": "Sota", "11": "Caballo", "12": "Rey" },
+  "suitColors": { "oros": "#c9940a", "copas": "#c0392b", "espadas": "#2c5aa0", "bastos": "#3b7a2a" },
+  "hierarchy": [
+    { "rank": 1, "suit": "espadas" },
+    { "rank": 1, "suit": "bastos" },
+    { "rank": 7, "suit": "espadas" },
+    { "rank": 7, "suit": "oros" },
+    { "rank": 3 },
+    { "rank": 2 },
+    { "rank": 1 },
+    { "rank": 12 },
+    { "rank": 11 },
+    { "rank": 10 },
+    { "rank": 7 },
+    { "rank": 6 },
+    { "rank": 5 },
+    { "rank": 4 }
+  ],
+  "loseCost": 20,
+  "winFoeDmgBonus": 0.1,
+  "texts": {
+    "title": "TRUQUET CON CIS",
+    "cisPlays": "CIS tira: {card}. Elige tu carta.",
+    "youPlay": "Tiras: {card}.",
+    "win": "¡Ganas la baza! CIS se pica: empieza con un 10% más de mala leche.",
+    "lose": "Pierdes la baza. CIS se ríe. Empiezas con -20 de Paciencia.",
+    "tie": "Parda. CIS: \"Esto no cuenta.\" Nadie gana.",
+    "continue": "A para empezar el combate"
+  }
+}

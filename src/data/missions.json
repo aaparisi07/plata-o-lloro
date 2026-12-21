@@ -1,38 +1,27 @@
 {
-  "_info": "Misión principal '¿Quién baja?'. 'rivals' son los combates activos en esta fase; los demás jugables solo hablan.",
+  "_info": "Misión principal '¿Quién baja?'. Rivales: todos los jugables menos tú; con replaceOwn, tu misión pasa a ser otra (Alex -> Juan versión Valencia). Horas en HH:MM.",
   "main": {
-    "rivals": ["juan", "alvarito"],
-    "start": { "hour": 21, "min": 0 },
-    "minutesPerRecruit": 45,
+    "start": "21:00",
     "intro": [
       ["", "Viernes, 21:00. Marxalenes."],
       ["", "El grupo de \"Plata o lloro\" lleva una hora con el mismo mensaje: \"¿Quién baja?\"."],
       ["", "Nadie baja."],
-      ["", "Esta noche te toca a ti, {me}: busca a {rivals} y bájalos como sea."],
-      ["", "Pulsa A delante de la gente para hablar."]
+      ["", "Esta noche te toca a ti, {me}: baja a todo el grupo antes de las 02:00."],
+      ["", "Pulsa A delante de la gente para hablar y B para mirar el móvil."]
     ],
     "lose": [
       ["", "Se te ha acabado la paciencia."],
       ["", "Te vuelves a casa a ver una peli. Pero el viernes sigue..."]
     ],
-    "finale": {
-      "time": { "hour": 23, "min": 30 },
-      "joins": "javi",
-      "pages": [
-        ["", "Son las 23:30."],
-        ["JAVI", "Ey."],
-        ["", "JAVI aparece sin avisar. Nadie sabe cómo se ha enterado."],
-        ["", "(Su combate, en la siguiente versión.)"],
-        ["TODOS", "Bueno, ¿y dónde vamos?"]
-      ],
-      "choices": ["Chino Carpa", "Cedro"]
-    },
+    "finale": {"pages": [["TODOS", "Bueno, ¿y dónde vamos?"]], "choices": ["Chino Carpa", "Cedro"]},
     "endings": [
-      { "place": "CHINO CARPA", "text": "Mesa al fondo. Como siempre. Nadie mira la carta." },
-      { "place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio." }
+      {"place": "CHINO CARPA", "text": "Mesa al fondo. Como siempre. Nadie mira la carta."},
+      {"place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio."}
     ],
     "endTitle": "FIN DE LA DEMO",
-    "endNext": "Próximamente: {pending}. Truc, futbolín y las misiones de la falla.",
-    "endRestart": "A para volver a empezar"
+    "endRestart": "A para volver a empezar",
+    "end": "02:00",
+    "replaceOwn": {"alex": "juan_valencia"},
+    "javi": {"at": "23:30", "recruits": 5}
   }
 }

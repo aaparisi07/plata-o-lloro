@@ -1,18 +1,8 @@
 {
   "_info": "Textos fijos de la interfaz y del combate. {rival} = nombre del rival, {n} = número.",
-  "title": {
-    "name": "PLATA O LLORO",
-    "subtitle": "El juego. Viernes en Marxalenes.",
-    "press": "PULSA A"
-  },
-  "select": {
-    "header": "¿CON QUIÉN JUEGAS?",
-    "special": "ESPECIAL: "
-  },
-  "hud": {
-    "day": "VIERNES",
-    "group": "GRUPO"
-  },
+  "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
+  "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: "},
+  "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO"},
   "battle": {
     "foeBar": "PEREZA",
     "meBar": "PACIENCIA",
@@ -42,6 +32,23 @@
     },
     "awayReturn": ["...", "¡JOSEJA reaparece con el bebé en brazos!", "{rival} no puede decir que no a eso. ¡Es muy eficaz!"],
     "shield": "...pero no te llega. Ni te enteras.",
-    "hurt": "Pierdes {n} de paciencia."
+    "hurt": "{name} pierde {n} de paciencia.",
+    "hurtAll": "Todo el grupo pierde {n} de paciencia.",
+    "missYou": "...pero da al aire. No hay nadie.",
+    "foeDodged": "...pero {rival} ya no está. No le llega.",
+    "foeFail": "...pero le sale mal.",
+    "foeBuff": {"dodge": "El siguiente golpe no le llegará a {rival}.", "guard": "{rival} aguantará mejor el siguiente golpe."},
+    "myStatus": {
+      "stunYou": "{name} se queda pillado. Pierde el siguiente turno.",
+      "weakYou": "{name} se viene abajo. Sus ataques bajan.",
+      "blindYou": "{name} se lía. Su siguiente ataque puede fallar.",
+      "confuseYou": "{name} no sabe ni dónde está.",
+      "missYou": "El siguiente ataque de {name} va a fallar."
+    },
+    "myStatusTurn": {"stun": "{name} sigue pillado. Pierde el turno.", "confuse": "{name} sigue sin saber dónde está. Pierde el turno."},
+    "faint": "{name} se ha quedado sin paciencia. Se va a casa.",
+    "switchOut": "¡Descansa, {name}!",
+    "switchIn": "¡Te toca, {name}!",
+    "cantSwitch": "No puedes cambiar a ese."
   }
 }

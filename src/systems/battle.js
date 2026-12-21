@@ -1,66 +1,134 @@
-// Lógica de combate sin Phaser: daño, eficacia y estados (GDD > Combate).
+// Lógica de combate sin Phaser: daño, eficacia, estados y equipo (GDD > Combate y docs/fase2.md).
 // Recibe los datos por parámetro para poder usarla tanto en el juego como en scripts/simulate.mjs.
 //
 // data = { characters, moves, effectiveness, rivals, texts, balance }
+// team = [{ id, hp }, ...]: el equipo. El combate cambia hp en esos mismos objetos,
+//        así la Paciencia se arrastra de un combate a otro.
 // Cada turno devuelve { msg: [...], hit: 'foe' | 'me' | null, next }
-// next: 'foe' (le toca al rival), 'menu' (te toca a ti), 'win' o 'lose'.
+// next: 'foe' (le toca al rival), 'menu' (te toca a ti), 'faint' (el que está en pista se ha ido a casa
+//       y hay que elegir a otro), 'win' o 'lose' (todo el equipo se ha ido a casa).
 
 export function fmt(str, vars = {}) {
   return str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
 }
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
-export function createBattle(rivalId, playerId, data, opts = {}) {
-  const max = data.balance.maxHp;
+// Datos del rival con aiOf / effectivenessOf resueltos.
+export function rivalDef(id, data) {
+  const r = data.rivals[id];
   return {
-    rivalId,
-    playerId,
-    foe: { hp: max },
-    me: { hp: clamp(max - (opts.patiencePenalty || 0), 1, max) },
-    breath: data.balance.breathUses,
-    used: {}, // acciones 'once' del rival ya usadas
-    // estados
-    shield: false, guard: false, boost: false, away: false,
-    stun: false, weak: false, blind: false, confuse: false,
+    ...r,
+    id,
+    ai: r.ai || data.rivals[r.aiOf].ai,
+    eff: data.effectiveness[r.effectivenessOf || id] || {},
+    name: r.name || data.characters.characters[id]?.name || id.toUpperCase(),
   };
 }
 
-export function playerMoves(b, data) {
-  return data.moves[b.playerId];
+export const nameOf = (id, data) => data.characters.characters[id]?.name || id.toUpperCase();
+
+// Pereza inicial: la del rival más un extra por cada amigo del equipo además del primero.
+export function foeMaxHp(def, teamSize, data) {
+  return Math.round(def.hp + data.balance.foeHpPerFriend * Math.max(0, teamSize - 1));
 }
 
-function rivalName(b, data) {
-  return data.characters.characters[b.rivalId].name;
+export function createBattle(rivalId, team, data, opts = {}) {
+  const def = rivalDef(rivalId, data);
+  const max = foeMaxHp(def, team.length, data);
+  const b = {
+    rivalId, def, team,
+    out: new Set(), // índices que se han ido a casa en este combate
+    active: 0,
+    foe: { hp: max, max },
+    breath: data.balance.breathUses,
+    used: {}, flags: {},
+    foeDmgMult: opts.foeDmgMult || 1, // Cis picado
+    // a tu favor (se pierden al cambiar de amigo)
+    shield: false, guard: false, boost: false,
+    // al rival
+    stun: false, weak: false, blind: false, confuse: false, away: false,
+    foeShield: false, foeGuard: false,
+    // a ti (se pierden al cambiar de amigo)
+    my: { stun: false, weak: false, blind: false, confuse: false, miss: false },
+  };
+  // empieza el primero que tenga Paciencia
+  b.active = Math.max(0, team.findIndex((m) => m.hp > 0));
+  if (opts.patiencePenalty) {
+    const m = team[b.active];
+    m.hp = Math.max(1, m.hp - opts.patiencePenalty);
+  }
+  return b;
 }
 
-function nextAfterPlayer(b) {
+export const activeMember = (b) => b.team[b.active];
+export const canSwitchTo = (b, i) => i !== b.active && !b.out.has(i) && b.team[i] && b.team[i].hp > 0;
+export const switchTargets = (b) => b.team.map((_, i) => i).filter((i) => canSwitchTo(b, i));
+
+function resetMySide(b) {
+  b.shield = false; b.guard = false; b.boost = false;
+  b.my = { stun: false, weak: false, blind: false, confuse: false, miss: false };
+}
+
+// Si el que está en pista se ha quedado sin Paciencia: se va a casa.
+function checkFaint(b, msg, data) {
+  const m = activeMember(b);
+  if (m.hp > 0) return null;
+  b.out.add(b.active);
+  msg.push(fmt(data.texts.battle.faint, { name: nameOf(m.id, data) }));
+  return switchTargets(b).length ? 'faint' : 'lose';
+}
+
+function nextAfterPlayer(b, msg, data) {
   if (b.foe.hp <= 0) return 'win';
-  if (b.me.hp <= 0) return 'lose';
-  return 'foe';
+  return checkFaint(b, msg, data) || 'foe';
 }
 
-// i: 0-2 ataques, 3 respirar
-export function playerTurn(b, i, data, rng = Math.random) {
+// Cambio forzado tras irse uno a casa: no gasta turno.
+export function forceSwitch(b, i, data) {
+  if (!canSwitchTo(b, i)) return null;
+  b.active = i;
+  resetMySide(b);
+  return { msg: [fmt(data.texts.battle.switchIn, { name: nameOf(activeMember(b).id, data) })], hit: null, next: 'menu' };
+}
+
+// action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno)
+export function playerTurn(b, action, data, rng = Math.random) {
   const T = data.texts.battle;
   const B = data.balance;
-  const max = B.maxHp;
+  const me = activeMember(b);
+  const myName = nameOf(me.id, data);
 
-  if (i === 3) {
+  if (typeof action === 'object' && action.switch !== undefined) {
+    if (!canSwitchTo(b, action.switch)) return { msg: [T.cantSwitch], hit: null, next: 'menu' };
+    b.active = action.switch;
+    resetMySide(b);
+    const inName = nameOf(activeMember(b).id, data);
+    return { msg: [fmt(T.switchOut, { name: myName }), fmt(T.switchIn, { name: inName })], hit: null, next: 'foe' };
+  }
+
+  if (b.my.stun) {
+    b.my.stun = false;
+    return { msg: [fmt(T.myStatusTurn.stun, { name: myName })], hit: null, next: 'foe' };
+  }
+  if (b.my.confuse) {
+    b.my.confuse = false;
+    if (rng() < B.confuseChance) return { msg: [fmt(T.myStatusTurn.confuse, { name: myName })], hit: null, next: 'foe' };
+  }
+
+  if (action === 3) {
     if (b.breath <= 0) return { msg: [T.noBreath], hit: null, next: 'menu' };
     b.breath--;
-    b.me.hp = Math.min(max, b.me.hp + B.breathHeal);
+    me.hp = Math.min(B.maxHp, me.hp + B.breathHeal);
     return { msg: T.breatheUse.map((s) => fmt(s, { n: B.breathHeal })), hit: null, next: 'foe' };
   }
 
-  const mv = data.moves[b.playerId][i];
-  const R = rivalName(b, data);
+  const mv = data.moves[me.id][action];
+  const R = b.def.name;
   const say = (mv.sayByRival && mv.sayByRival[b.rivalId]) || mv.say;
   const msg = [say];
   const e = mv.effect;
 
   if (e === 'heal' || e === 'boost') {
-    b.me.hp = Math.min(max, b.me.hp + mv.heal);
+    me.hp = Math.min(B.maxHp, me.hp + mv.heal);
     msg.push(fmt(T.heal, { n: mv.heal }));
     if (e === 'boost') { b.boost = true; msg.push(T.boost); }
   }
@@ -70,24 +138,28 @@ export function playerTurn(b, i, data, rng = Math.random) {
 
   if (e === 'stall' && rng() < B.stallChance) {
     msg.push(T.stall);
-    return { msg, hit: null, next: nextAfterPlayer(b) };
+    return { msg, hit: null, next: nextAfterPlayer(b, msg, data) };
   }
   if (e === 'gamble' && rng() < B.gambleFailChance) {
-    b.me.hp = Math.max(0, b.me.hp - B.gambleFailCost);
+    me.hp = Math.max(0, me.hp - B.gambleFailCost);
     msg.push(fmt(T.gamble, { n: B.gambleFailCost }));
-    return { msg, hit: 'me', next: nextAfterPlayer(b) };
+    return { msg, hit: 'me', next: nextAfterPlayer(b, msg, data) };
   }
 
   let hit = null;
   if (mv.dmg) {
-    if (!mv.sure && rng() < B.missChance) {
-      msg.push(T.miss);
-      return { msg, hit: null, next: nextAfterPlayer(b) };
-    }
-    const eff = (data.effectiveness[b.rivalId] || {})[mv.id] || [1];
-    const [mult, why] = eff;
+    const fail = (text) => { msg.push(text); return { msg, hit: null, next: nextAfterPlayer(b, msg, data) }; };
+    if (b.my.miss) { b.my.miss = false; return fail(T.missYou); }
+    if (b.my.blind) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
+    if (!mv.sure && rng() < B.missChance) return fail(T.miss);
+    if (b.foeShield) { b.foeShield = false; return fail(fmt(T.foeDodged, { rival: R })); }
+
+    const [mult, why] = b.def.eff[mv.id] || [1];
     const [lo, hi] = B.damageVariance;
-    const dmg = Math.round(mv.dmg * mult * (lo + rng() * (hi - lo)) * (b.boost ? B.boostMultiplier : 1));
+    let dmg = mv.dmg * mult * (lo + rng() * (hi - lo)) * (b.boost ? B.boostMultiplier : 1);
+    if (b.my.weak) dmg *= B.weakMultiplier;
+    if (b.foeGuard) { dmg *= B.guardMultiplier; b.foeGuard = false; }
+    dmg = Math.round(dmg);
     b.boost = false;
     if (why) msg.push(why);
     if (mult > 1) msg.push(T.superEffective);
@@ -101,15 +173,18 @@ export function playerTurn(b, i, data, rng = Math.random) {
       hit = 'foe';
     }
   }
-  return { msg, hit, next: nextAfterPlayer(b) };
+  return { msg, hit, next: nextAfterPlayer(b, msg, data) };
 }
 
 function pickAction(b, ai, rng) {
-  for (const a of ai) {
+  for (let i = 0; i < ai.length; i++) {
+    const a = ai[i];
     if (!a.if) continue;
-    if (a.once && b.used[ai.indexOf(a)]) continue;
-    if (a.if.foeHpBelow !== undefined && b.foe.hp < a.if.foeHpBelow) {
-      if (a.once) b.used[ai.indexOf(a)] = true;
+    if (a.once && b.used[i]) continue;
+    const ok = (a.if.foeHpBelow === undefined || b.foe.hp < (a.if.foeHpBelow * b.foe.max) / 100)
+      && (a.if.flag === undefined || b.flags[a.if.flag]);
+    if (ok) {
+      if (a.once) b.used[i] = true;
       return a;
     }
   }
@@ -123,10 +198,13 @@ function pickAction(b, ai, rng) {
   return pool[pool.length - 1];
 }
 
+const HARMFUL = ['stunYou', 'weakYou', 'blindYou', 'confuseYou', 'missYou'];
+
 export function foeTurn(b, data, rng = Math.random) {
   const T = data.texts.battle;
   const B = data.balance;
-  const R = rivalName(b, data);
+  const R = b.def.name;
+  const myName = () => nameOf(activeMember(b).id, data);
 
   if (b.away) {
     b.away = false;
@@ -146,22 +224,46 @@ export function foeTurn(b, data, rng = Math.random) {
     if (rng() < B.blindChance) return { msg: [fmt(T.foeStatus.blind, { rival: R })], hit: null, next: 'menu' };
   }
 
-  const a = pickAction(b, data.rivals[b.rivalId].ai, rng);
+  const a = pickAction(b, b.def.ai, rng);
   const pick = a.pick ? a.pick[Math.floor(rng() * a.pick.length)] : '';
-  const msg = a.msg.map((s) => fmt(s, { pick, rival: R }));
-  if (a.heal) b.foe.hp = Math.min(B.maxHp, b.foe.hp + a.heal);
+  if (a.sets) b.flags[a.sets] = true;
+  if (a.clears) b.flags[a.clears] = false;
+  if (a.chance !== undefined && rng() >= a.chance) {
+    return { msg: (a.failMsg || [T.foeFail]).map((s) => fmt(s, { pick, rival: R })), hit: null, next: 'menu' };
+  }
+  const msg = a.msg.map((s) => fmt(s, { pick, rival: R, name: myName() }));
+  if (a.heal) b.foe.hp = Math.min(b.foe.max, b.foe.hp + a.heal);
+  if (a.effect === 'dodge') { b.foeShield = true; msg.push(fmt(T.foeBuff.dodge, { rival: R })); }
+  if (a.effect === 'guard') { b.foeGuard = true; msg.push(fmt(T.foeBuff.guard, { rival: R })); }
+
+  const harmful = a.dmg || HARMFUL.includes(a.effect);
+  if (harmful && b.shield) {
+    b.shield = false;
+    msg.push(T.shield);
+    return { msg, hit: null, next: 'menu' };
+  }
+  if (HARMFUL.includes(a.effect)) {
+    b.my[a.effect.replace('You', '')] = true;
+    msg.push(fmt(T.myStatus[a.effect], { name: myName() }));
+  }
 
   let hit = null;
   if (a.dmg) {
     let d = Array.isArray(a.dmg) ? a.dmg[0] + Math.floor(rng() * (a.dmg[1] - a.dmg[0] + 1)) : a.dmg;
-    if (b.weak) d = Math.round(d * B.weakMultiplier);
-    if (b.guard) { d = Math.round(d * B.guardMultiplier); b.guard = false; }
-    if (b.shield) { b.shield = false; d = 0; msg.push(T.shield); }
+    d *= b.foeDmgMult;
+    if (b.weak) d *= B.weakMultiplier;
+    if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
+    d = Math.round(d);
     if (d) {
-      b.me.hp = Math.max(0, b.me.hp - d);
+      // preparado para rivales que atacan a todo el equipo (target: 'all'); en la Fase 2 no hay ninguno
+      const targets = a.target === 'all'
+        ? b.team.filter((m, i) => !b.out.has(i) && m.hp > 0)
+        : [activeMember(b)];
+      targets.forEach((m) => { m.hp = Math.max(0, m.hp - d); });
       hit = 'me';
-      msg.push(fmt(T.hurt, { n: d }));
+      msg.push(fmt(a.target === 'all' ? T.hurtAll : T.hurt, { n: d, name: myName() }));
+      if (a.target === 'all') b.team.forEach((m, i) => { if (m.hp <= 0 && i !== b.active) b.out.add(i); });
     }
   }
-  return { msg, hit, next: b.me.hp <= 0 ? 'lose' : 'menu' };
+  return { msg, hit, next: checkFaint(b, msg, data) || 'menu' };
 }

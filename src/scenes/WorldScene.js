@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state, clock, pendingRivals } from '../systems/state.js';
-import { fmt } from '../systems/battle.js';
+import { emit } from '../systems/events.js';
+import { state, clock, pendingMissions, missionList, parseClock } from '../systems/state.js';
+import { fmt, rivalDef } from '../systems/battle.js';
 import { W, addBox, addText, COLORS, blink } from '../systems/dialog.js';
 import { createMarxalenes, TILE } from '../systems/map.js';
 import { standFrame } from './BootScene.js';
@@ -35,28 +36,13 @@ export default class WorldScene extends Phaser.Scene {
 
     if (state.x === null) { state.x = world.spawn.x; state.y = world.spawn.y; }
 
-    // NPCs
     this.npcs = [];
-    for (const n of data.npcs.npcs) {
-      if (isPlayable(n.id) && (n.id === state.me || state.rec.includes(n.id))) continue;
-      const npc = { ...n };
-      if (n.sit) npc.chair = this.add.rectangle(footX(n.x), n.y * TILE + 12, 10, 4, 0x6e4521).setDepth(n.y * TILE);
-      npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
-        .setOrigin(0.5, 1).setDepth(footY(n.y));
-      if (this.isActiveRival(n.id)) {
-        npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
-      }
-      this.npcs.push(npc);
-    }
+    this.buildNpcs();
 
     // jugador y grupo
     this.player = this.add.sprite(footX(state.x), footY(state.y), `${state.me}_mapa`, standFrame(state.dir)).setOrigin(0.5, 1);
-    while (state.trail.length < state.rec.length) state.trail.push({ x: state.x, y: state.y, dir: state.dir });
-    this.followers = state.rec.map((id, i) => {
-      const t = state.trail[i];
-      return this.add.sprite(footX(t.x), footY(t.y), `${id}_mapa`, standFrame(t.dir)).setOrigin(0.5, 1);
-    });
-    this.sortDepths();
+    this.followers = [];
+    this.buildFollowers();
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, world.map.widthInPixels, world.map.heightInPixels);
@@ -67,40 +53,94 @@ export default class WorldScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, 180, 0x1e1450, 0.18).setOrigin(0).setScrollFactor(0).setDepth(9000);
 
     // HUD
-    const H = data.texts.hud;
+    this.hudText = data.texts.hud;
     addBox(this, 4, 4, 124, 30).setScrollFactor(0).setDepth(9001);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
     this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
-    this.hudText = H;
     this.refreshHud();
 
     this.handleArrival();
   }
 
+  // ---------- gente en el mapa ----------
+
   isActiveRival(id) {
-    return data.missions.main.rivals.includes(id) && id !== state.me && !state.done[id];
+    return missionList().includes(id) && !state.done[id];
+  }
+
+  npcVisible(n) {
+    if (isPlayable(n.id) && (n.id === state.me || state.rec.includes(n.id))) return false;
+    if (n.onlyFor && n.onlyFor !== state.me) return false;
+    if (n.requires && !state.done[n.requires]) return false;
+    if (n.kind === 'rival' && !this.isActiveRival(n.id)) return false;
+    if (n.from && state.time < parseClock(n.from)) return false;
+    return true;
+  }
+
+  npcList() {
+    const list = data.npcs.npcs.filter((n) => this.npcVisible(n)).map((n) => {
+      if (n.spots) { const [x, y] = n.spots[state.joseja.spot]; return { ...n, x, y }; }
+      return { ...n };
+    });
+    if (state.javi.appeared && this.isActiveRival('javi')) {
+      list.push({ id: 'javi', sprite: 'javi', x: state.javi.x, y: state.javi.y, dir: 'down', kind: 'rival' });
+    }
+    return list;
+  }
+
+  buildNpcs() {
+    this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); });
+    this.npcs = this.npcList().map((n) => {
+      const npc = { ...n };
+      if (n.sit) npc.chair = this.add.rectangle(footX(n.x), n.y * TILE + 12, 10, 4, 0x6e4521).setDepth(n.y * TILE);
+      npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
+        .setOrigin(0.5, 1).setDepth(footY(n.y));
+      if (n.kind === 'rival') {
+        npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
+      }
+      return npc;
+    });
+  }
+
+  buildFollowers() {
+    this.followers.forEach((f) => f.destroy());
+    while (state.trail.length < state.rec.length) state.trail.push({ x: state.x, y: state.y, dir: state.dir });
+    this.followers = state.rec.map((id, i) => {
+      const t = state.trail[i];
+      return this.add.sprite(footX(t.x), footY(t.y), `${id}_mapa`, standFrame(t.dir)).setOrigin(0.5, 1);
+    });
+    this.sortDepths();
   }
 
   refreshHud() {
-    this.hudClock.setText(`${this.hudText.day} ${clock()}`);
+    this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`);
     this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
   }
+
+  // ---------- llegada al mapa ----------
 
   // Qué pasa al entrar en el mapa: intro, vuelta de un combate ganado o perdido.
   handleArrival() {
     const { after, id } = this.params;
     const M = data.missions.main;
     if (after === 'intro') {
-      const rivals = pendingRivals().map(charName).join(' y ');
-      this.dialog(M.intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me), rivals })]));
+      emit('start');
+      this.dialog(M.intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me) })]), () => this.checkEvents());
     } else if (after === 'win') {
       this.cameras.main.flash(330, 255, 255, 255);
-      this.dialog(data.rivals[id].win, () => {
-        if (!pendingRivals().length) this.time.delayedCall(300, () => this.finale());
-      });
+      this.dialog(data.rivals[id].win, () => this.time.delayedCall(200, () => this.checkEvents()));
     } else if (after === 'lose') {
-      this.dialog(M.lose);
+      this.dialog(M.lose, () => this.checkEvents());
+    } else {
+      this.checkEvents();
     }
+  }
+
+  // Lo que puede saltar solo: el final o la aparición de Javi.
+  checkEvents() {
+    if (this.busy) return;
+    if (!pendingMissions().length) { this.finale(); return; }
+    this.checkJavi();
   }
 
   dialog(pages, onEnd, choices) {
@@ -111,14 +151,91 @@ export default class WorldScene extends Phaser.Scene {
 
   finale() {
     const F = data.missions.main.finale;
-    state.hour = F.time.hour;
-    state.min = F.time.min;
-    this.refreshHud();
     this.dialog(F.pages, (ci) => {
       state.end = ci;
       sfx.fanfare();
       this.scene.start('End');
     }, F.choices);
+  }
+
+  // ---------- Javi: aparece a tu lado a las 23:30 o con 5 reclutados ----------
+
+  checkJavi() {
+    const J = data.missions.main.javi;
+    if (state.javi.appeared || !this.isActiveRival('javi')) return;
+    if (state.rec.length < J.recruits && state.time < parseClock(J.at)) return;
+    const spot = ['right', 'left', 'down', 'up'].map((d) => [state.x + DELTA[d][0], state.y + DELTA[d][1]])
+      .find(([x, y]) => !this.world.solidAt(x, y) && !this.npcAt(x, y) && !this.followerAt(x, y))
+      || [state.x + 1, state.y];
+    Object.assign(state.javi, { appeared: true, x: spot[0], y: spot[1] });
+    emit('javi_appears');
+    this.buildNpcs();
+    this.smoke(spot[0], spot[1]);
+    // te giras hacia él
+    const dx = spot[0] - state.x, dy = spot[1] - state.y;
+    state.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
+    this.player.setFrame(standFrame(state.dir));
+    this.encounter('javi');
+  }
+
+  // ---------- Joseja: el escondite ----------
+
+  checkJoseja() {
+    const j = this.npcs.find((n) => n.id === 'joseja');
+    if (!j || this.busy) return;
+    const dist = Math.max(Math.abs(j.x - state.x), Math.abs(j.y - state.y));
+    if (dist > j.vanishAt) return;
+    if (state.joseja.seen >= j.stayAfter) { this.encounter('joseja'); return; }
+    state.joseja.seen++;
+    // se va a otro sitio que no esté al lado tuyo
+    const options = j.spots.map((_, i) => i).filter((i) => i !== state.joseja.spot
+      && Math.max(Math.abs(j.spots[i][0] - state.x), Math.abs(j.spots[i][1] - state.y)) > j.vanishAt + 2);
+    state.joseja.spot = Phaser.Utils.Array.GetRandom(options);
+    this.smoke(j.x, j.y);
+    sfx.bump();
+    j.sprite.setVisible(false);
+    j.mark?.setVisible(false);
+    emit(`joseja_seen:${state.joseja.seen}`);
+    this.dialog(j.vanishLines, () => this.buildNpcs());
+  }
+
+  smoke(x, y) {
+    for (let i = 0; i < 7; i++) {
+      const c = this.add.circle(footX(x) + Phaser.Math.Between(-8, 8), footY(y) - Phaser.Math.Between(4, 22), Phaser.Math.Between(4, 7), 0xd8d4e8, 0.9)
+        .setDepth(6000);
+      this.tweens.add({ targets: c, scale: 2.2, alpha: 0, y: c.y - 10, duration: 600 + i * 40, onComplete: () => c.destroy() });
+    }
+  }
+
+  // ---------- hablar y combatir ----------
+
+  encounter(id) {
+    const def = rivalDef(id, data);
+    this.dialog(def.intro, () => {
+      if (def.special === 'truquet') this.truquet(id);
+      else this.startBattle(id);
+    });
+  }
+
+  truquet(id) {
+    const truc = data.truc;
+    this.busy = true;
+    this.scene.launch('Truc', {
+      onEnd: (r) => {
+        const opts = {};
+        if (r === 'lose') opts.patiencePenalty = truc.loseCost;
+        if (r === 'win') opts.foeDmgMult = 1 + truc.winFoeDmgBonus;
+        emit(`truquet:${r}`);
+        this.startBattle(id, opts);
+      },
+    });
+    this.scene.bringToTop('Truc');
+  }
+
+  startBattle(id, opts = {}) {
+    this.busy = true;
+    this.cameras.main.fadeOut(250, 255, 255, 255);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id, opts }));
   }
 
   sortDepths() {
@@ -132,7 +249,11 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   npcAt(x, y) {
-    return this.npcs.find((n) => n.x === x && n.y === y);
+    return this.npcs.find((n) => n.x === x && n.y === y && n.sprite.visible);
+  }
+
+  followerAt(x, y) {
+    return state.trail.slice(0, state.rec.length).some((t) => t.x === x && t.y === y);
   }
 
   interact() {
@@ -141,21 +262,12 @@ export default class WorldScene extends Phaser.Scene {
     const npc = this.npcAt(fx, fy);
     if (npc) {
       if (!npc.sit) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
-      if (npc.kind === 'rival' && this.isActiveRival(npc.id)) {
-        this.dialog(data.rivals[npc.id].intro, () => this.startBattle(npc.id));
-      } else {
-        this.dialog(npc.soon ? [...npc.lines, data.npcs.soonLine] : npc.lines);
-      }
+      if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
+      else this.dialog(npc.lines);
       return;
     }
     const sign = this.world.signs.find((s) => fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
     if (sign && data.npcs.signs[sign.id]) this.dialog(data.npcs.signs[sign.id]);
-  }
-
-  startBattle(id) {
-    this.busy = true;
-    this.cameras.main.fadeOut(250, 255, 255, 255);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id }));
   }
 
   tryStep(dir) {
@@ -190,8 +302,14 @@ export default class WorldScene extends Phaser.Scene {
     });
   }
 
+  // después de cada casilla andada
+  afterStep() {
+    this.checkJoseja();
+    if (!this.busy) this.checkEvents();
+  }
+
   update(time, delta) {
-    this.npcs.forEach((n) => n.mark && n.mark.setVisible(blink(time, 1000, 660)));
+    this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     if (this.busy) return;
 
     if (this.walk) {
@@ -206,6 +324,8 @@ export default class WorldScene extends Phaser.Scene {
       this.sortDepths();
       if (w.t < 1) return;
       this.walk = null;
+      this.afterStep();
+      if (this.busy) { this.stopAnims(); return; }
       // si sigues con la dirección pulsada, encadena el paso sin pararte
       const dir = input.heldDir();
       if (dir) { this.tryStep(dir); if (this.walk) return; }

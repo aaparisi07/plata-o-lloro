@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state, resetState } from '../systems/state.js';
+import { state, resetState, startAs } from '../systems/state.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 
@@ -58,7 +58,7 @@ export default class SelectScene extends Phaser.Scene {
       const sel = state.sel;
       resetState();
       state.sel = sel;
-      state.me = data.characters.order[sel];
+      startAs(data.characters.order[sel]);
       sfx.confirm();
       this.scene.start('World', { after: 'intro' });
     }

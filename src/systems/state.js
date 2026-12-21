@@ -1,34 +1,75 @@
 // Estado de la partida, compartido entre escenas. En la Fase 5 save.js lo guardará en localStorage.
 import { data } from '../data/index.js';
+import { emit } from './events.js';
 
 export const state = {};
 
+// "21:30" -> minutos desde el viernes a las 00:00 (las 01:00 del sábado son 25*60)
+export function parseClock(s) {
+  const [h, m] = s.split(':').map(Number);
+  return (h < 12 ? h + 24 : h) * 60 + m;
+}
+
 export function resetState() {
-  const start = data.missions.main.start;
+  const M = data.missions.main;
   Object.assign(state, {
     sel: 0, // personaje marcado en la selección
     me: null, // personaje elegido
     x: null, y: null, dir: 'down', // casilla del jugador (null = punto de inicio del mapa)
     trail: [], // casillas por las que has pasado, para que el grupo te siga
-    rec: [], // reclutados, en orden
-    done: {}, // combates ganados
-    hour: start.hour, min: start.min,
+    rec: [], // amigos reclutados, en orden (te siguen y forman el equipo)
+    done: {}, // misiones ganadas (incluye juan_valencia)
+    team: [], // [{ id, hp }]: tú primero y luego los reclutados
+    time: parseClock(M.start),
+    steps: 0, // casillas andadas desde el último aviso de reloj
+    joseja: { spot: 0, seen: 0 },
+    javi: { appeared: false, x: null, y: null },
+    chat: [], // mensajes del grupo recibidos
+    fired: {}, // eventos de chat ya lanzados
+    unread: 0,
     end: null, // destino elegido al final
   });
 }
 
+export function startAs(id) {
+  state.me = id;
+  state.team = [{ id, hp: data.balance.maxHp }];
+}
+
+export const hour = () => Math.floor(state.time / 60) % 24;
+export const minute = () => state.time % 60;
+export function clock(t = state.time) {
+  return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
+// Avanza el reloj y avisa de cada hora en punto que se cruza (hour:22, hour:23, hour:0...).
 export function addMinutes(m) {
-  state.min += m;
-  while (state.min >= 60) { state.hour++; state.min -= 60; }
+  const before = state.time;
+  state.time += m;
+  for (let t = Math.floor(before / 60) + 1; t <= Math.floor(state.time / 60); t++) emit(`hour:${t % 24}`);
 }
 
-export function clock() {
-  return `${state.hour}:${String(state.min).padStart(2, '0')}`;
+// Misiones de esta partida: todos menos tú; si juegas con Alex, la suya pasa a ser Juan versión Valencia.
+export function missionList() {
+  const M = data.missions.main;
+  return data.characters.order
+    .map((id) => (id === state.me ? M.replaceOwn[id] : id))
+    .filter(Boolean);
 }
+export const pendingMissions = () => missionList().filter((id) => !state.done[id]);
+export const friendsRecruited = () => state.rec.length;
 
-// Rivales de la misión que aún hay que convencer (el que juegas no cuenta).
-export function pendingRivals() {
-  return data.missions.main.rivals.filter((id) => id !== state.me && !state.done[id]);
+// Al reclutar: entra en el equipo con la Paciencia llena y todos recuperan un 30%.
+export function recruit(id) {
+  state.done[id] = true;
+  emit(`recruit:${id}`);
+  const max = data.balance.maxHp;
+  if (data.characters.characters[id] && !state.rec.includes(id)) {
+    state.rec.push(id);
+    state.team.push({ id, hp: max });
+  }
+  const bonus = Math.round(max * data.balance.recruitHeal);
+  state.team.forEach((m) => { m.hp = Math.min(max, m.hp + bonus); });
 }
 
 resetState();

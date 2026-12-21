@@ -24,5 +24,68 @@
     "hyundai_i20": [0.5, "\"Bah, yo tengo un BMW.\""],
     "nah_yo_paso": [2, "Alguien que pasa más que él. Se siente amenazado."],
     "toreto": [0.5, "\"Bah, yo tengo un BMW.\""]
+  },
+  "alex": {
+    "nah_yo_paso": [2, "Ñah, yo paso. Y a Alex se le cae el Excel del plan."],
+    "aparezco_2330": [2, "Alex tenía la reserva a las 21:30. Le has roto el plan."],
+    "rima_graciosa": [2, "\"¡Amunt, Levante, el equipo más grande!\" Alex se emociona."],
+    "pregunta_en_bucle": [0.5, "ALEX: \"Juan, literalmente es subir 3 mensajes.\""],
+    "mis_horas_hospi": [0.5, "ALEX: \"Pues yo vengo de Croacia.\""],
+    "mirar_el_movil": [0.5, "Alex también está con el móvil. Organizando."]
+  },
+  "cis": {
+    "hago_las_cuentas": [2, "\"Cis, ¿y el bizum de la última cena?\" Cis no sabe qué decir."],
+    "lo_hago_con_ia": [2, "\"La IA te hace los turnos del hospi.\" Cis se lo plantea."],
+    "foto_del_bebe": [2, "Cis ve la foto del bebé y se ablanda."],
+    "pregunta_en_bucle": [0.5, "A Cis le encanta contestar. Va sobrado."],
+    "mirar_el_movil": [0.5, "Cis sigue hablando aunque no le mires."],
+    "rima_graciosa": [0.5, "CIS: \"Eso no rima. Es que no es así.\""]
+  },
+  "ra": {
+    "hago_las_cuentas": [2, "Le quitas el mando del grupo a Ra. No lo soporta."],
+    "es_que_no_es_asi": [2, "A Ra le encanta tener razón. Y ahora no la tiene."],
+    "aparezco_2330": [2, "Como entrenador, Ra odia la impuntualidad. Se le hincha la vena."],
+    "nah_yo_paso": [0.5, "RA: \"Tú te lo pierdes.\""],
+    "mis_horas_hospi": [0.5, "RA: \"Yo entreno a niños. Eso sí que cansa.\""],
+    "mirar_el_movil": [0.5, "Ra aprovecha y te manda el vídeo por WhatsApp."]
+  },
+  "villa": {
+    "levante_valencia": [2, "Villa es del Valencia. Se le olvida hasta la rima."],
+    "nah_yo_paso": [2, "Le dejas sin público. Sin público no hay rima."],
+    "es_que_no_es_asi": [2, "Villa intenta rimar la discusión. No le sale."],
+    "toreto": [2, "El Toreto pasa tan cerca que a Villa se le cae la cadena."],
+    "video_animales": [0.5, "VILLA: \"¿Un oso y un tigre? ¡Pues se pelean en el tigre!\""],
+    "lo_hago_con_ia": [0.5, "VILLA: \"¡Pues yo te hago la rima con la IA!\""],
+    "mirar_el_movil": [0.5, "Villa habla solo igual. No te necesita."]
+  },
+  "gregor": {
+    "toreto": [2, "El Toreto pasa rozando el i20. Gregor se pone blanco."],
+    "hago_las_cuentas": [2, "Le vuelves a bloquear el Bizum, como cuando era el tesorero."],
+    "nah_yo_paso": [0.5, "Gregor se va a pescar tan tranquilo."],
+    "video_animales": [0.5, "GREGOR: \"¿Salen peces? No. Pues nada.\""]
+  },
+  "felix": {
+    "levante_valencia": [2, "Félix es del Valencia. Eso sí que no lo deja pasar."],
+    "hyundai_i20": [2, "Pique de coches: el i20 contra el Toreto."],
+    "es_que_no_es_asi": [2, "Félix tiene que discutir. Y discutir cansa más que bajar."],
+    "mirar_el_movil": [0.5, "Félix también se pone con el móvil. Empate."],
+    "mis_horas_hospi": [0.5, "FÉLIX: \"Ñah. Yo también estoy cansado.\""],
+    "rima_graciosa": [0.5, "Félix ni se ríe. Paso."],
+    "aparezco_2330": [0.5, "Misma pereza. Se entienden perfectamente."]
+  },
+  "javi": {
+    "pregunta_en_bucle": [2, "Tantas preguntas que Javi tiene que contestar. Por fin."],
+    "hago_las_cuentas": [2, "\"Javi, me debes el bus.\" Javi mira al suelo."],
+    "mirar_el_movil": [0.5, "Empate: ninguno de los dos contesta."],
+    "nah_yo_paso": [0.5, "Javi es un alma libre. Él también pasa."],
+    "rima_graciosa": [0.5, "Javi sonríe y saca músculo. La rima rebota."]
+  },
+  "joseja": {
+    "levante_valencia": [2, "Joseja es del Valencia. Le despiertas el orgullo."],
+    "pregunta_en_bucle": [2, "\"¿Y el bebé qué tal?\" A Joseja le encanta hablar del bebé."],
+    "un_piti": [2, "Una escapada de cinco minutos. A Joseja le tienta."],
+    "feid_a_tope": [0.5, "Despiertas al bebé. Joseja te mira muy mal."],
+    "mis_horas_hospi": [0.5, "JOSEJA: \"¿Horas? Yo no duermo desde hace meses.\""],
+    "nah_yo_paso": [0.5, "JOSEJA: \"Pues yo también. Me voy a Torrent.\""]
   }
 }

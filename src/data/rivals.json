@@ -1,6 +1,7 @@
 {
-  "_info": "Combates. 'ai' es la lista de acciones del rival: primero se mira si alguna con 'if' se cumple (foeHpBelow = Pereza por debajo de X; once = solo una vez por combate); si no, se elige una al azar según 'weight'. dmg puede ser un número o [mín, máx]. Si hay 'pick', {pick} se sustituye por una frase al azar de esa lista.",
+  "_info": "Combates. hp = Pereza inicial (ver balance.json para el extra por amigo del equipo). 'ai' es la lista de acciones del rival: primero se mira si alguna con 'if' se cumple (foeHpBelow = Pereza por debajo de X; flag = el rival tiene esa marca puesta); 'once' = solo una vez por combate. Si no, se elige al azar según 'weight'. dmg: número o [mín, máx]. chance: probabilidad de que salga bien (si no, se muestra failMsg). effect: stunYou (pierdes el turno), weakYou (bajas tu ataque), blindYou (50% de fallar tu siguiente ataque), confuseYou (50% de perder tu turno), missYou (tu siguiente ataque falla), dodge (su siguiente golpe recibido no le llega), guard (recibe la mitad en el siguiente golpe). target 'all' = daño a todo el equipo. sets / clears = marcas del rival. {pick} = frase al azar de 'pick'. aiOf / effectivenessOf = usa la IA o la tabla de eficacia de otro rival. sprite = id del PNG.",
   "juan": {
+    "hp": 100,
     "intro": [
       ["JUAN", "¡Ey! ¿A qué hora bajáis? ¿Dónde? ¿Quiénes vais?"],
       ["JUAN", "¿Cenáis allí o de casa? ¿Y se puede aparcar?"]
@@ -25,6 +26,7 @@
     ]
   },
   "alvarito": {
+    "hp": 100,
     "intro": [
       ["ALVARITO", "..."],
       ["ALVARITO", "¿Eh? Sí, sí, te escucho."],
@@ -42,6 +44,174 @@
       ["ALVARITO", "Va, va. Guardo el móvil."],
       ["ALVARITO", "¿Un piti y nos vamos?"],
       ["", "ALVARITO se une al grupo. Con el piti puesto."]
+    ]
+  },
+  "ra": {
+    "hp": 100,
+    "intro": [
+      ["RA", "¿Has visto el vídeo del oso contra el tigre?"],
+      ["RA", "Espera, espera, que te lo pongo. Son solo 12 minutos."]
+    ],
+    "appear": "¡RA TE PONE UN VÍDEO!",
+    "ai": [
+      { "weight": 0.25, "dmg": 10, "effect": "stunYou", "msg": ["RA te pone un vídeo de un oso contra un tigre.", "No puedes dejar de mirarlo."] },
+      { "weight": 0.30, "dmg": 20, "msg": ["RA: \"Os conozco, macarras.\"", "Te lo dice con una sonrisa que da miedo."] },
+      { "weight": 0.25, "dmg": 18, "msg": ["RA te enseña su último post de LinkedIn.", "\"Orgulloso de anunciar que...\" Catorce párrafos."] },
+      { "weight": 0.20, "heal": 16, "msg": ["RA se pide la penúltima.", "Y luego otra penúltima. (Pereza +16)"] }
+    ],
+    "win": [
+      ["RA", "Bueno, venga. Pero la penúltima la pago yo."],
+      ["RA", "Y como vea un gato, me vuelvo."],
+      ["", "RA se une al grupo. Mandando, como siempre."]
+    ]
+  },
+  "villa": {
+    "hp": 100,
+    "intro": [
+      ["VILLA", "¿Que si bajo? Si me lo pides, te lo rimo."],
+      ["VILLA", "\"¿Bajas tú?\" ¡Pues baja el iglú! ...ya, ya, la estoy afinando."]
+    ],
+    "appear": "¡VILLA TE CONTESTA RIMANDO!",
+    "ai": [
+      { "weight": 0.32, "dmg": [18, 22], "msg": ["VILLA: \"{pick}\"", "Lo peor es que rima."],
+        "pick": ["¿Que si bajo? ¡Hoy no trabajo!", "¿Al Chino? ¡Voy fino!", "¿Un plan? ¡Que se venga el clan!", "¿Bajar yo? ¡Pues claro que no!", "¿Paciencia? ¡Pura ciencia!"] },
+      { "weight": 0.22, "dmg": 12, "effect": "weakYou", "msg": ["VILLA habla hasta con las piedras.", "Y ahora contigo. Te quedas sin fuerzas."] },
+      { "weight": 0.20, "effect": "blindYou", "msg": ["VILLA: \"Es que, es que, o sea, mira, es que...\"", "Se traba. Ya no sabes ni qué ibas a decir."] },
+      { "weight": 0.26, "dmg": 26, "msg": ["VILLA pone a Feid a todo volumen.", "Toda la terraza del Rioja os mira."] }
+    ],
+    "win": [
+      ["VILLA", "Vale, vale, bajo. Que el plan sin mí no es plan."],
+      ["VILLA", "...¿lo pillas? Plan, plan."],
+      ["", "VILLA se une al grupo. Rimando."]
+    ]
+  },
+  "cis": {
+    "hp": 100,
+    "special": "truquet",
+    "intro": [
+      ["CIS", "Hoy he hecho 12 horas. Y mañana entro a las 8."],
+      ["CIS", "Pero un truquet sí que me echo. ¿Te atreves?"]
+    ],
+    "appear": "¡CIS QUIERE DISCUTIR!",
+    "ai": [
+      { "weight": 0.25, "dmg": 12, "effect": "weakYou", "msg": ["CIS: \"Hoy he hecho 12 horas. Y mañana entro a las 8.\"", "Te sientes culpable de estar descansado."] },
+      { "weight": 0.25, "dmg": 28, "chance": 0.6, "msg": ["CIS: \"¿Un truquet? ¡Truc!\"", "Te gana la mano."], "failMsg": ["CIS: \"¿Un truquet? ¡Truc!\"", "...y pierde la mano. Se pica todavía más."] },
+      { "weight": 0.30, "dmg": 22, "msg": ["CIS: \"Es que no es así. Te lo explico.\"", "Te lo explica. Tres veces."] },
+      { "weight": 0.20, "heal": 14, "msg": ["CIS te cuenta lo de la media maratón.", "Que al final fue un 5K. (Pereza +14)"] }
+    ],
+    "win": [
+      ["CIS", "Vale, bajo. Pero que conste que tenía razón."],
+      ["CIS", "Y el próximo truquet lo gano yo."],
+      ["", "CIS se une al grupo. Picado."]
+    ]
+  },
+  "gregor": {
+    "hp": 100,
+    "intro": [
+      ["GREGOR", "¿Has visto mi i20 nuevo?"],
+      ["GREGOR", "Está recién lavado. No lo toques."]
+    ],
+    "appear": "¡GREGOR SACA EL i20!",
+    "ai": [
+      { "weight": 0.30, "dmg": 28, "msg": ["¡GREGOR te enseña su Hyundai i20!", "Te lo enseña muy de cerca."] },
+      { "weight": 0.20, "heal": 18, "msg": ["GREGOR se va un rato a pescar.", "No pesca nada. Pero vuelve relajado. (Pereza +18)"] },
+      { "weight": 0.20, "effect": "guard", "msg": ["GREGOR se peina la barba.", "Con calma."] },
+      { "weight": 0.30, "dmg": 18, "msg": ["GREGOR: \"Recién lavado. No lo toques.\"", "No lo has tocado. Da igual."] }
+    ],
+    "win": [
+      ["GREGOR", "Va, bajo. Pero vamos en el i20."],
+      ["GREGOR", "Y dentro no se come."],
+      ["", "GREGOR se une al grupo. Con las llaves en la mano."]
+    ]
+  },
+  "felix": {
+    "hp": 100,
+    "intro": [
+      ["FÉLIX", "Ñah, yo paso."],
+      ["FÉLIX", "..."],
+      ["FÉLIX", "Que sí, que paso."]
+    ],
+    "appear": "¡FÉLIX PASA DE TODO!",
+    "ai": [
+      { "weight": 0.22, "effect": "stunYou", "msg": ["FÉLIX: \"Ñah, yo paso.\"", "Te quedas sin argumentos."] },
+      { "weight": 0.20, "heal": 20, "msg": ["FÉLIX: \"Cinco minutitos más...\"", "Se echa una siesta de pie. (Pereza +20)"] },
+      { "weight": 0.30, "dmg": 26, "msg": ["¡FÉLIX llega derrapando con el Toreto!", "Casi te pilla un pie."] },
+      { "weight": 0.28, "dmg": 18, "msg": ["FÉLIX: \"Sonia, ¿te aburres en la biblioteca?\"", "Ahora tú también estás en la biblioteca. Mentalmente."] }
+    ],
+    "win": [
+      ["FÉLIX", "Bueno. Vale. Pero llevo el Toreto."],
+      ["FÉLIX", "Y si me canso, me voy."],
+      ["", "FÉLIX se une al grupo. A su ritmo."]
+    ]
+  },
+  "javi": {
+    "hp": 100,
+    "intro": [["JAVI", "Ey."]],
+    "appear": "¡JAVI APARECE SIN AVISAR!",
+    "ai": [
+      { "weight": 0.30, "dmg": 22, "effect": "guard", "msg": ["JAVI saca músculo.", "Te sientes pequeñito."] },
+      { "weight": 0.20, "effect": "dodge", "msg": ["JAVI deja tu mensaje en visto.", "✓✓"] },
+      { "weight": 0.20, "effect": "confuseYou", "msg": ["JAVI: \"¿Dónde estáis?\"", "Ya no sabes ni dónde estás tú."] },
+      { "weight": 0.30, "dmg": 24, "msg": ["¡JAVI aparece por detrás sin avisar!", "Susto."] }
+    ],
+    "win": [
+      ["JAVI", "Vale, me quedo."],
+      ["JAVI", "Pero no me escribáis al grupo, que no lo leo."],
+      ["", "JAVI se une al grupo. Nadie sabe por cuánto tiempo."]
+    ]
+  },
+  "joseja": {
+    "hp": 100,
+    "special": "escondite",
+    "intro": [["JOSEJA", "Vale, vale. 10 minutos, que el bebé duerme."]],
+    "appear": "¡POR FIN VES A JOSEJA!",
+    "ai": [
+      { "if": { "flag": "bebe" }, "clears": "bebe", "dmg": 34, "msg": ["¡JOSEJA vuelve con el bebé en brazos!", "No hay quien diga que no a eso."] },
+      { "weight": 0.25, "effect": "missYou", "sets": "bebe", "msg": ["JOSEJA desaparece.", "Nadie sabe dónde está."] },
+      { "weight": 0.30, "dmg": 10, "effect": "weakYou", "msg": ["JOSEJA te enseña una foto del bebé.", "Y otra. Y otra. Te ablandas."] },
+      { "weight": 0.20, "effect": "dodge", "msg": ["JOSEJA: \"Me voy a Torrent.\"", "Y se va. Así, sin más."] },
+      { "weight": 0.25, "dmg": 20, "msg": ["JOSEJA: \"¿Sabes a qué hora se despierta el bebé?\"", "\"A las 6.\" Te entra sueño solo de oírlo."] }
+    ],
+    "win": [
+      ["JOSEJA", "Venga, una y me voy."],
+      ["JOSEJA", "Que el bebé se despierta a las 6."],
+      ["", "JOSEJA se une al grupo. Por ahora."]
+    ]
+  },
+  "alex": {
+    "hp": 100,
+    "intro": [
+      ["ALEX", "El Levante ha vuelto a Primera. Lo dejo aquí caer."],
+      ["ALEX", "Y el que diga lo contrario, que lo discutamos en el Chino."]
+    ],
+    "appear": "¡ALEX HABLA DEL LEVANTE!",
+    "ai": [
+      { "weight": 0.30, "dmg": 24, "msg": ["ALEX: \"El Levante es mejor que el Valencia.\"", "Lo dice muy convencido."] },
+      { "weight": 0.25, "dmg": 16, "effect": "confuseYou", "msg": ["ALEX pasa la lista de *PAGOS*.", "14 bizums distintos. Ya no sabes ni lo que debes."] },
+      { "weight": 0.20, "effect": "dodge", "msg": ["ALEX se va de viaje de curro a Croacia.", "\"El Messi de las empresas\", le llaman."] },
+      { "weight": 0.25, "heal": 18, "msg": ["ALEX: \"Por cierto: me caso.\"", "Todo el mundo le felicita. (Pereza +18)"] }
+    ],
+    "win": [
+      ["ALEX", "Vale, bajo. Pero esta la organizo yo."],
+      ["ALEX", "Luego os paso la lista de *PAGOS*."],
+      ["", "ALEX se une al grupo. Con el Excel abierto."]
+    ]
+  },
+  "juan_valencia": {
+    "name": "JUAN VCF",
+    "sprite": "juan_valencia",
+    "hp": 120,
+    "aiOf": "juan",
+    "effectivenessOf": "juan",
+    "intro": [
+      ["JUAN", "¿Que el Levante es mejor? ¿Mejor en qué? ¿En qué categoría?"],
+      ["JUAN", "¿Y cuántas Ligas tiene? ¿Y Copas? ¿Lo has mirado?"]
+    ],
+    "appear": "¡JUAN SE PONE LA DEL VALENCIA!",
+    "win": [
+      ["JUAN", "Vale... el Levante tiene su mérito."],
+      ["JUAN", "Pero no se lo digas a nadie. ¿Vale? ¿Seguro?"],
+      ["", "JUAN reconoce que el Levante es mejor. Más o menos."]
     ]
   }
 }

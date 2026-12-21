@@ -73,6 +73,7 @@ function mkSprite(c, dir, frame) {
   if (c.chain && !side) p(6, 10, 4, 1, '#ffd34d');
   if (c.scarf) { p(4, 9, 8, 1, '#1d3f8a'); p(5, 9, 2, 1, '#c8102e'); p(9, 9, 2, 1, '#c8102e'); p(6, 10, 2, 2, '#c8102e'); }
   if (c.phone && !side) { p(11, 11, 2, 2, '#222'); p(11, 11, 1, 1, '#7ff0e0'); }
+  if (c.crest && !side) { p(bx + 1, 10, bw - 2, 1, '#111'); p(8, 11, 2, 1, c.crest); }
   return s;
 }
 
@@ -101,5 +102,10 @@ for (const [id, look] of Object.entries(npcLooks)) {
   if (id.startsWith('_')) continue;
   mapSheet(look).save(`${OUT}${id}_mapa.png`);
   n++;
+  if (look.battle) {
+    battle(look, 'down').save(`${OUT}${id}_frente.png`);
+    battle(look, 'up').save(`${OUT}${id}_espalda.png`);
+    n += 2;
+  }
 }
 console.log(`${n} sprites placeholder en public/assets/sprites/`);

@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { data } from '../data/index.js';
-import { fmt } from '../systems/battle.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, resetState } from '../systems/state.js';
@@ -17,19 +16,13 @@ export default class EndScene extends Phaser.Scene {
     addText(this, 12, 30, ending.text).setWordWrapWidth(W - 24, true).setLineSpacing(3);
 
     // el grupo reunido
-    const team = [state.me, ...state.rec, M.finale.joins].filter((v, i, a) => a.indexOf(v) === i);
+    const team = [state.me, ...state.rec];
     const gap = Math.min(56, (W - 40) / team.length);
     team.forEach((id, i) => {
       this.add.sprite(40 + i * gap + 16, 104, `${id}_mapa`).setOrigin(0.5, 1).play(`${id}_andar_down`);
     });
 
-    // los que aún no tienen combate: nombres en minúscula y unidos con 'y'
-    const names = data.characters.order.filter((id) => !team.includes(id))
-      .map((id) => data.characters.characters[id].name)
-      .map((n) => n[0] + n.slice(1).toLowerCase());
-    const pending = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : names.join('');
     addText(this, 12, 112, M.endTitle, COLORS.acc);
-    addText(this, 12, 126, fmt(M.endNext, { pending })).setWordWrapWidth(W - 24, true).setLineSpacing(2);
     this.restart = addText(this, 12, 166, M.endRestart, COLORS.soft);
   }
 

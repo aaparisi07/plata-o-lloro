@@ -7,13 +7,19 @@ import npcs from './npcs.json';
 import missions from './missions.json';
 import texts from './texts.json';
 import balance from './balance.json';
+import truc from './truc.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc };
 
-export const charName = (id) => characters.characters[id]?.name || id.toUpperCase();
+export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 
 // Todos los sprites que hay que cargar: los 10 jugables + los NPC con aspecto propio.
 export const SPRITE_IDS = [
   ...characters.order,
   ...Object.keys(npcs.looks).filter((k) => !k.startsWith('_')),
 ];
+// Sprites de combate de frente: los jugables y los rivales con sprite propio (Juan versión Valencia).
+export const FRONT_IDS = [...new Set([
+  ...characters.order,
+  ...Object.entries(rivals).filter(([k]) => !k.startsWith('_')).map(([k, r]) => r.sprite || k),
+])];

@@ -13,5 +13,10 @@
   "gambleFailChance": 0.4,
   "gambleFailCost": 15,
   "stallChance": 0.2,
-  "awayDamage": 45
+  "awayDamage": 45,
+  "foeHpPerFriend": 0,
+  "recruitHeal": 0.3,
+  "winMinutes": 30,
+  "loseMinutes": 30,
+  "loseRestore": 50
 }

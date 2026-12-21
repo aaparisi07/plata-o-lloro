@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state, addMinutes } from '../systems/state.js';
+import { state, addMinutes, recruit } from '../systems/state.js';
+import { emit } from '../systems/events.js';
 import { createBattle, playerTurn, foeTurn, fmt } from '../systems/battle.js';
 import { W, H, addBox, addText, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 
@@ -11,15 +12,15 @@ import { W, H, addBox, addText, TypeWriter, COLORS, blink } from '../systems/dia
 export default class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
 
-  init({ rivalId }) {
+  init({ rivalId, opts }) {
     this.rivalId = rivalId;
-    this.b = createBattle(rivalId, state.me, data);
+    this.b = createBattle(rivalId, state.team.slice(0, 1), data, opts || {});
     this.menu = 0;
     this.queue = [];
     this.after = 'menu';
     this.mode = 'msg';
     this.shake = { who: null, t: 0 };
-    this.shownHp = { foe: this.b.foe.hp, me: this.b.me.hp };
+    this.shownHp = { foe: this.b.foe.hp, me: this.b.team[0].hp };
   }
 
   create() {
@@ -31,14 +32,14 @@ export default class BattleScene extends Phaser.Scene {
     g.fillStyle(0x8fc46a).fillEllipse(248, 88, 120, 26).fillEllipse(84, 130, 136, 30);
     g.fillStyle(0x6fa64e).fillEllipse(248, 90, 96, 16).fillEllipse(84, 132, 110, 18);
 
-    this.foeSprite = this.add.image(248, 92, `${this.rivalId}_frente`).setOrigin(0.5, 1);
+    this.foeSprite = this.add.image(248, 92, `${this.b.def.sprite || this.rivalId}_frente`).setOrigin(0.5, 1);
     this.meSprite = this.add.image(84, 140, `${state.me}_espalda`).setOrigin(0.5, 1);
     this.foeBase = { x: this.foeSprite.x };
     this.meBase = { x: this.meSprite.x };
 
     // barras
     addBox(this, 8, 8, 140, 32);
-    addText(this, 16, 15, charName(this.rivalId));
+    addText(this, 16, 15, this.b.def.name);
     addText(this, 16, 27, TB.foeBar, COLORS.acc);
     addBox(this, 172, 92, 140, 32);
     addText(this, 180, 99, charName(state.me));
@@ -83,14 +84,14 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   drawHp() {
-    const bar = (x, y, hp) => {
+    const bar = (x, y, hp, max) => {
       const col = hp > 50 ? 0x5fd068 : hp > 20 ? 0xffcf3f : 0xe5484d;
       this.hpGfx.fillStyle(0x14101e).fillRect(x, y, 48, 8);
-      this.hpGfx.fillStyle(col).fillRect(x + 1, y + 1, Math.round((46 * hp) / data.balance.maxHp), 6);
+      this.hpGfx.fillStyle(col).fillRect(x + 1, y + 1, Math.round((46 * hp) / max), 6);
     };
     this.hpGfx.clear();
-    bar(8 + 84, 8 + 19, this.shownHp.foe);
-    bar(172 + 84, 92 + 19, this.shownHp.me);
+    bar(8 + 84, 8 + 19, this.shownHp.foe, this.b.foe.max);
+    bar(172 + 84, 92 + 19, this.shownHp.me, data.balance.maxHp);
   }
 
   apply(result) {
@@ -109,13 +110,15 @@ export default class BattleScene extends Phaser.Scene {
 
   win() {
     const id = this.rivalId;
-    state.done[id] = true;
-    state.rec.push(id);
-    addMinutes(data.missions.main.minutesPerRecruit);
+    recruit(id);
+    addMinutes(data.balance.winMinutes);
     this.scene.start('World', { after: 'win', id });
   }
 
   lose() {
+    emit('lose');
+    addMinutes(data.balance.loseMinutes);
+    state.team.forEach((m) => { m.hp = Math.max(m.hp, data.balance.loseRestore); });
     state.x = null; // vuelves al punto de inicio
     state.y = null;
     state.dir = 'down';
@@ -127,7 +130,7 @@ export default class BattleScene extends Phaser.Scene {
     // barras animadas
     let changed = false;
     for (const k of ['foe', 'me']) {
-      const target = this.b[k].hp, cur = this.shownHp[k];
+      const target = k === 'foe' ? this.b.foe.hp : this.b.team[0].hp, cur = this.shownHp[k];
       if (cur !== target) {
         const step = Math.max(1, Math.round(delta / 16));
         this.shownHp[k] = cur < target ? Math.min(target, cur + step) : Math.max(target, cur - step);

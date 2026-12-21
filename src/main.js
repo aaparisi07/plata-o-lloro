@@ -11,6 +11,7 @@ import WorldScene from './scenes/WorldScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import DialogScene from './scenes/DialogScene.js';
 import EndScene from './scenes/EndScene.js';
+import TrucScene from './scenes/TrucScene.js';
 
 async function start() {
   // La fuente pixelada tiene que estar cargada antes de que Phaser pinte texto.
@@ -29,7 +30,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
