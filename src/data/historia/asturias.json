@@ -323,7 +323,7 @@
      "reloj": {
       "desde": "03:00",
       "hasta": "03:45",
-      "segPorMin": 2
+      "segPorMin": 0.3
      },
      "intro": [
       [
@@ -528,15 +528,18 @@
         "erika",
         "alvarito",
         "sonia"
-       ]
+       ],
+       "corto": "Joseja"
       },
       {
        "id": "juan",
-       "nombre": "Coche de Juan"
+       "nombre": "Coche de Juan",
+       "corto": "Juan"
       },
       {
        "id": "gregor",
-       "nombre": "Coche de Gregor"
+       "nombre": "Coche de Gregor",
+       "corto": "Gregor"
       }
      ],
      "conductores": [

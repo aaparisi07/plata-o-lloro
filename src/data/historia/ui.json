@@ -41,6 +41,8 @@
     "tarde": "Se ha hecho tarde…",
     "faltan": "Todavía falta: {x}.",
     "seguro": "¿Seguro? Aún falta: {x}.",
+    "pausa": "¿Qué haces?",
+    "pausaOpc": ["Móvil", "Salir a los viajes", "Seguir"],
     "si": "Sí",
     "no": "No"
   },

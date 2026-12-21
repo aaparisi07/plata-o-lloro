@@ -27,6 +27,14 @@ import KartScene from './scenes/KartScene.js';
 import I20Scene from './scenes/I20Scene.js';
 import MaratonScene from './scenes/MaratonScene.js';
 import HubScene from './scenes/historia/HubScene.js';
+import ChapterScene from './scenes/historia/ChapterScene.js';
+import HDayScene from './scenes/historia/HDayScene.js';
+import HChatScene from './scenes/historia/HChatScene.js';
+import HMapScene from './scenes/historia/HMapScene.js';
+import HPhoneScene from './scenes/historia/HPhoneScene.js';
+import HCochesScene from './scenes/historia/HCochesScene.js';
+import HCuentasScene from './scenes/historia/HCuentasScene.js';
+import HFinalScene from './scenes/historia/HFinalScene.js';
 import { setupChat } from './systems/chat.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
@@ -69,7 +77,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, HubScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PhoneScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PhoneScene, HPhoneScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
