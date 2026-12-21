@@ -68,6 +68,7 @@ export function newGame(truc, chars, opts = {}) {
     mano: opts.mano ?? Math.floor((opts.rng || Math.random)() * chars.length),
     over: false, winner: null, jocFora: false, ninos: null,
     handNo: 0, log: [],
+    events: [], // lo que la escena enseña en globos: cantos, bazas, envits (el simulador no los usa)
     profiles: chars.map((c) => profile(truc, c)),
   };
   startHand(g);
@@ -158,9 +159,8 @@ function aiSenya(g, s) {
   return { ...real, fake: false };
 }
 
-// Quién contesta una apuesta de la pareja contraria (docs/fase3.md, sección 4): puede contestar cualquiera de la pareja.
-// - En la pareja del jugador contesta él, salvo que la regla forced de su compañero le obligue a querer
-//   (Villa: "¡Quiero! Por los jajas"); entonces se adelanta el compañero.
+// Quién contesta una apuesta de la pareja contraria.
+// - En la pareja del jugador contesta SIEMPRE él (docs/fase4.md, sección 3.3); su compañero solo aconseja.
 // - En una pareja de la máquina contesta el que lleva mejor mano, pero si a uno su regla le obliga, contesta ese.
 function obligedToAccept(g, seat, kind) {
   const h = g.hand;
@@ -176,14 +176,7 @@ function pickResponder(g, team, kind) {
   if (g.n === 2) return team === 0 ? 0 : 1;
   const h = g.hand;
   const [a, b] = team === 0 ? [0, 2] : [1, 3];
-  if (team === 0) {
-    if (obligedToAccept(g, 2, kind) && !obligedToAccept(g, 0, kind)) {
-      const p = g.profiles[2];
-      if (p.quieroLine) log(g, `${name(g, 2)}: ${p.quieroLine}`);
-      return 2;
-    }
-    return 0;
-  }
+  if (team === 0) return 0;
   const fa = obligedToAccept(g, a, kind), fb = obligedToAccept(g, b, kind);
   if (fa !== fb) return fa ? a : b;
   const val = (s) => (kind === 'envit' ? h.envitVal[s] : h.power[s]);
@@ -364,6 +357,7 @@ export function apply(g, seat, action) {
       Object.assign(h.envit, { state: 'pending', seq, caller: seat, responder: null });
       h.envit.responder = pickResponder(g, 1 - team, 'envit');
       log(g, a.type === 'falta' ? U.falta : U[a.type], { name: name(g, seat) });
+      g.events.push({ type: 'canto', seat, key: a.type, to: h.envit.responder });
       break;
     }
     case 'truc': {
@@ -371,12 +365,14 @@ export function apply(g, seat, action) {
       Object.assign(h.truc, { level: a.level, pending: true, caller: seat, responder: null });
       h.truc.responder = pickResponder(g, 1 - team, 'truc');
       log(g, U.truc[a.level - 1], { name: name(g, seat) });
+      g.events.push({ type: 'canto', seat, key: 'truc', level: a.level, to: h.truc.responder });
       break;
     }
     case 'quiero':
     case 'noquiero': {
       const yes = a.type === 'quiero';
       log(g, U[a.type], { name: name(g, seat) });
+      g.events.push({ type: 'canto', seat, key: a.type, to: o.mode === 'envit' ? h.envit.caller : h.truc.caller });
       if (o.mode === 'envit') {
         h.envit.state = yes ? 'accepted' : 'rejected';
         h.envit.responder = null;
@@ -424,6 +420,7 @@ function playCard(g, seat, i) {
   h.results.push(r);
   h.bazaLog.push(h.table.slice());
   h.leader = tops[0].seat;
+  g.events.push({ type: 'baza', winner: r === 'P' ? null : tops[0].seat, plays: h.table.slice() });
   h.table = [];
   log(g, r === 'P' ? g.truc.lines.parda : ui(g).baza, { team: ui(g).teams[r] });
   const w = bazaWinner(g);
@@ -492,6 +489,7 @@ function endHand(g, trucWinner) {
     const n = stonesFor(g, truc.rules.envit[h.envit.seq].quiero);
     log(g, U.envitWin, { n, team: U.teams[teamOf(s)] });
     h.envitRes = { team: teamOf(s), n };
+    g.events.push({ type: 'envit', team: teamOf(s), seat: s });
     closed = addStones(g, teamOf(s), n);
   } else if (h.envit.state === 'rejected') {
     const n = truc.rules.envit[h.envit.seq].no;
@@ -617,6 +615,11 @@ export function decide(g, seat) {
   const bluff = p.forced === 'calma' || p.forced === 'nuncaMiente' ? 0 : p.bluff;
   const str = teamStrength(g, seat);
   const env = teamEnvit(g, seat);
+  // joc fora solo con una mano muy fuerte o si tu pareja va perdiendo la cama de mucho (docs/fase4.md, 3.4)
+  const JF = g.truc.ai.jocFora;
+  const team = teamOf(seat);
+  const jfOk = str >= JF.fuerza || g.piedras[1 - team] - g.piedras[team] >= JF.perdiendo;
+  const okBet = (a) => !(a.type === 'truc' && a.level === 4) || jfOk;
 
   // los que no saben: todo al azar
   if (p.noSabe) {
@@ -625,7 +628,7 @@ export function decide(g, seat) {
       const resp = live.filter((a) => a.type === 'quiero' || a.type === 'noquiero');
       return { type: (resp[Math.floor(rng() * resp.length)] || live[0]).type };
     }
-    const bets = live.filter(isBet);
+    const bets = live.filter(isBet).filter(okBet);
     if (bets.length && (rng() < p.apuestasAleatorias || !o.cardsEnabled)) return { type: bets[Math.floor(rng() * bets.length)].type };
     return card();
   }
@@ -654,7 +657,7 @@ export function decide(g, seat) {
     const need = 17 + 3 * lvl + (lvl === 3 ? 8 : 0); // el joc fora se lo guarda para cuando lo tiene muy claro
     const raise = on('truc');
     const raiseProb = p.retrucProb ?? 0.5;
-    if (raise && (str >= need + 7 || (p.forced === 'trucSiempre' && lvl === 1 && rng() < raiseProb)) && rng() < 0.7) return { type: 'truc' };
+    if (raise && okBet(raise) && (str >= need + 7 || (p.forced === 'trucSiempre' && lvl === 1 && rng() < raiseProb)) && rng() < 0.7) return { type: 'truc' };
     if (on('quiero') && (str >= need || rng() < bluff)) return { type: 'quiero' };
     if (on('noquiero')) return { type: 'noquiero' };
     return { type: on('quiero') ? 'quiero' : 'truc' };
@@ -671,12 +674,64 @@ export function decide(g, seat) {
     const need = tr.level === 1 ? p.trucMinPower : p.trucMinPower + 3 * tr.level;
     // Ra con mano floja: farolea alguna vez antes de su última carta
     const raBluff = o.liePending && h.lie[seat]?.weak && rng() < 0.35;
-    if (str >= need || raBluff || rng() < bluff) return { type: 'truc' };
+    if (okBet(tr) && (str >= need || raBluff || rng() < bluff)) return { type: 'truc' };
   }
   if (o.liePending && h.lie[seat]?.weak && on('envido') && rng() < 0.35) return { type: 'envido' };
   if (o.cardsEnabled) return card();
   const any = o.actions.find((a) => a.enabled);
   return any ? { type: any.type } : card();
+}
+
+// ---------- marcador de apuestas y consejo del compañero (docs/fase4.md, sección 3) ----------
+
+// Lo que vale ahora el envit y el truc de la mano y en qué estado están.
+// { envit: { n, state: 'none'|'pending'|'accepted'|'rejected', seq }, truc: { n, state, level } }
+export function betBoard(g) {
+  const h = g.hand;
+  const R = g.truc.rules;
+  const val = (x) => (x === 'falta' ? stonesFor(g, 'falta') : x);
+  const e = h.envit;
+  let envit = { n: null, state: 'none', seq: null };
+  if (e.seq) {
+    const r = R.envit[e.seq];
+    if (e.state === 'pending') envit = { n: val(r.quiero), state: 'pending', seq: e.seq };
+    else if (e.state === 'accepted') envit = { n: val(r.quiero), state: 'accepted', seq: e.seq };
+    else if (e.state === 'rejected') envit = { n: r.no, state: 'rejected', seq: e.seq };
+  }
+  const t = h.truc;
+  let truc = { n: 1, state: 'none', level: 0 };
+  const q = (lvl) => R.truc[TRUC_KEYS[lvl - 1]];
+  if (t.pending) truc = { n: q(t.level).quiero, state: 'pending', level: t.level };
+  else if (t.rejected) truc = { n: q(t.level).no, state: 'rejected', level: t.level };
+  else if (t.accepted) truc = { n: q(t.accepted).quiero, state: 'accepted', level: t.accepted };
+  return { envit, truc };
+}
+
+// Consejo del compañero (asiento 2) cuando al jugador le toca contestar un envit o un truc.
+// Devuelve la clave del texto en banter.json > truc.consejo, o null si no dice nada.
+export function partnerAdvice(g) {
+  if (g.n !== 4) return null;
+  const h = g.hand;
+  const o = options(g, 0);
+  if (o.mode !== 'envit' && o.mode !== 'truc') return null;
+  const mate = 2;
+  const p = g.profiles[mate];
+  const envit = o.mode === 'envit';
+  const good = envit ? h.envitVal[mate] >= (p.envitMin || 29) : h.power[mate] >= (p.trucMinPower || 22);
+  if (p.noSabe) return 'noSaben';
+  switch (p.forced) {
+    case 'envitSiLiga': return envit && h.envitVal[mate] >= 24 ? p.char : null;
+    case 'trucSiempre': return p.char;
+    case 'nuncaMiente': return good ? 'cisLleva' : 'cisNoLleva';
+    case 'mentiraCadaMano': return good ? 'raNoLleva' : 'raLleva'; // Ra miente: aconseja lo contrario
+    case 'calma': {
+      // Gregor aconseja lo lógico: lo que haría él con lo que sabe de la pareja
+      const need = envit ? { envido: 27, torno: 29 }[h.envit.seq] || 31 : 17 + 3 * h.truc.level;
+      const v = envit ? teamEnvit(g, mate) : teamStrength(g, mate);
+      return v >= need ? 'gregorSi' : 'gregorNo';
+    }
+    default: return null;
+  }
 }
 
 // Una partida entera IA contra IA (para el simulador)

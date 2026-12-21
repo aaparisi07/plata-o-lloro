@@ -202,8 +202,11 @@ function trucSim() {
   ORDER.filter((c) => c !== 'cis').forEach((c) => { for (let k = 0; k < 200; k++) trap[cisTrap(c)]++; });
   const tot = trap.win + trap.lose + trap.tie;
   console.log(`Trampa de Cis (1 mano 1 contra 1): ganas ${Math.round((100 * trap.win) / tot)}%, pierdes ${Math.round((100 * trap.lose) / tot)}%, empate ${Math.round((100 * trap.tie) / tot)}%`);
+  const jf = (100 * joc) / N;
+  const jfOk = jf >= 4.5 && jf <= 10.5; // joc fora en el 5-10% de las partidas (docs/fase4.md, 3.4)
   console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: los que saben jugar entre 30% y 70%; Juan, Joseja y Félix por debajo del 50%.`);
-  return ok;
+  console.log(`${jfOk ? 'OK' : 'FUERA DE RANGO'}: joc fora en el 5-10% de las partidas.`);
+  return ok && jfOk;
 }
 
 // Las Rondas: % de victorias por personaje (victorias / partidas jugadas) y lo que se espera: Félix último y Gregor arriba

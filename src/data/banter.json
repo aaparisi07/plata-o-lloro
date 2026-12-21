@@ -31,6 +31,7 @@
     "envitPerdidoPromesa": ["La siguiente tiro la falta.", "Ahora veréis, falta a la próxima."],
     "raPanoli": ["Panoli.", "Vaya panoli estás hecho.", "Eso lo tira un panoli."],
     "raPanoliProb": 0.2,
+    "_consejo": "Lo que dice tu compañero antes de que contestes un envit o un truc (docs/fase4.md, 3.3). Ra aconseja lo contrario de lo que lleva; Gregor, lo lógico.",
     "consejo": {
       "alex": "¡Quiere el envit, que ligo!",
       "alvarito": "¡Quiere el envit, que ligo!",
@@ -38,7 +39,10 @@
       "javi": "¡Quiere, que voy cargado! Por los jajas.",
       "cisLleva": "Quiere, que lo llevo.",
       "cisNoLleva": "Yo no llevo nada, tú verás.",
-      "gregor": "Tranquilo… piénsalo.",
+      "gregorSi": "Tranquilo… piénsalo. Yo querría.",
+      "gregorNo": "Tranquilo… piénsalo. Yo no querría.",
+      "raLleva": "Quiere, hermano, que lo llevo todo.",
+      "raNoLleva": "Yo no llevo nada, hermano. Ni lo mires.",
       "noSaben": "¿Qué han dicho?"
     }
   },

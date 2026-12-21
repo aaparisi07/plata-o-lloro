@@ -61,6 +61,7 @@
   "ai": {
     "_info": "Personalidades. Las reglas 'forced' se cumplen SIEMPRE; lo demás lo decide la IA base (fuerza de mano).",
     "base": {"thinkMs": 700, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
+    "jocFora": {"_info": "La IA solo canta o sube a joc fora con fuerza de pareja >= fuerza, o si su pareja va perdiendo la cama por 'perdiendo' piedras o más (docs/fase4.md, 3.4).", "fuerza": 36, "perdiendo": 6},
     "alex": {
       "forced": "envitSiLiga",
       "bluffEnvitSinLigar": 0.3,
@@ -129,6 +130,22 @@
     },
     "forcedTag": "OBLIGADO",
     "liePending": "MENTIRA PENDIENTE",
+    "cantos": {
+      "_info": "Lo que sale en el globo grande sobre quien canta (docs/fase4.md, 3.2).",
+      "envido": "¡Envido!", "torno": "¡Torno a envidar!", "falta": "¡La falta!",
+      "truc": ["¡Truque!", "¡Retruque!", "¡Quatre val!", "¡JOC FORA!"],
+      "quiero": "¡Quiero!", "noquiero": "No quiero."
+    },
+    "bets": {
+      "_info": "Marcador de apuestas, siempre visible: lo que vale ahora y lo que valdría si se quiere.",
+      "envit": "ENVIT: {v}", "truc": "TRUC: {v}", "none": "—",
+      "stone": "{n} piedra", "stones": "{n} piedras", "faltaN": "falta ({n})", "partida": "la partida",
+      "pending": "{v} · {k} pendiente", "accepted": "{v} · querido", "rejected": "{v} · no querido",
+      "names": {"envido": "envit", "torno": "torno", "faltaDirecta": "falta", "faltaTrasEnvido": "falta", "faltaTrasTorno": "falta", "truc": ["truc", "retruc", "quatre val", "joc fora"]}
+    },
+    "history": "HISTORIAL DE LA MANO",
+    "historyHelp": "B: cerrar",
+    "historyHint": "B: historial",
     "says": {
       "envido": "{name}: Envido.",
       "torno": "{name}: Torno a envidar.",

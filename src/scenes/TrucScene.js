@@ -4,9 +4,10 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
-import { drawCard } from '../systems/cards.js';
+import { drawCard, drawSuit } from '../systems/cards.js';
+import { Bubbles } from '../systems/bubbles.js';
 import {
-  newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat,
+  newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat, betBoard, partnerAdvice,
 } from '../systems/trucEngine.js';
 
 // Mesa de truc valenciano (docs/minijuegos.md). Dos modos:
@@ -14,9 +15,11 @@ import {
 //   mode 'cis' : la trampa de Cis, una mano 1 contra 1. seats = [tú, cis]
 // Las reglas forced de tu personaje se aplican con los botones: el obligado lleva OBLIGADO,
 // los bloqueados salen en gris y al bloquear algo sale su frase.
+// docs/fase4.md: marcador de apuestas siempre a la vista; los cantos salen en globo grande sobre quien canta
+// (espera a A, o 2,5 s entre máquinas); los piques en globo pequeño; contestas tú SIEMPRE por tu pareja
+// y tu compañero solo aconseja. B: historial de la mano.
 // Al acabar llama a onEnd({ win, jocFora, result, score, seats }).
 
-const SUITS = { oros: 'OROS', copas: 'COPAS', espadas: 'ESPAD', bastos: 'BASTO' };
 const BET_TYPES = ['envido', 'torno', 'falta', 'truc'];
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -43,11 +46,17 @@ export default class TrucScene extends Phaser.Scene {
     this.buttons = [];
     this.endSel = 0; // en el resumen: 0 = siguiente mano, 1 = Sumarme 3 piedras
     this.cheatMsg = null;
+    this.history = null; // historial abierto con B: { scroll }
+    this.raPanoliHand = -1;
   }
 
   create() {
     this.cameras.main.setBackgroundColor('#1d4a2c');
-    this.layer = this.add.container(0, Math.max(0, Math.floor((H - 180) / 2)));
+    this.layer = this.add.container(0, 0);
+    // la mesa se reparte con el alto de la pantalla: arriba marcadores, abajo tu mano y en medio la mesa
+    const midTop = 62, midBot = H - 86;
+    this.L = { midTop, midBot, c: Math.round((midTop + 28 + midBot) / 2), logY: H - 84, handY: H - 48 };
+    this.bubbles = new Bubbles(this, { depth: 100, place: (item, w, h) => this.placeBubble(item, w, h) });
     this.aiAt = this.time.now + 400;
     this.refreshOptions();
     this.redraw();
@@ -56,13 +65,117 @@ export default class TrucScene extends Phaser.Scene {
   // ---------- posiciones ----------
 
   seatPos(s) {
-    if (this.g.n === 2) return s === 0 ? { x: 160, y: 140 } : { x: 160, y: 16 };
-    return [{ x: 160, y: 140 }, { x: W - 4, y: 50 }, { x: 160, y: 4 }, { x: 4, y: 50 }][s];
+    const { midTop, c } = this.L;
+    const top = { x: 160, y: midTop };
+    if (this.g.n === 2) return s === 0 ? { x: 160, y: this.L.handY + 2 } : top;
+    return [{ x: 160, y: this.L.handY + 2 }, { x: W - 4, y: c - 12 }, top, { x: 4, y: c - 12 }][s];
   }
 
   tablePos(s) {
-    if (this.g.n === 2) return s === 0 ? { x: 160, y: 72 } : { x: 160, y: 38 };
-    return [{ x: 160, y: 72 }, { x: 192, y: 54 }, { x: 160, y: 36 }, { x: 128, y: 54 }][s];
+    const { c } = this.L;
+    if (this.g.n === 2) return s === 0 ? { x: 160, y: c + 4 } : { x: 160, y: c - 34 };
+    return [{ x: 160, y: c + 4 }, { x: 192, y: c - 15 }, { x: 160, y: c - 34 }, { x: 128, y: c - 15 }][s];
+  }
+
+  // ---------- globos ----------
+
+  // lo que no pueden tapar: cartas de la mesa, tu mano y los marcadores
+  protectedRects() {
+    const r = [{ x: 0, y: 0, w: W, h: 61 }, { x: 72, y: this.L.handY - 5, w: 118, h: 52 }];
+    for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - 13, y: p.y - 2, w: 26, h: 34 }); }
+    return r;
+  }
+
+  placeBubble(item, w, h) {
+    const s = item.who;
+    const p = this.seatPos(s);
+    const { c, logY } = this.L;
+    const nameW = (this.g.charNames[s] || '').length * 8;
+    let cands;
+    if (s === 0) {
+      cands = [{ x: 4, y: logY - h - 6, tx: 20, ty: logY - 1 }, { x: 4, y: logY - h - 40, tx: 20, ty: logY - 1 }];
+    } else if (p.x === 160) {
+      // arriba en el centro (tu compañero, o Cis en la trampa): al lado del nombre
+      const nx = 160 + nameW / 2;
+      // primero a la izquierda, para no tapar la seña, que va a la derecha
+      cands = [
+        { x: 160 - nameW / 2 - 6 - w, y: p.y - 2, tx: 160 - nameW / 2 - 1, ty: p.y + 4 },
+        { x: nx + 6, y: p.y - 2, tx: nx + 1, ty: p.y + 4 },
+        { x: nx + 6, y: p.y + 26, tx: nx, ty: p.y + 8 },
+      ];
+    } else if (p.x > 160) {
+      cands = [{ x: W - 4 - w, y: p.y + 30, tx: W - 20, ty: p.y + 26 }, { x: W - 4 - w, y: p.y - 4 - h, tx: W - 20, ty: p.y }];
+    } else {
+      cands = [{ x: 4, y: p.y + 30, tx: 20, ty: p.y + 26 }, { x: 4, y: p.y - 4 - h, tx: 20, ty: p.y }];
+    }
+    const prot = this.protectedRects();
+    const hit = (b) => prot.some((r) => b.x < r.x + r.w && b.x + w > r.x && b.y < r.y + r.h && b.y + h > r.y);
+    const fit = (b) => ({ ...b, x: Math.max(2, Math.min(W - 2 - w, b.x)), y: Math.max(2, Math.min(H - 2 - h, b.y)) });
+    return cands.map(fit).find((b) => !hit(b)) || fit(cands[0]);
+  }
+
+  // globo grande para un canto: espera a A si va contigo, 2,5 s si es entre máquinas
+  canto(ev) {
+    const C = this.U.cantos;
+    const text = ev.key === 'truc' ? C.truc[ev.level - 1] : C[ev.key];
+    const withMe = ev.seat === 0 || ev.to === 0;
+    this.bubbles.say(ev.seat, text, { big: true, wait: withMe ? 'a' : 2500, maxW: this.maxW(ev.seat) });
+  }
+
+  maxW(s) {
+    const p = this.seatPos(s);
+    return s === 0 ? 136 : p.x === 160 ? 128 : 124;
+  }
+
+  pique(seat, text) {
+    this.bubbles.say(seat, text, { maxW: this.maxW(seat) });
+  }
+
+  // lo que ha pasado en la última jugada: cantos en globo y piques (docs/fase4.md, 3.5)
+  takeEvents() {
+    const g = this.g, B = data.banter.truc;
+    const ch = (s) => g.chars[s];
+    g.events.splice(0).forEach((ev) => {
+      if (ev.type === 'canto') { this.canto(ev); return; }
+      if (ev.type === 'baza' && ev.winner !== null) {
+        const wt = teamOf(ev.winner);
+        // Cis le gana una baza a Villa
+        if (ch(ev.winner) === 'cis' && ev.plays.some((pl) => ch(pl.seat) === 'villa' && teamOf(pl.seat) !== wt)) this.pique(ev.winner, pick(B.cisGanaVilla));
+        // Villa o Javi pierden una baza: su compañero se enfada (una vez por mano cada uno)
+        if (g.n === 4) {
+          ev.plays.forEach((pl) => {
+            if (!['villa', 'javi'].includes(ch(pl.seat)) || teamOf(pl.seat) === wt) return;
+            const key = `${g.handNo}:${pl.seat}`;
+            if (this.jajasSaid === key) return;
+            this.jajasSaid = key;
+            this.pique((pl.seat + 2) % 4, pick(B.jajasPierdeBaza));
+          });
+        }
+      }
+      if (ev.type === 'envit') {
+        // Alex o Alvarito pierden un envit: un rival se ríe y el que pierde promete la falta
+        const losers = [];
+        for (let s = 0; s < g.n; s++) if (teamOf(s) !== ev.team && ['alex', 'alvarito'].includes(ch(s))) losers.push(s);
+        if (losers.length) {
+          const winners = [];
+          for (let s = 0; s < g.n; s++) if (teamOf(s) === ev.team) winners.push(s);
+          this.pique(pick(winners), pick(B.envitPerdidoRisa));
+          this.pique(pick(losers), pick(B.envitPerdidoPromesa));
+        }
+      }
+    });
+  }
+
+  // Ra, el 20% de las manos, a un rival al azar (cuando tira su primera carta)
+  raPanoli(seat) {
+    const g = this.g, B = data.banter.truc;
+    if (g.chars[seat] !== 'ra' || this.raPanoliHand === g.handNo) return;
+    this.raPanoliHand = g.handNo;
+    if (Math.random() >= B.raPanoliProb) return;
+    const rivals = [];
+    for (let s = 0; s < g.n; s++) if (teamOf(s) !== teamOf(seat)) rivals.push(s);
+    const line = pick(B.raPanoli);
+    this.pique(seat, `${g.charNames[pick(rivals)]}, ${line.charAt(0).toLowerCase()}${line.slice(1)}`);
   }
 
   // ---------- pintar ----------
@@ -110,6 +223,10 @@ export default class TrucScene extends Phaser.Scene {
       this.text(4, 4, this.truc.cisTruquet.texts.title, COLORS.acc);
     }
 
+    // pista del historial
+    if (!h.done) this.text(124, 4, U.historyHint, COLORS.soft);
+    this.drawBets();
+
     // los demás jugadores: nombre, cartas boca abajo y seña
     for (let s = 1; s < g.n; s++) {
       const p = this.seatPos(s);
@@ -129,15 +246,15 @@ export default class TrucScene extends Phaser.Scene {
           this.layer.add(gr);
         });
       }
-      // señas: la de tu compañero, al lado de su nombre; las rivales que has pillado, debajo de sus cartas
+      // señas: la de tu compañero, al lado de su nombre; las rivales que has pillado, encima de su nombre
       const sg = h.sent[s];
       if (sg && !h.done && (s === 2 || h.spied[s])) {
         let str = this.truc.senyes[sg.card]?.text || '';
         if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
         if (s === 2) {
-          this.text(p.x + 44, p.y + 12, str, '#e9edef').setWordWrapWidth(110, true);
+          this.text(p.x + 24, p.y + 12, str, '#e9edef').setWordWrapWidth(110, true);
         } else {
-          this.text(p.x, p.y + 28, `${str}\n${U.spied}`, '#c9c4d6').setOrigin(align, 0).setWordWrapWidth(112, true).setAlign(align === 1 ? 'right' : 'left');
+          this.text(p.x, p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setOrigin(align, 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
         }
       }
     }
@@ -148,18 +265,19 @@ export default class TrucScene extends Phaser.Scene {
 
     // tu mano
     const o = this.opts;
-    this.text(4, 138, g.charNames[0], COLORS.acc);
-    if (g.profiles[0].forced === 'mentiraCadaMano' && h.lie[0]?.pending && !h.done) this.text(2, 150, U.liePending, '#ff6b6b').setWordWrapWidth(72, true).setLineSpacing(2);
+    const { handY, logY } = this.L;
+    this.text(4, handY + 2, g.charNames[0], COLORS.acc);
+    if (g.profiles[0].forced === 'mentiraCadaMano' && h.lie[0]?.pending && !h.done) this.text(2, handY + 14, U.liePending, '#ff6b6b').setWordWrapWidth(72, true).setLineSpacing(2);
     const mine = h.done ? h.dealt[0] : h.cards[0];
     const cardsOn = o && o.seat === 0 && o.cardsEnabled && this.phase === 'play';
     mine.forEach((c, i) => {
       const on = this.zone === 'cards' && cardsOn && !o.randomCard && i === this.sel;
-      this.card(76 + i * 36, 136 - (on ? 3 : 0), c, { big: true, gray: !cardsOn && !h.done, sel: on });
+      this.card(76 + i * 36, handY - (on ? 3 : 0), c, { big: true, gray: !cardsOn && !h.done, sel: on });
     });
 
-    // registro: lo último que ha pasado
-    this.box(2, 100, 216, 26);
-    this.rows(7, 104, g.log.slice(-3).join('\n'), 2, COLORS.ink, true);
+    // registro: lo último que ha pasado en la partida (los cantos y piques van en globo)
+    this.box(2, logY, 216, 28);
+    this.rows(7, logY + 5, this.gameLog().slice(-3).join('\n'), 2, COLORS.ink, true);
 
     this.drawButtons();
 
@@ -174,11 +292,52 @@ export default class TrucScene extends Phaser.Scene {
     // recordatorio de las pardas cuando hay una
     if (!say && !h.done && h.results.includes('P')) say = h.results[0] === 'P' ? U.pardaRule1 : U.pardaRule2;
     if (say) {
-      this.box(2, 74, 216, 27);
-      this.rows(7, 78, say, 2, COLORS.acc, false);
+      this.box(2, logY - 30, 216, 28);
+      this.rows(7, logY - 25, say, 2, COLORS.acc, false);
     }
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') this.drawEnd();
     if (this.phase === 'senya') this.drawSenyaPicker();
+    if (this.history) this.drawHistory();
+    this.bubbles.setHidden(!!this.history);
+  }
+
+  // las líneas del registro que son de la partida (sin los cantos ni los piques, que salen en globo)
+  gameLog() {
+    const names = this.g.charNames.map((n) => `${n}: `);
+    return this.g.log.filter((l) => !names.some((n) => l.startsWith(n)));
+  }
+
+  // marcador de apuestas: lo que vale ahora el envit y el truc, y en qué está cada uno
+  drawBets() {
+    const B = this.U.bets;
+    const { envit, truc } = betBoard(this.g);
+    const st = (n) => fmt(n === 1 ? B.stone : B.stones, { n });
+    const state = (x, v, k) => (x.state === 'pending' ? fmt(B.pending, { v, k }) : x.state === 'accepted' ? fmt(B.accepted, { v }) : x.state === 'rejected' ? fmt(B.rejected, { v }) : v);
+    let ev = B.none;
+    if (envit.state !== 'none') {
+      const falta = envit.seq.startsWith('falta') && envit.state !== 'rejected';
+      ev = state(envit, falta ? fmt(B.faltaN, { n: envit.n }) : st(envit.n), B.names[envit.seq]);
+    }
+    const tv = truc.level === 4 && truc.state !== 'rejected' ? B.partida : st(truc.n);
+    const tr = state(truc, tv, truc.level ? B.names.truc[truc.level - 1] : '');
+    this.box(2, 34, W - 4, 26);
+    this.text(8, 38, fmt(B.envit, { v: ev }), envit.state === 'pending' ? COLORS.acc : COLORS.ink);
+    this.text(8, 48, fmt(B.truc, { v: tr }), truc.state === 'pending' ? COLORS.acc : COLORS.ink);
+  }
+
+  // B: el historial de la mano (todo lo que ha pasado, cantos incluidos)
+  drawHistory() {
+    const lines = this.g.log.slice(this.handLogStart);
+    if (!lines.length) lines.push('—');
+    this.box(4, 4, W - 8, H - 8);
+    this.text(12, 10, this.U.history, COLORS.acc);
+    this.text(W - 12, 10, this.U.historyHelp, COLORS.soft).setOrigin(1, 0);
+    const t = this.text(12, 24, '').setWordWrapWidth(W - 24, true).setLineSpacing(2);
+    const rows = t.getWrappedText(lines.join('\n'));
+    const fit = Math.floor((H - 34) / 10);
+    const max = Math.max(0, rows.length - fit);
+    this.history.scroll = Math.max(0, Math.min(max, this.history.scroll ?? max));
+    t.setText(rows.slice(this.history.scroll, this.history.scroll + fit).join('\n'));
   }
 
   // los botones del jugador (columna derecha)
@@ -200,7 +359,7 @@ export default class TrucScene extends Phaser.Scene {
     const list = this.buttonList();
     this.buttons = list;
     if (this.btn >= list.length) this.btn = Math.max(0, list.length - 1);
-    let y = 102;
+    let y = this.L.logY;
     const x = 222, w = 95;
     list.forEach((b, i) => {
       const h = b.forced ? 19 : 11;
@@ -219,20 +378,27 @@ export default class TrucScene extends Phaser.Scene {
   drawEnd() {
     const g = this.g, h = g.hand, U = this.U;
     const name = (t) => U.teams[t];
-    this.box(8, 14, W - 16, 126);
+    this.box(8, 14, W - 16, 136);
     const tr = h.trucRes, en = h.envitRes;
     const st = (n) => `${n} ${U.stones[n === 1 ? 0 : 1]}`;
     if (tr) this.text(16, 20, tr.jocFora ? fmt(U.sumTrucJocFora, { team: name(tr.team) }) : fmt(U.sumTruc, { team: name(tr.team), n: st(tr.n) }));
     this.text(16, 30, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone);
     // el envit de todos, enseñando las cartas
     for (let s = 0; s < g.n; s++) {
-      const y = 42 + s * 10;
-      this.text(16, y, fmt(U.sumEnvitOf, { name: g.charNames[s], n: h.envitVal[s] }), teamOf(s) === 0 ? COLORS.acc : COLORS.ink);
+      const y = 42 + s * 13;
+      this.text(16, y + 1, fmt(U.sumEnvitOf, { name: g.charNames[s], n: h.envitVal[s] }), teamOf(s) === 0 ? COLORS.acc : COLORS.ink);
+      // cartitas: número del color del palo y el palo dibujado
       h.dealt[s].forEach((c, k) => {
-        this.text(150 + k * 34, y, `${cardLabel(c)}${SUITS[c.suit][0]}`, this.truc.suitColors[c.suit]).setBackgroundColor('#f4ead5').setPadding(2, 0, 2, 0);
+        const x = 150 + k * 36, col = this.truc.suitColors[c.suit];
+        const gr = this.add.graphics();
+        gr.fillStyle(0x14101e).fillRect(x - 1, y - 1, 34, 13);
+        gr.fillStyle(0xf4ead5).fillRect(x, y, 32, 11);
+        drawSuit(gr, x + 21, y + 1, c.suit, Phaser.Display.Color.HexStringToColor(col).color, 1);
+        this.layer.add(gr);
+        this.text(x + 2, y + 2, cardLabel(c), col).setShadow(0, 0, '#000', 0);
       });
     }
-    const y = 42 + g.n * 10 + 4;
+    const y = 42 + g.n * 13 + 4;
     if (this.phase === 'gameEnd') {
       const foot = this.modeGame === 'cis' ? this.truc.cisTruquet.texts[this.result()]
         : fmt(g.winner === 0 ? U.gameWin : U.gameLose, { a: g.camas[0], b: g.camas[1] });
@@ -251,7 +417,7 @@ export default class TrucScene extends Phaser.Scene {
         m.setText(m.getWrappedText(this.cheatMsg).slice(0, 2).join('\n'));
       }
     }
-    if (blink(this.time.now)) this.text(W - 22, 128, '▼', COLORS.acc);
+    if (blink(this.time.now) && !this.bubbles.waitingA) this.text(W - 22, 138, '▼', COLORS.acc);
   }
 
 
@@ -300,6 +466,11 @@ export default class TrucScene extends Phaser.Scene {
       this.sel = Math.max(0, Math.min(this.sel, g.hand.cards[0].length - 1));
       // al bloquear algo sale la frase del personaje
       this.say = o.lines.length ? `${g.charNames[0]}: ${o.lines[0]}` : '';
+      // si te toca contestar, tu compañero te aconseja (puedes no hacerle caso)
+      this.bubbles.clearSticky();
+      const adv = partnerAdvice(g);
+      const txt = adv && data.banter.truc.consejo[adv];
+      if (txt) this.bubbles.say(2, txt, { wait: 'sticky', maxW: this.maxW(2) });
     }
   }
 
@@ -307,12 +478,14 @@ export default class TrucScene extends Phaser.Scene {
   afterMove(seat, wasCard) {
     const g = this.g;
     // los que no saben jugar: el compañero se enfada y los rivales se ríen
+    this.takeEvents();
+    if (wasCard) this.raPanoli(seat);
     if (wasCard && g.profiles[seat].noSabe && (seat === 0 || Math.random() < 0.35)) {
       const L = this.truc.lines;
       const own = L[g.chars[seat]];
-      if (own && Math.random() < 0.5) g.log.push(`${g.charNames[seat]}: ${pick(own)}`);
-      if (g.n === 4) g.log.push(`${g.charNames[(seat + 2) % 4]}: ${pick(L.noSabenCompaneroEnfadado)}`);
-      g.log.push(`${g.charNames[(seat + 1) % g.n]}: ${pick(L.noSabenRivalesRien)}`);
+      if (own && Math.random() < 0.5) this.pique(seat, pick(own));
+      if (g.n === 4) this.pique((seat + 2) % 4, pick(L.noSabenCompaneroEnfadado));
+      this.pique((seat + 1) % g.n, pick(L.noSabenRivalesRien));
     }
     if (g.hand.done) {
       this.phase = g.over ? 'gameEnd' : 'handEnd';
@@ -325,6 +498,7 @@ export default class TrucScene extends Phaser.Scene {
 
   playerAct(action) {
     if (!apply(this.g, 0, action)) { sfx.bump(); return; }
+    this.bubbles.clearSticky();
     sfx.confirm();
     this.say = '';
     this.aiAt = this.time.now;
@@ -339,6 +513,22 @@ export default class TrucScene extends Phaser.Scene {
 
   update(time) {
     const g = this.g;
+    this.bubbles.update(time);
+
+    // B: historial de la mano (arriba y abajo para moverse)
+    if (this.history) {
+      if (input.dir === 'up') { this.history.scroll -= 3; this.redraw(); }
+      if (input.dir === 'down') { this.history.scroll += 3; this.redraw(); }
+      if (input.b || input.a) { this.history = null; sfx.cursor(); this.redraw(); }
+      return;
+    }
+    // un canto en pantalla: se quita con A (o solo, si es entre máquinas); mientras, no se mueve nada
+    if (this.bubbles.blocking) {
+      if (this.bubbles.waitingA && input.a) { this.bubbles.dismiss(); sfx.cursor(); input.consume(); }
+      this.aiAt = time;
+      return;
+    }
+    if (input.b && this.phase !== 'senya') { this.history = {}; sfx.cursor(); this.redraw(); return; }
 
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') {
       this.redraw();
@@ -429,7 +619,7 @@ export default class TrucScene extends Phaser.Scene {
       const n = Math.max(1, list.length);
       if (d === 'up') { this.btn = (this.btn + n - 1) % n; sfx.cursor(); dirty = true; }
       if (d === 'down') { this.btn = (this.btn + 1) % n; sfx.cursor(); dirty = true; }
-      if ((d === 'left' || input.b) && o.cardsEnabled) { this.zone = 'cards'; sfx.cursor(); dirty = true; }
+      if (d === 'left' && o.cardsEnabled) { this.zone = 'cards'; sfx.cursor(); dirty = true; }
       if (input.a && list[this.btn]) {
         const b = list[this.btn];
         if (b.type === 'senya') { this.phase = 'senya'; this.senyaSel = 0; sfx.confirm(); this.redraw(); return; }
