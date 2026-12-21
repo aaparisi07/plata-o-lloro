@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import {
-  newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel,
+  newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat,
 } from '../systems/trucEngine.js';
 
 // Mesa de truc valenciano (docs/minijuegos.md). Dos modos:
@@ -40,6 +40,8 @@ export default class TrucScene extends Phaser.Scene {
     this.decisionAt = 0;
     this.handLogStart = 0;
     this.buttons = [];
+    this.endSel = 0; // en el resumen: 0 = siguiente mano, 1 = Sumarme 3 piedras
+    this.cheatMsg = null;
   }
 
   create() {
@@ -167,8 +169,16 @@ export default class TrucScene extends Phaser.Scene {
 
     this.drawButtons();
 
+    // marcador de bazas de la mano
+    if (!h.done) {
+      const [a, b] = bazaScore(g);
+      this.text(W - 4, 4, fmt(U.bazas, { a, b }), COLORS.acc).setOrigin(1, 0).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2);
+    }
+
     let say = this.say;
     if (!say && cardsOn && o.randomCard) say = U.pickRandom;
+    // recordatorio de las pardas cuando hay una
+    if (!say && !h.done && h.results.includes('P')) say = h.results[0] === 'P' ? U.pardaRule1 : U.pardaRule2;
     if (say) {
       this.box(2, 74, 216, 27);
       this.rows(7, 78, say, 2, COLORS.acc, false);
@@ -211,25 +221,45 @@ export default class TrucScene extends Phaser.Scene {
     });
   }
 
+  // resumen de la mano: quién se lleva el truc y el envit, el envit de cada uno con sus cartas y la trampa
   drawEnd() {
-    const g = this.g, U = this.U;
-    this.box(8, 18, W - 16, 100);
-    let foot = U.nextHand;
-    if (this.phase === 'gameEnd') {
-      if (this.modeGame === 'cis') foot = this.truc.cisTruquet.texts[this.result()];
-      else foot = fmt(g.winner === 0 ? U.gameWin : U.gameLose, { a: g.camas[0], b: g.camas[1] });
+    const g = this.g, h = g.hand, U = this.U;
+    const name = (t) => U.teams[t];
+    this.box(8, 14, W - 16, 126);
+    const tr = h.trucRes, en = h.envitRes;
+    const st = (n) => `${n} ${U.stones[n === 1 ? 0 : 1]}`;
+    if (tr) this.text(16, 20, tr.jocFora ? fmt(U.sumTrucJocFora, { team: name(tr.team) }) : fmt(U.sumTruc, { team: name(tr.team), n: st(tr.n) }));
+    this.text(16, 30, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone);
+    // el envit de todos, enseñando las cartas
+    for (let s = 0; s < g.n; s++) {
+      const y = 42 + s * 10;
+      this.text(16, y, fmt(U.sumEnvitOf, { name: g.charNames[s], n: h.envitVal[s] }), teamOf(s) === 0 ? COLORS.acc : COLORS.ink);
+      h.dealt[s].forEach((c, k) => {
+        this.text(150 + k * 34, y, `${cardLabel(c)}${SUITS[c.suit][0]}`, this.truc.suitColors[c.suit]).setBackgroundColor('#f4ead5').setPadding(2, 0, 2, 0);
+      });
     }
-    // lo que ha pasado en la mano (sin las cartas tiradas) y, debajo, el resultado
-    const f = this.text(16, 0, foot, COLORS.acc).setWordWrapWidth(W - 40, true);
-    const fr = f.getWrappedText(foot).slice(0, 3);
-    f.setText(fr.join('\n')).setLineSpacing(2);
-    const room = 8 - fr.length;
-    const t = this.text(16, 24, '').setWordWrapWidth(W - 40, true).setLineSpacing(2);
-    const shown = g.log.slice(this.handLogStart).filter((l) => !/ tira /.test(l)).join('\n');
-    t.setText(t.getWrappedText(shown).slice(-room).join('\n'));
-    f.y = 24 + room * 10 + 2;
-    if (blink(this.time.now)) this.text(W - 22, 104, '▼', COLORS.acc);
+    const y = 42 + g.n * 10 + 4;
+    if (this.phase === 'gameEnd') {
+      const foot = this.modeGame === 'cis' ? this.truc.cisTruquet.texts[this.result()]
+        : fmt(g.winner === 0 ? U.gameWin : U.gameLose, { a: g.camas[0], b: g.camas[1] });
+      const f = this.text(16, y, foot, COLORS.acc).setWordWrapWidth(W - 40, true).setLineSpacing(2);
+      f.setText(f.getWrappedText(foot).slice(0, 3).join('\n'));
+    } else {
+      // A: siguiente mano / Sumarme 3 piedras (solo en la partida 2 contra 2)
+      const opts = [U.nextHand];
+      if (this.modeGame === 'game') opts.push(h.cheated ? U.cheatDone : U.cheatButton);
+      opts.forEach((o, k) => {
+        const on = k === this.endSel;
+        this.text(16, y + k * 10, `${on ? '▶' : ' '} ${o}`, k === 1 && h.cheated ? '#8b8794' : on ? COLORS.acc : COLORS.ink);
+      });
+      if (this.cheatMsg) {
+        const m = this.text(16, y + 22, '', this.cheatOk ? '#5ad45a' : '#ff6b6b').setWordWrapWidth(W - 40, true).setLineSpacing(2);
+        m.setText(m.getWrappedText(this.cheatMsg).slice(0, 2).join('\n'));
+      }
+    }
+    if (blink(this.time.now)) this.text(W - 22, 128, '▼', COLORS.acc);
   }
+
 
   senyaKeys() {
     // Ra puede hacer cualquier seña (y así mentir); los demás hacen la suya
@@ -318,7 +348,20 @@ export default class TrucScene extends Phaser.Scene {
 
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') {
       this.redraw();
+      if (this.phase === 'handEnd' && this.modeGame === 'game' && (input.dir === 'up' || input.dir === 'down')) {
+        this.endSel = 1 - this.endSel; sfx.cursor(); return;
+      }
       if (!input.a) return;
+      if (this.phase === 'handEnd' && this.endSel === 1) {
+        if (g.hand.cheated) { sfx.bump(); return; }
+        const r = cheat(g);
+        this.cheatOk = r.ok;
+        this.cheatMsg = r.ok ? this.U.cheatOk : this.U.cheatCaught;
+        if (r.ok) sfx.fanfare(); else { sfx.hitMe(); this.cameras.main.shake(150, 0.006); }
+        if (g.over) this.phase = 'gameEnd';
+        this.endSel = 0;
+        return;
+      }
       sfx.confirm();
       if (this.phase === 'gameEnd') {
         input.consume();
@@ -329,6 +372,8 @@ export default class TrucScene extends Phaser.Scene {
         return;
       }
       nextHand(g);
+      this.cheatMsg = null;
+      this.endSel = 0;
       this.handLogStart = g.log.length;
       this.phase = 'play';
       this.aiAt = time;
