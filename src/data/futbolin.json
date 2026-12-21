@@ -1,0 +1,38 @@
+{
+  "_info": "Futbolín 2 contra 2 en la carpa de la falla. Gana quien marque 4 (hay 7 bolas). 'chute' = % de gol base del que chuta; 'defensa' = cuánto resta el portero rival. Juan: 75% fijo, no le afecta nada. Todo editable.",
+  "golesParaGanar": 4,
+  "bolas": 7,
+  "stats": {
+    "juan":     { "chute": 75, "defensa": 60, "fijo": true },
+    "cis":      { "chute": 55, "defensa": 50 },
+    "alvarito": { "chute": 55, "defensa": 45 },
+    "villa":    { "chute": 50, "defensa": 40 },
+    "ra":       { "chute": 50, "defensa": 50 },
+    "alex":     { "chute": 45, "defensa": 50 },
+    "javi":     { "chute": 45, "defensa": 40, "nota": "chuta como un cañón, sin puntería" },
+    "gregor":   { "chute": 40, "defensa": 60 },
+    "joseja":   { "chute": 40, "defensa": 55 },
+    "felix":    { "chute": 30, "defensa": 35 }
+  },
+  "formula": {
+    "_info": "gol% = chute + timing - (defensaPortero - 40) * 0.5 - paradaJugador, limitado a [10, 90]. Juan siempre 75.",
+    "timing": { "perfecto": 15, "bien": 0, "mal": -20 },
+    "paradaJugador": { "perfecto": 20, "bien": 8, "mal": 0 },
+    "min": 10, "max": 90
+  },
+  "molinillo": {
+    "_info": "Si el jugador aporrea A (3+ pulsaciones en 0,5 s) es molinillo: falta, la bola pasa al rival.",
+    "pulsaciones": 3, "ventanaMs": 500,
+    "line": "¡MOLINILLO! Eso no vale."
+  },
+  "lines": {
+    "golJuan": ["Juan: \"¿Otra? ¿Jugamos otra?\"", "Juan: \"¿Has visto eso? ¿Lo has visto?\""],
+    "gol": ["¡GOOOOL!", "¡Dentro!", "A la red."],
+    "parada": ["¡Parada!", "Ni de broma."],
+    "fallo": ["Fuera.", "Al palo… y fuera."],
+    "javiFallo": "Javi la revienta… y sale de la carpa.",
+    "felixFallo": "Félix: \"Ñah, ya está bien por hoy.\"",
+    "victoria": "¡Ganáis {a}-{b}!",
+    "derrota": "Perdéis {a}-{b}. A pagar la ronda."
+  }
+}
