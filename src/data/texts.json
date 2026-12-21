@@ -6,8 +6,7 @@
   "battle": {
     "foeBar": "PEREZA",
     "meBar": "PACIENCIA",
-    "breathe": "Respirar ({n})",
-    "breatheDesc": "Recupera 25 de paciencia.",
+    "breatheDesc": "+25 de paciencia. Quedan {n}.",
     "breatheUse": ["Respiras hondo. Cuentas hasta diez.", "(Paciencia +{n})"],
     "noBreath": "Ya no te quedan respiraciones.",
     "miss": "...pero ni le ha hecho caso. Falla.",
@@ -49,6 +48,15 @@
     "faint": "{name} se ha quedado sin paciencia. Se va a casa.",
     "switchOut": "¡Descansa, {name}!",
     "switchIn": "¡Te toca, {name}!",
-    "cantSwitch": "No puedes cambiar a ese."
+    "cantSwitch": "No puedes cambiar a ese.",
+    "menu": ["ATACAR", "EQUIPO", "RESPIRAR"],
+    "attackDesc": "Los 3 ataques del que está en pista.",
+    "teamDesc": "Cambiar de amigo. Gasta el turno.",
+    "switchDesc": "A: sacar a este. B: volver.",
+    "forcedDesc": "¿A quién sacas ahora?",
+    "inPlay": "Ya está en pista.",
+    "atHome": "{name} se ha ido a casa.",
+    "tagActive": "PISTA",
+    "tagHome": "CASA"
   }
 }

@@ -4,23 +4,30 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
-import { createBattle, playerTurn, foeTurn, fmt } from '../systems/battle.js';
-import { W, H, addBox, addText, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import {
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, fmt,
+} from '../systems/battle.js';
+import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+
+const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
 
 // Pantalla de combate al estilo Blanco/Negro:
-// rival arriba a la derecha (barra de PEREZA), tú abajo a la izquierda de espaldas (barra de PACIENCIA).
+// rival arriba a la derecha (barra de PEREZA), tu amigo en pista abajo a la izquierda de espaldas (PACIENCIA).
+// Menú: ATACAR (3 ataques del que está en pista) | EQUIPO (cambiar, gasta el turno) | RESPIRAR (2 por combate).
 export default class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
 
   init({ rivalId, opts }) {
     this.rivalId = rivalId;
-    this.b = createBattle(rivalId, state.team.slice(0, 1), data, opts || {});
-    this.menu = 0;
+    this.b = createBattle(rivalId, state.team, data, opts || {});
+    this.mode = 'msg'; // msg | root | moves | team | forced
+    this.root = 0;
+    this.moveSel = 0;
+    this.teamSel = 0;
     this.queue = [];
     this.after = 'menu';
-    this.mode = 'msg';
     this.shake = { who: null, t: 0 };
-    this.shownHp = { foe: this.b.foe.hp, me: this.b.team[0].hp };
+    this.shownHp = { foe: this.b.foe.hp, me: activeMember(this.b).hp };
   }
 
   create() {
@@ -33,7 +40,7 @@ export default class BattleScene extends Phaser.Scene {
     g.fillStyle(0x6fa64e).fillEllipse(248, 90, 96, 16).fillEllipse(84, 132, 110, 18);
 
     this.foeSprite = this.add.image(248, 92, `${this.b.def.sprite || this.rivalId}_frente`).setOrigin(0.5, 1);
-    this.meSprite = this.add.image(84, 140, `${state.me}_espalda`).setOrigin(0.5, 1);
+    this.meSprite = this.add.image(84, 140, `${activeMember(this.b).id}_espalda`).setOrigin(0.5, 1);
     this.foeBase = { x: this.foeSprite.x };
     this.meBase = { x: this.meSprite.x };
 
@@ -42,56 +49,114 @@ export default class BattleScene extends Phaser.Scene {
     addText(this, 16, 15, this.b.def.name);
     addText(this, 16, 27, TB.foeBar, COLORS.acc);
     addBox(this, 172, 92, 140, 32);
-    addText(this, 180, 99, charName(state.me));
+    this.meName = addText(this, 180, 99, '');
     addText(this, 180, 111, TB.meBar, COLORS.acc);
+    this.teamDots = this.add.graphics();
     this.hpGfx = this.add.graphics();
 
-    // caja de mensajes y menú
+    // caja de mensajes y menús
     addBox(this, 4, H - 52, W - 8, 48);
     this.tw = new TypeWriter(this, 14, H - 41, W - 28, 3, 78);
     this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
-    this.menuTexts = [0, 1, 2, 3].map((i) => addText(this, 14 + (i % 2) * 152, H - 45 + (i >> 1) * 14, ''));
+    this.rootTexts = TB.menu.map((_, i) => addText(this, 14 + i * 92, H - 41, ''));
+    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14 + (i % 2) * 152, H - 45 + (i >> 1) * 14, ''));
     this.menuDesc = addText(this, 14, H - 18, '', COLORS.soft);
 
-    this.drawHp();
-    this.showMenu(false);
+    // panel del equipo
+    this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
+
+    this.refreshMe();
+    this.showMenus();
     sfx.battleStart();
     this.cameras.main.flash(250, 255, 255, 255);
     this.say([data.rivals[this.rivalId].appear], 'menu');
   }
 
-  say(msgs, after) {
-    this.queue = msgs.slice();
-    this.after = after;
-    this.mode = 'msg';
-    this.showMenu(false);
-    this.tw.set(this.queue[0]);
-  }
+  // ---------- pintar ----------
 
-  showMenu(show) {
-    this.menuTexts.forEach((t) => t.setVisible(show));
-    this.menuDesc.setVisible(show);
-    this.tw.text.setVisible(!show);
-    if (!show) return;
-    const moves = data.moves[state.me];
-    const names = [...moves.map((m) => m.name), fmt(data.texts.battle.breathe, { n: this.b.breath })];
-    this.menuTexts.forEach((t, i) => {
-      const on = this.menu === i;
-      t.setText((on ? '▶ ' : '  ') + names[i]).setColor(on ? COLORS.acc : COLORS.ink);
+  refreshMe() {
+    const m = activeMember(this.b);
+    this.meSprite.setTexture(`${m.id}_espalda`);
+    this.meName.setText(charName(m.id));
+    this.shownHp.me = m.hp;
+    // puntitos: uno por amigo del equipo (morado si se ha ido a casa, amarillo el que está en pista)
+    this.teamDots.clear();
+    this.b.team.forEach((t, i) => {
+      const out = this.b.out.has(i) || t.hp <= 0;
+      this.teamDots.fillStyle(0x14101e).fillRect(176 + i * 9, 84, 7, 6);
+      this.teamDots.fillStyle(out ? 0x6c5a99 : i === this.b.active ? 0xffcf3f : 0x5fd068).fillRect(177 + i * 9, 85, 5, 4);
     });
-    const d = this.menu < 3 ? moves[this.menu].desc : data.texts.battle.breatheDesc;
-    this.menuDesc.setText(d.length > 36 ? `${d.slice(0, 35)}…` : d);
+    this.drawHp();
   }
 
   drawHp() {
     const bar = (x, y, hp, max) => {
-      const col = hp > 50 ? 0x5fd068 : hp > 20 ? 0xffcf3f : 0xe5484d;
       this.hpGfx.fillStyle(0x14101e).fillRect(x, y, 48, 8);
-      this.hpGfx.fillStyle(col).fillRect(x + 1, y + 1, Math.round((46 * hp) / max), 6);
+      this.hpGfx.fillStyle(hpColor(hp, max)).fillRect(x + 1, y + 1, Math.round((46 * hp) / max), 6);
     };
     this.hpGfx.clear();
     bar(8 + 84, 8 + 19, this.shownHp.foe, this.b.foe.max);
     bar(172 + 84, 92 + 19, this.shownHp.me, data.balance.maxHp);
+  }
+
+  showMenus() {
+    const TB = data.texts.battle;
+    const m = this.mode;
+    this.tw.text.setVisible(m === 'msg');
+    this.rootTexts.forEach((t, i) => {
+      t.setVisible(m === 'root');
+      const on = this.root === i;
+      t.setText((on ? '▶ ' : '  ') + TB.menu[i]).setColor(on ? COLORS.acc : COLORS.ink);
+    });
+    const moves = data.moves[activeMember(this.b).id];
+    this.moveTexts.forEach((t, i) => {
+      t.setVisible(m === 'moves');
+      const on = this.moveSel === i;
+      t.setText((on ? '▶ ' : '  ') + moves[i].name).setColor(on ? COLORS.acc : COLORS.ink);
+    });
+    this.menuDesc.setVisible(m !== 'msg');
+    let d = '';
+    if (m === 'root') d = [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath })][this.root];
+    if (m === 'moves') d = moves[this.moveSel].desc;
+    if (m === 'team' || m === 'forced') {
+      const t = this.b.team[this.teamSel];
+      d = m === 'forced' ? TB.forcedDesc : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
+      if (t.hp <= 0 || this.b.out.has(this.teamSel)) d = fmt(TB.atHome, { name: charName(t.id) });
+    }
+    this.menuDesc.setText(d.length > 36 ? `${d.slice(0, 35)}…` : d);
+    this.drawTeamPanel();
+  }
+
+  drawTeamPanel() {
+    const show = this.mode === 'team' || this.mode === 'forced';
+    this.teamPanel.setVisible(show);
+    if (!show) return;
+    this.teamPanel.removeAll(true);
+    this.teamPanel.add(drawBox(this.add.graphics(), 4, 4, W - 8, 122));
+    const max = data.balance.maxHp;
+    this.b.team.forEach((t, i) => {
+      const x = 12 + (i % 2) * 154, y = 12 + Math.floor(i / 2) * 22;
+      const out = this.b.out.has(i) || t.hp <= 0;
+      const on = this.teamSel === i;
+      const name = addText(this, x, y, (on ? '▶' : ' ') + charName(t.id), out ? COLORS.soft : on ? COLORS.acc : COLORS.ink);
+      const tag = i === this.b.active ? data.texts.battle.tagActive : out ? data.texts.battle.tagHome : '';
+      const tagText = addText(this, x + 146, y, tag, COLORS.soft).setOrigin(1, 0);
+      const bar = this.add.graphics();
+      bar.fillStyle(0x14101e).fillRect(x + 8, y + 11, 82, 5);
+      bar.fillStyle(hpColor(t.hp, max)).fillRect(x + 9, y + 12, Math.round((80 * t.hp) / max), 3);
+      const num = addText(this, x + 96, y + 9, String(t.hp), COLORS.soft);
+      this.teamPanel.add([bar, name, tagText, num]);
+    });
+  }
+
+  // ---------- flujo ----------
+
+  say(msgs, after) {
+    this.queue = msgs.slice();
+    this.after = after;
+    this.mode = 'msg';
+    this.showMenus();
+    this.tw.set(this.queue[0]);
   }
 
   apply(result) {
@@ -102,9 +167,14 @@ export default class BattleScene extends Phaser.Scene {
 
   next() {
     const a = this.after;
-    if (a === 'menu') { this.mode = 'menu'; this.showMenu(true); }
-    else if (a === 'foe') this.apply(foeTurn(this.b, data));
-    else if (a === 'win') this.win();
+    if (a === 'menu') { this.refreshMe(); this.mode = 'root'; this.showMenus(); }
+    else if (a === 'foe') { this.refreshMe(); this.apply(foeTurn(this.b, data)); }
+    else if (a === 'faint') {
+      this.mode = 'forced';
+      this.teamSel = this.b.team.findIndex((_, i) => canSwitchTo(this.b, i));
+      this.refreshMe();
+      this.showMenus();
+    } else if (a === 'win') this.win();
     else if (a === 'lose') this.lose();
   }
 
@@ -126,11 +196,13 @@ export default class BattleScene extends Phaser.Scene {
     this.scene.start('World', { after: 'lose' });
   }
 
+  // ---------- bucle ----------
+
   update(time, delta) {
     // barras animadas
     let changed = false;
     for (const k of ['foe', 'me']) {
-      const target = k === 'foe' ? this.b.foe.hp : this.b.team[0].hp, cur = this.shownHp[k];
+      const target = k === 'foe' ? this.b.foe.hp : activeMember(this.b).hp, cur = this.shownHp[k];
       if (cur !== target) {
         const step = Math.max(1, Math.round(delta / 16));
         this.shownHp[k] = cur < target ? Math.min(target, cur + step) : Math.max(target, cur - step);
@@ -149,26 +221,55 @@ export default class BattleScene extends Phaser.Scene {
       s.x = base.x + (this.shake.t > 0 ? (phase ? -3 : 3) : 0);
     }
 
-    if (this.mode === 'msg') {
-      this.tw.update(delta);
-      this.arrow.setVisible(this.tw.done && blink(time));
-      if (!input.a) return;
-      if (!this.tw.done) { this.tw.skip(); return; }
-      sfx.page();
-      this.queue.shift();
-      if (this.queue.length) { this.tw.set(this.queue[0]); return; }
-      this.arrow.setVisible(false);
-      this.next();
-      return;
-    }
-
-    // menú: 2x2
     const d = input.dir;
-    if (d === 'left' || d === 'right') { this.menu ^= 1; sfx.cursor(); this.showMenu(true); }
-    if (d === 'up' || d === 'down') { this.menu ^= 2; sfx.cursor(); this.showMenu(true); }
-    if (input.a) {
-      sfx.confirm();
-      this.apply(playerTurn(this.b, this.menu, data));
+    switch (this.mode) {
+      case 'msg': {
+        this.tw.update(delta);
+        this.arrow.setVisible(this.tw.done && blink(time));
+        if (!input.a) return;
+        if (!this.tw.done) { this.tw.skip(); return; }
+        sfx.page();
+        this.queue.shift();
+        if (this.queue.length) { this.tw.set(this.queue[0]); return; }
+        this.arrow.setVisible(false);
+        this.next();
+        return;
+      }
+      case 'root': {
+        if (d === 'left') { this.root = (this.root + 2) % 3; sfx.cursor(); this.showMenus(); }
+        if (d === 'right') { this.root = (this.root + 1) % 3; sfx.cursor(); this.showMenus(); }
+        if (!input.a) return;
+        sfx.confirm();
+        if (this.root === 0) { this.mode = 'moves'; this.showMenus(); }
+        else if (this.root === 1) { this.mode = 'team'; this.teamSel = this.b.active; this.showMenus(); }
+        else this.apply(playerTurn(this.b, 3, data));
+        return;
+      }
+      case 'moves': {
+        if (d === 'left' || d === 'right') { const n = this.moveSel ^ 1; if (n < 3) { this.moveSel = n; sfx.cursor(); this.showMenus(); } }
+        if (d === 'up' || d === 'down') { const n = this.moveSel ^ 2; if (n < 3) { this.moveSel = n; sfx.cursor(); this.showMenus(); } }
+        if (input.b) { this.mode = 'root'; this.showMenus(); return; }
+        if (input.a) { sfx.confirm(); this.apply(playerTurn(this.b, this.moveSel, data)); }
+        return;
+      }
+      case 'team':
+      case 'forced': {
+        const n = this.b.team.length;
+        if (d === 'left' || d === 'right') { const k = this.teamSel ^ 1; if (k < n) { this.teamSel = k; sfx.cursor(); this.showMenus(); } }
+        if (d === 'up') { this.teamSel = (this.teamSel - 2 + n * 2) % n; sfx.cursor(); this.showMenus(); }
+        if (d === 'down') { this.teamSel = (this.teamSel + 2) % n; sfx.cursor(); this.showMenus(); }
+        if (input.b && this.mode === 'team') { this.mode = 'root'; this.showMenus(); return; }
+        if (!input.a) return;
+        if (!canSwitchTo(this.b, this.teamSel)) { sfx.bump(); return; }
+        sfx.confirm();
+        const r = this.mode === 'forced'
+          ? forceSwitch(this.b, this.teamSel, data)
+          : playerTurn(this.b, { switch: this.teamSel }, data);
+        this.refreshMe();
+        this.apply(r);
+        return;
+      }
+      default:
     }
   }
 }
