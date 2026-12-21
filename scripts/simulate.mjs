@@ -1,9 +1,10 @@
 // Simula miles de combates para comprobar el equilibrio (docs/fase2.md > Criterios de "hecho").
 // Uso: npm run sim            -> resumen de noches completas jugando al azar con el equipo que se va teniendo
 //      npm run sim -- duelos  -> tabla 1 contra 1 de cada personaje contra cada rival
+//      npm run sim -- truc    -> 1000 partidas de truc IA contra IA, con las reglas forced activas
 import { readFileSync } from 'node:fs';
 import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets } from '../src/systems/battle.js';
-import { deal, compare } from '../src/systems/truc.js';
+import { playAI, newGame, options, decide, apply, actor } from '../src/systems/trucEngine.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
 const data = {
@@ -99,8 +100,7 @@ function night(me, policy = randomAction, beforeFight = null) {
     }
     const opts = {};
     if (data.rivals[rival].special === 'truquet') {
-      const { mine, cis } = deal(data.truc);
-      const r = compare(pick(mine), pick(cis));
+      const r = cisTrap(team[0].id);
       if (r === 'lose') opts.patiencePenalty = data.truc.cisTruquet.loseCost;
       if (r === 'win') opts.foeDmgMult = 1 + data.truc.cisTruquet.winFoeDmgBonus;
     }
@@ -163,5 +163,46 @@ function nights() {
   return ok;
 }
 
+// La trampa de Cis: una mano 1 contra 1; tu personaje juega con su IA y sus reglas forced
+function cisTrap(me) {
+  const g = playAI(data.truc, [me, 'cis'], { singleHand: true });
+  return g.winner === null ? 'tie' : g.winner === 0 ? 'win' : 'lose';
+}
+
+// ---------- truc ----------
+function trucSim() {
+  const N = Number(process.env.SIM_N) || 1000;
+  const won = {}, played = {};
+  let joc = 0, hands = 0;
+  for (let k = 0; k < N; k++) {
+    const chars = ORDER.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    const g = playAI(data.truc, chars);
+    hands += g.handNo;
+    if (g.jocFora) joc++;
+    chars.forEach((c, s) => { played[c] = (played[c] || 0) + 1; if (s % 2 === g.winner) won[c] = (won[c] || 0) + 1; });
+  }
+  const T = data.truc;
+  console.log(`Truc: ${N} partidas IA contra IA (parejas al azar, reglas forced activas)\n`);
+  console.log('personaje     regla               ganadas');
+  let ok = true;
+  for (const c of ORDER) {
+    const rate = (won[c] || 0) / played[c];
+    const noSabe = T.noSaben.includes(c);
+    const rule = noSabe ? T.ai.noSaben.forced : T.ai[c].forced;
+    const good = noSabe ? rate < 0.5 : rate >= 0.3 && rate <= 0.7;
+    if (!good) ok = false;
+    console.log(`  ${c.padEnd(11)} ${rule.padEnd(18)} ${String(Math.round(rate * 100)).padStart(3)}%  (${played[c]})  ${good ? '' : '<-- FUERA'}`);
+  }
+  console.log(`\nManos por partida: ${(hands / N).toFixed(1)}   Partidas acabadas con joc fora: ${Math.round((100 * joc) / N)}%`);
+  // la trampa de Cis
+  const trap = { win: 0, lose: 0, tie: 0 };
+  ORDER.filter((c) => c !== 'cis').forEach((c) => { for (let k = 0; k < 200; k++) trap[cisTrap(c)]++; });
+  const tot = trap.win + trap.lose + trap.tie;
+  console.log(`Trampa de Cis (1 mano 1 contra 1): ganas ${Math.round((100 * trap.win) / tot)}%, pierdes ${Math.round((100 * trap.lose) / tot)}%, empate ${Math.round((100 * trap.tie) / tot)}%`);
+  console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: los que saben jugar entre 30% y 70%; Juan, Joseja y Félix por debajo del 50%.`);
+  return ok;
+}
+
 if (process.argv[2] === 'duelos') duels();
+else if (process.argv[2] === 'truc') { if (!trucSim()) process.exitCode = 1; }
 else if (!nights()) process.exitCode = 1;

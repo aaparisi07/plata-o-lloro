@@ -1,73 +1,81 @@
 {
   "_info": "Truc valenciano (reglamento oficial, docs/minijuegos.md). 22 cartas. 'power' = fuerza en la baza (mayor gana; igual = parda). 'envit' = valor de la carta para el envit (as = 1). Personalidades en 'ai'. Todo editable.",
-
   "deck": [
-    { "rank": 1, "suit": "espadas", "power": 14, "name": "As de espadas", "nick": "la major" },
-    { "rank": 1, "suit": "bastos",  "power": 13, "name": "As de bastos",  "nick": "el bast" },
-    { "rank": 7, "suit": "espadas", "power": 12, "name": "7 de espadas",  "nick": "manilla d'espases" },
-    { "rank": 7, "suit": "oros",    "power": 11, "name": "7 de oros",     "nick": "manilla d'ors" },
-    { "rank": 3, "suit": "oros",    "power": 10 }, { "rank": 3, "suit": "copas",  "power": 10 },
-    { "rank": 3, "suit": "espadas", "power": 10 }, { "rank": 3, "suit": "bastos", "power": 10 },
-    { "rank": 7, "suit": "copas",   "power": 7, "nick": "set dolent" },
-    { "rank": 7, "suit": "bastos",  "power": 7, "nick": "set dolent" },
-    { "rank": 6, "suit": "oros", "power": 6 }, { "rank": 6, "suit": "copas", "power": 6 },
-    { "rank": 6, "suit": "espadas", "power": 6 }, { "rank": 6, "suit": "bastos", "power": 6 },
-    { "rank": 5, "suit": "oros", "power": 5 }, { "rank": 5, "suit": "copas", "power": 5 },
-    { "rank": 5, "suit": "espadas", "power": 5 }, { "rank": 5, "suit": "bastos", "power": 5 },
-    { "rank": 4, "suit": "oros", "power": 4 }, { "rank": 4, "suit": "copas", "power": 4 },
-    { "rank": 4, "suit": "espadas", "power": 4 }, { "rank": 4, "suit": "bastos", "power": 4 }
+    {"rank": 1, "suit": "espadas", "power": 14, "name": "As de espadas", "nick": "la major"},
+    {"rank": 1, "suit": "bastos", "power": 13, "name": "As de bastos", "nick": "el bast"},
+    {"rank": 7, "suit": "espadas", "power": 12, "name": "7 de espadas", "nick": "manilla d'espases"},
+    {"rank": 7, "suit": "oros", "power": 11, "name": "7 de oros", "nick": "manilla d'ors"},
+    {"rank": 3, "suit": "oros", "power": 10},
+    {"rank": 3, "suit": "copas", "power": 10},
+    {"rank": 3, "suit": "espadas", "power": 10},
+    {"rank": 3, "suit": "bastos", "power": 10},
+    {"rank": 7, "suit": "copas", "power": 7, "nick": "set dolent"},
+    {"rank": 7, "suit": "bastos", "power": 7, "nick": "set dolent"},
+    {"rank": 6, "suit": "oros", "power": 6},
+    {"rank": 6, "suit": "copas", "power": 6},
+    {"rank": 6, "suit": "espadas", "power": 6},
+    {"rank": 6, "suit": "bastos", "power": 6},
+    {"rank": 5, "suit": "oros", "power": 5},
+    {"rank": 5, "suit": "copas", "power": 5},
+    {"rank": 5, "suit": "espadas", "power": 5},
+    {"rank": 5, "suit": "bastos", "power": 5},
+    {"rank": 4, "suit": "oros", "power": 4},
+    {"rank": 4, "suit": "copas", "power": 4},
+    {"rank": 4, "suit": "espadas", "power": 4},
+    {"rank": 4, "suit": "bastos", "power": 4}
   ],
-  "suitColors": { "oros": "#c9940a", "copas": "#c0392b", "espadas": "#2c5aa0", "bastos": "#3b7a2a" },
-
+  "suitColors": {"oros": "#c9940a", "copas": "#c0392b", "espadas": "#2c5aa0", "bastos": "#3b7a2a"},
   "rules": {
     "piedrasPorCama": 12,
     "camasParaGanar": 2,
     "envitBonusLigado": 20,
     "envit": {
       "_info": "Piedras. 'no' = las que se lleva quien hizo la última subida si el otro no quiere. 'falta' = las que le faltan a la pareja que va por delante para cerrar la cama.",
-      "envido":        { "quiero": 2, "no": 1 },
-      "torno":         { "quiero": 4, "no": 2 },
-      "faltaTrasEnvido": { "quiero": "falta", "no": 2 },
-      "faltaTrasTorno":  { "quiero": "falta", "no": 4 },
-      "faltaDirecta":    { "quiero": "falta", "no": 1 }
+      "envido": {"quiero": 2, "no": 1},
+      "torno": {"quiero": 4, "no": 2},
+      "faltaTrasEnvido": {"quiero": "falta", "no": 2},
+      "faltaTrasTorno": {"quiero": "falta", "no": 4},
+      "faltaDirecta": {"quiero": "falta", "no": 1}
     },
     "truc": {
-      "truc":      { "quiero": 2, "no": 1 },
-      "retruc":    { "quiero": 3, "no": 2 },
-      "quatreVal": { "quiero": 4, "no": 3 },
-      "jocFora":   { "quiero": "coto", "no": 4 }
+      "truc": {"quiero": 2, "no": 1},
+      "retruc": {"quiero": 3, "no": 2},
+      "quatreVal": {"quiero": 4, "no": 3},
+      "jocFora": {"quiero": "coto", "no": 4}
     }
   },
-
   "senyes": {
     "_info": "Seña que hace un jugador a su compañero según su mejor carta / su envit.",
-    "1espadas": { "icon": "👀⬆️", "text": "mira al cielo" },
-    "1bastos":  { "icon": "😉",   "text": "guiña un ojo" },
-    "7espadas": { "icon": "😛➡️", "text": "saca la lengua a la derecha" },
-    "7oros":    { "icon": "⬅️😛", "text": "saca la lengua a la izquierda" },
-    "tres":     { "icon": "😬",   "text": "se muerde el labio" },
-    "cec":      { "icon": "😑",   "text": "cierra los ojos: va ciego" },
-    "envit":    { "icon": "🙂↕️",  "text": "cabezada: lleva envit" },
-    "33":       { "icon": "🐡",   "text": "hincha los mofletes: ¡33!" },
+    "1espadas": {"icon": "👀⬆️", "text": "mira al cielo"},
+    "1bastos": {"icon": "😉", "text": "guiña un ojo"},
+    "7espadas": {"icon": "😛➡️", "text": "saca la lengua a la derecha"},
+    "7oros": {"icon": "⬅️😛", "text": "saca la lengua a la izquierda"},
+    "tres": {"icon": "😬", "text": "se muerde el labio"},
+    "cec": {"icon": "😑", "text": "cierra los ojos: va ciego"},
+    "envit": {"icon": "🙂↕️", "text": "cabezada: lleva envit"},
+    "33": {"icon": "🐡", "text": "hincha los mofletes: ¡33!"},
     "espiarProb": 0.25
   },
-
   "players": ["alex", "ra", "villa", "javi", "gregor", "cis", "alvarito"],
   "noSaben": ["juan", "joseja", "felix"],
-
   "ai": {
     "_info": "Personalidades. Las reglas 'forced' se cumplen SIEMPRE; lo demás lo decide la IA base (fuerza de mano).",
-    "base":    { "thinkMs": 700, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22 },
-    "alex":    { "forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Llevo envit. Siempre llevo envit." },
-    "alvarito":{ "forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Envido. Espera que miro el móvil… sí, envido." },
-    "villa":   { "forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas." },
-    "javi":    { "forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas." },
-    "cis":     { "forced": "nuncaMiente", "goodHandProb": 0.6, "envitMin": 30, "trucMinPower": 24, "line": "Envido. Y no es farol, yo no miento." },
-    "gregor":  { "forced": "calma", "thinkMs": 1800, "maxSubidas": 1, "line": "Tranquilos… vale. Quiero." },
-    "ra":      { "forced": "mentiraCadaMano", "line": "Uf, qué mala mano llevo… (mentira)" },
-    "noSaben": { "forced": "cartaAleatoria", "apuestasAleatorias": 0.2 }
+    "base": {"thinkMs": 700, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
+    "alex": {"forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Llevo envit. Siempre llevo envit."},
+    "alvarito": {"forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Envido. Espera que miro el móvil… sí, envido."},
+    "villa": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas."},
+    "javi": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas."},
+    "cis": {
+      "forced": "nuncaMiente",
+      "goodHandProb": 0.6,
+      "envitMin": 30,
+      "trucMinPower": 24,
+      "line": "Envido. Y no es farol, yo no miento."
+    },
+    "gregor": {"forced": "calma", "thinkMs": 1800, "maxSubidas": 1, "line": "Tranquilos… vale. Quiero."},
+    "ra": {"forced": "mentiraCadaMano", "line": "Uf, qué mala mano llevo… (mentira)"},
+    "noSaben": {"forced": "cartaAleatoria", "apuestasAleatorias": 0.2}
   },
-
   "lines": {
     "primeraCama": "La primera es la de los niños.",
     "jocForaQuiero": "¡JOC FORA! Se acabó la partida.",
@@ -78,18 +86,13 @@
       "Vale, a la próxima juego yo solo.",
       "¿Tú sabes a qué estamos jugando?"
     ],
-    "noSabenRivalesRien": [
-      "JAJAJAJA, tírala otra vez.",
-      "Ojalá jugar siempre contra vosotros.",
-      "Gracias por la piedra, majo."
-    ],
+    "noSabenRivalesRien": ["JAJAJAJA, tírala otra vez.", "Ojalá jugar siempre contra vosotros.", "Gracias por la piedra, majo."],
     "juan": ["¿Esto qué era, el envit o el truc?", "¿Y el 2 dónde está?", "¿Puedo tirar esta? ¿Y esta?"],
     "felix": ["Ñah, tiro esta y ya.", "¿Cuánto queda? Que mañana madrugo."],
     "joseja": ["Perdón, estaba mirando al bebé.", "¿Me toca? Tiro esta."],
     "raPillado": "Ra enseña las cartas: no llevaba NADA.",
     "cisNoMiente": "Cis enseña las cartas: lo llevaba, como siempre."
   },
-
   "cisTruquet": {
     "_info": "Trampa antes del combate con Cis (misión 4): ahora es UNA MANO de truc 1 contra 1 con el motor nuevo (envit + truc), Cis con su IA.",
     "loseCost": 20,
@@ -98,10 +101,58 @@
       "title": "UNA MANO DE TRUC CON CIS",
       "win": "¡Le ganas la mano! CIS se pica: empieza con un 10% más de mala leche.",
       "lose": "CIS te gana la mano. Empiezas con -20 de Paciencia.",
-      "cisPlays": "CIS tira: {card}. Elige tu carta.",
-      "youPlay": "Tiras: {card}.",
       "tie": "Parda. CIS: \"Esto no cuenta.\" Nadie gana.",
       "continue": "A para empezar el combate"
     }
+  },
+  "ui": {
+    "_info": "Textos de la mesa de truc. {name} = quien habla; {team} = NOSOTROS / ELLOS.",
+    "teams": ["NOSOTROS", "ELLOS"],
+    "buttons": {
+      "envido": "ENVIDO",
+      "torno": "TORNO",
+      "falta": "FALTA",
+      "truc": ["TRUQUE", "RETRUQUE", "QUATRE VAL", "JOC FORA"],
+      "quiero": "QUIERO",
+      "noquiero": "NO QUIERO",
+      "senya": "SEÑA"
+    },
+    "forcedTag": "OBLIGADO",
+    "liePending": "MENTIRA PENDIENTE",
+    "says": {
+      "envido": "{name}: Envido.",
+      "torno": "{name}: Torno a envidar.",
+      "falta": "{name}: ¡La falta!",
+      "truc": ["{name}: ¡Truque!", "{name}: ¡Retruque!", "{name}: ¡Quatre val!", "{name}: ¡Joc fora!"],
+      "quiero": "{name}: Quiero.",
+      "noquiero": "{name}: No quiero."
+    },
+    "plays": "{name} tira {card}.",
+    "baza": "Baza para {team}.",
+    "envitShow": "Envit: {name} lleva {n}.",
+    "envitWin": "{n} del envit para {team}.",
+    "envitNo": "{n} del envit para {team} (no quisieron).",
+    "trucWin": "La mano es de {team}: {n}.",
+    "trucNo": "{n} para {team} (no quisieron el truc).",
+    "cama": "¡Cama para {team}!",
+    "gameWin": "¡Ganáis la partida! {a}-{b} en camas.",
+    "gameLose": "Perdéis la partida. {a}-{b} en camas.",
+    "nextHand": "A: siguiente mano",
+    "end": "A para volver",
+    "pickCard": "Elige carta y tírala con A. ARRIBA: apuestas.",
+    "pickRandom": "A: tirar una carta (no eliges).",
+    "pickButton": "ABAJO: volver a las cartas.",
+    "waiting": "...",
+    "thinking": "{name} se lo piensa...",
+    "senyaTitle": "¿Qué seña le haces a {name}?",
+    "senyaSent": "Le haces una seña a {name}: {text}.",
+    "senyaOf": "{name}: {icon} {text}",
+    "spied": "(la has pillado)",
+    "blockedDefault": "No puede, va contra sus principios.",
+    "partnerPick": "¿Con quién juegas de pareja?",
+    "rivalsAre": "Enfrente: {a} y {b}.",
+    "piedras": "PIEDRAS",
+    "camas": "CAMAS",
+    "handTie": "Empate en la mano. Ni para ti ni para CIS."
   }
 }
