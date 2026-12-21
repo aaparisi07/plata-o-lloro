@@ -2,7 +2,7 @@
   "_info": "Textos fijos de la interfaz y del combate. {rival} = nombre del rival, {n} = número.",
   "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
   "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: "},
-  "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO"},
+  "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO", "phone": "B MÓVIL", "unread": "B MÓVIL ({n})"},
   "battle": {
     "foeBar": "PEREZA",
     "meBar": "PACIENCIA",

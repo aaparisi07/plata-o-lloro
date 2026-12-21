@@ -8,8 +8,9 @@ import missions from './missions.json';
 import texts from './texts.json';
 import balance from './balance.json';
 import truc from './truc.json';
+import chat from './chat.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, chat };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

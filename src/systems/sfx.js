@@ -27,3 +27,4 @@ export const sfx = {
   battleStart: () => { beep(300, 0.15, 'sawtooth', 0.05); setTimeout(() => beep(450, 0.15, 'sawtooth', 0.05), 120); },
   fanfare: () => { beep(523, 0.2); setTimeout(() => beep(659, 0.2), 180); setTimeout(() => beep(784, 0.3), 360); },
 };
+sfx.notif = () => { beep(1320, 0.05, 'square', 0.03); setTimeout(() => beep(1760, 0.07, 'square', 0.03), 90); };

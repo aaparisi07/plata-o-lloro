@@ -62,7 +62,6 @@ export const friendsRecruited = () => state.rec.length;
 // Al reclutar: entra en el equipo con la Paciencia llena y todos recuperan un 30%.
 export function recruit(id) {
   state.done[id] = true;
-  emit(`recruit:${id}`);
   const max = data.balance.maxHp;
   if (data.characters.characters[id] && !state.rec.includes(id)) {
     state.rec.push(id);
@@ -70,6 +69,7 @@ export function recruit(id) {
   }
   const bonus = Math.round(max * data.balance.recruitHeal);
   state.team.forEach((m) => { m.hp = Math.min(max, m.hp + bonus); });
+  emit(`recruit:${id}`);
 }
 
 resetState();

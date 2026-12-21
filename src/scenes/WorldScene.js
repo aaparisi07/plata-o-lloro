@@ -9,6 +9,7 @@ import { W, addBox, addText, COLORS, blink } from '../systems/dialog.js';
 import { createMarxalenes, TILE } from '../systems/map.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
+import { toasts, clearToasts } from '../systems/chat.js';
 
 const STEP_MS = 140; // lo que tarda en andar una casilla
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -54,10 +55,14 @@ export default class WorldScene extends Phaser.Scene {
 
     // HUD
     this.hudText = data.texts.hud;
-    addBox(this, 4, 4, 124, 30).setScrollFactor(0).setDepth(9001);
+    addBox(this, 4, 4, 124, 41).setScrollFactor(0).setDepth(9001);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
     this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
+    this.hudPhone = addText(this, 10, 32, '').setScrollFactor(0).setDepth(9002);
     this.refreshHud();
+
+    // notificación de WhatsApp arriba a la derecha
+    this.toast = null;
 
     this.handleArrival();
   }
@@ -115,6 +120,54 @@ export default class WorldScene extends Phaser.Scene {
   refreshHud() {
     this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`);
     this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
+    this.hudPhone.setText(state.unread ? fmt(this.hudText.unread, { n: state.unread }) : this.hudText.phone)
+      .setColor(state.unread ? '#25d366' : COLORS.soft);
+  }
+
+  // ---------- móvil ----------
+
+  openPhone() {
+    this.busy = true;
+    this.stopAnims();
+    this.dropToast();
+    clearToasts();
+    this.scene.launch('Phone', { onClose: () => { this.busy = false; this.refreshHud(); } });
+    this.scene.bringToTop('Phone');
+  }
+
+  dropToast() {
+    if (!this.toast) return;
+    this.toast.timer?.remove();
+    this.toast.items.forEach((o) => o.destroy());
+    this.toast = null;
+  }
+
+  // Saca la siguiente notificación de la cola: nombre en verde y el mensaje recortado.
+  nextToast() {
+    if (this.toast || !toasts.length || this.scene.isActive('Phone')) return;
+    const m = toasts.shift();
+    const w = 186, x = W - w - 4, y = 4;
+    const g = this.add.graphics().setScrollFactor(0).setDepth(9500);
+    g.fillStyle(0x14101e).fillRoundedRect(x, y, w, 26, 4);
+    g.fillStyle(0x202c33).fillRoundedRect(x + 1, y + 1, w - 2, 24, 4);
+    g.fillStyle(0x00a884).fillRect(x + 1, y + 4, 3, 18);
+    const name = addText(this, x + 8, y + 4, charName(m.from), '#25d366').setScrollFactor(0).setDepth(9501);
+    let text = m.text;
+    const maxChars = Math.floor((w - 14) / 8);
+    if (text.length > maxChars) text = `${text.slice(0, maxChars - 1)}…`;
+    const body = addText(this, x + 8, y + 15, text, '#e9edef').setScrollFactor(0).setDepth(9501);
+    const items = [g, name, body];
+    items.forEach((o) => { o.y -= 34; });
+    this.tweens.add({ targets: items, y: '+=34', duration: 180, ease: 'Quad.out' });
+    sfx.notif();
+    this.refreshHud();
+    this.toast = { items };
+    this.toast.timer = this.time.delayedCall(2300, () => {
+      this.tweens.add({
+        targets: items, y: '-=34', duration: 160, ease: 'Quad.in',
+        onComplete: () => { items.forEach((o) => o.destroy()); this.toast = null; },
+      });
+    });
   }
 
   // ---------- llegada al mapa ----------
@@ -124,6 +177,7 @@ export default class WorldScene extends Phaser.Scene {
     const { after, id } = this.params;
     const M = data.missions.main;
     if (after === 'intro') {
+      clearToasts();
       emit('start');
       this.dialog(M.intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me) })]), () => this.checkEvents());
     } else if (after === 'win') {
@@ -310,6 +364,7 @@ export default class WorldScene extends Phaser.Scene {
 
   update(time, delta) {
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
+    this.nextToast();
     if (this.busy) return;
 
     if (this.walk) {
@@ -334,6 +389,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     if (input.a) { this.interact(); return; }
+    if (input.b) { this.openPhone(); return; }
     const dir = input.heldDir() || input.dir; // input.dir: por si la pulsación dura menos de un fotograma
     if (dir) this.tryStep(dir);
   }

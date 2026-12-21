@@ -1,0 +1,294 @@
+import Phaser from 'phaser';
+import { data, charName } from '../data/index.js';
+import { input } from '../systems/input.js';
+import { sfx } from '../systems/sfx.js';
+import { state, clock, missionList, parseClock } from '../systems/state.js';
+import { fmt } from '../systems/battle.js';
+import { W, H, addText } from '../systems/dialog.js';
+
+// El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
+// Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado) y HORA.
+
+const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
+const TOP = 42, BOTTOM = H - 13; // zona de contenido
+const WA = {
+  bg: 0x0b141a, bar: 0x202c33, mine: 0x005c4b, theirs: 0x202c33, line: 0x2a3942,
+  green: 0x00a884, ink: '#e9edef', grey: '#8696a0', greenTxt: '#25d366', red: '#ff6b6b',
+};
+
+// color del nombre de cada uno: el de su camiseta, aclarado para que se lea sobre fondo oscuro
+function nameColor(id) {
+  const look = data.characters.characters[id]?.look;
+  if (!look) return WA.grey;
+  const c = Phaser.Display.Color.HexStringToColor(look.shirt);
+  const mix = (v) => Math.round(v + (255 - v) * 0.45);
+  return Phaser.Display.Color.RGBToString(mix(c.red), mix(c.green), mix(c.blue));
+}
+
+export default class PhoneScene extends Phaser.Scene {
+  constructor() { super('Phone'); }
+
+  init({ onClose }) {
+    this.onClose = onClose;
+    this.tab = 0;
+    this.scroll = 0;
+    this.row = 0;
+    this.privateId = null;
+  }
+
+  create() {
+    const ui = data.chat.ui;
+    this.ui = ui;
+    this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0);
+    const g = this.add.graphics();
+    g.fillStyle(0x14101e).fillRoundedRect(PX - 4, 0, PW + 8, H, 8);
+    g.fillStyle(WA.bg).fillRect(PX, 2, PW, H - 2);
+    g.fillStyle(WA.bar).fillRect(PX, 2, PW, 38);
+    // barra de estado y cabecera
+    this.clockText = addText(this, PX + 6, 5, clock(), WA.ink);
+    addText(this, PX + PW - 6, 5, '▮▮▮', WA.ink).setOrigin(1, 0);
+    this.titleText = addText(this, PX + 6, 15, '', WA.ink);
+    this.subText = addText(this, PX + PW - 6, 15, '', WA.grey).setOrigin(1, 0);
+    // pestañas
+    this.tabTexts = ui.tabs.map((t, i) => addText(this, PX + PW * (i + 0.5) / 3, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
+    this.tabLine = this.add.graphics();
+    // contenido con máscara para poder hacer scroll
+    this.content = this.add.container(0, 0);
+    const maskShape = this.make.graphics({ add: false });
+    maskShape.fillStyle(0xffffff).fillRect(PX, TOP, PW, BOTTOM - TOP);
+    this.content.setMask(maskShape.createGeometryMask());
+    this.help = addText(this, W / 2, H - 11, '', WA.grey).setOrigin(0.5, 0);
+    this.help;
+    this.render();
+    sfx.confirm();
+  }
+
+  // ---------- pintar ----------
+
+  render() {
+    this.content.removeAll(true);
+    const ui = this.ui;
+    const priv = this.privateId;
+    this.titleText.setText(priv ? charName(priv) : data.chat.group);
+    this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: data.characters.order.length }));
+    this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
+    this.tabLine.clear();
+    if (!priv) {
+      const tx = PX + (PW / 3) * this.tab;
+      this.tabLine.fillStyle(WA.green).fillRect(tx + 8, 37, PW / 3 - 16, 2);
+    } else {
+      this.subText.setText('');
+    }
+    if (priv) { this.renderBubbles(this.privateMessages(priv)); this.help.setText(ui.helpPrivate); return; }
+    if (this.tab === 0) { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
+    if (this.tab === 1) { this.renderTeam(); this.help.setText(ui.helpTeam); }
+    if (this.tab === 2) { this.renderHour(); this.help.setText(ui.help); }
+  }
+
+  privateMessages(id) {
+    const lines = data.chat.privates[id] || [];
+    return lines.map(([from, text]) => ({ from: from === 'me' ? state.me : from, text, system: from === '' }));
+  }
+
+  // burbujas de chat: las tuyas a la derecha en verde, las de los demás a la izquierda con su nombre
+  renderBubbles(msgs) {
+    const maxW = PW - 56;
+    let y = TOP + 4;
+    if (!msgs.length) {
+      this.content.add(addText(this, W / 2, y + 30, this.ui.empty, WA.grey).setOrigin(0.5, 0).setWordWrapWidth(PW - 20));
+    }
+    msgs.forEach((m) => {
+      if (m.system) {
+        // el doble check azul se dibuja: la fuente pixelada no lo tiene
+        const seen = m.text.startsWith('✓✓');
+        const t = addText(this, W / 2 + (seen ? 8 : 0), y + 3, seen ? m.text.slice(2).trim() : m.text, WA.grey).setOrigin(0.5, 0);
+        this.content.add(t);
+        if (seen) {
+          const k = this.add.graphics().lineStyle(1.5, 0x53bdeb);
+          const x0 = t.x - t.width / 2 - 16, y0 = y + 7;
+          [0, 5].forEach((dx) => k.lineBetween(x0 + dx, y0 + 2, x0 + dx + 2, y0 + 4).lineBetween(x0 + dx + 2, y0 + 4, x0 + dx + 6, y0 - 1));
+          this.content.add(k);
+        }
+        y += 16;
+        return;
+      }
+      const mine = m.from === state.me;
+      const body = addText(this, 0, 0, m.text, WA.ink).setWordWrapWidth(maxW, true);
+      const name = mine ? null : addText(this, 0, 0, charName(m.from), nameColor(m.from));
+      const time = m.t ? addText(this, 0, 0, m.t, WA.grey) : null;
+      const innerW = Math.max(body.width, name ? name.width + (time ? time.displayWidth + 6 : 0) : 0, time && mine ? time.displayWidth : 0);
+      const bh = (name ? 11 : 0) + body.height + (mine && time ? 9 : 0) + 6;
+      const bw = innerW + 10;
+      const bx = mine ? PX + PW - 6 - bw : PX + 6;
+      const g = this.add.graphics();
+      g.fillStyle(mine ? WA.mine : WA.theirs).fillRoundedRect(bx, y, bw, bh, 3);
+      this.content.add(g);
+      let ty = y + 4;
+      if (name) {
+        name.setPosition(bx + 5, ty); this.content.add(name);
+        if (time) { time.setPosition(bx + bw - 5, ty + 1).setOrigin(1, 0); this.content.add(time); }
+        ty += 11;
+      }
+      body.setPosition(bx + 5, ty); this.content.add(body);
+      if (mine && time) { time.setPosition(bx + bw - 5, ty + body.height + 1).setOrigin(1, 0); this.content.add(time); }
+      y += bh + 4;
+    });
+    this.contentH = y - TOP;
+    this.clampScroll(true);
+  }
+
+  teamRows() {
+    const rows = [{ head: this.ui.inGroup }];
+    state.team.forEach((m) => rows.push({ id: m.id, hp: m.hp, me: m.id === state.me }));
+    const pend = missionList().filter((id) => !state.done[id]);
+    if (pend.length) {
+      rows.push({ head: this.ui.pending });
+      pend.forEach((id) => rows.push({ id, pending: true }));
+    }
+    return rows;
+  }
+
+  renderTeam() {
+    const rows = this.teamRows();
+    this.selectable = rows.map((r, i) => (r.id ? i : -1)).filter((i) => i >= 0);
+    this.row = Phaser.Math.Clamp(this.row, 0, this.selectable.length - 1);
+    const selRow = this.selectable[this.row];
+    const max = data.balance.maxHp;
+    let y = TOP + 4;
+    let selY = y;
+    rows.forEach((r, i) => {
+      if (r.head) {
+        this.content.add(addText(this, PX + 8, y + 2, r.head, WA.greenTxt));
+        y += 13;
+        return;
+      }
+      const on = i === selRow;
+      if (on) selY = y;
+      const g = this.add.graphics();
+      if (on) g.fillStyle(WA.line).fillRect(PX + 2, y - 1, PW - 4, 13);
+      // avatar: círculo con el color de su camiseta
+      const look = data.characters.characters[r.id]?.look || data.npcs.looks[r.id];
+      const col = look ? Phaser.Display.Color.HexStringToColor(look.shirt).color : 0x888888;
+      g.fillStyle(col).fillCircle(PX + 13, y + 5, 5);
+      this.content.add(g);
+      const label = charName(r.id) + (r.me ? ` (${this.ui.you})` : '');
+      this.content.add(addText(this, PX + 22, y + 1, label, on ? WA.greenTxt : WA.ink));
+      if (!r.pending) {
+        const bx = PX + PW - 82, frac = r.hp / max;
+        const bar = this.add.graphics();
+        bar.fillStyle(0x111b21).fillRect(bx, y + 3, 46, 5);
+        bar.fillStyle(frac > 0.5 ? 0x25d366 : frac > 0.2 ? 0xffc83d : 0xff5a5a).fillRect(bx, y + 3, Math.round(46 * frac), 5);
+        this.content.add(bar);
+        this.content.add(addText(this, PX + PW - 8, y + 1, String(r.hp), WA.grey).setOrigin(1, 0));
+      }
+      y += 13;
+    });
+    this.contentH = y - TOP;
+    // que la fila elegida quede a la vista
+    const viewH = BOTTOM - TOP;
+    if (selY - this.scroll - TOP > viewH - 16) this.scroll = selY - TOP - viewH + 16;
+    if (selY - this.scroll < TOP + 4) this.scroll = selY - TOP - 4;
+    this.clampScroll(false);
+  }
+
+  renderHour() {
+    const ui = this.ui;
+    const end = parseClock(data.missions.main.end);
+    const start = parseClock(data.missions.main.start);
+    const left = Math.max(0, end - state.time);
+    const late = left <= 30;
+    const cx = W / 2;
+    this.content.add(addText(this, cx, TOP + 10, clock(), late ? WA.red : WA.ink, 16).setOrigin(0.5, 0));
+    const msg = left === 0 ? ui.over : left < 60 ? fmt(ui.leftShort, { m: left }) : fmt(ui.left, { h: Math.floor(left / 60), m: left % 60 });
+    this.content.add(addText(this, cx, TOP + 34, msg, late ? WA.red : WA.grey).setOrigin(0.5, 0).setWordWrapWidth(PW - 20).setAlign('center'));
+    // barra de la noche: de las 21:00 a las 02:00
+    const g = this.add.graphics();
+    const bx = PX + 16, bw = PW - 32, frac = Phaser.Math.Clamp((state.time - start) / (end - start), 0, 1);
+    g.fillStyle(0x111b21).fillRect(bx, TOP + 60, bw, 6);
+    g.fillStyle(late ? 0xff5a5a : WA.green).fillRect(bx, TOP + 60, Math.round(bw * frac), 6);
+    this.content.add(g);
+    this.content.add(addText(this, bx, TOP + 69, data.missions.main.start, WA.grey));
+    this.content.add(addText(this, bx + bw, TOP + 69, data.missions.main.end, WA.grey).setOrigin(1, 0));
+    // pistas de quién falta por salir
+    const hints = [];
+    const waiting = data.npcs.npcs.filter((n) => n.from && state.time < parseClock(n.from) && missionList().includes(n.id) && !state.done[n.id]);
+    if (waiting.length) hints.push(fmt(ui.nextLate, { who: waiting.map((n) => charName(n.id)).join(', '), at: waiting[0].from }));
+    if (!state.javi.appeared && missionList().includes('javi') && !state.done.javi) hints.push(ui.nextJavi);
+    let y = TOP + 84;
+    hints.forEach((h) => {
+      const t = addText(this, cx, y, h, WA.grey).setOrigin(0.5, 0).setWordWrapWidth(PW - 20).setAlign('center');
+      this.content.add(t);
+      y += t.height + 6;
+    });
+    this.contentH = 0;
+    this.scroll = 0;
+    this.content.y = 0;
+  }
+
+  clampScroll(toBottom) {
+    const viewH = BOTTOM - TOP;
+    const maxScroll = Math.max(0, this.contentH - viewH + 4);
+    if (toBottom === true && this.stickBottom !== false) this.scroll = maxScroll;
+    this.scroll = Phaser.Math.Clamp(this.scroll, 0, maxScroll);
+    this.maxScroll = maxScroll;
+    this.content.y = -this.scroll;
+  }
+
+  // ---------- controles ----------
+
+  close() {
+    sfx.cursor();
+    input.consume();
+    const cb = this.onClose;
+    this.scene.stop();
+    if (cb) cb();
+  }
+
+  update() {
+    this.clockText.setText(clock());
+    if (this.privateId) {
+      if (input.b) { this.privateId = null; this.stickBottom = undefined; sfx.cursor(); input.consume(); this.render(); return; }
+      this.scrollKeys();
+      return;
+    }
+    if (input.b) { this.close(); return; }
+    if (input.dir === 'left' || input.dir === 'right') {
+      this.tab = (this.tab + (input.dir === 'right' ? 1 : 2)) % 3;
+      this.scroll = 0;
+      this.stickBottom = undefined;
+      sfx.cursor();
+      this.render();
+      return;
+    }
+    if (this.tab === 1) {
+      if (input.dir === 'up' || input.dir === 'down') {
+        const n = this.selectable.length;
+        this.row = (this.row + (input.dir === 'down' ? 1 : n - 1)) % n;
+        sfx.cursor();
+        this.render();
+      }
+      if (input.a) {
+        const r = this.teamRows()[this.selectable[this.row]];
+        if (r && data.chat.privates[r.id] && r.id !== state.me) {
+          this.privateId = r.id;
+          this.scroll = 0;
+          sfx.confirm();
+          input.consume();
+          this.render();
+        }
+      }
+      return;
+    }
+    if (this.tab === 0) this.scrollKeys();
+  }
+
+  scrollKeys() {
+    const d = input.dir === 'up' ? -1 : input.dir === 'down' ? 1 : 0;
+    const held = input.held.up ? -1 : input.held.down ? 1 : 0;
+    const step = d * 12 || held * 2;
+    if (!step) return;
+    this.stickBottom = false;
+    this.scroll = Phaser.Math.Clamp(this.scroll + step, 0, this.maxScroll || 0);
+    this.content.y = -this.scroll;
+  }
+}
