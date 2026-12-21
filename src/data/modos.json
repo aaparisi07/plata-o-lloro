@@ -146,5 +146,53 @@
     "special": "…",
     "specialDesc": "…",
     "intro": [["MARZ", "..."], ["MARZ", "Tú no me has visto. Pero esta noche salgo."]]
+  },
+  "kart": {
+    "carpa": "CARPA",
+    "hinchar": "¡Hincha el flotador a pulmón! Aporrea A con ritmo.",
+    "hincharAyuda": "Más aire = más velocidad. Si te pasas, revienta.",
+    "listo": "Flotador al {n}%.",
+    "salida": ["3", "2", "1", "¡YA!"],
+    "vuelta": "VUELTA {n}/{t}",
+    "pos": "{n}º",
+    "objeto": "B: {item}",
+    "nombres": { "masclet": "MASCLET", "chupito": "CHUPITO", "confeti": "CONFETI" },
+    "platano": "¡Plátano!",
+    "vaso": "¡Cubata por el suelo!",
+    "ciego": "¡Confeti en la cara!",
+    "meta": "¡META!",
+    "ayuda": "< > girar  A acelerar  B frenar/objeto",
+    "fin": "Llegas {p}º en {t}.",
+    "vueltas": 3,
+    "corredores": 6
+  },
+  "i20": {
+    "nivel": "NIVEL {n}/3",
+    "niveles": ["Hueco con cono, en línea.", "En batería, entre dos que aparcan fatal.", "Junto a la carpa. Hueco mínimo."],
+    "ayuda": "^ adelante  v atrás  < > volante  A frena",
+    "roces": "ROCES {n}/3",
+    "tiempo": "Se acabó: las 22:00 y el i20 en medio de la calle.",
+    "tresRoces": "Tres roces. Gregor se baja a llorar.",
+    "puntosNivel": "Nivel {n}: {p} puntos.",
+    "total": "Total: {n} puntos.",
+    "rectoYa": "Recto y dentro. No te muevas…"
+  },
+  "maraton": {
+    "bien": "¡BIEN!",
+    "fuera": "FUERA",
+    "rapido": "¡RÁPIDO!",
+    "meta": "META",
+    "ayuda": "< > al ritmo   A: agua / tirar de él",
+    "intro": "Media maratón de Valencia. Pulsa < y > alternados al ritmo del marcador.",
+    "km": "KM {n}",
+    "energia": "ENERGÍA",
+    "agua": "¡Agua! Pulsa A.",
+    "aguaOk": "+agua",
+    "pajaraAyuda": "¡Mantén A para tirar de él sin perder el ritmo!",
+    "tramos": ["Ciudad de las Artes", "Jardín del Turia", "Pasarela azul: ¡META!"],
+    "marca": "Marca: {t}",
+    "penal": "Ra se ha quedado atrás: +{m} min a la marca.",
+    "segundosReales": 150,
+    "factorMarca": 32
   }
 }
