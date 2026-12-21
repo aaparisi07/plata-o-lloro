@@ -104,6 +104,8 @@ export default class WorldScene extends Phaser.Scene {
     if (n.from && state.time < parseClock(n.from)) return false;
     if (n.until && state.time >= parseClock(n.until)) return false;
     if (n.modes && !n.modes.includes(state.mode)) return false; // sara_bus solo en el bus fallero
+    // en los minijuegos del mapa (paella y bus) no hay rivales ni combates
+    if (state.mode !== 'noche' && n.kind === 'rival') return false;
     return true;
   }
 
@@ -113,7 +115,7 @@ export default class WorldScene extends Phaser.Scene {
       return { ...n };
     });
     list.push(...this.strandedNpcs()); // los que se quedaron en tierra en la ruta del bus
-    if (state.javi.appeared && state.javi.zone === state.zone && this.isActiveRival('javi')) {
+    if (state.mode === 'noche' && state.javi.appeared && state.javi.zone === state.zone && this.isActiveRival('javi')) {
       list.push({ id: 'javi', sprite: 'javi', x: state.javi.x, y: state.javi.y, dir: 'down', kind: 'rival' });
     }
     return list;
@@ -121,6 +123,7 @@ export default class WorldScene extends Phaser.Scene {
 
   // los que aún no han llegado (Cis, Gregor, Félix antes de las 22:00): en su sitio sale la hora
   absentList() {
+    if (state.mode !== 'noche') return [];
     return data.npcs.npcs.filter((n) => n.zone === state.zone && n.from && state.time < parseClock(n.from) && this.isActiveRival(n.id));
   }
 
@@ -156,6 +159,7 @@ export default class WorldScene extends Phaser.Scene {
 
   refreshHud() {
     const noche = state.mode === 'noche';
+    if (!noche) { this.miniHud(); return; }
     this.hudCoin.clear();
     // debajo de la hora, al lado del grupo (con la votación hecha, al lado del móvil)
     const py = state.final ? 32 : 21, px = state.final ? 112 : 102;
@@ -173,6 +177,41 @@ export default class WorldScene extends Phaser.Scene {
     }
     this.hudPhone.setText(state.unread ? fmt(this.hudText.unread, { n: state.unread }) : this.hudText.phone)
       .setColor(state.unread ? '#25d366' : COLORS.soft);
+  }
+
+  // HUD de los minijuegos del mapa: el nombre y lo que llevas (paella) o la cuenta atrás (bus)
+  miniHud() {
+    const T = data.modos.minis;
+    this.hudCoin.clear();
+    this.hudPlata.setText('');
+    if (state.mode === 'paella') {
+      const got = Object.values(state.falla.paella.got).filter(Boolean).length;
+      this.hudClock.setText(T.paellaHud).setColor(COLORS.acc);
+      this.hudGroup.setText(fmt(T.paellaGrupo, { n: got })).setColor(COLORS.ink);
+    } else {
+      const left = state.busEndsAt ? Math.max(0, Math.ceil((state.busEndsAt - Date.now()) / 1000)) : 180;
+      const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      this.hudClock.setText(fmt(T.busHud, { t })).setColor(left <= 30 ? '#ff5a5a' : COLORS.acc);
+      this.hudGroup.setText(fmt(T.busGrupo, { n: state.falla.bus.vasos || 0 })).setColor(COLORS.ink);
+    }
+    this.hudPhone.setText(state.unread ? fmt(this.hudText.unread, { n: state.unread }) : this.hudText.phone)
+      .setColor(state.unread ? '#25d366' : COLORS.soft);
+  }
+
+  // B en los minijuegos del mapa: móvil, salir al menú o seguir
+  miniPause() {
+    const T = data.modos.minis;
+    this.dialog([['', T.pausa]], (ci) => {
+      if (ci === 0) this.openPhone();
+      if (ci === 1) this.scene.start('Minis');
+    }, [T.movil, T.salir, T.seguir]);
+  }
+
+  // final de los minijuegos del mapa: al resultado del MiniHost
+  miniEnd(result) {
+    this.busy = true;
+    this.scene.stop('Dialog');
+    this.scene.start('MiniHost', { game: state.mode, result });
   }
 
   // ---------- móvil ----------
@@ -244,6 +283,19 @@ export default class WorldScene extends Phaser.Scene {
       this.cameras.main.fadeIn(300, 0, 0, 0);
       const pages = this.params.pages || [];
       if (pages.length) this.dialog(pages, () => this.checkEvents()); else this.checkEvents();
+    } else if (after === 'mini') {
+      clearToasts();
+      const T = data.modos.minis;
+      if (state.mode === 'paella') this.dialog(T.paellaIntro);
+      else {
+        // Gregor solo da la orden de las garrafas y empieza la cuenta atrás de 3 minutos
+        const bu = state.falla.bus;
+        bu.stage = 'mezcla';
+        this.buildProps();
+        this.dialog(T.busIntro.map(([n, t]) => [state.me === 'gregor' ? charName(state.me).toUpperCase() : n, t]), () => {
+          state.busEndsAt = Date.now() + data.balance.falla.busMinijuegoSegundos * 1000;
+        });
+      }
     } else if (after === 'lose') {
       this.dialog(M.lose, () => this.checkEvents());
     } else {
@@ -254,9 +306,9 @@ export default class WorldScene extends Phaser.Scene {
   // Lo que puede saltar solo: la votación del final o la aparición de Javi.
   checkEvents() {
     if (this.busy || state.final) return;
+    if (state.mode !== 'noche') { if (state.mode === 'bus') this.checkBus(); return; }
     const over = this.nightOver();
     if (over || !pendingMissions().length) { this.startFinal(over); return; }
-    if (state.mode === 'bus' && this.checkBus()) return; // bus fallero (solo en MINIJUEGOS)
     this.checkJavi();
   }
 
@@ -433,8 +485,9 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   minis(npc, fromMenu) {
-    // Erika en LA NOCHE solo ofrece truc (docs/fase5.md, sección 2)
-    if (npc.id === 'erika' && !fromMenu && state.mode !== 'noche') { this.erika(npc, () => this.minis(npc, true)); return; }
+    // Erika en LA NOCHE solo ofrece truc (docs/fase5.md, sección 2); en el concurso de paellas, la paella
+    if (state.mode === 'paella' && npc.id === 'erika') { this.erikaPaella(); return; }
+    if (state.mode !== 'noche') { this.dialog(npc.lines); return; }
     const T = data.texts.minis;
     const who = npc.lines[0][0];
     const games = npc.minis.filter((g) => !state.minis[g === 'futbolin' ? 'futbolin' : `truc:${npc.venue}`]);
@@ -703,6 +756,11 @@ export default class WorldScene extends Phaser.Scene {
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
+    // cuenta atrás del bus fallero (minijuego)
+    if (state.mode === 'bus' && state.busEndsAt) {
+      const sec = Math.ceil((state.busEndsAt - Date.now()) / 1000);
+      if (sec !== this.lastSec) { this.lastSec = sec; this.refreshHud(); if (sec <= 0 && !this.busy) this.checkBus(); }
+    }
     // si se abre un diálogo o un combate, la conversación se corta
     if (this.busy && this.talk.busy) this.talk.clear();
     this.talk.update(time);
@@ -731,7 +789,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     if (input.a) { this.interact(); return; }
-    if (input.b) { this.openPhone(); return; }
+    if (input.b) { if (state.mode === 'noche') this.openPhone(); else this.miniPause(); return; }
     const dir = input.heldDir() || input.dir; // input.dir: por si la pulsación dura menos de un fotograma
     if (dir) this.tryStep(dir);
   }

@@ -39,7 +39,7 @@
     "busFrom": "22:00",
     "busSale": "23:00",
     "busParadas": ["23:20", "23:45", "00:10"],
-    "busFin": "00:30",
+    "busFin": "00:30", "busMinijuegoSegundos": 180,
     "dejadoMinutes": 45,
     "paradaSegundos": 60,
     "pitaQuedan": 10,

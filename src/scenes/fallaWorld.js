@@ -164,6 +164,11 @@ export const FallaWorld = {
           const p = P();
           p.stage = 'done';
           p.score = out.score;
+          // minijuego: al resultado con los puntos de la paella
+          if (state.mode === 'paella') {
+            this.miniEnd({ win: out.tier === 'concurso', kind: 'max', value: out.score, lines: [fmt(data.modos.minis.paellaPuntos, { n: out.score })] });
+            return;
+          }
           state.items.paella += B.raciones[out.tier];
           addMinutes(B.cocinaMinutes);
           if (out.tier === 'concurso') notify('erika', data.falla.paella.cocina.chatPremio);
@@ -345,6 +350,15 @@ export const FallaWorld = {
   checkBus() {
     const bu = BU();
     const B = data.balance.falla;
+    // minijuego del bus: la cuenta atrás de 3 minutos reales
+    if (state.mode === 'bus') {
+      if (!ACTIVE.includes(bu.stage) || !state.busEndsAt || Date.now() < state.busEndsAt) return false;
+      bu.stage = 'missed';
+      this.buildProps();
+      const T = data.modos.minis;
+      this.dialog([['', data.falla.bus.seFue]], () => this.miniEnd({ win: false, kind: 'max', value: 0, lines: [T.busPerdido] }));
+      return true;
+    }
     if (ACTIVE.includes(bu.stage) && state.time >= parseClock(B.busSale)) {
       bu.stage = 'missed';
       this.buildNpcs();
@@ -447,7 +461,7 @@ export const FallaWorld = {
           this.refreshHud();
           const pages = [];
           if (state.rec.includes('juan') || state.me === 'juan') pages.push(['JUAN', data.falla.bus.mezcla.juan]);
-          pages.push(...J.gregorYa.map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]));
+          pages.push(...(state.mode === 'bus' ? data.modos.minis.busYa : J.gregorYa).map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]));
           this.dialog(pages, () => this.checkEvents());
         },
       });
@@ -463,12 +477,12 @@ export const FallaWorld = {
         if (ci !== 0) return;
         const pages = [...F.lista];
         if (state.me === 'juan' || state.rec.includes('juan')) pages.push(...F.listaJuan);
-        if (state.rec.includes('felix')) pages.push(['', J.felix]);
+        if (state.rec.includes('felix') && state.mode !== 'bus') pages.push(['', J.felix]);
         this.dialog(pages, () => this.boardBus());
       }, J.subirOpc);
       return;
     }
-    if (ACTIVE.includes(bu.stage)) { this.dialog(J.sinPagar); return; }
+    if (ACTIVE.includes(bu.stage)) { this.dialog(state.mode === 'bus' ? data.modos.minis.busSinGarrafas : J.sinPagar); return; }
     this.dialog(npc.lines);
   },
 
@@ -478,7 +492,8 @@ export const FallaWorld = {
     this.busy = true;
     this.stopAnims();
     if (state.time < parseClock(B.busSale)) addMinutes(parseClock(B.busSale) - state.time); // el bus sale a las 23:00
-    const aboard = [state.me, ...state.rec.filter((id) => id !== 'felix')];
+    // en el minijuego van todos, Félix también (docs/fase5.md, sección 5.1)
+    const aboard = [state.me, ...state.rec.filter((id) => id !== 'felix' || state.mode === 'bus')];
     sfx.page();
     this.cameras.main.fadeOut(300, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
@@ -492,6 +507,7 @@ export const FallaWorld = {
     const B = data.balance.falla;
     const bu = BU();
     const J = data.falla.juego.bus;
+    if (state.mode === 'bus') { this.busScore(res); return; }
     bu.promesasRotas = res.promesasRotas;
     bu.kicked = res.kicked;
     // los que se quedaron en tierra salen del equipo y esperan en la falla
@@ -523,6 +539,18 @@ export const FallaWorld = {
     Object.assign(state, { zone: 'falla', x: 11, y: 11, dir: 'down' });
     state.trail = state.rec.map(() => ({ x: 11, y: 11, dir: 'down' }));
     this.scene.restart({ after: 'bus', pages });
+  },
+
+  // récord del minijuego: vasos que quedan + impactos − veces que te pillan + paradas completadas
+  busScore(res) {
+    const bu = BU();
+    const T = data.modos.minis;
+    const vasos = Math.max(0, bu.vasos - res.promesasRotas);
+    const value = vasos + res.hits - res.caught + res.paradas;
+    this.miniEnd({
+      win: res.completed, kind: 'max', value,
+      lines: [fmt(T.busPuntos, { v: vasos, i: res.hits, c: res.caught, p: res.paradas, n: value })],
+    });
   },
 
   rejoin(npc) {

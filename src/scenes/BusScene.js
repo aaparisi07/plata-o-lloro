@@ -13,7 +13,8 @@ import { Bubbles } from '../systems/bubbles.js';
 //   guerra -> guerra de cosas contra el de delante (30 s)
 //   stop   -> bajas a la plaza: 60 s para volver al bus, con algo que te despista
 // init({ aboard: [ids del grupo que sube; tú primero], onEnd(result) })
-// result = { completed, leftIdx, kicked, promesasRotas, stranded: [ids], bunuelos }
+// result = { completed, leftIdx, kicked, promesasRotas, stranded: [ids], bunuelos, hits, caught, paradas }
+// (hits, caught y paradas: para el récord del minijuego, docs/fase5.md, sección 5.1)
 
 const SEAT_W = 34, ROW_H = 30;
 const NPCS = ['fran', 'sara', 'sonia', 'claudia', 'erika', 'sandra', 'irene'];
@@ -31,7 +32,7 @@ export default class BusScene extends Phaser.Scene {
     this.passengers = [...aboard, ...NPCS];
     this.leg = 0;
     this.phase = null;
-    this.res = { completed: false, leftIdx: null, kicked: false, promesasRotas: 0, stranded: [], bunuelos: false };
+    this.res = { completed: false, leftIdx: null, kicked: false, promesasRotas: 0, stranded: [], bunuelos: false, hits: 0, caught: 0, paradas: 0 };
     this.caughtTotal = 0;
     this.ireneAsked = false;
     this.B = data.balance.falla;
@@ -320,7 +321,7 @@ export default class BusScene extends Phaser.Scene {
       onComplete: () => {
         o.destroy();
         if (this.phase !== 'guerra' || this.vstate === 'look') return;
-        this.hits++; this.streak++;
+        this.hits++; this.streak++; this.res.hits++;
         sfx.hitFoe();
         const special = this.victim === 'juan' ? G.juan : this.victim === 'cis' ? G.cisAcusa : null;
         this.bubbles.clear();
@@ -339,6 +340,8 @@ export default class BusScene extends Phaser.Scene {
     const G = this.F.guerra;
     this.seen = true;
     this.caughtTotal++;
+    this.res.caught++;
+    if (this.hits > 0) this.res.hits--;
     this.hits = Math.max(0, this.hits - 1);
     this.streak = 0;
     this.bubbles.clear();
@@ -525,6 +528,7 @@ export default class BusScene extends Phaser.Scene {
   board() {
     if (this.phase !== 'stop') return;
     this.phase = 'boarding';
+    this.res.paradas++;
     const E = this.ev;
     const missing = (E.kind === 'perdido' || E.kind === 'desconocido') && !E.following ? [E.who] : [];
     missing.forEach((id) => {
