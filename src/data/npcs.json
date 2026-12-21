@@ -13,8 +13,8 @@
       "kind": "rival",
       "spots": [
         {"zone": "bares", "x": 4, "y": 7},
-        {"zone": "chalet", "x": 30, "y": 9},
-        {"zone": "falla", "x": 34, "y": 13},
+        {"zone": "chalet", "x": 18, "y": 9},
+        {"zone": "falla", "x": 24, "y": 12},
         {"zone": "cedro", "x": 20, "y": 16}
       ],
       "spotNames": ["la puerta del Teu Lloc", "la calle del chalet de Juan", "la explanada de la falla", "el parque del Cedro"],
@@ -97,12 +97,12 @@
         ["", "En un papel: \"Reservado para el i20. 22:00. No tocar\"."]
       ]
     },
-    {"id": "alex", "sprite": "alex", "zone": "falla", "x": 8, "y": 14, "dir": "down", "kind": "rival"},
+    {"id": "alex", "sprite": "alex", "zone": "falla", "x": 1, "y": 14, "dir": "down", "kind": "rival"},
     {
       "id": "cis",
       "sprite": "cis",
       "zone": "falla",
-      "x": 30,
+      "x": 23,
       "y": 14,
       "dir": "left",
       "kind": "rival",
@@ -116,7 +116,7 @@
       "id": "borja",
       "sprite": "borja",
       "zone": "falla",
-      "x": 24,
+      "x": 17,
       "y": 17,
       "dir": "left",
       "kind": "talk",

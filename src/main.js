@@ -3,7 +3,7 @@ import '@fontsource/press-start-2p/400.css';
 import './style.css';
 import { setupInput, input } from './systems/input.js';
 import { state } from './systems/state.js';
-import { W, H, FONT } from './systems/dialog.js';
+import { W, H, FONT, setHeight } from './systems/dialog.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import SelectScene from './scenes/SelectScene.js';
@@ -17,11 +17,33 @@ import RondasScene from './scenes/RondasScene.js';
 import PhoneScene from './scenes/PhoneScene.js';
 import { setupChat } from './systems/chat.js';
 
+// El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
+// en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
+function fitGame(parent) {
+  const portrait = window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
+  if (portrait) {
+    const r = parent.getBoundingClientRect();
+    setHeight((W * r.height) / r.width);
+    return;
+  }
+  const availW = Math.min(window.innerWidth, 980) - 50;
+  const availH = window.innerHeight - parent.getBoundingClientRect().top - 24;
+  setHeight((W * availH) / availW);
+  const size = () => {
+    const w = Math.min(Math.min(window.innerWidth, 980) - 50, ((window.innerHeight - parent.getBoundingClientRect().top - 24) * W) / H);
+    parent.style.width = `${Math.max(240, Math.floor(w))}px`;
+    parent.style.aspectRatio = `${W} / ${H}`;
+  };
+  size();
+  window.addEventListener('resize', size);
+}
+
 async function start() {
   // La fuente pixelada tiene que estar cargada antes de que Phaser pinte texto.
   try { await document.fonts.load(`8px ${FONT}`); } catch { /* seguimos con la de reserva */ }
 
   const parent = document.getElementById('game');
+  fitGame(parent);
   setupInput(parent);
   setupChat();
 

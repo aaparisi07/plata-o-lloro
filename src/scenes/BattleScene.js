@@ -33,8 +33,8 @@ export default class BattleScene extends Phaser.Scene {
   create() {
     const TB = data.texts.battle;
     // fondo
+    this.add.graphics().fillStyle(0xffe7b8).fillRect(0, 0, W, H);
     const g = this.add.graphics();
-    g.fillStyle(0xffe7b8).fillRect(0, 0, W, H);
     g.fillStyle(0xf6c98a).fillRect(0, 60, W, 60);
     g.fillStyle(0x8fc46a).fillEllipse(248, 88, 120, 26).fillEllipse(84, 130, 136, 30);
     g.fillStyle(0x6fa64e).fillEllipse(248, 90, 96, 16).fillEllipse(84, 132, 110, 18);
@@ -45,14 +45,16 @@ export default class BattleScene extends Phaser.Scene {
     this.meBase = { x: this.meSprite.x };
 
     // barras
-    addBox(this, 8, 8, 140, 32);
-    addText(this, 16, 15, this.b.def.name);
-    addText(this, 16, 27, TB.foeBar, COLORS.acc);
-    addBox(this, 172, 92, 140, 32);
+    const parts = [g, this.foeSprite, this.meSprite];
+    parts.push(addBox(this, 8, 8, 140, 32), addText(this, 16, 15, this.b.def.name), addText(this, 16, 27, TB.foeBar, COLORS.acc));
+    parts.push(addBox(this, 172, 92, 140, 32));
     this.meName = addText(this, 180, 99, '');
-    addText(this, 180, 111, TB.meBar, COLORS.acc);
+    parts.push(this.meName, addText(this, 180, 111, TB.meBar, COLORS.acc));
     this.teamDots = this.add.graphics();
     this.hpGfx = this.add.graphics();
+    parts.push(this.teamDots, this.hpGfx);
+    // la pista (140 de alto) va centrada en el hueco que deja la caja de abajo
+    this.add.container(0, Math.max(0, Math.floor((H - 52 - 140) / 2)), parts);
 
     // caja de mensajes y menús
     addBox(this, 4, H - 52, W - 8, 48);

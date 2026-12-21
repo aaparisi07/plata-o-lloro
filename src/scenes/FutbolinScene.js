@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import {
   newMatch, playerInput, shoot, pass, aiPasses, molinillo, timingAt, holderOf,
@@ -33,6 +33,8 @@ export default class FutbolinScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor('#2a1d3a');
+    // la mesa, centrada en el hueco que deja la caja de abajo (el alto de la pantalla cambia)
+    TABLE.y = Math.max(26, Math.floor((H - 68 - TABLE.h) / 2));
     const g = this.add.graphics();
     // mesa
     g.fillStyle(0x14101e).fillRect(TABLE.x - 4, TABLE.y - 4, TABLE.w + 8, TABLE.h + 8);
@@ -62,10 +64,10 @@ export default class FutbolinScene extends Phaser.Scene {
     const roleTag = this.U.roles[this.m.playerRole];
     addText(this, 4, 15, roleTag, COLORS.soft);
 
-    this.box = drawBox(this.add.graphics(), 2, 112, W - 4, 66);
-    this.lines = addText(this, 10, 120, '').setWordWrapWidth(W - 20, true);
+    this.box = drawBox(this.add.graphics(), 2, H - 68, W - 4, 66);
+    this.lines = addText(this, 10, H - 60, '').setWordWrapWidth(W - 20, true);
     this.barG = this.add.graphics();
-    this.arrow = addText(this, W - 20, 164, '▼', COLORS.acc).setVisible(false);
+    this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
 
     this.refresh();
     this.show([this.U.title, fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }), this.U.start]);
@@ -144,7 +146,7 @@ export default class FutbolinScene extends Phaser.Scene {
   drawBar(time) {
     const g = this.barG.clear();
     if (this.phase !== 'bar' && this.phase !== 'presses') return;
-    const x = 60, y = 158, w = 200, h = 10;
+    const x = 60, y = H - 22, w = 200, h = 10;
     const B = this.fb.barra;
     g.fillStyle(0x14101e).fillRect(x - 2, y - 2, w + 4, h + 4);
     g.fillStyle(0xd94b4b).fillRect(x, y, w, h);

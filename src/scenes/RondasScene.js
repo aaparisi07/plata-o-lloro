@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
-import { W, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import {
   newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, topPlay, valueOf,
 } from '../systems/rondas.js';
@@ -35,7 +35,7 @@ export default class RondasScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor('#1d3a4a');
-    this.layer = this.add.container(0, 0);
+    this.layer = this.add.container(0, Math.max(0, Math.floor((H - 180) / 2)));
     this.aiAt = this.time.now + 600;
     this.redraw();
   }

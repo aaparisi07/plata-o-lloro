@@ -12,7 +12,8 @@ import { post } from '../systems/chat.js';
 // Con vote: la encuesta del final "¿A dónde vamos?" (docs/fase3.md, sección 3): eliges bar y cada amigo contesta.
 
 const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
-const TOP = 42, BOTTOM = H - 13; // zona de contenido
+const TOP = 42; // zona de contenido: de TOP a BOTTOM (el alto de la pantalla se sabe al arrancar)
+let BOTTOM = 167;
 const WA = {
   bg: 0x0b141a, bar: 0x202c33, mine: 0x005c4b, theirs: 0x202c33, line: 0x2a3942,
   green: 0x00a884, ink: '#e9edef', grey: '#8696a0', greenTxt: '#25d366', red: '#ff6b6b',
@@ -40,6 +41,7 @@ export default class PhoneScene extends Phaser.Scene {
   }
 
   create() {
+    BOTTOM = H - 13;
     const ui = data.chat.ui;
     this.ui = ui;
     this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0);

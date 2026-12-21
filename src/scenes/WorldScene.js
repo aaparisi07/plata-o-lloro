@@ -5,13 +5,13 @@ import { sfx } from '../systems/sfx.js';
 import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
-import { W, addBox, addText, COLORS, blink } from '../systems/dialog.js';
-import { createZone, walkableIn, TILE } from '../systems/map.js';
+import { W, H, addBox, addText, COLORS, blink } from '../systems/dialog.js';
+import { createZone, walkableIn, zoneWidth, frameZone, TILE } from '../systems/map.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
 
-const STEP_MS = 140; // lo que tarda en andar una casilla
+const STEP_MS = 93; // lo que tarda en andar una casilla (×1,5 más rápido que al principio: docs/fase4.md)
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const isPlayable = (id) => !!data.characters.characters[id];
@@ -48,12 +48,12 @@ export default class WorldScene extends Phaser.Scene {
     this.buildFollowers();
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, world.map.widthInPixels, world.map.heightInPixels);
+    frameZone(this, world.map, W, H);
     cam.startFollow(this.player, true);
     cam.setFollowOffset(0, 8);
 
     // noche
-    this.add.rectangle(0, 0, W, 180, 0x1e1450, 0.18).setOrigin(0).setScrollFactor(0).setDepth(9000);
+    this.add.rectangle(0, 0, W, H, 0x1e1450, 0.18).setOrigin(0).setScrollFactor(0).setDepth(9000);
 
     // HUD
     this.hudText = data.texts.hud;
@@ -505,7 +505,7 @@ export default class WorldScene extends Phaser.Scene {
     const Z = data.npcs.zones.order;
     const next = Z[Z.indexOf(state.zone) + dx];
     if (!next) return false;
-    const x = dx > 0 ? 0 : this.world.map.width - 1;
+    const x = dx > 0 ? 0 : zoneWidth(this, next) - 1;
     if (!walkableIn(this, next, x, state.y)) return false;
     this.busy = true;
     this.stopAnims();

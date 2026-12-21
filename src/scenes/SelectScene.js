@@ -16,7 +16,8 @@ export default class SelectScene extends Phaser.Scene {
     addText(this, 12, 6, T.header, COLORS.acc);
 
     this.cards = order.map((id, i) => {
-      const x = 12 + (i % 5) * 61, y = 20 + Math.floor(i / 5) * 56;
+      const top = 20 + Math.max(0, Math.floor((H - 48 - 20 - 116) / 2)); // la rejilla centrada en el hueco de arriba
+      const x = 12 + (i % 5) * 61, y = top + Math.floor(i / 5) * 56;
       const frame = this.add.graphics();
       const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
       const name = addText(this, x + 28, y + 39, charName(id)).setOrigin(0.5, 0);

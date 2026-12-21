@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import {
   newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat,
 } from '../systems/trucEngine.js';
@@ -46,7 +46,7 @@ export default class TrucScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor('#1d4a2c');
-    this.layer = this.add.container(0, 0);
+    this.layer = this.add.container(0, Math.max(0, Math.floor((H - 180) / 2)));
     this.aiAt = this.time.now + 400;
     this.refreshOptions();
     this.redraw();

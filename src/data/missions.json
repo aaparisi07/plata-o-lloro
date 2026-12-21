@@ -15,7 +15,7 @@
     ],
     "endRestart": "A para volver a empezar",
     "end": "02:00",
-    "javi": {"at": "23:30", "recruits": 5, "zone": "falla", "x": 17, "y": 17},
+    "javi": {"at": "23:30", "recruits": 5, "zone": "falla", "x": 10, "y": 17},
     "lateFrom": "01:30",
     "nightOver": [["", "Son las 02:00. Ya no baja nadie más."], ["", "Os juntáis los que hay."]],
     "final": {

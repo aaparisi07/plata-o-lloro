@@ -14,7 +14,9 @@ import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { Canvas } from './png.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
-const T = 16, MW = 40, MH = 20, COLS = 8;
+const T = 16, MH = 20, COLS = 8;
+// ancho de cada zona en casillas: el Chalet y la Falla, lo justo para lo que tienen (docs/fase4.md, sección 1.3)
+const WIDTH = { chalet: 22, bares: 40, falla: 26, cedro: 40 };
 
 // ---------- edificios de cada zona (de oeste a este) ----------
 // door: columna de la puerta (fila 5). place: id del sitio para el final. label: false = sin rótulo
@@ -30,9 +32,9 @@ const ZONES = {
     { x0: 32, x1: 39, name: 'TKEDAS', col: '#3b6e8f', door: 36, place: 'tkedas' },
   ],
   falla: [
-    { x0: 0, x1: 13, name: 'FINCA', col: '#9a8a7a', label: false },
-    { x0: 14, x1: 26, name: 'CASAL', col: '#c9a46a', label: false },
-    { x0: 27, x1: 39, name: 'FINCA2', col: '#8a7a9a', label: false },
+    { x0: 0, x1: 6, name: 'FINCA', col: '#9a8a7a', label: false },
+    { x0: 7, x1: 19, name: 'CASAL', col: '#c9a46a', label: false },
+    { x0: 20, x1: 25, name: 'FINCA2', col: '#8a7a9a', label: false },
   ],
   cedro: [
     { x0: 0, x1: 2, name: 'FINCA3', col: '#7a6a5a', label: false },
@@ -118,26 +120,27 @@ const rows_ = rows;
 // 11 acera y 12-19 lo propio de cada zona. La calle y las aceras cruzan de borde a borde para pasar de zona.
 function makeZone(id) {
   const blds = ZONES[id];
+  const MW = WIDTH[id], E = MW - 1;
   const map = Array.from({ length: MH }, () => Array(MW).fill('.'));
   const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) map[y][x] = c; };
   const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
   const signs = [], extraLabels = [], doors = [];
   let spawn = null;
 
-  fill(0, 0, 39, 2, 'S'); fill(0, 3, 39, 5, 'H');
+  fill(0, 0, E, 2, 'S'); fill(0, 3, E, 5, 'H');
   for (const b of blds) {
     fill(b.x0, 0, b.x1, 2, 'R'); fill(b.x0, 3, b.x1, 5, '#');
     for (let x = b.x0 + 1; x < b.x1; x += 2) set(x, 4, 'w');
     if (b.door !== undefined) { set(b.door, 5, 'D'); signs.push(['puerta', b.door, 5, 1, 1]); doors.push([b.place, b.door, 6]); }
   }
-  fill(0, 6, 39, 7, ','); fill(0, 8, 39, 10, '.'); fill(0, 11, 39, 11, ',');
+  fill(0, 6, E, 7, ','); fill(0, 8, E, 10, '.'); fill(0, 11, E, 11, ',');
 
   if (id === 'chalet') {
     // terraza con mesa delante del chalet y jardín con piscina; por el oeste no se sale
     fill(6, 6, 20, 7, 'e'); set(11, 7, 't'); signs.push(['mesa_juan', 11, 7, 1, 1]);
-    fill(0, 12, 39, 19, 'G'); fill(7, 13, 21, 17, 'E'); fill(8, 14, 20, 16, 'W'); signs.push(['piscina', 8, 14, 13, 3]);
-    fill(0, 0, 0, 19, 'T'); fill(0, 19, 39, 19, 'T'); fill(28, 12, 39, 18, 'H');
-    [[24, 13], [25, 17], [3, 14], [2, 17]].forEach(([x, y]) => set(x, y, 'T'));
+    fill(0, 12, E, 19, 'G'); fill(5, 13, 18, 17, 'E'); fill(6, 14, 17, 16, 'W'); signs.push(['piscina', 6, 14, 12, 3]);
+    fill(0, 0, 0, 19, 'T'); fill(0, 19, E, 19, 'T');
+    [[20, 13], [20, 17], [3, 14], [2, 17]].forEach(([x, y]) => set(x, y, 'T'));
   }
   if (id === 'bares') {
     [1, 14, 23, 30, 38].forEach((x) => { set(x, 7, 't'); signs.push(['mesa', x, 7, 1, 1]); });
@@ -154,11 +157,11 @@ function makeZone(id) {
   }
   if (id === 'falla') {
     // explanada grande con la carpa en medio
-    fill(0, 12, 39, 19, 'p');
-    fill(12, 12, 27, 15, 'C'); set(20, 15, 'c'); signs.push(['carpa', 12, 12, 16, 4]);
-    doors.push(['falla', 20, 16]);
-    [[2, 18], [8, 19], [33, 19], [38, 18], [0, 19], [39, 19]].forEach(([x, y]) => set(x, y, 'T'));
-    extraLabels.push(['FALLA PORTUGAL-FRAGATA', 20 * T, 13 * T + 2, '#ffffcf3f']);
+    fill(0, 12, E, 19, 'p');
+    fill(5, 12, 20, 15, 'C'); set(13, 15, 'c'); signs.push(['carpa', 5, 12, 16, 4]);
+    doors.push(['falla', 13, 16]);
+    fill(0, 19, E, 19, 'T'); [[1, 18], [24, 18]].forEach(([x, y]) => set(x, y, 'T'));
+    extraLabels.push(['FALLA PORTUGAL-FRAGATA', 13 * T, 13 * T + 2, '#ffffcf3f']);
   }
   if (id === 'cedro') {
     // Friends y Hookah; el parque de abajo, y por el este no se sale
@@ -241,4 +244,4 @@ function makeZone(id) {
 mkdirSync(root + 'public/assets/maps', { recursive: true });
 rmSync(root + 'public/assets/maps/marxalenes.json', { force: true });
 Object.keys(ZONES).forEach(makeZone);
-console.log(`Tileset con ${TILES.length} casillas y ${Object.keys(ZONES).length} mapas de ${MW}x${MH} en public/assets/maps/`);
+console.log(`Tileset con ${TILES.length} casillas y ${Object.keys(ZONES).length} mapas de ${MH} filas en public/assets/maps/`);
