@@ -291,8 +291,12 @@ export default class WorldScene extends Phaser.Scene {
   truquet(id) {
     const truc = data.truc;
     this.busy = true;
+    // una mano 1 contra 1 con el motor del truc; las reglas forced de tu personaje también cuentan
+    const mine = (state.team.find((m) => m.hp > 0) || state.team[0])?.id || state.me;
     this.scene.launch('Truc', {
-      onEnd: (r) => {
+      mode: 'cis',
+      seats: [mine, 'cis'],
+      onEnd: ({ result: r }) => {
         const opts = {};
         if (r === 'lose') opts.patiencePenalty = truc.cisTruquet.loseCost;
         if (r === 'win') opts.foeDmgMult = 1 + truc.cisTruquet.winFoeDmgBonus;
