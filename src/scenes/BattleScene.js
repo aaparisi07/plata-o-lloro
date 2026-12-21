@@ -14,7 +14,8 @@ const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f 
 
 // Pantalla de combate al estilo Blanco/Negro:
 // rival arriba a la derecha (barra de PEREZA), tu amigo en pista abajo a la izquierda de espaldas (PACIENCIA).
-// Menú: ATACAR (3 ataques del que está en pista) | EQUIPO (cambiar, gasta el turno) | RESPIRAR (2 por combate).
+// Menú: ATACAR (3 ataques del que está en pista) | EQUIPO (cambiar, gasta el turno) | RESPIRAR (2 por combate)
+// y, debajo, los objetos de las misiones de la falla si tienes: PAELLA (n) y VASO (n).
 export default class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
 
@@ -90,7 +91,10 @@ export default class BattleScene extends Phaser.Scene {
     addBox(this, 4, H - 52, W - 8, 48);
     this.tw = new TypeWriter(this, 14, H - 41, W - 28, 3, 78);
     this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
-    this.rootTexts = TB.menu.map((_, i) => addText(this, 14 + i * 92, H - 41, ''));
+    // opciones del menú: las 3 de siempre en la primera fila y los objetos (si los hay) en la segunda
+    const items = this.b.items || {};
+    this.rootItems = [0, 1, 2, ...['paella', 'vaso'].filter((k) => items[k] > 0)];
+    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 3) * (i < 3 ? 92 : 124), H - 41 + Math.floor(i / 3) * 11, ''));
     // los ataques de duelo tienen nombres largos: van en lista, uno por línea
     this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 46 + i * 10, ''));
     this.menuDesc = addText(this, 14, H - 16, '', COLORS.soft);
@@ -151,7 +155,9 @@ export default class BattleScene extends Phaser.Scene {
     this.rootTexts.forEach((t, i) => {
       t.setVisible(m === 'root');
       const on = this.root === i;
-      t.setText((on ? '▶ ' : '  ') + TB.menu[i]).setColor(on ? COLORS.acc : COLORS.ink);
+      const k = this.rootItems[i];
+      const label = typeof k === 'number' ? TB.menu[k] : fmt(TB.items[k], { n: this.b.items[k] });
+      t.setText((on ? '▶ ' : '  ') + label).setColor(on ? COLORS.acc : COLORS.ink);
     });
     const moves = movesOf(this.b, data);
     this.moveTexts.forEach((t, i) => {
@@ -161,7 +167,10 @@ export default class BattleScene extends Phaser.Scene {
     });
     this.menuDesc.setVisible(m !== 'msg');
     let d = '';
-    if (m === 'root') d = [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath })][this.root];
+    if (m === 'root') {
+      const k = this.rootItems[this.root];
+      d = typeof k === 'number' ? [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath })][k] : TB.items[`${k}Desc`];
+    }
     if (m === 'moves') d = moves[this.moveSel].desc;
     if (m === 'team' || m === 'forced') {
       const t = this.b.team[this.teamSel];
@@ -287,13 +296,20 @@ export default class BattleScene extends Phaser.Scene {
         return;
       }
       case 'root': {
-        if (d === 'left') { this.root = (this.root + 2) % 3; sfx.cursor(); this.showMenus(); }
-        if (d === 'right') { this.root = (this.root + 1) % 3; sfx.cursor(); this.showMenus(); }
+        const n = this.rootItems.length;
+        const row = Math.floor(this.root / 3), col = this.root % 3, inRow = row ? n - 3 : 3;
+        let r = this.root;
+        if (d === 'left') r = row * 3 + (col + inRow - 1) % inRow;
+        if (d === 'right') r = row * 3 + (col + 1) % inRow;
+        if ((d === 'down' && !row && n > 3) || (d === 'up' && row)) r = row ? Math.min(col, 2) : 3 + Math.min(col, n - 4);
+        if (r !== this.root) { this.root = r; sfx.cursor(); this.showMenus(); }
         if (!input.a) return;
         sfx.confirm();
-        if (this.root === 0) { this.mode = 'moves'; this.showMenus(); }
-        else if (this.root === 1) { this.mode = 'team'; this.teamSel = this.b.active; this.showMenus(); }
-        else this.apply(playerTurn(this.b, 3, data));
+        const k = this.rootItems[this.root];
+        if (k === 0) { this.mode = 'moves'; this.showMenus(); }
+        else if (k === 1) { this.mode = 'team'; this.teamSel = this.b.active; this.showMenus(); }
+        else if (k === 2) this.apply(playerTurn(this.b, 3, data));
+        else this.apply(playerTurn(this.b, { item: k }, data));
         return;
       }
       case 'moves': {

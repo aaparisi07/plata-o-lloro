@@ -11,6 +11,7 @@ import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
+import { FallaWorld } from './fallaWorld.js';
 
 const STEP_MS = 93; // lo que tarda en andar una casilla (×1,5 más rápido que al principio: docs/fase4.md)
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -42,6 +43,7 @@ export default class WorldScene extends Phaser.Scene {
 
     this.npcs = [];
     this.buildNpcs();
+    this.buildProps();
 
     // jugador y grupo
     this.player = this.add.sprite(footX(state.x), footY(state.y), `${state.me}_mapa`, standFrame(state.dir)).setOrigin(0.5, 1);
@@ -65,6 +67,8 @@ export default class WorldScene extends Phaser.Scene {
     this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
     this.hudPhone = addText(this, 10, 32, '').setScrollFactor(0).setDepth(9002);
     this.refreshHud();
+    this.foam = null;
+    if (this.carrying()) this.foamHud(true);
 
     // notificación de WhatsApp arriba a la derecha
     this.toast = null;
@@ -331,7 +335,7 @@ export default class WorldScene extends Phaser.Scene {
 
   checkJoseja() {
     const j = this.npcs.find((n) => n.id === 'joseja');
-    if (!j || this.busy || state.final) return;
+    if (!j || this.busy || state.final || this.carrying()) return;
     const dist = Math.max(Math.abs(j.x - state.x), Math.abs(j.y - state.y));
     if (dist > j.vanishAt) return;
     if (state.joseja.seen >= j.stayAfter) { this.encounter('joseja'); return; }
@@ -360,6 +364,8 @@ export default class WorldScene extends Phaser.Scene {
 
   encounter(id) {
     const def = rivalDef(id, data);
+    // con las cañas no hay combates: te dejan pasar
+    if (this.carrying()) { this.dialog([[def.name.toUpperCase(), data.falla.paella.franSara.rivalesPaso]]); return; }
     this.dialog(def.intro, () => {
       if (def.special === 'truquet') this.truquet(id);
       else this.startBattle(id);
@@ -400,7 +406,9 @@ export default class WorldScene extends Phaser.Scene {
     }, opts);
   }
 
-  minis(npc) {
+  minis(npc, fromMenu) {
+    // Erika: primero el menú Truc / Paella (docs/misiones-falla.md)
+    if (npc.id === 'erika' && !fromMenu) { this.erika(npc, () => this.minis(npc, true)); return; }
     const T = data.texts.minis;
     const who = npc.lines[0][0];
     const games = npc.minis.filter((g) => !state.minis[g === 'futbolin' ? 'futbolin' : `truc:${npc.venue}`]);
@@ -488,6 +496,9 @@ export default class WorldScene extends Phaser.Scene {
   startBattle(id, opts = {}) {
     this.busy = true;
     if (state.moral) { opts.moral = true; state.moral = false; }
+    // premio del bus fallero: moral alta en los 3 combates siguientes
+    else if (state.moralFights > 0) { opts.moral = true; state.moralFights--; }
+    opts.items = state.items; // PAELLA y VASO
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id, opts }));
   }
@@ -550,16 +561,21 @@ export default class WorldScene extends Phaser.Scene {
       if (state.final && (npc.minis || (npc.kind === 'rival' && this.isActiveRival(npc.id)))) {
         this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
       } else if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
+      else if (this.fallaInteract(npc)) return;
       else if (npc.minis) this.minis(npc);
       else this.dialog(npc.lines);
       return;
     }
+    const prop = this.propAt(fx, fy);
+    if (prop) { this.propInteract(prop); return; }
     const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
     if (absent) { this.dialog(absent.beforeLines); return; }
     const sign = this.world.signs.find((s) => fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
     // la carpa: el cartel de la falla (disfraces de Mario Kart muy pronto) y el futbolín
     if (sign && sign.id === 'carpa') { this.dialog([...data.falla.cartelCarpa, ...data.npcs.signs.carpa.slice(1)]); return; }
-    if (sign && data.npcs.signs[sign.id]) this.dialog(data.npcs.signs[sign.id]);
+    if (sign && data.npcs.signs[sign.id]) { this.dialog(data.npcs.signs[sign.id]); return; }
+    // nadie delante: hablar con alguien del grupo (misiones de la falla)
+    this.groupTalk();
   }
 
   tryStep(dir) {
@@ -567,11 +583,13 @@ export default class WorldScene extends Phaser.Scene {
     const [dx, dy] = DELTA[dir];
     const nx = state.x + dx, ny = state.y + dy;
     if ((nx < 0 || nx >= this.world.map.width) && this.changeZone(dx)) return;
-    if (this.world.solidAt(nx, ny) || this.npcAt(nx, ny)) {
+    if (this.world.solidAt(nx, ny) || this.npcAt(nx, ny) || this.propAt(nx, ny)) {
       this.player.stop().setFrame(standFrame(dir));
-      if (input.dir) sfx.bump();
+      if (input.dir) { sfx.bump(); this.foamStep(dir, true); }
       return;
     }
+    this.foamStep(dir, false);
+    if (!this.carrying() && this.busy) return; // se han derramado las cañas
     // cada uno del grupo pasa a la casilla del de delante
     const from = [{ x: state.x, y: state.y }, ...state.trail.map((t) => ({ x: t.x, y: t.y }))];
     const newTrail = state.rec.map((_, i) => {
@@ -641,6 +659,7 @@ export default class WorldScene extends Phaser.Scene {
       this.refreshHud();
       // si a esta hora llega alguien, aparece en el mapa
       if (this.npcList().map((n) => n.id).join() !== this.visibleKey) this.buildNpcs();
+      this.buildProps();
     }
     const door = this.finalDoor();
     if (door && door.x === state.x && door.y === state.y) { this.enterBar(); return; }
@@ -656,10 +675,11 @@ export default class WorldScene extends Phaser.Scene {
     if (this.busy && this.talk.busy) this.talk.clear();
     this.talk.update(time);
     if (this.busy) return;
+    this.foamRest(delta);
 
     if (this.walk) {
       const w = this.walk;
-      w.t = Math.min(1, w.t + delta / STEP_MS);
+      w.t = Math.min(1, w.t + delta / this.stepMs(STEP_MS)); // con las cañas, más despacio
       const sprites = [this.player, ...this.followers];
       sprites.forEach((s, i) => {
         const a = w.from[i], b = w.to[i];
@@ -684,3 +704,5 @@ export default class WorldScene extends Phaser.Scene {
     if (dir) this.tryStep(dir);
   }
 }
+
+Object.assign(WorldScene.prototype, FallaWorld);

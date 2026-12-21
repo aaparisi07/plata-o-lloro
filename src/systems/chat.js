@@ -65,3 +65,10 @@ export function post(from, text) {
   state.chat.push(msg);
   return msg;
 }
+
+// un mensaje al grupo que sí avisa (notificación arriba y cuenta como no leído): misiones de la falla
+export function notify(from, text) {
+  const msg = post(from, text);
+  if (from !== state.me) { state.unread++; toasts.push(msg); }
+  return msg;
+}

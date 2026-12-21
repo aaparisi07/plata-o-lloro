@@ -82,7 +82,7 @@
     "switchOut": "¡Descansa, {name}!",
     "switchIn": "¡Te toca, {name}!",
     "cantSwitch": "No puedes cambiar a ese.",
-    "menu": ["ATACAR", "EQUIPO", "RESPIRAR"], "items": {"paella": "PAELLA ({n})", "vaso": "VASO ({n})", "paellaDesc": "Cura el 50% de Paciencia. Gasta el turno.", "vasoDesc": "+20% de daño durante 3 ataques. Gasta el turno.", "paellaUse": ["{name} se come una ración de paella.", "Recupera {n} de Paciencia."], "vasoUse": ["{name} se bebe un vaso de agua de Valencia.", "Pega un 20% más durante 3 ataques."], "none": "No te queda."},
+    "menu": ["ATACAR", "EQUIPO", "RESPIRAR"], "items": {"paella": "PAELLA ({n})", "vaso": "VASO ({n})", "paellaDesc": "Cura 50% de Paciencia. Gasta turno.", "vasoDesc": "+20% de daño 3 ataques. Gasta turno.", "paellaUse": ["{name} se come una ración de paella.", "Recupera {n} de Paciencia."], "vasoUse": ["{name} se bebe un vaso de agua de Valencia.", "Pega un 20% más durante 3 ataques."], "none": "No te queda."},
     "attackDesc": "Los 3 ataques del que está en pista.",
     "teamDesc": "Cambiar de amigo. Gasta el turno.",
     "switchDesc": "A: sacar a este. B: volver.",
