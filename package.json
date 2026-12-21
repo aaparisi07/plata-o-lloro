@@ -1,0 +1,22 @@
+{
+  "name": "plata-o-lloro",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "RPG de navegador al estilo Pokémon Blanco/Negro: un viernes en Marxalenes intentando que el grupo baje.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "placeholders": "node scripts/placeholder-sprites.mjs && node scripts/placeholder-map.mjs",
+    "sim": "node scripts/simulate.mjs"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "pngjs": "^7.0.0",
+    "vite": "^8.4.4"
+  }
+}
