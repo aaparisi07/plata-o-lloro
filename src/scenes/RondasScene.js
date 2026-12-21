@@ -5,6 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { drawCard } from '../systems/cards.js';
 import {
   newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, topPlay, valueOf,
 } from '../systems/rondas.js';
@@ -55,31 +56,11 @@ export default class RondasScene extends Phaser.Scene {
     this.layer.add(g);
   }
 
-  card(x, y, c, { w = 16, h = 22, back = false, gray = false, sel = false, forced = false } = {}) {
-    const g = this.add.graphics();
-    if (sel) g.fillStyle(0xffcf3f).fillRect(x - 2, y - 2, w + 4, h + 4);
-    g.fillStyle(0x14101e).fillRect(x - 1, y - 1, w + 2, h + 2);
-    this.layer.add(g);
-    if (back) {
-      g.fillStyle(0x8a2a2a).fillRect(x, y, w, h);
-      g.fillStyle(0xb04040).fillRect(x + 2, y + 2, w - 4, h - 4);
-      this.layer.add(addText(this, x + w / 2, y + h / 2 - 4, '?', '#f4ead5').setOrigin(0.5, 0));
-      return;
-    }
-    if (c.joker) {
-      // el comodín: rayas de colores
-      ['#e5484d', '#ffcf3f', '#5ad45a', '#2f6db5', '#b9a9e6'].forEach((col, i) => {
-        g.fillStyle(Phaser.Display.Color.HexStringToColor(col).color).fillRect(x, y + (h * i) / 5, w, h / 5 + 1);
-      });
-      this.layer.add(addText(this, x + w / 2, y + h / 2 - 4, 'J', '#14101e').setOrigin(0.5, 0).setShadow(0, 0, '#000', 0));
-      return;
-    }
-    g.fillStyle(gray ? 0xa8a29a : forced ? 0xffe9a8 : 0xf4ead5).fillRect(x, y, w, h);
-    const col = this.rd.suitColors[c.suit];
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(col).color).fillRect(x + 1, y + 1, w - 2, 2).fillRect(x + 1, y + h - 3, w - 2, 2);
-    const label = c.rank === 1 ? 'A' : String(c.rank);
-    this.layer.add(addText(this, x + w / 2, y + 4, label, '#14101e').setOrigin(0.5, 0).setShadow(0, 0, '#000', 0));
-    this.layer.add(addText(this, x + w / 2, y + 12, SUIT_LETTER[c.suit], col).setOrigin(0.5, 0).setShadow(0, 0, '#000', 0));
+  // cartas con el palo dibujado y el número de su color; el comodín, con su estrella (systems/cards.js)
+  card(x, y, c, { w = 20, h = 28, back = false, gray = false, sel = false, forced = false } = {}) {
+    this.layer.add(drawCard(this, x, y, c, {
+      w, h, back, gray, sel, forced, label: c.rank === 1 ? 'A' : String(c.rank), color: this.rd.suitColors[c.suit],
+    }));
   }
 
   // dónde va cada uno de los demás: en arco por arriba, de izquierda a derecha

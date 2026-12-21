@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { drawCard } from '../systems/cards.js';
 import {
   newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat,
 } from '../systems/trucEngine.js';
@@ -66,18 +67,11 @@ export default class TrucScene extends Phaser.Scene {
 
   // ---------- pintar ----------
 
+  // cartas con el palo dibujado y el número de su color (systems/cards.js)
   card(x, y, c, { big = false, gray = false, sel = false } = {}) {
-    const w = big ? 30 : 22, h = big ? 40 : 30;
-    const g = this.add.graphics();
-    if (sel) g.fillStyle(0xffcf3f).fillRect(x - 2, y - 2, w + 4, h + 4);
-    g.fillStyle(0x14101e).fillRect(x - 1, y - 1, w + 2, h + 2);
-    g.fillStyle(gray ? 0xa8a29a : 0xf4ead5).fillRect(x, y, w, h);
-    const col = this.truc.suitColors[c.suit];
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(col).color).fillRect(x + 2, y + 2, w - 4, 2).fillRect(x + 2, y + h - 4, w - 4, 2);
-    const t1 = addText(this, x + w / 2, y + (big ? 9 : 7), cardLabel(c), '#14101e').setOrigin(0.5, 0).setShadow(0, 0, '#000', 0);
-    const t2 = addText(this, x + w / 2, y + (big ? 25 : 18), SUITS[c.suit].slice(0, 3), col).setOrigin(0.5, 0).setShadow(0, 0, '#000', 0);
-    if (!big) t2.setScale(0.75);
-    this.layer.add([g, t1, t2]);
+    this.layer.add(drawCard(this, x, y, c, {
+      w: big ? 34 : 22, h: big ? 44 : 30, label: cardLabel(c), color: this.truc.suitColors[c.suit], gray, sel,
+    }));
   }
 
   text(x, y, str, color = COLORS.ink) {
