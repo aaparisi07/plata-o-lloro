@@ -1,0 +1,47 @@
+{
+  "_info": "Textos fijos de la interfaz y del combate. {rival} = nombre del rival, {n} = número.",
+  "title": {
+    "name": "PLATA O LLORO",
+    "subtitle": "El juego. Viernes en Marxalenes.",
+    "press": "PULSA A"
+  },
+  "select": {
+    "header": "¿CON QUIÉN JUEGAS?",
+    "special": "ESPECIAL: "
+  },
+  "hud": {
+    "day": "VIERNES",
+    "group": "GRUPO"
+  },
+  "battle": {
+    "foeBar": "PEREZA",
+    "meBar": "PACIENCIA",
+    "breathe": "Respirar ({n})",
+    "breatheDesc": "Recupera 25 de paciencia.",
+    "breatheUse": ["Respiras hondo. Cuentas hasta diez.", "(Paciencia +{n})"],
+    "noBreath": "Ya no te quedan respiraciones.",
+    "miss": "...pero ni le ha hecho caso. Falla.",
+    "superEffective": "¡Es muy eficaz!",
+    "notEffective": "No es muy eficaz...",
+    "heal": "(Paciencia +{n})",
+    "boost": "El siguiente ataque pegará más fuerte.",
+    "dodge": "El siguiente ataque del rival no le llegará.",
+    "guard": "Aguantará mejor el siguiente golpe.",
+    "stall": "...se le cala. Recién lavado, eso sí.",
+    "gamble": "...y pierde la partida. (Paciencia -{n})",
+    "status": {
+      "stun": "{rival} se queda pillado.",
+      "weak": "{rival} se cansa. Sus ataques bajan.",
+      "blind": "{rival} se queda deslumbrado.",
+      "confuse": "{rival} no entiende nada."
+    },
+    "foeStatus": {
+      "stun": "{rival} sigue a lo suyo. Pierde el turno.",
+      "confuse": "{rival} sigue liado con los bizums. Pierde el turno.",
+      "blind": "{rival} sigue deslumbrado por las sandalias. Falla."
+    },
+    "awayReturn": ["...", "¡JOSEJA reaparece con el bebé en brazos!", "{rival} no puede decir que no a eso. ¡Es muy eficaz!"],
+    "shield": "...pero no te llega. Ni te enteras.",
+    "hurt": "Pierdes {n} de paciencia."
+  }
+}

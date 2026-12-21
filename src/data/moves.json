@@ -1,0 +1,57 @@
+{
+  "_info": "3 ataques por personaje. dmg: daño base antes de eficacia. effect: stun, dodge, guard, weak, blind, confuse, boost, heal, gamble, away, stall (ver GDD). sure: true = no falla. say: frase al usarlo; sayByRival la sustituye contra ese rival.",
+  "alex": [
+    { "id": "levante_valencia", "name": "Levante>Valencia", "desc": "Daño fuerte.", "dmg": 24, "say": "ALEX: \"El Levante es mejor que el Valencia.\"" },
+    { "id": "hago_las_cuentas", "name": "Hago las cuentas", "desc": "Lista de *PAGOS*. Daño y lía.", "dmg": 18, "effect": "confuse", "say": "ALEX pasa la lista de *PAGOS* con 14 bizums distintos." },
+    { "id": "viaje_de_curro", "name": "Viaje de curro", "desc": "Esquiva el siguiente ataque.", "effect": "dodge", "say": "ALEX se va a Croacia con el embajador." }
+  ],
+  "alvarito": [
+    { "id": "mirar_el_movil", "name": "Mirar el móvil", "desc": "No escucha el siguiente ataque.", "dmg": 10, "effect": "dodge", "say": "ALVARITO se pone con el móvil." },
+    { "id": "un_piti", "name": "¿Un piti?", "desc": "Daño.", "dmg": 22, "say": "ALVARITO: \"¿Un piti y nos vamos?\"" },
+    { "id": "trago_de_monster", "name": "Trago de Monster", "desc": "Se cura.", "effect": "heal", "heal": 28, "say": "ALVARITO le da un trago al Monster." }
+  ],
+  "ra": [
+    { "id": "video_animales", "name": "Vídeo animales", "desc": "El rival pierde un turno.", "dmg": 16, "effect": "stun", "say": "RA pone un vídeo de un oso contra un tigre." },
+    { "id": "lo_hago_con_ia", "name": "Lo hago con IA", "desc": "Daño.", "dmg": 22, "say": "RA: \"Esto te lo monto yo en 5 minutos con IA.\"" },
+    { "id": "la_penultima", "name": "La penúltima", "desc": "Se cura y pega más luego.", "effect": "boost", "heal": 15, "say": "RA se pide la penúltima." }
+  ],
+  "villa": [
+    { "id": "rima_graciosa", "name": "Rima graciosa", "desc": "Daño.", "dmg": 24, "say": "VILLA: \"¡Baja ya, que la noche se va!\"",
+      "sayByRival": {
+        "juan": "VILLA: \"¿Que si bajas, Juan? ¡Que te pago el plan!\"",
+        "alvarito": "VILLA: \"¿Alvarito? ¡Suelta el móvil un poquito!\""
+      } },
+    { "id": "feid_a_tope", "name": "Feid a tope", "desc": "Daño a lo bruto.", "dmg": 26, "say": "VILLA pone a Feid a todo volumen." },
+    { "id": "hablar_con_piedras", "name": "Hablar con piedras", "desc": "Cansa al rival. Baja su ataque.", "dmg": 10, "effect": "weak", "say": "VILLA habla hasta con las piedras. Y con el rival." }
+  ],
+  "juan": [
+    { "id": "pregunta_en_bucle", "name": "Pregunta bucle", "desc": "Daño.", "dmg": 24, "say": "JUAN: \"¿Bajas? ¿Bajas? ¿Pero bajas?\"" },
+    { "id": "sandalias_cesar", "name": "Sandalias César", "desc": "Deslumbra. El rival puede fallar.", "dmg": 10, "effect": "blind", "say": "JUAN saca las sandalias de Julio César." },
+    { "id": "me_quedo_en_el_chalet", "name": "Me quedo chalet", "desc": "Se cura.", "effect": "heal", "heal": 28, "say": "JUAN se queda un rato más en el chalet de Riba-roja." }
+  ],
+  "cis": [
+    { "id": "mis_horas_hospi", "name": "Mis horas hospi", "desc": "Baja el ataque del rival.", "dmg": 16, "effect": "weak", "say": "CIS: \"Hoy he hecho 12 horas. Y mañana entro a las 8.\"" },
+    { "id": "un_truquet", "name": "¿Un truquet?", "desc": "Apuesta: mucho daño o te sale mal.", "dmg": 34, "effect": "gamble", "say": "CIS: \"¿Un truquet? Al que pierda le toca bajar.\"" },
+    { "id": "es_que_no_es_asi", "name": "Es que no es así", "desc": "Discute. Daño.", "dmg": 22, "say": "CIS: \"Que no, que no es así. Te lo explico.\"" }
+  ],
+  "joseja": [
+    { "id": "desaparecer", "name": "Desaparecer", "desc": "Vuelve con el bebé. Mucho daño.", "effect": "away", "say": "JOSEJA desaparece. Nadie sabe dónde está." },
+    { "id": "foto_del_bebe", "name": "Foto del bebé", "desc": "El rival se ablanda. Baja su ataque.", "dmg": 14, "effect": "weak", "say": "JOSEJA enseña una foto del bebé. Y otra. Y otra." },
+    { "id": "me_voy_a_torrent", "name": "Me voy a Torrent", "desc": "Esquiva el siguiente ataque.", "effect": "dodge", "say": "JOSEJA se vuelve a Torrent." }
+  ],
+  "gregor": [
+    { "id": "hyundai_i20", "name": "Hyundai i20", "desc": "Mucho daño. A veces se cala.", "dmg": 28, "effect": "stall", "say": "¡GREGOR embiste con su Hyundai i20 nuevo!" },
+    { "id": "me_voy_a_pescar", "name": "Me voy a pescar", "desc": "Se cura.", "effect": "heal", "heal": 28, "say": "GREGOR se va un rato a pescar. No pesca nada. Pero se relaja." },
+    { "id": "peinarse_la_barba", "name": "Peinarse barba", "desc": "Sube su defensa.", "effect": "guard", "say": "GREGOR se peina la barba. Con calma." }
+  ],
+  "javi": [
+    { "id": "sacar_musculo", "name": "Sacar músculo", "desc": "Daño y defensa.", "dmg": 20, "effect": "guard", "say": "JAVI saca músculo." },
+    { "id": "visto_y_no_contesto", "name": "Visto y no contesto", "desc": "El siguiente ataque no le llega.", "effect": "dodge", "say": "JAVI deja el mensaje en visto." },
+    { "id": "aparezco_2330", "name": "Aparezco 23:30", "desc": "Ataque sorpresa. Nunca falla.", "dmg": 22, "sure": true, "say": "¡JAVI aparece a las 23:30 sin avisar!" }
+  ],
+  "felix": [
+    { "id": "nah_yo_paso", "name": "Ñah, yo paso", "desc": "El rival pierde un turno.", "dmg": 8, "effect": "stun", "say": "FÉLIX: \"Ñah, yo paso.\"" },
+    { "id": "toreto", "name": "Toreto", "desc": "Embiste con el coche.", "dmg": 26, "say": "¡FÉLIX llega derrapando con el Toreto!" },
+    { "id": "cinco_minutos_mas", "name": "Cinco minutos más", "desc": "Se cura durmiendo.", "effect": "heal", "heal": 28, "say": "FÉLIX: \"Cinco minutitos más...\" Se echa una siesta." }
+  ]
+}

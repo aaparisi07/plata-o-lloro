@@ -1,0 +1,38 @@
+{
+  "_info": "Misión principal '¿Quién baja?'. 'rivals' son los combates activos en esta fase; los demás jugables solo hablan.",
+  "main": {
+    "rivals": ["juan", "alvarito"],
+    "start": { "hour": 21, "min": 0 },
+    "minutesPerRecruit": 45,
+    "intro": [
+      ["", "Viernes, 21:00. Marxalenes."],
+      ["", "El grupo de \"Plata o lloro\" lleva una hora con el mismo mensaje: \"¿Quién baja?\"."],
+      ["", "Nadie baja."],
+      ["", "Esta noche te toca a ti, {me}: busca a {rivals} y bájalos como sea."],
+      ["", "Pulsa A delante de la gente para hablar."]
+    ],
+    "lose": [
+      ["", "Se te ha acabado la paciencia."],
+      ["", "Te vuelves a casa a ver una peli. Pero el viernes sigue..."]
+    ],
+    "finale": {
+      "time": { "hour": 23, "min": 30 },
+      "joins": "javi",
+      "pages": [
+        ["", "Son las 23:30."],
+        ["JAVI", "Ey."],
+        ["", "JAVI aparece sin avisar. Nadie sabe cómo se ha enterado."],
+        ["", "(Su combate, en la siguiente versión.)"],
+        ["TODOS", "Bueno, ¿y dónde vamos?"]
+      ],
+      "choices": ["Chino Carpa", "Cedro"]
+    },
+    "endings": [
+      { "place": "CHINO CARPA", "text": "Mesa al fondo. Como siempre. Nadie mira la carta." },
+      { "place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio." }
+    ],
+    "endTitle": "FIN DE LA DEMO",
+    "endNext": "Próximamente: Alex, Ra, Villa, Cis, Gregor, Félix y Joseja. Truc, futbolín y las misiones de la falla.",
+    "endRestart": "A para volver a empezar"
+  }
+}

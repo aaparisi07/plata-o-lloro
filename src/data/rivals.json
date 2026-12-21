@@ -1,0 +1,47 @@
+{
+  "_info": "Combates. 'ai' es la lista de acciones del rival: primero se mira si alguna con 'if' se cumple (foeHpBelow = Pereza por debajo de X; once = solo una vez por combate); si no, se elige una al azar según 'weight'. dmg puede ser un número o [mín, máx]. Si hay 'pick', {pick} se sustituye por una frase al azar de esa lista.",
+  "juan": {
+    "intro": [
+      ["JUAN", "¡Ey! ¿A qué hora bajáis? ¿Dónde? ¿Quiénes vais?"],
+      ["JUAN", "¿Cenáis allí o de casa? ¿Y se puede aparcar?"]
+    ],
+    "appear": "¡JUAN TE PREGUNTA!",
+    "ai": [
+      { "if": { "foeHpBelow": 45 }, "once": true, "dmg": 32,
+        "msg": ["¡JUAN usa PREGUNTA EN BUCLE!", "\"¿Bajáis? ¿Bajáis? ¿Pero bajáis?\""] },
+      { "weight": 0.2, "heal": 14,
+        "msg": ["JUAN: \"Es que estoy en el chalet de Riba-roja...\"", "\"...¿merece la pena bajar?\" (Pereza +14)"] },
+      { "weight": 0.8, "dmg": [16, 23], "msg": ["JUAN pregunta: \"{pick}\""],
+        "pick": [
+          "¿A qué hora bajáis?", "¿Cenáis allí o de casa?", "¿Quiénes vais?", "¿Se puede pagar con tarjeta?",
+          "¿La torrà es para comer o cenar?", "¿Hay que apuntarse?", "¿Y eso qué es?", "¿Hasta qué hora estaréis?",
+          "¿Me cogéis la lotería?", "¿Es décimo o papeleta?", "¿Lo pongo en la lista o lo ponéis vosotros?", "¿Pero bajáis seguro?"
+        ] }
+    ],
+    "win": [
+      ["JUAN", "Vale, vale. Bajo."],
+      ["JUAN", "¿Pero a qué hora volvemos? ¿Y quién conduce? ¿Y...?"],
+      ["", "JUAN se une al grupo. Pregunta por el camino."]
+    ]
+  },
+  "alvarito": {
+    "intro": [
+      ["ALVARITO", "..."],
+      ["ALVARITO", "¿Eh? Sí, sí, te escucho."],
+      ["ALVARITO", "(No te está escuchando.)"]
+    ],
+    "appear": "¡ALVARITO ESTÁ CON EL MÓVIL!",
+    "ai": [
+      { "weight": 0.22, "heal": 14, "msg": ["ALVARITO mira el móvil.", "No te ha escuchado. (Pereza +14)"] },
+      { "weight": 0.18, "heal": 18, "msg": ["ALVARITO le da un trago al Monster.", "Recupera energía... para seguir sentado. (Pereza +18)"] },
+      { "weight": 0.25, "dmg": 21, "msg": ["ALVARITO: \"¿Un piti y nos vamos?\"", "Ya van tres pitis."] },
+      { "weight": 0.20, "dmg": 24, "msg": ["ALVARITO te enseña la pantalla que le ha puesto al BMW.", "Durante diez minutos."] },
+      { "weight": 0.15, "dmg": 17, "msg": ["ALVARITO: \"Sí, sí, te escucho.\"", "(Sigue sin escucharte.)"] }
+    ],
+    "win": [
+      ["ALVARITO", "Va, va. Guardo el móvil."],
+      ["ALVARITO", "¿Un piti y nos vamos?"],
+      ["", "ALVARITO se une al grupo. Con el piti puesto."]
+    ]
+  }
+}

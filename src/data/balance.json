@@ -1,0 +1,17 @@
+{
+  "_info": "Números del combate (GDD > Combate). El prototipo dejó este equilibrio y conviene mantenerlo: comprobar con 'npm run sim'.",
+  "maxHp": 100,
+  "breathHeal": 25,
+  "breathUses": 2,
+  "missChance": 0.1,
+  "damageVariance": [0.85, 1.15],
+  "boostMultiplier": 1.5,
+  "weakMultiplier": 0.6,
+  "guardMultiplier": 0.5,
+  "blindChance": 0.5,
+  "confuseChance": 0.5,
+  "gambleFailChance": 0.4,
+  "gambleFailCost": 15,
+  "stallChance": 0.2,
+  "awayDamage": 45
+}

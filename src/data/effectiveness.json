@@ -1,0 +1,28 @@
+{
+  "_info": "Eficacia por rival: rival -> id de ataque -> [multiplicador, frase]. Lo que no aparece es normal (x1). Multiplicadores: 2 muy eficaz, 0.5 poco eficaz.",
+  "juan": {
+    "levante_valencia": [2, "Juan es del Valencia. Le ha dolido en el alma."],
+    "hago_las_cuentas": [0.5, "\"¿Y a quién le hago el bizum? ¿Y cuánto era?\""],
+    "mirar_el_movil": [0.5, "A Juan le da igual: sigue preguntando a la pantalla."],
+    "lo_hago_con_ia": [0.5, "\"¿IA? ¿Y eso qué es? ¿Es gratis?\""],
+    "rima_graciosa": [0.5, "Juan no pilla la rima. \"¿Eso qué es?\""],
+    "mis_horas_hospi": [0.5, "\"¿Y cuántas horas son en total? ¿Y cobras más?\""],
+    "es_que_no_es_asi": [2, "Discutir de política con Juan: lo que más le gusta y lo que más le cansa."],
+    "foto_del_bebe": [2, "Juan se pone a preguntar por el bebé y se olvida de lo demás."],
+    "hyundai_i20": [2, "Juan mira su Honda Civic blanco. Envidia."],
+    "aparezco_2330": [2, "\"¿Y tú de dónde sales? ¿Cuándo has llegado? ¿Has cenado?\""],
+    "nah_yo_paso": [0.5, "\"¿Pero pasas de bajar o de qué pasas?\""]
+  },
+  "alvarito": {
+    "hago_las_cuentas": [0.5, "Alvarito ni mira la lista. Está con el móvil."],
+    "video_animales": [2, "Alvarito levanta la vista para ver el vídeo. ¡Pillado!"],
+    "feid_a_tope": [2, "Alvarito se quita unos cascos que no llevaba puestos."],
+    "pregunta_en_bucle": [0.5, "Ni le escucha. Está con el móvil."],
+    "sandalias_cesar": [2, "Alvarito levanta la vista. No se lo puede creer."],
+    "mis_horas_hospi": [0.5, "Alvarito asiente sin mirar. No ha oído nada."],
+    "un_truquet": [0.5, "Alvarito es del departamento de truc de la falla. Le sale bien a él."],
+    "hyundai_i20": [0.5, "\"Bah, yo tengo un BMW.\""],
+    "nah_yo_paso": [2, "Alguien que pasa más que él. Se siente amenazado."],
+    "toreto": [0.5, "\"Bah, yo tengo un BMW.\""]
+  }
+}

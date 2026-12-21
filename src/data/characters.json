@@ -1,0 +1,66 @@
+{
+  "_info": "Los 10 jugables, en el orden de la pantalla de selección. 'look' solo lo usa scripts/placeholder-sprites.mjs para dibujar los placeholders; cuando haya sprites definitivos basta con sustituir los PNG.",
+  "order": ["alex", "alvarito", "ra", "villa", "juan", "cis", "joseja", "gregor", "javi", "felix"],
+  "characters": {
+    "alex": {
+      "name": "ALEX",
+      "special": "Levante>Valencia",
+      "specialDesc": "\"El Levante es mejor que el Valencia.\"",
+      "look": { "hair": "#8a5a2b", "hs": "short", "beard": "stubble", "shirt": "#1d5fb4", "pants": "#24263a", "scarf": true }
+    },
+    "alvarito": {
+      "name": "ALVARITO",
+      "special": "Mirar el móvil",
+      "specialDesc": "Se pone con el móvil y no escucha nada.",
+      "look": { "hair": "#3a2a1e", "hs": "fringe", "beard": "short", "shirt": "#5d6b3a", "pants": "#2b2b33", "phone": true }
+    },
+    "ra": {
+      "name": "RA",
+      "special": "Vídeo de animales",
+      "specialDesc": "Te pone un vídeo de bichos peleándose.",
+      "look": { "hair": "#17110d", "hs": "combed", "beard": "goatee", "shirt": "#c62828", "pants": "#1e1e28" }
+    },
+    "villa": {
+      "name": "VILLA",
+      "special": "Rima graciosa",
+      "specialDesc": "Le saca una rima a todo lo que dices.",
+      "look": { "hair": "#2a1d14", "hs": "buzz", "beard": "short", "shirt": "#f0f0f0", "pants": "#2f3e66", "earring": true, "chain": true }
+    },
+    "juan": {
+      "name": "JUAN",
+      "special": "Pregunta en bucle",
+      "specialDesc": "Pregunta. Y pregunta. Y vuelve a preguntar.",
+      "look": { "hair": "#4a3423", "hs": "short", "beard": "none", "shirt": "#fafafa", "pants": "#2f4858", "nose": true, "slim": true, "sandals": true }
+    },
+    "cis": {
+      "name": "CIS",
+      "special": "Mis horas hospi",
+      "specialDesc": "\"Hoy he hecho 12 horas.\" Aburre al rival.",
+      "look": { "hair": "#a6784a", "hs": "quiff", "beard": "none", "shirt": "#3fa7b5", "pants": "#3fa7b5" }
+    },
+    "joseja": {
+      "name": "JOSEJA",
+      "special": "Desaparecer",
+      "specialDesc": "Desaparece... y vuelve con el bebé.",
+      "look": { "hair": "#1a1310", "hs": "short", "beard": "full", "shirt": "#7b4ea3", "pants": "#2a2a2a", "wide": true }
+    },
+    "gregor": {
+      "name": "GREGOR",
+      "special": "Hyundai i20",
+      "specialDesc": "Te pasa por encima con su i20 nuevo.",
+      "look": { "hair": "#5a3b22", "hs": "short", "beard": "long", "shirt": "#6f7f46", "pants": "#3b3328" }
+    },
+    "javi": {
+      "name": "JAVI",
+      "special": "Sacar músculo",
+      "specialDesc": "Saca músculo. El rival se acompleja.",
+      "look": { "hair": "#6b4226", "hs": "short", "beard": "stubble", "shirt": "#ff8f1f", "pants": "#23314d", "wide": true, "tank": true }
+    },
+    "felix": {
+      "name": "FÉLIX",
+      "special": "Ñah, yo paso",
+      "specialDesc": "\"Ñah, yo paso.\" Nadie sabe qué hacer.",
+      "look": { "hair": "#3b2a1d", "hs": "short", "beard": "short", "shirt": "#8d99ae", "pants": "#2d2d38", "glasses": true }
+    }
+  }
+}

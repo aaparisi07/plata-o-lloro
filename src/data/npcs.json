@@ -1,0 +1,40 @@
+{
+  "_info": "Gente en el mapa (x, y en casillas de 16 px). kind: 'rival' empieza combate (si está en missions.json), 'talk' solo habla. Los jugables no salen si son tú o ya están en el grupo. 'sprite' es el id del PNG en public/assets/sprites. 'signs' son los textos de los carteles del mapa (objetos de la capa 'carteles' en Tiled).",
+  "npcs": [
+    { "id": "juan", "sprite": "juan", "x": 3, "y": 4, "dir": "down", "kind": "rival" },
+    { "id": "alvarito", "sprite": "alvarito", "x": 12, "y": 7, "dir": "left", "kind": "rival", "sit": true },
+    { "id": "erika", "sprite": "erika", "x": 13, "y": 6, "dir": "down", "kind": "talk",
+      "lines": [["ERIKA", "Lleva así media hora con el móvil."], ["ERIKA", "Si consigues que lo suelte, te invito a algo. Bueno, no."]] },
+    { "id": "ra", "sprite": "ra", "x": 20, "y": 7, "dir": "left", "kind": "talk", "soon": true,
+      "lines": [["RA", "¿Has visto el vídeo del oso contra el tigre?"], ["RA", "Espera, espera, que te lo pongo. Son solo 12 minutos."]] },
+    { "id": "villa", "sprite": "villa", "x": 27, "y": 7, "dir": "left", "kind": "talk", "soon": true,
+      "lines": [["VILLA", "¿Que si bajo? Si me lo pides, te lo rimo."], ["VILLA", "\"¿Bajas tú?\" ¡Pues baja el iglú! ...ya, ya, la estoy afinando."]] },
+    { "id": "cis", "sprite": "cis", "x": 32, "y": 7, "dir": "left", "kind": "talk", "soon": true,
+      "lines": [["CIS", "Hoy he hecho 12 horas en el hospi. Y mañana entro a las 8."], ["CIS", "Pero un truquet sí que me echo. ¿Te atreves?"]] },
+    { "id": "felix", "sprite": "felix", "x": 37, "y": 6, "dir": "down", "kind": "talk", "soon": true,
+      "lines": [["FÉLIX", "Ñah, yo paso."], ["FÉLIX", "..."], ["FÉLIX", "Que sí, que paso."]] },
+    { "id": "gregor", "sprite": "gregor", "x": 5, "y": 11, "dir": "left", "kind": "talk", "soon": true,
+      "lines": [["GREGOR", "¿Has visto mi i20 nuevo?"], ["GREGOR", "Está recién lavado. No lo toques."]] },
+    { "id": "alex", "sprite": "alex", "x": 13, "y": 12, "dir": "down", "kind": "talk", "soon": true,
+      "lines": [["ALEX", "El Levante ha vuelto a Primera. Lo dejo aquí caer."], ["ALEX", "Y el que diga lo contrario, que lo discutamos en el Chino."]] },
+    { "id": "fu", "sprite": "fu", "x": 27, "y": 6, "dir": "down", "kind": "talk",
+      "lines": [["FU", "¿Lo de siempre?"], ["FU", "Hoy no ha venido nadie de los vuestros. Raro."]] },
+    { "id": "marz", "sprite": "marz", "x": 38, "y": 18, "dir": "left", "kind": "talk",
+      "lines": [["MARZ", "..."], ["MARZ", "Tú no me has visto."], ["MARZ", "Yo no estoy aquí. Nunca he estado aquí."]] }
+  ],
+  "soonLine": ["", "(Este combate llega en la siguiente versión.)"],
+  "looks": {
+    "_info": "Aspecto de los NPC que no son jugables, solo para los placeholders.",
+    "erika": { "hair": "#1d1410", "hs": "long", "beard": "none", "shirt": "#e07a9b", "pants": "#2a2440" },
+    "fu": { "hair": "#111111", "hs": "buzz", "beard": "none", "shirt": "#f5f5f5", "pants": "#222222" },
+    "marz": { "hair": "#2a1d14", "hs": "curly", "beard": "short", "shirt": "#ffb703", "pants": "#333333", "earring": true }
+  },
+  "signs": {
+    "carpa": [["", "Carpa de la falla Portugal-Fragata."], ["", "Paellas, bus fallero y disfraces de Mario Kart... muy pronto."]],
+    "banco_joseja": [["", "Un banco. Hay una nota:"], ["", "\"Aquí estuvo Joseja. Hace tres meses.\""]],
+    "banco_piti": [["", "Un banco del parque de Marxalenes."], ["", "Huele a piti de Alvarito."]],
+    "i20": [["", "El Hyundai i20 de Gregor. Brilla."], ["", "Mejor no tocarlo."]],
+    "puerta": [["", "Está lleno. El grupo siempre se queda fuera."]],
+    "mesa": [["", "Una mesa de terraza. Pegajosa."]]
+  }
+}
