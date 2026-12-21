@@ -7,6 +7,8 @@ import { W, H, FONT, setHeight } from './systems/dialog.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
 import SelectScene from './scenes/SelectScene.js';
+import ModeScene from './scenes/ModeScene.js';
+import MinisScene from './scenes/MinisScene.js';
 import WorldScene from './scenes/WorldScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import DialogScene from './scenes/DialogScene.js';
@@ -60,7 +62,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, PhoneScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, MinisScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, PhoneScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());

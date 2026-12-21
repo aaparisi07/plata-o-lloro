@@ -54,7 +54,7 @@ export default class SelectScene extends Phaser.Scene {
       sfx.cursor();
       this.refresh();
     }
-    if (input.b) { this.scene.start('Title'); return; }
+    if (input.b) { this.scene.start('Mode'); return; }
     if (input.a) {
       const sel = state.sel;
       resetState();

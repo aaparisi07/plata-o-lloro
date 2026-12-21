@@ -40,7 +40,7 @@ export default class TitleScene extends Phaser.Scene {
     this.press.setVisible(blink(time, 830, 570));
     if (input.a) {
       sfx.confirm();
-      this.scene.start('Select');
+      this.scene.start('Mode');
     }
   }
 }

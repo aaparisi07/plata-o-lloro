@@ -14,8 +14,11 @@ import duels from './duels.json';
 import rondas from './rondas.json';
 import banter from './banter.json';
 import falla from './falla.json';
+import estanco from './estanco.json';
+import minijuegos from './minijuegos.json';
+import modos from './modos.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 
