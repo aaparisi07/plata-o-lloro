@@ -28,7 +28,7 @@ Todo el contenido (textos, ataques, eficacias, diálogos) va en `src/data/*.json
 
 ## Reglas de contenido (importantes)
 - Idioma: español de Valencia, coloquial, tal como habla el grupo. Puede salir alguna palabra en valenciano.
-- Tono: sin filtro entre amigos. Insultos de colegas, putadas, pique de fútbol y de política, picante. **Nada de chistes racistas ni machistas.**
+- Tono: sin filtro entre amigos. Insultos de colegas, putadas, pique de fútbol y de política, picante. 
 - Fuera del juego: temas de salud, hospitales de verdad, la DANA, agresiones y fallecimientos.
 - No subir nunca fotos reales ni datos personales (DNI, teléfonos, cuentas, apellidos). El repo es público.
 - Marz solo aparece como easter egg escondido.
