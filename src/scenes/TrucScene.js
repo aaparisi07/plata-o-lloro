@@ -540,6 +540,7 @@ export default class TrucScene extends Phaser.Scene {
         if (g.hand.cheated) { sfx.bump(); return; }
         const r = cheat(g);
         this.cheatOk = r.ok;
+        if (r.ok) this.cheatsOk = (this.cheatsOk || 0) + 1;
         this.cheatMsg = r.ok ? this.U.cheatOk : this.U.cheatCaught;
         if (r.ok) sfx.fanfare(); else { sfx.hitMe(); this.cameras.main.shake(150, 0.006); }
         if (g.over) this.phase = 'gameEnd';
@@ -550,7 +551,7 @@ export default class TrucScene extends Phaser.Scene {
       if (this.phase === 'gameEnd') {
         input.consume();
         const cb = this.onEnd;
-        const out = { win: g.winner === 0, jocFora: g.jocFora && g.winner === 0, result: this.result(), score: [...g.camas], seats: g.chars };
+        const out = { win: g.winner === 0, jocFora: g.jocFora && g.winner === 0, result: this.result(), score: [...g.camas], seats: g.chars, cheatsOk: this.cheatsOk || 0 };
         this.scene.stop();
         if (cb) cb(out);
         return;

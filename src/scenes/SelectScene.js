@@ -57,7 +57,7 @@ export default class SelectScene extends Phaser.Scene {
     if (input.b) { this.scene.start('Mode'); return; }
     if (input.a) {
       const sel = state.sel;
-      resetState();
+      resetState('noche');
       state.sel = sel;
       startAs(data.characters.order[sel]);
       sfx.confirm();

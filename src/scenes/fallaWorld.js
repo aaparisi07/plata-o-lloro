@@ -19,10 +19,10 @@ const STRANDED_SPOTS = [[3, 16], [12, 18], [22, 16]]; // dónde esperan en la fa
 
 // cosas que no son personas pero se pueden mirar (y no se pueden pisar)
 const PROPS = [
-  { id: 'nevera', zone: 'cedro', x: 31, y: 6, when: () => P().claudiaAsked && !P().tofu && !P().got.pollo },
-  { id: 'garrafas', zone: 'bares', x: 22, y: 11, when: () => ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
-  // el bus, en la calle de la falla, de las 22:00 a las 23:00
-  { id: 'bus', zone: 'falla', x: 3, y: 8, w: 8, h: 2, when: () => state.time >= parseClock(data.balance.falla.busFrom) && state.time < parseClock(data.balance.falla.busSale) },
+  { id: 'nevera', zone: 'cedro', x: 31, y: 6, when: () => state.mode === 'paella' && P().claudiaAsked && !P().tofu && !P().got.pollo },
+  { id: 'garrafas', zone: 'bares', x: 22, y: 11, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
+  // el bus, en la calle de la falla, hasta que sale (solo en el minijuego del bus)
+  { id: 'bus', zone: 'falla', x: 3, y: 8, w: 8, h: 2, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
 ];
 const inProp = (p, x, y) => x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < p.y + (p.h || 1);
 

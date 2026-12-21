@@ -241,6 +241,7 @@ export default class BattleScene extends Phaser.Scene {
   win() {
     const id = this.rivalId;
     recruit(id);
+    state.plata += data.modos.plata.combate; // +10 de plata (docs/fase5.md, sección 3)
     addMinutes(data.balance.winMinutes);
     this.scene.start('World', { after: 'win', id });
   }

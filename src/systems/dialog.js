@@ -58,6 +58,15 @@ export class TypeWriter {
   setScrollFactor(f) { this.text.setScrollFactor(f); return this; }
 }
 
+// Moneda de plata pintada en píxeles (la fuente no tiene emojis): 7×7 con la esquina en (x, y)
+export function drawCoin(g, x, y) {
+  g.fillStyle(0x14101e).fillRect(x + 2, y - 1, 4, 9).fillRect(x, y + 1, 8, 5).fillRect(x + 1, y, 6, 7);
+  g.fillStyle(0xc9d0dc).fillRect(x + 2, y, 4, 7).fillRect(x + 1, y + 1, 6, 5);
+  g.fillStyle(0x8a93a6).fillRect(x + 3, y + 2, 2, 3);
+  g.fillStyle(0xffffff).fillRect(x + 2, y + 1, 1, 1);
+  return g;
+}
+
 // Flecha ▼ que parpadea cuando el texto ha terminado.
 export function blink(time, period = 660, on = 430) {
   return time % period < on;

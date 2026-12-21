@@ -3,9 +3,9 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { emit } from '../systems/events.js';
-import { state, clock, pendingMissions, missionList, parseClock, addMinutes } from '../systems/state.js';
+import { state, clock, pendingMissions, missionList, parseClock, addMinutes, addPlata } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
-import { W, H, addBox, addText, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
 import { createZone, walkableIn, zoneWidth, frameZone, TILE } from '../systems/map.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
@@ -62,8 +62,11 @@ export default class WorldScene extends Phaser.Scene {
 
     // HUD
     this.hudText = data.texts.hud;
-    this.hudBox = addBox(this, 4, 4, state.final ? 152 : 124, 41).setScrollFactor(0).setDepth(9001);
+    this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
+    // la plata, junto a la hora (docs/fase5.md, sección 3)
+    this.hudCoin = this.add.graphics().setScrollFactor(0).setDepth(9002);
+    this.hudPlata = addText(this, 0, 0, '', COLORS.ink).setScrollFactor(0).setDepth(9002);
     this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
     this.hudPhone = addText(this, 10, 32, '').setScrollFactor(0).setDepth(9002);
     this.refreshHud();
@@ -99,6 +102,7 @@ export default class WorldScene extends Phaser.Scene {
     if (n.kind === 'rival' && !this.isActiveRival(n.id)) return false;
     if (n.from && state.time < parseClock(n.from)) return false;
     if (n.until && state.time >= parseClock(n.until)) return false;
+    if (n.modes && !n.modes.includes(state.mode)) return false; // sara_bus solo en el bus fallero
     return true;
   }
 
@@ -147,7 +151,15 @@ export default class WorldScene extends Phaser.Scene {
     this.sortDepths();
   }
 
+  hudWidth() { return state.final ? 152 : state.mode === 'noche' ? 140 : 124; }
+
   refreshHud() {
+    const noche = state.mode === 'noche';
+    this.hudCoin.clear();
+    // debajo de la hora, al lado del grupo (con la votación hecha, al lado del móvil)
+    const py = state.final ? 32 : 21, px = state.final ? 112 : 102;
+    if (noche) drawCoin(this.hudCoin, px, py);
+    this.hudPlata.setText(noche ? String(state.plata) : '').setPosition(px + 10, py);
     this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`)
       .setColor(state.time >= parseClock(data.missions.main.lateFrom) ? '#ff5a5a' : COLORS.acc);
     this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
@@ -184,7 +196,7 @@ export default class WorldScene extends Phaser.Scene {
   nextToast() {
     if (this.toast || !toasts.length || this.scene.isActive('Phone')) return;
     const m = toasts.shift();
-    const w = 186, x = W - w - 4, y = 4;
+    const w = W - 8 - this.hudWidth(), x = W - w - 4, y = 4;
     const g = this.add.graphics().setScrollFactor(0).setDepth(9500);
     g.fillStyle(0x14101e).fillRoundedRect(x, y, w, 26, 4);
     g.fillStyle(0x202c33).fillRoundedRect(x + 1, y + 1, w - 2, 24, 4);
@@ -220,7 +232,9 @@ export default class WorldScene extends Phaser.Scene {
       this.dialog(M.intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me) })]), () => this.checkEvents());
     } else if (after === 'win') {
       this.cameras.main.flash(330, 255, 255, 255);
-      this.dialog(data.rivals[id].win, () => this.time.delayedCall(200, () => this.checkEvents()));
+      const pages = [...data.rivals[id].win];
+      if (state.mode === 'noche') pages.push(['', fmt(data.modos.plata.gana, { n: data.modos.plata.combate })]);
+      this.dialog(pages, () => this.time.delayedCall(200, () => this.checkEvents()));
     } else if (after === 'bus') {
       this.cameras.main.fadeIn(300, 0, 0, 0);
       const pages = this.params.pages || [];
@@ -237,7 +251,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.busy || state.final) return;
     const over = this.nightOver();
     if (over || !pendingMissions().length) { this.startFinal(over); return; }
-    if (this.checkBus()) return; // bus fallero: Gregor lo cuenta, o se va sin ti a las 23:00
+    if (state.mode === 'bus' && this.checkBus()) return; // bus fallero (solo en MINIJUEGOS)
     this.checkJavi();
   }
 
@@ -271,7 +285,7 @@ export default class WorldScene extends Phaser.Scene {
             state.final = { bar: bar.id, name: bar.name, zone: bar.zone };
             this.busy = false;
             this.hudBox.destroy();
-            this.hudBox = addBox(this, 4, 4, 152, 41).setScrollFactor(0).setDepth(9001);
+            this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
             this.refreshHud();
             this.markDoor();
             this.dialog(F.go.map(([n, t]) => [n, fmt(t, { bar: bar.name })]));
@@ -414,8 +428,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   minis(npc, fromMenu) {
-    // Erika: primero el menú Truc / Paella (docs/misiones-falla.md)
-    if (npc.id === 'erika' && !fromMenu) { this.erika(npc, () => this.minis(npc, true)); return; }
+    // Erika en LA NOCHE solo ofrece truc (docs/fase5.md, sección 2)
+    if (npc.id === 'erika' && !fromMenu && state.mode !== 'noche') { this.erika(npc, () => this.minis(npc, true)); return; }
     const T = data.texts.minis;
     const who = npc.lines[0][0];
     const games = npc.minis.filter((g) => !state.minis[g === 'futbolin' ? 'futbolin' : `truc:${npc.venue}`]);
@@ -446,18 +460,21 @@ export default class WorldScene extends Phaser.Scene {
 
   // premios (docs/minijuegos.md, sección 3)
   miniPrize(game, out, ids) {
-    const T = data.texts.minis, B = data.balance;
+    const T = data.texts.minis, B = data.balance, PL = data.modos.plata;
     const max = B.maxHp;
     const vars = { ids, a: out.score[0], b: out.score[1] };
+    // trampa de las 3 piedras sin que te pillen: +5 cada vez, ganes o no
+    const extra = out.cheatsOk ? [addPlata(PL.trampa * out.cheatsOk)] : [];
     if (out.win) {
       const heal = out.jocFora ? max : Math.round(max * B.minis.winHeal);
       state.team.forEach((m) => { m.hp = Math.min(max, m.hp + heal); });
       state.moral = true;
       emit(out.jocFora ? 'truc_jocfora' : `${game}_win`, vars);
-      return [['', out.jocFora ? T.jocFora : T.win]];
+      const plata = game === 'futbolin' ? PL.futbolin : out.jocFora ? PL.jocFora : PL.truc;
+      return [['', out.jocFora ? T.jocFora : T.win], addPlata(plata), ...extra];
     }
     emit(`${game}_lose`, vars);
-    return [['', T.lose]];
+    return [['', T.lose], ...extra];
   }
 
   afterMini(pages) {
@@ -505,7 +522,6 @@ export default class WorldScene extends Phaser.Scene {
     if (state.moral) { opts.moral = true; state.moral = false; }
     // premio del bus fallero: moral alta en los 3 combates siguientes
     else if (state.moralFights > 0) { opts.moral = true; state.moralFights--; }
-    opts.items = state.items; // PAELLA y VASO
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id, opts }));
   }
@@ -568,9 +584,9 @@ export default class WorldScene extends Phaser.Scene {
       if (state.final && (npc.minis || (npc.kind === 'rival' && this.isActiveRival(npc.id)))) {
         this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
       } else if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
-      else if (this.fallaInteract(npc)) return;
+      else if (state.mode !== 'noche' && this.fallaInteract(npc)) return;
       else if (npc.minis) this.minis(npc);
-      else this.dialog(npc.lines);
+      else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines);
       return;
     }
     const prop = this.propAt(fx, fy);
@@ -581,8 +597,8 @@ export default class WorldScene extends Phaser.Scene {
     // la carpa: el cartel de la falla (disfraces de Mario Kart muy pronto) y el futbolín
     if (sign && sign.id === 'carpa') { this.dialog([...data.falla.cartelCarpa, ...data.npcs.signs.carpa.slice(1)]); return; }
     if (sign && data.npcs.signs[sign.id]) { this.dialog(data.npcs.signs[sign.id]); return; }
-    // nadie delante: hablar con alguien del grupo (misiones de la falla)
-    this.groupTalk();
+    // nadie delante: hablar con alguien del grupo (misiones de la falla, solo en los minijuegos)
+    if (state.mode !== 'noche') this.groupTalk();
   }
 
   tryStep(dir) {

@@ -3,6 +3,8 @@ import { data } from '../data/index.js';
 import { emit } from './events.js';
 import { newFallaState, newItems } from './falla.js';
 
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? `{${k}}`);
+
 export const state = {};
 
 // "21:30" -> minutos desde el viernes a las 00:00 (las 01:00 del sábado son 25*60)
@@ -11,9 +13,11 @@ export function parseClock(s) {
   return (h < 12 ? h + 24 : h) * 60 + m;
 }
 
-export function resetState() {
+// mode: 'noche' (LA NOCHE) o el minijuego que usa el mapa ('paella', 'bus'): docs/fase5.md
+export function resetState(mode = 'noche') {
   const M = data.missions.main;
   Object.assign(state, {
+    mode,
     sel: 0, // personaje marcado en la selección
     me: null, // personaje elegido
     zone: data.npcs.zones.start, // zona del mapa (docs/fase3.md: chalet, bares, falla, cedro)
@@ -39,7 +43,17 @@ export function resetState() {
     falla: newFallaState(), // misiones de la falla (paella y bus)
     items: newItems(), // objetos de combate: { paella, vaso }
     moralFights: 0, // combates que quedan con moral alta (premio del bus)
+    plata: data.modos.plata.inicio, // la moneda: cada noche empieza en 20 (docs/fase5.md, sección 3)
+    bag: {}, // mochila: { idDelEstanco: cuántos }
+    quiniela: null, // 'Valencia' | 'Levante' si has echado la quiniela
+    tabacoAlvarito: false, // le has dado el tabaco a Alvarito antes de su combate
   });
+}
+
+// suma plata y devuelve la página que lo cuenta
+export function addPlata(n) {
+  state.plata += n;
+  return ['', fmt(data.modos.plata.gana, { n })];
 }
 
 export function startAs(id) {

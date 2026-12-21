@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, clock, missionList, parseClock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText } from '../systems/dialog.js';
+import { W, H, addText, drawCoin } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
 import { phoneRows } from '../systems/falla.js';
 
@@ -53,12 +53,25 @@ export default class PhoneScene extends Phaser.Scene {
     g.fillStyle(WA.bar).fillRect(PX, 2, PW, 38);
     // barra de estado y cabecera
     this.clockText = addText(this, PX + 6, 5, clock(), WA.ink);
+    // la plata en la barra de estado (LA NOCHE)
+    if (state.mode === 'noche') {
+      drawCoin(this.add.graphics(), PX + 56, 5);
+      this.plataText = addText(this, PX + 66, 5, String(state.plata), WA.ink);
+    }
     addText(this, PX + PW - 6, 5, '▮▮▮', WA.ink).setOrigin(1, 0);
     this.titleText = addText(this, PX + 6, 15, '', WA.ink);
     this.subText = addText(this, PX + PW - 6, 15, '', WA.grey).setOrigin(1, 0);
     // pestañas
-    this.tabs = [...ui.tabs, data.falla.juego.movil.tab];
-    this.tabTexts = this.tabs.map((t, i) => addText(this, PX + PW * (i + 0.5) / this.tabs.length, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
+    // LA NOCHE: CHAT EQUIPO HORA MOCHILA ÁLBUM; en los minijuegos del mapa, la pestaña de la falla
+    const M = data.modos;
+    const label = { chat: ui.tabs[0], team: ui.tabs[1], hour: ui.tabs[2], bag: M.mochila.tab, album: M.album.tab, falla: data.falla.juego.movil.tab };
+    this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album'] : ['chat', 'team', 'falla'];
+    this.tabs = this.tabIds.map((id) => label[id]);
+    this.tabTexts = this.tabs.map((t) => addText(this, 0, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
+    // cada pestaña ocupa lo que su texto más un hueco igual para todas
+    const gap = (PW - this.tabTexts.reduce((a, t) => a + t.width, 0)) / this.tabs.length;
+    let tx = PX;
+    this.tabSlots = this.tabTexts.map((t) => { const sl = { x: tx, w: t.width + gap }; t.x = Math.round(tx + sl.w / 2); tx += sl.w; return sl; });
     this.tabLine = this.add.graphics();
     // contenido con máscara para poder hacer scroll
     this.content = this.add.container(0, 0);
@@ -82,18 +95,20 @@ export default class PhoneScene extends Phaser.Scene {
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
     this.tabLine.clear();
     if (!priv) {
-      const n = this.tabs.length;
-      const tx = PX + (PW / n) * this.tab;
-      this.tabLine.fillStyle(WA.green).fillRect(tx + 6, 37, PW / n - 12, 2);
+      const sl = this.tabSlots[this.tab];
+      this.tabLine.fillStyle(WA.green).fillRect(sl.x + 3, 37, sl.w - 6, 2);
     } else {
       this.subText.setText('');
     }
     if (this.vote) { this.renderVote(); return; }
     if (priv) { this.renderBubbles(this.privateMessages(priv)); this.help.setText(ui.helpPrivate); return; }
-    if (this.tab === 0) { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
-    if (this.tab === 1) { this.renderTeam(); this.help.setText(ui.helpTeam); }
-    if (this.tab === 2) { this.renderHour(); this.help.setText(ui.help); }
-    if (this.tab === 3) { this.renderFalla(); this.help.setText(ui.help); }
+    const id = this.tabIds[this.tab];
+    if (id === 'chat') { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
+    if (id === 'team') { this.renderTeam(); this.help.setText(ui.helpTeam); }
+    if (id === 'hour') { this.renderHour(); this.help.setText(ui.help); }
+    if (id === 'falla') { this.renderFalla(); this.help.setText(ui.help); }
+    if (id === 'bag') this.renderBag();
+    if (id === 'album') this.renderAlbum();
   }
 
   // ---------- la encuesta del final ----------
@@ -340,6 +355,13 @@ export default class PhoneScene extends Phaser.Scene {
     this.clampScroll(false);
   }
 
+  // MOCHILA y ÁLBUM: bloques 3 y 4 (systems/phoneExtra.js)
+  renderBag() {}
+
+  renderAlbum() {}
+
+  updateExtra() {}
+
   clampScroll(toBottom) {
     const viewH = BOTTOM - TOP;
     const maxScroll = Math.max(0, this.contentH - viewH + 4);
@@ -361,6 +383,7 @@ export default class PhoneScene extends Phaser.Scene {
 
   update() {
     this.clockText.setText(clock());
+    this.plataText?.setText(String(state.plata));
     if (this.vote) { this.updateVote(); return; }
     if (this.privateId) {
       if (input.b) { this.privateId = null; this.stickBottom = undefined; sfx.cursor(); input.consume(); this.render(); return; }
@@ -377,7 +400,9 @@ export default class PhoneScene extends Phaser.Scene {
       this.render();
       return;
     }
-    if (this.tab === 1) {
+    const tabId = this.tabIds[this.tab];
+    if (tabId === 'bag' || tabId === 'album') { this.updateExtra(tabId); return; }
+    if (tabId === 'team') {
       if (input.dir === 'up' || input.dir === 'down') {
         const n = this.selectable.length;
         this.row = (this.row + (input.dir === 'down' ? 1 : n - 1)) % n;
@@ -396,7 +421,7 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return;
     }
-    if (this.tab === 0 || this.tab === 3) this.scrollKeys();
+    if (tabId === 'chat' || tabId === 'falla') this.scrollKeys();
   }
 
   scrollKeys() {
