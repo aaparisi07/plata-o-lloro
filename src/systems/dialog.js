@@ -1,0 +1,60 @@
+// Piezas de interfaz compartidas: cajas, texto pixelado y texto que se escribe letra a letra.
+import { sfx } from './sfx.js';
+
+export const W = 320;
+export const H = 180;
+export const FONT = '"Press Start 2P", monospace';
+export const COLORS = { ink: '#f4ead5', acc: '#ffcf3f', soft: '#b9a9e6', dark: '#14101e', fill: '#2b1f4a' };
+
+// Caja al estilo del prototipo: borde oscuro, filete claro y fondo morado.
+export function drawBox(g, x, y, w, h) {
+  g.fillStyle(0x14101e).fillRect(x, y, w, h);
+  g.fillStyle(0xf4ead5).fillRect(x + 2, y + 2, w - 4, h - 4);
+  g.fillStyle(0x2b1f4a).fillRect(x + 4, y + 4, w - 8, h - 8);
+  return g;
+}
+
+export function addBox(scene, x, y, w, h) {
+  return drawBox(scene.add.graphics(), x, y, w, h);
+}
+
+export function addText(scene, x, y, str, color = COLORS.ink, size = 8) {
+  return scene.add.text(x, y, str, { fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 4 })
+    .setShadow(1, 1, '#000000', 0, false, true);
+}
+
+// Texto que aparece letra a letra dentro de un ancho dado.
+export class TypeWriter {
+  constructor(scene, x, y, width, maxLines = 3, speed = 72) {
+    this.text = addText(scene, x, y, '');
+    this.text.setWordWrapWidth(width, true);
+    this.maxLines = maxLines;
+    this.speed = speed; // letras por segundo
+    this.full = '';
+    this.shown = 0;
+  }
+  set(str) {
+    this.full = this.text.getWrappedText(str).slice(0, this.maxLines).join('\n');
+    this.shown = 0;
+    this.text.setText('');
+  }
+  get done() { return this.shown >= this.full.length; }
+  skip() { this.shown = this.full.length; this.text.setText(this.full); }
+  update(delta) {
+    if (this.done) return;
+    const before = Math.floor(this.shown);
+    this.shown = Math.min(this.full.length, this.shown + (this.speed * delta) / 1000);
+    const now = Math.floor(this.shown);
+    if (now !== before) {
+      if (now % 3 === 0) sfx.type();
+      this.text.setText(this.full.slice(0, now));
+    }
+  }
+  setDepth(d) { this.text.setDepth(d); return this; }
+  setScrollFactor(f) { this.text.setScrollFactor(f); return this; }
+}
+
+// Flecha ▼ que parpadea cuando el texto ha terminado.
+export function blink(time, period = 660, on = 430) {
+  return time % period < on;
+}

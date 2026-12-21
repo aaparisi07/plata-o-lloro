@@ -1,0 +1,32 @@
+:root { color-scheme: dark; --bg: #1a1230; --shell: #2b1f4a; --edge: #120c22; --ink: #f4ead5; --acc: #ffcf3f; --red: #e5484d; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: radial-gradient(ellipse at top, #3a2766 0%, var(--bg) 60%); color: var(--ink);
+  font: 13px/1.5 "Press Start 2P", monospace; display: flex; flex-direction: column; align-items: center;
+  overflow-x: clip; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+header { width: min(100%, 980px); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: clamp(18px, 4vw, 30px); line-height: 1.05; color: var(--acc); text-shadow: 3px 3px 0 #000; }
+header p { margin: 0; font-size: 10px; opacity: .75; }
+.shell { width: min(100%, 980px); padding: 0 12px 16px; }
+.screen { background: var(--edge); border: 6px solid #000; border-radius: 14px; padding: 10px; box-shadow: 0 0 0 4px var(--shell), 0 18px 40px #0008; }
+#game { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 4px; overflow: hidden; }
+#game canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.pad { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-top: 16px; padding: 0 6px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 2px; }
+.dpad button, .ab button { font: inherit; color: var(--ink); border: 3px solid #000; background: #3d2c66; border-radius: 10px; box-shadow: 0 4px 0 #000; font-size: 14px; touch-action: none; }
+.dpad button.on, .ab button.on { transform: translateY(3px); box-shadow: 0 1px 0 #000; background: #5a4494; }
+.dpad .u { grid-area: 1 / 2; } .dpad .l { grid-area: 2 / 1; } .dpad .r { grid-area: 2 / 3; } .dpad .d { grid-area: 3 / 2; }
+.ab { display: flex; gap: 14px; align-items: center; }
+.ab button { width: 64px; height: 64px; border-radius: 50%; background: var(--red); font-size: 16px; }
+.ab .b { background: #6c5a99; margin-top: 34px; }
+.keys { margin-top: 12px; font-size: 9px; opacity: .6; text-align: center; }
+@media (max-width: 600px) {
+  .shell { padding: 0 4px 12px; }
+  .screen { padding: 3px; border-width: 3px; border-radius: 8px; }
+  header { padding: 10px 10px 6px; }
+  header p { display: none; }
+}
+@media (min-width: 900px) and (hover: hover) { .pad { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
