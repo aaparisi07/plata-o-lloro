@@ -1,0 +1,46 @@
+import Phaser from 'phaser';
+import { data } from '../data/index.js';
+import { input } from '../systems/input.js';
+import { sfx } from '../systems/sfx.js';
+import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
+import { createMarxalenes } from '../systems/map.js';
+
+export default class TitleScene extends Phaser.Scene {
+  constructor() { super('Title'); }
+
+  create() {
+    const T = data.texts.title;
+    this.cameras.main.setBackgroundColor('#1a1230');
+
+    // estrellas
+    this.stars = this.add.graphics();
+
+    // la fila de locales de fondo, de noche
+    createMarxalenes(this, 90).labels.forEach((l) => l.setVisible(false));
+    this.add.rectangle(0, 90, W, 90, 0x1a1230, 0.55).setOrigin(0);
+
+    const title = addText(this, W / 2, 30, T.name, COLORS.acc, 16).setOrigin(0.5, 0);
+    title.setShadow(2, 2, '#000000', 0, false, true);
+    addText(this, W / 2, 56, T.subtitle).setOrigin(0.5, 0);
+
+    // los 10 del grupo andando
+    data.characters.order.forEach((id, i) => {
+      const s = this.add.sprite(22 + i * 30, 152, `${id}_mapa`).setOrigin(0.5, 1);
+      this.time.delayedCall(i * 90, () => s.play(`${id}_andar_down`));
+    });
+
+    this.press = addText(this, W / 2, 162, T.press, '#ffffff').setOrigin(0.5, 0);
+  }
+
+  update(time) {
+    this.stars.clear();
+    for (let i = 0; i < 40; i++) {
+      this.stars.fillStyle(i % 3 ? 0x3a2a66 : 0xffcf3f).fillRect((i * 53 + time * 0.012) % W, (i * 37) % 90, 1, 1);
+    }
+    this.press.setVisible(blink(time, 830, 570));
+    if (input.a) {
+      sfx.confirm();
+      this.scene.start('Select');
+    }
+  }
+}

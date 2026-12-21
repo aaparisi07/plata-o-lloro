@@ -32,7 +32,7 @@
       { "place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio." }
     ],
     "endTitle": "FIN DE LA DEMO",
-    "endNext": "Próximamente: Alex, Ra, Villa, Cis, Gregor, Félix y Joseja. Truc, futbolín y las misiones de la falla.",
+    "endNext": "Próximamente: {pending}. Truc, futbolín y las misiones de la falla.",
     "endRestart": "A para volver a empezar"
   }
 }

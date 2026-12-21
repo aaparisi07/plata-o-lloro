@@ -1,0 +1,66 @@
+import Phaser from 'phaser';
+import { data, charName } from '../data/index.js';
+import { input } from '../systems/input.js';
+import { sfx } from '../systems/sfx.js';
+import { state, resetState } from '../systems/state.js';
+import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { standFrame } from './BootScene.js';
+
+export default class SelectScene extends Phaser.Scene {
+  constructor() { super('Select'); }
+
+  create() {
+    const T = data.texts.select;
+    const order = data.characters.order;
+    this.cameras.main.setBackgroundColor('#22173f');
+    addText(this, 12, 8, T.header, COLORS.acc);
+
+    this.cards = order.map((id, i) => {
+      const x = 12 + (i % 5) * 61, y = 24 + Math.floor(i / 5) * 58;
+      const frame = this.add.graphics();
+      const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
+      const name = addText(this, x + 28, y + 39, charName(id)).setOrigin(0.5, 0);
+      return { id, x, y, frame, sprite, name };
+    });
+
+    addBox(this, 4, H - 46, W - 8, 44);
+    this.special = addText(this, 12, H - 38, '', COLORS.acc);
+    this.desc = addText(this, 12, H - 26, '').setWordWrapWidth(W - 24, true).setLineSpacing(1);
+    this.refresh();
+  }
+
+  refresh() {
+    const T = data.texts.select;
+    this.cards.forEach((c, i) => {
+      const on = state.sel === i;
+      c.frame.clear().fillStyle(on ? 0xffcf3f : 0x3d2c66).fillRect(c.x, c.y, 56, 52).fillStyle(0x14101e).fillRect(c.x + 2, c.y + 2, 52, 48);
+      c.name.setColor(on ? COLORS.acc : COLORS.ink);
+      if (on) c.sprite.play(`${c.id}_andar_down`, true);
+      else c.sprite.stop().setFrame(standFrame('down'));
+    });
+    const ch = data.characters.characters[data.characters.order[state.sel]];
+    this.special.setText(T.special + ch.special);
+    this.desc.setText(ch.specialDesc);
+  }
+
+  update() {
+    const n = data.characters.order.length, half = Math.ceil(n / 2);
+    const d = input.dir;
+    if (d) {
+      if (d === 'left') state.sel = (state.sel + n - 1) % n;
+      if (d === 'right') state.sel = (state.sel + 1) % n;
+      if (d === 'up' || d === 'down') state.sel = (state.sel + half) % n;
+      sfx.cursor();
+      this.refresh();
+    }
+    if (input.b) { this.scene.start('Title'); return; }
+    if (input.a) {
+      const sel = state.sel;
+      resetState();
+      state.sel = sel;
+      state.me = data.characters.order[sel];
+      sfx.confirm();
+      this.scene.start('World', { after: 'intro' });
+    }
+  }
+}
