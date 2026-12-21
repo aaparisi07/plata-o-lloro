@@ -1,6 +1,9 @@
 // Lo que se guarda entre partidas en localStorage (docs/fase5.md): el álbum de cromos y los récords
 // de los minijuegos. La plata y la mochila NO se guardan: cada noche empieza de cero.
-const KEY = 'plata-o-lloro:v1';
+// En la rama modo-historia todo va con el prefijo pol-historia- (docs/historia.md, punto 0), para no pisar
+// el álbum ni los récords de la versión normal, que usa 'plata-o-lloro:v1' en el mismo dominio.
+export const PREFIX = 'pol-historia-';
+const KEY = `${PREFIX}v1`;
 
 let cache = null;
 function load() {

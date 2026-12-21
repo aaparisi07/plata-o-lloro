@@ -21,9 +21,10 @@ function fotos() {
   };
 }
 
-// En GitHub Pages el juego vive en https://<usuario>.github.io/plata-o-lloro/
+// En GitHub Pages el juego vive en https://<usuario>.github.io/plata-o-lloro/ y esta rama (modo-historia)
+// en /plata-o-lloro/historia/ (docs/historia.md, punto 0). El workflow lo pasa con POL_BASE.
 export default defineConfig({
-  base: '/plata-o-lloro/',
+  base: process.env.POL_BASE || '/plata-o-lloro/historia/',
   plugins: [fotos()],
   build: {
     assetsInlineLimit: 0,
