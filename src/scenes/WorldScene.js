@@ -557,6 +557,8 @@ export default class WorldScene extends Phaser.Scene {
     const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
     if (absent) { this.dialog(absent.beforeLines); return; }
     const sign = this.world.signs.find((s) => fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
+    // la carpa: el cartel de la falla (disfraces de Mario Kart muy pronto) y el futbolín
+    if (sign && sign.id === 'carpa') { this.dialog([...data.falla.cartelCarpa, ...data.npcs.signs.carpa.slice(1)]); return; }
     if (sign && data.npcs.signs[sign.id]) this.dialog(data.npcs.signs[sign.id]);
   }
 

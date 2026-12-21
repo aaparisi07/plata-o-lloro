@@ -112,6 +112,7 @@ function duelHit(b, m, side, data, rng) {
   if (side === 'me') {
     if (b.boost) { d *= B.boostMultiplier; b.boost = false; }
     if (b.moral) { d *= B.moralMultiplier; b.moral = false; }
+    if (b.vaso > 0) { d *= B.falla.vasoMultiplier; b.vaso--; }
     if (b.my.rage) { d *= B.rageMultiplier; b.my.rage = false; }
     if (b.my.weak) { d *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { d *= B.guardMultiplier; b.foeGuard = false; }
@@ -153,6 +154,9 @@ export function createBattle(rivalId, team, data, opts = {}) {
     shield: false, guard: false, boost: false,
     // moral alta (ganar al truc o al futbolín): el primer ataque que pega hace x moralMultiplier
     moral: !!opts.moral,
+    // objetos de las misiones de la falla: { paella, vaso } (el mismo objeto de state.items, se gasta ahí)
+    items: opts.items || null,
+    vaso: 0, // ataques que quedan con el +20% del vaso de agua de Valencia
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
     foeShield: false, foeGuard: false, foeMiss: false, foeRage: false,
@@ -201,7 +205,26 @@ export function forceSwitch(b, i, data) {
   return { msg: [fmt(data.texts.battle.switchIn, { name: nameOf(activeMember(b).id, data) })], hit: null, next: 'menu' };
 }
 
-// action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno)
+// Objetos de la falla: PAELLA cura la mitad de la Paciencia y VASO da +20% de daño durante 3 ataques.
+// Los dos gastan el turno.
+function useItem(b, kind, data) {
+  const T = data.texts.battle.items;
+  const F = data.balance.falla;
+  const me = activeMember(b);
+  const name = nameOf(me.id, data);
+  if (!b.items || !(b.items[kind] > 0)) return { msg: [T.none], hit: null, next: 'menu' };
+  b.items[kind]--;
+  if (kind === 'paella') {
+    const n = Math.min(data.balance.maxHp - me.hp, Math.round(data.balance.maxHp * F.paellaHeal));
+    me.hp += n;
+    b.gain.me = n;
+    return { msg: T.paellaUse.map((s) => fmt(s, { name, n })), hit: null, next: 'foe' };
+  }
+  b.vaso = F.vasoAttacks;
+  return { msg: T.vasoUse.map((s) => fmt(s, { name })), hit: null, next: 'foe' };
+}
+
+// action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno), { item: 'paella' | 'vaso' }
 export function playerTurn(b, action, data, rng = Math.random) {
   const T = data.texts.battle;
   const B = data.balance;
@@ -215,6 +238,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     const inName = nameOf(activeMember(b).id, data);
     return { msg: [fmt(T.switchOut, { name: myName }), fmt(T.switchIn, { name: inName })], hit: null, next: 'foe' };
   }
+  if (typeof action === 'object' && action.item) return useItem(b, action.item, data);
 
   if (b.my.stun) {
     b.my.stun = false;
@@ -284,6 +308,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     if (b.my.weak) { dmg *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { dmg *= B.guardMultiplier; b.foeGuard = false; }
     if (b.moral) { dmg *= B.moralMultiplier; b.moral = false; }
+    if (b.vaso > 0) { dmg *= B.falla.vasoMultiplier; b.vaso--; }
     dmg = Math.round(dmg);
     b.boost = false;
     if (why) msg.push(why);

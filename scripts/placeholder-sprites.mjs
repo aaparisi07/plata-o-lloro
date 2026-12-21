@@ -74,6 +74,8 @@ function mkSprite(c, dir, frame) {
   if (c.scarf) { p(4, 9, 8, 1, '#1d3f8a'); p(5, 9, 2, 1, '#c8102e'); p(9, 9, 2, 1, '#c8102e'); p(6, 10, 2, 2, '#c8102e'); }
   if (c.phone && !side) { p(11, 11, 2, 2, '#222'); p(11, 11, 1, 1, '#7ff0e0'); }
   if (c.crest && !side) { p(bx + 1, 10, bw - 2, 1, '#111'); p(8, 11, 2, 1, c.crest); }
+  // la cobaya de Sandra, pequeña, en brazos (marrón y blanca)
+  if (c.pet) { const px = side ? (dir === 'left' ? 4 : 9) : 6; p(px, 10, 4, 3, O); p(px + 1, 10, 2, 2, '#a0662e'); p(px + 3, 11, 1, 1, '#f5f0e6'); p(px, 11, 1, 1, '#f5f0e6'); }
   return s;
 }
 

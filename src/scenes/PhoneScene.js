@@ -6,9 +6,11 @@ import { state, clock, missionList, parseClock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
+import { phoneRows } from '../systems/falla.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
-// Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado) y HORA.
+// Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
+// y FALLA (las misiones de la falla: docs/misiones-falla.md).
 // Con vote: la encuesta del final "¿A dónde vamos?" (docs/fase3.md, sección 3): eliges bar y cada amigo contesta.
 
 const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
@@ -55,7 +57,8 @@ export default class PhoneScene extends Phaser.Scene {
     this.titleText = addText(this, PX + 6, 15, '', WA.ink);
     this.subText = addText(this, PX + PW - 6, 15, '', WA.grey).setOrigin(1, 0);
     // pestañas
-    this.tabTexts = ui.tabs.map((t, i) => addText(this, PX + PW * (i + 0.5) / 3, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
+    this.tabs = [...ui.tabs, data.falla.juego.movil.tab];
+    this.tabTexts = this.tabs.map((t, i) => addText(this, PX + PW * (i + 0.5) / this.tabs.length, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
     this.tabLine = this.add.graphics();
     // contenido con máscara para poder hacer scroll
     this.content = this.add.container(0, 0);
@@ -79,8 +82,9 @@ export default class PhoneScene extends Phaser.Scene {
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
     this.tabLine.clear();
     if (!priv) {
-      const tx = PX + (PW / 3) * this.tab;
-      this.tabLine.fillStyle(WA.green).fillRect(tx + 8, 37, PW / 3 - 16, 2);
+      const n = this.tabs.length;
+      const tx = PX + (PW / n) * this.tab;
+      this.tabLine.fillStyle(WA.green).fillRect(tx + 6, 37, PW / n - 12, 2);
     } else {
       this.subText.setText('');
     }
@@ -89,6 +93,7 @@ export default class PhoneScene extends Phaser.Scene {
     if (this.tab === 0) { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
     if (this.tab === 1) { this.renderTeam(); this.help.setText(ui.helpTeam); }
     if (this.tab === 2) { this.renderHour(); this.help.setText(ui.help); }
+    if (this.tab === 3) { this.renderFalla(); this.help.setText(ui.help); }
   }
 
   // ---------- la encuesta del final ----------
@@ -308,6 +313,33 @@ export default class PhoneScene extends Phaser.Scene {
     this.content.y = 0;
   }
 
+  // Misiones falla: estado de cada misión y la lista de cosas (con la pista de Erika debajo de lo que falta)
+  renderFalla() {
+    let y = TOP + 4;
+    phoneRows(state, data, charName).forEach((r) => {
+      if (r.head !== undefined) {
+        if (r.head) this.content.add(addText(this, PX + 8, y + 2, r.head, WA.greenTxt));
+        y += r.head ? 14 : 6;
+        return;
+      }
+      if (r.check !== undefined) {
+        const g = this.add.graphics();
+        g.lineStyle(1, r.done ? WA.green : 0x8696a0).strokeRect(PX + 9, y + 1, 7, 7);
+        if (r.done) g.lineStyle(1.5, WA.green).lineBetween(PX + 10, y + 4, PX + 12, y + 7).lineBetween(PX + 12, y + 7, PX + 16, y);
+        this.content.add(g);
+        this.content.add(addText(this, PX + 21, y, r.check, r.done ? WA.grey : WA.ink));
+        y += 11;
+        return;
+      }
+      const t = addText(this, PX + (r.hint ? 21 : 9), y, r.text, WA.grey).setWordWrapWidth(PW - (r.hint ? 28 : 16), true);
+      if (!r.hint) t.setColor(WA.ink);
+      this.content.add(t);
+      y += t.height + (r.hint ? 4 : 6);
+    });
+    this.contentH = y - TOP;
+    this.clampScroll(false);
+  }
+
   clampScroll(toBottom) {
     const viewH = BOTTOM - TOP;
     const maxScroll = Math.max(0, this.contentH - viewH + 4);
@@ -337,7 +369,8 @@ export default class PhoneScene extends Phaser.Scene {
     }
     if (input.b) { this.close(); return; }
     if (input.dir === 'left' || input.dir === 'right') {
-      this.tab = (this.tab + (input.dir === 'right' ? 1 : 2)) % 3;
+      const n = this.tabs.length;
+      this.tab = (this.tab + (input.dir === 'right' ? 1 : n - 1)) % n;
       this.scroll = 0;
       this.stickBottom = undefined;
       sfx.cursor();
@@ -363,7 +396,7 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return;
     }
-    if (this.tab === 0) this.scrollKeys();
+    if (this.tab === 0 || this.tab === 3) this.scrollKeys();
   }
 
   scrollKeys() {

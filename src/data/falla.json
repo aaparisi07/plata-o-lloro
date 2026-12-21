@@ -134,5 +134,211 @@
     "chatPremio": "Gracias por esta noche, sois todos maravillosos."
   },
 
+  "juego": {
+    "_info": "Textos que hacen falta para jugar las misiones y que no venían en el documento (menús, avisos, móvil). También editables.",
+    "erikaMenu": [
+      "Truc",
+      "Paella",
+      "Ahora no"
+    ],
+    "erikaMovil": [
+      [
+        "ERIKA",
+        "Te lo he apuntado todo en el móvil, en Misiones falla. Con pistas, que soy muy buena."
+      ]
+    ],
+    "erikaHecha": [
+      [
+        "ERIKA",
+        "La paella ya está. Ahora a esperar al jurado. Y a que nos ignoren."
+      ]
+    ],
+    "ingredientes": {
+      "paella": "Paella, trébede y paleta",
+      "garrofo": "Garrofó",
+      "azafran": "Azafrán",
+      "bajoqueta": "Bajoqueta",
+      "pollo": "Pollo",
+      "conejo": "Conejo"
+    },
+    "pistas": {
+      "paella": "Juan, en el chalet. Si no va contigo, gánale primero.",
+      "garrofo": "Sandra, en la explanada. Dile cosas bonitas a la cobaya.",
+      "azafran": "Irene, en la explanada. Sabe todo de la boda: tú también deberías.",
+      "bajoqueta": "Sonia, junto a la carpa. Hazla rabiar.",
+      "pollo": "Claudia, en la barra de la carpa. {pista}",
+      "conejo": "Fran y Sara, en la terraza del Tkedas. Algo de beber les irá bien."
+    },
+    "tienes": "Tienes: {item}.",
+    "sandraTurno": "Turno {n} de 5. ¿Qué le dices?",
+    "ireneTurno": "Pregunta {n} de 3.",
+    "soniaElige": "Comentario {n} de 3.",
+    "neveraNada": [
+      [
+        "",
+        "Una nevera olvidada en la puerta del Hookah. Mejor no abrirla sin motivo."
+      ]
+    ],
+    "neveraVacia": [
+      [
+        "",
+        "La nevera está vacía. Bueno, vacía no: hay algo que se mueve."
+      ]
+    ],
+    "fuYa": [
+      [
+        "FU",
+        "Ya llevas dos. Despacito, que rebosan."
+      ]
+    ],
+    "canas": "CAÑAS",
+    "canasLlevas": "Llevas las cañas.",
+    "grupo": "¿Con quién hablas?",
+    "nada": "Nada",
+    "cocina": {
+      "titulo": "CONCURSO DE PAELLAS",
+      "fuego": "FUEGO",
+      "ayuda": "A: echar leña",
+      "aviso": "¡Echa {x}! (A)",
+      "bien": "{x}: ¡bien!",
+      "frio": "{x}, pero el fuego no estaba bien.",
+      "tarde": "{x}, tarde.",
+      "socarrat": "¡Corta el socarrat! (A)",
+      "puntos": "{n} puntos",
+      "raciones": "{n} raciones de paella para los combates.",
+      "racion": "1 ración de paella para los combates."
+    },
+    "bus": {
+      "gregorAntes": [
+        [
+          "GREGOR",
+          "Esta noche hay bus fallero. Cuando acabemos con esto, hablamos."
+        ]
+      ],
+      "pagado": "{name} ha pagado.",
+      "yaPagado": "Ya ha pagado. No le cobres dos veces, que te conozco.",
+      "gregorSigue": [
+        [
+          "GREGOR",
+          "Venga, ya va. Seguid pagando, pero de poco en poco."
+        ]
+      ],
+      "gregorTodo": [
+        [
+          "GREGOR",
+          "Todo pagado. Ahora a preparar las garrafas en la calle de Alvarito, junto al Chino Carpa."
+        ]
+      ],
+      "gregorYa": [
+        [
+          "GREGOR",
+          "El bus sale a las 23:00 de la falla. Como lleguemos tarde, me muero."
+        ]
+      ],
+      "garrafas": [
+        [
+          "",
+          "Tres garrafas vacías, zumo de naranja, cava, vodka y ginebra. Huele a verbena."
+        ]
+      ],
+      "garrafasYa": [
+        [
+          "",
+          "Las garrafas ya están hechas. Huelen a peligro."
+        ]
+      ],
+      "mezclaTitulo": "AGUA DE VALENCIA",
+      "mezclaAyuda": "Mantén A para llenar hasta la marca",
+      "garrafa": "Garrafa {n} de 3",
+      "vasos": "{n} vasos de agua de Valencia.",
+      "subir": "¿Subes al bus? Sale ya.",
+      "subirOpc": [
+        "Subir",
+        "Todavía no"
+      ],
+      "sinPagar": [
+        [
+          "SARA",
+          "Tú no estás en la lista. Habla con Gregor y paga, que esto no es una ONG."
+        ]
+      ],
+      "felix": "Félix se queda en la falla esperando.",
+      "busCartel": [
+        [
+          "",
+          "El bus fallero. Huele a agua de Valencia y a colonia de los 2000."
+        ]
+      ],
+      "titulo": "BUS FALLERO",
+      "proxima": "Próxima: {x}",
+      "promesaA": "¡A! ¡Tápale la boca!",
+      "guerraTitulo": "GUERRA DE COSAS",
+      "guerraAyuda": "A: tirar  B: esconderte",
+      "aciertos": "Aciertos {n}",
+      "pillado": "Pillado {n}/3",
+      "eh": "¿Eh?",
+      "golpe": "¡Ay! ¿Quién me ha tirado {obj}?",
+      "parada": "PARADA: {x}",
+      "volver": "Vuelve a la puerta del bus",
+      "pita": "¡PIIIII!",
+      "eventos": {
+        "foto": "¡Foto con la falla! Ponte delante y pulsa A.",
+        "perdido": "¿Y {name}? Se ha perdido. Ve a buscarle.",
+        "churreria": "Una churrería. Huele a buñuelos.",
+        "desconocido": "{name} está hablando con un desconocido. Sácale de ahí."
+      },
+      "fotoHecha": "¡Patata! Foto con la falla.",
+      "buscado": "¡Vamos, {name}, que nos deja el bus!",
+      "desconocidoLinea": "...y entonces le dije que el que más sabe de fallas soy yo.",
+      "buñuelos": "Buñuelos de calabaza. Moral alta para el próximo combate.",
+      "tierra": "{name} se ha quedado en tierra.",
+      "tierraVuelve": [
+        [
+          "{name}",
+          "¡El bus no espera a nadie, decían! Venga, que voy contigo."
+        ]
+      ],
+      "andando": [
+        [
+          "",
+          "EL BUS NO ESPERA A NADIE."
+        ],
+        [
+          "",
+          "Vuelves andando a la falla. Te pierdes el resto de la ruta."
+        ]
+      ],
+      "fin": [
+        [
+          "",
+          "Fin de la ruta. El bus os deja en la falla."
+        ]
+      ],
+      "premioMoral": "Moral alta para los 3 combates siguientes.",
+      "sinMoral": "Te han bajado del bus: te quedas sin moral alta.",
+      "conductor": "CONDUCTOR"
+    },
+    "movil": {
+      "tab": "FALLA",
+      "titulo": "MISIONES FALLA",
+      "paella": "CONCURSO DE PAELLAS",
+      "bus": "BUS FALLERO",
+      "paellaNone": "Habla con Erika en el Chino Carpa y elige Paella.",
+      "paellaCook": "¡Lo tienes todo! Vuelve con Erika a cocinar.",
+      "paellaDone": "Hecha: {n} puntos.",
+      "busNone": "Lo organiza Gregor (Bar Santi, desde las 22:00): llévale en el equipo.",
+      "busBizum": "Bizums: {n} de {t}. Faltan: {who}. Habla con ellos (A sin nadie delante).",
+      "busBlocked": "A Gregor se le ha bloqueado el banco. Habla con él.",
+      "busMezcla": "Prepara las 3 garrafas en la calle de Alvarito, junto al Chino Carpa.",
+      "busReady": "El bus sale a las 23:00 de la falla. Sara pasa lista en la puerta.",
+      "busDone": "Ruta completa.",
+      "busLeft": "El bus te dejó en {x}.",
+      "busMissed": "El bus no espera a nadie. Se fue sin ti.",
+      "objetos": "Raciones: {p}   Vasos: {v}",
+      "moral": "Moral alta: {m} combates",
+      "stranded": "En tierra, en la falla: {who}."
+    }
+  },
+
   "cartelCarpa": [["", "Carpa de la falla Portugal-Fragata."], ["", "Disfraces de Mario Kart… muy pronto."]]
 }

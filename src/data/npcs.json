@@ -148,7 +148,19 @@
         ["MARZ", "Tú no me has visto."],
         ["MARZ", "Yo no estoy aquí. Nunca he estado aquí."]
       ]
-    }
+    },
+    { "id": "sonia", "sprite": "sonia", "zone": "falla", "x": 3, "y": 13, "dir": "right", "kind": "talk", "falla": "sonia",
+      "lines": [["SONIA", "¿Tú también vienes a lo de la paella? Mírale."]] },
+    { "id": "claudia", "sprite": "claudia", "zone": "falla", "x": 11, "y": 16, "dir": "down", "kind": "talk", "falla": "claudia",
+      "lines": [["CLAUDIA", "Aquí en la barra mando yo. ¿Qué te pongo?"]] },
+    { "id": "sandra", "sprite": "sandra", "zone": "falla", "x": 6, "y": 17, "dir": "down", "kind": "talk", "falla": "sandra",
+      "lines": [["SANDRA", "Shhh, que se me duerme la cobaya."]] },
+    { "id": "irene", "sprite": "irene", "zone": "falla", "x": 21, "y": 17, "dir": "left", "kind": "talk", "falla": "irene",
+      "lines": [["IRENE", "¿Has visto a Alex? Como esté otra vez con el Excel…"]] },
+    { "id": "fran", "sprite": "fran", "zone": "bares", "x": 33, "y": 6, "dir": "down", "kind": "talk", "falla": "franSara",
+      "lines": [["FRAN", "¡Esto es la grada de animación!"]] },
+    { "id": "sara", "sprite": "sara", "zone": "bares", "x": 34, "y": 6, "dir": "down", "kind": "talk", "falla": "franSara",
+      "lines": [["SARA", "Fran, baja la voz, que es el Tkedas."]] }
   ],
   "looks": {
     "_info": "Aspecto de los NPC que no son jugables, solo para los placeholders.",
@@ -158,7 +170,14 @@
     "camarera": {"hair": "#1d1410", "hs": "long", "beard": "none", "shirt": "#f5f5f5", "pants": "#b8302b"},
     "santi": {"hair": "#8a8a8a", "hs": "short", "beard": "short", "shirt": "#8a6a2f", "pants": "#222222"},
     "borja": {"hair": "#f0c49a", "hs": "buzz", "beard": "none", "shirt": "#14101e", "pants": "#2f4858"},
-    "sam": {"hair": "#111111", "hs": "short", "beard": "short", "shirt": "#2f5f8a", "pants": "#333333"}
+    "sam": {"hair": "#111111", "hs": "short", "beard": "short", "shirt": "#2f5f8a", "pants": "#333333"},
+    "sonia": {"hair": "#6b3a1f", "hs": "long", "beard": "none", "shirt": "#7a2b8a", "pants": "#2a2440", "glasses": true},
+    "claudia": {"hair": "#e3c07a", "hs": "long", "beard": "none", "shirt": "#2f8a6a", "pants": "#222222"},
+    "sandra": {"hair": "#2a1d14", "hs": "long", "beard": "none", "shirt": "#e8a23a", "pants": "#3a3a5a", "pet": true},
+    "irene": {"hair": "#4a2a1a", "hs": "long", "beard": "none", "shirt": "#f2f2f2", "pants": "#5a6fb0"},
+    "fran": {"hair": "#1d1410", "hs": "short", "beard": "stubble", "shirt": "#d93b3b", "pants": "#222222"},
+    "sara": {"hair": "#8a4a2a", "hs": "long", "beard": "none", "shirt": "#3b6e8f", "pants": "#222222"},
+    "conductor": {"hair": "#8a8a8a", "hs": "buzz", "beard": "short", "shirt": "#5a7a9a", "pants": "#2a2a3a"}
   },
   "signs": {
     "carpa": [["", "La carpa de la falla Portugal-Fragata."], ["", "Dentro hay un futbolín. Lo vigila Borja."]],

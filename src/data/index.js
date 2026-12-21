@@ -13,8 +13,9 @@ import chat from './chat.json';
 import duels from './duels.json';
 import rondas from './rondas.json';
 import banter from './banter.json';
+import falla from './falla.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

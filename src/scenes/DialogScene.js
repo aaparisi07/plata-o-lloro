@@ -6,6 +6,8 @@ import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../sy
 // Caja de diálogo que se pinta encima de otra escena.
 // Abrir con openDialog(scene, pages, onEnd, choices). pages = [[nombre, texto], ...]
 // Si hay choices, en la última página se elige con arriba/abajo y A; onEnd recibe el índice elegido.
+// Las opciones cortas van en una columna estrecha a la derecha; si alguna es larga (frases de Sandra,
+// Irene o Sonia), ocupan todo el ancho, una encima de otra y partidas en varias líneas.
 export function openDialog(scene, pages, onEnd, choices) {
   scene.scene.launch('Dialog', { pages, onEnd, choices });
   scene.scene.bringToTop('Dialog');
@@ -31,7 +33,8 @@ export default class DialogScene extends Phaser.Scene {
     this.tw = new TypeWriter(this, 14, y + 11, W - 28, 3);
     this.arrow = addText(this, W - 20, y + 36, '▼', COLORS.acc).setVisible(false);
     this.choiceGfx = this.add.graphics();
-    this.choiceTexts = (this.choices || []).map(() => addText(this, 0, 0, ''));
+    this.wide = (this.choices || []).some((c) => c.length > 13);
+    this.choiceTexts = (this.choices || []).map(() => addText(this, 0, 0, '').setWordWrapWidth(W - 40, true));
     this.showPage();
     sfx.page();
   }
@@ -49,6 +52,7 @@ export default class DialogScene extends Phaser.Scene {
 
   drawChoices(show) {
     this.choiceGfx.clear();
+    if (this.wide) { this.drawWideChoices(show); return; }
     this.choiceTexts.forEach((t, i) => {
       t.setVisible(show);
       if (!show) return;
@@ -57,6 +61,23 @@ export default class DialogScene extends Phaser.Scene {
       const on = this.ci === i;
       t.setPosition(W - 122, cy + 3).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
     });
+  }
+
+  drawWideChoices(show) {
+    let y = this.boxY - 14;
+    for (let i = this.choices.length - 1; i >= 0; i--) {
+      const t = this.choiceTexts[i];
+      t.setVisible(show);
+      if (!show) continue;
+      const on = this.ci === i;
+      t.setText(this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
+      const h = t.height + 9;
+      y -= h;
+      drawBox(this.choiceGfx, 4, y, W - 8, h);
+      t.setPosition(24, y + 5);
+      if (on) this.choiceGfx.fillStyle(0xffcf3f).fillTriangle(12, y + 5, 12, y + 13, 17, y + 9);
+      y -= 1;
+    }
   }
 
   update(time, delta) {

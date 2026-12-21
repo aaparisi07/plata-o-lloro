@@ -26,5 +26,27 @@
   "stepMinutes": 5,
   "winMinutes": 30,
   "loseMinutes": 30,
-  "loseRestore": 50
+  "loseRestore": 50,
+  "falla": {
+    "_info": "Misiones de la falla (docs/misiones-falla.md). Minutos de reloj, objetos y tiempos de los minijuegos.",
+    "cocinaMinutes": 30,
+    "raciones": {"concurso": 3, "bien": 2, "mal": 1},
+    "paellaHeal": 0.5,
+    "vasoMultiplier": 1.2,
+    "vasoAttacks": 3,
+    "moralFights": 3,
+    "vasosPorGarrafa": 2,
+    "busFrom": "22:00",
+    "busSale": "23:00",
+    "busParadas": ["23:20", "23:45", "00:10"],
+    "busFin": "00:30",
+    "dejadoMinutes": 45,
+    "paradaSegundos": 60,
+    "pitaQuedan": 10,
+    "guerraSegundos": 30,
+    "trayectoSegundos": 14,
+    "promesaMs": 1500,
+    "canasStepMs": 170,
+    "espuma": {"correrDesde": 4, "correr": 12, "giro": 22, "choque": 35, "calma": 4, "quieto": 5}
+  }
 }
