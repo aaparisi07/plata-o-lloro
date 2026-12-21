@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { emit } from '../systems/events.js';
-import { state, clock, pendingMissions, missionList, parseClock } from '../systems/state.js';
+import { state, clock, pendingMissions, missionList, parseClock, addMinutes } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, addBox, addText, COLORS, blink } from '../systems/dialog.js';
 import { createMarxalenes, TILE } from '../systems/map.js';
@@ -93,8 +93,17 @@ export default class WorldScene extends Phaser.Scene {
     return list;
   }
 
+  // los que aún no han llegado (Cis, Gregor, Félix antes de las 22:00): en su sitio sale la hora
+  absentList() {
+    return data.npcs.npcs.filter((n) => n.from && state.time < parseClock(n.from) && this.isActiveRival(n.id));
+  }
+
   buildNpcs() {
     this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); });
+    (this.absentMarks || []).forEach((m) => m.destroy());
+    this.absentMarks = this.absentList().map((n) => addText(this, footX(n.x), n.y * TILE - 2, n.from, COLORS.soft)
+      .setOrigin(0.5, 0).setDepth(footY(n.y) - 1).setAlpha(0.8));
+    this.visibleKey = this.npcList().map((n) => n.id).join();
     this.npcs = this.npcList().map((n) => {
       const npc = { ...n };
       if (n.sit) npc.chair = this.add.rectangle(footX(n.x), n.y * TILE + 12, 10, 4, 0x6e4521).setDepth(n.y * TILE);
@@ -118,7 +127,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   refreshHud() {
-    this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`);
+    this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`)
+      .setColor(state.time >= parseClock(data.missions.main.lateFrom) ? '#ff5a5a' : COLORS.acc);
     this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
     this.hudPhone.setText(state.unread ? fmt(this.hudText.unread, { n: state.unread }) : this.hudText.phone)
       .setColor(state.unread ? '#25d366' : COLORS.soft);
@@ -193,6 +203,7 @@ export default class WorldScene extends Phaser.Scene {
   // Lo que puede saltar solo: el final o la aparición de Javi.
   checkEvents() {
     if (this.busy) return;
+    if (this.nightOver()) { this.dialog(data.missions.main.nightOver, () => this.finale()); return; }
     if (!pendingMissions().length) { this.finale(); return; }
     this.checkJavi();
   }
@@ -201,6 +212,12 @@ export default class WorldScene extends Phaser.Scene {
     this.busy = true;
     this.stopAnims();
     openDialog(this, pages, (ci) => { this.busy = false; if (onEnd) onEnd(ci); }, choices);
+  }
+
+  nightOver() {
+    if (state.time < parseClock(data.missions.main.end)) return false;
+    if (!state.fired.night_over) emit('night_over');
+    return true;
   }
 
   finale() {
@@ -320,6 +337,8 @@ export default class WorldScene extends Phaser.Scene {
       else this.dialog(npc.lines);
       return;
     }
+    const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
+    if (absent) { this.dialog(absent.beforeLines); return; }
     const sign = this.world.signs.find((s) => fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
     if (sign && data.npcs.signs[sign.id]) this.dialog(data.npcs.signs[sign.id]);
   }
@@ -358,6 +377,16 @@ export default class WorldScene extends Phaser.Scene {
 
   // después de cada casilla andada
   afterStep() {
+    // el reloj: +5 minutos cada 20 casillas
+    const B = data.balance;
+    state.steps++;
+    if (state.steps >= B.stepsPerTick) {
+      state.steps = 0;
+      addMinutes(B.stepMinutes);
+      this.refreshHud();
+      // si a esta hora llega alguien, aparece en el mapa
+      if (this.npcList().map((n) => n.id).join() !== this.visibleKey) this.buildNpcs();
+    }
     this.checkJoseja();
     if (!this.busy) this.checkEvents();
   }

@@ -18,10 +18,18 @@
       {"place": "CHINO CARPA", "text": "Mesa al fondo. Como siempre. Nadie mira la carta."},
       {"place": "CEDRO", "text": "Al Cedro. ¿Y quién conduce a la vuelta? ...silencio."}
     ],
-    "endTitle": "FIN DE LA DEMO",
     "endRestart": "A para volver a empezar",
     "end": "02:00",
     "replaceOwn": {"alex": "juan_valencia"},
-    "javi": {"at": "23:30", "recruits": 5}
+    "javi": {"at": "23:30", "recruits": 5},
+    "lateFrom": "01:30",
+    "nightOver": [["", "Son las 02:00. La noche no da para más."], ["", "Os juntáis los que hay."]],
+    "tiers": [
+      {"min": 9, "title": "NOCHE LEGENDARIA", "text": "Esta va al grupo fijada."},
+      {"min": 5, "title": "LO DE SIEMPRE", "text": "Ni tan mal."},
+      {"min": 2, "title": "CUATRO GATOS", "text": "Al final cenamos en casa."},
+      {"min": 0, "title": "PLATA O LLORO", "text": "Lloro."}
+    ],
+    "endCount": "Habéis bajado {n} de {total}."
   }
 }

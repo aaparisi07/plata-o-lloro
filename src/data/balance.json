@@ -16,6 +16,8 @@
   "awayDamage": 45,
   "foeHpPerFriend": 0,
   "recruitHeal": 0.3,
+  "stepsPerTick": 20,
+  "stepMinutes": 5,
   "winMinutes": 30,
   "loseMinutes": 30,
   "loseRestore": 50
