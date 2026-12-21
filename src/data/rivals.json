@@ -200,7 +200,7 @@
   "juan_valencia": {
     "name": "JUAN VCF",
     "sprite": "juan_valencia",
-    "hp": 100,
+    "hp": 65,
     "aiOf": "juan",
     "effectivenessOf": "juan",
     "intro": [
