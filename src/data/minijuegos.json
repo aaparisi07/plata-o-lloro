@@ -1,0 +1,48 @@
+{
+  "_info": "Modo MINIJUEGOS y cromos (docs/fase5.md). Editable. Los disfraces marcados PROVISIONAL están por confirmar.",
+  "disfraces": {
+    "gregor": "Mario", "alvarito": "Wario", "villa": "Yoshi", "alex": "Toad", "cis": "Bowser Jr.",
+    "juan": "Donkey Kong (con corbata)",
+    "ra": "King Boo (PROVISIONAL)", "javi": "Bowser (PROVISIONAL)", "joseja": "Baby Mario (PROVISIONAL)", "felix": "Koopa (PROVISIONAL)"
+  },
+  "kart": {
+    "hinchar": { "alex": "A pulmón en 2 tandas.", "juan": "Tengo un hinchador de Xiaomi en el coche… ah, está pinchado.", "revienta": "¡PUM! Flotador pinchado." },
+    "objetos": { "masclet": "Turbo", "chupito": "Lo tiras hacia atrás: frena al que lo pisa", "confeti": "Ciega 2 s al de delante" }
+  },
+  "i20": {
+    "intro": "El Hyundai i20. Brilla. Mejor no tocarlo.",
+    "roce": ["Mi i20…", "Eso ha sonado.", "Con calma, Gregor, con calma."],
+    "perfecto": "Perfecto. Con calma.",
+    "felixCarpa": "Tremendos hijos de puta, ya tenéis la carpa montada para quitar sitio a los coches.",
+    "cono": "Reservado para el i20. 22:00. No tocar."
+  },
+  "maraton": {
+    "pajara": "No puedo más…",
+    "tirar": "Venga, que te llevo.",
+    "final": "Mucho entrenamiento y tuve que tirar de ti.",
+    "soltado": "Ra se ha quedado atrás…"
+  },
+  "cromos": [
+    { "id": "juan", "pos": "Delantero centro del futbolín" },
+    { "id": "gregor", "pos": "Portero (calma)" },
+    { "id": "villa", "pos": "Extremo (muñeca de oro)" },
+    { "id": "cis", "pos": "Central (federated)" },
+    { "id": "alex", "pos": "Lateral (del Levante)" },
+    { "id": "alvarito", "pos": "Mediocentro (con el móvil)" },
+    { "id": "ra", "pos": "Entrenador (los entrenadores no juegan)" },
+    { "id": "javi", "pos": "Delantero tanque (llega tarde)" },
+    { "id": "joseja", "pos": "Desaparecido en combate" },
+    { "id": "felix", "pos": "Suplente (ñah)" },
+    { "id": "fu", "pos": "Utillero: ¿lo de siempre?" },
+    { "id": "erika", "pos": "Directiva: BLV" },
+    { "id": "borja", "pos": "Seguridad: cositas" },
+    { "id": "sam", "pos": "Patrocinador: shisha" },
+    { "id": "i20", "pos": "Autobús del equipo" },
+    { "id": "carpa", "pos": "Estadio" },
+    { "id": "chinocarpa", "pos": "Sede social" },
+    { "id": "rioja", "pos": "Cantina" },
+    { "id": "paella59", "pos": "Trofeo (59 cm)" },
+    { "id": "rinoseronte", "pos": "Mascota" }
+  ],
+  "marzSecreto": { "frase": "…", "desbloqueo": "Has completado el álbum. Alguien te espera en la esquina…" }
+}
