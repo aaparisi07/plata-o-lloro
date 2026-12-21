@@ -1,3 +1,4 @@
+import { data } from './data/index.js';
 import Phaser from 'phaser';
 import '@fontsource/press-start-2p/400.css';
 import './style.css';
@@ -35,6 +36,11 @@ import HPhoneScene from './scenes/historia/HPhoneScene.js';
 import HCochesScene from './scenes/historia/HCochesScene.js';
 import HCuentasScene from './scenes/historia/HCuentasScene.js';
 import HFinalScene from './scenes/historia/HFinalScene.js';
+import CaravanaScene from './scenes/historia/CaravanaScene.js';
+import SellaScene from './scenes/historia/SellaScene.js';
+import SidraScene from './scenes/historia/SidraScene.js';
+import AlpacasScene from './scenes/historia/AlpacasScene.js';
+import MuseoScene from './scenes/historia/MuseoScene.js';
 import { setupChat } from './systems/chat.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
@@ -77,13 +83,14 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PhoneScene, HPhoneScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola
   window.__game = game;
   window.__state = state;
+  window.__hdata = data.historia;
 }
 
 start();

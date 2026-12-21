@@ -80,7 +80,25 @@ export default class MiniHostScene extends Phaser.Scene {
     }
     if (g === 'paella' || g === 'bus') { this.mapGame(g, me); return; }
     if (g === 'kart') { this.finish(await this.play('Kart', { me })); return; }
-    if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); }
+    if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); return; }
+    // los del modo HISTORIA (capítulo de Asturias)
+    const A = data.historia.asturias.minis;
+    if (g === 'caravana') {
+      const coche = ['joseja', 'juan', 'gregor'].includes(me) ? me : ['joseja', 'juan', 'gregor'][Math.floor(Math.random() * 3)];
+      const out = await this.play('Caravana', { cfg: A.caravana.cfg.ida, textos: A.caravana, miCoche: coche });
+      this.finish({ win: out.ok, kind: 'max', value: out.score, lines: out.lines });
+      return;
+    }
+    if (g === 'sella') {
+      const compa = await this.pick(T.eligeCompaCanoa, [me]);
+      const out = await this.play('Sella', { T: A.sella, compa, compaName: charName(compa) });
+      this.finish({ win: out.ok, kind: 'min', value: out.t, lines: [fmt(A.sella.tiempo, { t: out.t.toFixed(1) })] });
+      return;
+    }
+    if (g === 'sidra') {
+      const out = await this.play('Sidra', { T: A.sidra });
+      this.finish({ win: out.ok, kind: 'max', value: out.score, lines: [fmt(A.sidra.puntos, { n: out.score })] });
+    }
   }
 
   // paella y bus se juegan en el mapa de la falla (fallaWorld.js), sin rivales ni combates
@@ -143,6 +161,6 @@ export default class MiniHostScene extends Phaser.Scene {
 }
 
 // los minijuegos del menú arrancan aquí
-['truc', 'futbolin', 'rondas', 'paella', 'bus', 'kart', 'i20', 'maraton'].forEach((id) => {
+['truc', 'futbolin', 'rondas', 'paella', 'bus', 'kart', 'i20', 'maraton', 'caravana', 'sella', 'sidra'].forEach((id) => {
   LAUNCHERS[id] = (scene) => scene.scene.start('MiniHost', { game: id });
 });

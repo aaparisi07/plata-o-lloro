@@ -1131,7 +1131,9 @@
          "ERIKA",
          "Hay que ir conforme a la cultura de donde vas. Un poco de respeto y educación."
         ]
-       ]
+       ],
+       "logro": "sidra",
+       "foto": "sidra"
       },
       {
        "id": "erika",
@@ -1929,7 +1931,7 @@
   },
   "sidra": {
    "titulo": "ESCANCIAR SIDRA",
-   "ayuda": "A: soltar el chorro / mantén A para echar",
+   "ayuda": "A: chorro   mantén A: echar",
    "intro": "Brazo arriba, vaso abajo. Suelta el chorro cuando la botella pase por el borde del vaso y echa un culín.",
    "vaso": "Vaso {n}/{t}",
    "perfecto": "¡Rompe en el borde! Perfecto.",
@@ -1943,7 +1945,7 @@
   },
   "alpacas": {
    "titulo": "LAS ALPACAS",
-   "ayuda": "A: dar de comer / sacar la foto",
+   "ayuda": "A: dar de comer / foto",
    "comer": "Dale de comer cuando acerque la cabeza ({n}/{t})",
    "foto": "Ahora la foto. Cuando esté tranquila.",
    "escupe": "¡Te ha escupido!",

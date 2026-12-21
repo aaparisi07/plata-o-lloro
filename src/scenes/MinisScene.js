@@ -3,8 +3,10 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
+import { historia } from '../systems/historia.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
+import { openDialog } from './DialogScene.js';
 
 // Menú del modo MINIJUEGOS (docs/fase5.md, sección 5): cuadrícula con icono, nombre y récord.
 // Los minijuegos se arrancan desde minis/launch.js.
@@ -16,6 +18,7 @@ export function recordText(g) {
   if (r == null || (typeof r === 'object' && r.time == null)) return T.sinRecord;
   if (g.record === 'kart') return fmt(g.unit, { t: marca(r.time, true), p: r.pos });
   if (g.record === 'min') return fmt(g.unit, { t: marca(r) });
+  if (g.record === 'seg') return fmt(g.unit, { n: Number(r).toFixed(1) });
   return fmt(g.unit, { n: r });
 }
 
@@ -32,21 +35,26 @@ export default class MinisScene extends Phaser.Scene {
 
   create() {
     const T = data.modos.minis;
-    this.games = T.juegos;
+    // los minijuegos de los capítulos salen bloqueados hasta jugarlos en el modo HISTORIA
+    this.games = T.juegos.map((g) => (g.historia && !historia.miniOpen(g.id) ? { ...g, locked: true } : g));
     this.cameras.main.setBackgroundColor('#22173f');
     addText(this, W / 2, 6, T.titulo, COLORS.acc).setOrigin(0.5, 0);
-    const cw = 100, ch = Math.min(82, Math.floor((H - 40) / 3)), gx = 8;
-    const top = 20 + Math.max(0, Math.floor((H - 34 - ch * 3) / 2));
+    const rows = Math.ceil(this.games.length / 3);
+    const cw = 100, ch = Math.min(82, Math.floor((H - 40) / rows)), gx = 8;
+    const top = 20 + Math.max(0, Math.floor((H - 34 - ch * rows) / 2));
+    const s = ch >= 66 ? 1 : 0.6;
     this.sel = this.registry.get('miniSel') || 0;
     this.cells = this.games.map((g, i) => {
       const x = gx + (i % 3) * (cw + 4), y = top + Math.floor(i / 3) * ch;
       const frame = this.add.graphics();
       const icon = this.add.graphics();
-      drawIcon(icon, g.id, x + cw / 2, y + 6 + Math.max(0, ch - 66) / 2);
-      if (g.soon) icon.setAlpha(0.35);
+      drawIcon(icon, g.id, 20, 0);
+      icon.setScale(s).setPosition(x + cw / 2 - 20 * s, y + (s < 1 ? 3 : 6 + Math.max(0, ch - 66) / 2));
+      const off = g.soon || g.locked;
+      if (off) icon.setAlpha(0.35);
       const ny = y + ch - 30;
-      const name = addText(this, x + cw / 2, ny, g.name, g.soon ? '#6b5f8a' : COLORS.ink).setOrigin(0.5, 0);
-      const rec = addText(this, x + cw / 2, ny + 12, g.soon ? T.pronto : recordText(g), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
+      const name = addText(this, x + cw / 2, ny, g.name, off ? '#6b5f8a' : COLORS.ink).setOrigin(0.5, 0);
+      const rec = addText(this, x + cw / 2, ny + 12, g.soon ? T.pronto : g.locked ? T.bloqueado : recordText(g), off ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
       if (rec.width > cw - 6) rec.setScale((cw - 6) / rec.width);
       if (name.width > cw - 6) name.setScale((cw - 6) / name.width);
       return { g, x, y, w: cw, h: ch - 4, frame, name, rec };
@@ -59,8 +67,8 @@ export default class MinisScene extends Phaser.Scene {
     this.cells.forEach((c, i) => {
       const on = i === this.sel;
       c.frame.clear().fillStyle(on ? 0xffcf3f : 0x3d2c66).fillRect(c.x, c.y, c.w, c.h)
-        .fillStyle(c.g.soon ? 0x1a1426 : 0x14101e).fillRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4);
-      if (!c.g.soon) c.name.setColor(on ? COLORS.acc : COLORS.ink);
+        .fillStyle(c.g.soon || c.g.locked ? 0x1a1426 : 0x14101e).fillRect(c.x + 2, c.y + 2, c.w - 4, c.h - 4);
+      if (!c.g.soon && !c.g.locked) c.name.setColor(on ? COLORS.acc : COLORS.ink);
     });
   }
 
@@ -79,6 +87,7 @@ export default class MinisScene extends Phaser.Scene {
       const g = this.games[this.sel];
       this.registry.set('miniSel', this.sel);
       const go = LAUNCHERS[g.id];
+      if (g.locked) { sfx.bump(); openDialog(this, [['', data.modos.minis.bloqueadoTxt]], () => input.consume()); return; }
       if (g.soon || !go) { sfx.bump(); this.cameras.main.shake(80, 0.004); return; }
       sfx.confirm();
       go(this);
@@ -113,6 +122,16 @@ function drawIcon(g, id, cx, y) {
   } else if (id === 'maraton') {
     R(0x14101e, 6, 14, 28, 10); R(0x3d6fd6, 7, 15, 26, 8); R(0xffffff, 7, 21, 26, 2); R(0xffcf3f, 24, 16, 2, 4);
     R(0x14101e, 26, 6, 2, 8); R(0xf4ead5, 14, 2, 14, 6); R(0x14101e, 15, 4, 12, 1);
+  } else if (id === 'caravana') {
+    R(0x555566, 0, 0, 40, 30); R(0xf4ead5, 13, 0, 1, 30); R(0xf4ead5, 26, 0, 1, 30);
+    R(0x3d6fd6, 16, 1, 8, 12); R(0xd93b3b, 16, 16, 8, 12); R(0xf4f4f8, 3, 9, 8, 12);
+    R(0x9ac8e8, 17, 3, 6, 3); R(0x9ac8e8, 17, 18, 6, 3); R(0x9ac8e8, 4, 11, 6, 3);
+  } else if (id === 'sella') {
+    R(0x2f6aa8, 0, 0, 40, 30); R(0x6fa7d8, 4, 6, 8, 1); R(0x6fa7d8, 26, 22, 8, 1);
+    R(0xffcf3f, 6, 12, 28, 7); R(0x14101e, 13, 13, 4, 4); R(0x14101e, 24, 13, 4, 4); R(0x8a5a2a, 10, 6, 2, 18); R(0x8a5a2a, 28, 6, 2, 18);
+  } else if (id === 'sidra') {
+    R(0x2f6a2a, 6, 0, 8, 14); R(0x2f6a2a, 9, 14, 2, 3); R(0xe8d070, 7, 4, 6, 4);
+    R(0xe8c050, 10, 17, 1, 6); R(0xb8d8e8, 24, 16, 10, 13); R(0xe8c050, 25, 24, 8, 4); R(0xf4e0a0, 22, 15, 2, 2); R(0xf4e0a0, 34, 14, 2, 2);
   } else if (id === 'pasapalabra') {
     for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.fillStyle(i === 0 ? 0x3a9b3a : 0x3d6fd6).fillCircle(cx + Math.cos(a) * 11, y + 14 + Math.sin(a) * 11, 3); }
   }

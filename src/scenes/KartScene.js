@@ -35,9 +35,12 @@ const FRAME = { down: 1, left: 4, right: 7, up: 10 };
 export default class KartScene extends Phaser.Scene {
   constructor() { super('Kart'); }
 
-  init({ me, onEnd }) {
+  // rivals: con quién se corre (modo historia: los del viaje); sinFlotador: el karting de Asturias, de verdad
+  init({ me, onEnd, rivals, sinFlotador }) {
     this.me = me;
     this.onEnd = onEnd;
+    this.rivalPool = rivals || null;
+    this.sinFlotador = !!sinFlotador;
     this.T = data.modos.kart;
     this.phase = 'inflate'; // inflate | count | race | end
     this.t = 0;
@@ -50,11 +53,12 @@ export default class KartScene extends Phaser.Scene {
     this.buildTrack();
     this.drawTrack();
     // corredores: tú y 5 al azar
-    const others = Phaser.Utils.Array.Shuffle(data.characters.order.filter((id) => id !== this.me)).slice(0, T.corredores - 1);
+    const pool = this.rivalPool || data.characters.order;
+    const others = Phaser.Utils.Array.Shuffle(pool.filter((id) => id !== this.me)).slice(0, T.corredores - 1);
     this.karts = [this.me, ...others].map((id, i) => this.makeKart(id, i));
     this.player = this.karts[0];
     this.hazards = [];
-    this.spawnHazards();
+    if (!this.sinFlotador) this.spawnHazards(); // en el karting de verdad no hay plátanos ni petardos
     this.hazGfx = this.add.graphics().setDepth(5);
     // HUD
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
@@ -63,7 +67,7 @@ export default class KartScene extends Phaser.Scene {
     this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.dark).setOrigin(0.5, 0).setDepth(50);
     if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
     this.blind = this.add.graphics().setDepth(40);
-    this.startInflate();
+    if (this.sinFlotador) this.startCount(); else this.startInflate();
   }
 
   // ---------- pista ----------
@@ -166,7 +170,7 @@ export default class KartScene extends Phaser.Scene {
     const cos = this.add.graphics();
     const cont = this.add.container(x, y, [ring, sprite, cos]).setDepth(10 + i);
     const k = {
-      id, x, y, a: ang, v: 0, cont, sprite, ring, cos, idx: this.distTrack(x, y).i, lap: 0, dist: 0,
+      n: i, id, x, y, a: ang, v: 0, cont, sprite, ring, cos, idx: this.distTrack(x, y).i, lap: 0, dist: 0,
       inflate: 1, punct: false, spin: 0, slow: 0, turbo: 0, blind: 0, item: null, itemT: 0, done: false, time: 0,
       ai: i > 0, skill: 0.9 + Math.random() * 0.08, look: 10,
     };
@@ -185,6 +189,7 @@ export default class KartScene extends Phaser.Scene {
     // el flotador a la cintura: más gordo cuanto más hinchado, gris y chafado si ha reventado
     const r = k.ring.clear();
     r.fillStyle(0x000000, 0.25).fillEllipse(0, 6, 22, 7);
+    if (this.sinFlotador) { k.cos.clear(); r.fillStyle(0x14101e).fillRect(-9, -9, 18, 8); r.fillStyle([0xd93b3b, 0x3d6fd6, 0xf4d03a, 0x5ad45a, 0x8a5ab0, 0xf4f4f8][k.n % 6]).fillRect(-8, -8, 16, 6); k.cont.setAngle(k.spin > 0 ? (k.spin * 900) % 360 : 0); return; }
     const fat = k.punct ? 2 : 3 + Math.round(k.inflate * 2);
     r.fillStyle(0x14101e).fillEllipse(0, -6, 22 + fat, 8 + fat);
     r.fillStyle(k.punct ? 0x8a8a9a : 0xff5fa2).fillEllipse(0, -6, 20 + fat, 6 + fat);
@@ -372,7 +377,7 @@ export default class KartScene extends Phaser.Scene {
       const cb = this.onEnd;
       const res = {
         kind: 'kart', time: this.player.time, pos, win: pos === 1,
-        lines: [fmt(this.T.fin, { p: pos, t: marca(this.player.time, true) }), `${charName(this.me)}: ${data.minijuegos.disfraces[this.me] || ''}`],
+        lines: [fmt(this.T.fin, { p: pos, t: marca(this.player.time, true) }), ...(this.sinFlotador ? [] : [`${charName(this.me)}: ${data.minijuegos.disfraces[this.me] || ''}`])],
       };
       this.scene.stop();
       cb(res);

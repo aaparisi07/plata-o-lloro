@@ -12,6 +12,7 @@ import { cookScore, cookTier } from '../systems/falla.js';
 //   estaba en verde, cuentan menos.
 // - Socarrat: al final una barra se tuesta; A corta. En la zona dorada, perfecta.
 // onEnd({ score, tier, socarrat })
+// Con cfg (modo historia) sirve para otras cocinas: cfg = { textos, orden y resultados, style: 'parrilla' | 'olla' }.
 
 const GREEN = [0.45, 0.72]; // zona verde del fuego
 const GOLD = [0.68, 0.84]; // zona dorada del socarrat
@@ -21,10 +22,13 @@ const SOC_MS = 3600; // lo que tarda la barra del socarrat en llenarse
 export default class CocinaScene extends Phaser.Scene {
   constructor() { super('Cocina'); }
 
-  init({ onEnd }) {
+  init({ onEnd, cfg }) {
     this.onEnd = onEnd;
-    this.T = data.falla.juego.cocina;
-    this.order = data.falla.paella.cocina.orden;
+    this.cfg = cfg || null;
+    this.style = cfg?.style || 'paella';
+    this.T = cfg || data.falla.juego.cocina;
+    this.order = cfg ? cfg.orden : data.falla.paella.cocina.orden;
+    this.R = cfg ? cfg.resultados : data.falla.paella.cocina.resultados;
     this.heat = 0.55;
     this.t = 0;
     this.results = [];
@@ -42,7 +46,9 @@ export default class CocinaScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x1a1030).setOrigin(0);
     // la carpa por dentro: rayas rojas y blancas arriba
     const g = this.add.graphics();
-    for (let i = 0; i < 10; i++) g.fillStyle(i % 2 ? 0xd93b3b : 0xf4ead5).fillRect(i * 32, 0, 32, 18);
+    if (this.style === 'paella') for (let i = 0; i < 10; i++) g.fillStyle(i % 2 ? 0xd93b3b : 0xf4ead5).fillRect(i * 32, 0, 32, 18);
+    else if (this.style === 'parrilla') { g.fillStyle(0x0f1830).fillRect(0, 0, W, H); for (let i = 0; i < 30; i++) g.fillStyle(0xf4ead5, 0.6).fillRect((i * 53) % W, (i * 31) % 60, 1, 1); }
+    else { g.fillStyle(0x6a5a4a).fillRect(0, 0, W, 18); for (let i = 0; i < 20; i++) g.fillStyle(0xdfe4ea).fillRect(i * 16, 0, 15, 17); }
     g.fillStyle(0x2a1d16).fillRect(0, H - 70, W, 70);
     this.cx = W / 2 + 20;
     this.cy = Math.round(H * 0.5);
@@ -74,8 +80,9 @@ export default class CocinaScene extends Phaser.Scene {
       this.fire.fillStyle(0xffd23f).fillTriangle(fx - 2, cy + 34, fx + 2, cy + 34, fx, cy + 34 - fh * 0.55);
     }
     this.fire.fillStyle(0x6e4521).fillRect(cx - 40, cy + 34, 80, 5);
-    // trébede y paella
     this.pan.clear();
+    if (this.style !== 'paella') { this.drawOther(); return; }
+    // trébede y paella
     this.pan.lineStyle(2, 0x3a3a44).lineBetween(cx - 34, cy + 40, cx - 22, cy + 14).lineBetween(cx + 34, cy + 40, cx + 22, cy + 14);
     this.pan.fillStyle(0x2c2c34).fillEllipse(cx, cy + 12, 120, 34);
     this.pan.fillStyle(0x4a4a55).fillRect(cx - 74, cy + 8, 16, 5).fillRect(cx + 58, cy + 8, 16, 5);
@@ -105,6 +112,33 @@ export default class CocinaScene extends Phaser.Scene {
       t.setAlpha(r ? 1 : this.prompt?.i === i ? 1 : 0.5).setColor(r === 'ok' ? '#5fd068' : r === 'cold' ? COLORS.acc : r === 'late' ? '#ff6b6b' : COLORS.soft);
     });
     this.promptText.setVisible(!!this.prompt && blink(time, 400, 300));
+  }
+
+  // la parrilla con el chuletón o la olla del curry
+  drawOther() {
+    const { cx, cy } = this;
+    const g = this.pan;
+    const done = this.results.length;
+    const end = this.phase !== 'cook';
+    if (this.style === 'parrilla') {
+      g.fillStyle(0x3a3a44).fillRect(cx - 62, cy + 18, 124, 6);
+      for (let i = 0; i < 9; i++) g.fillStyle(0x8a8a92).fillRect(cx - 58 + i * 14, cy + 4, 2, 16);
+      g.fillStyle(0x8a8a92).fillRect(cx - 60, cy + 4, 120, 2).fillRect(cx - 60, cy + 18, 120, 2);
+      if (done >= 1) {
+        const col = end ? (this.socResult === 'late' ? 0x2a1a12 : this.socResult === 'early' ? 0xc0504a : 0x7a3a24) : done >= 3 ? 0x8a4a2a : 0xa04a3a;
+        g.fillStyle(col).fillEllipse(cx - 10, cy + 11, 64, 22);
+        g.fillStyle(0xf0d2a0).fillEllipse(cx - 30, cy + 9, 12, 6);
+        if (done >= 3) for (let i = 0; i < 4; i++) g.fillStyle(0x3a1a10).fillRect(cx - 34 + i * 12, cy + 4, 2, 14);
+      }
+      if (done >= 2) [[36, 8], [46, 13], [40, 16]].forEach(([dx, dy]) => g.fillStyle(0xd9a03a).fillEllipse(cx + dx, cy + dy, 9, 6));
+      if (done >= 4) for (let i = 0; i < 6; i++) g.fillStyle(0xffffff).fillRect(cx - 30 + i * 9, cy + 6 + (i % 2) * 6, 1, 1);
+    } else {
+      g.fillStyle(0x2c2c34).fillRect(cx - 40, cy - 4, 80, 38).fillRect(cx - 50, cy - 2, 10, 4).fillRect(cx + 40, cy - 2, 10, 4);
+      g.fillStyle(0x4a4a55).fillRect(cx - 42, cy - 8, 84, 5);
+      const col = done >= 4 ? 0xe8c060 : done >= 3 ? 0xd99a2a : done >= 2 ? 0xe8d0a0 : done >= 1 ? 0xf0e6c0 : 0x3a3a44;
+      g.fillStyle(end && this.socResult === 'late' ? 0x6b3b12 : col).fillRect(cx - 36, cy - 2, 72, 8);
+      if (this.heat > 0.6 && !end) for (let i = 0; i < 4; i++) g.fillStyle(0xffffff, 0.5).fillCircle(cx - 24 + i * 16, cy - 2 - ((this.t / 80 + i * 7) % 6), 2);
+    }
   }
 
   green() { return this.heat >= GREEN[0] && this.heat <= GREEN[1]; }
@@ -171,8 +205,10 @@ export default class CocinaScene extends Phaser.Scene {
 
   end() {
     const T = this.T;
-    const R = data.falla.paella.cocina.resultados;
-    this.score = cookScore({ ingredients: this.results, greenFrac: this.inGreen / Math.max(1, this.total), socarrat: this.socResult });
+    const R = this.R;
+    // con otras recetas (menos pasos que la paella) los ingredientes pesan lo mismo en total
+    const ings = this.cfg ? this.results.flatMap((r) => Array(7).fill(r)).filter((_, i) => i % this.order.length === 0) : this.results;
+    this.score = cookScore({ ingredients: ings, greenFrac: this.inGreen / Math.max(1, this.total), socarrat: this.socResult });
     this.tier = cookTier(this.score);
     this.phase = 'done';
     const raciones = data.balance.falla.raciones[this.tier];
@@ -180,7 +216,7 @@ export default class CocinaScene extends Phaser.Scene {
     const lines = [R[this.tier], fmt(T.puntos, { n: this.score })];
     if (this.socResult === 'early') lines.push(R.sinSocarrat);
     if (this.socResult === 'late') lines.push(R.quemada);
-    lines.push(raciones === 1 ? T.racion : fmt(T.raciones, { n: raciones }));
+    if (!this.cfg) lines.push(raciones === 1 ? T.racion : fmt(T.raciones, { n: raciones }));
     const t = addText(this, W / 2, Math.round(H / 2) - 34, lines.join('\n'), COLORS.ink).setOrigin(0.5, 0).setAlign('center')
       .setWordWrapWidth(W - 60).setDepth(11);
     t.setColor(this.tier === 'concurso' ? COLORS.acc : COLORS.ink);
