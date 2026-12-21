@@ -8,6 +8,7 @@ import {
   createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, fmt,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import { hasPhoto, photoFighter } from '../systems/photos.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
 
@@ -30,8 +31,34 @@ export default class BattleScene extends Phaser.Scene {
     this.shownHp = { foe: this.b.foe.hp, me: activeMember(this.b).hp };
   }
 
+  // Las fotos se ven nítidas: mientras dura el combate el lienzo va a la resolución de la pantalla
+  // (320×H por el zoom) y la cámara amplía; lo pixelado (sprites, textos) se sigue viendo igual.
+  hiRes() {
+    const r = this.game.canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const Z = Phaser.Math.Clamp(Math.round((r.width * dpr) / W), 2, 4);
+    this.Z = Z;
+    this.scale.setGameSize(W * Z, H * Z);
+    this.cameras.main.setSize(W * Z, H * Z).setOrigin(0, 0).setZoom(Z);
+    this.events.once('shutdown', () => this.scale.setGameSize(W, H));
+  }
+
+  // el que pelea: su foto si la hay (marco o recortada) y si no su sprite; (0, 0) es el pie, en el centro
+  fighter(id, kind, spriteKey) {
+    if (hasPhoto(this, id)) return photoFighter(this, id, this.Z);
+    return this.add.image(0, 0, spriteKey || `${id}_${kind}`).setOrigin(0.5, 1);
+  }
+
+  // entrada: el rival llega por la derecha y tu amigo por la izquierda
+  enter(slot, from) {
+    const x = slot.x;
+    slot.x = from;
+    this.tweens.add({ targets: slot, x, duration: 420, ease: 'Cubic.easeOut' });
+  }
+
   create() {
     const TB = data.texts.battle;
+    this.hiRes();
     // fondo
     this.add.graphics().fillStyle(0xffe7b8).fillRect(0, 0, W, H);
     const g = this.add.graphics();
@@ -39,8 +66,11 @@ export default class BattleScene extends Phaser.Scene {
     g.fillStyle(0x8fc46a).fillEllipse(248, 88, 120, 26).fillEllipse(84, 130, 136, 30);
     g.fillStyle(0x6fa64e).fillEllipse(248, 90, 96, 16).fillEllipse(84, 132, 110, 18);
 
-    this.foeSprite = this.add.image(248, 92, `${this.b.def.sprite || this.rivalId}_frente`).setOrigin(0.5, 1);
-    this.meSprite = this.add.image(84, 140, `${activeMember(this.b).id}_espalda`).setOrigin(0.5, 1);
+    // cada uno en su sitio (un contenedor, para que la foto y el sprite se muevan y parpadeen igual)
+    const foeId = this.b.def.sprite || this.rivalId;
+    this.foeSprite = this.add.container(248, 92, [this.fighter(foeId, 'frente')]);
+    this.meSprite = this.add.container(84, 142); // 2 más abajo que antes: el marco de la foto no toca la caja del rival
+    this.meId = null;
     this.foeBase = { x: this.foeSprite.x };
     this.meBase = { x: this.meSprite.x };
 
@@ -69,6 +99,7 @@ export default class BattleScene extends Phaser.Scene {
     this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
 
     this.refreshMe();
+    this.enter(this.foeSprite, W + 60);
     this.showMenus();
     sfx.battleStart();
     this.cameras.main.flash(250, 255, 255, 255);
@@ -80,7 +111,17 @@ export default class BattleScene extends Phaser.Scene {
 
   refreshMe() {
     const m = activeMember(this.b);
-    this.meSprite.setTexture(`${m.id}_espalda`);
+    if (m.id !== this.meId) {
+      // sale otro amigo (al empezar o con EQUIPO): entra desde la izquierda
+      this.meId = m.id;
+      this.meSprite.removeAll(true);
+      this.meSprite.add(this.fighter(m.id, 'espalda'));
+      this.shake = { who: null, t: 0 };
+      this.meSprite.setVisible(true);
+      this.tweens.killTweensOf(this.meSprite);
+      this.meSprite.x = this.meBase.x;
+      this.enter(this.meSprite, -60);
+    }
     this.meName.setText(charName(m.id));
     this.shownHp.me = m.hp;
     // puntitos: uno por amigo del equipo (morado si se ha ido a casa, amarillo el que está en pista)

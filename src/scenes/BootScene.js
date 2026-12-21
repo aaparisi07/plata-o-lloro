@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SPRITE_IDS, FRONT_IDS, data } from '../data/index.js';
+import { loadPhotos } from '../systems/photos.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
 
 export const DIRS = ['down', 'left', 'right', 'up'];
@@ -23,6 +24,8 @@ export default class BootScene extends Phaser.Scene {
     // sprites de combate: de espaldas los jugables, de frente también los rivales con sprite propio
     for (const id of FRONT_IDS) this.load.image(`${id}_frente`, `sprites/${id}_frente.png`);
     for (const id of data.characters.order) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`);
+    // fotos reales de los combates, si las hay (systems/photos.js)
+    loadPhotos(this);
     this.load.image('tiles_marxalenes', 'tiles/marxalenes.png');
     for (const z of data.npcs.zones.order) this.load.tilemapTiledJSON(`mapa_${z}`, `maps/${z}.json`);
   }
