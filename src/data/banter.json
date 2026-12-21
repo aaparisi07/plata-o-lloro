@@ -1,0 +1,58 @@
+{
+  "_info": "Diálogos (docs/fase4.md). 'walk': conversaciones al andar; solo salen si van en el equipo todos los de 'who'. Cada línea [personaje, texto]. Editable: añade las que quieras.",
+
+  "walk": [
+    { "who": ["juan", "alex"], "lines": [["juan", "¿A dónde vamos ahora?"], ["alex", "Está en el grupo, Juan."], ["juan", "¿Qué grupo?"]] },
+    { "who": ["juan", "cis"], "lines": [["juan", "Cis, ¿tú mañana trabajas?"], ["cis", "Sí."], ["juan", "¿Y pasado?"], ["cis", "También."], ["juan", "¿Y al otro?"]] },
+    { "who": ["juan", "villa"], "lines": [["juan", "Villa, ¿qué rima con Juan?"], ["villa", "No me tientes, Juan."]] },
+    { "who": ["villa", "alvarito"], "lines": [["villa", "Alvaret, ¿con quién hablas tanto?"], ["alvarito", "Con nadie."], ["villa", "Pásame su Tinder."]] },
+    { "who": ["villa", "cis"], "lines": [["cis", "Villa, ¿qué tal la del Tinder?"], ["villa", "Muy bien, gracias."], ["cis", "Ya ha pasado de ti, ¿no?"], ["villa", "..."]] },
+    { "who": ["alvarito", "ra"], "lines": [["ra", "Alvaret, ¿dónde vas?"], ["alvarito", "Al baño, ahora vengo."], ["ra", "Otra vez."]] },
+    { "who": ["alvarito", "alex"], "lines": [["alex", "Alvarito, suelta el móvil un rato."], ["alvarito", "Es que Erika me está diciendo una cosa."], ["alex", "Erika está aquí al lado."]] },
+    { "who": ["alex", "ra"], "lines": [["alex", "Ra, ¿hacemos un Tricount de esta noche?"], ["ra", "¿Para qué? Si pagas tú."]] },
+    { "who": ["ra", "gregor"], "lines": [["gregor", "Ra, ¿te estás dejando barba?"], ["ra", "Lo intento."], ["gregor", "Se nota que lo intentas."]] },
+    { "who": ["gregor", "felix"], "lines": [["gregor", "Félix, ¿te llevo luego en el i20?"], ["felix", "Ñah, voy andando."], ["gregor", "Vives a dos calles."], ["felix", "Por eso."]] },
+    { "who": ["gregor", "alvarito"], "lines": [["alvarito", "¿Alguien quiere un Monster?"], ["gregor", "¿De qué sabor?"], ["alvarito", "Sardina ahumada."], ["gregor", "Me lo temía."]] },
+    { "who": ["joseja", "felix"], "lines": [["felix", "Joseja, ¿has visto Pasapalabra hoy?"], ["joseja", "Estaba durmiendo al bebé."], ["felix", "Se ha llevado el bote uno de Albacete."], ["joseja", "Es un timo de programa."]] },
+    { "who": ["joseja", "cis"], "lines": [["cis", "Joseja, ¿pádel el domingo?"], ["joseja", "Si el bebé duerme."], ["cis", "O sea, que no."]] },
+    { "who": ["javi", "cis"], "lines": [["javi", "Cis, ¿echamos un pulso?"], ["cis", "No, que mañana curro."], ["javi", "Excusas."]] },
+    { "who": ["javi", "juan"], "lines": [["juan", "Javi, ¿por qué siempre llegas tan tarde?"], ["javi", "Estaba entrenando."], ["juan", "¿A las once y media?"], ["javi", "El músculo no duerme."]] },
+    { "who": ["cis", "alex"], "lines": [["cis", "Alex, ¿un pádel 1 contra 1?"], ["alex", "Después de cenar."], ["cis", "¿Una ensalada o algo?"], ["alex", "Ja. Ja."]] },
+    { "who": ["alex", "felix"], "lines": [["alex", "Félix, mañana madrugamos para ir al chalet."], ["felix", "Ñah."]] },
+    { "who": ["villa", "ra"], "lines": [["villa", "Ra, ¿quiere bolsa?"], ["ra", "¿Qué bolsa?"], ["villa", "Pues eso."]] },
+    { "who": ["joseja", "gregor"], "lines": [["gregor", "Joseja, ¿cabe la sillita del bebé en el i20?"], ["joseja", "Cabe."], ["gregor", "Entonces no entra nadie más."]] },
+    { "who": ["juan", "felix"], "lines": [["juan", "Félix, ¿bajas al final?"], ["felix", "Ya estoy aquí, Juan."], ["juan", "Ah. ¿Y bajas?"]] }
+  ],
+
+  "truc": {
+    "cisGanaVilla": ["¡Federated!"],
+    "jajasPierdeBaza": ["¿Pero quieres jugar en serio? ¡Deja de hacer el idiota!"],
+    "envitPerdidoRisa": ["JAJAJA, ¿y ese envit?", "Ligabas, ¿eh?", "Envit de pobre."],
+    "envitPerdidoPromesa": ["La siguiente tiro la falta.", "Ahora veréis, falta a la próxima."],
+    "raPanoli": ["Panoli.", "Vaya panoli estás hecho.", "Eso lo tira un panoli."],
+    "raPanoliProb": 0.2,
+    "consejo": {
+      "alex": "¡Quiere el envit, que ligo!",
+      "alvarito": "¡Quiere el envit, que ligo!",
+      "villa": "¡Quiere, que voy cargado! Por los jajas.",
+      "javi": "¡Quiere, que voy cargado! Por los jajas.",
+      "cisLleva": "Quiere, que lo llevo.",
+      "cisNoLleva": "Yo no llevo nada, tú verás.",
+      "gregor": "Tranquilo… piénsalo.",
+      "noSaben": "¿Qué han dicho?"
+    }
+  },
+
+  "futbolin": {
+    "golJuan": ["Normal que meta, si tiene futbolín en el chalet.", "Así cualquiera, entrenando en el chalet."],
+    "golVilla": ["Normal que tenga tanta muñeca, no hace más que entrenarla."],
+    "golCis": ["¡Federated!"],
+    "encajaPotra": { "who": ["cis", "alex", "alvarito", "joseja"], "lines": ["Qué potra, no sabes ni cómo lo has hecho."] }
+  },
+
+  "rondas": {
+    "piqueGanador": ["JAJAJAJA, ¡toma!", "¿Esa la querías? Pues no."],
+    "piqueAfectado": ["¡AAAAAAHHH, ES QUE ERES TONTO! ¿NO SABES JUGAR O QUÉ?", "¡¿PERO POR QUÉ ME LA MATAS?!", "¡QUE TÚ NO LA NECESITABAS, ANIMAL!"],
+    "rezo": { "who": ["alex", "ra", "alvarito"], "lines": ["Por favor que alguien la mate…", "Virgencita, que me la maten.", "Matadla, por lo que más queráis."] }
+  }
+}
