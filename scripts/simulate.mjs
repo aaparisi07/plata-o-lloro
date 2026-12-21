@@ -2,15 +2,17 @@
 // Uso: npm run sim            -> resumen de noches completas jugando al azar con el equipo que se va teniendo
 //      npm run sim -- duelos  -> tabla 1 contra 1 de cada personaje contra cada rival
 //      npm run sim -- truc    -> 1000 partidas de truc IA contra IA, con las reglas forced activas
+//      npm run sim -- rondas  -> 1000 partidas de Las Rondas con 3 a 10 jugadores al azar, con las manías activas
 import { readFileSync } from 'node:fs';
 import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets } from '../src/systems/battle.js';
 import { playAI, newGame, options, decide, apply, actor } from '../src/systems/trucEngine.js';
+import { playAI as playRondas } from '../src/systems/rondas.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
 const data = {
   characters: load('characters'), moves: load('moves'), effectiveness: load('effectiveness'),
   rivals: load('rivals'), texts: load('texts'), balance: load('balance'), missions: load('missions'), npcs: load('npcs'),
-  truc: load('truc'), duels: load('duels'),
+  truc: load('truc'), duels: load('duels'), rondas: load('rondas'),
 };
 const ORDER = data.characters.order;
 const MAX = data.balance.maxHp;
@@ -202,6 +204,36 @@ function trucSim() {
   return ok;
 }
 
+// Las Rondas: % de victorias por personaje (victorias / partidas jugadas) y lo que se espera: Félix último y Gregor arriba
+function rondasSim() {
+  const N = Number(process.env.SIM_N) || 1000;
+  const stats = Object.fromEntries(ORDER.map((c) => [c, { games: 0, wins: 0 }]));
+  let deals = 0, players = 0;
+  for (let i = 0; i < N; i++) {
+    const n = 3 + Math.floor(Math.random() * 8);
+    const chars = [...ORDER].sort(() => Math.random() - 0.5).slice(0, n);
+    const g = playRondas(data.rondas, chars);
+    if (!g.over) throw new Error('Una partida de Las Rondas no acaba');
+    chars.forEach((c) => { stats[c].games++; });
+    stats[chars[g.winner]].wins++;
+    deals += g.dealNo; players += n;
+  }
+  console.log(`Las Rondas: ${N} partidas IA contra IA (3 a 10 jugadores al azar, manías activas)\n`);
+  console.log('personaje     manía          ganadas');
+  const rows = ORDER.map((c) => {
+    const s = stats[c];
+    return { c, pct: s.wins / s.games, games: s.games };
+  }).sort((a, b) => b.pct - a.pct);
+  rows.forEach((r) => {
+    console.log(`  ${r.c.padEnd(12)}${(data.rondas.manias[r.c]?.type || '').padEnd(15)}${String(Math.round(r.pct * 100)).padStart(3)}%  (${r.games})`);
+  });
+  console.log(`\nRepartos por partida: ${(deals / N).toFixed(1)}   Jugadores de media: ${(players / N).toFixed(1)}`);
+  const ok = rows[rows.length - 1].c === 'felix' && rows[0].c === 'gregor';
+  console.log(ok ? '\nOK: Félix último y Gregor arriba.' : `\nOJO: último ${rows[rows.length - 1].c}, primero ${rows[0].c}.`);
+  return ok;
+}
+
 if (process.argv[2] === 'duelos') duels();
+else if (process.argv[2] === 'rondas') { if (!rondasSim()) process.exitCode = 1; }
 else if (process.argv[2] === 'truc') { if (!trucSim()) process.exitCode = 1; }
 else if (!nights()) process.exitCode = 1;

@@ -1,0 +1,62 @@
+{
+  "_info": "LAS RONDAS, el minijuego del final (docs/fase3.md, sección 6). Baraja española de 48 (1-12 de 4 palos) + 2 comodines. Orden: 2 < ... < 12 < as < comodín; empate en la baza: gana la que se echó primero. Las manías (manias) se aplican a la máquina y también al jugador: lo prohibido sale en gris con la frase del personaje.",
+  "rules": {
+    "vidas": 2,
+    "ciclo": [5, 4, 3, 2, 1],
+    "comodines": 2,
+    "suits": ["oros", "copas", "espadas", "bastos"]
+  },
+  "suitColors": {"oros": "#d9a400", "copas": "#c0392b", "espadas": "#2f6db5", "bastos": "#3d8b3d"},
+  "ai": {
+    "_info": "IA lógica. Apuesta: as y comodín son baza segura; un 12 cuenta si sois como mucho twelveMax jugadores y un 11 si sois como mucho elevenMax. En la frente dice GANO si cree que tiene más de un 50% de llevar la más alta.",
+    "twelveMax": 5,
+    "elevenMax": 3,
+    "thinkMs": 600,
+    "gregorThinkMs": 1800,
+    "josejaRandom": 0.25,
+    "error": 0.12,
+    "_error": "Los que juegan con la IA lógica se equivocan de vez en cuando (apuestan una de más o de menos, o echan otra carta permitida). Gregor, nunca: juega sin errores."
+  },
+  "manias": {
+    "felix": {"type": "azar", "line": "Ñah, lo que salga."},
+    "juan": {"type": "pique", "line": "¿Que gana Villa? ¿Villa? Ni de broma."},
+    "villa": {"type": "pique", "line": "A Juan y a Cis no les dejo ganar ni una, papi."},
+    "cis": {"type": "pique", "line": "Eso no lo gana. Lo digo yo."},
+    "ra": {"type": "aCero", "line": "Yo voy a cero, hermano. Siempre a cero."},
+    "alex": {"type": "aCero", "line": "Según el Excel, lo óptimo es no ganar nada."},
+    "alvarito": {"type": "aCero", "line": "A cero, que estoy con el móvil."},
+    "javi": {"type": "inconsciente", "line": "¡Ahí va un 7! Por si acaso."},
+    "gregor": {"type": "calma", "line": "Tranquilos… déjame pensar."},
+    "joseja": {"type": "bebe", "line": "Perdón, estaba mirando al bebé."}
+  },
+  "ui": {
+    "title": "LAS RONDAS",
+    "lives": "VIDAS",
+    "bidTitle": "¿Cuántas bazas vas a ganar?",
+    "bidFrente": "¿Ganas o pierdes? (no ves tu carta)",
+    "gano": "GANO",
+    "pierdo": "PIERDO",
+    "says": "{name}: {n}.",
+    "saysFrente": "{name}: ¡{word}!",
+    "forbidden": "No puedes decir {n}: la suma daría {t}.",
+    "deal": "Reparto de {n} carta(s). Abre {name}.",
+    "dealFrente": "La de la frente: ves las de los demás, la tuya no.",
+    "plays": "{name} echa {card}.",
+    "trick": "Baza para {name}.",
+    "yourTurn": "Elige carta y échala con A.",
+    "yourTurnRandom": "A: echar una carta (no eliges).",
+    "loses": "{name} pierde una vida ({b} de {w}).",
+    "out": "¡{name} queda eliminado!",
+    "nobody": "Todos aciertan. Nadie pierde vida.",
+    "allOut": "¡Os quedáis todos a cero a la vez! Nadie se va: una vida para cada uno y se repite el reparto.",
+    "summary": "RESUMEN DEL REPARTO",
+    "next": "A: siguiente reparto",
+    "youOut": "Te han eliminado. Se juega el resto solo: B para acelerar.",
+    "fast": "x4",
+    "winner": "¡Gana {name}!",
+    "end": "A para seguir",
+    "comodin": "COMODÍN",
+    "as": "AS",
+    "joker": "Comodín"
+  }
+}
