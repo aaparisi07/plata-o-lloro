@@ -8,6 +8,8 @@ import { W, H, addText, drawCoin } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
 import { phoneRows } from '../systems/falla.js';
 import { itemDef, usableOnMap } from '../systems/shop.js';
+import { cromos, cromoName, owned, ownedCount, repes, hasSprite, drawCromoIcon } from '../systems/album.js';
+import { save } from '../systems/save.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
@@ -38,6 +40,7 @@ export default class PhoneScene extends Phaser.Scene {
     this.onClose = onClose;
     this.onUse = onUse;
     this.bagSel = 0;
+    this.albumSel = 0;
     this.bagMsg = null;
     this.vote = vote ? { phase: 'poll', sel: 0, onPick: vote.onPick, queue: [] } : null;
     this.tab = 0;
@@ -95,7 +98,7 @@ export default class PhoneScene extends Phaser.Scene {
     const ui = this.ui;
     const priv = this.privateId;
     this.titleText.setText(priv ? charName(priv) : data.chat.group);
-    this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: data.characters.order.length }));
+    this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: 1 + missionList().length }));
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
     this.tabLine.clear();
     if (!priv) {
@@ -392,7 +395,59 @@ export default class PhoneScene extends Phaser.Scene {
     this.content.add(t);
   }
 
-  renderAlbum() {}
+  // ÁLBUM: 20 huecos en 5×4, grises los que faltan; abajo, el nombre y la posición del marcado
+  renderAlbum() {
+    const A = data.modos.album;
+    const list = cromos();
+    this.content.y = 0;
+    this.contentH = 0;
+    this.help.setText(A.ayuda);
+    const viewH = BOTTOM - TOP;
+    const sw = 44, sh = Math.min(48, Math.floor((viewH - 34) / 4)), x0 = PX + (PW - sw * 5) / 2, y0 = TOP + 3;
+    list.forEach((c, i) => {
+      const x = x0 + (i % 5) * sw, y = y0 + Math.floor(i / 5) * sh;
+      const have = owned(c.id), on = i === this.albumSel;
+      const g = this.add.graphics();
+      g.fillStyle(on ? WA.green : 0x2a3942).fillRect(x + 1, y + 1, sw - 2, sh - 2);
+      g.fillStyle(have ? 0x2e5a3a : 0x161e24).fillRect(x + 2, y + 2, sw - 4, sh - 4);
+      this.content.add(g);
+      if (hasSprite(c.id)) {
+        const sp = this.add.sprite(x + sw / 2, y + sh - 3, `${c.id}_mapa`, 1).setOrigin(0.5, 1);
+        if (!have) sp.setTintFill(0x3a3550);
+        this.content.add(sp);
+      } else {
+        const ig = this.add.graphics();
+        drawCromoIcon(ig, c.id, x + sw / 2, y + sh / 2, !have);
+        this.content.add(ig);
+      }
+      const n = save.album[c.id] || 0;
+      if (n > 1) this.content.add(addText(this, x + sw - 3, y + 3, `x${n}`, WA.ink).setOrigin(1, 0));
+    });
+    const c = list[this.albumSel];
+    const iy = y0 + sh * 4 + 3;
+    this.content.add(addText(this, PX + 8, iy, owned(c.id) ? cromoName(c.id) : '???', owned(c.id) ? WA.greenTxt : WA.grey));
+    this.content.add(addText(this, PX + PW - 8, iy, fmt(A.cuenta, { n: ownedCount(), t: list.length }), WA.ink).setOrigin(1, 0));
+    const pos = owned(c.id) ? c.pos : A.falta;
+    const t = addText(this, PX + 8, iy + 11, pos, WA.grey).setWordWrapWidth(PW - 16, true);
+    t.setText(t.getWrappedText(pos).slice(0, 2).join('\n'));
+    this.content.add(t);
+    if (repes()) this.content.add(addText(this, PX + PW - 8, iy + 11, fmt(A.repes, { n: repes() }), WA.grey).setOrigin(1, 0).setVisible(t.height < 12));
+  }
+
+  // en el álbum, ◀ ▶ mueven por la rejilla y solo cambian de pestaña desde los bordes
+  albumKeys() {
+    const n = cromos().length, s0 = this.albumSel, d = input.dir;
+    if (!d) return false;
+    const col = s0 % 5;
+    if ((d === 'left' && col === 0) || (d === 'right' && col === 4)) return false;
+    if (d === 'left') this.albumSel--;
+    if (d === 'right') this.albumSel++;
+    if (d === 'up') this.albumSel = (s0 + n - 5) % n;
+    if (d === 'down') this.albumSel = (s0 + 5) % n;
+    sfx.cursor();
+    this.render();
+    return true;
+  }
 
   updateExtra(tab) {
     if (tab !== 'bag') return;
@@ -448,6 +503,7 @@ export default class PhoneScene extends Phaser.Scene {
       return;
     }
     if (input.b) { this.close(); return; }
+    if (this.tabIds[this.tab] === 'album' && this.albumKeys()) return;
     if (input.dir === 'left' || input.dir === 'right') {
       const n = this.tabs.length;
       this.tab = (this.tab + (input.dir === 'right' ? 1 : n - 1)) % n;

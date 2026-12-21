@@ -5,18 +5,25 @@ import { sfx } from '../systems/sfx.js';
 import { state, resetState, startAs } from '../systems/state.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
+import { albumComplete } from '../systems/album.js';
+
+// los 10 y, con el álbum completo, Marz (docs/fase5.md, sección 4.2)
+const roster = () => [...data.characters.order, ...(albumComplete() ? ['marz'] : [])];
 
 export default class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }
 
   create() {
     const T = data.texts.select;
-    const order = data.characters.order;
+    const order = roster();
+    this.order = order;
+    if (state.sel >= order.length) state.sel = 0;
     this.cameras.main.setBackgroundColor('#22173f');
     addText(this, 12, 6, T.header, COLORS.acc);
 
     this.cards = order.map((id, i) => {
-      const top = 20 + Math.max(0, Math.floor((H - 48 - 20 - 116) / 2)); // la rejilla centrada en el hueco de arriba
+      const rowsH = Math.ceil(order.length / 5) * 56 + 4;
+      const top = 20 + Math.max(0, Math.floor((H - 48 - 20 - rowsH) / 2)); // la rejilla centrada en el hueco de arriba
       const x = 12 + (i % 5) * 61, y = top + Math.floor(i / 5) * 56;
       const frame = this.add.graphics();
       const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
@@ -39,18 +46,19 @@ export default class SelectScene extends Phaser.Scene {
       if (on) c.sprite.play(`${c.id}_andar_down`, true);
       else c.sprite.stop().setFrame(standFrame('down'));
     });
-    const ch = data.characters.characters[data.characters.order[state.sel]];
+    const ch = data.characters.characters[this.order[state.sel]];
     this.special.setText(T.special + ch.special);
     this.desc.setText(ch.specialDesc);
   }
 
   update() {
-    const n = data.characters.order.length, half = Math.ceil(n / 2);
+    const n = this.order.length;
     const d = input.dir;
     if (d) {
       if (d === 'left') state.sel = (state.sel + n - 1) % n;
       if (d === 'right') state.sel = (state.sel + 1) % n;
-      if (d === 'up' || d === 'down') state.sel = (state.sel + half) % n;
+      if (d === 'down') state.sel = state.sel + 5 < n ? state.sel + 5 : state.sel % 5;
+      if (d === 'up') { const s = state.sel - 5; state.sel = s >= 0 ? s : Math.min(n - 1, s + Math.ceil(n / 5) * 5); }
       sfx.cursor();
       this.refresh();
     }
@@ -59,7 +67,7 @@ export default class SelectScene extends Phaser.Scene {
       const sel = state.sel;
       resetState('noche');
       state.sel = sel;
-      startAs(data.characters.order[sel]);
+      startAs(this.order[sel]);
       sfx.confirm();
       this.scene.start('World', { after: 'intro' });
     }

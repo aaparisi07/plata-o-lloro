@@ -61,6 +61,14 @@
       "special": "Ñah, yo paso",
       "specialDesc": "\"Ñah, yo paso.\" Nadie sabe qué hacer.",
       "look": { "hair": "#3b2a1d", "hs": "short", "beard": "short", "shirt": "#8d99ae", "pants": "#2d2d38", "glasses": true }
+    },
+    "marz": {
+      "_info": "Secreto: no está en order. Se desbloquea al completar el álbum de cromos (docs/fase5.md, sección 4.2). Sin misión propia.",
+      "name": "MARZ",
+      "special": "…",
+      "specialDesc": "…",
+      "secret": true,
+      "look": { "hair": "#2a1d14", "hs": "curly", "beard": "short", "shirt": "#ffb703", "pants": "#333333", "earring": true }
     }
   }
 }

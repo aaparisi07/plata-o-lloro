@@ -163,7 +163,7 @@ export default class WorldScene extends Phaser.Scene {
     this.hudPlata.setText(noche ? String(state.plata) : '').setPosition(px + 10, py);
     this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`)
       .setColor(state.time >= parseClock(data.missions.main.lateFrom) ? '#ff5a5a' : COLORS.acc);
-    this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${data.characters.order.length}`);
+    this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${1 + missionList().length}`);
     if (state.final) {
       // camino del bar elegido: con flecha si está en otra zona
       const Z = data.npcs.zones.order;

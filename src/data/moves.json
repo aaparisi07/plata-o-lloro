@@ -53,5 +53,10 @@
     { "id": "nah_yo_paso", "name": "Ñah, yo paso", "desc": "El rival pierde un turno.", "dmg": 8, "effect": "stun", "say": "FÉLIX: \"Ñah, yo paso.\"" },
     { "id": "toreto", "name": "Toreto", "desc": "Embiste con el coche.", "dmg": 26, "say": "¡FÉLIX llega derrapando con el Toreto!" },
     { "id": "cinco_minutos_mas", "name": "Cinco minutos más", "desc": "Se cura durmiendo.", "effect": "heal", "heal": 28, "say": "FÉLIX: \"Cinco minutitos más...\" Se echa una siesta." }
+  ],
+  "marz": [
+    { "id": "mirada_desde_la_esquina", "name": "Mirada desde la esquina", "desc": "El rival pierde un turno.", "dmg": 10, "effect": "stun", "say": "MARZ te mira desde la esquina. \"…\"" },
+    { "id": "aparecer_sin_avisar", "name": "Aparecer sin avisar", "desc": "Daño a lo bruto.", "dmg": 27, "say": "MARZ aparece sin avisar. Nadie le ha visto llegar." },
+    { "id": "silencio_incomodo", "name": "Silencio incómodo", "desc": "Cansa al rival. Baja su ataque.", "dmg": 12, "effect": "weak", "say": "MARZ: \"…\" El silencio dura demasiado." }
   ]
 }

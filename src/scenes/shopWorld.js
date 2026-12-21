@@ -10,6 +10,7 @@ import { W, H, addText, COLORS } from '../systems/dialog.js';
 import { walkableIn, zoneWidth } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
 import { notify } from '../systems/chat.js';
+import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
 
 const near = (a, b, d) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= d;
 
@@ -149,8 +150,42 @@ export const ShopWorld = {
     });
   },
 
-  // cromos: bloque 4 (systems/album.js)
-  openSobre() {},
+  // sobre de cromos: 3 cartas que se dan la vuelta; NUEVO o REPE
+  openSobre() {
+    if (!spend(state, 'cromos')) return;
+    const A = data.modos.album;
+    const { got, completed } = openPack(data.balance.estanco.cromosPorSobre);
+    this.busy = true;
+    this.stopAnims();
+    const cw = 72, ch = 96, gap = 10, x0 = (W - (cw * 3 + gap * 2)) / 2, y = Math.round(H / 2 - ch / 2 - 24);
+    const objs = [this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setScrollFactor(0).setDepth(9690)];
+    objs.push(addText(this, W / 2, y - 16, A.sobre, COLORS.acc).setOrigin(0.5, 0).setScrollFactor(0).setDepth(9701));
+    got.forEach((c, i) => {
+      const x = x0 + i * (cw + gap);
+      const card = this.add.container(x + cw / 2, y + ch / 2).setScrollFactor(0).setDepth(9700).setScale(0, 1);
+      const g = this.add.graphics();
+      g.fillStyle(0x14101e).fillRect(-cw / 2 - 1, -ch / 2 - 1, cw + 2, ch + 2);
+      g.fillStyle(c.nuevo ? 0xffcf3f : 0xb9a9e6).fillRect(-cw / 2, -ch / 2, cw, ch);
+      g.fillStyle(0x2e8b3e).fillRect(-cw / 2 + 4, -ch / 2 + 4, cw - 8, 54);
+      card.add(g);
+      if (hasSprite(c.id)) card.add(this.add.sprite(0, -ch / 2 + 56, `${c.id}_mapa`, 1).setOrigin(0.5, 1).setScale(1.5));
+      else { const ig = this.add.graphics(); drawCromoIcon(ig, c.id, 0, -ch / 2 + 32); ig.setScale(1); card.add(ig); }
+      const nm = addText(this, 0, ch / 2 - 34, cromoName(c.id), COLORS.dark).setOrigin(0.5, 0);
+      if (nm.width > cw - 6) nm.setScale((cw - 6) / nm.width);
+      card.add(nm);
+      card.add(addText(this, 0, ch / 2 - 18, c.nuevo ? A.nuevo : A.repe, c.nuevo ? '#2e8b3e' : '#6b5f8a').setOrigin(0.5, 0));
+      objs.push(card);
+      this.tweens.add({ targets: card, scaleX: 1, delay: 250 + i * 450, duration: 260, onStart: () => sfx.page() });
+    });
+    this.time.delayedCall(250 + 3 * 450 + 400, () => {
+      this.busy = false;
+      const pages = [];
+      if (completed) { sfx.fanfare(); pages.push(['', A.completo], ['', data.minijuegos.marzSecreto.desbloqueo]); }
+      const nuevos = got.filter((c) => c.nuevo).length;
+      pages.unshift(['', got.map((c) => `${cromoName(c.id)}${c.nuevo ? '' : ` (${A.repe})`}`).join(', ') + (nuevos ? '.' : `. ${A.todoRepes}`)]);
+      this.dialog(pages, () => objs.forEach((o) => o.destroy()));
+    });
+  },
 
   // la quiniela sale en el chat antes de Las Rondas: +30 si aciertas
   quinielaPages() {

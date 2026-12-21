@@ -23,7 +23,7 @@ export default class BootScene extends Phaser.Scene {
     }
     // sprites de combate: de espaldas los jugables, de frente también los rivales con sprite propio
     for (const id of FRONT_IDS) this.load.image(`${id}_frente`, `sprites/${id}_frente.png`);
-    for (const id of data.characters.order) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`);
+    for (const id of [...data.characters.order, 'marz']) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`); // Marz: secreto del álbum
     // fotos reales de los combates, si las hay (systems/photos.js)
     loadPhotos(this);
     this.load.image('tiles_marxalenes', 'tiles/marxalenes.png');

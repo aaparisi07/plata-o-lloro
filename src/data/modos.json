@@ -122,6 +122,9 @@
     "sobre": "Sobre de cromos:",
     "nuevo": "NUEVO",
     "repe": "REPE",
+    "todoRepes": "Todo repes.",
+    "falta": "Te falta este.",
+    "ayuda": "^v<> mover   < > en los bordes: pestaña",
     "nombres": { "i20": "EL i20", "carpa": "LA CARPA", "chinocarpa": "CHINO CARPA", "rioja": "EL RIOJA", "paella59": "PAELLA 59", "rinoseronte": "RINOSERONTE" },
     "completo": "¡ÁLBUM COMPLETO!"
   },

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state, resetState } from '../systems/state.js';
+import { state, resetState, missionList } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
 import { clearToasts } from '../systems/chat.js';
@@ -33,7 +33,7 @@ export default class EndScene extends Phaser.Scene {
       if (id === state.winner) this.tweens.add({ targets: s, y: 90 + oy, yoyo: true, repeat: -1, duration: 260 });
     });
 
-    addText(this, 12, 102 + oy, fmt(F.endCount, { n: state.rec.length, total: data.characters.order.length - 1 }), COLORS.soft);
+    addText(this, 12, 102 + oy, fmt(F.endCount, { n: state.rec.length, total: missionList().length }), COLORS.soft);
 
     // lo que se dice en el grupo al acabar
     const msgs = state.chat.slice(state.endChatFrom).slice(-6);
