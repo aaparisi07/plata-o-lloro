@@ -25,6 +25,31 @@
     "pulsaciones": 3, "ventanaMs": 500,
     "line": "¡MOLINILLO! Eso no vale."
   },
+  "barra": {
+    "_info": "La barra de timing: un marcador va y viene. 'perfecto' y 'bien' son lo lejos del centro que cuenta como tal (0 = centro, 1 = borde). periodoMs = ida y vuelta.",
+    "periodoMs": 1100, "perfecto": 0.12, "bien": 0.4,
+    "aiTiming": { "perfecto": 0.25, "bien": 0.5, "mal": 0.25 }
+  },
+  "chutesPorBola": 4,
+  "ui": {
+    "title": "FUTBOLÍN EN LA CARPA",
+    "teams": ["VOSOTROS", "ELLOS"],
+    "roles": { "fwd": "DELANTERO", "gk": "PORTERO" },
+    "ball": "BOLA {n}/{t}",
+    "golden": "BOLA DE ORO",
+    "shoots": "Chuta {name}…",
+    "pressShoot": "¡A para chutar!",
+    "pressSave": "¡A para parar!",
+    "timing": { "perfecto": "¡PERFECTO!", "bien": "BIEN", "mal": "MAL" },
+    "chance": "{p}% de gol",
+    "lost": "Cuatro chutes y nada. Bola perdida.",
+    "goldenStart": "Empate. Sale la bola de oro: el que marque, gana.",
+    "freeKick": "Falta: tiro libre para ellos, sin portero que valga.",
+    "start": "A para sacar",
+    "end": "A para salir",
+    "pickRole": "¿Dónde te pones?",
+    "matchup": "{a} y {b} contra {c} y {d}."
+  },
   "lines": {
     "golJuan": ["Juan: \"¿Otra? ¿Jugamos otra?\"", "Juan: \"¿Has visto eso? ¿Lo has visto?\""],
     "gol": ["¡GOOOOL!", "¡Dentro!", "A la red."],

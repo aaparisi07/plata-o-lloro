@@ -12,6 +12,7 @@ import BattleScene from './scenes/BattleScene.js';
 import DialogScene from './scenes/DialogScene.js';
 import EndScene from './scenes/EndScene.js';
 import TrucScene from './scenes/TrucScene.js';
+import FutbolinScene from './scenes/FutbolinScene.js';
 import PhoneScene from './scenes/PhoneScene.js';
 import { setupChat } from './systems/chat.js';
 
@@ -33,7 +34,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, PhoneScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, PhoneScene, DialogScene, EndScene],
   });
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
