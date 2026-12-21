@@ -61,10 +61,20 @@
   "ai": {
     "_info": "Personalidades. Las reglas 'forced' se cumplen SIEMPRE; lo demás lo decide la IA base (fuerza de mano).",
     "base": {"thinkMs": 700, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
-    "alex": {"forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Llevo envit. Siempre llevo envit."},
-    "alvarito": {"forced": "envitSiLiga", "bluffEnvitSinLigar": 0.3, "line": "Envido. Espera que miro el móvil… sí, envido."},
-    "villa": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas."},
-    "javi": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas."},
+    "alex": {
+      "forced": "envitSiLiga",
+      "bluffEnvitSinLigar": 0.3,
+      "line": "Llevo envit. Siempre llevo envit.",
+      "quieroLine": "¡Quiero! Que yo ligo."
+    },
+    "alvarito": {
+      "forced": "envitSiLiga",
+      "bluffEnvitSinLigar": 0.3,
+      "line": "Envido. Espera que miro el móvil… sí, envido.",
+      "quieroLine": "¡Quiero! Que yo ligo."
+    },
+    "villa": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas.", "quieroLine": "¡Quiero! Por los jajas."},
+    "javi": {"forced": "trucSiempre", "retrucProb": 0.5, "line": "Truque. Por los jajas.", "quieroLine": "¡Quiero! Por los jajas."},
     "cis": {
       "forced": "nuncaMiente",
       "goodHandProb": 0.6,
@@ -153,6 +163,25 @@
     "rivalsAre": "Enfrente: {a} y {b}.",
     "piedras": "PIEDRAS",
     "camas": "CAMAS",
-    "handTie": "Empate en la mano. Ni para ti ni para CIS."
+    "handTie": "Empate en la mano. Ni para ti ni para CIS.",
+    "bazas": "BAZAS {a}-{b}",
+    "pardaRule1": "Parda en la 1ª: gana quien gane la 2ª.",
+    "pardaRule2": "Parda tras ganar la 1ª: es de quien ganó la 1ª.",
+    "sumTruc": "Truc: {team} (+{n})",
+    "sumTrucJocFora": "Truc: {team} (JOC FORA)",
+    "sumEnvit": "Envit: {team} (+{n})",
+    "sumEnvitNone": "Envit: no se ha jugado",
+    "sumEnvitOf": "{name} {n}",
+    "cheatButton": "Sumarme 3 piedras",
+    "cheatOk": "Nadie se ha dado cuenta. +3 piedras para NOSOTROS.",
+    "cheatCaught": "¡Tramposo! Te han pillado. La mano que viene te comes tres cuatros.",
+    "cheatDone": "Ya has hecho trampa en esta mano.",
+    "sumEnvitNo": "Envit: {team} (+{n}, no quisieron)",
+    "stones": ["piedra", "piedras"]
+  },
+  "trampa": {
+    "_info": "Botón \"Sumarme 3 piedras\" del resumen de cada mano (docs/fase3.md, sección 4). Solo el jugador; la máquina nunca hace trampa. Si te pillan, la mano siguiente te tocan tres cuatros.",
+    "prob": 0.2,
+    "piedras": 3
   }
 }

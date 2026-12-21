@@ -91,10 +91,18 @@ function deal(g) {
   const want = cisSeat >= 0 ? rng() < g.profiles[cisSeat].goodHandProb : null;
   let hands;
   for (let tries = 0; tries < 200; tries++) {
-    const deck = shuffle(truc.deck.map((c, i) => ({ ...c, id: i })), rng);
+    let deck = shuffle(truc.deck.map((c, i) => ({ ...c, id: i })), rng);
+    // trampa pillada: la mano siguiente al jugador le tocan tres cuatros
+    let fours = null;
+    if (g.penalty) {
+      fours = deck.filter((c) => c.rank === 4).slice(0, 3);
+      deck = deck.filter((c) => !fours.includes(c));
+    }
     hands = g.chars.map((_, s) => deck.slice(s * 3, s * 3 + 3));
+    if (fours) hands = [fours, ...hands.slice(0, g.n - 1)];
     if (want === null || cisGood(hands[cisSeat], truc) === want) break;
   }
+  g.penalty = false;
   return hands;
 }
 
@@ -148,6 +156,38 @@ function aiSenya(g, s) {
     return { card: h.power[s] >= 30 ? 'cec' : '1espadas', envit: null, fake: true };
   }
   return { ...real, fake: false };
+}
+
+// Quién contesta una apuesta de la pareja contraria (docs/fase3.md, sección 4): puede contestar cualquiera de la pareja.
+// - En la pareja del jugador contesta él, salvo que la regla forced de su compañero le obligue a querer
+//   (Villa: "¡Quiero! Por los jajas"); entonces se adelanta el compañero.
+// - En una pareja de la máquina contesta el que lleva mejor mano, pero si a uno su regla le obliga, contesta ese.
+function obligedToAccept(g, seat, kind) {
+  const h = g.hand;
+  const slot = kind === 'envit' ? h.envit : h.truc;
+  const prev = slot.responder;
+  slot.responder = seat;
+  const o = options(g, seat);
+  slot.responder = prev;
+  return o.mode === kind && o.actions.some((a) => a.type === 'noquiero') && !o.actions.find((a) => a.type === 'noquiero').enabled;
+}
+
+function pickResponder(g, team, kind) {
+  if (g.n === 2) return team === 0 ? 0 : 1;
+  const h = g.hand;
+  const [a, b] = team === 0 ? [0, 2] : [1, 3];
+  if (team === 0) {
+    if (obligedToAccept(g, 2, kind) && !obligedToAccept(g, 0, kind)) {
+      const p = g.profiles[2];
+      if (p.quieroLine) log(g, `${name(g, 2)}: ${p.quieroLine}`);
+      return 2;
+    }
+    return 0;
+  }
+  const fa = obligedToAccept(g, a, kind), fb = obligedToAccept(g, b, kind);
+  if (fa !== fb) return fa ? a : b;
+  const val = (s) => (kind === 'envit' ? h.envitVal[s] : h.power[s]);
+  return val(a) >= val(b) ? a : b;
 }
 
 // quién tiene que decidir ahora
@@ -321,13 +361,15 @@ export function apply(g, seat, action) {
       const prev = h.envit.state === 'pending' ? h.envit.seq : null;
       let seq = a.type;
       if (a.type === 'falta') seq = prev === 'torno' ? 'faltaTrasTorno' : prev === 'envido' ? 'faltaTrasEnvido' : 'faltaDirecta';
-      Object.assign(h.envit, { state: 'pending', seq, caller: seat, responder: next(g, seat) });
+      Object.assign(h.envit, { state: 'pending', seq, caller: seat, responder: null });
+      h.envit.responder = pickResponder(g, 1 - team, 'envit');
       log(g, a.type === 'falta' ? U.falta : U[a.type], { name: name(g, seat) });
       break;
     }
     case 'truc': {
       if (h.truc.pending) h.truc.accepted = h.truc.level; // subir es aceptar lo anterior
-      Object.assign(h.truc, { level: a.level, pending: true, caller: seat, responder: next(g, seat) });
+      Object.assign(h.truc, { level: a.level, pending: true, caller: seat, responder: null });
+      h.truc.responder = pickResponder(g, 1 - team, 'truc');
       log(g, U.truc[a.level - 1], { name: name(g, seat) });
       break;
     }
@@ -449,10 +491,12 @@ function endHand(g, trucWinner) {
     log(g, U.envitShow, { name: name(g, s), n: best });
     const n = stonesFor(g, truc.rules.envit[h.envit.seq].quiero);
     log(g, U.envitWin, { n, team: U.teams[teamOf(s)] });
+    h.envitRes = { team: teamOf(s), n };
     closed = addStones(g, teamOf(s), n);
   } else if (h.envit.state === 'rejected') {
     const n = truc.rules.envit[h.envit.seq].no;
     log(g, U.envitNo, { n, team: U.teams[teamOf(h.envit.caller)] });
+    h.envitRes = { team: teamOf(h.envit.caller), n, no: true };
     closed = addStones(g, teamOf(h.envit.caller), n);
   }
   // 2) el truc
@@ -462,10 +506,13 @@ function endHand(g, trucWinner) {
     g.jocFora = true;
     log(g, truc.lines.jocForaQuiero);
     h.stones[trucWinner] += 1;
+    h.trucRes = { team: trucWinner, jocFora: true };
     if (!g.singleHand) { g.camas[trucWinner] = truc.rules.camasParaGanar; g.over = true; g.winner = trucWinner; }
   } else {
     const n = !key ? 1 : h.truc.rejected ? truc.rules.truc[key].no : truc.rules.truc[key].quiero;
     log(g, h.truc.rejected ? U.trucNo : U.trucWin, { n, team: U.teams[trucWinner] });
+    // si el envit ya ha cerrado la cama, las piedras del truc no cuentan
+    h.trucRes = { team: trucWinner, n: closed ? 0 : n };
     if (!closed) addStones(g, trucWinner, n);
   }
   // Ra y Cis enseñan las cartas
@@ -477,6 +524,31 @@ function endHand(g, trucWinner) {
     g.over = true;
     g.winner = h.stones[0] === h.stones[1] ? null : h.stones[0] > h.stones[1] ? 0 : 1;
   }
+}
+
+// Marcador de bazas de la mano: [nosotros, ellos]; cada uno con sus bazas ganadas o "P" si solo ha habido pardas
+export function bazaScore(g) {
+  const r = g.hand.results;
+  const pardas = r.includes('P');
+  return [0, 1].map((t) => {
+    const n = r.filter((x) => x === t).length;
+    return n === 0 && pardas ? 'P' : String(n);
+  });
+}
+
+// Trampa del jugador en el resumen de la mano: "Sumarme 3 piedras" (la máquina nunca hace trampa).
+// Si no te pillan, +3 a tu pareja; si te pillan, nada y la mano siguiente te tocan tres cuatros.
+export function cheat(g) {
+  const C = g.truc.trampa;
+  const h = g.hand;
+  if (!h.done || g.over || h.cheated) return null;
+  h.cheated = true;
+  if (g.rng() < C.prob) {
+    addStones(g, 0, C.piedras);
+    return { ok: true };
+  }
+  g.penalty = true;
+  return { ok: false };
 }
 
 export function nextHand(g) {
