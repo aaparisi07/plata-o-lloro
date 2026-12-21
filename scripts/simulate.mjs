@@ -9,7 +9,7 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, imp
 const data = {
   characters: load('characters'), moves: load('moves'), effectiveness: load('effectiveness'),
   rivals: load('rivals'), texts: load('texts'), balance: load('balance'), missions: load('missions'), npcs: load('npcs'),
-  truc: load('truc'),
+  truc: load('truc'), duels: load('duels'),
 };
 const ORDER = data.characters.order;
 const MAX = data.balance.maxHp;
@@ -100,9 +100,9 @@ function night(me, policy = randomAction, beforeFight = null) {
     const opts = {};
     if (data.rivals[rival].special === 'truquet') {
       const { mine, cis } = deal(data.truc);
-      const r = compare(pick(mine), pick(cis), data.truc);
-      if (r === 'lose') opts.patiencePenalty = data.truc.loseCost;
-      if (r === 'win') opts.foeDmgMult = 1 + data.truc.winFoeDmgBonus;
+      const r = compare(pick(mine), pick(cis));
+      if (r === 'lose') opts.patiencePenalty = data.truc.cisTruquet.loseCost;
+      if (r === 'win') opts.foeDmgMult = 1 + data.truc.cisTruquet.winFoeDmgBonus;
     }
     if (beforeFight) beforeFight(rival, team);
     const size = team.length;

@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import {
-  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, fmt,
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, fmt,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 
@@ -59,8 +59,9 @@ export default class BattleScene extends Phaser.Scene {
     this.tw = new TypeWriter(this, 14, H - 41, W - 28, 3, 78);
     this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
     this.rootTexts = TB.menu.map((_, i) => addText(this, 14 + i * 92, H - 41, ''));
-    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14 + (i % 2) * 152, H - 45 + (i >> 1) * 14, ''));
-    this.menuDesc = addText(this, 14, H - 18, '', COLORS.soft);
+    // los ataques de duelo tienen nombres largos: van en lista, uno por línea
+    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 46 + i * 10, ''));
+    this.menuDesc = addText(this, 14, H - 16, '', COLORS.soft);
 
     // panel del equipo
     this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -108,7 +109,7 @@ export default class BattleScene extends Phaser.Scene {
       const on = this.root === i;
       t.setText((on ? '▶ ' : '  ') + TB.menu[i]).setColor(on ? COLORS.acc : COLORS.ink);
     });
-    const moves = data.moves[activeMember(this.b).id];
+    const moves = movesOf(this.b, data);
     this.moveTexts.forEach((t, i) => {
       t.setVisible(m === 'moves');
       const on = this.moveSel === i;
@@ -152,7 +153,13 @@ export default class BattleScene extends Phaser.Scene {
   // ---------- flujo ----------
 
   say(msgs, after) {
-    this.queue = msgs.slice();
+    // las frases largas (algunas de duels.json) se parten en varias cajas de 3 líneas
+    this.queue = msgs.flatMap((m) => {
+      const lines = this.tw.text.getWrappedText(m);
+      const pages = [];
+      for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3).join(' '));
+      return pages.length ? pages : [m];
+    });
     this.after = after;
     this.mode = 'msg';
     this.showMenus();
@@ -246,8 +253,8 @@ export default class BattleScene extends Phaser.Scene {
         return;
       }
       case 'moves': {
-        if (d === 'left' || d === 'right') { const n = this.moveSel ^ 1; if (n < 3) { this.moveSel = n; sfx.cursor(); this.showMenus(); } }
-        if (d === 'up' || d === 'down') { const n = this.moveSel ^ 2; if (n < 3) { this.moveSel = n; sfx.cursor(); this.showMenus(); } }
+        if (d === 'up') { this.moveSel = (this.moveSel + 2) % 3; sfx.cursor(); this.showMenus(); }
+        if (d === 'down') { this.moveSel = (this.moveSel + 1) % 3; sfx.cursor(); this.showMenus(); }
         if (input.b) { this.mode = 'root'; this.showMenus(); return; }
         if (input.a) { sfx.confirm(); this.apply(playerTurn(this.b, this.moveSel, data)); }
         return;

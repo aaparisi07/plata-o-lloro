@@ -1,7 +1,7 @@
 {
   "_info": "Combates. hp = Pereza inicial (ver balance.json para el extra por amigo del equipo). 'ai' es la lista de acciones del rival: primero se mira si alguna con 'if' se cumple (foeHpBelow = Pereza por debajo de X; flag = el rival tiene esa marca puesta); 'once' = solo una vez por combate. Si no, se elige al azar según 'weight'. dmg: número o [mín, máx]. chance: probabilidad de que salga bien (si no, se muestra failMsg). effect: stunYou (pierdes el turno), weakYou (bajas tu ataque), blindYou (50% de fallar tu siguiente ataque), confuseYou (50% de perder tu turno), missYou (tu siguiente ataque falla), dodge (su siguiente golpe recibido no le llega), guard (recibe la mitad en el siguiente golpe). target 'all' = daño a todo el equipo. sets / clears = marcas del rival. {pick} = frase al azar de 'pick'. aiOf / effectivenessOf = usa la IA o la tabla de eficacia de otro rival. sprite = id del PNG.",
   "juan": {
-    "hp": 135,
+    "hp": 80,
     "intro": [
       ["JUAN", "¡Ey! ¿A qué hora bajáis? ¿Dónde? ¿Quiénes vais?"],
       ["JUAN", "¿Cenáis allí o de casa? ¿Y se puede aparcar?"]
@@ -26,7 +26,7 @@
     ]
   },
   "alvarito": {
-    "hp": 100,
+    "hp": 90,
     "intro": [
       ["ALVARITO", "..."],
       ["ALVARITO", "¿Eh? Sí, sí, te escucho."],
@@ -47,7 +47,7 @@
     ]
   },
   "ra": {
-    "hp": 100,
+    "hp": 85,
     "intro": [
       ["RA", "¿Has visto el vídeo del oso contra el tigre?"],
       ["RA", "Espera, espera, que te lo pongo. Son solo 12 minutos."]
@@ -66,7 +66,7 @@
     ]
   },
   "villa": {
-    "hp": 120,
+    "hp": 75,
     "intro": [
       ["VILLA", "¿Que si bajo? Si me lo pides, te lo rimo."],
       ["VILLA", "\"¿Bajas tú?\" ¡Pues baja el iglú! ...ya, ya, la estoy afinando."]
@@ -86,7 +86,7 @@
     ]
   },
   "cis": {
-    "hp": 115,
+    "hp": 75,
     "special": "truquet",
     "intro": [
       ["CIS", "Hoy he hecho 12 horas. Y mañana entro a las 8."],
@@ -106,7 +106,7 @@
     ]
   },
   "gregor": {
-    "hp": 120,
+    "hp": 75,
     "intro": [
       ["GREGOR", "¿Has visto mi i20 nuevo?"],
       ["GREGOR", "Está recién lavado. No lo toques."]
@@ -125,7 +125,7 @@
     ]
   },
   "felix": {
-    "hp": 80,
+    "hp": 70,
     "intro": [
       ["FÉLIX", "Ñah, yo paso."],
       ["FÉLIX", "..."],
@@ -145,7 +145,7 @@
     ]
   },
   "javi": {
-    "hp": 60,
+    "hp": 65,
     "intro": [["JAVI", "Ey."]],
     "appear": "¡JAVI APARECE SIN AVISAR!",
     "ai": [
@@ -161,7 +161,7 @@
     ]
   },
   "joseja": {
-    "hp": 85,
+    "hp": 75,
     "special": "escondite",
     "intro": [["JOSEJA", "Vale, vale. 10 minutos, que el bebé duerme."]],
     "appear": "¡POR FIN VES A JOSEJA!",
@@ -179,7 +179,7 @@
     ]
   },
   "alex": {
-    "hp": 65,
+    "hp": 100,
     "intro": [
       ["ALEX", "El Levante ha vuelto a Primera. Lo dejo aquí caer."],
       ["ALEX", "Y el que diga lo contrario, que lo discutamos en el Chino."]
@@ -200,7 +200,7 @@
   "juan_valencia": {
     "name": "JUAN VCF",
     "sprite": "juan_valencia",
-    "hp": 155,
+    "hp": 100,
     "aiOf": "juan",
     "effectivenessOf": "juan",
     "intro": [

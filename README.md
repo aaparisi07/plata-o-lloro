@@ -30,6 +30,7 @@ Cada push a `main` se publica solo en GitHub Pages (`.github/workflows/deploy.ym
 | Qué | Dónde |
 |---|---|
 | Textos, ataques, eficacias, rivales, NPCs, misión | `src/data/*.json` |
+| Ataques de cada duelo (los 45 piques, con eficacia y fx) y rimas de Villa | `src/data/duels.json` |
 | Mensajes del grupo de WhatsApp y chats privados | `src/data/chat.json` |
 | Truquet de Cis (baraja y jerarquía) | `src/data/truc.json` |
 | Números del combate y del reloj (fallo, Respirar, Pereza por amigo, minutos...) | `src/data/balance.json` |

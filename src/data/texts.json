@@ -29,6 +29,23 @@
       "confuse": "{rival} sigue liado con los bizums. Pierde el turno.",
       "blind": "{rival} sigue deslumbrado por las sandalias. Falla."
     },
+    "villaRhyme": "VILLA: \"¿Ganas {n}? {rima}\"",
+    "foeMissed": "...pero a {rival} le sale fatal. Falla.",
+    "fx": {
+      "foeHeal": "{name} recupera {n}. Le ha salido por la culata.",
+      "selfHeal": "{name} recupera {n} de paso.",
+      "foeRage": "{name} se pica. Su siguiente ataque va a doler más.",
+      "skipTurn": "{name} se queda sin turno.",
+      "nextMiss": "El siguiente ataque de {name} va a fallar."
+    },
+    "duelDesc": {
+      "plain": "Pique a medida contra este rival.",
+      "villaRhyme": "Rima con lo último que ha ganado.",
+      "selfHeal": "Y de paso recupera {n}.",
+      "skipTurn": "Puede dejarle sin turno.",
+      "nextMiss": "Su siguiente ataque fallará.",
+      "foeRage": "Duele, pero le pica."
+    },
     "awayFail": "Pero ya no cuela: le han pillado detrás de un contenedor.",
     "awayReturn": ["...", "¡JOSEJA reaparece con el bebé en brazos!", "{rival} no puede decir que no a eso. ¡Es muy eficaz!"],
     "shield": "...pero no te llega. Ni te enteras.",

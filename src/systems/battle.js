@@ -26,6 +26,110 @@ export function rivalDef(id, data) {
 
 export const nameOf = (id, data) => data.characters.characters[id]?.name || id.toUpperCase();
 
+// ---------- duelos (src/data/duels.json) ----------
+// Cada duelo "a|b" vale en los dos sentidos y trae los 3 ataques de cada uno contra el otro,
+// con su eficacia (2 / 1 / 0.5), su frase y sus fx. Juan versión Valencia usa los de Juan.
+const charOf = (id, data) => (data.characters.characters[id] ? id : data.rivals[id]?.aiOf || id);
+
+export function duelMoves(attacker, target, data) {
+  const a = charOf(attacker, data), t = charOf(target, data);
+  const d = data.duels && (data.duels[`${a}|${t}`] || data.duels[`${t}|${a}`]);
+  return d && d[a] ? d[a] : null;
+}
+
+const FX_ORDER = ['villaRhyme', 'selfHeal', 'skipTurn', 'nextMiss', 'foeRage'];
+
+// Lo que sale en ATACAR: los ataques del duelo contra este rival o, si no hay duelo, los de moves.json.
+export function movesOf(b, data) {
+  const id = activeMember(b).id;
+  const duel = duelMoves(id, b.rivalId, data);
+  if (!duel) return data.moves[id];
+  const D = data.texts.battle.duelDesc;
+  return duel.map((m) => {
+    const k = FX_ORDER.find((f) => m.fx && m.fx[f] !== undefined);
+    return { ...m, name: m.n, duel: true, desc: fmt(D[k] || D.plain, { n: m.fx && m.fx[k] }) };
+  });
+}
+
+// Villa rima con la última cifra de lo último que ha ganado el otro (o de su Paciencia/Pereza si no ha ganado nada).
+function rhymeLine(b, target, data) {
+  const n = b.gain[target] ?? (target === 'foe' ? b.foe.hp : activeMember(b).hp);
+  return fmt(data.texts.battle.villaRhyme, { n, rima: data.duels._villaRhymes[String(n % 10)] });
+}
+
+// Un ataque de duelo. side: quién ataca ('me' = tu amigo en pista, 'foe' = el rival).
+function duelHit(b, m, side, data, rng) {
+  const T = data.texts.battle;
+  const B = data.balance;
+  const me = activeMember(b);
+  const R = b.def.name;
+  const meName = nameOf(me.id, data);
+  const other = side === 'me' ? 'foe' : 'me';
+  const msg = [m.say];
+  if (m.fx && m.fx.villaRhyme) msg.push(rhymeLine(b, other, data));
+  const fail = (text) => { msg.push(text); return { msg, hit: null }; };
+
+  if (side === 'me') {
+    if (b.my.miss) { b.my.miss = false; return fail(T.missYou); }
+    if (b.my.blind) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
+    if (rng() < B.missChance) return fail(T.miss);
+    if (b.foeShield) { b.foeShield = false; return fail(fmt(T.foeDodged, { rival: R })); }
+  } else {
+    if (b.foeMiss) { b.foeMiss = false; return fail(fmt(T.foeMissed, { rival: R })); }
+    if (b.shield) { b.shield = false; return fail(T.shield); }
+    if (rng() < B.missChance) return fail(fmt(T.foeMissed, { rival: R }));
+  }
+
+  if (m.why) msg.push(m.why);
+  if (m.eff > 1) msg.push(T.superEffective);
+  else if (m.eff < 1) msg.push(T.notEffective);
+
+  // fx antes del daño, para que una curación "por la culata" no resucite a nadie
+  const fx = m.fx || {};
+  const names = { me: meName, foe: R };
+  const heal = (who, n) => {
+    if (who === 'foe') b.foe.hp = Math.min(b.foe.max, b.foe.hp + n);
+    else me.hp = Math.min(B.maxHp, me.hp + n);
+    b.gain[who] = n;
+  };
+  if (fx.foeHeal) { heal(other, fx.foeHeal); msg.push(fmt(T.fx.foeHeal, { name: names[other], n: fx.foeHeal })); }
+  if (fx.selfHeal) { heal(side, fx.selfHeal); msg.push(fmt(T.fx.selfHeal, { name: names[side], n: fx.selfHeal })); }
+  if (fx.foeRage) {
+    if (side === 'me') b.foeRage = true; else b.my.rage = true;
+    msg.push(fmt(T.fx.foeRage, { name: names[other] }));
+  }
+  if (fx.skipTurn) {
+    if (side === 'me') b.stun = true; else b.my.stun = true;
+    msg.push(fmt(T.fx.skipTurn, { name: names[other] }));
+  }
+  if (fx.nextMiss) {
+    if (side === 'me') b.foeMiss = true; else b.my.miss = true;
+    msg.push(fmt(T.fx.nextMiss, { name: names[other] }));
+  }
+
+  const [lo, hi] = B.damageVariance;
+  let d = B.duelDmg * m.eff * (lo + rng() * (hi - lo));
+  if (side === 'me') {
+    if (b.boost) { d *= B.boostMultiplier; b.boost = false; }
+    if (b.my.rage) { d *= B.rageMultiplier; b.my.rage = false; }
+    if (b.my.weak) { d *= B.weakMultiplier; b.my.weak--; }
+    if (b.foeGuard) { d *= B.guardMultiplier; b.foeGuard = false; }
+  } else {
+    d *= b.foeDmgMult;
+    if (b.foeRage) { d *= B.rageMultiplier; b.foeRage = false; }
+    if (b.weak) { d *= B.weakMultiplier; b.weak--; }
+    if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
+  }
+  d = Math.max(1, Math.round(d));
+  if (side === 'me') {
+    b.foe.hp = Math.max(0, b.foe.hp - d);
+    return { msg, hit: 'foe' };
+  }
+  me.hp = Math.max(0, me.hp - d);
+  msg.push(fmt(T.hurt, { n: d, name: meName }));
+  return { msg, hit: 'me' };
+}
+
 // Pereza inicial: la del rival más un extra por cada amigo del equipo además del primero.
 export function foeMaxHp(def, teamSize, data) {
   return Math.round(def.hp + data.balance.foeHpPerFriend * Math.max(0, teamSize - 1));
@@ -48,9 +152,10 @@ export function createBattle(rivalId, team, data, opts = {}) {
     shield: false, guard: false, boost: false,
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
-    foeShield: false, foeGuard: false,
+    foeShield: false, foeGuard: false, foeMiss: false, foeRage: false,
+    gain: { foe: null, me: null }, // lo último que ha recuperado cada lado (para las rimas de Villa)
     // a ti (se pierden al cambiar de amigo). weak cuenta los ataques que quedan flojos
-    my: { stun: false, weak: false, blind: false, confuse: false, miss: false },
+    my: { stun: false, weak: false, blind: false, confuse: false, miss: false, rage: false },
   };
   // empieza el primero que tenga Paciencia
   b.active = Math.max(0, team.findIndex((m) => m.hp > 0));
@@ -67,7 +172,8 @@ export const switchTargets = (b) => b.team.map((_, i) => i).filter((i) => canSwi
 
 function resetMySide(b) {
   b.shield = false; b.guard = false; b.boost = false;
-  b.my = { stun: false, weak: false, blind: false, confuse: false, miss: false };
+  b.my = { stun: false, weak: false, blind: false, confuse: false, miss: false, rage: false };
+  b.gain.me = null;
 }
 
 // Si el que está en pista se ha quedado sin Paciencia: se va a casa.
@@ -120,10 +226,17 @@ export function playerTurn(b, action, data, rng = Math.random) {
     if (b.breath <= 0) return { msg: [T.noBreath], hit: null, next: 'menu' };
     b.breath--;
     me.hp = Math.min(B.maxHp, me.hp + B.breathHeal);
+    b.gain.me = B.breathHeal;
     return { msg: T.breatheUse.map((s) => fmt(s, { n: B.breathHeal })), hit: null, next: 'foe' };
   }
 
-  const mv = data.moves[me.id][action];
+  const list = movesOf(b, data);
+  if (list[action] && list[action].duel) {
+    const r = duelHit(b, list[action], 'me', data, rng);
+    return { ...r, next: nextAfterPlayer(b, r.msg, data) };
+  }
+
+  const mv = list[action];
   const R = b.def.name;
   const say = (mv.sayByRival && mv.sayByRival[b.rivalId]) || mv.say;
   const msg = [say];
@@ -131,6 +244,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
 
   if (e === 'heal' || e === 'boost') {
     me.hp = Math.min(B.maxHp, me.hp + mv.heal);
+    b.gain.me = mv.heal;
     msg.push(fmt(T.heal, { n: mv.heal }));
     if (e === 'boost') { b.boost = true; msg.push(T.boost); }
   }
@@ -183,7 +297,8 @@ export function playerTurn(b, action, data, rng = Math.random) {
   return { msg, hit, next: nextAfterPlayer(b, msg, data) };
 }
 
-function pickAction(b, ai, rng) {
+// conditionalOnly: solo mira las acciones con 'if' (las especiales del rival) y si no toca ninguna devuelve null
+function pickAction(b, ai, rng, conditionalOnly = false) {
   for (let i = 0; i < ai.length; i++) {
     const a = ai[i];
     if (!a.if) continue;
@@ -195,6 +310,7 @@ function pickAction(b, ai, rng) {
       return a;
     }
   }
+  if (conditionalOnly) return null;
   const pool = ai.filter((a) => !a.if);
   const total = pool.reduce((s, a) => s + (a.weight || 1), 0);
   let r = rng() * total;
@@ -238,7 +354,14 @@ function foeAct(b, data, rng) {
     if (rng() < B.blindChance) return { msg: [fmt(T.foeStatus.blind, { rival: R })], hit: null, next: 'menu' };
   }
 
-  const a = pickAction(b, b.def.ai, rng);
+  // en un duelo el rival usa sus 3 ataques contra el amigo que está en pista (salvo sus jugadas especiales con 'if')
+  const duel = duelMoves(b.rivalId, activeMember(b).id, data);
+  const special = duel ? pickAction(b, b.def.ai, rng, true) : null;
+  if (duel && !special) {
+    const r = duelHit(b, duel[Math.floor(rng() * duel.length)], 'foe', data, rng);
+    return { ...r, next: checkFaint(b, r.msg, data) || 'menu' };
+  }
+  const a = special || pickAction(b, b.def.ai, rng);
   const pick = a.pick ? a.pick[Math.floor(rng() * a.pick.length)] : '';
   if (a.sets) b.flags[a.sets] = true;
   if (a.clears) b.flags[a.clears] = false;
@@ -246,7 +369,7 @@ function foeAct(b, data, rng) {
     return { msg: (a.failMsg || [T.foeFail]).map((s) => fmt(s, { pick, rival: R })), hit: null, next: 'menu' };
   }
   const msg = a.msg.map((s) => fmt(s, { pick, rival: R, name: myName() }));
-  if (a.heal) b.foe.hp = Math.min(b.foe.max, b.foe.hp + a.heal);
+  if (a.heal) { b.foe.hp = Math.min(b.foe.max, b.foe.hp + a.heal); b.gain.foe = a.heal; }
   if (a.effect === 'dodge') { b.foeShield = true; msg.push(fmt(T.foeBuff.dodge, { rival: R })); }
   if (a.effect === 'guard') { b.foeGuard = true; msg.push(fmt(T.foeBuff.guard, { rival: R })); }
 
