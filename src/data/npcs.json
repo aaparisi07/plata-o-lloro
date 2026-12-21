@@ -1,17 +1,23 @@
 {
   "_info": "Gente en el mapa (x, y en casillas de 16 px). kind: 'rival' empieza combate, 'talk' solo habla. Los jugables no salen si son tú o ya están en el grupo. 'sprite' es el id del PNG en public/assets/sprites. 'requires': solo sale si ya has reclutado a ese. 'onlyFor': solo sale si juegas con ese personaje. 'from': hora a la que llega (HH:MM); antes, en su sitio sale la hora y 'beforeLines' si le hablas. Joseja usa 'spots' (escondite, ver docs/fase2.md) y Javi no está en el mapa: aparece a tu lado. 'signs' son los textos de los carteles del mapa (capa 'carteles' en Tiled).",
   "npcs": [
-    {"id": "juan", "sprite": "juan", "x": 3, "y": 4, "dir": "down", "kind": "rival"},
-    {"id": "alvarito", "sprite": "alvarito", "x": 12, "y": 7, "dir": "left", "kind": "rival", "sit": true},
+    {"id": "juan", "sprite": "juan", "zone": "chalet", "x": 12, "y": 7, "dir": "left", "kind": "rival"},
+    {"id": "alvarito", "sprite": "alvarito", "zone": "bares", "x": 20, "y": 7, "dir": "left", "kind": "rival", "sit": true},
     {
       "id": "joseja",
       "sprite": "joseja",
-      "x": 25,
-      "y": 13,
+      "zone": "bares",
+      "x": 4,
+      "y": 7,
       "dir": "down",
       "kind": "rival",
-      "spots": [[25, 13], [26, 6], [7, 4], [13, 16]],
-      "spotNames": ["el parque", "la puerta del Rioja", "Los Arcos", "la plaza de la carpa"],
+      "spots": [
+        {"zone": "bares", "x": 4, "y": 7},
+        {"zone": "chalet", "x": 30, "y": 9},
+        {"zone": "falla", "x": 34, "y": 13},
+        {"zone": "cedro", "x": 20, "y": 16}
+      ],
+      "spotNames": ["la puerta del Teu Lloc", "la calle del chalet de Juan", "la explanada de la falla", "el parque del Cedro"],
       "vanishAt": 2,
       "stayAfter": 3,
       "vanishLines": [["", "*PUF*"], ["", "JOSEJA se ha ido a Torrent."]]
@@ -19,49 +25,71 @@
     {
       "id": "erika",
       "sprite": "erika",
-      "x": 13,
+      "zone": "bares",
+      "x": 21,
       "y": 6,
       "dir": "down",
       "kind": "talk",
       "lines": [
         ["ERIKA", "Lleva así media hora con el móvil."],
         ["ERIKA", "Si consigues que lo suelte, te invito a algo. Bueno, no."]
-      ]
+      ],
+      "minis": ["truc"],
+      "venue": "chino_carpa"
     },
-    {"id": "ra", "sprite": "ra", "x": 20, "y": 7, "dir": "left", "kind": "rival"},
-    {"id": "villa", "sprite": "villa", "x": 27, "y": 7, "dir": "left", "kind": "rival"},
     {
-      "id": "cis",
-      "sprite": "cis",
-      "x": 32,
-      "y": 7,
-      "dir": "left",
-      "kind": "rival",
-      "from": "22:00",
-      "beforeLines": [
-        ["", "Una silla libre en el Teu Lloc."],
-        ["", "En el posavasos pone: \"Cis está de turno. Llega a las 22:00\"."]
-      ]
+      "id": "camarera",
+      "sprite": "camarera",
+      "zone": "bares",
+      "x": 17,
+      "y": 6,
+      "dir": "down",
+      "kind": "talk",
+      "lines": [["CAMARERA", "Hola, mi amol."]]
+    },
+    {"id": "ra", "sprite": "ra", "zone": "bares", "x": 35, "y": 7, "dir": "left", "kind": "rival"},
+    {"id": "villa", "sprite": "villa", "zone": "bares", "x": 28, "y": 7, "dir": "left", "kind": "rival"},
+    {
+      "id": "fu",
+      "sprite": "fu",
+      "zone": "bares",
+      "x": 26,
+      "y": 6,
+      "dir": "down",
+      "kind": "talk",
+      "lines": [["FU", "¿Lo de siempre?"], ["FU", "Hoy no ha venido nadie de los vuestros. Raro."]]
+    },
+    {
+      "id": "santi",
+      "sprite": "santi",
+      "zone": "bares",
+      "x": 12,
+      "y": 6,
+      "dir": "down",
+      "kind": "talk",
+      "lines": [["SANTI", "¿Quiele Whisky?"]]
     },
     {
       "id": "felix",
       "sprite": "felix",
-      "x": 37,
-      "y": 6,
-      "dir": "down",
+      "zone": "bares",
+      "x": 11,
+      "y": 10,
+      "dir": "left",
       "kind": "rival",
       "from": "22:00",
       "beforeLines": [
-        ["", "La ventana del Szaciro está cerrada. Dentro se oye una tele."],
-        ["", "Félix no se asoma hasta las 22:00. Si se asoma."]
+        ["", "Al lado del Bar Santi, un hueco junto al coche."],
+        ["", "Félix no sale de casa hasta las 22:00. Si sale."]
       ]
     },
     {
       "id": "gregor",
       "sprite": "gregor",
-      "x": 5,
-      "y": 11,
-      "dir": "left",
+      "zone": "bares",
+      "x": 8,
+      "y": 10,
+      "dir": "right",
       "kind": "rival",
       "from": "22:00",
       "beforeLines": [
@@ -69,43 +97,48 @@
         ["", "En un papel: \"Reservado para el i20. 22:00. No tocar\"."]
       ]
     },
-    {"id": "alex", "sprite": "alex", "x": 13, "y": 12, "dir": "down", "kind": "rival"},
+    {"id": "alex", "sprite": "alex", "zone": "falla", "x": 8, "y": 14, "dir": "down", "kind": "rival"},
     {
-      "id": "fu",
-      "sprite": "fu",
-      "x": 27,
-      "y": 6,
-      "dir": "down",
-      "kind": "talk",
-      "lines": [["FU", "¿Lo de siempre?"], ["FU", "Hoy no ha venido nadie de los vuestros. Raro."]],
-      "minis": ["truc"],
-      "venue": "rioja"
-    },
-    {
-      "id": "camarero",
-      "sprite": "camarero",
-      "x": 21,
-      "y": 6,
-      "dir": "down",
-      "kind": "talk",
-      "lines": [["CAMARERO", "Aquí se viene a beber y a jugar al truc. En ese orden."]],
-      "minis": ["truc"],
-      "venue": "tkedas"
-    },
-    {
-      "id": "fallero",
-      "sprite": "fallero",
-      "x": 12,
+      "id": "cis",
+      "sprite": "cis",
+      "zone": "falla",
+      "x": 30,
       "y": 14,
       "dir": "left",
+      "kind": "rival",
+      "from": "22:00",
+      "beforeLines": [
+        ["", "Una silla de plástico vacía en la explanada."],
+        ["", "Pone: \"Reservada para Cis. Llega a las 22:00\"."]
+      ]
+    },
+    {
+      "id": "borja",
+      "sprite": "borja",
+      "zone": "falla",
+      "x": 24,
+      "y": 17,
+      "dir": "left",
       "kind": "talk",
-      "lines": [["FALLERO", "La carpa es de la falla, pero el futbolín es de todos."]],
-      "minis": ["truc", "futbolin"],
-      "venue": "carpa"
+      "lines": [["BORJA", "¿Quieres cositas? Tengo cositas para ti."]],
+      "minis": ["futbolin"],
+      "venue": "falla",
+      "scale": 1.5
+    },
+    {
+      "id": "sam",
+      "sprite": "sam",
+      "zone": "cedro",
+      "x": 9,
+      "y": 6,
+      "dir": "down",
+      "kind": "talk",
+      "lines": [["SAM", "Amego, ¿quiere shisha?"]]
     },
     {
       "id": "marz",
       "sprite": "marz",
+      "zone": "cedro",
       "x": 38,
       "y": 18,
       "dir": "left",
@@ -115,47 +148,39 @@
         ["MARZ", "Tú no me has visto."],
         ["MARZ", "Yo no estoy aquí. Nunca he estado aquí."]
       ]
-    },
-    {
-      "id": "juan_valencia",
-      "sprite": "juan_valencia",
-      "x": 13,
-      "y": 12,
-      "dir": "down",
-      "kind": "rival",
-      "onlyFor": "alex",
-      "requires": "juan"
     }
   ],
   "looks": {
     "_info": "Aspecto de los NPC que no son jugables, solo para los placeholders.",
     "erika": {"hair": "#1d1410", "hs": "long", "beard": "none", "shirt": "#e07a9b", "pants": "#2a2440"},
     "fu": {"hair": "#111111", "hs": "buzz", "beard": "none", "shirt": "#f5f5f5", "pants": "#222222"},
-    "camarero": {"hair": "#3a2a1a", "hs": "short", "beard": "short", "shirt": "#3b6e8f", "pants": "#1d1d1d"},
-    "fallero": {"hair": "#6b4a2a", "hs": "short", "beard": "none", "shirt": "#d93b3b", "pants": "#f4ead5"},
     "marz": {"hair": "#2a1d14", "hs": "curly", "beard": "short", "shirt": "#ffb703", "pants": "#333333", "earring": true},
-    "juan_valencia": {
-      "hair": "#4a3423",
-      "hs": "short",
-      "beard": "none",
-      "shirt": "#fafafa",
-      "pants": "#111111",
-      "nose": true,
-      "slim": true,
-      "sandals": true,
-      "crest": "#ff7f00",
-      "battle": true
-    }
+    "camarera": {"hair": "#1d1410", "hs": "long", "beard": "none", "shirt": "#f5f5f5", "pants": "#b8302b"},
+    "santi": {"hair": "#8a8a8a", "hs": "short", "beard": "short", "shirt": "#8a6a2f", "pants": "#222222"},
+    "borja": {"hair": "#f0c49a", "hs": "buzz", "beard": "none", "shirt": "#14101e", "pants": "#2f4858"},
+    "sam": {"hair": "#111111", "hs": "short", "beard": "short", "shirt": "#2f5f8a", "pants": "#333333"}
   },
   "signs": {
-    "carpa": [
-      ["", "Carpa de la falla Portugal-Fragata."],
-      ["", "Paellas, bus fallero y disfraces de Mario Kart... muy pronto."]
-    ],
+    "carpa": [["", "La carpa de la falla Portugal-Fragata."], ["", "Dentro hay un futbolín. Lo vigila Borja."]],
     "banco_joseja": [["", "Un banco. Hay una nota:"], ["", "\"Aquí estuvo Joseja. Hace tres meses.\""]],
     "banco_piti": [["", "Un banco del parque de Marxalenes."], ["", "Huele a piti de Alvarito."]],
-    "i20": [["", "El Hyundai i20 de Gregor. Brilla."], ["", "Mejor no tocarlo."]],
+    "i20": [
+      ["", "El Hyundai i20 de Gregor, aparcado delante del Bar Santi. Brilla."],
+      ["", "Mejor no tocarlo."]
+    ],
     "puerta": [["", "Está lleno. El grupo siempre se queda fuera."]],
-    "mesa": [["", "Una mesa de terraza. Pegajosa."]]
+    "mesa": [["", "Una mesa de terraza. Pegajosa."]],
+    "mesa_juan": [
+      ["", "La mesa de la terraza de Juan."],
+      ["", "Un mando de la play, tres latas y un cenicero lleno."]
+    ],
+    "piscina": [["", "La piscina de Juan."], ["", "Nadie se ha bañado nunca. Hay una zapatilla flotando."]],
+    "banco": [["", "Un banco del parque. Pegajoso."]]
+  },
+  "zones": {
+    "_info": "Las 4 zonas, de oeste a este (docs/fase3.md, sección 2). Se pasa de una a otra por el borde izquierdo o derecho. Los mapas están en public/assets/maps/<id>.json.",
+    "order": ["chalet", "bares", "falla", "cedro"],
+    "start": "bares",
+    "names": {"chalet": "CHALET DE JUAN", "bares": "LOS BARES", "falla": "FALLA PORTUGAL-FRAGATA", "cedro": "CEDRO"}
   }
 }

@@ -3,7 +3,7 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
-import { createMarxalenes } from '../systems/map.js';
+import { createZone } from '../systems/map.js';
 
 export default class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -16,7 +16,7 @@ export default class TitleScene extends Phaser.Scene {
     this.stars = this.add.graphics();
 
     // la fila de locales de fondo, de noche
-    createMarxalenes(this, 90).labels.forEach((l) => l.setVisible(false));
+    createZone(this, 'bares', 90).labels.forEach((l) => l.setVisible(false));
     this.add.rectangle(0, 90, W, 90, 0x1a1230, 0.55).setOrigin(0);
 
     const title = addText(this, W / 2, 30, T.name, COLORS.acc, 16).setOrigin(0.5, 0);

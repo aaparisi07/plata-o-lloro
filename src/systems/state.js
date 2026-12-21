@@ -15,15 +15,16 @@ export function resetState() {
   Object.assign(state, {
     sel: 0, // personaje marcado en la selección
     me: null, // personaje elegido
-    x: null, y: null, dir: 'down', // casilla del jugador (null = punto de inicio del mapa)
+    zone: data.npcs.zones.start, // zona del mapa (docs/fase3.md: chalet, bares, falla, cedro)
+    x: null, y: null, dir: 'down', // casilla del jugador (null = punto de inicio, en la zona de bares)
     trail: [], // casillas por las que has pasado, para que el grupo te siga
     rec: [], // amigos reclutados, en orden (te siguen y forman el equipo)
-    done: {}, // misiones ganadas (incluye juan_valencia)
+    done: {}, // misiones ganadas
     team: [], // [{ id, hp }]: tú primero y luego los reclutados
     time: parseClock(M.start),
     steps: 0, // casillas andadas desde el último aviso de reloj
     joseja: { spot: 0, seen: 0 },
-    javi: { appeared: false, x: null, y: null },
+    javi: { appeared: false, zone: null, x: null, y: null },
     chat: [], // mensajes del grupo recibidos
     fired: {}, // eventos de chat ya lanzados
     unread: 0,
@@ -51,12 +52,9 @@ export function addMinutes(m) {
   for (let t = Math.floor(before / 60) + 1; t <= Math.floor(state.time / 60); t++) emit(`hour:${t % 24}`);
 }
 
-// Misiones de esta partida: todos menos tú; si juegas con Alex, la suya pasa a ser Juan versión Valencia.
+// Misiones de esta partida: todos menos tú.
 export function missionList() {
-  const M = data.missions.main;
-  return data.characters.order
-    .map((id) => (id === state.me ? M.replaceOwn[id] : id))
-    .filter(Boolean);
+  return data.characters.order.filter((id) => id !== state.me);
 }
 export const pendingMissions = () => missionList().filter((id) => !state.done[id]);
 export const friendsRecruited = () => state.rec.length;

@@ -24,7 +24,7 @@ export default class BootScene extends Phaser.Scene {
     for (const id of FRONT_IDS) this.load.image(`${id}_frente`, `sprites/${id}_frente.png`);
     for (const id of data.characters.order) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`);
     this.load.image('tiles_marxalenes', 'tiles/marxalenes.png');
-    this.load.tilemapTiledJSON('marxalenes', 'maps/marxalenes.json');
+    for (const z of data.npcs.zones.order) this.load.tilemapTiledJSON(`mapa_${z}`, `maps/${z}.json`);
   }
 
   create() {

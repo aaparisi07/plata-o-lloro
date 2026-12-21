@@ -1,4 +1,4 @@
-// Carga el mapa de Marxalenes (Tiled JSON) y lee sus capas de objetos.
+// Carga el mapa de una zona de Marxalenes (Tiled JSON, public/assets/maps/<zona>.json) y lee sus capas de objetos.
 import { FONT } from './dialog.js';
 
 export const TILE = 16;
@@ -14,8 +14,18 @@ export function prop(obj, name) {
 // Tiled escribe los colores como #AARRGGBB
 const tiledColor = (c, fallback) => (c ? (c.length === 9 ? `#${c.slice(3)}` : c) : fallback);
 
-export function createMarxalenes(scene, offsetY = 0) {
-  const map = scene.make.tilemap({ key: 'marxalenes' });
+// ¿Se puede pisar la casilla (x, y) de otra zona? Lee el JSON del mapa ya cargado, sin crearlo.
+export function walkableIn(scene, zone, x, y) {
+  const json = scene.cache.tilemap.get(`mapa_${zone}`)?.data;
+  if (!json || x < 0 || y < 0 || x >= json.width || y >= json.height) return false;
+  const gid = json.layers.find((l) => l.name === 'suelo').data[y * json.width + x];
+  const ts = json.tilesets[0];
+  const t = ts.tiles.find((d) => d.id === gid - ts.firstgid);
+  return !!t && !t.properties.find((p) => p.name === 'collides')?.value;
+}
+
+export function createZone(scene, zone, offsetY = 0) {
+  const map = scene.make.tilemap({ key: `mapa_${zone}` });
   const tileset = map.addTilesetImage('marxalenes', 'tiles_marxalenes');
   const layer = map.createLayer('suelo', tileset, 0, offsetY);
 
@@ -32,6 +42,11 @@ export function createMarxalenes(scene, offsetY = 0) {
     x1: Math.round((o.x + o.width) / TILE) - 1, y1: Math.round((o.y + o.height) / TILE) - 1,
   }));
 
+  // casilla de delante de la puerta de cada sitio (para el final)
+  const doors = (map.getObjectLayer('puertas')?.objects || []).map((o) => ({
+    id: o.name, x: Math.floor(o.x / TILE), y: Math.floor(o.y / TILE),
+  }));
+
   const sp = map.getObjectLayer('inicio')?.objects?.[0];
   const spawn = sp ? { x: Math.floor(sp.x / TILE), y: Math.floor(sp.y / TILE) } : { x: 0, y: 0 };
 
@@ -41,5 +56,5 @@ export function createMarxalenes(scene, offsetY = 0) {
     return !t || !!t.properties?.collides;
   };
 
-  return { map, layer, labels, signs, spawn, solidAt };
+  return { map, layer, labels, signs, doors, spawn: sp ? spawn : null, solidAt };
 }

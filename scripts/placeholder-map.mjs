@@ -1,28 +1,48 @@
-// Genera el tileset placeholder (casillas de 16x16) y el mapa de Marxalenes en formato Tiled JSON:
+// Genera el tileset placeholder (casillas de 16x16) y los 4 mapas de Marxalenes en formato Tiled JSON
+// (docs/fase3.md, sección 2). Las zonas van en fila, de oeste a este, y se pasa de una a otra por los bordes:
 //   public/assets/tiles/marxalenes.png
-//   public/assets/maps/marxalenes.json   (se puede abrir y editar en Tiled)
-// Es el mismo barrio del prototipo. Capas del mapa:
+//   public/assets/maps/chalet.json, bares.json, falla.json, cedro.json   (se pueden abrir y editar en Tiled)
+// Capas de cada mapa:
 //   suelo     (tiles; los que tienen la propiedad collides no se pueden pisar)
 //   carteles  (rectángulos; name = id del texto en src/data/npcs.json > signs)
-//   rotulos   (puntos; name = texto del rótulo, propiedad color)
-//   inicio    (punto donde empiezas y adonde vuelves si pierdes)
-// Ojo: si ya has retocado el mapa en Tiled, volver a lanzar esto lo sobrescribe.
+//   rotulos   (puntos; name = texto del rótulo, propiedad color). Van a media fachada.
+//   puertas   (puntos; name = id del sitio, la casilla de delante de la puerta, para el final)
+//   inicio    (punto donde empiezas y adonde vuelves si pierdes; solo en la zona de bares)
+// Ojo: si ya has retocado los mapas en Tiled, volver a lanzar esto los sobrescribe.
 // Uso: npm run placeholders
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { Canvas } from './png.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const T = 16, MW = 40, MH = 20, COLS = 8;
 
-// ---------- locales (de oeste a este) ----------
-const BUILD = [
-  { x0: 0, x1: 9, name: 'LOS ARCOS', col: '#c9a46a', arcos: true },
-  { x0: 10, x1: 16, name: 'CHINO CARPA', col: '#b8302b', door: 13 },
-  { x0: 17, x1: 22, name: 'TKEDAS', col: '#3b6e8f', door: 20 },
-  { x0: 23, x1: 28, name: 'RIOJA', col: '#7a3e5c', door: 26 },
-  { x0: 29, x1: 34, name: 'TEU LLOC', col: '#4f7d4a', door: 32 },
-  { x0: 35, x1: 39, name: 'SZACIRO', col: '#8a6a2f', door: 37 },
-];
+// ---------- edificios de cada zona (de oeste a este) ----------
+// door: columna de la puerta (fila 5). place: id del sitio para el final. label: false = sin rótulo
+const ZONES = {
+  chalet: [
+    { x0: 6, x1: 20, name: 'CHALET DE JUAN', col: '#e6d8b8', door: 13, place: 'chalet' },
+  ],
+  bares: [
+    { x0: 0, x1: 7, name: 'TEU LLOC', col: '#4f7d4a', door: 3, place: 'teu_lloc' },
+    { x0: 8, x1: 15, name: 'BAR SANTI', col: '#8a6a2f', door: 11, place: 'bar_santi' },
+    { x0: 16, x1: 23, name: 'CHINO CARPA', col: '#b8302b', door: 19, place: 'chino_carpa' },
+    { x0: 24, x1: 31, name: 'RIOJA', col: '#7a3e5c', door: 27, place: 'rioja' },
+    { x0: 32, x1: 39, name: 'TKEDAS', col: '#3b6e8f', door: 36, place: 'tkedas' },
+  ],
+  falla: [
+    { x0: 0, x1: 13, name: 'FINCA', col: '#9a8a7a', label: false },
+    { x0: 14, x1: 26, name: 'CASAL', col: '#c9a46a', label: false },
+    { x0: 27, x1: 39, name: 'FINCA2', col: '#8a7a9a', label: false },
+  ],
+  cedro: [
+    { x0: 0, x1: 2, name: 'FINCA3', col: '#7a6a5a', label: false },
+    { x0: 3, x1: 14, name: 'FRIENDS', col: '#2f5f8a', door: 8, place: 'friends' },
+    { x0: 15, x1: 23, name: 'FINCA4', col: '#8a7a6a', label: false },
+    { x0: 24, x1: 35, name: 'HOOKAH', col: '#6a3a7a', door: 29, place: 'hookah' },
+    { x0: 36, x1: 39, name: 'FINCA5', col: '#7a6a5a', label: false },
+  ],
+};
+const BUILD = Object.values(ZONES).flat();
 
 // ---------- tileset ----------
 const TILES = []; // { name, solid, draw(p) }
@@ -57,6 +77,13 @@ ID.pathSpeck = tile('camino_2', false, (p) => { p(0, 0, 16, 16, '#c8ae7a'); p(6,
 ID.carpaA = tile('carpa_blanca', true, (p) => { p(0, 0, 16, 16, '#f4ead5'); p(0, 15, 16, 1, '#00000033'); });
 ID.carpaB = tile('carpa_roja', true, (p) => { p(0, 0, 16, 16, '#d93b3b'); p(0, 15, 16, 1, '#00000033'); });
 
+ID.water = tile('piscina', true, (p) => { p(0, 0, 16, 16, '#3fa9d9'); p(3, 5, 6, 1, '#8fd6f2'); p(9, 11, 5, 1, '#8fd6f2'); });
+ID.poolEdge = tile('borde_piscina', false, (p) => { p(0, 0, 16, 16, '#e8e2d2'); p(0, 15, 16, 1, '#c9c1ad'); });
+ID.terrace = tile('terraza', false, (p) => { p(0, 0, 16, 16, '#c98b5a'); p(0, 7, 16, 1, '#a9703f'); p(7, 0, 1, 7, '#a9703f'); });
+ID.plaza = tile('explanada', false, (p) => { p(0, 0, 16, 16, '#9c948a'); p(0, 15, 16, 1, '#8a8278'); p(4, 4, 1, 1, '#aaa298'); });
+ID.hedge = tile('seto', true, (p) => { p(0, 0, 16, 16, '#24522a'); p(2, 2, 5, 4, '#2f6b33'); p(9, 8, 5, 4, '#2f6b33'); });
+ID.sky = tile('cielo', true, (p) => { p(0, 0, 16, 16, '#1c1636'); p(5, 6, 1, 1, '#5a5480'); });
+ID.carpaDoor = tile('carpa_puerta', true, (p) => { p(0, 0, 16, 16, '#f4ead5'); p(3, 3, 10, 13, '#2a1a10'); p(4, 4, 8, 12, '#ffe9a8'); });
 ID.roof = [0, 1, 2].map((y) => tile(`tejado_${y}`, true, (p) => {
   p(0, 0, 16, 16, '#7c3b2a'); p(0, (y * 5) % 16, 16, 1, '#6a2f20'); p(0, (y * 5 + 8) % 16, 16, 1, '#8f4a36');
   if (y === 2) p(0, 14, 16, 2, '#4a2018');
@@ -84,100 +111,134 @@ TILES.forEach((t, i) => {
   t.draw((x, y, w, h, c) => ts.rect(ox + x, oy + y, w, h, c));
 });
 ts.save(root + 'public/assets/tiles/marxalenes.png');
+const rows_ = rows;
 
-// ---------- mapa (misma rejilla que el prototipo) ----------
-const map = Array.from({ length: MH }, () => Array(MW).fill('.'));
-const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) map[y][x] = c; };
-const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
-fill(0, 0, 39, 2, 'R'); fill(0, 3, 39, 5, '#');
-for (const b of BUILD) {
-  if (b.arcos) { fill(1, 3, 9, 5, 'a'); [1, 4, 7].forEach((x) => set(x, 5, 'P')); set(0, 3, '#'); }
-  else { for (let x = b.x0 + 1; x < b.x1; x += 2) set(x, 4, 'w'); set(b.door, 5, 'D'); }
-}
-fill(0, 6, 39, 7, ',');
-const TABLES = [11, 15, 19, 25, 31];
-TABLES.forEach((x) => set(x, 7, 't'));
-fill(0, 8, 39, 10, '.');
-fill(18, 8, 19, 10, '='); fill(30, 8, 31, 10, '=');
-fill(0, 11, 39, 11, ',');
-fill(0, 12, 15, 19, ','); fill(3, 14, 11, 17, 'C');
-fill(16, 12, 39, 19, 'G'); fill(16, 15, 39, 15, '_');
-[[17, 13], [20, 12], [24, 13], [28, 12], [33, 13], [36, 12], [18, 17], [23, 18], [27, 17], [32, 18], [35, 16], [38, 17], [37, 17], [39, 15], [39, 13]].forEach(([x, y]) => set(x, y, 'T'));
-fill(0, 19, 39, 19, 'T'); fill(39, 12, 39, 18, 'T');
-[[22, 14], [30, 14], [26, 16]].forEach(([x, y]) => set(x, y, 'B'));
-fill(3, 10, 4, 10, 'K');
+// ---------- mapas ----------
+// Rejilla común: 0-2 tejados, 3-5 fachadas (puerta en la fila 5), 6-7 acera y terrazas, 8-10 calle,
+// 11 acera y 12-19 lo propio de cada zona. La calle y las aceras cruzan de borde a borde para pasar de zona.
+function makeZone(id) {
+  const blds = ZONES[id];
+  const map = Array.from({ length: MH }, () => Array(MW).fill('.'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < MW && y < MH) map[y][x] = c; };
+  const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+  const signs = [], extraLabels = [], doors = [];
+  let spawn = null;
 
-const buildAt = (x) => BUILD.find((b) => x >= b.x0 && x <= b.x1) || BUILD[0];
-const noise = (x, y) => (x * 73 + y * 151) % 7;
-function tileFor(c, x, y) {
-  const n = noise(x, y);
-  switch (c) {
-    case '.': return y === 9 ? ID.roadLine : n === 2 ? ID.roadSpeck : ID.road;
-    case '=': return ID.crossing;
-    case 'K': return x === 3 ? ID.carL : ID.carR;
-    case ',': return ID.sidewalk;
-    case 't': return ID.table;
-    case 'G': return n === 0 ? ID.grassA : n === 1 ? ID.grassB : ID.grass;
-    case 'T': return ID.tree;
-    case 'B': return ID.bench;
-    case '_': return n === 1 ? ID.pathSpeck : ID.path;
-    case 'C': return (x + y) % 2 ? ID.carpaB : ID.carpaA;
-    case 'R': return ID.roof[y];
-    case 'a': return ID.arcos;
-    case 'P': return ID.pillar;
-    case '#': return buildAt(x).wall;
-    case 'w': return buildAt(x).win;
-    case 'D': return buildAt(x).doorT;
-    default: return ID.road;
+  fill(0, 0, 39, 2, 'S'); fill(0, 3, 39, 5, 'H');
+  for (const b of blds) {
+    fill(b.x0, 0, b.x1, 2, 'R'); fill(b.x0, 3, b.x1, 5, '#');
+    for (let x = b.x0 + 1; x < b.x1; x += 2) set(x, 4, 'w');
+    if (b.door !== undefined) { set(b.door, 5, 'D'); signs.push(['puerta', b.door, 5, 1, 1]); doors.push([b.place, b.door, 6]); }
   }
+  fill(0, 6, 39, 7, ','); fill(0, 8, 39, 10, '.'); fill(0, 11, 39, 11, ',');
+
+  if (id === 'chalet') {
+    // terraza con mesa delante del chalet y jardín con piscina; por el oeste no se sale
+    fill(6, 6, 20, 7, 'e'); set(11, 7, 't'); signs.push(['mesa_juan', 11, 7, 1, 1]);
+    fill(0, 12, 39, 19, 'G'); fill(7, 13, 21, 17, 'E'); fill(8, 14, 20, 16, 'W'); signs.push(['piscina', 8, 14, 13, 3]);
+    fill(0, 0, 0, 19, 'T'); fill(0, 19, 39, 19, 'T'); fill(28, 12, 39, 18, 'H');
+    [[24, 13], [25, 17], [3, 14], [2, 17]].forEach(([x, y]) => set(x, y, 'T'));
+  }
+  if (id === 'bares') {
+    [1, 14, 23, 30, 38].forEach((x) => { set(x, 7, 't'); signs.push(['mesa', x, 7, 1, 1]); });
+    fill(9, 10, 10, 10, 'K'); signs.push(['i20', 9, 10, 2, 1]);
+    fill(17, 8, 18, 10, '='); fill(30, 8, 31, 10, '=');
+    fill(0, 12, 39, 19, 'G'); fill(0, 15, 39, 15, '_');
+    [[3, 13], [7, 12], [12, 13], [17, 13], [24, 13], [28, 12], [33, 13], [36, 12], [5, 17], [11, 18], [18, 17], [23, 18], [27, 17], [32, 18], [35, 16], [38, 17]]
+      .forEach(([x, y]) => set(x, y, 'T'));
+    fill(0, 19, 39, 19, 'T');
+    [[22, 14], [30, 14], [14, 16]].forEach(([x, y]) => set(x, y, 'B'));
+    signs.push(['banco_joseja', 30, 14, 1, 1], ['banco_piti', 22, 14, 1, 1], ['banco', 14, 16, 1, 1]);
+    spawn = [20, 11];
+    extraLabels.push(['PARQUE', 20 * T, 12 * T + 3, '#ffc9f0a8']);
+  }
+  if (id === 'falla') {
+    // explanada grande con la carpa en medio
+    fill(0, 12, 39, 19, 'p');
+    fill(12, 12, 27, 15, 'C'); set(20, 15, 'c'); signs.push(['carpa', 12, 12, 16, 4]);
+    doors.push(['falla', 20, 16]);
+    [[2, 18], [8, 19], [33, 19], [38, 18], [0, 19], [39, 19]].forEach(([x, y]) => set(x, y, 'T'));
+    extraLabels.push(['FALLA PORTUGAL-FRAGATA', 20 * T, 13 * T + 2, '#ffffcf3f']);
+  }
+  if (id === 'cedro') {
+    // Friends y Hookah; el parque de abajo, y por el este no se sale
+    fill(0, 12, 39, 19, 'G'); fill(0, 15, 39, 15, '_');
+    fill(39, 0, 39, 19, 'T'); fill(0, 19, 39, 19, 'T');
+    [[4, 13], [12, 12], [20, 13], [27, 12], [33, 13], [6, 17], [15, 18], [24, 17], [31, 18], [36, 17], [37, 17], [36, 19]].forEach(([x, y]) => set(x, y, 'T'));
+    [[9, 7], [30, 7]].forEach(([x, y]) => { set(x, y, 't'); signs.push(['mesa', x, y, 1, 1]); });
+    extraLabels.push(['CEDRO', 20 * T, 12 * T + 3, '#ffc9f0a8']);
+  }
+
+  const buildAt = (x) => blds.find((b) => x >= b.x0 && x <= b.x1) || blds[0];
+  const noise = (x, y) => (x * 73 + y * 151) % 7;
+  const tileFor = (c, x, y) => {
+    const n = noise(x, y);
+    switch (c) {
+      case '.': return y === 9 ? ID.roadLine : n === 2 ? ID.roadSpeck : ID.road;
+      case '=': return ID.crossing;
+      case 'K': return x === 9 ? ID.carL : ID.carR;
+      case ',': return ID.sidewalk;
+      case 't': return ID.table;
+      case 'G': return n === 0 ? ID.grassA : n === 1 ? ID.grassB : ID.grass;
+      case 'T': return ID.tree;
+      case 'B': return ID.bench;
+      case '_': return n === 1 ? ID.pathSpeck : ID.path;
+      case 'C': return (x + y) % 2 ? ID.carpaB : ID.carpaA;
+      case 'c': return ID.carpaDoor;
+      case 'R': return ID.roof[y];
+      case 'S': return ID.sky;
+      case 'H': return ID.hedge;
+      case 'W': return ID.water;
+      case 'E': return ID.poolEdge;
+      case 'e': return ID.terrace;
+      case 'p': return ID.plaza;
+      case '#': return buildAt(x).wall;
+      case 'w': return buildAt(x).win;
+      case 'D': return buildAt(x).doorT;
+      default: return ID.road;
+    }
+  };
+  const data = [];
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) data.push(tileFor(map[y][x], x, y) + 1);
+
+  let oid = 1;
+  const rectObj = (name, x, y, w, h) => ({ id: oid++, name, type: '', x: x * T, y: y * T, width: w * T, height: h * T, rotation: 0, visible: true });
+  const pointObj = (name, x, y, props = []) => ({ id: oid++, name, type: '', point: true, x, y, width: 0, height: 0, rotation: 0, visible: true, properties: props });
+  const color = (c) => [{ name: 'color', type: 'color', value: c }];
+  // rótulos a media fachada (fila 4), con fondo oscuro para que se lean siempre
+  const labels = [
+    ...blds.filter((b) => b.label !== false).map((b) => pointObj(b.name, ((b.x0 + b.x1 + 1) / 2) * T, 4 * T - 2, color('#fffff4d6'))),
+    ...extraLabels.map(([n, x, y, c]) => pointObj(n, x, y, color(c))),
+  ];
+  const group = (gid, name, objects) => ({ id: gid, name, type: 'objectgroup', draworder: 'topdown', objects, opacity: 1, visible: true, x: 0, y: 0 });
+  const tiled = {
+    compressionlevel: -1,
+    type: 'map', version: '1.10', tiledversion: '1.10.2',
+    orientation: 'orthogonal', renderorder: 'right-down', infinite: false,
+    width: MW, height: MH, tilewidth: T, tileheight: T,
+    nextlayerid: 6, nextobjectid: 0,
+    layers: [
+      { id: 1, name: 'suelo', type: 'tilelayer', width: MW, height: MH, x: 0, y: 0, opacity: 1, visible: true, data },
+      group(2, 'carteles', signs.map(([n, x, y, w, h]) => rectObj(n, x, y, w, h))),
+      group(3, 'rotulos', labels),
+      group(4, 'puertas', doors.map(([n, x, y]) => pointObj(n, x * T + T / 2, y * T + T / 2))),
+      group(5, 'inicio', spawn ? [pointObj('inicio', spawn[0] * T + T / 2, spawn[1] * T + T / 2)] : []),
+    ],
+    tilesets: [{
+      firstgid: 1, name: 'marxalenes', image: '../tiles/marxalenes.png',
+      imagewidth: COLS * T, imageheight: rows_ * T, tilewidth: T, tileheight: T,
+      tilecount: TILES.length, columns: COLS, margin: 0, spacing: 0,
+      tiles: TILES.map((t, i) => ({
+        id: i,
+        properties: [{ name: 'nombre', type: 'string', value: t.name }, { name: 'collides', type: 'bool', value: t.solid }],
+      })),
+    }],
+  };
+  tiled.nextobjectid = oid;
+  writeFileSync(root + `public/assets/maps/${id}.json`, JSON.stringify(tiled));
 }
-const data = [];
-for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) data.push(tileFor(map[y][x], x, y) + 1);
 
-// ---------- objetos ----------
-let oid = 1;
-const rectObj = (name, x, y, w, h) => ({ id: oid++, name, type: '', x: x * T, y: y * T, width: w * T, height: h * T, rotation: 0, visible: true });
-const pointObj = (name, x, y, props = []) => ({ id: oid++, name, type: '', point: true, x, y, width: 0, height: 0, rotation: 0, visible: true, properties: props });
-
-const signs = [
-  rectObj('carpa', 3, 14, 9, 4),
-  rectObj('banco_joseja', 30, 14, 1, 1),
-  rectObj('banco_piti', 22, 14, 1, 1),
-  rectObj('i20', 3, 10, 2, 1),
-  ...BUILD.filter((b) => b.door).map((b) => rectObj('puerta', b.door, 5, 1, 1)),
-  ...TABLES.map((x) => rectObj('mesa', x, 7, 1, 1)),
-];
-const color = (c) => [{ name: 'color', type: 'color', value: c }];
-const labels = [
-  ...BUILD.map((b) => pointObj(b.name, ((b.x0 + b.x1 + 1) / 2) * T, 2 * T + 3, color(b.arcos ? '#ffffcf3f' : '#fffff4d6'))),
-  pointObj('CARPA FALLA', 7.5 * T, 13 * T + 2, color('#ffffcf3f')),
-  pointObj('PARQUE', 27 * T, 12 * T + 3, color('#ffc9f0a8')),
-];
-const spawn = [pointObj('inicio', 19 * T + T / 2, 11 * T + T / 2)];
-
-const group = (id, name, objects) => ({ id, name, type: 'objectgroup', draworder: 'topdown', objects, opacity: 1, visible: true, x: 0, y: 0 });
-const tiled = {
-  compressionlevel: -1,
-  type: 'map', version: '1.10', tiledversion: '1.10.2',
-  orientation: 'orthogonal', renderorder: 'right-down', infinite: false,
-  width: MW, height: MH, tilewidth: T, tileheight: T,
-  nextlayerid: 5, nextobjectid: oid,
-  layers: [
-    { id: 1, name: 'suelo', type: 'tilelayer', width: MW, height: MH, x: 0, y: 0, opacity: 1, visible: true, data },
-    group(2, 'carteles', signs),
-    group(3, 'rotulos', labels),
-    group(4, 'inicio', spawn),
-  ],
-  tilesets: [{
-    firstgid: 1, name: 'marxalenes', image: '../tiles/marxalenes.png',
-    imagewidth: COLS * T, imageheight: rows * T, tilewidth: T, tileheight: T,
-    tilecount: TILES.length, columns: COLS, margin: 0, spacing: 0,
-    tiles: TILES.map((t, i) => ({
-      id: i,
-      properties: [{ name: 'nombre', type: 'string', value: t.name }, { name: 'collides', type: 'bool', value: t.solid }],
-    })),
-  }],
-};
 mkdirSync(root + 'public/assets/maps', { recursive: true });
-writeFileSync(root + 'public/assets/maps/marxalenes.json', JSON.stringify(tiled));
-console.log(`Tileset con ${TILES.length} casillas y mapa ${MW}x${MH} en public/assets/`);
+rmSync(root + 'public/assets/maps/marxalenes.json', { force: true });
+Object.keys(ZONES).forEach(makeZone);
+console.log(`Tileset con ${TILES.length} casillas y ${Object.keys(ZONES).length} mapas de ${MW}x${MH} en public/assets/maps/`);

@@ -6,7 +6,7 @@ import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, addBox, addText, COLORS, blink } from '../systems/dialog.js';
-import { createMarxalenes, TILE } from '../systems/map.js';
+import { createZone, walkableIn, TILE } from '../systems/map.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
@@ -31,11 +31,13 @@ export default class WorldScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.fadeIn(200, 0, 0, 0);
-    const world = createMarxalenes(this);
+    // sin casilla (al empezar o al volver a casa) se sale del punto de inicio, en la zona de bares
+    if (state.x === null) state.zone = data.npcs.zones.start;
+    const world = createZone(this, state.zone);
     this.world = world;
     world.labels.forEach((l) => l.setDepth(5000));
 
-    if (state.x === null) { state.x = world.spawn.x; state.y = world.spawn.y; }
+    if (state.x === null) { state.x = world.spawn.x; state.y = world.spawn.y; state.trail = []; }
 
     this.npcs = [];
     this.buildNpcs();
@@ -64,6 +66,7 @@ export default class WorldScene extends Phaser.Scene {
     // notificación de WhatsApp arriba a la derecha
     this.toast = null;
 
+    if (this.params.after === 'zone') this.zoneBanner();
     this.handleArrival();
   }
 
@@ -73,7 +76,13 @@ export default class WorldScene extends Phaser.Scene {
     return missionList().includes(id) && !state.done[id];
   }
 
+  // la zona donde está ahora alguien (Joseja cambia de zona al esconderse)
+  npcZone(n) {
+    return n.spots ? n.spots[state.joseja.spot].zone : n.zone;
+  }
+
   npcVisible(n) {
+    if (this.npcZone(n) !== state.zone) return false;
     if (isPlayable(n.id) && (n.id === state.me || state.rec.includes(n.id))) return false;
     if (n.onlyFor && n.onlyFor !== state.me) return false;
     if (n.requires && !state.done[n.requires]) return false;
@@ -84,10 +93,10 @@ export default class WorldScene extends Phaser.Scene {
 
   npcList() {
     const list = data.npcs.npcs.filter((n) => this.npcVisible(n)).map((n) => {
-      if (n.spots) { const [x, y] = n.spots[state.joseja.spot]; return { ...n, x, y }; }
+      if (n.spots) { const { x, y } = n.spots[state.joseja.spot]; return { ...n, x, y }; }
       return { ...n };
     });
-    if (state.javi.appeared && this.isActiveRival('javi')) {
+    if (state.javi.appeared && state.javi.zone === state.zone && this.isActiveRival('javi')) {
       list.push({ id: 'javi', sprite: 'javi', x: state.javi.x, y: state.javi.y, dir: 'down', kind: 'rival' });
     }
     return list;
@@ -95,7 +104,7 @@ export default class WorldScene extends Phaser.Scene {
 
   // los que aún no han llegado (Cis, Gregor, Félix antes de las 22:00): en su sitio sale la hora
   absentList() {
-    return data.npcs.npcs.filter((n) => n.from && state.time < parseClock(n.from) && this.isActiveRival(n.id));
+    return data.npcs.npcs.filter((n) => n.zone === state.zone && n.from && state.time < parseClock(n.from) && this.isActiveRival(n.id));
   }
 
   buildNpcs() {
@@ -108,7 +117,7 @@ export default class WorldScene extends Phaser.Scene {
       const npc = { ...n };
       if (n.sit) npc.chair = this.add.rectangle(footX(n.x), n.y * TILE + 12, 10, 4, 0x6e4521).setDepth(n.y * TILE);
       npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
-        .setOrigin(0.5, 1).setDepth(footY(n.y));
+        .setOrigin(0.5, 1).setDepth(footY(n.y)).setScale(n.scale || 1); // Borja es grande
       if (n.kind === 'rival') {
         npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
       }
@@ -229,24 +238,18 @@ export default class WorldScene extends Phaser.Scene {
     }, F.choices);
   }
 
-  // ---------- Javi: aparece a tu lado a las 23:30 o con 5 reclutados ----------
+  // ---------- Javi: aparece en la falla a las 23:30 o con 5 reclutados ----------
 
   checkJavi() {
     const J = data.missions.main.javi;
     if (state.javi.appeared || !this.isActiveRival('javi')) return;
     if (state.rec.length < J.recruits && state.time < parseClock(J.at)) return;
-    const spot = ['right', 'left', 'down', 'up'].map((d) => [state.x + DELTA[d][0], state.y + DELTA[d][1]])
-      .find(([x, y]) => !this.world.solidAt(x, y) && !this.npcAt(x, y) && !this.followerAt(x, y))
-      || [state.x + 1, state.y];
-    Object.assign(state.javi, { appeared: true, x: spot[0], y: spot[1] });
+    Object.assign(state.javi, { appeared: true, zone: J.zone, x: J.x, y: J.y });
     emit('javi_appears');
+    if (state.zone !== J.zone) return; // ya lo verás al llegar; el chat avisa
     this.buildNpcs();
-    this.smoke(spot[0], spot[1]);
-    // te giras hacia él
-    const dx = spot[0] - state.x, dy = spot[1] - state.y;
-    state.dir = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up';
-    this.player.setFrame(standFrame(state.dir));
-    this.encounter('javi');
+    this.smoke(J.x, J.y);
+    sfx.bump();
   }
 
   // ---------- Joseja: el escondite ----------
@@ -260,7 +263,7 @@ export default class WorldScene extends Phaser.Scene {
     state.joseja.seen++;
     // se va a otro sitio que no esté al lado tuyo
     const options = j.spots.map((_, i) => i).filter((i) => i !== state.joseja.spot
-      && Math.max(Math.abs(j.spots[i][0] - state.x), Math.abs(j.spots[i][1] - state.y)) > j.vanishAt + 2);
+      && (j.spots[i].zone !== state.zone || Math.max(Math.abs(j.spots[i].x - state.x), Math.abs(j.spots[i].y - state.y)) > j.vanishAt + 2));
     state.joseja.spot = Phaser.Utils.Array.GetRandom(options);
     this.smoke(j.x, j.y);
     sfx.bump();
@@ -424,6 +427,37 @@ export default class WorldScene extends Phaser.Scene {
     this.followers.forEach((f, i) => f.stop().setFrame(standFrame(state.trail[i].dir)));
   }
 
+  // ---------- zonas: se pasa de una a otra por los bordes ----------
+
+  changeZone(dx) {
+    const Z = data.npcs.zones.order;
+    const next = Z[Z.indexOf(state.zone) + dx];
+    if (!next) return false;
+    const x = dx > 0 ? 0 : this.world.map.width - 1;
+    if (!walkableIn(this, next, x, state.y)) return false;
+    this.busy = true;
+    this.stopAnims();
+    sfx.page();
+    const cam = this.cameras.main;
+    cam.fadeOut(160, 0, 0, 0);
+    cam.once('camerafadeoutcomplete', () => {
+      state.zone = next;
+      state.x = x;
+      // el grupo entra detrás de ti
+      state.trail = state.rec.map(() => ({ x: state.x, y: state.y, dir: state.dir }));
+      this.scene.restart({ after: 'zone' });
+    });
+    return true;
+  }
+
+  // el nombre de la zona arriba, un momento
+  zoneBanner() {
+    const name = data.npcs.zones.names[state.zone];
+    const t = addText(this, W / 2, 50, name, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
+      .setBackgroundColor('#14101e').setPadding(6, 4, 6, 4);
+    this.tweens.add({ targets: t, alpha: 0, delay: 1300, duration: 400, onComplete: () => t.destroy() });
+  }
+
   npcAt(x, y) {
     return this.npcs.find((n) => n.x === x && n.y === y && n.sprite.visible);
   }
@@ -453,6 +487,7 @@ export default class WorldScene extends Phaser.Scene {
     state.dir = dir;
     const [dx, dy] = DELTA[dir];
     const nx = state.x + dx, ny = state.y + dy;
+    if ((nx < 0 || nx >= this.world.map.width) && this.changeZone(dx)) return;
     if (this.world.solidAt(nx, ny) || this.npcAt(nx, ny)) {
       this.player.stop().setFrame(standFrame(dir));
       if (input.dir) sfx.bump();
