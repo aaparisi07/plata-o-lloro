@@ -68,11 +68,15 @@ function duelHit(b, m, side, data, rng) {
   const msg = [m.say];
   if (m.fx && m.fx.villaRhyme) msg.push(rhymeLine(b, other, data));
   const fail = (text) => { msg.push(text); return { msg, hit: null }; };
+  // Pack del Tinder: con Villa, "El amor de esta noche" pasa a súper eficaz en todo el combate
+  if (side === 'me' && b.tinder && m.n === data.modos.objeto.tinderMove) m = { ...m, eff: 2 };
 
   if (side === 'me') {
-    if (b.my.miss) { b.my.miss = false; return fail(T.missYou); }
-    if (b.my.blind) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
-    if (rng() < B.missChance) return fail(T.miss);
+    const sure = b.sure > 0; // chicles: los 2 siguientes ataques no fallan
+    if (sure) b.sure--;
+    if (b.my.miss && !sure) { b.my.miss = false; return fail(T.missYou); }
+    if (b.my.blind && !sure) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
+    if (!sure && rng() < B.missChance) return fail(T.miss);
     if (b.foeShield) { b.foeShield = false; return fail(fmt(T.foeDodged, { rival: R })); }
   } else {
     if (b.foeMiss) { b.foeMiss = false; return fail(fmt(T.foeMissed, { rival: R })); }
@@ -112,7 +116,6 @@ function duelHit(b, m, side, data, rng) {
   if (side === 'me') {
     if (b.boost) { d *= B.boostMultiplier; b.boost = false; }
     if (b.moral) { d *= B.moralMultiplier; b.moral = false; }
-    if (b.vaso > 0) { d *= B.falla.vasoMultiplier; b.vaso--; }
     if (b.my.rage) { d *= B.rageMultiplier; b.my.rage = false; }
     if (b.my.weak) { d *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { d *= B.guardMultiplier; b.foeGuard = false; }
@@ -154,9 +157,10 @@ export function createBattle(rivalId, team, data, opts = {}) {
     shield: false, guard: false, boost: false,
     // moral alta (ganar al truc o al futbolín): el primer ataque que pega hace x moralMultiplier
     moral: !!opts.moral,
-    // objetos de las misiones de la falla: { paella, vaso } (el mismo objeto de state.items, se gasta ahí)
-    items: opts.items || null,
-    vaso: 0, // ataques que quedan con el +20% del vaso de agua de Valencia
+    // la mochila del estanco: { id: cuántos } (el mismo objeto de state.bag, se gasta ahí)
+    bag: opts.bag || null,
+    sure: 0, // ataques que quedan sin fallar (chicles)
+    tinder: false, // Pack del Tinder usado con Villa
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
     foeShield: false, foeGuard: false, foeMiss: false, foeRage: false,
@@ -166,6 +170,8 @@ export function createBattle(rivalId, team, data, opts = {}) {
   };
   // empieza el primero que tenga Paciencia
   b.active = Math.max(0, team.findIndex((m) => m.hp > 0));
+  // tabaco a Alvarito antes de su combate: empieza con menos Pereza
+  if (opts.foeStartFrac) b.foe.hp = Math.max(1, Math.round(b.foe.max * opts.foeStartFrac));
   if (opts.patiencePenalty) {
     const m = team[b.active];
     m.hp = Math.max(1, m.hp - opts.patiencePenalty);
@@ -205,26 +211,53 @@ export function forceSwitch(b, i, data) {
   return { msg: [fmt(data.texts.battle.switchIn, { name: nameOf(activeMember(b).id, data) })], hit: null, next: 'menu' };
 }
 
-// Objetos de la falla: PAELLA cura la mitad de la Paciencia y VASO da +20% de daño durante 3 ataques.
-// Los dos gastan el turno.
-function useItem(b, kind, data) {
-  const T = data.texts.battle.items;
-  const F = data.balance.falla;
+// Objetos del estanco que se usan en combate (docs/fase5.md, sección 4.1). Gastan el turno salvo los chicles;
+// el Pack del Tinder solo vale con Villa (con otro no se gasta).
+export const BATTLE_ITEMS = ['tabaco', 'vaper', 'monster', 'pipas', 'chicles', 'tinder'];
+export const bagBattleItems = (bag) => BATTLE_ITEMS.filter((id) => bag && bag[id] > 0);
+
+function useItem(b, id, data, rng) {
+  const T = data.modos.objeto;
+  const E = data.balance.estanco;
+  const max = data.balance.maxHp;
   const me = activeMember(b);
   const name = nameOf(me.id, data);
-  if (!b.items || !(b.items[kind] > 0)) return { msg: [T.none], hit: null, next: 'menu' };
-  b.items[kind]--;
-  if (kind === 'paella') {
-    const n = Math.min(data.balance.maxHp - me.hp, Math.round(data.balance.maxHp * F.paellaHeal));
-    me.hp += n;
+  if (!b.bag || !(b.bag[id] > 0)) return { msg: [T.vacio], hit: null, next: 'menu' };
+  const heal = (m, frac) => { const n = Math.min(max - m.hp, Math.round(max * frac)); m.hp += n; return n; };
+  const say = (lines, n) => lines.map((x) => fmt(x, { name, n }));
+  if (id === 'tinder' && me.id !== 'villa') return { msg: T.tinderNo, hit: null, next: 'menu' };
+  b.bag[id]--;
+  if (id === 'tabaco') {
+    const n = heal(me, me.id === 'alvarito' ? E.tabacoAlvarito : E.tabaco);
     b.gain.me = n;
-    return { msg: T.paellaUse.map((s) => fmt(s, { name, n })), hit: null, next: 'foe' };
+    return { msg: say(T.tabaco, n), hit: null, next: 'foe' };
   }
-  b.vaso = F.vasoAttacks;
-  return { msg: T.vasoUse.map((s) => fmt(s, { name })), hit: null, next: 'foe' };
+  if (id === 'vaper') {
+    if (rng() < E.vaperPillado) return { msg: say(T.vaperPillado), hit: null, next: 'foe' };
+    const n = heal(me, E.vaper);
+    b.gain.me = n;
+    return { msg: say(T.vaper, n), hit: null, next: 'foe' };
+  }
+  if (id === 'monster') {
+    if (!E.monsterSi.includes(me.id)) return { msg: say(T.monsterNo), hit: null, next: 'foe' };
+    const n = heal(me, E.monster);
+    b.gain.me = n;
+    return { msg: say(T.monster, n), hit: null, next: 'foe' };
+  }
+  if (id === 'pipas') {
+    let n = 0;
+    b.team.forEach((m, i) => { if (!b.out.has(i) && m.hp > 0) n = Math.max(n, heal(m, E.pipas)); });
+    return { msg: say(T.pipas, Math.round(max * E.pipas)), hit: null, next: 'foe' };
+  }
+  if (id === 'chicles') {
+    b.sure = E.chicles;
+    return { msg: say(T.chicles), hit: null, next: 'menu' }; // no gasta el turno
+  }
+  b.tinder = true;
+  return { msg: say(T.tinder), hit: null, next: 'foe' };
 }
 
-// action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno), { item: 'paella' | 'vaso' }
+// action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno), { item: id del estanco }
 export function playerTurn(b, action, data, rng = Math.random) {
   const T = data.texts.battle;
   const B = data.balance;
@@ -238,7 +271,7 @@ export function playerTurn(b, action, data, rng = Math.random) {
     const inName = nameOf(activeMember(b).id, data);
     return { msg: [fmt(T.switchOut, { name: myName }), fmt(T.switchIn, { name: inName })], hit: null, next: 'foe' };
   }
-  if (typeof action === 'object' && action.item) return useItem(b, action.item, data);
+  if (typeof action === 'object' && action.item) return useItem(b, action.item, data, rng);
 
   if (b.my.stun) {
     b.my.stun = false;
@@ -297,9 +330,11 @@ export function playerTurn(b, action, data, rng = Math.random) {
   let hit = null;
   if (mv.dmg) {
     const fail = (text) => { msg.push(text); return { msg, hit: null, next: nextAfterPlayer(b, msg, data) }; };
-    if (b.my.miss) { b.my.miss = false; return fail(T.missYou); }
-    if (b.my.blind) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
-    if (!mv.sure && rng() < B.missChance) return fail(T.miss);
+    const sure = b.sure > 0; // chicles
+    if (sure) b.sure--;
+    if (b.my.miss && !sure) { b.my.miss = false; return fail(T.missYou); }
+    if (b.my.blind && !sure) { b.my.blind = false; if (rng() < B.blindChance) return fail(T.miss); }
+    if (!mv.sure && !sure && rng() < B.missChance) return fail(T.miss);
     if (b.foeShield) { b.foeShield = false; return fail(fmt(T.foeDodged, { rival: R })); }
 
     const [mult, why] = b.def.eff[mv.id] || [1];
@@ -308,7 +343,6 @@ export function playerTurn(b, action, data, rng = Math.random) {
     if (b.my.weak) { dmg *= B.weakMultiplier; b.my.weak--; }
     if (b.foeGuard) { dmg *= B.guardMultiplier; b.foeGuard = false; }
     if (b.moral) { dmg *= B.moralMultiplier; b.moral = false; }
-    if (b.vaso > 0) { dmg *= B.falla.vasoMultiplier; b.vaso--; }
     dmg = Math.round(dmg);
     b.boost = false;
     if (why) msg.push(why);

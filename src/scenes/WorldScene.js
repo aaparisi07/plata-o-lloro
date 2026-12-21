@@ -12,6 +12,7 @@ import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { FallaWorld } from './fallaWorld.js';
+import { ShopWorld } from './shopWorld.js';
 
 const STEP_MS = 93; // lo que tarda en andar una casilla (×1,5 más rápido que al principio: docs/fase4.md)
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -181,7 +182,11 @@ export default class WorldScene extends Phaser.Scene {
     this.stopAnims();
     this.dropToast();
     clearToasts();
-    this.scene.launch('Phone', { onClose: () => { this.busy = false; this.refreshHud(); } });
+    this.scene.launch('Phone', {
+      onClose: () => { this.busy = false; this.refreshHud(); },
+      // MOCHILA: los objetos de mapa se usan desde el móvil
+      onUse: (id) => { this.busy = false; this.refreshHud(); this.useBagItem(id); },
+    });
     this.scene.bringToTop('Phone');
   }
 
@@ -314,7 +319,7 @@ export default class WorldScene extends Phaser.Scene {
   enterBar() {
     const F = data.missions.main.final;
     const bar = state.final.name;
-    this.dialog(F.enter.map(([n, t]) => [n, fmt(t, { bar })]), () => {
+    this.dialog([...F.enter.map(([n, t]) => [n, fmt(t, { bar })]), ...this.quinielaPages()], () => {
       this.busy = true;
       sfx.page();
       this.cameras.main.fadeOut(300, 0, 0, 0);
@@ -522,6 +527,9 @@ export default class WorldScene extends Phaser.Scene {
     if (state.moral) { opts.moral = true; state.moral = false; }
     // premio del bus fallero: moral alta en los 3 combates siguientes
     else if (state.moralFights > 0) { opts.moral = true; state.moralFights--; }
+    opts.bag = state.bag; // la mochila del estanco (OBJETO)
+    // tabaco a Alvarito antes de su combate: empieza con un 25% menos de Pereza
+    if (id === 'alvarito' && state.tabacoAlvarito) { opts.foeStartFrac = 1 - data.balance.estanco.tabacoPereza; state.tabacoAlvarito = false; }
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Battle', { rivalId: id, opts }));
   }
@@ -585,6 +593,7 @@ export default class WorldScene extends Phaser.Scene {
         this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
       } else if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
       else if (state.mode !== 'noche' && this.fallaInteract(npc)) return;
+      else if (npc.shop) this.shop(npc);
       else if (npc.minis) this.minis(npc);
       else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines);
       return;
@@ -728,4 +737,4 @@ export default class WorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(WorldScene.prototype, FallaWorld);
+Object.assign(WorldScene.prototype, FallaWorld, ShopWorld);

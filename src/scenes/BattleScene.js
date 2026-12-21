@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import {
-  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, fmt,
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, fmt, bagBattleItems,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
@@ -15,14 +15,15 @@ const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f 
 // Pantalla de combate al estilo Blanco/Negro:
 // rival arriba a la derecha (barra de PEREZA), tu amigo en pista abajo a la izquierda de espaldas (PACIENCIA).
 // Menú: ATACAR (3 ataques del que está en pista) | EQUIPO (cambiar, gasta el turno) | RESPIRAR (2 por combate)
-// y, debajo, los objetos de las misiones de la falla si tienes: PAELLA (n) y VASO (n).
+// | OBJETO (lo del estanco que llevas en la mochila: docs/fase5.md, sección 4).
 export default class BattleScene extends Phaser.Scene {
   constructor() { super('Battle'); }
 
   init({ rivalId, opts }) {
     this.rivalId = rivalId;
     this.b = createBattle(rivalId, state.team, data, opts || {});
-    this.mode = 'msg'; // msg | root | moves | team | forced
+    this.mode = 'msg'; // msg | root | moves | team | forced | items
+    this.itemSel = 0;
     this.root = 0;
     this.moveSel = 0;
     this.teamSel = 0;
@@ -91,10 +92,9 @@ export default class BattleScene extends Phaser.Scene {
     addBox(this, 4, H - 52, W - 8, 48);
     this.tw = new TypeWriter(this, 14, H - 41, W - 28, 3, 78);
     this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
-    // opciones del menú: las 3 de siempre en la primera fila y los objetos (si los hay) en la segunda
-    const items = this.b.items || {};
-    this.rootItems = [0, 1, 2, ...['paella', 'vaso'].filter((k) => items[k] > 0)];
-    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 3) * (i < 3 ? 92 : 124), H - 41 + Math.floor(i / 3) * 11, ''));
+    // opciones del menú en 2×2: ATACAR EQUIPO / RESPIRAR OBJETO
+    this.rootItems = [0, 1, 2, 3];
+    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, H - 43 + Math.floor(i / 2) * 12, ''));
     // los ataques de duelo tienen nombres largos: van en lista, uno por línea
     this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 46 + i * 10, ''));
     this.menuDesc = addText(this, 14, H - 16, '', COLORS.soft);
@@ -155,12 +155,21 @@ export default class BattleScene extends Phaser.Scene {
     this.rootTexts.forEach((t, i) => {
       t.setVisible(m === 'root');
       const on = this.root === i;
-      const k = this.rootItems[i];
-      const label = typeof k === 'number' ? TB.menu[k] : fmt(TB.items[k], { n: this.b.items[k] });
+      const label = i < 3 ? TB.menu[i] : data.modos.objeto.boton;
       t.setText((on ? '▶ ' : '  ') + label).setColor(on ? COLORS.acc : COLORS.ink);
     });
     const moves = movesOf(this.b, data);
+    const bag = this.bagList();
+    const first = Math.max(0, Math.min(this.itemSel - 1, bag.length - 3));
     this.moveTexts.forEach((t, i) => {
+      if (m === 'items') {
+        const id = bag[first + i];
+        t.setVisible(!!id);
+        if (!id) return;
+        const on = this.itemSel === first + i;
+        t.setText(`${on ? '▶ ' : '  '}${this.itemDef(id).name} x${state.bag[id]}`).setColor(on ? COLORS.acc : COLORS.ink);
+        return;
+      }
       t.setVisible(m === 'moves');
       const on = this.moveSel === i;
       t.setText((on ? '▶ ' : '  ') + moves[i].name).setColor(on ? COLORS.acc : COLORS.ink);
@@ -168,10 +177,10 @@ export default class BattleScene extends Phaser.Scene {
     this.menuDesc.setVisible(m !== 'msg');
     let d = '';
     if (m === 'root') {
-      const k = this.rootItems[this.root];
-      d = typeof k === 'number' ? [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath })][k] : TB.items[`${k}Desc`];
+      d = [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath }), data.modos.objeto.desc][this.root];
     }
     if (m === 'moves') d = moves[this.moveSel].desc;
+    if (m === 'items' && bag[this.itemSel]) d = data.modos.objeto.descs[bag[this.itemSel]] || this.itemDef(bag[this.itemSel]).info;
     if (m === 'team' || m === 'forced') {
       const t = this.b.team[this.teamSel];
       d = m === 'forced' ? TB.forcedDesc : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
@@ -180,6 +189,10 @@ export default class BattleScene extends Phaser.Scene {
     this.menuDesc.setText(d.length > 36 ? `${d.slice(0, 35)}…` : d);
     this.drawTeamPanel();
   }
+
+  bagList() { return bagBattleItems(state.bag); }
+
+  itemDef(id) { return data.estanco.items.find((x) => x.id === id); }
 
   drawTeamPanel() {
     const show = this.mode === 'team' || this.mode === 'forced';
@@ -297,20 +310,26 @@ export default class BattleScene extends Phaser.Scene {
         return;
       }
       case 'root': {
-        const n = this.rootItems.length;
-        const row = Math.floor(this.root / 3), col = this.root % 3, inRow = row ? n - 3 : 3;
         let r = this.root;
-        if (d === 'left') r = row * 3 + (col + inRow - 1) % inRow;
-        if (d === 'right') r = row * 3 + (col + 1) % inRow;
-        if ((d === 'down' && !row && n > 3) || (d === 'up' && row)) r = row ? Math.min(col, 2) : 3 + Math.min(col, n - 4);
+        if (d === 'left' || d === 'right') r ^= 1;
+        if (d === 'up' || d === 'down') r ^= 2;
         if (r !== this.root) { this.root = r; sfx.cursor(); this.showMenus(); }
         if (!input.a) return;
         sfx.confirm();
-        const k = this.rootItems[this.root];
+        const k = this.root;
         if (k === 0) { this.mode = 'moves'; this.showMenus(); }
         else if (k === 1) { this.mode = 'team'; this.teamSel = this.b.active; this.showMenus(); }
         else if (k === 2) this.apply(playerTurn(this.b, 3, data));
-        else this.apply(playerTurn(this.b, { item: k }, data));
+        else if (!this.bagList().length) this.say([data.modos.objeto.vacio], 'menu');
+        else { this.mode = 'items'; this.itemSel = 0; this.showMenus(); }
+        return;
+      }
+      case 'items': {
+        const n = this.bagList().length;
+        if (d === 'up') { this.itemSel = (this.itemSel + n - 1) % n; sfx.cursor(); this.showMenus(); }
+        if (d === 'down') { this.itemSel = (this.itemSel + 1) % n; sfx.cursor(); this.showMenus(); }
+        if (input.b) { this.mode = 'root'; this.showMenus(); return; }
+        if (input.a) { sfx.confirm(); this.apply(playerTurn(this.b, { item: this.bagList()[this.itemSel] }, data)); }
         return;
       }
       case 'moves': {

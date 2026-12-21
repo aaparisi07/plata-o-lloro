@@ -93,7 +93,16 @@
   },
   "objeto": {
     "boton": "OBJETO",
+    "tinderMove": "El amor de esta noche",
     "desc": "Usar algo de la mochila.",
+    "descs": {
+      "tabaco": "Cura 60% a Alvarito, 20% a otro.",
+      "vaper": "Cura 35%. Puede que te pillen.",
+      "monster": "Gregor o Alvarito: cura 80%.",
+      "pipas": "Cura 15% a todo el equipo.",
+      "chicles": "2 ataques sin fallar. Sin turno.",
+      "tinder": "Villa: el amor, súper eficaz."
+    },
     "vacio": "No llevas nada para el combate.",
     "tabaco": ["{name} se fuma uno.", "Recupera {n} de Paciencia."],
     "vaper": ["{name} le da al vaper.", "Recupera {n} de Paciencia."],

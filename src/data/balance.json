@@ -48,5 +48,14 @@
     "promesaMs": 1500,
     "canasStepMs": 170,
     "espuma": {"correrDesde": 4, "correr": 12, "giro": 22, "choque": 35, "calma": 4, "quieto": 5}
+  },
+  "estanco": {
+    "_info": "Efectos de los productos del estanco (docs/fase5.md, sección 4.1). Curas en fracción de la Paciencia máxima. tabacoCerca/mecheroCerca: casillas de distancia.",
+    "tabacoAlvarito": 0.6, "tabaco": 0.2, "tabacoPereza": 0.25, "tabacoCerca": 4,
+    "vaper": 0.35, "vaperPillado": 0.25,
+    "monster": 0.8, "monsterSi": ["gregor", "alvarito"],
+    "pipas": 0.15, "chicles": 2, "bonobusMinutes": 5,
+    "mecheroCerca": 4, "mecheroPlata": 15,
+    "quinielaPremio": 30, "cromosPorSobre": 3
   }
 }

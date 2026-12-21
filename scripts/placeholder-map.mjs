@@ -34,7 +34,8 @@ const ZONES = {
   falla: [
     { x0: 0, x1: 6, name: 'FINCA', col: '#9a8a7a', label: false },
     { x0: 7, x1: 19, name: 'CASAL', col: '#c9a46a', label: false },
-    { x0: 20, x1: 25, name: 'FINCA2', col: '#8a7a9a', label: false },
+    // el estanco (docs/fase5.md, sección 4): el estanquero atiende en la puerta
+    { x0: 20, x1: 25, name: 'ESTANCO', col: '#6b5a3a', door: 22, place: 'estanco' },
   ],
   cedro: [
     { x0: 0, x1: 2, name: 'FINCA3', col: '#7a6a5a', label: false },

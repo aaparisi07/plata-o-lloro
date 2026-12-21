@@ -7,6 +7,7 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawCoin } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
 import { phoneRows } from '../systems/falla.js';
+import { itemDef, usableOnMap } from '../systems/shop.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
@@ -33,8 +34,11 @@ function nameColor(id) {
 export default class PhoneScene extends Phaser.Scene {
   constructor() { super('Phone'); }
 
-  init({ onClose, vote }) {
+  init({ onClose, onUse, vote }) {
     this.onClose = onClose;
+    this.onUse = onUse;
+    this.bagSel = 0;
+    this.bagMsg = null;
     this.vote = vote ? { phase: 'poll', sel: 0, onPick: vote.onPick, queue: [] } : null;
     this.tab = 0;
     this.scroll = 0;
@@ -355,12 +359,65 @@ export default class PhoneScene extends Phaser.Scene {
     this.clampScroll(false);
   }
 
-  // MOCHILA y ÁLBUM: bloques 3 y 4 (systems/phoneExtra.js)
-  renderBag() {}
+  // MOCHILA: lo que has comprado en el estanco; abajo, qué hace. A usa los de mapa.
+  bagIds() { return data.estanco.items.map((i) => i.id).filter((id) => state.bag[id] > 0); }
+
+  renderBag() {
+    const M = data.modos.mochila;
+    const ids = this.bagIds();
+    this.content.y = 0;
+    this.contentH = 0;
+    this.help.setText(M.ayuda);
+    if (!ids.length) {
+      this.content.add(addText(this, W / 2, TOP + 30, M.vacia, WA.grey).setOrigin(0.5, 0).setWordWrapWidth(PW - 24).setAlign('center'));
+      return;
+    }
+    this.bagSel = Phaser.Math.Clamp(this.bagSel, 0, ids.length - 1);
+    const rowH = 12, infoH = 52;
+    const vis = Math.max(3, Math.floor((BOTTOM - TOP - infoH - 6) / rowH));
+    const first = Phaser.Math.Clamp(this.bagSel - Math.floor(vis / 2), 0, Math.max(0, ids.length - vis));
+    ids.slice(first, first + vis).forEach((id, k) => {
+      const i = first + k, y = TOP + 4 + k * rowH, on = i === this.bagSel;
+      const def = itemDef(data, id);
+      if (on) { const g = this.add.graphics().fillStyle(WA.line).fillRect(PX + 2, y - 1, PW - 4, rowH); this.content.add(g); }
+      const nm = def.name.length > 23 ? `${def.name.slice(0, 22)}…` : def.name;
+      this.content.add(addText(this, PX + 8, y + 1, nm, on ? WA.greenTxt : usableOnMap(def) ? WA.ink : WA.grey));
+      this.content.add(addText(this, PX + PW - 8, y + 1, `x${state.bag[id]}`, WA.grey).setOrigin(1, 0));
+    });
+    const def = itemDef(data, ids[this.bagSel]);
+    const iy = BOTTOM - infoH;
+    this.content.add(this.add.graphics().fillStyle(WA.line).fillRect(PX + 6, iy - 3, PW - 12, 1));
+    const t = addText(this, PX + 8, iy, this.bagMsg || def.info, this.bagMsg ? WA.red : WA.grey).setWordWrapWidth(PW - 16, true).setLineSpacing(2);
+    t.setText(t.getWrappedText(t.text).slice(0, 4).join('\n'));
+    this.content.add(t);
+  }
 
   renderAlbum() {}
 
-  updateExtra() {}
+  updateExtra(tab) {
+    if (tab !== 'bag') return;
+    const ids = this.bagIds();
+    if (!ids.length) return;
+    if (input.dir === 'up' || input.dir === 'down') {
+      this.bagSel = (this.bagSel + (input.dir === 'down' ? 1 : ids.length - 1)) % ids.length;
+      this.bagMsg = null;
+      sfx.cursor();
+      this.render();
+    }
+    if (!input.a) return;
+    const id = ids[this.bagSel];
+    if (!usableOnMap(itemDef(data, id)) || !this.onUse) {
+      sfx.bump();
+      this.bagMsg = data.modos.mochila.soloCombate;
+      this.render();
+      return;
+    }
+    sfx.confirm();
+    input.consume();
+    const cb = this.onUse;
+    this.scene.stop();
+    cb(id);
+  }
 
   clampScroll(toBottom) {
     const viewH = BOTTOM - TOP;

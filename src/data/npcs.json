@@ -168,7 +168,9 @@
       "lines": [["SARA", "Fran, baja la voz, que es el Tkedas."]],
       "noche": [["SARA", "Fran, baja la voz, que es el Tkedas."], ["SARA", "¿Qué número eres? Ah, que hoy no hay bus. Costumbre."]] },
     { "id": "sara_bus", "sprite": "sara", "zone": "falla", "x": 11, "y": 10, "dir": "down", "kind": "talk", "falla": "saraBus",
-      "modes": ["bus"], "lines": [["SARA", "¿Qué número eres?"]] }
+      "modes": ["bus"], "lines": [["SARA", "¿Qué número eres?"]] },
+    { "id": "estanquero", "sprite": "estanquero", "zone": "falla", "x": 22, "y": 6, "dir": "down", "kind": "talk", "shop": true,
+      "lines": [["ESTANQUERO", "¿Qué va a ser?"]] }
   ],
   "looks": {
     "_info": "Aspecto de los NPC que no son jugables, solo para los placeholders.",
@@ -185,6 +187,7 @@
     "irene": {"hair": "#4a2a1a", "hs": "long", "beard": "none", "shirt": "#f2f2f2", "pants": "#5a6fb0"},
     "fran": {"hair": "#1d1410", "hs": "short", "beard": "stubble", "shirt": "#d93b3b", "pants": "#222222"},
     "sara": {"hair": "#8a4a2a", "hs": "long", "beard": "none", "shirt": "#3b6e8f", "pants": "#222222"},
+    "estanquero": {"hair": "#b8b8b8", "hs": "short", "beard": "short", "shirt": "#5a3a2a", "pants": "#2a2a3a", "glasses": true},
     "conductor": {"hair": "#8a8a8a", "hs": "buzz", "beard": "short", "shirt": "#5a7a9a", "pants": "#2a2a3a"}
   },
   "signs": {
