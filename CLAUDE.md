@@ -31,7 +31,7 @@ Todo el contenido (textos, ataques, eficacias, diálogos) va en `src/data/*.json
 - Tono: sin filtro entre amigos. Insultos de colegas, putadas, pique de fútbol y de política, picante. 
 - Fuera del juego: temas de salud, hospitales de verdad, la DANA, agresiones y fallecimientos.
 - Las fotos reales de los 10 personajes jugables están permitidas SOLO en public/assets/fotos/ y solo para los combates. Siguen prohibidos los datos personales (DNI, teléfonos, cuentas, apellidos). El repo es público.
-- Marz solo aparece como easter egg escondido.
+- Marz es un easter egg: solo se desbloquea como personaje jugable secreto al completar el álbum de cromos.
 - Música: solo temas originales (chiptune compuesto para el juego) o piezas de dominio público (por ejemplo el Himne de l'Exposició). Nada de versionar canciones con derechos (Feid, Bad Bunny, himnos de clubes, etc.).
 
 ## Forma de trabajar
