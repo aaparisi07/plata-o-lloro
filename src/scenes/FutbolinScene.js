@@ -6,12 +6,13 @@ import { fmt } from '../systems/battle.js';
 import { W, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import {
-  newMatch, playerInput, shoot, molinillo, timingAt, shooterOf,
+  newMatch, playerInput, shoot, pass, aiPasses, molinillo, timingAt, holderOf,
 } from '../systems/futbolin.js';
 
-// Futbolín 2 contra 2 en la carpa (docs/minijuegos.md, sección 2; números en futbolin.json).
-// teams = [{ fwd, gk }, { fwd, gk }], el 0 es el tuyo; role = tu sitio ('fwd' | 'gk').
-// Cuando chutas tú o paras tú sale la barra: A en el centro. Aporrear A es molinillo.
+// Futbolín 2 contra 2 en la carpa de la falla, con Borja (docs/fase3.md, sección 5; números en futbolin.json).
+// teams = [{ fwd, gk }, { fwd, gk }], el 0 es el tuyo; role = a quién llevas tú ('fwd' | 'gk').
+// Con la bola en tu portero eliges CHUTAR o PASAR. Cuando chutas tú o paras tú sale la barra: A en el centro.
+// Aporrear A es molinillo.
 // Al acabar llama a onEnd({ win, score: [a, b] }).
 
 const ROD = { fwd0: 206, gk0: 62, fwd1: 114, gk1: 258 }; // x de cada barra (tú atacas hacia la derecha)
@@ -25,7 +26,7 @@ export default class FutbolinScene extends Phaser.Scene {
     this.U = this.fb.ui;
     this.onEnd = onEnd;
     this.m = newMatch(this.fb, teams, role || 'fwd');
-    this.phase = 'intro'; // intro | ai | bar | presses | result | end
+    this.phase = 'intro'; // intro | ai | choose | bar | presses | result | end
     this.msg = [];
     this.presses = [];
   }
@@ -73,7 +74,7 @@ export default class FutbolinScene extends Phaser.Scene {
   refresh() {
     const m = this.m;
     this.score.setText(`${this.U.teams[0]} ${m.goals[0]} - ${m.goals[1]} ${this.U.teams[1]}`);
-    this.ballText.setText(m.golden ? this.U.golden : fmt(this.U.ball, { n: Math.min(m.ball, this.fb.bolas), t: this.fb.bolas }));
+    this.ballText.setText(fmt(this.U.ball, { n: Math.min(m.ball, this.fb.bolas), t: this.fb.bolas }));
   }
 
   show(lines) {
@@ -81,33 +82,57 @@ export default class FutbolinScene extends Phaser.Scene {
     this.lines.setText(lines.join('\n'));
   }
 
-  // la bola delante del que chuta
+  // la bola delante del que la tiene
   placeBall() {
-    const m = this.m;
-    const x = m.poss === 0 ? ROD.fwd0 + 10 : ROD.fwd1 - 10;
+    const { team, role } = this.m.poss;
+    this.tweens.killTweensOf(this.ball);
+    const x = { '0fwd': ROD.fwd0 + 10, '0gk': ROD.gk0 + 10, '1fwd': ROD.fwd1 - 10, '1gk': ROD.gk1 - 10 }[`${team}${role}`];
     this.ball.setPosition(x, TABLE.y + TABLE.h / 2 - 8);
   }
 
-  // siguiente chute: o lo hace la máquina o sale la barra
-  nextShot() {
+  // siguiente jugada: decide la máquina, o eliges tú (chutar o pasar), o sale la barra
+  next(pre = []) {
     const m = this.m;
     this.refresh();
     if (m.over) { this.finish(); return; }
     this.placeBall();
     const who = playerInput(m);
-    const pre = [];
-    if (m.free) pre.push(this.U.freeKick);
-    pre.push(fmt(this.U.shoots, { name: charName(shooterOf(m)) }));
-    if (who) {
-      this.phase = 'bar';
-      this.barT0 = this.time.now;
-      this.who = who;
-      this.show([...pre, who === 'shoot' ? this.U.pressShoot : this.U.pressSave]);
+    const name = charName(holderOf(m));
+    const msg = [...pre];
+    if (m.free) msg.push(this.U.freeKick);
+    if (m.poss.role === 'gk') msg.push(fmt(m.poss.canPass ? this.U.serve : this.U.onlyShoot, { name }));
+    if (who === 'choose') {
+      this.phase = 'choose';
+      this.choice = 0;
+      this.pre = [...msg, fmt(this.U.choose, { name })];
+      this.showChoice();
+    } else if (who) {
+      this.startBar(who, [...msg, fmt(this.U.shoots, { name })]);
     } else {
       this.phase = 'ai';
       this.aiAt = this.time.now + 900;
-      this.show(pre);
+      this.show(msg);
     }
+  }
+
+  showChoice() {
+    const opts = [this.U.shootOpt, this.U.passOpt].map((o, k) => `${k === this.choice ? '▶' : '\u00a0\u00a0'} ${o}`);
+    this.show([...this.pre.slice(-2), ...opts]);
+  }
+
+  startBar(who, msg) {
+    this.phase = 'bar';
+    this.barT0 = this.time.now;
+    this.who = who;
+    this.show([...msg.slice(-2), who === 'shoot' ? this.U.pressShoot : this.U.pressSave]);
+  }
+
+  doPass() {
+    const r = pass(this.m);
+    const line = fmt(r.ok ? this.U.passOk : this.U.passCut, { name: charName(r.from), to: charName(r.to) });
+    if (r.ok) sfx.cursor(); else sfx.bump();
+    this.placeBall();
+    this.next([line]);
   }
 
   barPos(time) {
@@ -137,8 +162,6 @@ export default class FutbolinScene extends Phaser.Scene {
       out.push(`${this.U.timing[t]}  ${fmt(this.U.chance, { p: res.chance })}`);
     } else if (res.chance !== undefined) out.push(fmt(this.U.chance, { p: res.chance }));
     out.push(res.line);
-    if (res.lost) out.push(this.U.lost);
-    if (!m.over && m.golden && m.shots === 0 && !this.goldenSaid) { this.goldenSaid = true; out.push(this.U.goldenStart); }
     // animación de la bola
     if (res.goal) {
       const gx = res.team === 0 ? TABLE.x + TABLE.w + 2 : TABLE.x - 2;
@@ -169,11 +192,23 @@ export default class FutbolinScene extends Phaser.Scene {
     this.arrow.setVisible(['intro', 'result', 'end'].includes(this.phase) && blink(time));
 
     if (this.phase === 'intro') {
-      if (input.a) { sfx.confirm(); this.nextShot(); }
+      if (input.a) { sfx.confirm(); this.next(); }
       return;
     }
     if (this.phase === 'ai') {
-      if (time >= this.aiAt) this.resolve(shoot(m));
+      if (time < this.aiAt) return;
+      if (aiPasses(m)) this.doPass();
+      else if (m.poss.team === 1 && m.playerRole === 'gk' && !m.free) this.startBar('save', [fmt(this.U.shoots, { name: charName(holderOf(m)) })]);
+      else this.resolve(shoot(m));
+      return;
+    }
+    if (this.phase === 'choose') {
+      if (['left', 'right', 'up', 'down'].includes(input.dir)) { this.choice = 1 - this.choice; sfx.cursor(); this.showChoice(); }
+      if (input.a) {
+        sfx.confirm();
+        if (this.choice === 1) this.doPass();
+        else this.startBar('shoot', [fmt(this.U.shoots, { name: charName(holderOf(m)) })]);
+      }
       return;
     }
     if (this.phase === 'bar') {
@@ -205,7 +240,7 @@ export default class FutbolinScene extends Phaser.Scene {
       return;
     }
     if (this.phase === 'result') {
-      if (input.a) { sfx.confirm(); this.nextShot(); }
+      if (input.a) { sfx.confirm(); this.next(); }
       return;
     }
     if (this.phase === 'end' && input.a) {
