@@ -13,19 +13,19 @@ export default class SelectScene extends Phaser.Scene {
     const T = data.texts.select;
     const order = data.characters.order;
     this.cameras.main.setBackgroundColor('#22173f');
-    addText(this, 12, 8, T.header, COLORS.acc);
+    addText(this, 12, 6, T.header, COLORS.acc);
 
     this.cards = order.map((id, i) => {
-      const x = 12 + (i % 5) * 61, y = 24 + Math.floor(i / 5) * 58;
+      const x = 12 + (i % 5) * 61, y = 20 + Math.floor(i / 5) * 56;
       const frame = this.add.graphics();
       const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
       const name = addText(this, x + 28, y + 39, charName(id)).setOrigin(0.5, 0);
       return { id, x, y, frame, sprite, name };
     });
 
-    addBox(this, 4, H - 46, W - 8, 44);
-    this.special = addText(this, 12, H - 38, '', COLORS.acc);
-    this.desc = addText(this, 12, H - 26, '').setWordWrapWidth(W - 24, true).setLineSpacing(1);
+    addBox(this, 4, H - 48, W - 8, 46);
+    this.special = addText(this, 12, H - 41, '', COLORS.acc);
+    this.desc = addText(this, 12, H - 29, '').setWordWrapWidth(W - 24, true).setLineSpacing(1);
     this.refresh();
   }
 

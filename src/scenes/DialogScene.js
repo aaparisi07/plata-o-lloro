@@ -73,6 +73,8 @@ export default class DialogScene extends Phaser.Scene {
     if (!this.last) { this.i++; sfx.page(); this.showPage(); return; }
     if (this.choices && !input.a) return; // para elegir hay que pulsar A
     sfx.confirm();
+    // Phaser actualiza primero la escena de arriba: sin esto, el mismo A volvería a abrir la conversación
+    input.consume();
     const cb = this.onEnd, ci = this.ci;
     this.scene.stop();
     if (cb) cb(ci);

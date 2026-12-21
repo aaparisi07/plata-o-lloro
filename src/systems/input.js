@@ -21,6 +21,8 @@ export const input = {
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
   endFrame() { pressA = false; pressB = false; pressDir = null; },
+  // gasta la pulsación de este fotograma para que no la reciba otra escena
+  consume() { pressA = false; pressB = false; pressDir = null; },
 };
 
 export function setupInput(gameEl) {
