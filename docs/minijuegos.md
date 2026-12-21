@@ -1,0 +1,174 @@
+# Minijuegos: Truc y Futbolín
+
+Datos editables en `src/data/truc.json` y `src/data/futbolin.json`. Este documento explica las reglas; si algo choca, manda el JSON.
+
+---
+
+## 1. TRUC (reglamento valenciano oficial)
+
+### 1.1 Mesa y partida
+- 4 jugadores, 2 contra 2. Los compañeros se sientan enfrente (uno sí, uno no). El jugador va abajo, su compañero arriba.
+- Se juega a **12 piedras por cama**; gana la partida (**el coto**) quien gane **2 camas** (al mejor de 3).
+- Lo que sobra al cerrar una cama no pasa a la siguiente.
+- La pareja que pierde la **primera cama** dice siempre: **"La primera es la de los niños."**
+- El "mà" (el que sale primero) rota cada mano en sentido antihorario. El último en jugar es el "peu".
+- Se reparten 3 cartas a cada uno, de una en una, empezando por el mà.
+
+### 1.2 La baraja (22 cartas)
+- Oros y copas: 3, 4, 5, 6, 7. Espadas y bastos: As, 3, 4, 5, 6, 7.
+- Orden de mayor a menor:
+  1. As de espadas (la major)
+  2. As de bastos (el bast)
+  3. 7 de espadas (manilla d'espases)
+  4. 7 de oros (manilla d'ors)
+  5. Los cuatro treses (valen igual)
+  6. 7 de copas y 7 de bastos (sets dolents)
+  7. Los 6, luego los 5, luego los 4
+- Cartas del mismo valor empatan: es **parda**.
+
+### 1.3 Bazas y pardas
+- Se juegan hasta 3 bazas; gana la mano del truc quien gane 2.
+- Sale primero quien ganó la baza anterior.
+- Si la primera baza es parda, gana quien gane la segunda.
+- Si las dos primeras son pardas, gana quien gane la tercera.
+- Si la primera la gana alguien y la segunda es parda, la mano es de quien ganó la primera ("la primera vale por dos").
+- Si las tres son pardas, gana la pareja del mà.
+
+### 1.4 Envit
+- Dos cartas del mismo palo "ligan": suman su número **+20**. El as vale 1.
+  - Mínimo ligado: as + 3 = **24**. Máximo: 6 + 7 = **33** ("el gordo").
+- Si tienes 3 del mismo palo, cuentan las 2 mejores.
+- Sin ligar, tu envit es tu carta más alta por número (máximo 7).
+- En pareja cuenta el envit más alto de los dos. Si hay empate, gana el más cercano al mà.
+- **Solo puedes envidar antes de tirar tu primera carta.** Cuando alguien ha envidado, los demás pueden subir aunque ya hayan tirado.
+- Las piedras del envit se cuentan **al final de la mano**: ahí se enseñan las cartas.
+- Siempre se envida antes de trucar. Si se truca y el truc se quiere antes de envidar, ya no hay envit.
+
+**Piedras del envit**
+
+| Secuencia | No quiero | Quiero |
+|---|---|---|
+| Envido | 1 | 2 |
+| Envido → Torno a envidar | 2 | 4 |
+| Envido → La falta | 2 | la falta |
+| Envido → Torno → La falta | 4 | la falta |
+| La falta directa | 1 | la falta |
+
+"La falta" vale las piedras que le faltan para cerrar la cama a la pareja que va por delante.
+
+### 1.5 Truc
+
+| Secuencia | No quiero | Quiero |
+|---|---|---|
+| Truque | 1 | 2 |
+| Retruque | 2 | 3 |
+| Quatre val | 3 | 4 |
+| Joc fora | 4 | **el coto entero** (fin de partida) |
+
+- El joc fora querido gana la partida entera, aunque se haya echado la falta en el envit.
+- Solo puede subir la pareja que acaba de recibir la apuesta.
+
+### 1.6 Señas
+- Al principio de cada mano, tu compañero te hace una seña con un globo sobre su cabeza, según su mejor carta.
+  - As de espadas: mira al cielo. As de bastos: guiña un ojo. 7 de espadas: lengua a la derecha. 7 de oros: lengua a la izquierda. Treses: se muerde el labio. Sin nada: cierra los ojos ("va ciego").
+  - Envit: cabezada. Con 33: hincha los mofletes.
+- Tú también puedes hacerle una seña con un botón SEÑA, que solo se puede pulsar antes de tirar.
+- Hay un **25%** de probabilidad de "pillar" la seña de un rival. Sale en gris con el texto "(la has pillado)".
+- Ra puede hacer señas falsas. Cis nunca.
+
+### 1.7 Controles
+- Flechas o toque para elegir carta; A para tirarla.
+- Botones contextuales: **ENVIDO / TORNO / FALTA**, **TRUQUE / RETRUQUE / QUATRE VAL / JOC FORA**, **QUIERO / NO QUIERO**, **SEÑA**.
+- Marcador de piedras arriba, con las camas como palitos.
+
+### 1.8 Quién juega y cómo
+- **Saben jugar:** Alex, Ra, Villa, Javi, Gregor, Cis, Alvarito.
+- **Juan, Joseja y Félix** también juegan, pero **no saben**:
+  - siempre tiran una carta aleatoria y apuestan al azar (20%);
+  - su compañero se enfada y los rivales se ríen (frases en `lines`).
+- **Si el jugador lleva a Juan, Joseja o Félix**, sí elige sus cartas. Al tirar, el compañero de la máquina suelta igualmente una frase de enfado, de vez en cuando, por el chiste.
+
+**Personalidades.** Las reglas "obligado" se cumplen siempre; el resto lo decide la IA base:
+
+| Personaje | Comportamiento |
+|---|---|
+| Alex, Alvarito | **Obligados** a envidar y a querer el envit siempre que liguen (≥24). Sin ligar, farolean envit un 30% de las veces. |
+| Villa, Javi | **Obligados** a trucar en su primer turno y a querer siempre el truc. Retrucan un 50%. Frase: **"Por los jajas."** |
+| Cis | **Nunca miente**: solo envida con 30 o más y solo truca con buena mano. Un 60% de sus manos se reparten buenas (tiene una pieza o un envit de 30 o más). Si apuesta, lo lleva. |
+| Gregor | **Calma**: piensa 1,8 s, nunca sube más de un nivel y juega con lógica, sin faroles. |
+| Ra | **Obligado a colar una mentira en cada mano**. Con mala mano, farolea (envida, torna, truca o retruca). Con buena mano, miente al revés: hace una seña falsa o se hace el muerto y espera a que el rival suba para pillarle. Al enseñar las cartas, si iba de farol: "Ra no llevaba NADA". |
+| Juan, Joseja, Félix | Carta aleatoria siempre; ver arriba. |
+
+**IA base** (decisiones no forzadas): fuerza de la mano = suma de los `power` de sus cartas.
+- Truca con 22 o más; quiere si su mano es parecida o mejor que lo que indica la apuesta rival.
+- Envida con 29 o más.
+- Farolea un 12% de las veces.
+- Tiene en cuenta las señas de su compañero.
+
+### 1.9 Dónde y cuándo
+- Se puede jugar en el **Rioja**, el **Tkedas** y la **carpa de la falla**. El NPC del sitio pregunta "¿Echamos un truc?".
+- Hace falta llevar **al menos un amigo reclutado**:
+  - tu compañero es el amigo del equipo que tú elijas;
+  - la pareja rival son dos personajes que aún no has reclutado, con preferencia por los 7 que saben jugar. Si no hay suficientes, salen los que no saben.
+- Cada partida gasta **30 minutos** del reloj.
+- Solo se puede jugar **una vez por sitio y noche**.
+
+### 1.10 Trampa de Cis (misión 4)
+- Sustituye el truquet antiguo, que usaba orden argentino y baraja de 40.
+- Ahora es **una mano de truc 1 contra 1** con el motor nuevo: envit y truc, con Cis usando su IA.
+- Premios y castigos: los de `cisTruquet` en el JSON (igual que antes).
+
+---
+
+## 2. FUTBOLÍN
+
+### 2.1 Partida
+- 2 contra 2 en la carpa de la falla. Cada pareja tiene **delantero** y **portero**; el jugador elige compañero y posición.
+- Hay **7 bolas**; gana quien marque **4 goles**, así que nunca hay empate.
+- Juegan todos los personajes.
+
+### 2.2 Cómo funciona cada bola
+1. **Saque.** La posesión inicial va al azar, alternando cada bola.
+2. **Chute.** Cuando tu delantero tiene la bola, aparece una **barra de potencia**; pulsa A en el momento justo.
+   - Zona verde: timing perfecto (+15). Amarilla: bien (0). Roja: mal (−20).
+3. **Parada.** Cuando chuta el rival y tú eres el portero, aparece la misma barra.
+   - Perfecto resta 20 al % de gol; bien, 8; mal, 0.
+4. **Fórmula:** `gol% = chute + timing − (defensa del portero − 40) × 0,5 − parada`, limitado al **10–90%**.
+5. **Juan:** si chuta él, es **75% fijo**. No le afectan ni el timing ni el portero.
+6. **Rebote.** Si el chute no es gol, la bola pasa al otro equipo, que chuta él. Como mucho hay 4 chutes por bola; si nadie marca, la bola se pierde.
+7. **Molinillo.** Aporrear A (3 pulsaciones o más en 0,5 s) es **molinillo**: falta, y la bola pasa al rival.
+
+### 2.3 Stats
+
+| Personaje | Chute | Defensa | Nota |
+|---|---|---|---|
+| Juan | 75 (fijo) | 60 | El mejor, sin duda |
+| Cis | 55 | 50 | |
+| Alvarito | 55 | 45 | |
+| Villa | 50 | 40 | |
+| Ra | 50 | 50 | |
+| Alex | 45 | 50 | |
+| Javi | 45 | 40 | Cañonazos sin puntería |
+| Gregor | 40 | 60 | |
+| Joseja | 40 | 55 | |
+| Félix | 30 | 35 | |
+
+### 2.4 Dónde y cuándo
+- Se juega en la **carpa de la falla**, con al menos un amigo reclutado. La pareja rival son dos personajes no reclutados.
+- Gasta **15 minutos**. Se juega **una vez por noche**.
+
+---
+
+## 3. PREMIOS (truc y futbolín)
+
+| Resultado | Premio |
+|---|---|
+| Ganar | El equipo recupera un **40% de Paciencia**. El siguiente combate empieza con **"moral alta"**: el primer ataque hace ×1,5. Mensaje de pique en el chat del grupo. |
+| Ganar con **joc fora** | Paciencia **llena** para todo el equipo, moral alta y mensaje **legendario** en el chat. |
+| Perder | Solo pierdes el tiempo. Los ganadores vacilan en el chat. |
+
+**Mensajes de chat (ejemplos, en `chat.json`):**
+- Ganar el truc: "{ganador}: 12-4 y a casa. La primera es la de los niños 😎".
+- Joc fora: "{ganador}: JOC FORA QUERIDO. Enmarcad esto 🖼️".
+- Ganar el futbolín: "{ganador}: 4-1 al futbolín. Ni Juan nos para".
+- Perder: "{rival}: Gracias por la ronda, chavales 🍺".
