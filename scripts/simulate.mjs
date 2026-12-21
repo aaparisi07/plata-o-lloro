@@ -75,7 +75,7 @@ const B = data.balance;
 const walk = () => 3 + Math.floor(Math.random() * 6); // minutos andando hasta el siguiente (≈ 12-35 casillas)
 
 function night(me, policy = randomAction, beforeFight = null) {
-  const missions = ORDER.map((id) => (id === me ? M.replaceOwn[id] : id)).filter(Boolean);
+  const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
   let rec = 0;
@@ -91,8 +91,7 @@ function night(me, policy = randomAction, beforeFight = null) {
     const javiReady = pending.includes('javi') && (rec >= M.javi.recruits || time >= clockMin(M.javi.at));
     if (javiReady) rival = 'javi';
     else {
-      const avail = pending.filter((id) => id !== 'javi' && !(fromOf[id] && time < fromOf[id])
-        && !(id === 'juan_valencia' && !done.juan));
+      const avail = pending.filter((id) => id !== 'javi' && !(fromOf[id] && time < fromOf[id]));
       if (!avail.length) { time += walk(); continue; }
       rival = pick(avail);
       time += walk();

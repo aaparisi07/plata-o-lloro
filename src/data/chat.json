@@ -53,8 +53,6 @@
     {"when": "hour:1", "from": "juan", "text": "¿Y a qué hora cierra todo? ¿Hay algo abierto?", "if": "pending"},
     {"when": "recruit:juan", "from": "juan", "text": "Ya bajo. ¿Y a qué hora volvemos?"},
     {"when": "recruit:juan", "from": "ra", "text": "JUAN HA SALIDO DE RIBA-ROJA. Que alguien lo grabe"},
-    {"when": "recruit:juan_valencia", "from": "juan", "text": "Vale, el Levante tiene su qué. Pero no lo digáis por ahí"},
-    {"when": "recruit:juan_valencia", "from": "villa", "text": "Juan traidor. Amunt igual, eh"},
     {"when": "recruit:alvarito", "from": "alvarito", "text": "¿Un piti y nos vamos?"},
     {"when": "recruit:alvarito", "from": "alvarito", "text": "Os he puesto una pantalla nueva en el coche, luego os la enseño"},
     {"when": "recruit:ra", "from": "ra", "text": "Vale, salgo del Tkedas. Pero que conste que mando yo"},

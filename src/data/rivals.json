@@ -196,22 +196,5 @@
       ["ALEX", "Luego os paso la lista de *PAGOS*."],
       ["", "ALEX se une al grupo. Con el Excel abierto."]
     ]
-  },
-  "juan_valencia": {
-    "name": "JUAN VCF",
-    "sprite": "juan_valencia",
-    "hp": 65,
-    "aiOf": "juan",
-    "effectivenessOf": "juan",
-    "intro": [
-      ["JUAN", "¿Que el Levante es mejor? ¿Mejor en qué? ¿En qué categoría?"],
-      ["JUAN", "¿Y cuántas Ligas tiene? ¿Y Copas? ¿Lo has mirado?"]
-    ],
-    "appear": "¡JUAN SE PONE LA DEL VALENCIA!",
-    "win": [
-      ["JUAN", "Vale... el Levante tiene su mérito."],
-      ["JUAN", "Pero no se lo digas a nadie. ¿Vale? ¿Seguro?"],
-      ["", "JUAN reconoce que el Levante es mejor. Más o menos."]
-    ]
   }
 }
