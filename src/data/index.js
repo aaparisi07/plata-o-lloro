@@ -11,8 +11,9 @@ import truc from './truc.json';
 import futbolin from './futbolin.json';
 import chat from './chat.json';
 import duels from './duels.json';
+import rondas from './rondas.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

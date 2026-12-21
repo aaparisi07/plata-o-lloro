@@ -97,6 +97,8 @@
     {"when": "futbolin_win", "repeat": true, "from": "$partner", "text": "{a}-{b} al futbolín. Esa mesa es nuestra"},
     {"when": "futbolin_win", "repeat": true, "from": "$rival", "text": "Esa mesa está torcida, lo sabe todo el mundo"},
     {"when": "futbolin_lose", "repeat": true, "from": "$rival", "text": "{b}-{a} al futbolín. Gracias por la ronda, chavales"},
-    {"when": "futbolin_lose", "repeat": true, "from": "$rival2", "text": "Os falta muñeca. Y portero. Y de todo"}
+    {"when": "futbolin_lose", "repeat": true, "from": "$rival2", "text": "Os falta muñeca. Y portero. Y de todo"},
+    {"when": "rondas_out", "repeat": true, "from": "$mocker", "text": "{out} fuera de Las Rondas. Hasta luego, Maricarmen"},
+    {"when": "rondas_out", "repeat": true, "from": "$out", "text": "Esta baraja está trucada y lo sabéis"}
   ]
 }
