@@ -1,0 +1,2040 @@
+{
+ "_info": "Capítulo 1: ASTURIAS (docs/historia.md, sección 2). Días, planning de Alex, pasos de cada día, mapas provisionales (ASCII, leyenda en HMapScene.js), pagos del Tricount, fotos, estrellas y los textos de los minijuegos. Pasos: chat, dialog, map, coches, vote, pick, mini, pay, if, cuentas, final. Editable.",
+ "id": "asturias",
+ "km": "2.200",
+ "fotos": {
+  "gasolinera": "La caravana en la gasolinera",
+  "chuleton": "El chuletón",
+  "neopreno": "El grupo en neopreno",
+  "cudillero": "La playa de Cudillero",
+  "sidra": "El vaso de sidra",
+  "alpaca": "Una alpaca",
+  "cachopo": "El cachopo",
+  "grupo": "La foto de grupo final"
+ },
+ "estrellas": {
+  "logros": [
+   "puntuales",
+   "camperu",
+   "compra",
+   "chuleton",
+   "sella",
+   "sidra",
+   "plan",
+   "karting",
+   "truc",
+   "cachopo",
+   "curry",
+   "recoger",
+   "vuelta",
+   "cuentas"
+  ],
+  "fotos": 8,
+  "dos": 0.5,
+  "tres": 0.8
+ },
+ "mapas": {
+  "marxalenes": {
+   "nombre": "Marxalenes de noche",
+   "noche": true,
+   "rows": [
+    "##########################",
+    "##########################",
+    "#AAAA#########KKKKK#EEEE##",
+    "#AAAA#########KKKKK#EEEE##",
+    "#A..A#########KKDKK#EDEE##",
+    "..........................",
+    "..........................",
+    "======-=======-=======-===",
+    "==========================",
+    "======-=======-=======-===",
+    "..........................",
+    "..b......T.......b.....T..",
+    "####D####......####D######",
+    "#########......###########",
+    "#########..GG..###########",
+    "#########..GG..###########",
+    "#########......###########",
+    "##########################"
+   ],
+   "labels": [
+    [
+     2.5,
+     1.6,
+     "LOS ARCOS"
+    ],
+    [
+     16.5,
+     1.6,
+     "KEBAB"
+    ],
+    [
+     21.5,
+     1.6,
+     "ESTANCO"
+    ],
+    [
+     4.5,
+     12.2,
+     "PORTAL"
+    ],
+    [
+     19.5,
+     12.2,
+     "FINCA"
+    ]
+   ]
+  },
+  "super": {
+   "nombre": "El súper",
+   "rows": [
+    "####################",
+    "#..................#",
+    "#.SSSSS..SSSSS..SS.#",
+    "#..................#",
+    "#.SSSSS..SSSSS..SS.#",
+    "#..................#",
+    "#.SSSSS..SSSSS..SS.#",
+    "#..................#",
+    "#.FFFFF..SSSSS..FF.#",
+    "#..................#",
+    "#..cc....cc....cc..#",
+    "#..................#",
+    "#########DD#########"
+   ],
+   "labels": [
+    [
+     10,
+     0.2,
+     "SÚPER"
+    ]
+   ]
+  },
+  "casa": {
+   "nombre": "La casa rural",
+   "rows": [
+    "GGGGGGGGGGGGGGGGGGGGGGGG",
+    "GTGGHHHHHHHHHHHHHHHGGTGG",
+    "GGGGHwwwwwwHwwwwwwHGGGGG",
+    "GGGGHkkkwwwHwpppwwHGGGGG",
+    "GGGGHwwwwmmHwpppwwHGGGGG",
+    "GGGGHwwwwmmwwwwwwwHGGGGG",
+    "GGGGHwwwwwwHwqqwffHGGGGG",
+    "GGGGHwwwwwwHwqqwffHGGGGG",
+    "GGGGHHHHDHHHHHHHHHHGGGGG",
+    "GGGGGGGG.GGGGGGGGGGGGGGG",
+    "GGGGGG.....OOGGGGGGGGTGG",
+    "GGTGGG.....OOGGGGGGGGGGG",
+    "GGGGGG......GGGGGGGGGGGG",
+    "GGGGGGGG.GGGGGGGGGGTGGGG",
+    "========================",
+    "========================"
+   ],
+   "labels": [
+    [
+     7,
+     1.3,
+     "COCINA"
+    ],
+    [
+     15,
+     1.3,
+     "SALÓN"
+    ]
+   ]
+  },
+  "rio": {
+   "nombre": "Arriondas, orilla del Sella",
+   "rows": [
+    "GGGGGGTGGGGGGGGGTGGGGG",
+    "GGHHHHHHGGGGGGGGGGGGGG",
+    "GGHHDHHHGGGTGGGGGGGTGG",
+    "GGGG.GGGGGGGGGGGGGGGGG",
+    "GG..............GGGGGG",
+    "GG..............GGGTGG",
+    "GG..GGGGGGGG..GGGGGGGG",
+    "GGTGGGGGGGGG..GGGGGGGG",
+    "ssssssssssssBBssssssss",
+    "~~~~~~~~~~~~BB~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~x~~~~~~~~~~x~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~"
+   ],
+   "labels": [
+    [
+     5,
+     0.4,
+     "CANOAS"
+    ]
+   ]
+  },
+  "costa": {
+   "nombre": "Pueblo de costa",
+   "rows": [
+    "GGGHHHGGHHHGGHHHGGGHHHGG",
+    "GGGHDHGGHDHGGHDHGGGHDHGG",
+    "GGG.G..G.G..G.G..GG.GGGG",
+    "........................",
+    "..TT....HHHHHH....TT....",
+    "........HHHDHH..........",
+    "........................",
+    "=======================.",
+    "........................",
+    "..ss......ss............",
+    "ssssssssssssssssBBBBBsss",
+    "sssssssssssssss~BBBBB~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~"
+   ],
+   "labels": [
+    [
+     11,
+     3.4,
+     "SIDRERÍA"
+    ]
+   ]
+  },
+  "cangas": {
+   "nombre": "Cangas de Onís",
+   "rows": [
+    "GGGGTGGGGGGGGGGGGGTGGGGGGG",
+    "GHHHHHGGHHHHHHHGGGGGGGGGGG",
+    "GHHDHHGGHHHHDHHGGGGTGGGGGG",
+    "GGG.GGGGGGGG.GGGGGGGGGGGGG",
+    "..........................",
+    "..........................",
+    "==========================",
+    "==========================",
+    "..........................",
+    "GGGGGGGGGGGGGGGGGGGGGG..GG",
+    "~~~~~~~~~~~~~~~~~~~~~BBB~~",
+    "~~~~~~~~~~~~~~~~~~~~~BBB~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+   ],
+   "labels": [
+    [
+     3,
+     0.4,
+     "CASA"
+    ],
+    [
+     11.5,
+     0.4,
+     "SIDRERÍA DEL CACHOPO"
+    ],
+    [
+     22,
+     9.2,
+     "PUENTE ROMANO"
+    ]
+   ]
+  },
+  "bilbao": {
+   "nombre": "Bilbao",
+   "rows": [
+    "HHHHHHHHGGGGGGGGGGGGGGGG",
+    "HHHDHHHHGGGMMMMMMMGGGGGG",
+    "GG.GGGGGGGGMMMMMMMGGGGGG",
+    "........................",
+    "........................",
+    "==========.......=======",
+    "........................",
+    "ssss.................sss",
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~"
+   ],
+   "labels": [
+    [
+     3.5,
+     0.3,
+     "BAR"
+    ],
+    [
+     14.5,
+     0.3,
+     "MUSEO"
+    ]
+   ]
+  }
+ },
+ "dias": [
+  {
+   "n": 0,
+   "titulo": "Valencia, 03:45 en Los Arcos",
+   "planning": [
+    [
+     "reunir",
+     "Juntarnos en Los Arcos a las 03:45"
+    ],
+    [
+     "juan",
+     "Juan va a por el coche"
+    ],
+    [
+     "piti",
+     "Fumadores: el piti antes"
+    ],
+    [
+     "coches",
+     "Repartir los coches"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "chat",
+     "titulo": "ASTURIAS 2025",
+     "msgs": [
+      [
+       "",
+       "Joseja ha salido del grupo."
+      ],
+      [
+       "",
+       "Alex ha añadido a Joseja."
+      ],
+      [
+       "joseja",
+       "Hola otra vez, hijos de perra."
+      ],
+      [
+       "alex",
+       "Señores, señora, Erika y [cerdo], tenemos de nuevo a Joseph."
+      ],
+      [
+       "alex",
+       "Mañana a las 03:45 en Los Arcos. 03:45. No 03:50."
+      ],
+      [
+       "alex",
+       "Hostia, ¿ninguno tiene dudas? Miedo me dais."
+      ]
+     ]
+    },
+    {
+     "t": "map",
+     "map": "marxalenes",
+     "id": "reunir",
+     "start": [
+      12,
+      6,
+      "left"
+     ],
+     "solos": true,
+     "reloj": {
+      "desde": "03:00",
+      "hasta": "03:45",
+      "segPorMin": 2
+     },
+     "intro": [
+      [
+       "",
+       "03:00. Hay que estar todos en Los Arcos a las 03:45."
+      ]
+     ],
+     "spots": [
+      {
+       "id": "alex",
+       "npc": "alex",
+       "x": 2,
+       "y": 6,
+       "dir": "right",
+       "lines": [
+        [
+         "ALEX",
+         "¿Estamos todos? No. Nunca estamos todos."
+        ]
+       ]
+      },
+      {
+       "id": "cis",
+       "npc": "cis",
+       "x": 1,
+       "y": 7,
+       "dir": "right",
+       "lines": [
+        [
+         "CIS",
+         "Yo llevo aquí desde las tres y media."
+        ]
+       ]
+      },
+      {
+       "id": "felix",
+       "npc": "felix",
+       "x": 4,
+       "y": 6,
+       "dir": "down",
+       "lines": [
+        [
+         "FÉLIX",
+         "¿A qué hora salíamos? ¿A las cuatro y algo?"
+        ]
+       ]
+      },
+      {
+       "id": "joseja",
+       "npc": "joseja",
+       "x": 5,
+       "y": 5,
+       "dir": "down",
+       "lines": [
+        [
+         "JOSEJA",
+         "Mi coche está aquí, cargado ya."
+        ]
+       ]
+      },
+      {
+       "id": "erika",
+       "npc": "erika",
+       "x": 3,
+       "y": 7,
+       "dir": "up",
+       "lines": [
+        [
+         "ERIKA",
+         "Café no hay a estas horas, ¿no?"
+        ]
+       ]
+      },
+      {
+       "id": "sonia",
+       "npc": "sonia",
+       "x": 16,
+       "y": 5,
+       "dir": "down",
+       "lines": [
+        [
+         "SONIA",
+         "Yo me espero aquí, en el kebab de enfrente del Arca de Noé. Que me recoja el coche de Joseja."
+        ]
+       ]
+      },
+      {
+       "id": "juan",
+       "npc": "juan",
+       "x": 7,
+       "y": 10,
+       "dir": "down",
+       "tarea": "juan",
+       "leave": true,
+       "lines": [
+        [
+         "JUAN",
+         "Voy a por el coche, que lo tengo en el chalet. ¿Me esperáis?"
+        ],
+        [
+         "JUAN",
+         "Ahora vengo."
+        ]
+       ]
+      },
+      {
+       "id": "villa",
+       "npc": "villa",
+       "x": 3,
+       "y": 10,
+       "dir": "right",
+       "join": true,
+       "tarea": "villa",
+       "lines": [
+        [
+         "VILLA",
+         "Yo voy empalmado, ¿eh? No me he acostado."
+        ]
+       ]
+      },
+      {
+       "id": "alvarito",
+       "npc": "alvarito",
+       "x": 17,
+       "y": 10,
+       "dir": "left",
+       "join": true,
+       "tarea": "piti",
+       "lines": [
+        [
+         "ALEX",
+         "Alvarito, fumadores, id a echar el piti ya."
+        ],
+        [
+         "ALVARITO",
+         "Que sí, que sí. Ya voy."
+        ]
+       ]
+      },
+      {
+       "id": "gregor",
+       "npc": "gregor",
+       "x": 21,
+       "y": 5,
+       "dir": "down",
+       "leave": true,
+       "tarea": "gregor",
+       "lines": [
+        [
+         "GREGOR",
+         "Voy al estanco y voy."
+        ]
+       ]
+      },
+      {
+       "id": "arcos",
+       "meta": true,
+       "x": 2,
+       "y": 5,
+       "w": 2,
+       "tarea": "reunir",
+       "necesita": [
+        "juan",
+        "villa",
+        "piti",
+        "gregor"
+       ],
+       "falta": "Faltan: {x}."
+      }
+     ],
+     "tareas": {
+      "villa": "Villa",
+      "gregor": "Gregor"
+     },
+     "fin": [
+      [
+       "",
+       "Juan llega con el coche y Gregor con el tabaco."
+      ],
+      [
+       "ALEX",
+       "Venga, que no son ni las cuatro. Vamos bien."
+      ]
+     ],
+     "tarde": [
+      [
+       "ALEX",
+       "Las 03:45 y aún así… Bueno, salimos tarde, como siempre."
+      ]
+     ],
+     "logro": "puntuales"
+    },
+    {
+     "t": "coches",
+     "id": "coches",
+     "tarea": "coches",
+     "coches": [
+      {
+       "id": "joseja",
+       "nombre": "Coche de Joseja",
+       "fijos": [
+        "erika",
+        "alvarito",
+        "sonia"
+       ]
+      },
+      {
+       "id": "juan",
+       "nombre": "Coche de Juan"
+      },
+      {
+       "id": "gregor",
+       "nombre": "Coche de Gregor"
+      }
+     ],
+     "conductores": [
+      "joseja",
+      "juan",
+      "gregor",
+      "alex",
+      "cis",
+      "felix",
+      "alvarito",
+      "erika"
+     ],
+     "plazas": 4,
+     "minConductores": 2,
+     "intro": [
+      [
+       "ALEX",
+       "Tres coches: el de Joseja, el de Juan y el de Gregor. Mínimo dos conductores por coche."
+      ]
+     ],
+     "cis": [
+      [
+       "CIS",
+       "Llamadme lo que queráis, pero yo lo sortearía."
+      ]
+     ],
+     "opciones": [
+      "Sorteo",
+      "A dedo"
+     ],
+     "sorteo": [
+      [
+       "CIS",
+       "Así nadie se queja."
+      ]
+     ],
+     "picado": [
+      [
+       "CIS",
+       "Vale, vale. A dedo. Como en el colegio."
+      ]
+     ],
+     "ayuda": "^ v persona  < > coche  A: listo",
+     "error": "Cada coche necesita {n} conductores como mínimo.",
+     "lleno": "Ese coche ya va lleno.",
+     "sonia": [
+      [
+       "",
+       "El coche de Joseja recoge a Sonia en el kebab de enfrente del Arca de Noé."
+      ]
+     ],
+     "conductor": "conduce"
+    }
+   ]
+  },
+  {
+   "n": "viaje",
+   "titulo": "La caravana: Valencia - Asturias",
+   "planning": [
+    [
+     "desayuno",
+     "Parada larga para desayunar"
+    ],
+    [
+     "rotonda",
+     "La rotonda de Zaragoza"
+    ],
+    [
+     "peajes",
+     "Peajes: apuntadlo para todos"
+    ],
+    [
+     "camperu",
+     "Comer a las 15:00 en la Taberna Camperu"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "mini",
+     "game": "caravana",
+     "cfg": "ida",
+     "tarea": "camperu",
+     "logro": "camperu"
+    },
+    {
+     "t": "pay",
+     "who": "alex",
+     "concepto": "la comida en la Taberna Camperu",
+     "total": 186
+    }
+   ]
+  },
+  {
+   "n": 1,
+   "titulo": "Lunes: llegada",
+   "planning": [
+    [
+     "compra",
+     "Compra general (lista de Alex)"
+    ],
+    [
+     "chuleton",
+     "Cena: chuletón en la barbacoa"
+    ],
+    [
+     "noche",
+     "Noche en casa"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "",
+       "La casa rural: barbacoa, billar, ping-pong y juegos en el piso de arriba."
+      ],
+      [
+       "ALEX",
+       "Primero la compra. Lista en el planning."
+      ]
+     ]
+    },
+    {
+     "t": "vote",
+     "id": "cacao",
+     "titulo": "¿Colacao o Nesquik?",
+     "opciones": [
+      "Colacao",
+      "Nesquik"
+     ]
+    },
+    {
+     "t": "map",
+     "map": "super",
+     "id": "compra",
+     "start": [
+      1,
+      1,
+      "down"
+     ],
+     "reloj": {
+      "segundos": 80
+     },
+     "intro": [
+      [
+       "ALEX",
+       "Lo de la lista, rápido, que cierran."
+      ]
+     ],
+     "spots": [
+      {
+       "id": "leche",
+       "x": 4,
+       "y": 2,
+       "item": "Leche sin lactosa",
+       "tarea": "leche"
+      },
+      {
+       "id": "cacao",
+       "x": 12,
+       "y": 4,
+       "item": "{cacao}",
+       "tarea": "cacao"
+      },
+      {
+       "id": "sal",
+       "x": 16,
+       "y": 4,
+       "item": "Sal normal y gorda",
+       "tarea": "sal"
+      },
+      {
+       "id": "careta",
+       "x": 3,
+       "y": 6,
+       "item": "Careta y morro",
+       "tarea": "careta"
+      },
+      {
+       "id": "aceite",
+       "x": 10,
+       "y": 6,
+       "item": "Aceite",
+       "tarea": "aceite"
+      },
+      {
+       "id": "patatas",
+       "x": 4,
+       "y": 8,
+       "item": "Patatas congeladas",
+       "tarea": "patatas"
+      },
+      {
+       "id": "bolsas",
+       "x": 17,
+       "y": 6,
+       "item": "Bolsas de basura",
+       "tarea": "bolsas"
+      },
+      {
+       "id": "pan",
+       "x": 11,
+       "y": 8,
+       "item": "Pan de bocadillo",
+       "tarea": "pan"
+      },
+      {
+       "id": "juan",
+       "npc": "juan",
+       "x": 8,
+       "y": 5,
+       "dir": "left",
+       "lines": [
+        [
+         "JUAN",
+         "¿Jabón allí no hay?"
+        ]
+       ]
+      },
+      {
+       "id": "caja",
+       "x": 9,
+       "y": 10,
+       "fin": true,
+       "label": "CAJA",
+       "necesita": [
+        "leche",
+        "cacao",
+        "sal",
+        "careta",
+        "aceite",
+        "patatas",
+        "bolsas",
+        "pan"
+       ],
+       "falta": "Aún falta: {x}."
+      }
+     ],
+     "fin": [
+      [
+       "",
+       "¡Compra hecha!"
+      ]
+     ],
+     "tarde": [
+      [
+       "",
+       "Cierran. Lo que falta, mañana."
+      ]
+     ],
+     "logro": "compra",
+     "tarea": "compra"
+    },
+    {
+     "t": "pay",
+     "who": "alex",
+     "concepto": "la compra general",
+     "total": 112.4
+    },
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "ALEX",
+       "Porfa, ayudad con las patatas, que a las brasas no les queda mucho."
+      ]
+     ]
+    },
+    {
+     "t": "mini",
+     "game": "barbacoa",
+     "tarea": "chuleton",
+     "logro": "chuleton",
+     "foto": "chuleton"
+    },
+    {
+     "t": "map",
+     "map": "casa",
+     "id": "noche",
+     "start": [
+      8,
+      9,
+      "up"
+     ],
+     "tarea": "noche",
+     "intro": [
+      [
+       "",
+       "Noche libre en casa."
+      ]
+     ],
+     "spots": [
+      {
+       "id": "juan",
+       "npc": "juan",
+       "x": 6,
+       "y": 5,
+       "dir": "right",
+       "lines": [
+        [
+         "JUAN",
+         "¿Cuál es la contraseña del wifi?"
+        ]
+       ]
+      },
+      {
+       "id": "billar",
+       "x": 14,
+       "y": 4,
+       "label": "BILLAR",
+       "lines": [
+        [
+         "",
+         "Una partida de billar. Nadie mete ni una."
+        ]
+       ]
+      },
+      {
+       "id": "pingpong",
+       "x": 13,
+       "y": 6,
+       "label": "PING-PONG",
+       "lines": [
+        [
+         "",
+         "Ping-pong a 11. La bola se pierde debajo del sofá."
+        ]
+       ]
+      },
+      {
+       "id": "futbolin",
+       "x": 16,
+       "y": 6,
+       "label": "FUTBOLÍN",
+       "mini": "futbolin"
+      },
+      {
+       "id": "dormir",
+       "x": 17,
+       "y": 2,
+       "fin": true,
+       "label": "A DORMIR",
+       "pregunta": "¿A dormir?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "titulo": "Martes: descenso del Sella",
+   "planning": [
+    [
+     "neopreno",
+     "Neopreno y cangrejeras"
+    ],
+    [
+     "sella",
+     "Descenso del Sella en canoa"
+    ],
+    [
+     "bocadillo",
+     "Bocadillo de embutido a mitad"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "map",
+     "map": "rio",
+     "id": "rio",
+     "start": [
+      4,
+      3,
+      "down"
+     ],
+     "intro": [
+      [
+       "",
+       "Arriondas. Las canoas salen del embarcadero."
+      ]
+     ],
+     "spots": [
+      {
+       "id": "monitor",
+       "npc": "conductor",
+       "x": 8,
+       "y": 4,
+       "dir": "down",
+       "tarea": "neopreno",
+       "lines": [
+        [
+         "MONITOR",
+         "Neopreno y cangrejeras para todos. Las canoas, de dos en dos."
+        ]
+       ]
+      },
+      {
+       "id": "juan",
+       "npc": "juan",
+       "x": 10,
+       "y": 5,
+       "dir": "left",
+       "lines": [
+        [
+         "JUAN",
+         "Escarpines tengo de sobra en el chalet. Os he traído."
+        ]
+       ]
+      },
+      {
+       "id": "alex",
+       "npc": "alex",
+       "x": 6,
+       "y": 5,
+       "dir": "right",
+       "lines": [
+        [
+         "ALEX",
+         "Voy a ser Ned Flanders."
+        ]
+       ]
+      },
+      {
+       "id": "fotoNeo",
+       "x": 15,
+       "y": 5,
+       "foto": "neopreno",
+       "lines": [
+        [
+         "",
+         "Todos en neopreno, en fila. Ya está para el grupo."
+        ]
+       ]
+      },
+      {
+       "id": "embarcadero",
+       "meta": true,
+       "x": 12,
+       "y": 8,
+       "w": 2,
+       "necesita": [
+        "neopreno"
+       ],
+       "falta": "Primero el neopreno."
+      }
+     ]
+    },
+    {
+     "t": "pick",
+     "id": "compa",
+     "titulo": "¿Con quién vas en la canoa?"
+    },
+    {
+     "t": "mini",
+     "game": "sella",
+     "tarea": "sella",
+     "logro": "sella"
+    },
+    {
+     "t": "pay",
+     "who": "gregor",
+     "concepto": "las canoas",
+     "total": 250
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "titulo": "Miércoles: pueblos de la costa",
+   "planning": [
+    [
+     "luarca",
+     "Luarca"
+    ],
+    [
+     "cudillero",
+     "Cudillero"
+    ],
+    [
+     "luanco",
+     "Luanco"
+    ],
+    [
+     "gijon",
+     "Pinchos en Gijón"
+    ],
+    [
+     "sidra",
+     "Escanciar sidra"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "dialog",
+     "tarea": "luarca",
+     "pages": [
+      [
+       "",
+       "Luarca. Casas blancas, el puerto y cuestas."
+      ],
+      [
+       "ALEX",
+       "Siguiente: Cudillero."
+      ]
+     ]
+    },
+    {
+     "t": "map",
+     "map": "costa",
+     "nombre": "Cudillero",
+     "id": "cudillero",
+     "start": [
+      22,
+      3,
+      "left"
+     ],
+     "tarea": "cudillero",
+     "spots": [
+      {
+       "id": "juan",
+       "npc": "juan",
+       "x": 10,
+       "y": 3,
+       "dir": "down",
+       "lines": [
+        [
+         "JUAN",
+         "Cudillero está muy chulo, aunque creo que se quemó."
+        ],
+        [
+         "JUAN",
+         "Vale, nada."
+        ]
+       ]
+      },
+      {
+       "id": "playa",
+       "x": 4,
+       "y": 10,
+       "foto": "cudillero",
+       "lines": [
+        [
+         "",
+         "Hemos visto la playa."
+        ]
+       ]
+      },
+      {
+       "id": "coche",
+       "meta": true,
+       "x": 23,
+       "y": 7
+      }
+     ]
+    },
+    {
+     "t": "dialog",
+     "tarea": "luanco",
+     "pages": [
+      [
+       "",
+       "Luanco. Paseo por el puerto y al coche."
+      ]
+     ]
+    },
+    {
+     "t": "map",
+     "map": "costa",
+     "nombre": "Gijón",
+     "id": "gijon",
+     "start": [
+      22,
+      3,
+      "left"
+     ],
+     "tarea": "gijon",
+     "spots": [
+      {
+       "id": "sidreria",
+       "x": 11,
+       "y": 5,
+       "label": "SIDRERÍA",
+       "mini": "sidra",
+       "tarea": "sidra",
+       "una": true,
+       "lines": [
+        [
+         "ERIKA",
+         "Hay que ir conforme a la cultura de donde vas. Un poco de respeto y educación."
+        ]
+       ]
+      },
+      {
+       "id": "erika",
+       "npc": "erika",
+       "x": 14,
+       "y": 6,
+       "dir": "left",
+       "lines": [
+        [
+         "ERIKA",
+         "Pinchos y sidra. Como debe ser."
+        ]
+       ]
+      },
+      {
+       "id": "coche",
+       "meta": true,
+       "x": 23,
+       "y": 7,
+       "necesita": [
+        "sidra"
+       ],
+       "falta": "Antes, la sidra."
+      }
+     ]
+    },
+    {
+     "t": "pay",
+     "who": "juan",
+     "concepto": "los pinchos y la sidra en Gijón",
+     "total": 148
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "titulo": "Jueves: alpacas o museo de Alonso",
+   "planning": [
+    [
+     "votacion",
+     "Votación: alpacas o museo"
+    ],
+    [
+     "plan",
+     "Alpacas (17:00) o museo"
+    ],
+    [
+     "karting",
+     "Karting"
+    ],
+    [
+     "truc",
+     "Torneo de truc"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "vote",
+     "id": "plan",
+     "tarea": "votacion",
+     "titulo": "¿Alpacas a las 17:00 (8 plazas) o Museo de Fernando Alonso?",
+     "opciones": [
+      "Alpacas",
+      "Museo"
+     ],
+     "fijos": {
+      "juan": 1,
+      "cis": 1
+     },
+     "despues": [
+      [
+       "JUAN",
+       "Cita romántica en el museo de Alonso. No vas a tener una mejor cita en tu vida."
+      ]
+     ]
+    },
+    {
+     "t": "if",
+     "flag": "plan",
+     "eq": 0,
+     "then": [
+      {
+       "t": "dialog",
+       "pages": [
+        [
+         "ERIKA",
+         "Invita Erika a las alpacas, Félix, tranqui."
+        ]
+       ]
+      },
+      {
+       "t": "mini",
+       "game": "alpacas",
+       "tarea": "plan",
+       "logro": "plan",
+       "foto": "alpaca"
+      }
+     ],
+     "else": [
+      {
+       "t": "dialog",
+       "pages": [
+        [
+         "JUAN",
+         "Lo quiero ver tranquilamente, sin prisas."
+        ]
+       ]
+      },
+      {
+       "t": "mini",
+       "game": "museo",
+       "tarea": "plan",
+       "logro": "plan"
+      },
+      {
+       "t": "pay",
+       "who": "cis",
+       "concepto": "las entradas del museo",
+       "total": 90
+      }
+     ]
+    },
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "FÉLIX",
+       "Ya tenemos plan para el jueves: el karting que acabamos de pasar."
+      ]
+     ]
+    },
+    {
+     "t": "mini",
+     "game": "karting",
+     "tarea": "karting",
+     "logro": "karting"
+    },
+    {
+     "t": "pay",
+     "who": "felix",
+     "concepto": "el karting",
+     "total": 200
+    },
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "ALEX",
+       "Esta noche, torneo de truc. Juan y yo vamos a revalidar el título de campeones."
+      ]
+     ]
+    },
+    {
+     "t": "mini",
+     "game": "truc",
+     "tarea": "truc",
+     "logro": "truc"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "titulo": "Viernes: Cangas de Onís",
+   "planning": [
+    [
+     "cachopo",
+     "Cachopo en Cangas"
+    ],
+    [
+     "curry",
+     "Cena: pollo al curry"
+    ],
+    [
+     "recoger",
+     "Recoger la casa"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "JUAN",
+       "En mi sitio del cachopo no hay reservas. Es por orden de llegada, y somos 10…"
+      ],
+      [
+       "",
+       "¡Hay que llegar antes que los otros grupos!"
+      ]
+     ]
+    },
+    {
+     "t": "map",
+     "map": "cangas",
+     "id": "cachopo",
+     "start": [
+      0,
+      8,
+      "right"
+     ],
+     "tarea": "cachopo",
+     "spots": [
+      {
+       "id": "puerta",
+       "meta": true,
+       "x": 12,
+       "y": 3,
+       "carrera": true
+      }
+     ],
+     "rivales": [
+      {
+       "sprite": "fu",
+       "path": [
+        [
+         25,
+         4
+        ],
+        [
+         12,
+         4
+        ],
+        [
+         12,
+         3
+        ]
+       ],
+       "vel": 2.2
+      },
+      {
+       "sprite": "borja",
+       "path": [
+        [
+         25,
+         5
+        ],
+        [
+         13,
+         5
+        ],
+        [
+         13,
+         4
+        ],
+        [
+         12,
+         4
+        ]
+       ],
+       "vel": 2.0
+      }
+     ],
+     "fin": [
+      [
+       "",
+       "¡Primeros! Mesa para 10."
+      ]
+     ],
+     "pierdes": [
+      [
+       "",
+       "Se nos han adelantado. Una hora de espera…"
+      ]
+     ],
+     "logro": "cachopo",
+     "foto": "cachopo"
+    },
+    {
+     "t": "pay",
+     "who": "juan",
+     "concepto": "los cachopos",
+     "total": 214
+    },
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "ALVARITO",
+       "Yo un día quiero hacer pollo al curry, ¿quién quiere?"
+      ]
+     ]
+    },
+    {
+     "t": "mini",
+     "game": "curry",
+     "tarea": "curry",
+     "logro": "curry"
+    },
+    {
+     "t": "map",
+     "map": "casa",
+     "id": "recoger",
+     "start": [
+      8,
+      5,
+      "down"
+     ],
+     "tarea": "recoger",
+     "intro": [
+      [
+       "ALEX",
+       "Bajaos la basura, que está en la cocina."
+      ],
+      [
+       "ALEX",
+       "Igual alguno se ha pensado que deja el vaso en la cocina y por magia se mete en el lavavajillas y sale limpio."
+      ]
+     ],
+     "spots": [
+      {
+       "id": "basura",
+       "x": 8,
+       "y": 3,
+       "item": "La bolsa de basura",
+       "tarea": "basura"
+      },
+      {
+       "id": "contenedor",
+       "x": 13,
+       "y": 13,
+       "label": "CONTENEDOR",
+       "tarea": "contenedor",
+       "necesita": [
+        "basura"
+       ],
+       "falta": "Primero coge la basura de la cocina.",
+       "lines": [
+        [
+         "",
+         "Basura bajada."
+        ]
+       ]
+      },
+      {
+       "id": "vaso1",
+       "x": 9,
+       "y": 4,
+       "item": "Un vaso",
+       "tarea": "vaso1"
+      },
+      {
+       "id": "vaso2",
+       "x": 10,
+       "y": 5,
+       "item": "Otro vaso",
+       "tarea": "vaso2"
+      },
+      {
+       "id": "vaso3",
+       "x": 16,
+       "y": 7,
+       "item": "Un vaso en el futbolín",
+       "tarea": "vaso3"
+      },
+      {
+       "id": "lavavajillas",
+       "x": 5,
+       "y": 3,
+       "label": "LAVAVAJILLAS",
+       "tarea": "lavavajillas",
+       "necesita": [
+        "vaso1",
+        "vaso2",
+        "vaso3"
+       ],
+       "falta": "Faltan vasos por la casa.",
+       "lines": [
+        [
+         "",
+         "Vasos al lavavajillas. Sin magia."
+        ]
+       ],
+       "finSiTodo": true
+      }
+     ],
+     "todas": [
+      "contenedor",
+      "lavavajillas"
+     ],
+     "fin": [
+      [
+       "ALEX",
+       "Casa recogida. Ni tan mal."
+      ]
+     ],
+     "logro": "recoger"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "titulo": "Sábado: vuelta, con parada en Bilbao",
+   "planning": [
+    [
+     "bilbao",
+     "Pinchos en Bilbao a las 12:30"
+    ],
+    [
+     "vuelta",
+     "Vuelta en caravana"
+    ],
+    [
+     "cuentas",
+     "Hacer cuentas del Tricount"
+    ]
+   ],
+   "pasos": [
+    {
+     "t": "map",
+     "map": "bilbao",
+     "id": "bilbao",
+     "start": [
+      2,
+      3,
+      "down"
+     ],
+     "tarea": "bilbao",
+     "spots": [
+      {
+       "id": "bar",
+       "x": 3,
+       "y": 1,
+       "label": "PINCHOS",
+       "tarea": "pinchos",
+       "lines": [
+        [
+         "ERIKA",
+         "Visualizando la croqueta."
+        ],
+        [
+         "",
+         "Pinchos en Bilbao. Croquetas de las buenas."
+        ]
+       ]
+      },
+      {
+       "id": "fotoGrupo",
+       "x": 18,
+       "y": 3,
+       "foto": "grupo",
+       "lines": [
+        [
+         "",
+         "Todos juntos delante del perro de flores. La foto de grupo."
+        ]
+       ]
+      },
+      {
+       "id": "coche",
+       "meta": true,
+       "x": 23,
+       "y": 6,
+       "necesita": [
+        "pinchos"
+       ],
+       "falta": "Primero los pinchos."
+      }
+     ]
+    },
+    {
+     "t": "pay",
+     "who": "villa",
+     "concepto": "los pinchos en Bilbao",
+     "total": 132
+    },
+    {
+     "t": "mini",
+     "game": "caravana",
+     "cfg": "vuelta",
+     "tarea": "vuelta",
+     "logro": "vuelta"
+    },
+    {
+     "t": "dialog",
+     "pages": [
+      [
+       "FÉLIX",
+       "Pero ¿cómo coño sabe la aplicación que yo te he hecho un bizum a ti?"
+      ],
+      [
+       "JUAN",
+       "¿Lo del Tricount cuándo hacemos cuentas?"
+      ]
+     ]
+    },
+    {
+     "t": "cuentas",
+     "tarea": "cuentas",
+     "logro": "cuentas"
+    },
+    {
+     "t": "final"
+    }
+   ]
+  }
+ ],
+ "minis": {
+  "caravana": {
+   "titulo": "LA CARAVANA",
+   "ayuda": "< > carril  ^ acelerar  v frenar",
+   "junto": "JUNTOS",
+   "separados": "¡Os separáis!",
+   "choque": "¡Cuidado!",
+   "peaje": "Peaje: apuntadlo para todos.",
+   "hora": "Llegada prevista {h}",
+   "llegada": "Llegáis a las {h}.",
+   "aTiempo": "¡A tiempo para comer en la {x}!",
+   "tarde": "Tarde. La {x} ya no da comidas…",
+   "juntos": "Juntos el {n}% del viaje.",
+   "rotondaBien": "¡Salida buena!",
+   "rotondaMal": "Vuelta entera a la rotonda…",
+   "salidaCartel": "SALIDA {n}",
+   "km": "{n} km",
+   "cfg": {
+    "ida": {
+     "salida": "03:45",
+     "objetivo": "15:00",
+     "lugar": "Taberna Camperu",
+     "minBase": 600,
+     "km": 1000,
+     "penal": {
+      "separado": 1.4,
+      "rotonda": 25,
+      "choque": 4
+     },
+     "peajes": [
+      {
+       "who": "joseja",
+       "total": 31.2
+      },
+      {
+       "who": "juan",
+       "total": 31.2
+      },
+      {
+       "who": "gregor",
+       "total": 31.2
+      }
+     ],
+     "gasolina": [
+      {
+       "who": "joseja",
+       "total": 70
+      },
+      {
+       "who": "juan",
+       "total": 65
+      },
+      {
+       "who": "gregor",
+       "total": 72
+      }
+     ],
+     "tramos": [
+      {
+       "seg": 20,
+       "dice": [
+        [
+         0.2,
+         "ALEX",
+         "Caravana. Nadie se separa."
+        ],
+        [
+         0.7,
+         "JUAN",
+         "¿Alguien sabe dónde paramos?"
+        ]
+       ]
+      },
+      {
+       "parada": true,
+       "larga": true,
+       "pages": [
+        [
+         "ALVARITO",
+         "¿Paramos sobre esta hora?"
+        ],
+        [
+         "",
+         "Parada larga para desayunar. Piti y Monster."
+        ]
+       ],
+       "foto": "gasolinera",
+       "tarea": "desayuno"
+      },
+      {
+       "seg": 22,
+       "peaje": 0.25,
+       "rotonda": {
+        "at": 0.7,
+        "salida": 2,
+        "salidas": 3
+       },
+       "dice": [
+        [
+         0.5,
+         "GREGOR",
+         "Disfrutemos la rotonda de Zaragoza."
+        ]
+       ]
+      },
+      {
+       "parada": true,
+       "pages": [
+        [
+         "ALVARITO",
+         "¿Paramos sobre esta hora? Piti y Monster."
+        ]
+       ]
+      },
+      {
+       "seg": 20,
+       "peaje": 0.5,
+       "dice": [
+        [
+         0.3,
+         "VILLA",
+         "Yo me voy a dormir un rato."
+        ],
+        [
+         0.8,
+         "ALEX",
+         "Última recta. Asturias."
+        ]
+       ]
+      }
+     ]
+    },
+    "vuelta": {
+     "salida": "13:30",
+     "objetivo": "21:30",
+     "lugar": "casa",
+     "minBase": 420,
+     "km": 1200,
+     "penal": {
+      "separado": 1.4,
+      "rotonda": 25,
+      "choque": 4
+     },
+     "peajes": [
+      {
+       "who": "joseja",
+       "total": 28.5
+      },
+      {
+       "who": "juan",
+       "total": 28.5
+      },
+      {
+       "who": "gregor",
+       "total": 28.5
+      }
+     ],
+     "gasolina": [
+      {
+       "who": "joseja",
+       "total": 66
+      },
+      {
+       "who": "juan",
+       "total": 60
+      },
+      {
+       "who": "gregor",
+       "total": 70
+      }
+     ],
+     "tramos": [
+      {
+       "seg": 20,
+       "dice": [
+        [
+         0.15,
+         "JUAN",
+         "Nos quedan 300 km…"
+        ],
+        [
+         0.55,
+         "FÉLIX",
+         "Alex, ¿tú sabes conducir o te lo han regalado?"
+        ],
+        [
+         0.75,
+         "",
+         "Alex ha echado a Félix del grupo."
+        ],
+        [
+         0.9,
+         "ALEX",
+         "Otro más a la calle. ¿Algún voluntario más?"
+        ]
+       ]
+      },
+      {
+       "parada": true,
+       "pages": [
+        [
+         "ALVARITO",
+         "¿Piti, pausa y Monster?"
+        ]
+       ]
+      },
+      {
+       "seg": 22,
+       "peaje": 0.3,
+       "dice": [
+        [
+         0.2,
+         "JUAN",
+         "204…"
+        ],
+        [
+         0.5,
+         "",
+         "Alex ha vuelto a meter a Félix en el grupo."
+        ],
+        [
+         0.7,
+         "JUAN",
+         "¿Es el grupo para el viaje de Asturias? ¿Cuándo es?"
+        ]
+       ]
+      },
+      {
+       "parada": true,
+       "pages": [
+        [
+         "ALVARITO",
+         "¿Piti, pausa y Monster?"
+        ]
+       ]
+      },
+      {
+       "seg": 20,
+       "dice": [
+        [
+         0.3,
+         "JUAN",
+         "143."
+        ],
+        [
+         0.8,
+         "ALEX",
+         "Valencia. Ya huele a casa."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "sella": {
+   "titulo": "DESCENSO DEL SELLA",
+   "ayuda": "< > remar alternando   ^ v equilibrio",
+   "rapidos": "¡RÁPIDOS! Equilibrio con ^ v",
+   "alAgua": "¡Al agua!",
+   "bocadillo": [
+    [
+     "",
+     "Parada a mitad del descenso."
+    ],
+    [
+     "",
+     "El bocadillo de embutido hecho anoche. Sabe a gloria."
+    ]
+   ],
+   "meta": "¡Llegada a Llovio!",
+   "tiempo": "Tiempo: {t}",
+   "vuelcos": "Vuelcos: {n}",
+   "choques": "Golpes: {n}",
+   "compa": "{x} rema contigo.",
+   "seg": 75,
+   "objetivo": 95,
+   "remos": {
+    "felix": {
+     "fuerza": 0.4,
+     "dice": "Félix rema a medias."
+    },
+    "villa": {
+     "fuerza": 0.8,
+     "fotos": true,
+     "dice": "Villa se pone a hacer fotos.",
+     "foto": "VILLA: ¡Espera, que hago una foto!"
+    },
+    "gregor": {
+     "fuerza": 0.6,
+     "calma": true,
+     "dice": "Gregor, con calma."
+    },
+    "_otro": {
+     "fuerza": 0.75,
+     "dice": "{x} rema a su ritmo."
+    }
+   }
+  },
+  "sidra": {
+   "titulo": "ESCANCIAR SIDRA",
+   "ayuda": "A: soltar el chorro / mantén A para echar",
+   "intro": "Brazo arriba, vaso abajo. Suelta el chorro cuando la botella pase por el borde del vaso y echa un culín.",
+   "vaso": "Vaso {n}/{t}",
+   "perfecto": "¡Rompe en el borde! Perfecto.",
+   "dentro": "Dentro, pero sin romper.",
+   "fuera": "¡Al suelo!",
+   "culin": "Un culín. Bien.",
+   "mucho": "Eso es medio vaso. Así no.",
+   "poco": "Eso no es ni un culín.",
+   "puntos": "{n} puntos",
+   "vasos": 6
+  },
+  "alpacas": {
+   "titulo": "LAS ALPACAS",
+   "ayuda": "A: dar de comer / sacar la foto",
+   "comer": "Dale de comer cuando acerque la cabeza ({n}/{t})",
+   "foto": "Ahora la foto. Cuando esté tranquila.",
+   "escupe": "¡Te ha escupido!",
+   "bien": "¡Ñam!",
+   "pronto": "Aún no llega…",
+   "ok": "¡Foto con la alpaca sin escupitajo!",
+   "mal": "La foto sale con escupitajo.",
+   "veces": 3
+  },
+  "museo": {
+   "titulo": "MUSEO DE FERNANDO ALONSO",
+   "ayuda": "A: asentir",
+   "asiente": "¡Asiente! (A)",
+   "bostezo": "BOSTEZO",
+   "bien": "Ajá, ajá.",
+   "tarde": "*bostezo*",
+   "ok": "Has aguantado toda la visita. Juan está feliz.",
+   "mal": "Te has dormido de pie. Juan no te habla.",
+   "seg": 45,
+   "juan": [
+    "Este es el coche de 2005. Fíjate en el alerón.",
+    "Aquí ganó en Hungría. Bueno, la primera.",
+    "Este casco lo llevó en Mónaco.",
+    "Y esto es un trozo de neumático. Original.",
+    "Este volante tiene 22 botones. Te los explico.",
+    "Aquí está el kart de cuando era pequeño.",
+    "Esto lo firmó él. Bueno, una réplica."
+   ]
+  },
+  "barbacoa": {
+   "titulo": "CHULETÓN A LA BARBACOA",
+   "fuego": "BRASAS",
+   "ayuda": "A: echar carbón",
+   "aviso": "¡{x}! (A)",
+   "bien": "{x}: ¡bien!",
+   "frio": "{x}, pero las brasas no estaban bien.",
+   "tarde": "{x}, tarde.",
+   "socarrat": "¡Saca el chuletón! (A)",
+   "puntos": "{n} puntos",
+   "orden": [
+    "el chuletón a la parrilla",
+    "las patatas",
+    "vuelta al chuletón",
+    "sal gorda"
+   ],
+   "resultados": {
+    "concurso": "Chuletón de restaurante.",
+    "bien": "Se come. Y se repite.",
+    "mal": "Suela de zapato.",
+    "sinSocarrat": "Crudo por dentro…",
+    "quemada": "Carbonizado."
+   }
+  },
+  "curry": {
+   "titulo": "POLLO AL CURRY DE ALVARITO",
+   "fuego": "FUEGO",
+   "ayuda": "A: subir el fuego",
+   "aviso": "¡{x}! (A)",
+   "bien": "{x}: ¡bien!",
+   "frio": "{x}, pero el fuego no estaba bien.",
+   "tarde": "{x}, tarde.",
+   "socarrat": "¡Apaga el fuego! (A)",
+   "puntos": "{n} puntos",
+   "orden": [
+    "la cebolla",
+    "el pollo",
+    "el curry",
+    "la nata"
+   ],
+   "resultados": {
+    "concurso": "El curry de Alvarito. Lo pide todo el mundo.",
+    "bien": "Rico. Pica un poco.",
+    "mal": "Mejor pedimos algo.",
+    "sinSocarrat": "Le falta un hervor.",
+    "quemada": "Se ha pegado."
+   }
+  },
+  "karting": {
+   "intro": [
+    [
+     "",
+     "Karting de verdad: sin flotador."
+    ]
+   ],
+   "ok": "¡Podio en el karting!"
+  },
+  "truc": {
+   "campeones": [
+    "alex",
+    "juan"
+   ],
+   "intro": "Alex y Juan defienden el título de campeones.",
+   "gana": "¡Torneo de truc ganado!",
+   "pierde": "Otro año será."
+  }
+ }
+}

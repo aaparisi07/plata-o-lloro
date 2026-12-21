@@ -17,8 +17,12 @@ import falla from './falla.json';
 import estanco from './estanco.json';
 import minijuegos from './minijuegos.json';
 import modos from './modos.json';
+import hCapitulos from './historia/capitulos.json';
+import hUi from './historia/ui.json';
+import asturias from './historia/asturias.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos,
+  historia: { capitulos: hCapitulos, ui: hUi, asturias } };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

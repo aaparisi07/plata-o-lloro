@@ -1,0 +1,13 @@
+{
+  "_info": "Modo HISTORIA (docs/historia.md, sección 1): los capítulos del mapa de España, en orden. Cada uno completado desbloquea el siguiente. lon/lat = dónde va la chincheta. 'listo': false = sale como 'Próximamente' aunque esté desbloqueado. Editable.",
+  "capitulos": [
+    { "id": "asturias", "nombre": "Asturias", "fecha": "Abril de 2025", "quien": ["alex", "alvarito", "cis", "juan", "villa", "gregor", "joseja", "felix"], "acompanan": ["erika", "sonia"], "lon": -5.4, "lat": 43.3, "listo": true },
+    { "id": "pais_vasco", "nombre": "País Vasco", "fecha": "Semana Santa de 2024", "quien": [], "lon": -2.4, "lat": 43.15, "listo": false },
+    { "id": "cullera", "nombre": "Cullera (Zevra)", "fecha": "Julio de 2026", "quien": [], "lon": -0.25, "lat": 39.17, "listo": false },
+    { "id": "gandia", "nombre": "Gandía (Nochevieja)", "fecha": "Nochevieja de 2022", "quien": [], "lon": -0.18, "lat": 38.97, "listo": false },
+    { "id": "benidorm", "nombre": "Benidorm 21k", "fecha": "", "quien": [], "lon": -0.13, "lat": 38.54, "listo": false },
+    { "id": "granadella", "nombre": "Granadella", "fecha": "", "quien": [], "lon": 0.18, "lat": 38.73, "listo": false }
+  ],
+  "fuera": { "id": "breslavia", "nombre": "Breslavia", "texto": "Próximamente" },
+  "casa": { "nombre": "Marxalenes", "lon": -0.38, "lat": 39.48 }
+}

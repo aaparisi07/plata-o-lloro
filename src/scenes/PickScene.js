@@ -11,8 +11,9 @@ import { standFrame } from './BootScene.js';
 export default class PickScene extends Phaser.Scene {
   constructor() { super('Pick'); }
 
-  init({ title, exclude, multi, onDone, onBack }) {
+  init({ title, exclude, multi, onDone, onBack, only }) {
     this.title = title;
+    this.only = only || null; // solo estos (modo historia: los que fueron al viaje)
     this.exclude = exclude || [];
     this.multi = multi || null;
     this.onDone = onDone;
@@ -22,7 +23,7 @@ export default class PickScene extends Phaser.Scene {
 
   create() {
     const T = data.modos.minis;
-    this.order = data.characters.order;
+    this.order = this.only || data.characters.order;
     this.add.rectangle(0, 0, W, H, 0x22173f).setOrigin(0);
     this.head = addText(this, 12, 6, this.title, COLORS.acc);
     const n = this.order.length + (this.multi ? 1 : 0);
