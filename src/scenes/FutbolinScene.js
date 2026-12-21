@@ -5,8 +5,9 @@ import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
+import { Bubbles } from '../systems/bubbles.js';
 import {
-  newMatch, playerInput, shoot, pass, aiPasses, molinillo, timingAt, holderOf,
+  newMatch, playerInput, shoot, pass, aiPasses, molinillo, timingAt, holderOf, goalBanter,
 } from '../systems/futbolin.js';
 
 // Futbolín 2 contra 2 en la carpa de la falla, con Borja (docs/fase3.md, sección 5; números en futbolin.json).
@@ -47,7 +48,9 @@ export default class FutbolinScene extends Phaser.Scene {
     Object.values(ROD).forEach((x) => g.fillStyle(0x9aa0a6).fillRect(x, TABLE.y - 4, 2, TABLE.h + 8));
 
     const [mine, theirs] = this.m.teams;
+    this.heads = {};
     const player = (id, x, dir, mineTeam) => {
+      this.heads[id] = { x: x + 1, y: TABLE.y + TABLE.h / 2 - 20 };
       this.add.sprite(x + 1, TABLE.y + TABLE.h / 2 + 12, `${id}_mapa`, standFrame(dir)).setOrigin(0.5, 1);
       // los tuyos con el nombre arriba y los rivales abajo, para que no se pisen
       const y = mineTeam ? TABLE.y + TABLE.h / 2 - 32 : TABLE.y + TABLE.h / 2 + 14;
@@ -68,6 +71,18 @@ export default class FutbolinScene extends Phaser.Scene {
     this.lines = addText(this, 10, H - 60, '').setWordWrapWidth(W - 20, true);
     this.barG = this.add.graphics();
     this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
+
+    // los comentarios de gol, en globo pequeño encima (o debajo) de la mesa, con la colita a quien habla
+    this.bubbles = new Bubbles(this, {
+      depth: 50,
+      place: (it, w, h) => {
+        const p = this.heads[it.who] || { x: W / 2, y: TABLE.y };
+        const x = Math.max(2, Math.min(W - 2 - w, p.x - w / 2));
+        const above = TABLE.y - 6 - h;
+        if (above >= 16) return { x, y: above, tx: p.x, ty: TABLE.y - 1 };
+        return { x, y: TABLE.y + TABLE.h + 6, tx: p.x, ty: TABLE.y + TABLE.h + 1 };
+      },
+    });
 
     this.refresh();
     this.show([this.U.title, fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }), this.U.start]);
@@ -166,6 +181,8 @@ export default class FutbolinScene extends Phaser.Scene {
     out.push(res.line);
     // animación de la bola
     if (res.goal) {
+      const bt = goalBanter(m, res, data.banter?.futbolin);
+      if (bt) this.bubbles.say(bt.who, bt.text, { name: charName(bt.who), wait: 2600 });
       const gx = res.team === 0 ? TABLE.x + TABLE.w + 2 : TABLE.x - 2;
       this.tweens.add({ targets: this.ball, x: gx, y: TABLE.y + TABLE.h / 2, duration: 250 });
       this.cameras.main.shake(150, 0.006);
@@ -191,6 +208,7 @@ export default class FutbolinScene extends Phaser.Scene {
   update(time) {
     const m = this.m;
     this.drawBar(time);
+    this.bubbles.update(time);
     this.arrow.setVisible(['intro', 'result', 'end'].includes(this.phase) && blink(time));
 
     if (this.phase === 'intro') {

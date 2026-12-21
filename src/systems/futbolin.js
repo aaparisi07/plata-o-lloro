@@ -129,3 +129,27 @@ export function playAIMatch(fb, teams, rng = Math.random) {
   }
   return m;
 }
+
+// Comentario de gol (docs/fase4.md, sección 4; frases en banter.json → futbolin). res es lo que devuelve shoot.
+// Devuelve { who, to, text } o null. Si encajan varias, una al azar.
+export function goalBanter(m, res, B, rng = Math.random) {
+  if (!res.goal || !B) return null;
+  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  const scoring = m.teams[res.team], conceding = m.teams[1 - res.team];
+  const rivals = [conceding.gk, conceding.fwd];
+  const others = [scoring.fwd, scoring.gk, ...rivals].filter((c) => c !== res.shooter);
+  const opts = [];
+  // Juan y Villa: lo suelta alguien del equipo rival
+  if (res.shooter === 'juan' && B.golJuan) opts.push({ who: pick(rivals), text: pick(B.golJuan) });
+  if (res.shooter === 'villa' && B.golVilla) opts.push({ who: pick(rivals), text: pick(B.golVilla) });
+  // Cis: alguien, riéndose
+  if (res.shooter === 'cis' && B.golCis) opts.push({ who: pick(others), text: pick(B.golCis) });
+  // los que encajan y no lo aceptan: primero el portero, si no el delantero
+  const P = B.encajaPotra;
+  if (P) {
+    const who = rivals.find((c) => P.who.includes(c));
+    if (who) opts.push({ who, text: pick(P.lines) });
+  }
+  if (!opts.length) return null;
+  return { ...pick(opts), to: res.shooter };
+}
