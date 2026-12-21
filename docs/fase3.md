@@ -19,7 +19,7 @@ Si algo choca con docs anteriores (GDD, fase2, minijuegos), manda este documento
 | Zona | Sitios | Personajes | NPCs |
 |---|---|---|---|
 | **1. Chalet de Juan** | Chalet con piscina y mesa de terraza | Juan, solo, en la terraza | — |
-| **2. Bares** | Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas | Joseja (Teu Lloc; sigue escondiéndose 3 veces, ahora por casillas de cualquier zona). Alvarito sentado (Chino Carpa). Ra (Tkedas). Villa (Rioja). Félix y Gregor con el i20 (Bar Santi, desde las 22:00). | Erika (Chino Carpa, **ofrece truc**). CAMARERA (Chino Carpa): "Hola, mi amol". Fu (Rioja, mismo mensaje, ya no ofrece truc). SANTI, camarero del Bar Santi: "¿Whisky?" (texto provisional, lo cambia Alex). |
+| **2. Bares** | Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas | Joseja (Teu Lloc; sigue escondiéndose 3 veces, ahora por casillas de cualquier zona). Alvarito sentado (Chino Carpa). Ra (Tkedas). Villa (Rioja). Félix y Gregor con el i20 (Bar Santi, desde las 22:00). | Erika (Chino Carpa, **ofrece truc**). CAMARERA (Chino Carpa): "Hola, mi amol". Fu (Rioja, mismo mensaje, ya no ofrece truc). SANTI, camarero del Bar Santi: "¿Quiele Whisky?" (texto provisional, lo cambia Alex). |
 | **3. Falla Portugal-Fragata** | Explanada grande y carpa | Alex, Javi (aparece aquí) y Cis (desde las 22:00) | BORJA, calvo y muy grande: "¿Quieres cositas? Tengo cositas para ti". **Ofrece futbolín.** |
 | **4. Cedro** | Friends y Hookah | — | SAM, en la puerta del Friends: "Amego, ¿quiere shisha?". El Hookah está vacío. |
 
