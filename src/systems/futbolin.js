@@ -1,6 +1,13 @@
-// Futbolín 2 contra 2 (docs/minijuegos.md, sección 2). Lógica pura: la usan FutbolinScene y el simulador.
-// Equipo 0 = el tuyo, equipo 1 = el rival. Cada equipo tiene delantero (fwd) y portero (gk).
-// gol% = chute + timing - (defensa del portero - 40) * 0,5 - parada, entre min y max. Juan chuta con su % fijo.
+// Futbolín 2 contra 2 (docs/fase3.md, sección 5; números en src/data/futbolin.json). Lógica pura: la usan
+// FutbolinScene y el simulador. Equipo 0 = el tuyo, 1 = el rival; cada uno con delantero (fwd) y portero (gk).
+//
+// Flujo de cada bola (igual para los dos equipos):
+//   - saca el portero (al azar en la primera bola; luego, el del equipo que ha encajado): chuta o pasa.
+//   - el delantero chuta: si marca, +1; si falla, la bola es del portero rival, que solo puede chutar.
+//   - el portero chuta (con la mitad de su chute): si marca, +2; si falla, la bola es del portero rival, que solo puede chutar.
+//   - el portero pasa: llega el 75% y chuta su delantero; si no, la bola es del delantero rival, que chuta.
+// Cada bola acaba con un gol. 7 bolas y gana quien llegue a 4 (siempre hay ganador).
+// gol% = chute + timing - (defensa del portero - 40) * 0,5 - parada, entre min y max.
 
 const pickW = (weights, rng) => {
   let r = rng() * Object.values(weights).reduce((a, b) => a + b, 0);
@@ -16,91 +23,109 @@ export function timingAt(fb, p) {
 
 export const aiTiming = (fb, rng = Math.random) => pickW(fb.barra.aiTiming, rng);
 
-export function goalChance(fb, shooter, keeper, timing, parada) {
+// role: 'fwd' o 'gk' del que chuta
+export function goalChance(fb, shooter, role, keeper, timing, parada) {
   const s = fb.stats[shooter], k = fb.stats[keeper], F = fb.formula;
-  if (s.fijo) return s.chute;
-  const p = s.chute + F.timing[timing] - (k.defensa - 40) * 0.5 - F.paradaJugador[parada];
+  if (s.fijo) return role === 'gk' ? fb.portero.juanFijo : s.chute;
+  const chute = role === 'gk' ? s.chute * fb.portero.factor : s.chute;
+  const p = chute + F.timing[timing] - (k.defensa - 40) * 0.5 - F.paradaJugador[parada];
   return Math.max(F.min, Math.min(F.max, Math.round(p)));
 }
 
-// teams: [{ fwd, gk }, { fwd, gk }]; playerRole: 'fwd' | 'gk' (tu sitio en el equipo 0)
+// teams: [{ fwd, gk }, { fwd, gk }]; playerRole: 'fwd' | 'gk' (a quién llevas tú en el equipo 0)
 export function newMatch(fb, teams, playerRole = 'fwd', rng = Math.random) {
-  const first = rng() < 0.5 ? 0 : 1;
-  return {
+  const m = {
     fb, teams, playerRole, rng,
-    goals: [0, 0], ball: 1, golden: false, shots: 0,
-    firstPoss: first, poss: first,
+    goals: [0, 0], ball: 1,
+    poss: null, // { team, role, canPass }
     over: false, winner: null, free: false,
   };
+  m.poss = { team: rng() < 0.5 ? 0 : 1, role: 'gk', canPass: true };
+  return m;
 }
 
-// ¿Le toca al jugador pulsar? 'shoot' (chutas tú), 'save' (paras tú) o null (lo hace la máquina)
+export const holderOf = (m) => m.teams[m.poss.team][m.poss.role];
+export const keeperOf = (m) => m.teams[1 - m.poss.team].gk;
+const isPlayer = (m, team, role) => team === 0 && role === m.playerRole;
+
+// ¿Qué tiene que hacer el jugador ahora? 'choose' (eres portero y puedes chutar o pasar), 'shoot' (chutas tú),
+// 'save' (te chutan y eres el portero) o null (lo hace la máquina)
 export function playerInput(m) {
   if (m.over) return null;
-  if (m.poss === 0 && m.playerRole === 'fwd') return 'shoot';
-  if (m.poss === 1 && m.playerRole === 'gk' && !m.free) return 'save';
+  const { team, role, canPass } = m.poss;
+  if (isPlayer(m, team, role)) return role === 'gk' && canPass ? 'choose' : 'shoot';
+  // al rival con la bola en su portero primero le toca decidir si pasa (eso lo hace la máquina)
+  if (team === 1 && m.playerRole === 'gk' && !m.free && !(role === 'gk' && canPass)) return 'save';
   return null;
 }
 
-export const shooterOf = (m) => m.teams[m.poss].fwd;
-export const keeperOf = (m) => m.teams[1 - m.poss].gk;
-
-function nextBall(m) {
-  m.shots = 0;
-  m.free = false;
-  const { golesParaGanar, bolas } = m.fb;
-  const [a, b] = m.goals;
-  if (a >= golesParaGanar || b >= golesParaGanar) { m.over = true; m.winner = a > b ? 0 : 1; return; }
-  if (m.golden && a !== b) { m.over = true; m.winner = a > b ? 0 : 1; return; }
-  if (m.ball >= bolas) {
-    // se han perdido bolas y nadie llega a 4: gana el que va por delante; si hay empate, bola de oro
-    if (a !== b) { m.over = true; m.winner = a > b ? 0 : 1; return; }
-    m.golden = true;
-  }
-  m.ball++;
-  m.poss = (m.firstPoss + m.ball - 1) % 2; // la posesión inicial se alterna en cada bola
+// La máquina con la bola en su portero: ¿pasa?
+export function aiPasses(m) {
+  return m.poss.role === 'gk' && m.poss.canPass && m.rng() < m.fb.pase.aiPasa;
 }
 
-// Un chute. timing y parada: 'perfecto' | 'bien' | 'mal' (si no se dan, los pone la máquina).
-// Devuelve { goal, chance, shooter, keeper, timing, parada, lost, line }.
+function nextBall(m, scoredTeam) {
+  const lim = m.fb.golesParaGanar;
+  const [a, b] = m.goals;
+  if (a >= lim || b >= lim || m.ball >= m.fb.bolas) { m.over = true; m.winner = a > b ? 0 : 1; return; }
+  m.ball++;
+  m.free = false;
+  m.poss = { team: 1 - scoredTeam, role: 'gk', canPass: true }; // saca el portero del que ha encajado
+}
+
+// El portero pasa a su delantero. Devuelve { ok, from, to } (ids).
+export function pass(m) {
+  const fb = m.fb;
+  const { team } = m.poss;
+  const from = m.teams[team].gk;
+  const ok = m.rng() < fb.pase.prob;
+  const nt = ok ? team : 1 - team;
+  const to = m.teams[nt].fwd;
+  m.poss = { team: nt, role: 'fwd', canPass: false };
+  return { ok, from, to };
+}
+
+// Un chute del que tiene la bola. timing y parada: 'perfecto' | 'bien' | 'mal' (si no se dan, los pone la máquina).
 export function shoot(m, opt = {}) {
   const fb = m.fb, L = fb.lines, rng = m.rng;
-  const shooter = shooterOf(m), keeper = keeperOf(m);
+  const { team, role } = m.poss;
+  const shooter = holderOf(m), keeper = keeperOf(m);
   const timing = opt.timing || aiTiming(fb, rng);
   const parada = m.free ? 'mal' : opt.parada || aiTiming(fb, rng);
-  const chance = goalChance(fb, shooter, keeper, timing, parada);
+  const chance = goalChance(fb, shooter, role, keeper, timing, parada);
   const goal = rng() * 100 < chance;
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
-  const team = m.poss;
+  m.free = false;
   let line;
   if (goal) {
-    line = shooter === 'juan' ? pick(L.golJuan) : pick(L.gol);
-    m.goals[team]++;
-    nextBall(m);
-    return { goal, chance, shooter, keeper, timing, parada, team, line };
+    const n = role === 'gk' ? fb.portero.golPortero : 1;
+    line = role === 'gk' ? fb.ui.doubleGoal : shooter === 'juan' ? pick(L.golJuan) : pick(L.gol);
+    m.goals[team] += n;
+    nextBall(m, team);
+    return { goal, n, chance, shooter, role, keeper, timing, parada, team, line };
   }
   if (shooter === 'javi') line = L.javiFallo;
   else if (shooter === 'felix') line = L.felixFallo;
   else line = parada === 'perfecto' || rng() < 0.5 ? pick(L.parada) : pick(L.fallo);
-  // rebote: la bola pasa al otro equipo; como mucho chutesPorBola chutes por bola
-  m.shots++;
-  m.free = false;
-  let lost = false;
-  if (m.shots >= fb.chutesPorBola) { lost = true; nextBall(m); } else m.poss = 1 - m.poss;
-  return { goal, chance, shooter, keeper, timing, parada, team, line, lost };
+  // si falla, la bola es del portero rival, que solo puede chutar
+  m.poss = { team: 1 - team, role: 'gk', canPass: false };
+  return { goal, chance, shooter, role, keeper, timing, parada, team, line };
 }
 
-// Molinillo del jugador: falta. Si chutabas tú, la bola pasa al rival; si parabas, tiro libre para ellos.
+// Molinillo del jugador: falta. Si chutabas tú, la bola es del portero rival (que puede chutar o pasar);
+// si parabas, el rival chuta sin parada.
 export function molinillo(m) {
-  m.shots++;
-  if (m.poss === 0) m.poss = 1;
-  m.free = true;
+  if (m.poss.team === 0) m.poss = { team: 1, role: 'gk', canPass: true };
+  else m.free = true;
   return { line: m.fb.molinillo.line };
 }
 
 // Partido entero con la máquina en todo (para el simulador).
 export function playAIMatch(fb, teams, rng = Math.random) {
   const m = newMatch(fb, teams, 'fwd', rng);
-  for (let i = 0; i < 500 && !m.over; i++) shoot(m, { timing: aiTiming(fb, rng), parada: aiTiming(fb, rng) });
+  for (let i = 0; i < 2000 && !m.over; i++) {
+    if (aiPasses(m)) pass(m);
+    else shoot(m, { timing: aiTiming(fb, rng), parada: aiTiming(fb, rng) });
+  }
   return m;
 }
