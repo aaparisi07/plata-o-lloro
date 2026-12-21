@@ -7,12 +7,13 @@ import { readFileSync } from 'node:fs';
 import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets } from '../src/systems/battle.js';
 import { playAI, newGame, options, decide, apply, actor } from '../src/systems/trucEngine.js';
 import { playAI as playRondas } from '../src/systems/rondas.js';
+import { soniaOptions } from '../src/systems/falla.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}.json`, import.meta.url)));
 const data = {
   characters: load('characters'), moves: load('moves'), effectiveness: load('effectiveness'),
   rivals: load('rivals'), texts: load('texts'), balance: load('balance'), missions: load('missions'), npcs: load('npcs'),
-  truc: load('truc'), duels: load('duels'), rondas: load('rondas'),
+  truc: load('truc'), duels: load('duels'), rondas: load('rondas'), falla: load('falla'),
 };
 const ORDER = data.characters.order;
 const MAX = data.balance.maxHp;
@@ -78,16 +79,24 @@ const walk = () => 3 + Math.floor(Math.random() * 6); // minutos andando hasta e
 
 // Misiones de la falla hechas (docs/misiones-falla.md): la paella al principio (unos 60 min con la cocina),
 // 3 raciones; el bus si Gregor está antes de las 23:00 (de 23:00 a 00:30, más 15 de preparar): 6 vasos y
-// moral alta en los 3 combates siguientes. El jugador usa PAELLA con poca Paciencia y VASO a menudo.
+// moral alta en los 3 combates siguientes. Dos jugadores: el del azar (PAELLA y VASO son dos opciones más
+// del menú, como RESPIRAR) y el listo (PAELLA solo con 40 o menos de Paciencia; VASO si no tiene uno activo).
 const FB = B.falla;
-function itemPolicy(b) {
+function itemRandom(b) {
+  const extra = ['paella', 'vaso'].filter((k) => b.items && b.items[k] > 0);
+  const n = 4 + (switchTargets(b).length ? 1 : 0);
+  if (extra.length && Math.random() < extra.length / (n + extra.length)) return { item: pick(extra) };
+  return randomAction(b);
+}
+function itemSmart(b) {
   const me = b.team[b.active];
   if (b.items && b.items.paella > 0 && me.hp <= 40) return { item: 'paella' };
   if (b.items && b.items.vaso > 0 && b.vaso === 0 && Math.random() < 0.5) return { item: 'vaso' };
   return randomAction(b);
 }
+let itemPolicy = itemRandom;
 
-function night(me, policy = randomAction, beforeFight = null, falla = false) {
+function night(me, policy = randomAction, beforeFight = null, falla = false, forceBus = false) {
   const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
@@ -101,7 +110,7 @@ function night(me, policy = randomAction, beforeFight = null, falla = false) {
   let moralFights = 0, bus = false;
   if (falla) { time += 60; items.paella = FB.raciones.concurso; }
   while (time < end) {
-    if (falla && !bus && (done.gregor || me === 'gregor') && time < clockMin(FB.busSale) && time >= clockMin(FB.busFrom)) {
+    if (falla && !bus && (done.gregor || me === 'gregor' || forceBus) && time < clockMin(FB.busSale) && time >= clockMin(FB.busFrom)) {
       bus = true;
       time = clockMin(FB.busFin) + 15;
       items.vaso += 6;
@@ -183,15 +192,26 @@ function nights() {
   }
   console.log(`\nJavi (23:30) con todo el equipo: ${pct(byRival.javi)}   solo con el primero que sale: ${pct(solo)}`);
   // con las misiones de la falla hechas: PAELLA y VASO en el menú y moral alta tras el bus (máximo 75%)
-  const fw = [0, 0];
-  let buses = 0, nf = 0;
-  for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
-    const r = night(me, randomAction, null, true);
-    nf++; if (r.bus) buses++;
-    r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
-  }
+  const runFalla = (pol, forceBus) => {
+    itemPolicy = pol;
+    const fw = [0, 0];
+    for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
+      const r = night(me, randomAction, null, true, forceBus);
+      r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
+    }
+    return fw;
+  };
+  const fw = runFalla(itemRandom, true);
   const fallaOk = fw[0] / fw[1] <= 0.75;
-  console.log(`\nCon las misiones de la falla (PAELLA x3, VASO x6, moral 3 combates; bus en ${Math.round((100 * buses) / nf)}% de las noches): ${pct(fw)}  (máximo 75%) ${fallaOk ? 'OK' : 'PASADO'}`);
+  const fwSmart = runFalla(itemSmart, true);
+  const fwNat = runFalla(itemRandom, false);
+  // Sonia: los comentarios "PENDIENTE_ALEX" no salen y el umbral baja a lo que se pueda sumar
+  const so = soniaOptions(data.falla.paella.sonia);
+  console.log(`\nSonia: ${so.list.length} comentarios en el menú (de ${data.falla.paella.sonia.comentarios.length}), umbral ${so.umbral}`);
+  console.log('\nCon las dos misiones de la falla hechas (PAELLA x3, VASO x6 y moral alta 3 combates tras el bus):');
+  console.log(`  al azar (como la tabla de arriba)        ${pct(fw)}  (máximo 75%) ${fallaOk ? 'OK' : 'PASADO'}`);
+  console.log(`  usando bien la paella y el vaso          ${pct(fwSmart)}`);
+  console.log(`  bus solo si Gregor llega a tiempo        ${pct(fwNat)}`);
   const ok = wins / total >= 0.5 && wins / total <= 0.7 && fallaOk;
   console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: ${pct([wins, total])} de combates ganados.`);
   return ok;
