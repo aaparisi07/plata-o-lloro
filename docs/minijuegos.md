@@ -86,24 +86,30 @@ Datos editables en `src/data/truc.json` y `src/data/futbolin.json`. Este documen
 - **Juan, Joseja y Félix** también juegan, pero **no saben**:
   - siempre tiran una carta aleatoria y apuestan al azar (20%);
   - su compañero se enfada y los rivales se ríen (frases en `lines`).
-- **Si el jugador lleva a Juan, Joseja o Félix**, sí elige sus cartas. Al tirar, el compañero de la máquina suelta igualmente una frase de enfado, de vez en cuando, por el chiste.
 
-**Personalidades.** Las reglas "obligado" se cumplen siempre; el resto lo decide la IA base:
+**Las reglas "obligado" (`forced` en truc.json) se aplican SIEMPRE**, lleve al personaje la IA o el jugador. Con el jugador se aplican con los botones:
+- el botón obligado lleva la etiqueta **OBLIGADO**;
+- los botones que no se pueden usar salen **en gris**;
+- al bloquear algo (o al pulsar un botón gris) sale la frase del personaje.
 
-| Personaje | Comportamiento |
-|---|---|
-| Alex, Alvarito | **Obligados** a envidar y a querer el envit siempre que liguen (≥24). Sin ligar, farolean envit un 30% de las veces. |
-| Villa, Javi | **Obligados** a trucar en su primer turno y a querer siempre el truc. Retrucan un 50%. Frase: **"Por los jajas."** |
-| Cis | **Nunca miente**: solo envida con 30 o más y solo truca con buena mano. Un 60% de sus manos se reparten buenas (tiene una pieza o un envit de 30 o más). Si apuesta, lo lleva. |
-| Gregor | **Calma**: piensa 1,8 s, nunca sube más de un nivel y juega con lógica, sin faroles. |
-| Ra | **Obligado a colar una mentira en cada mano**. Con mala mano, farolea (envida, torna, truca o retruca). Con buena mano, miente al revés: hace una seña falsa o se hace el muerto y espera a que el rival suba para pillarle. Al enseñar las cartas, si iba de farol: "Ra no llevaba NADA". |
-| Juan, Joseja, Félix | Carta aleatoria siempre; ver arriba. |
+| Personaje | Regla | Con la IA | Con el jugador |
+|---|---|---|---|
+| Alex, Alvarito | `envitSiLiga` | Si liga (envit de 24 o más), envida en su primer turno y quiere siempre el envit. Sin ligar, juega libre. | Si liga: en su primer turno solo puede **ENVIDO** (o subir si ya han envidado). Si le envidan, **NO QUIERO** está bloqueado. Sin ligar, todo libre. |
+| Villa, Javi | `trucSiempre` | Truca en su primer turno de carta y quiere siempre el truc. Retruca un 50%. | Puede envidar antes, pero en su primer turno de carta está obligado a **TRUQUE**. Si le trucan, **NO QUIERO** está bloqueado. Frase: **"Por los jajas."** |
+| Cis | `nuncaMiente` | Solo envida con 30 o más y solo truca con buena mano (`trucMinPower`). | **ENVIDO** solo se activa con 30 o más de envit y **TRUQUE** solo con buena mano: nunca puede farolear. El 60% de buenas manos también vale con el jugador. |
+| Gregor | `calma` | Piensa 1,8 s y sube como máximo un nivel por mano, sin faroles. | Como máximo **una subida por mano**, y los botones de apuesta aparecen tras **1,8 s**. |
+| Ra | `mentiraCadaMano` | Con mano floja farolea; con mano buena hace una seña falsa o se hace el muerto. | Indicador **MENTIRA PENDIENTE** en cada mano hasta que mienta. Con mano floja (por debajo de los umbrales de la IA base) está obligado a apostar algo (envido, torno, truque o retruque) antes de tirar su última carta. Con mano buena está obligado a hacer una **seña falsa** (el botón SEÑA le deja elegir cualquier seña) o a **pasar** en su primera ocasión de apostar. |
+| Juan, Joseja, Félix | `cartaAleatoria` | Carta aleatoria siempre y apuestas al azar. | El jugador **no elige carta**: al pulsar A sale una al azar, con las frases de enfado del compañero y de risa de los rivales. Las apuestas sí las controla el jugador. |
+
+Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta, lo lleva, y se ve al final.
 
 **IA base** (decisiones no forzadas): fuerza de la mano = suma de los `power` de sus cartas.
 - Truca con 22 o más; quiere si su mano es parecida o mejor que lo que indica la apuesta rival.
 - Envida con 29 o más.
 - Farolea un 12% de las veces.
 - Tiene en cuenta las señas de su compañero.
+
+**Simulación:** `npm run sim -- truc` juega 1000 partidas IA contra IA con las reglas forced activas y comprueba que ninguna personalidad que sabe jugar gane más del 70% ni menos del 30%, y que Juan, Joseja y Félix pierdan la mayoría.
 
 ### 1.9 Dónde y cuándo
 - Se puede jugar en el **Rioja**, el **Tkedas** y la **carpa de la falla**. El NPC del sitio pregunta "¿Echamos un truc?".
@@ -117,6 +123,7 @@ Datos editables en `src/data/truc.json` y `src/data/futbolin.json`. Este documen
 - Sustituye el truquet antiguo, que usaba orden argentino y baraja de 40.
 - Ahora es **una mano de truc 1 contra 1** con el motor nuevo: envit y truc, con Cis usando su IA.
 - Premios y castigos: los de `cisTruquet` en el JSON (igual que antes).
+- Las reglas forced de tu personaje también se aplican aquí.
 
 ---
 
@@ -136,7 +143,8 @@ Datos editables en `src/data/truc.json` y `src/data/futbolin.json`. Este documen
 4. **Fórmula:** `gol% = chute + timing − (defensa del portero − 40) × 0,5 − parada`, limitado al **10–90%**.
 5. **Juan:** si chuta él, es **75% fijo**. No le afectan ni el timing ni el portero.
 6. **Rebote.** Si el chute no es gol, la bola pasa al otro equipo, que chuta él. Como mucho hay 4 chutes por bola; si nadie marca, la bola se pierde.
-7. **Molinillo.** Aporrear A (3 pulsaciones o más en 0,5 s) es **molinillo**: falta, y la bola pasa al rival.
+7. **Molinillo.** Aporrear A (3 pulsaciones o más en 0,5 s) es **molinillo**: falta, y la bola pasa al rival, que chuta sin parada (si estabas parando, tiro libre para ellos).
+8. **Bolas perdidas.** Si tras las 7 bolas nadie ha llegado a 4, gana el que vaya por delante; si van empatados, se juega **bola de oro** hasta que alguien marque.
 
 ### 2.3 Stats
 
