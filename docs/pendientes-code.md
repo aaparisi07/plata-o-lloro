@@ -20,3 +20,7 @@ Todo está en la rama modo-historia (haz pull). Cada carpeta tiene su README.md 
 14. Si quieres variar suelos: tiles/suelos_exterior y suelos_interior (opcional).
 
 **Para fases siguientes (no hace falta tocarlo ahora):** exterior/ (piezas de todas las zonas y viajes), interiores de gimnasios, Liga, Micalet, puerto y aeropuerto, fondos_combate de todos los gimnasios y la Liga (ya en fondos_combate.json), 23 entrenadores nuevos (entrenadores/clase_* + sprites/personajes/ruta_*), legendarios en el mapa (sprites/personajes/legendario_*, 2 columnas), prota en bici/barca/pescando (sprites/personajes/prota_*_bici, _barca, _pesca), anim/picada, clima (ui/kit), escenas/operacion_silencio, crema y creditos.
+
+## Ronda 3 (22/12 tarde)
+1. Sprites de mapa a 32×32: public/assets/sprites/personajes32/ (ver README.md). Cárgalos con frameWidth 32 y frameHeight 32 y úsalos en vez de los de 16×32 cuando exista el archivo (si no, el antiguo). El personaje ocupa 1 casilla de ancho y sobresale hacia arriba; la colisión sigue siendo la casilla de los pies. Ajusta el offset de la cámara y la profundidad si hace falta.
+2. Retratos nuevos para los diálogos (public/assets/entrenadores/): estanquero, cameo_fu, cameo_santi, cameo_camarera, cameo_isa, cameo_nerea, cameo_marta, cameo_sam, cameo_fran, cameo_sara, cameo_borja. Pon "retrato" en sus NPC de mapas_aventura.json (el estanquero ya en la fase 1; el resto cuando salgan en sus fases).
