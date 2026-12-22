@@ -154,3 +154,4 @@ Dos poses por personaje: <id>.png (presentación) y <id>_reto.png (reto / derrot
 - Tienda: se reutiliza el estanco (edificios/estanco.png, TABACOS / HUMONNOS).
 - Gimnasios: gimnasio_<líder>.png. Hecho: gimnasio_marz.png.
 - Hechos también: gimnasio_joseja, gimnasio_juan, gimnasio_gregor, gimnasio_ra, gimnasio_villa, gimnasio_felix, gimnasio_alvarito, puerto, aeropuerto, liga (estandartes recoloreados a rojo para no parecer el logo de Batman).
+- Clases de entrenador (combate): clase_chaval (provisional, se repite), clase_abuela, clase_fallero, clase_fallera, clase_pescador, clase_runner, clase_labrador, clase_musico, clase_estudiante, clase_futbolista, clase_turista, clase_recluta_visto. Otros: madre, fallero_despistado, fallera_carton (gimnasio de Marz).
