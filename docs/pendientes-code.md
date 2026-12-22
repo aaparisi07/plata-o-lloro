@@ -16,6 +16,7 @@ Todo está en la rama modo-historia (haz pull). Cada carpeta tiene su README.md 
 10. Evolución: escenas/evolucion_fondo.png.
 11. VS de presentación (ui/kit/vs_*) antes de los combates contra Fredy y Marz.
 12. Mapa del móvil: iconos de ui/mapa/ sobre mapa_valencia.png (pueblos visitados, tú con cabeza_chico/chica y pin parpadeando).
-13. Si quieres variar suelos: tiles/suelos_exterior y suelos_interior (opcional).
+13. Música y sonidos: public/assets/audio/aventura/ (README.md dice qué suena dónde). Añade deslizadores de música y efectos en OPCIONES.
+14. Si quieres variar suelos: tiles/suelos_exterior y suelos_interior (opcional).
 
 **Para fases siguientes (no hace falta tocarlo ahora):** exterior/ (piezas de todas las zonas y viajes), interiores de gimnasios, Liga, Micalet, puerto y aeropuerto, fondos_combate de todos los gimnasios y la Liga (ya en fondos_combate.json), 23 entrenadores nuevos (entrenadores/clase_* + sprites/personajes/ruta_*), legendarios en el mapa (sprites/personajes/legendario_*, 2 columnas), prota en bici/barca/pescando (sprites/personajes/prota_*_bici, _barca, _pesca), anim/picada, clima (ui/kit), escenas/operacion_silencio, crema y creditos.
