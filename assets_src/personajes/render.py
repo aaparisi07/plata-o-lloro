@@ -76,7 +76,7 @@ def ancho(g,d):
 def gafas(g,d):
     if d=='down':
         for x in (4,6,9,11): g[11][x]='g'
-        for x in (4,5,6,9,10,11): g[10][x]='g'
+        for x in (5,10): g[10][x]='g'
         g[11][7]='g'; g[11][8]='g'
     elif d=='left':
         for y in (11,12):
