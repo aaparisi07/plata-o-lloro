@@ -14,9 +14,10 @@ export const U = AV.ui;
 export const SHEETS = ['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant'];
 export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis',
   'clase_chaval', 'clase_abuela', 'fallero_despistado', 'fallera_carton', 'madre'];
-const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', chalet: 'tiles/chalet_tiles' };
+const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles' };
 const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio_marz', 'edificios/casal_falla', 'edificios/estanco',
-  'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde'];
+  'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde',
+  'objetos/bolas/taronja', 'interiores/marz_antorcha', 'interiores/marz_antorcha_on'];
 
 // todo lo de la Aventura, una sola vez (al abrir la pantalla de título)
 export function preloadAventura(scene) {
@@ -26,6 +27,10 @@ export function preloadAventura(scene) {
   for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 16, frameHeight: 32 }));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
+  // muebles y objetos que salen en los mapas
+  for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
+    for (const k of [o.img, o.on]) if (k) once(k, () => L.image(k, `${k}.png`));
+  }
   for (const k of ENTRENADORES_IMG) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
   for (const o of Object.values(AV.reglas.objetos)) {
     once(o.icono, () => L.image(o.icono, `${o.icono}.png`));

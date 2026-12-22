@@ -9,6 +9,7 @@ export function readMap(def, all) {
   const solid = new Uint8Array(W * H);
   const grass = new Array(W * H).fill(null);
   const trees = [];
+  const over = new Uint8Array(W * H); // casillas por encima de las que se habla (mostradores)
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const c = cell(x, y);
@@ -20,10 +21,14 @@ export function readMap(def, all) {
   for (const o of def.objetos || []) {
     if (!o.s) continue;
     const [x0, y0, x1, y1] = o.s;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) solid[y * W + x] = 1;
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (x >= 0 && y >= 0 && x < W && y < H) { solid[y * W + x] = 1; if (o.atraves) over[y * W + x] = 1; }
+      }
+    }
   }
   for (const [x, y] of def.antorchas || []) solid[y * W + x] = 1;
-  const m = { def, W, H, rows, cell, solid, grass, trees };
+  const m = { def, W, H, rows, cell, solid, grass, trees, over };
   // cuántas casillas de hierba hay que pisar como mínimo para cruzar (para la simulación de equilibrio)
   if (def.cruce) m.hierbaMinima = minGrass(m, def.cruce.desde, def.cruce.hasta);
   return m;

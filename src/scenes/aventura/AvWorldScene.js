@@ -71,10 +71,12 @@ export default class AvWorldScene extends Phaser.Scene {
           const c = M.cell(x, y);
           let f = c.f;
           if (c.var != null && (x * 73 + y * 151 + x * y * 7) % 5 === 0) f = c.var;
-          ctx.drawImage(src(c.t), f * T, 0, T, T, x * T, y * T, T, T);
-          if (c.dibujo) this.mueble(ctx, c.dibujo, x * T, y * T);
-          if (c.felpudo) { ctx.fillStyle = '#7a3b2a'; ctx.fillRect(x * T + 2, y * T + 4, T - 4, T - 6); ctx.fillStyle = '#a8584a'; ctx.fillRect(x * T + 3, y * T + 5, T - 6, 2); }
-          if (c.pared && y < M.H - 1 && !M.cell(x, y + 1).pared) { ctx.fillStyle = 'rgba(20,16,30,0.45)'; ctx.fillRect(x * T, y * T + T - 4, T, 4); }
+          if (c.pared && M.cell(x, y + 1)?.pared && c.t === 'interior') {
+            // pared alta: la parte de arriba del tile y el cuerpo, sin el zócalo (que queda en la fila de abajo)
+            ctx.drawImage(src(c.t), f * T, 0, T, 8, x * T, y * T, T, 8);
+            ctx.drawImage(src(c.t), f * T, 3, T, 8, x * T, y * T + 8, T, 8);
+          } else ctx.drawImage(src(c.t), f * T, 0, T, T, x * T, y * T, T, T);
+          if (c.pared && c.t !== 'interior' && y < M.H - 1 && !M.cell(x, y + 1).pared) { ctx.fillStyle = 'rgba(20,16,30,0.45)'; ctx.fillRect(x * T, y * T + T - 4, T, 4); }
         }
       }
       tex.refresh();
@@ -84,8 +86,10 @@ export default class AvWorldScene extends Phaser.Scene {
     for (const o of this.def.objetos || []) {
       const fr = this.textures.get(o.img).getSourceImage();
       const cols = Math.max(1, Math.ceil(fr.width / T));
-      const x = o.col * T + Math.floor((cols * T - fr.width) / 2);
-      this.add.image(x, (o.fila + 1) * T, o.img).setOrigin(0, 1).setDepth((o.fila + 1) * T - 1);
+      const x = o.col * T + Math.floor((cols * T - fr.width) / 2) + (o.dx || 0);
+      const img = this.add.image(x, (o.fila + 1) * T, o.img).setOrigin(0, 1).setDepth(o.suelo ? -8 : (o.fila + 1) * T - 1);
+      if (o.id === 'mesaIniciales') this.mesaIniciales(img);
+      if (o.on) (this.enciende ||= []).push([img, o.on]); // candelabros: se encienden con las luces del gimnasio
     }
     for (const [x, y] of M.trees) this.add.image(x * T + T / 2, (y + 1) * T + 2, 'objetos/arbol').setOrigin(0.5, 1).setDepth((y + 1) * T);
     // puertas del gimnasio (oscuras hasta que se abren)
@@ -93,16 +97,20 @@ export default class AvWorldScene extends Phaser.Scene {
     this.drawGates();
   }
 
-  mueble(ctx, kind, px, py) {
-    const r = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(px + x, py + y, w, h); };
-    switch (kind) {
-      case 'mostrador': r('#14101e', 0, 2, 16, 14); r('#a8784a', 0, 3, 16, 9); r('#c8985a', 0, 3, 16, 2); r('#7a5232', 0, 12, 16, 3); break;
-      case 'estanteria': r('#14101e', 0, 0, 16, 16); r('#7a5232', 1, 1, 14, 14); [3, 8, 13].forEach((yy, i) => { r('#5a3a22', 1, yy, 14, 1); for (let k = 0; k < 4; k++) r(['#d93b3b', '#ffcf3f', '#3d6fd6', '#5fd068'][(k + i) % 4], 2 + k * 3, yy - 2, 2, 2); }); break;
-      case 'trastero': r('#14101e', 1, 1, 14, 15); r('#8a8a98', 2, 2, 12, 13); r('#2a6fb0', 3, 3, 10, 6); r('#9ad0ff', 4, 4, 3, 1); r('#5fd068', 11, 11, 2, 2); break;
-      case 'cama': r('#14101e', 0, 0, 16, 16); r('#f4ead5', 1, 1, 14, 5); r('#d93b3b', 1, 6, 14, 9); r('#b02a2a', 1, 13, 14, 2); break;
-      case 'mesa': r('#14101e', 0, 3, 16, 11); r('#c8985a', 0, 4, 16, 7); r('#7a5232', 1, 11, 2, 4); r('#7a5232', 13, 11, 2, 4); break;
-      default: break;
-    }
+  // las 3 Taronjas de los iniciales encima de la mesa del casal; la tuya y la de Fredy desaparecen al elegir
+  mesaIniciales(img) {
+    const ids = AV.reglas.inicio.iniciales;
+    this.taronjas = ids.map((id, i) => this.add.image(img.x + 10 + i * 14, img.y - img.height + 12, 'objetos/bolas/taronja')
+      .setScale(14 / 32).setDepth(img.depth + 1));
+    this.updateTaronjas();
+  }
+
+  updateTaronjas() {
+    if (!this.taronjas) return;
+    const ids = AV.reglas.inicio.iniciales;
+    const suyo = av.flags.fredyEligio;
+    const mio = av.flags.miInicial || ids.find((id) => AV.entrenadores.ventaja[id] === suyo);
+    ids.forEach((id, i) => this.taronjas[i].setVisible(!(flag('inicial') && (id === mio || id === suyo))));
   }
 
   drawGates() {
@@ -178,32 +186,32 @@ export default class AvWorldScene extends Phaser.Scene {
 
   setupDark() {
     this.dark = this.add.renderTexture(0, 0, W, H).setOrigin(0).setScrollFactor(0).setDepth(9000);
-    this.torchG = this.add.graphics().setDepth(50);
+    // antorchas: apagadas o encendidas según el tramo
+    this.torches = (this.def.antorchas || []).map(([x, y, k]) => ({ x, y, k,
+      img: this.add.image(x * T + 8, (y + 1) * T, 'interiores/marz_antorcha').setOrigin(0.5, 1).setDepth((y + 1) * T - 1) }));
     if (!flag('gimnasioVisto')) { setFlag('gimnasioVisto'); this.time.delayedCall(300, () => this.talk(U.gimnasio.entrar)); }
   }
 
   updateDark(time) {
     if (!this.dark) return;
     const lights = av.gimnasio >= 3;
-    const tg = this.torchG.clear();
     const lit = (this.def.antorchas || []).filter(([, , k]) => lights || k === Math.min(av.gimnasio, 2));
-    for (const [x, y, k] of this.def.antorchas || []) {
-      const on = lit.some((l) => l[0] === x && l[1] === y && l[2] === k);
-      const px = x * T, py = y * T;
-      tg.fillStyle(0x3a2a1a).fillRect(px + 6, py + 6, 4, 10);
-      if (on) {
-        const f = 2 + Math.sin(time / 90 + x) * 1.2;
-        tg.fillStyle(0xff8a2a).fillCircle(px + 8, py + 4, 3 + f / 2);
-        tg.fillStyle(0xffe08a).fillCircle(px + 8, py + 5, 1.5 + f / 3);
-      }
+    for (const t of this.torches) {
+      const on = lights || t.k === Math.min(av.gimnasio, 2);
+      t.img.setTexture(on ? 'interiores/marz_antorcha_on' : 'interiores/marz_antorcha');
+      t.img.setScale(1, on ? 1 + Math.sin(time / 90 + t.x) * 0.03 : 1);
     }
-    if (lights) { this.dark.setVisible(false); return; }
+    if (lights) {
+      if (this.dark.visible) this.enciende?.forEach(([img, on]) => img.setTexture(on));
+      this.dark.setVisible(false);
+      return;
+    }
     const cam = this.cameras.main;
     const sx = (wx) => wx - cam.worldView.x, sy = (wy) => wy - cam.worldView.y;
     this.dark.clear().fill(0x000000, 0.97);
     // tu luz: unas 2 casillas alrededor
     this.dark.erase('av_luz44', sx(this.player.x) - 44, sy(this.player.y - 10) - 44);
-    for (const [x, y] of lit) this.dark.erase('av_luz36', sx(x * T + 8) - 36, sy(y * T + 6) - 36);
+    for (const [x, y] of lit) this.dark.erase('av_luz36', sx(x * T + 8) - 36, sy(y * T - 2) - 36);
     if (this.marz && this.marzOn) this.dark.erase('av_luz36', sx(this.marz.sprite.x) - 36, sy(this.marz.sprite.y - 12) - 36);
   }
 
@@ -296,7 +304,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const [dx, dy] = DELTA[av.dir];
     let x = av.x + dx, y = av.y + dy;
     // por encima de los mostradores
-    if (this.M.cell(x, y)?.atraves && !this.actorAt(x, y)) { x += dx; y += dy; }
+    if ((this.M.cell(x, y)?.atraves || this.M.over[y * this.M.W + x]) && !this.actorAt(x, y)) { x += dx; y += dy; }
     const a = this.actorAt(x, y);
     if (a) { await this.talkTo(a); return; }
     const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy);
@@ -373,7 +381,9 @@ export default class AvWorldScene extends Phaser.Scene {
     setFlag('inicial');
     setFlag('fredyPorta');
     setFlag('fredyEligio', suyo);
+    setFlag('miInicial', id);
     guardar();
+    this.updateTaronjas();
     await say(this, A.elegido, { x: especie(id).nombre, y: especie(suyo).nombre });
     // Fredy se va a esperarte a la puerta
     a.sprite.play('av_fredy_andar_down');

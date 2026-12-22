@@ -49,50 +49,63 @@ for x in range(1,W-1):
     if x not in (9,10): g[0][x]='T' if x%2==0 else 'X'; g[1][x]=','
 g[2][10]='|'
 ruta=chk([''.join(r) for r in g])
-casa=chk(["##########","#hffffnnf#","#ffffffff#","#ffftffff#","#ffffffff#","#ffffffff#","#ffffffff#","####DD####"])
-centro=chk(["############","#ffffffffpf#","#ffmmmmmmff#","#ffffffffff#","#ffffffffff#","#ffffffffff#","#ffffffffff#","#####DD#####"])
-estanco=chk(["############","#nnnnnnnnnn#","#ffffffffff#","#ffmmmmmmff#","#ffffffffff#","#ffffffffff#","#ffffffffff#","#####DD#####"])
-casal=chk(["############","#nnffffffnn#","#ffffffffff#","#ffffttffff#","#ffffffffff#","#ffffffffff#","#ffffffffff#","#####DD#####"])
+# interiores: 2 filas de pared arriba (con ventanas 'V'), suelo y la salida abajo (docs/aventura-fase1.md §9)
+def room(W,H,pared,suelo,puerta,ventanas=()):
+    r=[pared*W, ''.join('V' if x in ventanas else pared for x in range(W))]
+    r+=[suelo*W for _ in range(H-3)]
+    r.append(''.join('E' if x in puerta else suelo for x in range(W)))
+    return chk(r)
+casa=room(10,8,'H','q',(4,5))
+centro=room(12,9,'C','k',(5,6))
+estanco=room(12,9,'S','r',(5,6))
+casal=room(13,9,'K','g',(5,6))
 gim=chk([
-"#############",
-"#fffffffffff#",
-"#fffffffffff#",
-"#fffffffffff#",
-"#####ff######",
-"#####fff#####",
-"#####ff######",
-"#####22######",
-"#fffffffffff#",
-"#fffffffffff#",
-"#fffffffffff#",
-"#####ff######",
-"####fff######",
-"#####ff######",
-"#####11######",
-"#fffffffffff#",
-"#fffffffffff#",
-"#fffffffffff#",
-"#fffffffffff#",
-"#fffffffffff#",
-"#####DD######"])
+"OOOOOOOOOOOOO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OOOOOooOOOOOO",
+"OOOOOoooOOOOO",
+"OOOOOooOOOOOO",
+"OOOOO22OOOOOO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OOOOOooOOOOOO",
+"OOOOoooOOOOOO",
+"OOOOOooOOOOOO",
+"OOOOO11OOOOOO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OoooooooooooO",
+"OOOOOEEOOOOOO"])
+def O(img,col,fila,sol=None,suelo=False,atraves=False,id=None,on=None,dx=0):
+    o={"img":"interiores/"+img,"col":col,"fila":fila}
+    if dx: o["dx"]=dx
+    if on: o["on"]="interiores/"+on
+    if sol: o["s"]=sol
+    if suelo: o["suelo"]=True
+    if atraves: o["atraves"]=True
+    if id: o["id"]=id
+    return o
 out={
- "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla.",
+ "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla.",
  "leyenda":{
-   "_info":"tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'dibujo' = se pinta encima con formas (muebles).",
+   "_info":"tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
    ",":{"t":"ruta","f":0}, "\"":{"t":"ruta","f":1,"hierba":"hierba"}, "w":{"t":"ruta","f":1,"hierba":"acequia"},
    ".":{"t":"ruta","f":2}, "~":{"t":"ruta","f":3,"solido":True,"agua":True}, "=":{"t":"ruta","f":4,"solido":True,"agua":True},
    "|":{"t":"ruta","f":5,"solido":True}, "*":{"t":"ruta","f":6}, ":":{"t":"ruta","f":7},
    "T":{"t":"ruta","f":0,"solido":True,"arbol":True}, "X":{"t":"ruta","f":0,"solido":True},
    "s":{"t":"calle","f":4,"var":5}, "a":{"t":"calle","f":0,"var":1}, "l":{"t":"calle","f":2}, "c":{"t":"calle","f":3},
    "b":{"t":"calle","f":6}, "B":{"t":"calle","f":7},
-   "f":{"t":"chalet","f":3}, "#":{"t":"chalet","f":5,"solido":True,"pared":True},
-   "D":{"t":"chalet","f":3,"felpudo":True},
-   "m":{"t":"chalet","f":3,"solido":True,"dibujo":"mostrador","atraves":True},
-   "n":{"t":"chalet","f":3,"solido":True,"dibujo":"estanteria"},
-   "p":{"t":"chalet","f":3,"solido":True,"dibujo":"trastero"},
-   "h":{"t":"chalet","f":3,"solido":True,"dibujo":"cama"},
-   "t":{"t":"chalet","f":3,"solido":True,"dibujo":"mesa","atraves":True},
-   "1":{"t":"chalet","f":3,"puerta_tramo":1}, "2":{"t":"chalet","f":3,"puerta_tramo":2}
+   "1":{"t":"interior","f":4,"puerta_tramo":1}, "2":{"t":"interior","f":4,"puerta_tramo":2},
+   "q":{"t":"interior","f":0}, "k":{"t":"interior","f":1}, "g":{"t":"interior","f":2}, "r":{"t":"interior","f":3}, "o":{"t":"interior","f":4},
+   "E":{"t":"interior","f":5},
+   "H":{"t":"interior","f":6,"solido":True,"pared":True}, "C":{"t":"interior","f":7,"solido":True,"pared":True},
+   "S":{"t":"interior","f":8,"solido":True,"pared":True}, "K":{"t":"interior","f":9,"solido":True,"pared":True},
+   "O":{"t":"interior","f":10,"solido":True,"pared":True}, "V":{"t":"interior","f":11,"solido":True,"pared":True}
  },
  "mapas":{
   "marxalenes":{"nombre":"marxalenes","exterior":True,"filas":marx,
@@ -113,9 +126,9 @@ out={
     "puertas":[
       {"x":3,"y":12,"dir":"up","a":"casa","ax":4,"ay":6,"dirLlegada":"up"},
       {"x":10,"y":12,"dir":"up","cerrada":"casaFredy"},
-      {"x":23,"y":12,"dir":"up","a":"casal","ax":5,"ay":6,"dirLlegada":"up"},
-      {"x":5,"y":28,"dir":"up","a":"centro","ax":5,"ay":6,"dirLlegada":"up"},
-      {"x":12,"y":28,"dir":"up","a":"estanco","ax":5,"ay":6,"dirLlegada":"up"},
+      {"x":23,"y":12,"dir":"up","a":"casal","ax":5,"ay":7,"dirLlegada":"up"},
+      {"x":5,"y":28,"dir":"up","a":"centro","ax":5,"ay":7,"dirLlegada":"up"},
+      {"x":12,"y":28,"dir":"up","a":"estanco","ax":5,"ay":7,"dirLlegada":"up"},
       {"x":24,"y":28,"dir":"up","a":"gimnasio","ax":5,"ay":19,"dirLlegada":"up"},
       {"x":16,"y":0,"dir":"up","a":"ruta1","ax":10,"ay":49,"dirLlegada":"up","necesita":"inicial"},
       {"x":17,"y":0,"dir":"up","a":"ruta1","ax":11,"ay":49,"dirLlegada":"up","necesita":"inicial"}
@@ -142,16 +155,45 @@ out={
     "cruce":{"desde":[10,49],"hasta":[9,9]},
     "fredy":{"x":10,"y":6}
   },
-  "casa":{"nombre":"casa","filas":casa,"puertas":[{"x":4,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"},{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"mare","sprite":"ruta_madre","x":6,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,2,"down"]},
-  "centro":{"nombre":"centro","filas":centro,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"}],
-    "npcs":[{"id":"cis","sprite":"cis","x":5,"y":1,"dir":"down","accion":"curar"},{"id":"pc","x":9,"y":1,"accion":"trastero","invisible":True}],
-    "respawn":[5,3,"up"]},
-  "estanco":{"nombre":"estanco","filas":estanco,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"}],
+  "casa":{"nombre":"casa","filas":casa,"objetos":[
+      O("cama",0,3,[0,2,1,3]), O("escritorio",2,2,[2,2,3,2]), O("silla",3,3,[3,3,3,3]),
+      O("estanteria",5,2,[5,2,6,2]), O("cocina",7,2,[7,2,9,2]), O("cuadro_falla",4,1),
+      O("alfombra",0,6,suelo=True), O("tele",0,5,[0,5,1,5]), O("sofa",0,7,[0,7,2,7]),
+      O("mesa_comedor",6,5,[6,5,8,5]), O("nevera",9,4,[9,4,9,4],dx=-4), O("planta",9,6,[9,6,9,6],dx=-4),
+      O("escalera",8,7,[8,7,9,7]), O("felpudo",4,7,suelo=True)],
+    "puertas":[{"x":4,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"},{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"}],
+    "npcs":[{"id":"mare","sprite":"ruta_madre","x":8,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,4,"up"]},
+  "centro":{"nombre":"centro","filas":centro,"objetos":[
+      O("reloj",2,1), O("puerta_cristal",9,1),
+      O("dispensador_horchata",3,2,[3,2,3,2]), O("maquina_curar",6,2,[6,2,7,2]), O("ordenador_trastero",10,2,[10,2,11,2]),
+      O("mostrador_centro",3,3,[3,3,7,3],atraves=True), O("palmera_maceta",0,3,[0,3,1,3]), O("fuente_agua",11,4,[11,4,11,4]),
+      O("expositor_horchata",0,5,[0,5,1,5]), O("banco_espera",1,7,[1,7,3,7]), O("mesita_revistas",9,6,[9,6,10,6]), O("banco_espera",8,7,[8,7,10,7]),
+      O("alfombra_centro",5,8,suelo=True)],
+    "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"}],
+    "npcs":[{"id":"cis","sprite":"cis","x":5,"y":2,"dir":"down","accion":"curar"},{"id":"pc","x":10,"y":2,"accion":"trastero","invisible":True},{"id":"pc2","x":11,"y":2,"accion":"trastero","invisible":True}],
+    "respawn":[5,4,"up"]},
+  "estanco":{"nombre":"estanco","filas":estanco,"objetos":[
+      O("puerta_tienda",10,1), O("expositor_loteria",8,1),
+      O("estanteria_tabaco",0,2,[0,2,1,2]), O("estanteria_chuches",2,2,[2,2,3,2]), O("postales",7,2,[7,2,7,2]), O("nevera_bebidas",10,3,[10,2,11,3]),
+      O("taburete",4,2,[4,2,4,2]), O("mostrador_tienda",4,3,[4,3,6,3],atraves=True),
+      O("caja_naranjas",0,5,[0,5,1,5]), O("caja_mandarinas",0,6,[0,6,1,6]), O("caja_limones",0,7,[0,7,1,7]),
+      O("revistero",10,6,[10,6,11,6])],
+    "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"}],
     "npcs":[{"id":"estanquero","sprite":"estanquero","x":5,"y":2,"dir":"down","accion":"tienda"}]},
-  "casal":{"nombre":"casal","filas":casal,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":2,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","x":9,"y":4,"dir":"left","habla":"fallerCasal"}]},
-  "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,
+  "casal":{"nombre":"casal","filas":casal,"objetos":[
+      O("estandarte",3,1), O("paella_pared",7,1),
+      O("estanteria_casal",0,2,[0,2,1,2]), O("vitrina_premios",10,2,[10,2,12,2]), O("ninot_pedestal",8,2,[8,2,9,2]),
+      O("mesa_iniciales_vacia",4,4,[4,4,6,4],atraves=True,id="mesaIniciales"),
+      O("mesa_presidente",0,5,[0,4,2,5]), O("mesa_cenas",9,6,[9,5,11,6]), O("sillas_apiladas",12,5,[12,4,12,5],dx=-4),
+      O("barra_cerveza",0,8,[0,7,2,8]), O("mesa_dj",10,8,[10,8,12,8]), O("futbolin_casal",8,8,[8,8,9,8])],
+    "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
+    "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
+  "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"objetos":[
+      O("marz_telarana",1,0), O("marz_telarana",11,0), O("marz_candelabro",4,0,on="marz_candelabro_on"), O("marz_candelabro",8,0,on="marz_candelabro_on"),
+      O("marz_careta",2,2,[2,2,3,2]), O("marz_cuerpo_ninot",9,2,[9,2,10,2]), O("marz_niebla",4,3,suelo=True),
+      O("marz_valla",8,4), O("marz_valla",1,4), O("marz_valla",2,11), O("marz_valla",9,11),
+      O("marz_cabeza_ninot",2,9,[2,9,3,9]), O("marz_mesa_taller",7,10,[7,10,8,10]), O("marz_niebla",9,8,suelo=True),
+      O("marz_espejo",1,18,[1,18,2,18]), O("marz_fantasma",9,16,[9,16,10,16]), O("marz_cajas",9,19,[9,19,10,19]), O("marz_niebla",7,17,suelo=True)],
     "puertas":[{"x":5,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"},{"x":6,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"}],
     "entrenadores":[{"id":"faller","x":4,"y":12,"dir":"right"},{"id":"fallera","x":7,"y":5,"dir":"left"}],
     "marz":[{"x":2,"y":16,"dir":"right"},{"x":10,"y":9,"dir":"left"},{"x":6,"y":2,"dir":"down"}],
