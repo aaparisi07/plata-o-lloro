@@ -191,7 +191,11 @@ export default class AvBattleScene extends Phaser.Scene {
 
   trainerImg(reto) {
     const E = this.E;
-    if (E.retrato) return this.add.image(this.foeX, this.foeY, `ent_${E.retrato}${reto ? '_reto' : ''}`).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
+    if (E.retrato) {
+      // la pose de reto (_reto) si la hay; si no, la normal
+      const k = reto && this.textures.exists(`ent_${E.retrato}_reto`) ? `ent_${E.retrato}_reto` : `ent_${E.retrato}`;
+      return this.add.image(this.foeX, this.foeY, k).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
+    }
     // sin retrato: el del mapa en grande
     return this.add.sprite(this.foeX, this.foeY, `av_${E.sprite}`, 0).setOrigin(0.5, 1).setScale(3 * this.k).setDepth(5);
   }

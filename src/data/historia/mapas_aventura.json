@@ -412,7 +412,7 @@
     },
     {
      "id": "vecina",
-     "sprite": "iaia",
+     "sprite": "ruta_iaia",
      "x": 27,
      "y": 15,
      "dir": "left",
@@ -420,7 +420,7 @@
     },
     {
      "id": "xiquet2",
-     "sprite": "xiquet",
+     "sprite": "ruta_xiquet",
      "x": 6,
      "y": 20,
      "dir": "down",
@@ -660,7 +660,7 @@
    "npcs": [
     {
      "id": "mare",
-     "sprite": "mare",
+     "sprite": "ruta_madre",
      "x": 6,
      "y": 3,
      "dir": "left",
@@ -815,7 +815,7 @@
     },
     {
      "id": "fallerCasal",
-     "sprite": "faller",
+     "sprite": "ruta_faller",
      "x": 9,
      "y": 4,
      "dir": "left",

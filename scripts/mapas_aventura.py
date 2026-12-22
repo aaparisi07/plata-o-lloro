@@ -123,8 +123,8 @@ out={
     "carteles":[{"x":15,"y":11,"texto":"cartelRuta"},{"x":22,"y":28,"texto":"cartelGimnasio"},{"x":7,"y":28,"texto":"cartelCentro"}],
     "npcs":[
       {"id":"fredyPorta","sprite":"fredy","x":23,"y":13,"dir":"up","si":"fredyPorta"},
-      {"id":"vecina","sprite":"iaia","x":27,"y":15,"dir":"left","habla":"vecina"},
-      {"id":"xiquet2","sprite":"xiquet","x":6,"y":20,"dir":"down","habla":"xiquetPlaca"}
+      {"id":"vecina","sprite":"ruta_iaia","x":27,"y":15,"dir":"left","habla":"vecina"},
+      {"id":"xiquet2","sprite":"ruta_xiquet","x":6,"y":20,"dir":"down","habla":"xiquetPlaca"}
     ],
     "eventos":[{"x":16,"y":1,"si_no":"inicial","accion":"sinBicho"},{"x":17,"y":1,"si_no":"inicial","accion":"sinBicho"}]
   },
@@ -143,14 +143,14 @@ out={
     "fredy":{"x":10,"y":6}
   },
   "casa":{"nombre":"casa","filas":casa,"puertas":[{"x":4,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"},{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"mare","sprite":"mare","x":6,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,2,"down"]},
+    "npcs":[{"id":"mare","sprite":"ruta_madre","x":6,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,2,"down"]},
   "centro":{"nombre":"centro","filas":centro,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"}],
     "npcs":[{"id":"cis","sprite":"cis","x":5,"y":1,"dir":"down","accion":"curar"},{"id":"pc","x":9,"y":1,"accion":"trastero","invisible":True}],
     "respawn":[5,3,"up"]},
   "estanco":{"nombre":"estanco","filas":estanco,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"}],
     "npcs":[{"id":"estanquero","sprite":"estanquero","x":5,"y":2,"dir":"down","accion":"tienda"}]},
   "casal":{"nombre":"casal","filas":casal,"puertas":[{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":2,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"faller","x":9,"y":4,"dir":"left","habla":"fallerCasal"}]},
+    "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":2,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","x":9,"y":4,"dir":"left","habla":"fallerCasal"}]},
   "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,
     "puertas":[{"x":5,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"},{"x":6,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"}],
     "entrenadores":[{"id":"faller","x":4,"y":12,"dir":"right"},{"id":"fallera","x":7,"y":5,"dir":"left"}],

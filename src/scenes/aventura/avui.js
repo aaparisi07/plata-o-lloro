@@ -11,8 +11,9 @@ import { av } from '../../systems/aventura.js';
 export const U = AV.ui;
 
 // personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
-export const SHEETS = ['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'mare', 'iaia', 'xiquet', 'faller', 'fallera', 'vigilant'];
-export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis'];
+export const SHEETS = ['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant'];
+export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis',
+  'clase_chaval', 'clase_abuela', 'fallero_despistado', 'fallera_carton', 'madre'];
 const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', chalet: 'tiles/chalet_tiles' };
 const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio_marz', 'edificios/casal_falla', 'edificios/estanco',
   'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde'];

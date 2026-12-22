@@ -1,13 +1,118 @@
 {
   "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo.",
-  "ventaja": { "brasilla": "anguileta", "anguileta": "xufeta", "xufeta": "brasilla" },
+  "ventaja": {
+    "brasilla": "anguileta",
+    "anguileta": "xufeta",
+    "xufeta": "brasilla"
+  },
   "entrenadores": {
-    "fredy1": { "nombre": "Fredy", "clase": "Presi de la falla", "sprite": "fredy", "retrato": "fredy", "segun_inicial": 5, "equipo": [], "plata": 100, "ia": 0.3 },
-    "fredy2": { "nombre": "Fredy", "clase": "Presi de la falla", "sprite": "fredy", "retrato": "fredy", "segun_inicial": 9, "equipo": [["colomet", 7]], "plata": 300 },
-    "xiquet": { "nombre": "Pau", "clase": "Xiquet del parc", "sprite": "xiquet", "equipo": [["colomet", 4]], "vista": 3 },
-    "iaia": { "nombre": "Amparo", "clase": "Iaia de la plaça", "sprite": "iaia", "equipo": [["gatet", 4], ["rateta", 5]], "vista": 3 },
-    "faller": { "nombre": "Toni", "clase": "Faller despistat", "sprite": "faller", "equipo": [["ninotet", 6]], "vista": 2 },
-    "fallera": { "nombre": "Pepa", "clase": "Fallera de cartó", "sprite": "fallera", "equipo": [["fumet", 6], ["ninotet", 7]], "vista": 2 },
-    "marz": { "nombre": "Marz", "clase": "Líder", "sprite": "marz", "retrato": "lider_marz", "equipo": [["ninotet", 9], ["fumet", 11]], "ia": 0.85, "plata": 600, "premio": { "medalla": "careta", "objetos": { "mandarina": 1 } } }
+    "fredy1": {
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": 5,
+      "equipo": [],
+      "plata": 100,
+      "ia": 0.3
+    },
+    "fredy2": {
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": 9,
+      "equipo": [
+        [
+          "colomet",
+          7
+        ]
+      ],
+      "plata": 300
+    },
+    "xiquet": {
+      "nombre": "Pau",
+      "clase": "Xiquet del parc",
+      "sprite": "ruta_xiquet",
+      "equipo": [
+        [
+          "colomet",
+          4
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_chaval"
+    },
+    "iaia": {
+      "nombre": "Amparo",
+      "clase": "Iaia de la plaça",
+      "sprite": "ruta_iaia",
+      "equipo": [
+        [
+          "gatet",
+          4
+        ],
+        [
+          "rateta",
+          5
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_abuela"
+    },
+    "faller": {
+      "nombre": "Toni",
+      "clase": "Faller despistat",
+      "sprite": "ruta_faller",
+      "equipo": [
+        [
+          "ninotet",
+          6
+        ]
+      ],
+      "vista": 2,
+      "retrato": "fallero_despistado"
+    },
+    "fallera": {
+      "nombre": "Pepa",
+      "clase": "Fallera de cartó",
+      "sprite": "ruta_fallera",
+      "equipo": [
+        [
+          "fumet",
+          6
+        ],
+        [
+          "ninotet",
+          7
+        ]
+      ],
+      "vista": 2,
+      "retrato": "fallera_carton"
+    },
+    "marz": {
+      "nombre": "Marz",
+      "clase": "Líder",
+      "sprite": "marz",
+      "retrato": "lider_marz",
+      "equipo": [
+        [
+          "ninotet",
+          9
+        ],
+        [
+          "fumet",
+          11
+        ]
+      ],
+      "ia": 0.85,
+      "plata": 600,
+      "premio": {
+        "medalla": "careta",
+        "objetos": {
+          "mandarina": 1
+        }
+      }
+    }
   }
 }

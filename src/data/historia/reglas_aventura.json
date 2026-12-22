@@ -30,9 +30,9 @@
     "mandarina": { "tipo": "bola", "bola": 1.5, "precio": 60, "icono": "objetos/bolas/mandarina", "grande": "objetos/bolas/mandarina_grande" },
     "llimona": { "tipo": "bola", "bola": 2, "precio": 120, "icono": "objetos/bolas/llimona", "grande": "objetos/bolas/llimona_grande" },
     "taronja_dor": { "tipo": "bola", "segura": true, "precio": 0, "icono": "objetos/bolas/taronja_dor", "grande": "objetos/bolas/taronja_dor_grande" },
-    "horchata": { "tipo": "cura", "ps": 20, "precio": 30, "icono": "objetos/aventura/horchata" },
-    "farto": { "tipo": "cura", "ps": 50, "precio": 70, "icono": "objetos/aventura/farto" },
-    "agua_valencia": { "tipo": "estado", "precio": 25, "icono": "objetos/aventura/agua_valencia" }
+    "horchata": { "tipo": "cura", "ps": 20, "precio": 30, "icono": "objetos/items/horchata" },
+    "farto": { "tipo": "cura", "ps": 50, "precio": 70, "icono": "objetos/items/farto" },
+    "agua_valencia": { "tipo": "estado", "precio": 25, "icono": "objetos/items/agua_valencia" }
   },
   "tienda": { "estanco": ["taronja", "horchata", "farto", "agua_valencia"] },
   "inicio": {
