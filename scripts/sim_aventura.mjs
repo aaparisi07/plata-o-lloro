@@ -133,7 +133,7 @@ function combate(p, rival, tipo, ia) {
 // la cura que usa en combate: la más pequeña que le devuelve al menos la mitad de lo que le falta (o la más grande)
 function curaMejor(p, m) {
   const falta = maxPs(m) - m.ps;
-  const hay = ['horchata', 'farto', 'bunyol'].filter((o) => p.bag[o] > 0);
+  const hay = ['horchata', 'farto', 'bunyol', 'coca_llanda'].filter((o) => p.bag[o] > 0);
   return hay.find((o) => R.objetos[o].ps >= falta / 2) || hay[hay.length - 1] || null;
 }
 // para no matar al que quieres capturar: el ataque que menos daño hace (pero que hace algo)
@@ -301,6 +301,7 @@ function lider(p, id, clave) {
   p.gana[id] = p.equipo.some(vivo) && entrenador(p, id);
   if (!p.gana[id]) entrenadorHasta(p, id); // si pierde, cura y vuelve (no cuenta para la tabla)
   p.medallas = (p.medallas || 0) + 1;
+  Object.entries(ENT.entrenadores[id].premio?.objetos || {}).forEach(([k, n]) => { p.bag[k] = (p.bag[k] || 0) + n; }); // Bunyols, Coca de llanda...
 }
 function fase3(p) {
   centro(p); tienda(p); // Paterna
@@ -348,7 +349,7 @@ for (const ini of R.inicio.iniciales) {
     console.log(`                    contra Ra: ${gana('ra').padStart(4)} | inicial al llegar: ${niv('nivelesRa')}`);
     console.log(`           Fredy 4 ${gana('fredy4')} (nivel ${avg((p) => p.nivelesFredy4).toFixed(1)}) | ruta 4 ${['runner_r4a', 'runner_r4b', 'labrador_r4', 'pescador_r4', 'labradora_r4'].map(gana).join('/')}, gimnasio Juan ${['labrador_juan', 'labradora_juan', 'futbolin_juan'].map(gana).join('/')}, ruta 5 ${['abuela_r5', 'labrador_r5', 'estudiante_r5', 'futbolista_r5a', 'futbolista_r5b'].map(gana).join('/')}, benjamines ${['benjamin_delantero', 'benjamin_defensa', 'benjamin_portero'].map(gana).join('/')}`);
   }
-  if (FASE >= 4 && typeof fase4Linea === 'function') fase4Linea(ps, gana, niv, avg);
+  if (FASE >= 4) fase4Linea(ps, gana, niv);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -372,5 +373,22 @@ if (process.argv.includes('tabla')) {
   }
 }
 
-// Fase 4 (Ruta 6, la nave del Team Visto y Joseja): se rellena en la fase 4
-function fase4() {}
+// Fase 4 (docs/aventura-rutas.md, Ruta 6; aventura-gimnasios.md §5): Ruta 6 → la nave del Team Visto (4 reclutas
+// seguidos, sin curar) → Torrent (escondite) → torre: padre, madre y Joseja.
+function fase4(p) {
+  centro(p); tienda(p); // Mislata
+  pasos(p, 'ruta6', 'hierba', H6);
+  for (const id of ['padre_r6', 'labrador_r6']) entrenadorHasta(p, id);
+  p.bag.coca_llanda = (p.bag.coca_llanda || 0) + 1; // la del suelo de la Ruta 6
+  pasos(p, 'ruta6', 'descampado', Math.round(H6 / 2));
+  curarSiTocado(p);
+  p.nivelesNave = p.equipo[0].nivel;
+  for (const id of ['recluta_n1', 'recluta_n2', 'recluta_n3', 'recluta_n4']) entrenadorHasta(p, id);
+  centro(p); tienda(p); // Torrent
+  for (const id of ['padre_torre', 'madre_torre']) entrenadorHasta(p, id);
+  lider(p, 'joseja', 'nivelesJoseja');
+}
+function fase4Linea(ps, gana, niv) {
+  console.log(`           FASE 4 · contra Joseja: ${gana('joseja').padStart(4)} | inicial al llegar: ${niv('nivelesJoseja')}`);
+  console.log(`           ruta 6 ${['padre_r6', 'labrador_r6'].map(gana).join('/')}, nave ${['recluta_n1', 'recluta_n2', 'recluta_n3', 'recluta_n4'].map(gana).join('/')}, torre ${['padre_torre', 'madre_torre'].map(gana).join('/')}`);
+}
