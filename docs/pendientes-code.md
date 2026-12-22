@@ -17,5 +17,6 @@ Fondos de combate: public/assets/fondos_combate/*.png (320x213) con src/data/his
 Para la fase 2 ya hay piezas de exterior en public/assets/exterior/ (ver su README.md) y suelos en tiles/exterior_tiles.png; no hace falta usarlos aún.
 Pantalla de título nueva: public/assets/titulo/ (ver su README.md). Sustituye el título actual de la Aventura.
 Piezas de la Liga (salas de Erika, Sonia, Claudia, Sandra, Irene y el campeón) y de lo alto del Micalet en public/assets/interiores/ (prefijos erika_, sonia_, claudia_, sandra_, irene_, campeon_, micalet_), para la fase 5-6.
+Efectos de ataque en public/assets/efectos/ e iconos de tipos y estados en public/assets/ui/tipos/ (ver sus README.md): úsalos ya en el combate de la fase 1. Las ilustraciones de public/assets/escenas/ y las piezas del puerto y el aeropuerto (interiores/puerto_*, aero_*) son para más adelante.
 Cuando acabes, despliega en /historia/ y dime qué has sustituido.
 ```
