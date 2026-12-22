@@ -267,15 +267,15 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 15,
+      "segun_inicial": 13,
       "equipo": [
         [
           "colomet",
-          13
+          12
         ],
         [
           "bunyolet",
-          12
+          11
         ]
       ],
       "plata": 600,
@@ -369,15 +369,15 @@
       "equipo": [
         [
           "hamaqueta",
-          14
+          13
         ],
         [
           "ratpenat",
-          14
+          12
         ],
         [
           "mantas",
-          16
+          14
         ]
       ],
       "ia": 0.85,
