@@ -138,7 +138,7 @@ out={
     "carteles":[{"x":11,"y":1,"texto":"cartelBenicalap"},{"x":12,"y":48,"texto":"cartelRuta1"}],
     "npcs":[{"id":"guardia","sprite":"vigilant","x":9,"y":2,"dir":"down","habla":"guardia","aparta":{"medalla":"careta","x":8,"y":1}}],
     "entrenadores":[{"id":"xiquet","x":18,"y":37,"dir":"left"},{"id":"iaia","x":4,"y":27,"dir":"right"}],
-    "eventos":[{"x":9,"y":9,"si_no":"fredy2","accion":"fredy2"},{"x":10,"y":9,"si_no":"fredy2","accion":"fredy2"}],
+    "eventos":[{"x":9,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"},{"x":10,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"}],
     "cruce":{"desde":[10,49],"hasta":[9,9]},
     "fredy":{"x":10,"y":6}
   },
@@ -156,6 +156,7 @@ out={
     "entrenadores":[{"id":"faller","x":4,"y":12,"dir":"right"},{"id":"fallera","x":7,"y":5,"dir":"left"}],
     "marz":[{"x":2,"y":16,"dir":"right"},{"x":10,"y":9,"dir":"left"},{"x":6,"y":2,"dir":"down"}],
     "antorchas":[[1,15,0],[11,15,0],[1,19,0],[11,19,0],[1,8,1],[11,8,1],[1,10,1],[11,10,1],[1,1,2],[11,1,2],[1,3,2],[11,3,2]],
+    "npcs":[{"id":"guia","sprite":"vigilant","x":3,"y":19,"dir":"right","habla":"guiaGimnas"}],
     "inicio":[5,19,"up"]}
  }
 }

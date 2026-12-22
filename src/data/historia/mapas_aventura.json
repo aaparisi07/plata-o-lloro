@@ -598,12 +598,14 @@
     {
      "x": 9,
      "y": 9,
+     "medalla": "careta",
      "si_no": "fredy2",
      "accion": "fredy2"
     },
     {
      "x": 10,
      "y": 9,
+     "medalla": "careta",
      "si_no": "fredy2",
      "accion": "fredy2"
     }
@@ -959,6 +961,16 @@
      3,
      2
     ]
+   ],
+   "npcs": [
+    {
+     "id": "guia",
+     "sprite": "vigilant",
+     "x": 3,
+     "y": 19,
+     "dir": "right",
+     "habla": "guiaGimnas"
+    }
    ],
    "inicio": [
     5,
