@@ -102,7 +102,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.k = Phaser.Math.Clamp(bh / 290, 0.7, 1);
     // fondo (fondos_combate.json): escalado en modo cover, anclado abajo y centrado entre las dos plataformas
     const F = AV.fondos;
-    const f = F.fondos[F.por_zona[this.opts.fondo] || this.opts.fondo] || F.fondos.ciudad;
+    const f = F.fondos[F.por_zona[(this.E?.fondo || this.opts.fondo)] || (this.E?.fondo || this.opts.fondo)] || F.fondos.ciudad;
     const s = Math.max(1, bh / 213);
     const cx = (f.jugador[0] + f.rival[0]) / 2;
     const left = Phaser.Math.Clamp(W / 2 - cx * s, W - 320 * s, 0);

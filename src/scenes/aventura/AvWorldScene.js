@@ -12,6 +12,7 @@ import {
 import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
+import { acto2 } from './acto2.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -67,6 +68,7 @@ export default class AvWorldScene extends Phaser.Scene {
     music(temaDeMapa(av.mapa));
     this.drawMap();
     this.buildActors();
+    this.setupActo2();
     this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${this.protaKey()}`, standFrame(av.dir)).setOrigin(0.5, 1);
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
@@ -160,7 +162,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const M = this.M;
     const grupos = [];
     for (const p of this.def.puertas || []) {
-      if (!p.a || p.cerrada || p.proximament) continue;
+      if (!p.a || p.cerrada || p.proximament || this.puertaBloqueada(p)) continue;
       const dest = AV.mapas.mapas[p.a];
       if (this.def.exterior && dest && !dest.exterior) this.add.image(p.x * T, p.y * T, 'kit_felpudo_entrada').setOrigin(0).setDepth(-8);
       // las puertas de 2 casillas (mismo destino y dirección, una al lado de la otra) llevan una sola flecha
@@ -293,6 +295,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (M.solid[y * M.W + x]) return true;
     const c = M.cell(x, y);
     if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) return true;
+    if (this.cerrojoEn(x, y)) return true;
     return !!this.actorAt(x, y);
   }
 
@@ -478,6 +481,7 @@ export default class AvWorldScene extends Phaser.Scene {
   async useDoor(p) {
     if (p.cerrada) { this.talk([['', U.carteles[p.cerrada] || U.eventos.cerrado]]); return; }
     if (p.proximament) { this.talk(U.eventos.proximament); return; }
+    if (this.puertaBloqueada(p)) { this.talk([['', U.carteles[p.cerrada_hasta] || U.eventos.medallasCerrado]]); return; }
     if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
     this.busy = true;
     const dest = AV.mapas.mapas[p.a];
@@ -515,6 +519,7 @@ export default class AvWorldScene extends Phaser.Scene {
       const f = this.actors.find((a) => a.def?.id === 'fredyPorta');
       if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
     }
+    if (this.pasoActo2()) return;
     if (this.checkTrainers()) return;
     // sofás-trampa del gimnasio de Félix: te sientas solo y pierdes 2 s (cuentan como quieto)
     if ((this.def.trampas || []).some(([x, y]) => x === av.x && y === av.y) && this.walked) { this.sentarse(); return; }
@@ -526,7 +531,7 @@ export default class AvWorldScene extends Phaser.Scene {
         h.play('hierba_pisada').once('animationcomplete', () => h.destroy());
       }
       const Z = AV.encuentros[av.mapa]?.[g];
-      if (Z && Math.random() < Z.prob) this.wild(Z);
+      if (Z && !(av.flags.repelente > 0) && Math.random() < Z.prob) this.wild(Z);
     }
   }
 
@@ -628,6 +633,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarActo2(a)) return;
     if (n.id === 'mare' && flag('inicial')) {
       await say(this, U.npcs.mareDespues);
       curarTodo();
@@ -1003,6 +1009,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterActo2(tras)) {
+      // acto 2: Juan, Ra, Fredy 4... (acto2.js)
     } else if (tras.id === 'fredy1') {
       this.retrato('fredy');
       setFlag('fredyPorta', false);
@@ -1094,6 +1102,7 @@ export default class AvWorldScene extends Phaser.Scene {
     av.segundos += delta / 1000;
     this.updateMarz(delta);
     this.updateDormir(delta);
+    this.updateActo2(time, delta);
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
@@ -1138,3 +1147,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
+Object.assign(AvWorldScene.prototype, acto2);
