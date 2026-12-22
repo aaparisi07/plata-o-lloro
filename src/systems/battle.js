@@ -40,16 +40,36 @@ export function duelMoves(attacker, target, data) {
 const FX_ORDER = ['villaRhyme', 'selfHeal', 'skipTurn', 'nextMiss', 'foeRage'];
 
 // Lo que sale en ATACAR: los ataques del duelo contra este rival o, si no hay duelo, los de moves.json.
+// El orden de los 3 se baraja una vez por combate y amigo (b.order), para que el súper eficaz no salga
+// siempre el primero; playerTurn usa la misma lista, así que el índice elegido es el de este orden.
 export function movesOf(b, data) {
   const id = activeMember(b).id;
   const duel = duelMoves(id, b.rivalId, data);
-  if (!duel) return data.moves[id];
-  const D = data.texts.battle.duelDesc;
-  return duel.map((m) => {
-    const k = FX_ORDER.find((f) => m.fx && m.fx[f] !== undefined);
-    return { ...m, name: m.n, duel: true, desc: fmt(D[k] || D.plain, { n: m.fx && m.fx[k] }) };
-  });
+  let list = data.moves[id];
+  if (duel) {
+    const D = data.texts.battle.duelDesc;
+    list = duel.map((m) => {
+      const k = FX_ORDER.find((f) => m.fx && m.fx[f] !== undefined);
+      return { ...m, name: m.n, duel: true, desc: fmt(D[k] || D.plain, { n: m.fx && m.fx[k] }) };
+    });
+  }
+  const o = b.order && b.order[id];
+  return o && list && o.length === list.length ? o.map((i) => list[i]) : list;
 }
+
+// Eficacia de un ataque contra el rival de este combate (2 / 1 / 0,5), o null si no hace daño.
+export function moveEff(b, mv) {
+  if (!mv) return null;
+  if (mv.duel) return mv.eff;
+  if (!mv.dmg) return null;
+  return (b.def.eff[mv.id] || [1])[0];
+}
+
+const shuffled = (n, rng) => {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
 
 // Villa rima con la última cifra de lo último que ha ganado el otro (o de su Paciencia/Pereza si no ha ganado nada).
 function rhymeLine(b, target, data) {
@@ -168,6 +188,9 @@ export function createBattle(rivalId, team, data, opts = {}) {
     // a ti (se pierden al cambiar de amigo). weak cuenta los ataques que quedan flojos
     my: { stun: false, weak: false, blind: false, confuse: false, miss: false, rage: false },
   };
+  // el orden de los ataques de cada amigo, barajado al empezar el combate (no en cada turno)
+  b.order = {};
+  team.forEach((m) => { b.order[m.id] = shuffled(3, opts.rng || Math.random); });
   // empieza el primero que tenga Paciencia
   b.active = Math.max(0, team.findIndex((m) => m.hp > 0));
   // tabaco a Alvarito antes de su combate: empieza con menos Pereza
