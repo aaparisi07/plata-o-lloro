@@ -21,6 +21,7 @@ public/assets/: sprites/personajes32/, espaldas/, entrenadores/, ui/kit/, ui/emo
 - Etiqueta del nombre: fondo #0b1033 liso con filete claro, nombre en blanco con contorno, 4 px de margen o más.
 
 ## Sonido (systems/audio.js, data/audio.json)
+- Los temas se bajan por detrás tras el título (en Boot solo van efectos y jingles, ~0,6 MB).
 - Un tema por escena: título/selección → titulo; mapa → marxalenes (bares, falla, cedro) o ruta (chalet); con Javi suelto en tu zona o yendo al bar del final → team_visto; combates → combate_entrenador, y combate_lider contra Alex, Javi y Alvarito; ganar → victoria hasta cerrar la caja; Las Rondas, truc, futbolín y estanco → centro; final bueno → crema; los otros finales → jingle_derrota.
 - Efectos de sfx/ en cursor, elegir, choque (como mucho uno cada 250 ms), golpe/golpe_eficaz, encuentro, exclamación, puerta…; fanfarria → jingle_medalla.
 - Volumen: en el móvil, el altavoz de la barra de estado (pestaña a la derecha de ÁLBUM): A para cambiar, ◀ ▶ el volumen. Se guarda en localStorage (`pol-volumen`). En iPhone suena tras el primer toque (Phaser desbloquea el audio y se vuelve a poner el tema).

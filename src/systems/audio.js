@@ -25,24 +25,47 @@ export function setVolume(kind, v) {
 
 const has = (k) => !!game && game.cache.audio.exists(k);
 
+// en el arranque solo los efectos y los jingles (~0,6 MB); cada tema (~3 MB en total) se baja la primera vez
+// que suena, sin parar el juego (fetch + decodeAudioData a la caché de Phaser)
 export function preloadAudio(scene) {
   const base = 'audio/aventura/';
-  for (const k of [...A().temas, ...A().jingles]) scene.load.audio(k, [`${base}${k}.ogg`, `${base}${k}.mp3`]);
+  for (const k of A().jingles) scene.load.audio(k, [`${base}${k}.ogg`, `${base}${k}.mp3`]);
   for (const k of A().sfx) scene.load.audio(`sfx_${k}`, [`${base}sfx/${k}.ogg`, `${base}sfx/${k}.mp3`]);
+}
+
+const loading = {};
+let wanted = null;
+function fetchTheme(key) {
+  if (loading[key]) return loading[key];
+  const ctx = game.sound.context;
+  if (!ctx) return Promise.resolve(false);
+  const ext = game.device.audio.ogg ? 'ogg' : 'mp3';
+  const url = `${import.meta.env.BASE_URL}assets/audio/aventura/${key}.${ext}`;
+  loading[key] = fetch(url).then((r) => r.arrayBuffer())
+    .then((buf) => new Promise((ok, ko) => ctx.decodeAudioData(buf, ok, ko)))
+    .then((audio) => { if (!game.cache.audio.exists(key)) game.cache.audio.add(key, audio); return true; })
+    .catch(() => { delete loading[key]; return false; });
+  return loading[key];
 }
 
 // el tema de fondo; si ya suena, sigue por donde iba
 export function music(key) {
   if (!game) return;
+  wanted = key;
   if (cur && cur.key === key) { if (!cur.snd.isPlaying && !jingleOn && !cur.snd.isPaused) cur.snd.play(); return; }
   stopMusic();
-  if (!key || !has(key)) return;
+  if (!key) return;
+  if (!has(key)) {
+    if (A().temas.includes(key)) fetchTheme(key).then((ok) => { if (ok && wanted === key && !cur) music(key); });
+    return;
+  }
   const snd = game.sound.add(key, { loop: true, volume: vol.musica });
   cur = { key, snd };
   if (!jingleOn) snd.play();
 }
 
 export function stopMusic() {
+  wanted = null;
   if (cur) { cur.snd.stop(); cur.snd.destroy(); }
   cur = null;
 }
@@ -92,7 +115,13 @@ function onCreate(scene, state) {
     if (state.ending === 'plata') music(A().finalBueno);
     else { stopMusic(); jingle('jingle_derrota'); }
   } else if (A().escenas[k]) music(A().escenas[k]);
+  // tras el título, el resto de temas se van bajando de uno en uno por detrás
+  if (k === 'Title' && !prefetched) {
+    prefetched = true;
+    A().temas.reduce((p, t) => p.then(() => fetchTheme(t)), fetchTheme(A().escenas.Title));
+  }
 }
+let prefetched = false;
 
 // al cerrar una escena con tema propio que iba encima del mapa (truc, futbolín, estanco...), vuelve el del mapa
 function onShutdown(scene, state) {
