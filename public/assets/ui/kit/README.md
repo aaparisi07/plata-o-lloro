@@ -6,3 +6,6 @@
 - boton_a (naranja), boton_b (azul), cruceta: controles táctiles; pintar "A" y "B" encima con la fuente del juego.
 - estuche_medallas (192×88): pantalla de medallas; las 8 medallas (objetos/items/medalla_*) van en los huecos rojos (2 filas de 4).
 - movil (144×242): el móvil de la Bitxodex/menú; la pantalla crema es la zona de contenido. app_bitxodex, app_mapa, app_mochila, app_equipo, app_ajustes: iconos del menú del móvil (24 px).
+- vs_lider / vs_visto / vs_liga / vs_campeon (320 de ancho): franja diagonal de presentación antes de los combates importantes (líderes, Team Visto, Alto Mando, Alex); el sprite del rival entra deslizando por encima. Solo vs_lider lleva el "VS" dibujado; en las otras, recorta el VS de vs_lider o píntalo encima.
+- carnet (224×113): ficha de entrenador como carnet de fallero: datos en las líneas, foto (sprite de combate del prota) en el recuadro, medallas en los 8 círculos.
+- Clima: gota_peq/med/grande, salpicadura_1..3 (lluvia), petalo_1..5 (azahar cayendo, primavera), hoja_1/2, copo_1..3 (nieve en Breslavia), luz_farola (resplandor de farola por la noche).
