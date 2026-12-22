@@ -60,3 +60,12 @@ Iconos: bolas en `objetos/bolas/`. Para horchata, fartó y agua de Valencia usa 
 
 ## 8. Fuera de esta fase
 Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases siguientes. Los datos de todos los bichos ya están en `bichos.json` para que el motor los soporte desde ya.
+
+## 9. Interiores
+- Suelos y paredes: `tiles/interior_tiles.png` (índices en `interior_tiles.txt`: 0 suelo_casa, 1 suelo_centro, 2 suelo_madera, 3 suelo_terrazo, 4 suelo_oscuro, 5 salida, 6 pared_casa, 7 pared_centro, 8 pared_estanco, 9 pared_casal, 10 pared_oscura, 11 ventana).
+- Muebles: `public/assets/interiores/<id>.png`, cada uno con un ancho múltiplo de 16 px (1–5 casillas); colisión en su base, igual que los objetos de la calle.
+  - Casa: cama, escritorio, silla, tele, sofa, mesa_comedor, cocina, nevera, estanteria, planta, alfombra, escalera, ventana_interior, cuadro_falla, felpudo.
+  - Centro de curación (como un centro de curación clásico: mostrador al fondo con Cis detrás y la máquina encima, el ordenador del Trastero en una esquina, bancos de espera): mostrador_centro, maquina_curar, dispensador_horchata, ordenador_trastero, banco_espera, mesita_revistas, palmera_maceta, fuente_agua, reloj, alfombra_centro, puerta_cristal, expositor_horchata.
+  - Estanco (como la tienda clásica: mostrador a un lado con el estanquero, estanterías en las paredes): mostrador_tienda, estanteria_tabaco, estanteria_chuches, caja_naranjas, caja_mandarinas, caja_limones, nevera_bebidas, revistero, expositor_loteria, postales, taburete, puerta_tienda.
+  - Casal (hace de laboratorio: Fredy junto a la mesa de las 3 Taronjas de los iniciales): mesa_iniciales, mesa_presidente, vitrina_premios, estanteria_casal, mesa_cenas, barra_cerveza, paella_pared, ninot_pedestal, estandarte, futbolin_casal, sillas_apiladas, mesa_dj.
+  - Al coger el inicial, la mesa_iniciales debe mostrar una Taronja menos (dibuja la mesa vacía y pon las Taronjas como sprites encima, con `objetos/bolas/taronja.png`).
