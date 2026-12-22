@@ -1,0 +1,983 @@
+{
+ "_info": "Rosco del Pasapalabra. 23 letras (sin K, X ni Y). En cada partida sale una pregunta al azar por letra. 'tipo': 'empieza' (Empieza por X) o 'contiene' (Contiene la X). 'respuestas': todas las válidas; se comparan sin tildes, sin mayúsculas, sin espacios ni apóstrofos.",
+ "letras": [
+  {
+   "letra": "A",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Discoteca donde se organizaba la Maybe",
+     "respuestas": [
+      "Akuarela"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Punto de quedada del grupo desde 2020",
+     "respuestas": [
+      "Arcos"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Comunidad de la casa rural del viaje de abril de 2025",
+     "respuestas": [
+      "Asturias"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que va en las garrafas del bus fallero",
+     "respuestas": [
+      "Agua de Valencia",
+      "Aigua de Valencia"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El de la directiva, el vaper y el BMW",
+     "respuestas": [
+      "Alvarito",
+      "Álvaro",
+      "Alvaro"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "B",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Marca del coche que tiene ahora Alvarito",
+     "respuestas": [
+      "BMW"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Ciudad polaca del viaje de Nochevieja de 2026",
+     "respuestas": [
+      "Breslavia",
+      "Wroclaw",
+      "Wrocław"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Ciudad de la media maratón del 21 de noviembre",
+     "respuestas": [
+      "Benidorm"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Festival que se organiza en Valencia, en la Ciudad de las Artes y las Ciencias",
+     "respuestas": [
+      "Big Sound",
+      "Bigsound"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "\"El … no espera a nadie\"",
+     "respuestas": [
+      "Bus"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "C",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Discoteca",
+     "respuestas": [
+      "Committee",
+      "Commite",
+      "Comité",
+      "Comite"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Mascota de Sandra, y también de Alvarito y Erika",
+     "respuestas": [
+      "Cobaya",
+      "Cobayas"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lugar donde se celebran el Zevra y el Medusa",
+     "respuestas": [
+      "Cullera"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Zona del juego que se llama como un árbol",
+     "respuestas": [
+      "Cedro"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Apodo de Alvarito y Erika",
+     "respuestas": [
+      "Chiqui",
+      "Chiquis"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "D",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Parte de la falla en la que entró Alvarito en 2024; el resto ha ido entrando poco a poco",
+     "respuestas": [
+      "Directiva"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que se monta el grupo cada Fallas, como la detención de Maduro de 2026",
+     "respuestas": [
+      "Disfraz",
+      "Disfraces"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Horchatería típica de Alboraya",
+     "respuestas": [
+      "Daniel"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Exnovio de Claudia",
+     "respuestas": [
+      "David"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Si Ra sale de fiesta, sabemos que vuelve de…",
+     "respuestas": [
+      "Día",
+      "Dia"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "E",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Profesión de Cis",
+     "respuestas": [
+      "Enfermero"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Sinónimo de sepultar; lo que quiere hacerle Villa a una muchacha",
+     "respuestas": [
+      "Enterrar"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Torneo cuya final de 2024 se vio en la falla",
+     "respuestas": [
+      "Eurocopa"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Tienda de suministros básicos de Alvarito",
+     "respuestas": [
+      "Estanco"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Equipo al que fue Alex a animar a Mestalla",
+     "respuestas": [
+      "Espanyol",
+      "Español"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "F",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Cantante del que Villa es el fan número 1",
+     "respuestas": [
+      "Feid"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lugar donde nos guardaban una mesa a la hora que fuese",
+     "respuestas": [
+      "Friends",
+      "Friend's"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El juego favorito de Juan",
+     "respuestas": [
+      "Futbolín",
+      "Futbolin"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El que dice \"Ñah, yo paso\"",
+     "respuestas": [
+      "Félix",
+      "Felix"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El dueño del Rioja: \"¿Lo de siempre?\"",
+     "respuestas": [
+      "Fu"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "G",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Apodo de los del Levante",
+     "respuestas": [
+      "Granota",
+      "Granotas"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Coche verde militar con lunas tintadas que tuvo Alvarito",
+     "respuestas": [
+      "Golf",
+      "Golfete"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que busca Javi en el bus, y al que se apuntaron Alvarito, Erika y Villa",
+     "respuestas": [
+      "Gimnasio",
+      "Gym",
+      "Gimnas"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Falla de Joseja",
+     "respuestas": [
+      "Garbí",
+      "Garbi"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El del i20 azul cielo",
+     "respuestas": [
+      "Gregor",
+      "Gregorio"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "H",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Club histórico de Valencia",
+     "respuestas": [
+      "Historics"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Marca del coche de Gregor",
+     "respuestas": [
+      "Hyundai"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Plaza típica para kebab y shisha. Panchitada histórica",
+     "respuestas": [
+      "Honduras"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Pub-discoteca",
+     "respuestas": [
+      "Havana",
+      "Havanna",
+      "Habana"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Nombre del mono del rótulo del estanco",
+     "respuestas": [
+      "Humonnos"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "I",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Plataforma donde Villa fusila a MG cuando Tinder ya ha llegado al límite",
+     "respuestas": [
+      "Instagram",
+      "Insta"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Novia de Juan",
+     "respuestas": [
+      "Isa",
+      "Isabel"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Museo al que llegamos en la ofrenda tras cruzar el río",
+     "respuestas": [
+      "IVAM"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Discoteca",
+     "respuestas": [
+      "Indiana"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Palabra inventada para decir coloquialmente que NO a algo",
+     "respuestas": [
+      "Istas"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "J",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Bebida poco saludable",
+     "respuestas": [
+      "Jagger",
+      "Jagermeister",
+      "Jägermeister",
+      "Jaggermeister"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El que aparece a las 23:30 sin avisar",
+     "respuestas": [
+      "Javi"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Emperador de las sandalias de Juan",
+     "respuestas": [
+      "Julio César",
+      "Julio Cesar"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El recién padre que vive en Torrent",
+     "respuestas": [
+      "Joseja",
+      "Jose"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "¿Quién, cuándo, a qué hora, hoy?",
+     "respuestas": [
+      "Juan"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "L",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Mejor equipo de la Comunidad Valenciana",
+     "respuestas": [
+      "Levante"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Red social donde Ra pide \"me gustas\"",
+     "respuestas": [
+      "LinkedIn",
+      "Linkedin"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Pueblo/chalet donde se prepara un arroz que no sabemos qué lleva",
+     "respuestas": [
+      "Llíria",
+      "Lliria",
+      "Liria"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Siglas del juego que Félix no suelta",
+     "respuestas": [
+      "LOL"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Juego de azar del que Juan no se entera de nada",
+     "respuestas": [
+      "Lotería",
+      "Loteria"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "M",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Colegio en el que coincidieron casi todos",
+     "respuestas": [
+      "Mantellate"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Equipo en el que jugaron juntos Ra y Alex",
+     "respuestas": [
+      "Mislata"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Supermercado donde trabaja Alvarito",
+     "respuestas": [
+      "Mercadona"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Bebida energética de Alvarito",
+     "respuestas": [
+      "Monster"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Beach club de Cullera donde Ra pilló mesa VIP",
+     "respuestas": [
+      "Medusa",
+      "Medusa Beach"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "N",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Bar del Cedro con billar y futbolín al que Ra se puso muy pesado en ir",
+     "respuestas": [
+      "Natura"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Fiesta que se pasó en Gandía",
+     "respuestas": [
+      "Nochevieja"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Bebida de maracuyá que el Rioja no tiene",
+     "respuestas": [
+      "Nestea"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Parada del bus fallero",
+     "respuestas": [
+      "Na Jordana"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Novia de Cis",
+     "respuestas": [
+      "Nerea"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "Ñ",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Lo primero que dice Félix antes de decir que no",
+     "respuestas": [
+      "Ñah",
+      "Ña"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Selección que ganó la Eurocopa vista en la falla",
+     "respuestas": [
+      "España"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Lo que le toca \"figuradamente\" Villa a Sonia",
+     "respuestas": [
+      "Coño"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Lo que le gritaron a Villa en un partido: \"es un…\"",
+     "respuestas": [
+      "Niño"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Si tienes mocos, pregúntale a Gregor por un…",
+     "respuestas": [
+      "Pañuelo",
+      "Pañuelos"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "O",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Paseo tradicional fallero donde las parejas van delante y los borrachos al final",
+     "respuestas": [
+      "Ofrenda"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Película que fuimos a ver al Kinépolis, con la fila elegida por Juan",
+     "respuestas": [
+      "Oppenheimer"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Artista que actuó en el Medusa Beach con entradas a 8 €",
+     "respuestas": [
+      "Omar Montes",
+      "Omar"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que contesta Villa cuando le parece bien un plan",
+     "respuestas": [
+      "Okele",
+      "Okeleh",
+      "Oki"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que hace Alex con todos los viajes, las listas y las cuentas",
+     "respuestas": [
+      "Organizar",
+      "Organiza",
+      "Organizador",
+      "Organizarlo"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "P",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Deporte de raqueta al que Juan siempre quiere volver",
+     "respuestas": [
+      "Pádel",
+      "Padel"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Concurso de la falla en el que Sergio se pone muy pesado",
+     "respuestas": [
+      "Paella",
+      "Paellas"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "\"¿Un … y nos vamos?\"",
+     "respuestas": [
+      "Piti"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Ropa turquesa de enfermero de Cis",
+     "respuestas": [
+      "Pijama"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Bar del cubalitro a 4 €",
+     "respuestas": [
+      "Parabarap"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "Q",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Coche blanco que usaba Alex",
+     "respuestas": [
+      "Qashqai"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "\"… y tapa\", la oferta de la Feria de Abril del casal",
+     "respuestas": [
+      "Quinto"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "\"¿Un…?\", lo que dice Cis cuando quiere cartas",
+     "respuestas": [
+      "Truquet"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que les dice Villa a todas las mujeres que son",
+     "respuestas": [
+      "Queso",
+      "Quesos",
+      "Quesito",
+      "Quesitos"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que Juan intenta organizar cada finde desde 2020",
+     "respuestas": [
+      "Quedada",
+      "Quedar"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "R",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Bar de Fu",
+     "respuestas": [
+      "Rioja",
+      "Mini Rioja"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que pone en la sudadera del grupo",
+     "respuestas": [
+      "Rinoseronte",
+      "Rinoceronte"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que le llamamos a Juan cuando no quiere pagar algo",
+     "respuestas": [
+      "Rata"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El del Madrid, lotero y del LinkedIn",
+     "respuestas": [
+      "Ra",
+      "Raúl",
+      "Raul"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Apellido del jefazo de Alvarito",
+     "respuestas": [
+      "Roig"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "S",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Kebab favorito de Félix",
+     "respuestas": [
+      "Sabri"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Comida que no le gusta a Félix, con chat propio (\"… Team\")",
+     "respuestas": [
+      "Sushi"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "\"La rojeras\"",
+     "respuestas": [
+      "Sonia"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "El del Friend's que abrió un kebab en Benimaclet",
+     "respuestas": [
+      "Sam"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Partido que montó Ra el día de la ofrenda: … contra casados",
+     "respuestas": [
+      "Solteros"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "T",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Bar de la zona de bares",
+     "respuestas": [
+      "Tkedas",
+      "T'kedas",
+      "Tkdas",
+      "Tquedas"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Pueblo donde vive Joseja",
+     "respuestas": [
+      "Torrent",
+      "Torrente"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Bar donde se vio el España de la Eurocopa de 2021",
+     "respuestas": [
+      "Teu Lloc",
+      "Teu lloc"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Pueblo del equipo donde juega Alex",
+     "respuestas": [
+      "Tavernes",
+      "Tavernes Blanques"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Comúnmente, excusa",
+     "respuestas": [
+      "Tomate"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "U",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Lugar donde beber vino; pueblo de una del grupo",
+     "respuestas": [
+      "Utiel"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que se come a las 12 en Nochevieja; Erika se las comió en la plaza del Ayuntamiento",
+     "respuestas": [
+      "Uvas"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "\"Los …\", el grupo de WhatsApp de la falla",
+     "respuestas": [
+      "Truchis"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Lo que cortó Erika en su primer concurso de paellas",
+     "respuestas": [
+      "Fuet"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Como llama Ra al fútbol",
+     "respuestas": [
+      "Furbo"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "V",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "El cansino",
+     "respuestas": [
+      "Villa",
+      "Mario"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Lo que Alvarito tiene que soltar en el bus",
+     "respuestas": [
+      "Vaper",
+      "Vapeador"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Piloto que celebró Joseja en 2021",
+     "respuestas": [
+      "Verstappen"
+     ]
+    },
+    {
+     "tipo": "empieza",
+     "pista": "Segundo equipo de la Comunidad Valenciana",
+     "respuestas": [
+      "Valencia"
+     ]
+    }
+   ]
+  },
+  {
+   "letra": "Z",
+   "preguntas": [
+    {
+     "tipo": "empieza",
+     "pista": "Festival",
+     "respuestas": [
+      "Zevra"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Color \"… cielo\" del i20 de Gregor",
+     "respuestas": [
+      "Azul"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Si vas al Connection es para cenar…",
+     "respuestas": [
+      "Pizza",
+      "Pizzas"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Bar de los tubos al lado del Tkedas",
+     "respuestas": [
+      "Szaciro"
+     ]
+    },
+    {
+     "tipo": "contiene",
+     "pista": "Lo que le rompen a Villa comúnmente",
+     "respuestas": [
+      "Corazón",
+      "Corazon"
+     ]
+    }
+   ]
+  }
+ ]
+}

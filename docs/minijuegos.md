@@ -1,6 +1,6 @@
-# Minijuegos: Truc y Futbolín
+# Minijuegos: Truc, Futbolín y Pasapalabra
 
-Datos editables en `src/data/truc.json` y `src/data/futbolin.json`. Este documento explica las reglas; si algo choca, manda el JSON.
+Datos editables en `src/data/truc.json`, `src/data/futbolin.json` y `src/data/pasapalabra.json`. Este documento explica las reglas; si algo choca, manda el JSON.
 
 ---
 
@@ -185,7 +185,48 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 
 ## 4. EL MENÚ DE MINIJUEGOS
 
-El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 y media maratón. Pasapalabra sigue en gris, "Próximamente". El detalle de cada uno está en `docs/fase5.md`.
+El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 media maratón y Pasapalabra. El detalle de cada uno está en `docs/fase5.md`.
 
 - **Carrera de karts: quitada** del menú y de los récords porque era muy difícil esquivar los obstáculos. La escena (`KartScene`) se queda solo para el karting de Asturias del modo HISTORIA. Si había un récord de karts guardado, se ignora.
 - **Media maratón:** dura unos 60-70 s jugando bien (antes 2-3 minutos).
+
+---
+
+## 5. PASAPALABRA
+
+### 5.1 Datos
+- **Preguntas:** `src/data/pasapalabra.json`. 23 letras (sin K, X ni Y); cada letra tiene una lista de preguntas con:
+  - `tipo`: `"empieza"` ("EMPIEZA POR A") o `"contiene"` ("CONTIENE LA Ñ");
+  - `pista`;
+  - `respuestas`: todas las válidas. Si fallas, se enseña la primera.
+- En cada partida sale **una pregunta al azar por letra**, de todas las que haya (si una letra tiene 8, se elige entre las 8).
+- **Textos fijos** ("¡Correcto!", "Nooo… era {respuesta}", "Pasapalabra", "Has acertado {n}", "¡BOTE!", botones, intro): `src/data/minijuegos.json > pasapalabra`. En la escena no hay ningún texto escrito.
+- Lógica sin Phaser (elegir el rosco, comparar respuestas, siguiente letra): `src/systems/pasapalabra.js`. La escena es `src/scenes/PasapalabraScene.js`.
+- Se ha quitado una pregunta de la V que comparaba a un futbolista real con un mono (el repo es público). La V tiene 4.
+
+### 5.2 Pantalla (móvil primero, en el 70% de arriba)
+- **Arriba, el rosco:** las letras en círculo. Azul = pendiente, verde = acierto, rojo = fallo. La letra actual va más grande y con un aro amarillo que parpadea.
+- **En el centro del rosco:** quien concursa (su sprite y su nombre), el tiempo que queda (en rojo los últimos 15 s) y los aciertos (verde) y fallos (rojo).
+- **Debajo:** "EMPIEZA POR X" / "CONTIENE LA X" y la pista.
+- **Abajo:** la caja de texto y los botones **RESPONDER** y **PASAPALABRA**.
+  - La caja es un `<input>` HTML colocado encima del canvas (sigue al canvas si cambia de tamaño), así que en el móvil sale el teclado del sistema al tocarla. Letra de 16 px para que el iPhone no haga zoom.
+  - **Enter** (en la caja) o **A** responde. **Esc** (en la caja) o **B** pasa palabra.
+  - Mientras escribes en la caja, el teclado no mueve el juego (la Z, la X, WASD o el Retroceso son letras, no mandos).
+  - Tocar la pantalla fuera de los botones no hace nada (en el resto del juego tocar es A; aquí respondería sin querer). Al tocar un botón con el teclado abierto, la caja no pierde el foco.
+  - En el ordenador la caja coge el foco sola al empezar; en el móvil, al tocarla.
+
+### 5.3 Reglas
+- Al empezar eliges personaje, como en los demás minijuegos: es el que concursa.
+- **150 s** en total. Tras un fallo, el reloj se para 1,5 s mientras sale la respuesta buena.
+- **Pasapalabra:** la letra se queda azul y vuelve en la siguiente vuelta. Responder con la caja vacía también es pasapalabra.
+- **Fallo:** la letra se pone roja y sale "Nooo… era {la primera respuesta de la lista}".
+- Se acaba cuando no quedan letras azules o se acaba el tiempo.
+- **Comparar respuestas:**
+  - sin tildes ni diéresis (pero la Ñ cuenta como Ñ: "Nah" no vale por "Ñah"), en mayúsculas, sin espacios, guiones ni apóstrofos;
+  - vale cualquiera de la lista;
+  - si la respuesta buena tiene **6 letras o más**, se perdona **1 letra mal** (distancia de Levenshtein ≤ 1): "Mercadoma" vale por "Mercadona"; "Rioj" no vale por "Rioja".
+- **Rosco completo sin fallos:** "¡BOTE!" grande con confeti de píxeles y la fanfarria.
+- Sonidos: solo pitidos chiptune hechos con el `beep` del juego (acierto, fallo, pasapalabra) y la fanfarria que ya había.
+
+### 5.4 Récord
+- **Aciertos**, con el **tiempo sobrante como desempate**. Se guarda como `aciertos + segundos / 1000` en el sistema de récords de MINIJUEGOS (gana el mayor). En el menú sale "22 aciertos"; el tiempo sobrante sale en el resultado de cada partida.

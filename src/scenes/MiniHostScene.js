@@ -80,6 +80,7 @@ export default class MiniHostScene extends Phaser.Scene {
     }
     if (g === 'paella' || g === 'bus') { this.mapGame(g, me); return; }
     if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); return; }
+    if (g === 'pasapalabra') { this.finish(await this.play('Pasapalabra', { me })); return; }
     // los del modo HISTORIA (capítulo de Asturias)
     const A = data.historia.asturias.minis;
     if (g === 'caravana') {
@@ -156,6 +157,6 @@ export default class MiniHostScene extends Phaser.Scene {
 }
 
 // los minijuegos del menú arrancan aquí
-['truc', 'futbolin', 'rondas', 'paella', 'bus', 'i20', 'maraton', 'caravana', 'sella', 'sidra'].forEach((id) => {
+['truc', 'futbolin', 'rondas', 'paella', 'bus', 'i20', 'maraton', 'pasapalabra', 'caravana', 'sella', 'sidra'].forEach((id) => {
   LAUNCHERS[id] = (scene) => scene.scene.start('MiniHost', { game: id });
 });

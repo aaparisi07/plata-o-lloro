@@ -29,7 +29,7 @@
       { "id": "caravana", "name": "La caravana", "record": "max", "unit": "{n} puntos", "historia": true },
       { "id": "sella", "name": "Descenso Sella", "record": "seg", "unit": "{n} s", "historia": true },
       { "id": "sidra", "name": "Escanciar", "record": "max", "unit": "{n} puntos", "historia": true },
-      { "id": "pasapalabra", "name": "Pasapalabra", "soon": true }
+      { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} aciertos" }
     ],
     "elige": "¿Con quién juegas?",
     "jugar": "JUGAR",
