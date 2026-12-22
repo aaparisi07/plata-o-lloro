@@ -11,6 +11,7 @@ import {
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
+import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -47,6 +48,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   create() {
     window.__av = av; // para depurar desde la consola, como __state
+    window.__avCrear = crearBicho;
     const def = AV.mapas.mapas[av.mapa];
     this.def = def;
     // el lugar del mapa del móvil queda visitado
@@ -74,6 +76,11 @@ export default class AvWorldScene extends Phaser.Scene {
     cam.setFollowOffset(0, 8);
     if (def.oscuro) this.setupDark();
     this.banner();
+    // el móvil arriba a la derecha con el globo rojo cuando hay mensajes nuevos en el Grupo
+    this.movilHud = this.add.image(W - 14, 16, 'objetos/items/mobil').setScrollFactor(0).setDepth(9902).setScale(0.75);
+    this.globoHud = this.add.image(W - 7, 7, 'av_globo').setScrollFactor(0).setDepth(9903);
+    this.grupoT = 0;
+    this.revisarGrupo(true);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
     if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
   }
@@ -272,6 +279,18 @@ export default class AvWorldScene extends Phaser.Scene {
     const g = this.add.graphics().setScrollFactor(0).setDepth(9900);
     g.fillStyle(0x14101e).fillRect(4, 4, t.width + 10, 16).fillStyle(0x2b1f4a).fillRect(5, 5, t.width + 8, 14);
     this.tweens.add({ targets: [t, g], alpha: 0, delay: 1600, duration: 400, onComplete: () => { t.destroy(); g.destroy(); } });
+  }
+
+  // ¿hay bloques nuevos en el chat del grupo? suena el aviso y el móvil se mueve
+  revisarGrupo(primera = false) {
+    const nuevos = avisosNuevos();
+    const n = sinLeer();
+    this.movilHud.setVisible(n > 0);
+    this.globoHud.setVisible(n > 0);
+    if (nuevos.length && !primera) {
+      avSfx('texto');
+      this.tweens.add({ targets: this.movilHud, angle: { from: -12, to: 12 }, duration: 70, yoyo: true, repeat: 3, onComplete: () => this.movilHud.setAngle(0) });
+    } else if (nuevos.length) this.time.delayedCall(600, () => avSfx('texto'));
   }
 
   // ---------- el gimnasio a oscuras ----------
@@ -711,6 +730,12 @@ export default class AvWorldScene extends Phaser.Scene {
         await say1(this, U.gimnasio.mandarina);
       }
       guardar();
+    } else if (tras.resultado === 'victoria' && ['javi', 'boss_javi'].includes(tras.id)) {
+      setFlag('javi_vencido'); // (fase futura) el jefe del Team Visto, en el Micalet
+      guardar();
+    } else if (tras.resultado === 'victoria' && ['alex', 'campeon_alex', 'campeon'].includes(tras.id)) {
+      setFlag('campeon'); // (fase futura) el combate final contra Alex
+      guardar();
     } else if (tras.id === 'fredy2' && tras.resultado === 'victoria') {
       this.retrato('fredy');
       await say(this, U.fredy2.despues);
@@ -729,6 +754,8 @@ export default class AvWorldScene extends Phaser.Scene {
     this.updateEntradas();
     this.updateCamaraDialogo();
     this.aplicarCamExtra();
+    this.grupoT += delta;
+    if (this.grupoT > 400) { this.grupoT = 0; this.revisarGrupo(); }
     if (this.busy) return;
     if (this.walk) {
       const w = this.walk;

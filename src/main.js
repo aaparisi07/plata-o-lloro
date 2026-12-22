@@ -48,6 +48,7 @@ import AvWorldScene from './scenes/aventura/AvWorldScene.js';
 import AvBattleScene from './scenes/aventura/AvBattleScene.js';
 import AvDexScene from './scenes/aventura/AvDexScene.js';
 import { AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvInicialScene, AvCarnetScene, AvMapaScene } from './scenes/aventura/AvMenus.js';
+import { AvTiposScene, AvGrupoScene } from './scenes/aventura/AvApps.js';
 import { setupChat } from './systems/chat.js';
 import { initAvAudio } from './systems/avaudio.js';
 
@@ -91,7 +92,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvTiposScene, AvGrupoScene, DialogScene, EndScene],
   });
   initAvAudio(game);
   // las pulsaciones duran un fotograma

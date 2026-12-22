@@ -5,7 +5,8 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto, resumen } from '../../systems/aventura.js';
-import { U, tx, drawHp, hpColor, say1, typeChip, flujoExportar, flujoImportar, tiempoTxt, prota } from './avui.js';
+import { sinLeer } from '../../systems/grupo.js';
+import { U, tx, drawHp, hpColor, say1, typeChip, debilChip, flujoExportar, flujoImportar, tiempoTxt, prota } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
@@ -37,7 +38,8 @@ export class AvPauseScene extends AvList {
   create() {
     const M = U.menu;
     // el móvil (ui/kit/movil.png, pantalla de 111×178 en 17,27): 6 apps arriba y la lista debajo
-    this.apps = ['equipo', 'bitxodex', 'mochila', 'mapa', 'carnet', 'ajustes'];
+    this.apps = ['equipo', 'bitxodex', 'mochila', 'mapa', 'tipos', 'grupo', 'carnet', 'ajustes'];
+    this.cols = 4;
     this.lista = ['guardar', 'viajes', 'salir'];
     const px = W - 150, py = Math.min(4, H - 244);
     this.add.image(px, py, 'kit_movil').setOrigin(0);
@@ -50,12 +52,15 @@ export class AvPauseScene extends AvList {
     kt(this, sx + 15, sy + 3, String(av.plata), KC.ink);
     this.add.image(sx + 92, sy + 7, 'medalla_careta').setScale(0.375);
     kt(this, sx + 100, sy + 3, String(av.medallas.length), KC.ink);
-    // apps
+    // apps (4 × 2)
     this.appIm = this.apps.map((k, i) => {
-      const x = sx + 19 + (i % 3) * 37, y = sy + 32 + Math.floor(i / 3) * 34;
-      const key = k === 'carnet' ? 'av_app_carnet' : `kit_app_${k}`;
+      const x = sx + 15 + (i % this.cols) * 27, y = sy + 32 + Math.floor(i / this.cols) * 32;
+      const key = { carnet: 'av_app_carnet', tipos: 'av_app_tipos', grupo: 'av_app_grupo' }[k] || `kit_app_${k}`;
       return this.add.image(x, y, key).setAlpha(this.off(k) ? 0.35 : 1);
     });
+    // globo rojo en el Grupo mientras haya mensajes sin leer
+    const gi = this.appIm[this.apps.indexOf('grupo')];
+    this.globo = this.add.image(gi.x + 10, gi.y - 10, 'av_globo').setDepth(2).setVisible(sinLeer() > 0);
     this.selG = this.add.graphics();
     this.label = kt(this, sx + 55, sy + 86, '', KC.acc).setOrigin(0.5, 0);
     g.fillStyle(0xc8b898).fillRect(sx + 6, sy + 100, 99, 1);
@@ -72,7 +77,7 @@ export class AvPauseScene extends AvList {
     this.listT.forEach((t, j) => t.setColor(this.sel === n + j ? KC.acc : KC.ink));
     if (this.sel < n) {
       const im = this.appIm[this.sel];
-      g.lineStyle(2, 0xc8501a).strokeRoundedRect(im.x - 16, im.y - 16, 32, 32, 6);
+      g.lineStyle(2, 0xc8501a).strokeRoundedRect(im.x - 14, im.y - 14, 28, 28, 5);
       this.label.setText(M.apps[this.apps[this.sel]]);
       this.cur.setVisible(false);
     } else {
@@ -81,16 +86,16 @@ export class AvPauseScene extends AvList {
     }
   }
   nav(d) {
-    const n = this.apps.length;
+    const n = this.apps.length, c = this.cols;
     let s = this.sel;
     if (s < n) {
-      const col = s % 3, row = Math.floor(s / 3);
-      if (d === 'left') s = row * 3 + (col + 2) % 3;
-      if (d === 'right') s = row * 3 + (col + 1) % 3;
-      if (d === 'up') s = row ? s - 3 : n + this.lista.length - 1;
-      if (d === 'down') s = row ? n : s + 3;
+      const col = s % c, row = Math.floor(s / c);
+      if (d === 'left') s = row * c + (col + c - 1) % c;
+      if (d === 'right') s = row * c + (col + 1) % c;
+      if (d === 'up') s = row ? s - c : n + this.lista.length - 1;
+      if (d === 'down') s = row < n / c - 1 ? s + c : n;
     } else {
-      if (d === 'up') s = s === n ? 3 : s - 1;
+      if (d === 'up') s = s === n ? n - c : s - 1;
       if (d === 'down') s = s === this.len - 1 ? 0 : s + 1;
     }
     if (s === this.sel) return;
@@ -100,7 +105,7 @@ export class AvPauseScene extends AvList {
   }
   sub(key, data) {
     this.busy = true;
-    this.scene.launch(key, { ...data, onClose: () => { this.busy = false; } });
+    this.scene.launch(key, { ...data, onClose: () => { this.busy = false; this.globo.setVisible(sinLeer() > 0); } });
     this.scene.bringToTop(key);
   }
   async pick() {
@@ -113,6 +118,8 @@ export class AvPauseScene extends AvList {
       this.sub('AvDex', {});
     }
     if (i === 'mapa') this.sub('AvMapa', {});
+    if (i === 'tipos') this.sub('AvTipos', {});
+    if (i === 'grupo') this.sub('AvGrupo', {});
     if (i === 'carnet') this.sub('AvCarnet', {});
     if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
     if (i === 'ajustes') {
@@ -312,13 +319,14 @@ export class AvFichaScene extends AvList {
     T(118, 17, nombreDe(m), KC.acc);
     T(118, 29, `${e.nombre} · ${tx(U.equipo.nivel, { n: m.nivel })}`, KC.soft);
     let x = 118;
-    e.tipos.forEach((t) => { x += typeChip(this, x, 45, t, keep); });
-    T(118, 60, tx(U.equipo.ps, { n: m.ps, m: maxPs(m) }));
+    e.tipos.forEach((t) => { x += typeChip(this, x, 43, t, keep); });
+    debilChip(this, 118, 58, e.tipos, U.equipo.debilA, keep, KC.soft);
+    T(118, 72, tx(U.equipo.ps, { n: m.ps, m: maxPs(m) }));
     const f = m.ps / maxPs(m);
-    kbar(g, 118, 72, 180, 4, f, hpColor(f));
+    kbar(g, 118, 83, 180, 4, f, hpColor(f));
     const b = expDeNivel(m.nivel + 1);
-    T(118, 82, tx(U.equipo.exp, { n: m.exp, m: b - m.exp }), KC.soft);
-    if (m.mote) T(118, 96, tx(U.equipo.mote, { x: m.mote }), KC.soft);
+    T(118, 92, tx(U.equipo.exp, { n: m.exp, m: b - m.exp }), KC.soft);
+    if (m.mote) T(118, 106, tx(U.equipo.mote, { x: m.mote }), KC.soft);
     if (m.estado && this.textures.exists(`est_${m.estado}`)) keep(this.add.image(W - 44, 14, `est_${m.estado}`).setOrigin(0));
     // 2: estadísticas y habilidad
     keep(kbox(this, 4, 124, W - 8, 88));
