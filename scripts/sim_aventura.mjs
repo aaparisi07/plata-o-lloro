@@ -23,10 +23,10 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/historia/${f}.j
 const D = { bichos: load('bichos'), ataques: load('ataques_bichos'), tipos: load('tipos_bichos'), reglas: load('reglas_aventura'), habilidades: load('habilidades') };
 initBichos(D);
 const ENC = load('encuentros');
-const ENT = load('entrenadores_aventura');
+const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
+const ENT = args.ent ? JSON.parse(readFileSync(args.ent)) : load('entrenadores_aventura'); // ent=fichero: probar equipos sin tocar el JSON
 const MAPAS = load('mapas_aventura');
 const R = D.reglas;
-const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
 // para probar números sin tocar el JSON: base=100 resto=0.5
 if (args.base) R.exp.base = Number(args.base);
 if (args.resto) R.exp.resto = Number(args.resto);
@@ -39,11 +39,14 @@ const APOYO = ['panerola', 'granoteta'];
 // tupper=1: el Tupper de la iaia activado en cuanto te lo da (los que no luchan se llevan el 50 % de la experiencia)
 const FACIL = args.facil === '1';
 const TUPPER = args.tupper !== '0'; // la iaia es inevitable: todo el mundo tiene el Tupper (tupper=0: lo desactiva)
-// fase=1: solo hasta Fredy 2 (por defecto llega hasta Félix). h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
-const FASE = Number(args.fase || 2);
+// fase=1: solo hasta Fredy 2; 2: hasta Félix; 3: hasta Ra y Fredy 4; 4 (por defecto): hasta Joseja. h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
+const FASE = Number(args.fase || 4);
 const H2 = Number(args.h2 || 10);
 const H3 = Number(args.h3 || 10);
 const CUEVA = Number(args.cueva ?? 15);
+// fase 3 y 4: pasos por la hierba de las Rutas 4, 5 y 6; fallos en las preguntas de Juan (cada uno, un combate con su vecino)
+const H4 = Number(args.h4 || 10), H5 = Number(args.h5 || 10), H6 = Number(args.h6 || 10);
+const FALLOS = Number(args.fallos ?? 0.3); // probabilidad de fallar cada pregunta
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
 const ruta = readMap(MAPAS.mapas.ruta1, MAPAS);
@@ -115,7 +118,7 @@ function combate(p, rival, tipo, ia) {
         || (p.fase2 && b.f.el.m.id === 'petardet' && !p.equipo.some((m) => m.id === 'petardet')) // la pista de Paterna: Félix no aguanta los petardos
         || (LISTO && APOYO.includes(b.f.el.m.id) && !p.equipo.some((m) => APOYO.includes(m.id))));
     if (quiere && (b.f.el.m.ps < maxPs(b.f.el.m) * 0.6 || probCaptura(b, 'taronja') > 0.5)) { accion = { tipo: 'bola', id: 'taronja' }; p.bag.taronja--; }
-    else if (yo.ps < maxPs(yo) / 3 && p.bag.horchata > 0) { accion = { tipo: 'objeto', id: 'horchata', en: b.yo }; p.bag.horchata--; }
+    else if (yo.ps < maxPs(yo) / 3 && curaMejor(p, yo)) { const id = curaMejor(p, yo); accion = { tipo: 'objeto', id, en: b.yo }; p.bag[id]--; }
     else if (quiere && b.f.el.m.ps < maxPs(b.f.el.m) * 0.6) { accion = { tipo: 'ataque', i: mejorAtaqueFlojo(b) }; }
     else accion = { tipo: 'ataque', i: mejorAtaque(b) };
     const ev = turno(b, accion);
@@ -126,6 +129,12 @@ function combate(p, rival, tipo, ia) {
   for (const m of p.equipo) if (puedeEvolucionar(m)) { evolucionar(m); p.evos.push(m.id); }
   if (b.fin === 'victoria' && tipo === 'entrenador') p.plata += (p.premio || 0) * multPlata(b);
   return b.fin;
+}
+// la cura que usa en combate: la más pequeña que le devuelve al menos la mitad de lo que le falta (o la más grande)
+function curaMejor(p, m) {
+  const falta = maxPs(m) - m.ps;
+  const hay = ['horchata', 'farto', 'bunyol'].filter((o) => p.bag[o] > 0);
+  return hay.find((o) => R.objetos[o].ps >= falta / 2) || hay[hay.length - 1] || null;
 }
 // para no matar al que quieres capturar: el ataque que menos daño hace (pero que hace algo)
 function mejorAtaqueFlojo(b) {
@@ -193,7 +202,9 @@ function entrenadorHasta(p, id, intentos = 3) {
 // fuera de combate, entre entrenador y entrenador, da Horchatas a los que van por debajo del 40 %
 function botiquin(p) {
   for (const m of p.equipo) {
-    while (vivo(m) && m.ps < maxPs(m) * 0.4 && p.bag.horchata > 0) { m.ps = Math.min(maxPs(m), m.ps + R.objetos.horchata.ps); p.bag.horchata--; }
+    for (const o of ['bunyol', 'farto', 'horchata']) {
+      while (vivo(m) && m.ps < maxPs(m) * 0.4 && p.bag[o] > 0) { m.ps = Math.min(maxPs(m), m.ps + R.objetos[o].ps); p.bag[o]--; }
+    }
   }
 }
 function centro(p) { curarEquipo(p.equipo); }
@@ -201,6 +212,8 @@ function tienda(p) {
   const O = R.objetos;
   const k = FACIL ? R.facil.precio : 1;
   const pr = (o) => Math.max(1, Math.ceil(O[o].precio * k));
+  // con 3 medallas ya venden Bunyols: el jugador normal lleva 3 (y sigue con 5 Horchatas para los combates)
+  if ((p.medallas || 0) >= 3) while ((p.bag.bunyol || 0) < 3 && p.plata >= pr('bunyol') + 100) { p.bag.bunyol = (p.bag.bunyol || 0) + 1; p.plata -= pr('bunyol'); }
   while (p.bag.horchata < 5 && p.plata >= pr('horchata')) { p.bag.horchata++; p.plata -= pr('horchata'); }
   while (p.bag.taronja < 5 && p.plata >= pr('taronja')) { p.bag.taronja++; p.plata -= pr('taronja'); }
 }
@@ -239,6 +252,8 @@ function partida(inicial) {
   p.nivelesFredy = p.equipo[0].nivel;
   p.gana.fredy2 = entrenador(p, 'fredy2');
   if (FASE >= 2) fase2(p);
+  if (FASE >= 3) fase3(p);
+  if (FASE >= 4) fase4(p);
   return p;
 }
 
@@ -274,6 +289,44 @@ function fase2(p) {
   curarSiTocado(p);
   p.nivelesFelix = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
   p.gana.felix = p.equipo.some(vivo) && entrenador(p, 'felix');
+  if (!p.gana.felix) entrenadorHasta(p, 'felix');
+  p.medallas = 2;
+}
+
+// Fase 3 (docs/aventura-rutas.md, Rutas 4 y 5; aventura-gimnasios.md §3 y §4): Ruta 4 → Riba-roja (Juan) → Ruta 5 →
+// Mislata (benjamines, Ra y Fredy 4). En el invernadero, cada pregunta se falla con probabilidad FALLOS (combate con el vecino).
+function lider(p, id, clave) {
+  curarSiTocado(p);
+  p[clave] = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.gana[id] = p.equipo.some(vivo) && entrenador(p, id);
+  if (!p.gana[id]) entrenadorHasta(p, id); // si pierde, cura y vuelve (no cuenta para la tabla)
+  p.medallas = (p.medallas || 0) + 1;
+}
+function fase3(p) {
+  centro(p); tienda(p); // Paterna
+  pasos(p, 'ruta4', 'hierba', H4);
+  for (const id of ['runner_r4a', 'runner_r4b', 'labrador_r4']) entrenadorHasta(p, id);
+  pasos(p, 'ruta4', 'pinar', Math.round(H4 / 2));
+  for (const id of ['pescador_r4', 'labradora_r4']) entrenadorHasta(p, id);
+  centro(p); tienda(p); // Riba-roja
+  for (const id of ['labrador_juan', 'labradora_juan', 'futbolin_juan']) {
+    entrenadorHasta(p, id);
+    while (Math.random() < FALLOS) entrenadorHasta(p, 'vecino_juan');
+  }
+  lider(p, 'juan', 'nivelesJuan');
+  centro(p); tienda(p);
+  pasos(p, 'ruta5', 'hierba', H5);
+  for (const id of ['abuela_r5', 'labrador_r5']) entrenadorHasta(p, id);
+  pasos(p, 'ruta5', 'descampado', Math.round(H5 / 2));
+  for (const id of ['estudiante_r5', 'futbolista_r5a', 'futbolista_r5b']) entrenadorHasta(p, id);
+  pasos(p, 'ruta5', 'campo', 3);
+  centro(p); tienda(p); // Mislata
+  for (const id of ['benjamin_delantero', 'benjamin_defensa', 'benjamin_portero']) entrenadorHasta(p, id);
+  lider(p, 'ra', 'nivelesRa');
+  centro(p);
+  p.nivelesFredy4 = p.equipo[0].nivel;
+  p.gana.fredy4 = entrenador(p, 'fredy4');
+  if (!p.gana.fredy4) entrenadorHasta(p, 'fredy4');
 }
 
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -289,6 +342,13 @@ for (const ini of R.inicio.iniciales) {
     console.log(`           FASE 2 · contra Félix: ${gana('felix').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesFelix[0]).toFixed(1)} (p10 ${lf[Math.floor(N * 0.1)]}, p90 ${lf[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesFelix.length).toFixed(1)}, nivel medio ${avg((p) => p.nivelesFelix.reduce((s, n) => s + n, 0) / p.nivelesFelix.length).toFixed(1)}`);
     console.log(`           Fredy 3 ${gana('fredy3')} (nivel ${avg((p) => p.nivelesFredy3).toFixed(1)}) | recluta ${gana('recluta_burjassot')}, ruta 2 ${['labrador_r2', 'fallero_r2', 'fallera_r2', 'musico_r2', 'xiquet_r2'].map(gana).join('/')}, estudiantes ${gana('estudiante1')}/${gana('estudiante2')}, runner ${gana('runner_r3')}, cueva ${gana('dormido_cueva')}, camarero ${gana('camarero')}, gimnasio ${gana('dormido_gym')}/${gana('pijama_gym')}`);
   }
+  const niv = (k) => { const l = ps.map((p) => p[k][0]).sort((a, b) => a - b); return `media ${avg((p) => p[k][0]).toFixed(1)} (p10 ${l[Math.floor(N * 0.1)]}, p90 ${l[Math.floor(N * 0.9)]}), equipo ${avg((p) => p[k].length).toFixed(1)}, nivel medio ${avg((p) => p[k].reduce((s, n) => s + n, 0) / p[k].length).toFixed(1)}`; };
+  if (FASE >= 3) {
+    console.log(`           FASE 3 · contra Juan: ${gana('juan').padStart(4)} | inicial al llegar: ${niv('nivelesJuan')}`);
+    console.log(`                    contra Ra: ${gana('ra').padStart(4)} | inicial al llegar: ${niv('nivelesRa')}`);
+    console.log(`           Fredy 4 ${gana('fredy4')} (nivel ${avg((p) => p.nivelesFredy4).toFixed(1)}) | ruta 4 ${['runner_r4a', 'runner_r4b', 'labrador_r4', 'pescador_r4', 'labradora_r4'].map(gana).join('/')}, gimnasio Juan ${['labrador_juan', 'labradora_juan', 'futbolin_juan'].map(gana).join('/')}, ruta 5 ${['abuela_r5', 'labrador_r5', 'estudiante_r5', 'futbolista_r5a', 'futbolista_r5b'].map(gana).join('/')}, benjamines ${['benjamin_delantero', 'benjamin_defensa', 'benjamin_portero'].map(gana).join('/')}`);
+  }
+  if (FASE >= 4 && typeof fase4Linea === 'function') fase4Linea(ps, gana, niv, avg);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -311,3 +371,6 @@ if (process.argv.includes('tabla')) {
     }
   }
 }
+
+// Fase 4 (Ruta 6, la nave del Team Visto y Joseja): se rellena en la fase 4
+function fase4() {}
