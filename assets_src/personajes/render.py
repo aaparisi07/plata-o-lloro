@@ -236,3 +236,21 @@ def delgado(g,d):
         r=g[y]
         if r[13]=='O' and r[12] in 'AS': r[12]='O'; r[13]='.'
         if r[2]=='O' and r[3] in 'AS': r[3]='O'; r[2]='.'
+
+def flequillo(g,d):
+    """Pelo algo largo y despeinado con flequillo hacia un lado."""
+    if d=='down':
+        for x in range(4,10): g[9][x]='H'
+        for x in (4,5,6): g[10][x]='H'
+    elif d=='left':
+        for x in range(8,12): g[9][x]='H'
+        g[10][11]='H'
+def tirantes(g,d):
+    """Camiseta de tirantes: hombros al aire."""
+    if d in ('down','up'):
+        for y in (16,17):
+            for x in range(16):
+                if g[y][x] in 'Tt' and (x<=5 or x>=10): g[y][x]='S'
+    elif d=='left':
+        for x in range(16):
+            if g[16][x] in 'Tt' and x<=7: g[16][x]='S'
