@@ -628,6 +628,14 @@
    "precision": 90,
    "pp": 10,
    "texto": "El fantasma de la falla."
+  },
+  "tormenta_hojas": {
+   "nombre": "Tormenta de hojas",
+   "tipo": "Huerta",
+   "potencia": 90,
+   "precision": 100,
+   "pp": 15,
+   "texto": "Un vendaval de hojas de la huerta. Como el poniente en agosto."
   }
  }
 }
