@@ -1,0 +1,5 @@
+# Más interfaz
+- mochila/: mochila_cerrada y mochila_abierta (96 px, dibujo grande del menú de la mochila; abierta al entrar), bolsillo_curacion, bolsillo_bolas, bolsillo_clave, bolsillo_medallas (iconos de las 4 pestañas), pestana_activa / pestana_normal (fondo de pestaña).
+- emotes/: burbujas sobre los personajes (16×18): emote_exclamacion (entrenador te ve), emote_interrogacion, emote_puntos, emote_corazon, emote_nota, emote_sudor, emote_enfado, emote_dormido, emote_idea, emote_visto (Team Visto), emote_petardo, emote_taronja.
+- mapa/: iconos del mapa de la región: icono_pueblo, icono_ciudad, icono_gimnasio, icono_liga, icono_ruta, icono_aeropuerto, icono_puerto, icono_cueva, icono_lago, pin_1/pin_2 (tú estás aquí, parpadeo), cabeza_chico / cabeza_chica (tu posición).
+- tiles/suelos_exterior(.png 16 px / _x2 32 px / .txt) y tiles/suelos_interior: suelos y paredes que se repiten (ver los .txt), para variar los mapas (adoquín, panot, asfalto con paso de cebra, arrozal, nieve; parquet, azulejo valenciano, ajedrez, moquetas, paredes…).

@@ -1,0 +1,17 @@
+0 parquet
+1 tablones_oscuros
+2 azulejo_valenciano
+3 ajedrez
+4 terracota
+5 terrazo
+6 hormigon
+7 moqueta_verde
+8 moqueta_roja
+9 suelo_gimnasio
+10 suelo_cueva
+11 rejilla_metal
+12 pared_crema
+13 pared_azulejo
+14 pared_ladrillo
+15 pared_madera
+16 pared_ventana
