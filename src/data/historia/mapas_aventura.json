@@ -1,5 +1,5 @@
 {
- "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
+ "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda": {
   "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
   ",": {
@@ -190,6 +190,57 @@
     "TssssssssssssssssssssssssssssssT",
     "XTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXT",
     "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+   ],
+   "animados": [
+    {
+     "anim": "flores",
+     "x": 2,
+     "y": 3
+    },
+    {
+     "anim": "flores",
+     "x": 7,
+     "y": 3
+    },
+    {
+     "anim": "flores",
+     "x": 24,
+     "y": 2
+    },
+    {
+     "anim": "flores",
+     "x": 29,
+     "y": 4
+    },
+    {
+     "anim": "flores",
+     "x": 28,
+     "y": 21
+    },
+    {
+     "anim": "flores",
+     "x": 30,
+     "y": 25
+    },
+    {
+     "anim": "flores",
+     "x": 5,
+     "y": 24
+    },
+    {
+     "anim": "flores",
+     "x": 14,
+     "y": 26
+    }
+   ],
+   "suelo": [
+    {
+     "id": "marx_horchata",
+     "x": 30,
+     "y": 26,
+     "objeto": "horchata",
+     "n": 1
+    }
    ],
    "objetos": [
     {
@@ -511,6 +562,57 @@
     "X,::\"\"\",,,..*,,,,\"\"\",X",
     "T,::,,,,,,..,,,,,,,,,T",
     "X,,,,,,,,,..,,,,,,,,,X"
+   ],
+   "animados": [
+    {
+     "anim": "flores",
+     "x": 7,
+     "y": 4
+    },
+    {
+     "anim": "flores",
+     "x": 14,
+     "y": 5
+    },
+    {
+     "anim": "flores",
+     "x": 19,
+     "y": 10
+    },
+    {
+     "anim": "flores",
+     "x": 6,
+     "y": 25
+    },
+    {
+     "anim": "flores",
+     "x": 19,
+     "y": 35
+    },
+    {
+     "anim": "flores",
+     "x": 13,
+     "y": 47
+    },
+    {
+     "anim": "flores",
+     "x": 3,
+     "y": 48
+    },
+    {
+     "anim": "flores",
+     "x": 20,
+     "y": 49
+    }
+   ],
+   "suelo": [
+    {
+     "id": "r1_taronja",
+     "x": 19,
+     "y": 25,
+     "objeto": "taronja",
+     "n": 1
+    }
    ],
    "objetos": [
     {
@@ -843,6 +945,14 @@
     "kkkkkkkkkkkk",
     "kkkkkEEkkkkk"
    ],
+   "animados": [
+    {
+     "anim": "centro_curar",
+     "id": "maquinaCis",
+     "px": 60,
+     "py": 56
+    }
+   ],
    "objetos": [
     {
      "img": "interiores/reloj",
@@ -862,17 +972,6 @@
       3,
       2,
       3,
-      2
-     ]
-    },
-    {
-     "img": "interiores/maquina_curar",
-     "col": 6,
-     "fila": 2,
-     "s": [
-      6,
-      2,
-      7,
       2
      ]
     },

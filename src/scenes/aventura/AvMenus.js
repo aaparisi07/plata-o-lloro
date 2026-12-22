@@ -4,8 +4,8 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
-import { av, guardar, quitaObjeto, addObjeto } from '../../systems/aventura.js';
-import { U, tx, drawHp, hpColor, say1, typeChip, flujoExportar, flujoImportar } from './avui.js';
+import { av, guardar, quitaObjeto, addObjeto, resumen } from '../../systems/aventura.js';
+import { U, tx, drawHp, hpColor, say1, typeChip, flujoExportar, flujoImportar, tiempoTxt, prota } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
@@ -36,23 +36,67 @@ export class AvPauseScene extends AvList {
   constructor() { super('AvPause'); }
   create() {
     const M = U.menu;
-    this.opts = Object.entries(M.opciones).map(([i, t]) => ({ t, i })).filter(({ i }) => i !== 'movil' || av.flags.bitxodex);
-    const w = 150, h = 16 + this.opts.length * 18;
-    this.x0 = W - w - 4; this.y0 = 4;
-    addBox(this, this.x0, this.y0, w, h);
-    this.items = this.opts.map((o, k) => addText(this, this.x0 + 18, this.y0 + 10 + k * 18, o.t));
-    this.cursor = addText(this, this.x0 + 7, 0, '▶', COLORS.acc);
-    // plata y medallas
-    const g = addBox(this, this.x0, this.y0 + h + 2, w, 34);
-    drawCoin(g, this.x0 + 10, this.y0 + h + 12);
-    addText(this, this.x0 + 22, this.y0 + h + 11, tx(M.plata, { n: av.plata }));
-    addText(this, this.x0 + 10, this.y0 + h + 22, tx(M.medallas, { n: av.medallas.length }), COLORS.soft);
-    addText(this, W / 2, H - 12, M.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    // el móvil (ui/kit/movil.png, pantalla de 111×178 en 17,27): 6 apps arriba y la lista debajo
+    this.apps = ['equipo', 'bitxodex', 'mochila', 'mapa', 'carnet', 'ajustes'];
+    this.lista = ['guardar', 'viajes', 'salir'];
+    const px = W - 150, py = Math.min(4, H - 244);
+    this.add.image(px, py, 'kit_movil').setOrigin(0);
+    const sx = px + 17, sy = py + 27;
+    this.sx = sx; this.sy = sy;
+    // barra de arriba: plata y medallas
+    const g = this.add.graphics();
+    g.fillStyle(0xe8d6b0).fillRect(sx, sy, 111, 14);
+    drawCoin(g, sx + 4, sy + 3);
+    kt(this, sx + 15, sy + 3, String(av.plata), KC.ink);
+    this.add.image(sx + 92, sy + 7, 'medalla_careta').setScale(0.375);
+    kt(this, sx + 100, sy + 3, String(av.medallas.length), KC.ink);
+    // apps
+    this.appIm = this.apps.map((k, i) => {
+      const x = sx + 19 + (i % 3) * 37, y = sy + 32 + Math.floor(i / 3) * 34;
+      const key = k === 'carnet' ? 'av_app_carnet' : `kit_app_${k}`;
+      return this.add.image(x, y, key).setAlpha(this.off(k) ? 0.35 : 1);
+    });
+    this.selG = this.add.graphics();
+    this.label = kt(this, sx + 55, sy + 86, '', KC.acc).setOrigin(0.5, 0);
+    g.fillStyle(0xc8b898).fillRect(sx + 6, sy + 100, 99, 1);
+    this.listT = this.lista.map((k, j) => kt(this, sx + 24, sy + 110 + j * 18, M.lista[k]));
+    this.cur = kcursor(this);
+    addText(this, 8, H - 13, M.ayuda, COLORS.ink);
     this.draw();
   }
+  off(k) { return k === 'bitxodex' && !av.flags.bitxodex; }
+  get len() { return this.apps.length + this.lista.length; }
   draw() {
-    this.items.forEach((t, k) => t.setColor(k === this.sel ? COLORS.acc : COLORS.ink));
-    this.cursor.setY(this.y0 + 10 + this.sel * 18);
+    const M = U.menu, n = this.apps.length;
+    const g = this.selG.clear();
+    this.listT.forEach((t, j) => t.setColor(this.sel === n + j ? KC.acc : KC.ink));
+    if (this.sel < n) {
+      const im = this.appIm[this.sel];
+      g.lineStyle(2, 0xc8501a).strokeRoundedRect(im.x - 16, im.y - 16, 32, 32, 6);
+      this.label.setText(M.apps[this.apps[this.sel]]);
+      this.cur.setVisible(false);
+    } else {
+      this.label.setText('');
+      this.cur.setVisible(true).setPosition(this.sx + 10, this.sy + 108 + (this.sel - n) * 18);
+    }
+  }
+  nav(d) {
+    const n = this.apps.length;
+    let s = this.sel;
+    if (s < n) {
+      const col = s % 3, row = Math.floor(s / 3);
+      if (d === 'left') s = row * 3 + (col + 2) % 3;
+      if (d === 'right') s = row * 3 + (col + 1) % 3;
+      if (d === 'up') s = row ? s - 3 : n + this.lista.length - 1;
+      if (d === 'down') s = row ? n : s + 3;
+    } else {
+      if (d === 'up') s = s === n ? 3 : s - 1;
+      if (d === 'down') s = s === this.len - 1 ? 0 : s + 1;
+    }
+    if (s === this.sel) return;
+    this.sel = s;
+    sfx.cursor();
+    this.draw();
   }
   sub(key, data) {
     this.busy = true;
@@ -61,12 +105,17 @@ export class AvPauseScene extends AvList {
   }
   async pick() {
     const M = U.menu;
-    const i = this.opts[this.sel].i;
-    if (i === 'bichos') this.sub('AvParty', { modo: 'ver' });
+    const i = this.sel < this.apps.length ? this.apps[this.sel] : this.lista[this.sel - this.apps.length];
+    if (i === 'equipo') this.sub('AvParty', { modo: 'ver' });
     if (i === 'mochila') this.sub('AvBag', { modo: 'menu' });
-    if (i === 'movil') this.sub('AvDex', {});
+    if (i === 'bitxodex') {
+      if (this.off(i)) { this.busy = true; await say1(this, M.sinBitxodex); this.busy = false; return; }
+      this.sub('AvDex', {});
+    }
+    if (i === 'mapa') this.sub('AvMapa', {});
+    if (i === 'carnet') this.sub('AvCarnet', {});
     if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
-    if (i === 'opciones') {
+    if (i === 'ajustes') {
       // Exportar / Importar partida
       const P = U.partida;
       this.busy = true;
@@ -97,10 +146,68 @@ export class AvPauseScene extends AvList {
   update() {
     if (this.busy) return;
     const d = input.dir;
-    if (d === 'up' || d === 'down') this.move(d === 'up' ? -1 : 1, this.opts.length);
+    if (d) this.nav(d);
     if (input.b) { this.close(); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
+}
+
+// ---------- carnet de fallero (ficha de entrenador) ----------
+
+export class AvCarnetScene extends AvList {
+  constructor() { super('AvCarnet'); }
+  create() {
+    const C = U.carnet;
+    this.add.rectangle(0, 0, W, H, 0x14101e, 0.88).setOrigin(0);
+    const x0 = Math.round((W - 224) / 2), y0 = Math.max(16, Math.round(H / 2 - 80));
+    addText(this, W / 2, y0 - 12, C.titulo, COLORS.acc).setOrigin(0.5, 0);
+    this.add.image(x0, y0, 'kit_carnet').setOrigin(0);
+    // datos encima de las 4 líneas
+    const r = resumen(av);
+    [av.prota.nombre, C.falla, tx(C.dex, { c: av.capturados.length, v: av.vistos.length }), tx(C.plata, { n: av.plata })]
+      .forEach((t, j) => kt(this, x0 + 59, y0 + [20, 32, 44, 57][j], t, j ? KC.ink : KC.acc));
+    // foto: el sprite de combate del prota dentro del recuadro (42×52)
+    const foto = this.add.image(x0 + 184, y0 + 71, `ent_${prota()}`).setOrigin(0.5, 1).setScale(0.5);
+    const m = this.make.graphics({ add: false }).fillRect(x0 + 163, y0 + 19, 41, 51);
+    foto.setMask(m.createGeometryMask());
+    // medallas en los 8 círculos
+    MEDALLAS.forEach((id, i) => {
+      if (av.medallas.includes(id)) this.add.image(x0 + 27.5 + i * 24.2, y0 + 88, `medalla_${id}`).setScale(0.5);
+    });
+    kt(this, W / 2, y0 + 122, tx(C.tiempo, { t: tiempoTxt(r.segundos) }), '#f4ead5').setOrigin(0.5, 0);
+    addText(this, W / 2, H - 13, C.ayuda, COLORS.soft).setOrigin(0.5, 0);
+  }
+  update() { if (input.a || input.b) this.close(); }
+}
+
+// ---------- mapa de la región en el móvil ----------
+
+export class AvMapaScene extends AvList {
+  constructor() { super('AvMapa'); }
+  create() {
+    const T = U.mapa, L = AV.mapaMovil.lugares;
+    this.add.rectangle(0, 0, W, H, 0x14101e).setOrigin(0);
+    const y0 = Math.max(18, Math.round((H - 224) / 2) - 8);
+    addText(this, 8, y0 - 14, T.titulo, COLORS.acc);
+    this.add.image(0, y0, 'mapa_valencia').setOrigin(0);
+    // lugares visitados
+    for (const id of av.lugares) {
+      const l = L[id];
+      if (l) this.add.image(l.x, y0 + l.y, `mapa_icono_${l.icono}`);
+    }
+    // tú: la cabeza del prota y el pin parpadeando encima
+    const aqui = Object.entries(L).find(([, l]) => l.mapas.includes(av.mapa));
+    const l = aqui?.[1];
+    if (l) {
+      this.add.image(l.x, y0 + l.y - 2, `mapa_cabeza_${av.prota.sexo === 'chica' ? 'chica' : 'chico'}`).setOrigin(0.5, 1);
+      const pin = this.add.image(l.x, y0 + l.y - 16, 'mapa_pin_1').setOrigin(0.5, 1);
+      this.time.addEvent({ delay: 380, loop: true, callback: () => { pin.setTexture(pin.texture.key === 'mapa_pin_1' ? 'mapa_pin_2' : 'mapa_pin_1'); } });
+      this.tweens.add({ targets: pin, y: pin.y - 3, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    addText(this, 8, y0 + 230, tx(T.aqui, { x: l ? l.nombre : T.fuera }), COLORS.ink);
+    addText(this, W / 2, H - 13, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
+  }
+  update() { if (input.a || input.b) this.close(); }
 }
 
 // ---------- equipo ----------
@@ -113,7 +220,7 @@ export class AvPartyScene extends AvList {
     this.cameras.main.setBackgroundColor('rgba(20,16,30,0.96)');
     this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
     addText(this, 8, 6, U.equipo.titulo, COLORS.acc);
-    this.rowH = Math.min(44, Math.floor((H - 40) / 6));
+    this.rowH = Math.min(44, Math.floor((H - 66) / 6));
     this.g = this.add.graphics();
     this.rows = [];
     this.moving = null;
@@ -127,23 +234,26 @@ export class AvPartyScene extends AvList {
     this.rows.forEach((o) => o.destroy());
     this.rows = [];
     const g = this.g.clear();
+    const keep = (o) => { this.rows.push(o); return o; };
     av.equipo.forEach((m, i) => {
       const y = 20 + i * this.rowH, on = i === this.sel, mv = this.moving === i;
-      g.fillStyle(0x14101e).fillRect(4, y, W - 8, this.rowH - 3);
-      g.fillStyle(mv ? 0x5a3a2a : on ? 0x3a2a62 : 0x2b1f4a).fillRect(5, y + 1, W - 10, this.rowH - 5);
-      if (on) g.fillStyle(0xffcf3f).fillRect(5, y + 1, 2, this.rowH - 5);
-      const ic = this.add.image(24, y + this.rowH / 2 - 1, `b_icono_${m.id}`).setAlpha(vivo(m) ? 1 : 0.4);
-      const n = addText(this, 44, y + 5, nombreDe(m), on ? COLORS.acc : COLORS.ink);
-      const lv = addText(this, 150, y + 5, tx(U.equipo.nivel, { n: m.nivel }), COLORS.soft);
-      const ps = addText(this, W - 12, y + 5, tx(U.equipo.ps, { n: m.ps, m: maxPs(m) }), COLORS.ink).setOrigin(1, 0);
-      drawHp(g, 44, y + 19, W - 60, m.ps / maxPs(m));
-      const st = addText(this, 200, y + 5, m.estado ? U.estados[m.estado] : '', '#ff8a6a');
-      this.rows.push(ic, n, lv, ps, st);
+      keep(kbox(this, 4, y, W - 8, this.rowH - 2).setTint(mv ? 0xffd0b0 : 0xffffff));
+      if (on) keep(kcursor(this, 12, y + 12));
+      keep(this.add.image(36, y + this.rowH / 2 - 1, `b_icono_${m.id}`).setAlpha(vivo(m) ? 1 : 0.4));
+      keep(kt(this, 56, y + 12, nombreDe(m), on ? KC.acc : KC.ink));
+      keep(kt(this, 150, y + 12, tx(U.equipo.nivel, { n: m.nivel }), KC.soft));
+      keep(kt(this, W - 18, y + 12, `${m.ps}/${maxPs(m)}`, KC.ink).setOrigin(1, 0));
+      const f = m.ps / maxPs(m);
+      kbar(g, 56, y + 24, W - 78, 4, f, hpColor(f));
+      if (m.estado && this.textures.exists(`est_${m.estado}`)) keep(this.add.image(196, y + 8, `est_${m.estado}`).setOrigin(0));
     });
+    g.setDepth(1);
     const y = 20 + av.equipo.length * this.rowH;
     if (this.d.modo !== 'cambio' || !this.d.forzado) {
-      const t = addText(this, 16, y + 4, U.equipo.opciones[2], this.sel === av.equipo.length ? COLORS.acc : COLORS.soft);
-      this.rows.push(t);
+      const on = this.sel === av.equipo.length;
+      keep(kbox(this, 4, y, 120, 30));
+      if (on) keep(kcursor(this, 12, y + 9));
+      keep(kt(this, 28, y + 11, U.equipo.opciones[2], on ? KC.acc : KC.ink));
     }
   }
   get len() { return av.equipo.length + (this.d.modo === 'cambio' && this.d.forzado ? 0 : 1); }
@@ -244,37 +354,83 @@ export class AvBagScene extends AvList {
   constructor() { super('AvBag'); }
   create() {
     this.d = this.data_;
+    const M = U.mochila;
     this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
-    addText(this, 8, 6, U.mochila.titulo, COLORS.acc);
+    // el dibujo de la mochila: cerrada y se abre al entrar
+    const moch = this.add.image(54, 112, 'moch_mochila_cerrada').setOrigin(0.5, 1);
+    this.time.delayedCall(160, () => { moch.setTexture('moch_mochila_abierta'); this.tweens.add({ targets: moch, scaleY: { from: 0.92, to: 1 }, duration: 220, ease: 'Back.easeOut' }); sfx.page(); });
+    // 4 pestañas (2×2) con su bolsillo
+    this.tabs = ['curacion', 'bolas', 'clave', 'medallas'];
+    this.tab = this.d.modo === 'combate' && this.d.salvaje ? 1 : 0;
+    this.tabIm = this.tabs.map((k, i) => {
+      const x = 112 + (i % 2) * 102, y = 10 + Math.floor(i / 2) * 44;
+      const bg = this.add.image(x, y, 'moch_pestana_normal').setOrigin(0);
+      this.add.image(x + 4, y - 1, `moch_bolsillo_${k}`).setOrigin(0);
+      const t = kt(this, x + 36, y + 13, M.pestanas[k]).setLetterSpacing(-1);
+      return { bg, t };
+    });
+    addText(this, 112, 98, '◀ ▶', COLORS.soft);
     this.g = this.add.graphics();
     this.objs = [];
-    addText(this, W / 2, H - 12, U.mochila.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    addText(this, W / 2, H - 12, M.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.draw();
   }
-  get items() { return Object.keys(AV.reglas.objetos).filter((k) => av.bolsa[k] > 0); }
+  get items() {
+    const k = this.tabs[this.tab];
+    if (k === 'clave') return av.flags.bitxodex ? Object.keys(U.mochila.clave) : [];
+    if (k === 'medallas') return [];
+    const O = AV.reglas.objetos;
+    return Object.keys(O).filter((id) => av.bolsa[id] > 0 && (k === 'bolas' ? O[id].tipo === 'bola' : O[id].tipo !== 'bola'));
+  }
   draw() {
+    const M = U.mochila;
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
-    const g = this.g.clear();
-    const list = this.items;
-    if (!list.length) { this.objs.push(addText(this, 16, 30, U.mochila.vacia, COLORS.soft)); return; }
-    list.forEach((k, i) => {
-      const y = 22 + i * 26, on = i === this.sel;
-      g.fillStyle(on ? 0x3a2a62 : 0x2b1f4a).fillRect(4, y, W - 8, 24);
-      this.objs.push(this.add.image(20, y + 12, AV.reglas.objetos[k].icono).setScale(0.6));
-      this.objs.push(addText(this, 40, y + 8, U.objetos[k].nombre, on ? COLORS.acc : COLORS.ink));
-      this.objs.push(addText(this, W - 12, y + 8, `×${av.bolsa[k]}`, COLORS.ink).setOrigin(1, 0));
-    });
-    const k = list[this.sel];
-    if (k) {
-      const y = H - 52;
-      drawBox(g, 4, y, W - 8, 36);
-      this.objs.push(addText(this, 12, y + 9, U.objetos[k].texto, COLORS.ink).setWordWrapWidth(W - 24, true));
+    const keep = (o) => { this.objs.push(o); return o; };
+    this.tabIm.forEach((t, i) => { const on = i === this.tab; t.bg.setTexture(on ? 'moch_pestana_activa' : 'moch_pestana_normal'); t.t.setColor(on ? KC.white : KC.ink); });
+    const k = this.tabs[this.tab], y0 = 118;
+    if (k === 'medallas') {
+      // el estuche con las medallas en sus huecos (2 filas de 4)
+      const ex = Math.round((W - 192) / 2);
+      keep(this.add.image(ex, y0 + 8, 'kit_estuche_medallas').setOrigin(0));
+      MEDALLAS.forEach((id, i) => {
+        if (!av.medallas.includes(id)) return;
+        keep(this.add.image(ex + [41, 77.5, 114, 152][i % 4], y0 + 8 + (i < 4 ? 42 : 57), `medalla_${id}`).setScale(0.75));
+      });
+      keep(addText(this, W / 2, y0 + 104, tx(M.medallasTxt, { n: av.medallas.length }), COLORS.ink).setOrigin(0.5, 0));
+      return;
     }
+    const list = this.items;
+    const descY = H - 66, rows = Math.max(1, Math.floor((descY - y0 - 4) / 24));
+    if (!list.length) {
+      keep(kbox(this, 4, y0, W - 8, 40));
+      keep(kt(this, 18, y0 + 16, k === 'clave' ? '' : M.vacia, KC.soft));
+      if (k === 'clave') keep(kt(this, 18, y0 + 12, M.sinClave, KC.soft).setWordWrapWidth(W - 36, true));
+      return;
+    }
+    this.sel = Math.min(this.sel, list.length - 1);
+    const top = Math.max(0, Math.min(this.sel - rows + 1, list.length - rows));
+    keep(kbox(this, 4, y0, W - 8, Math.min(rows, list.length) * 24 + 16));
+    list.slice(top, top + rows).forEach((id, j) => {
+      const i = top + j, y = y0 + 8 + j * 24, on = i === this.sel;
+      if (on) keep(kcursor(this, 14, y + 6));
+      if (k === 'clave') {
+        keep(this.add.image(38, y + 12, 'objetos/items/mobil').setScale(0.6));
+        keep(kt(this, 56, y + 8, M.clave[id][0], on ? KC.acc : KC.ink));
+        return;
+      }
+      keep(this.add.image(38, y + 12, AV.reglas.objetos[id].icono).setScale(0.6));
+      keep(kt(this, 56, y + 8, U.objetos[id].nombre, on ? KC.acc : KC.ink));
+      keep(kt(this, W - 18, y + 8, `×${av.bolsa[id]}`).setOrigin(1, 0));
+    });
+    const id = list[this.sel];
+    keep(kbox(this, 8, descY, W - 16, 52));
+    const txt = k === 'clave' ? M.clave[id][1] : U.objetos[id].texto;
+    keep(kt(this, 22, descY + 15, txt, KC.ink).setWordWrapWidth(W - 44, true));
   }
   async pick() {
     const k = this.items[this.sel];
-    if (!k) return;
+    if (!k || this.tabs[this.tab] === 'clave') return;
     const O = AV.reglas.objetos[k];
     if (O.tipo === 'bola') {
       if (this.d.modo !== 'combate' || !this.d.salvaje) { this.busy = true; await say1(this, this.d.modo === 'combate' ? U.combate.noBola : U.mochila.soloCombate); this.busy = false; return; }
@@ -301,6 +457,7 @@ export class AvBagScene extends AvList {
     if (this.busy) return;
     const d = input.dir;
     if (d === 'up' || d === 'down') this.move(d === 'up' ? -1 : 1, this.items.length);
+    if (d === 'left' || d === 'right') { this.tab = (this.tab + (d === 'left' ? 3 : 1)) % 4; this.sel = 0; sfx.cursor(); this.draw(); }
     if (input.b) { this.close(null); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
@@ -314,36 +471,46 @@ export class AvShopScene extends AvList {
     const S = U.tienda;
     this.list = AV.reglas.tienda.estanco;
     this.qty = 1;
-    this.add.rectangle(0, 0, W, H, 0x1a1230, 0.92).setOrigin(0);
-    addText(this, 8, 6, S.titulo, COLORS.acc);
-    this.plataT = addText(this, W - 8, 6, '', COLORS.ink).setOrigin(1, 0);
+    this.add.rectangle(0, 0, W, H, 0xfbeed0).setOrigin(0);
+    // escenas/tienda_fondo.png: la lista va en la franja crema de la izquierda (105 px del dibujo)
+    const s = Math.max(1, Math.min(2, (H - 64) / 213));
+    this.add.image(0, 0, 'esc_tienda_fondo').setOrigin(0).setScale(s);
+    this.stripW = Math.round(105 * s);
+    kt(this, 10, 8, S.titulo, KC.acc);
+    const pb = kbox(this, W - 116, 4, 112, 26);
+    void pb;
+    this.plataT = kt(this, W - 16, 13, '', KC.ink).setOrigin(1, 0);
+    this.coin = drawCoin(this.add.graphics(), W - 106, 13);
     this.g = this.add.graphics();
     this.objs = [];
-    addText(this, W / 2, H - 12, S.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.draw();
   }
   draw() {
     const S = U.tienda;
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
-    const g = this.g.clear();
-    this.plataT.setText(tx(S.plata, { n: av.plata }));
+    const keep = (o) => { this.objs.push(o); return o; };
+    this.plataT.setText(String(av.plata));
+    const sw = Math.max(120, this.stripW);
+    let y = 26;
     [...this.list, 'salir'].forEach((k, i) => {
-      const y = 22 + i * 26, on = i === this.sel;
-      g.fillStyle(on ? 0x3a2a62 : 0x2b1f4a).fillRect(4, y, W - 8, 24);
-      if (k === 'salir') { this.objs.push(addText(this, 40, y + 8, S.salir, on ? COLORS.acc : COLORS.soft)); return; }
+      const on = i === this.sel;
+      if (on) keep(kcursor(this, 3, y + 3));
+      if (k === 'salir') { keep(kt(this, 38, y + 5, S.salir, on ? KC.acc : KC.soft)); return; }
       const O = AV.reglas.objetos[k];
-      this.objs.push(this.add.image(20, y + 12, O.icono).setScale(0.6));
-      this.objs.push(addText(this, 40, y + 8, U.objetos[k].nombre, on ? COLORS.acc : COLORS.ink));
-      this.objs.push(addText(this, W - 12, y + 8, tx(S.precio, { n: O.precio }), COLORS.ink).setOrigin(1, 0));
+      keep(this.add.image(24, y + 9, O.icono).setScale(0.6));
+      const n = keep(kt(this, 38, y + 4, U.objetos[k].nombre, on ? KC.acc : KC.ink).setWordWrapWidth(sw - 42, true));
+      keep(kt(this, 38, y + n.height + 6, tx(S.precio, { n: O.precio }), KC.soft));
+      y += n.height + 22;
     });
     const k = this.list[this.sel];
+    const yd = H - 64;
+    keep(kbox(this, 4, yd, W - 8, 60, 'menu'));
     if (k) {
-      const O = AV.reglas.objetos[k], y = H - 62;
-      drawBox(g, 4, y, W - 8, 46);
-      this.objs.push(addText(this, 12, y + 9, U.objetos[k].texto, COLORS.ink).setWordWrapWidth(W - 24, true));
-      this.objs.push(addText(this, 12, y + 30, tx(S.cuantos, { n: this.qty, t: this.qty * O.precio }) + `   (${av.bolsa[k] || 0})`, COLORS.acc));
-    }
+      const O = AV.reglas.objetos[k];
+      keep(kt(this, 18, yd + 14, U.objetos[k].texto, KC.ink).setWordWrapWidth(W - 36, true));
+      keep(kt(this, 18, yd + 38, tx(S.cuantos, { n: this.qty, t: this.qty * O.precio }) + `   (${av.bolsa[k] || 0})`, KC.acc));
+    } else keep(kt(this, 18, yd + 14, S.ayuda, KC.soft).setWordWrapWidth(W - 36, true));
   }
   async pick() {
     const S = U.tienda;
@@ -372,8 +539,8 @@ export class AvShopScene extends AvList {
 export class AvTrasteroScene extends AvList {
   constructor() { super('AvTrastero'); }
   create() {
-    this.add.rectangle(0, 0, W, H, 0x10283a).setOrigin(0);
-    addText(this, 8, 6, U.trastero.titulo, '#9ad0ff');
+    this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
+    addText(this, 8, 6, U.trastero.titulo, COLORS.acc);
     this.lado = 'equipo'; // equipo | trastero
     this.g = this.add.graphics();
     this.objs = [];
@@ -386,23 +553,24 @@ export class AvTrasteroScene extends AvList {
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
     const g = this.g.clear();
-    // pestañas
+    // pestañas (las de la mochila)
     [['equipo', R.dejar], ['trastero', R.sacar]].forEach(([k, s], i) => {
       const on = this.lado === k;
-      g.fillStyle(on ? 0x2a6fb0 : 0x1a3a5a).fillRect(4 + i * 104, 20, 100, 16);
-      this.objs.push(addText(this, 54 + i * 104, 24, s, on ? '#ffffff' : '#7a9ab0').setOrigin(0.5, 0));
+      this.objs.push(this.add.image(4 + i * 100, 18, on ? 'moch_pestana_activa' : 'moch_pestana_normal').setOrigin(0));
+      this.objs.push(kt(this, 52 + i * 100, 31, s, on ? KC.white : KC.ink).setOrigin(0.5, 0));
     });
-    this.objs.push(addText(this, W - 8, 24, '◀ ▶', COLORS.soft).setOrigin(1, 0));
+    this.objs.push(addText(this, W - 8, 30, '◀ ▶', COLORS.soft).setOrigin(1, 0));
     const list = this.list;
-    if (!list.length) this.objs.push(addText(this, 16, 46, R.vacio, COLORS.soft));
-    const per = Math.floor((H - 70) / 22);
+    if (!list.length) this.objs.push(addText(this, 16, 62, R.vacio, COLORS.soft));
+    const per = Math.floor((H - 96) / 22);
     const start = Math.max(0, Math.min(this.sel - per + 1, list.length - per));
+    if (list.length) this.objs.push(kbox(this, 4, 52, W - 8, Math.min(per, list.length) * 22 + 18));
     list.slice(start, start + per).forEach((m, j) => {
-      const i = start + j, y = 40 + j * 22, on = i === this.sel;
-      g.fillStyle(on ? 0x2a4f7a : 0x16324a).fillRect(4, y, W - 8, 20);
-      this.objs.push(this.add.image(20, y + 10, `b_icono_${m.id}`).setScale(0.6));
-      this.objs.push(addText(this, 40, y + 6, nombreDe(m), on ? COLORS.acc : COLORS.ink));
-      this.objs.push(addText(this, W - 12, y + 6, tx(U.equipo.nivel, { n: m.nivel }), COLORS.soft).setOrigin(1, 0));
+      const i = start + j, y = 61 + j * 22, on = i === this.sel;
+      if (on) this.objs.push(kcursor(this, 12, y + 4));
+      this.objs.push(this.add.image(36, y + 10, `b_icono_${m.id}`).setScale(0.6));
+      this.objs.push(kt(this, 52, y + 6, nombreDe(m), on ? KC.acc : KC.ink));
+      this.objs.push(kt(this, W - 18, y + 6, tx(U.equipo.nivel, { n: m.nivel }), KC.soft).setOrigin(1, 0));
     });
   }
   async pick() {
@@ -443,23 +611,27 @@ export class AvInicialScene extends AvList {
     this.cy = cy;
     this.cards = this.ids.map((id, i) => {
       const x = W / 2 + (i - 1) * 104;
+      const box = kbox(this, x - 50, cy - 70, 100, 150);
       const im = this.add.image(x, cy + 30, `b_frente_${id}`).setOrigin(0.5, 1).setScale(0.9);
-      const n = addText(this, x, cy + 38, especie(id).nombre, COLORS.ink).setOrigin(0.5, 0);
-      const t = addText(this, x, cy + 52, especie(id).tipos.join('/').toUpperCase(), U.tipos[especie(id).tipos[0]]).setOrigin(0.5, 0);
-      return { x, im, n, t };
+      const n = kt(this, x, cy + 36, especie(id).nombre, KC.ink).setOrigin(0.5, 0);
+      const tipo = especie(id).tipos[0];
+      const ic = this.add.image(x, cy + 50, tipoKey(tipo)).setOrigin(0.5, 0);
+      void ic;
+      return { x, im, n, box };
     });
-    this.desc = addText(this, W / 2, cy + 76, '', COLORS.soft).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 20, true);
+    this.cur = this.add.image(0, cy - 82, 'kit_siguiente').setOrigin(0.5, 0);
+    this.tweens.add({ targets: this.cur, y: cy - 79, duration: 320, yoyo: true, repeat: -1 });
+    this.descBox = kbox(this, 8, cy + 86, W - 16, 56);
+    this.desc = kt(this, W / 2, cy + 100, '', KC.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 44, true);
     this.draw();
   }
   draw() {
-    const g = this.g.clear();
     this.cards.forEach((c, i) => {
       const on = i === this.sel;
-      g.fillStyle(0x14101e).fillRect(c.x - 51, this.cy - 70, 102, 140);
-      g.fillStyle(on ? 0xffcf3f : 0x5a4a86).fillRect(c.x - 50, this.cy - 69, 100, 138);
-      g.fillStyle(on ? 0x3a2a62 : 0x2b1f4a).fillRect(c.x - 48, this.cy - 67, 96, 134);
+      c.box.setTint(on ? 0xffffff : 0xb8b0c8);
       c.im.setAlpha(on ? 1 : 0.55);
-      c.n.setColor(on ? COLORS.acc : COLORS.ink);
+      c.n.setColor(on ? KC.acc : KC.ink);
+      if (on) this.cur.setX(c.x);
     });
     this.desc.setText(especie(this.ids[this.sel]).texto);
   }

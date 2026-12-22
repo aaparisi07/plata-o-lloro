@@ -18,16 +18,19 @@ export default class AvDexScene extends Phaser.Scene {
     this.D = U.dex;
     // el móvil: una carcasa con la pantalla dentro
     const g = this.add.graphics();
+    // la misma carcasa naranja del móvil del kit (ui/kit/movil.png), en grande
     g.fillStyle(0x0c0a14).fillRect(0, 0, W, H);
-    g.fillStyle(0x2a2a36).fillRoundedRect(6, 4, W - 12, H - 8, 14);
-    g.fillStyle(0x14101e).fillRoundedRect(10, 8, W - 20, H - 16, 10);
-    g.fillStyle(0x3a3a48).fillRect(W / 2 - 18, 11, 36, 3);
-    this.sx = 16; this.sy = 20; this.sw = W - 32; this.sh = H - 40;
+    g.fillStyle(0x6a1c02).fillRoundedRect(4, 2, W - 8, H - 4, 16);
+    g.fillStyle(0xfc6a01).fillRoundedRect(6, 4, W - 12, H - 8, 14);
+    g.fillStyle(0xd65303).fillRoundedRect(6, H - 22, W - 12, 18, { tl: 0, tr: 0, bl: 14, br: 14 });
+    g.fillStyle(0x771d01).fillRoundedRect(12, 16, W - 24, H - 40, 4);
+    g.fillStyle(0x5c1c01).fillRoundedRect(W / 2 - 18, 7, 36, 5, 2);
+    this.sx = 14; this.sy = 18; this.sw = W - 28; this.sh = H - 44;
     g.fillStyle(0xf4ead5).fillRect(this.sx, this.sy, this.sw, this.sh);
     g.fillStyle(0xd93b3b).fillRect(this.sx, this.sy, this.sw, 18);
     addText(this, this.sx + 6, this.sy + 5, this.D.titulo, '#ffffff');
     this.sub = addText(this, this.sx + 6, this.sy + 22, tx(this.D.cuenta, { v: av.vistos.length, c: av.capturados.length, n: this.list.length }), '#5a4a86');
-    this.help = addText(this, W / 2, H - 16, '', COLORS.soft).setOrigin(0.5, 0);
+    this.help = addText(this, W / 2, H - 17, '', '#fff6e0').setOrigin(0.5, 0);
     this.layer = this.add.container(0, 0);
     this.rowH = 18;
     this.per = Math.floor((this.sh - 38) / this.rowH);

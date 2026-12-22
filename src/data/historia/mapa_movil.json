@@ -1,0 +1,22 @@
+{
+ "_info": "Mapa del móvil (MAPA en el menú de pausa): public/assets/mapa_valencia.png (320×224) con los iconos de public/assets/ui/mapa/. x, y = centro del lugar en el dibujo. icono = icono_<icono>.png. mapas = mapas de mapas_aventura.json que cuentan como estar en ese lugar (al pisar uno, el lugar queda visitado y sale su icono).",
+ "lugares": {
+  "marxalenes": { "nombre": "Marxalenes", "x": 196, "y": 68, "icono": "gimnasio", "mapas": ["marxalenes", "casa", "centro", "estanco", "casal", "gimnasio"] },
+  "ruta1": { "nombre": "Ruta 1", "x": 187, "y": 51, "icono": "ruta", "mapas": ["ruta1"] },
+  "benicalap": { "nombre": "Benicalap", "x": 180, "y": 36, "icono": "pueblo", "mapas": [] },
+  "burjassot": { "nombre": "Burjassot", "x": 148, "y": 36, "icono": "pueblo", "mapas": [] },
+  "paterna": { "nombre": "Paterna", "x": 116, "y": 52, "icono": "gimnasio", "mapas": [] },
+  "ribaroja": { "nombre": "Riba-roja", "x": 44, "y": 68, "icono": "gimnasio", "mapas": [] },
+  "manises": { "nombre": "Manises", "x": 84, "y": 100, "icono": "aeropuerto", "mapas": [] },
+  "mislata": { "nombre": "Mislata", "x": 148, "y": 100, "icono": "gimnasio", "mapas": [] },
+  "torrent": { "nombre": "Torrent", "x": 116, "y": 148, "icono": "gimnasio", "mapas": [] },
+  "benimaclet": { "nombre": "Benimaclet", "x": 220, "y": 60, "icono": "gimnasio", "mapas": [] },
+  "alboraya": { "nombre": "Alboraya", "x": 244, "y": 44, "icono": "pueblo", "mapas": [] },
+  "meliana": { "nombre": "Meliana", "x": 236, "y": 20, "icono": "pueblo", "mapas": [] },
+  "catedral": { "nombre": "Valencia centro", "x": 214, "y": 78, "icono": "ciudad", "mapas": [] },
+  "puerto": { "nombre": "Puerto", "x": 260, "y": 84, "icono": "puerto", "mapas": [] },
+  "liga": { "nombre": "Liga de Bichos", "x": 228, "y": 108, "icono": "liga", "mapas": [] },
+  "saler": { "nombre": "El Saler", "x": 252, "y": 140, "icono": "gimnasio", "mapas": [] },
+  "cullera": { "nombre": "Cullera", "x": 244, "y": 212, "icono": "pueblo", "mapas": [] }
+ }
+}

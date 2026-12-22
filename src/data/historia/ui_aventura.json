@@ -191,7 +191,8 @@
         "",
         "(La fase 1 acaba aquí. ¡Continuará!)"
       ]
-    ]
+    ],
+    "encontrado": "¡Has encontrado {n} × {o}!"
   },
   "apunta": {
     "hola": [
@@ -403,7 +404,7 @@
     ],
     "titulo": "ESTANCO",
     "plata": "Plata: {n}",
-    "precio": "{n}",
+    "precio": "{n} plata",
     "cuantos": "¿Cuántos? {n}  Total: {t}",
     "sinPlata": "No te llega la plata.",
     "comprado": "Has comprado {n} × {o}.",
@@ -466,7 +467,21 @@
     "salirNo": "No",
     "plata": "Plata: {n}",
     "medallas": "Medallas: {n}",
-    "ayuda": "A: elegir   B: cerrar"
+    "ayuda": "A: elegir   B: cerrar",
+    "apps": {
+      "equipo": "EQUIPO",
+      "bitxodex": "BICHODEX",
+      "mochila": "MOCHILA",
+      "mapa": "MAPA",
+      "carnet": "CARNET",
+      "ajustes": "AJUSTES"
+    },
+    "lista": {
+      "guardar": "GUARDAR",
+      "viajes": "VIAJES",
+      "salir": "SALIR"
+    },
+    "sinBitxodex": "Todavía no tienes la Bichodex: te la da Fredy en el casal."
   },
   "partida": {
     "_info": "OPCIONES > Exportar / Importar partida (docs/aventura-menus.md, sección 4)",
@@ -515,7 +530,8 @@
       "VELOCIDAD"
     ],
     "mote": "Mote: {x}",
-    "habilidad": "HABILIDAD: {x}"
+    "habilidad": "HABILIDAD: {x}",
+    "moviendo": "Elige dónde ponerlo"
   },
   "mochila": {
     "titulo": "MOCHILA",
@@ -525,7 +541,21 @@
     "curado": "{x} recupera {n} PS.",
     "limpio": "{x} ya está como nuevo.",
     "soloCombate": "Esto solo se usa en combate.",
-    "ayuda": "A: usar   B: volver"
+    "ayuda": "A: usar   B: volver",
+    "pestanas": {
+      "curacion": "CURAR",
+      "bolas": "TARONJAS",
+      "clave": "CLAVE",
+      "medallas": "MEDALLAS"
+    },
+    "sinClave": "Aquí van los objetos importantes. Todavía no tienes ninguno.",
+    "medallasTxt": "{n} de 8 medallas",
+    "clave": {
+      "bitxodex": [
+        "Bichodex",
+        "El móvil con la Bichodex. Apunta todos los bichos que ves y capturas."
+      ]
+    }
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -664,5 +694,19 @@
     "Siesta": "#8a6ad8",
     "Ninot": "#6a5a8a",
     "Normal": "#a8a090"
+  },
+  "carnet": {
+    "titulo": "CARNET DE FALLERO",
+    "falla": "Marxalenes",
+    "dex": "Bichodex {c}/{v}",
+    "plata": "Plata {n}",
+    "tiempo": "Jugado: {t}",
+    "ayuda": "B: volver"
+  },
+  "mapa": {
+    "titulo": "MAPA",
+    "aqui": "Estás en: {x}",
+    "fuera": "De viaje",
+    "ayuda": "B: volver"
   }
 }

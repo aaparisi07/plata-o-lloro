@@ -1,5 +1,5 @@
 {
-  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo.",
+  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). vs: franja de presentación antes del combate (ui/kit/vs_<vs>.png). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo.",
   "ventaja": {
     "brasilla": "anguileta",
     "anguileta": "xufeta",
@@ -7,6 +7,7 @@
   },
   "entrenadores": {
     "fredy1": {
+      "vs": "lider",
       "nombre": "Fredy",
       "clase": "Presi de la falla",
       "sprite": "fredy",
@@ -17,6 +18,7 @@
       "ia": 0.3
     },
     "fredy2": {
+      "vs": "lider",
       "nombre": "Fredy",
       "clase": "Presi de la falla",
       "sprite": "fredy",
@@ -91,6 +93,7 @@
       "retrato": "fallera_carton"
     },
     "marz": {
+      "vs": "lider",
       "nombre": "Marz",
       "clase": "Líder",
       "sprite": "marz",

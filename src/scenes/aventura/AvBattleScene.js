@@ -9,7 +9,7 @@ import {
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
 import { U, tx, hpColor, pedirTexto, prota, say1 } from './avui.js';
-import { KC, kbox, kt, kcursor, kbar, tipoKey } from './kit.js';
+import { KC, kbox, kt, kcursor, kbar, tipoKey, cover } from './kit.js';
 
 // Combate de bichos (docs/aventura-fase1.md, sección 4). Escena nueva (no es la de los duelos de la noche,
 // aunque copia el estilo): rival arriba a la derecha de frente, el tuyo abajo a la izquierda de espaldas.
@@ -163,13 +163,37 @@ export default class AvBattleScene extends Phaser.Scene {
     this.refreshBoxes();
   }
 
+  // franja VS (ui/kit/vs_lider.png) antes de los combates importantes: entra la franja y el rival desliza por encima
+  async vs() {
+    const E = this.E;
+    const k = `kit_vs_${E.vs}`;
+    if (!this.textures.exists(k)) return;
+    const y = Math.round(this.ty / 2);
+    const neg = this.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setDepth(40);
+    const f = this.add.image(-W, y, k).setOrigin(0, 0.5).setDepth(41);
+    const r = this.add.image(W + 60, y + 22, `ent_${E.retrato}`).setOrigin(0.5, 1).setDepth(42).setScale(0.75);
+    const n = kt(this, W - 12, y + 26, E.nombre.toUpperCase(), KC.white, 16).setOrigin(1, 0).setDepth(42).setShadow(2, 2, '#14101e', 0, false, true).setAlpha(0);
+    sfx.notif?.();
+    await new Promise((res) => this.tweens.add({ targets: f, x: 0, duration: 260, ease: 'Cubic.easeOut', onComplete: res }));
+    beep(220, 0.12, 'square', 0.06); this.time.delayedCall(120, () => beep(330, 0.16, 'square', 0.06));
+    this.tweens.add({ targets: r, x: W - 70, duration: 340, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: n, alpha: 1, duration: 300, delay: 200 });
+    this.cameras.main.shake(180, 0.006);
+    await this.wait(1500);
+    await new Promise((res) => this.tweens.add({ targets: [f, r, n, neg], alpha: 0, duration: 300, onComplete: res }));
+    [f, r, n, neg].forEach((o) => o.destroy());
+  }
+
   async intro() {
     const E = this.E;
+    if (E?.vs) await this.vs();
     this.boxes('el', false);
     this.boxes('yo', false);
     this.foeSpr.setVisible(false);
     this.meSpr.setVisible(false);
-    const tr = this.add.image(this.meX, this.meY, `ent_${prota()}_espalda`).setOrigin(0.5, 1).setScale(this.k).setDepth(6);
+    // el prota espera de espaldas (primer fotograma del lanzamiento)
+    const key = `lanza_${av.prota?.sexo === 'chica' ? 'chica' : 'chico'}`;
+    const tr = this.add.sprite(this.meX, this.meY + 6, key, 0).setOrigin(0.5, 1).setScale(this.k).setDepth(6);
     this.tweens.add({ targets: tr, x: { from: -60, to: this.meX }, duration: 400, ease: 'Cubic.easeOut' });
     let foeTr = null;
     if (E) {
@@ -188,9 +212,18 @@ export default class AvBattleScene extends Phaser.Scene {
       this.boxes('el', true);
       await this.msg(tx(C().salvaje, { x: nombreDe(this.b.f.el.m) }));
     }
-    this.tweens.add({ targets: tr, x: -80, duration: 300 });
-    await this.msg(tx(C().vamos, { x: nombreDe(this.b.f.yo.m) }), 700);
-    tr.destroy();
+    // ¡Adelante! lanza la Taronja (en el 4º fotograma sale la naranja), se abre y sale tu bicho
+    const vamos = this.msg(tx(C().vamos, { x: nombreDe(this.b.f.yo.m) }), 700);
+    const bola = await new Promise((r) => {
+      tr.on('animationupdate', (an, fr) => { if (fr.index === 4) r(this.add.sprite(tr.x + 18 * this.k, tr.y - 70 * this.k, 'an_taronja_vuelo', 0).setDepth(15).play('taronja_vuelo')); });
+      tr.play(key);
+    });
+    tr.once('animationcomplete', () => this.tweens.add({ targets: tr, x: -80, duration: 300, onComplete: () => tr.destroy() }));
+    await this.vuelo(bola, this.meX + 10, this.meY - 30 * this.k, 380, 40);
+    bola.stop();
+    await this.playAnim(bola, 'taronja_abre');
+    bola.destroy();
+    await vamos;
     this.appear(this.meSpr);
     this.boxes('yo', true);
     this.cry(this.b.f.yo.m);
@@ -372,6 +405,7 @@ export default class AvBattleScene extends Phaser.Scene {
     switch (e.t) {
       case 'msg': {
         let k = e.k;
+        if ((k === 'sube' || k === 'baja') && e.lado) this.fxStat(k === 'sube' ? 'subir_stat' : 'bajar_stat', e.lado);
         await this.msg(tx(c[k] || k, v), 1100);
         break;
       }
@@ -379,12 +413,16 @@ export default class AvBattleScene extends Phaser.Scene {
         const k = e.lado === 'yo' ? 'usa' : this.opts.tipo === 'salvaje' ? 'usaSalvaje' : 'usaRival';
         await this.msg(tx(c[k], v), 650);
         await this.lunge(e.lado);
+        this.ultimo = { a: e.a, lado: e.lado, hecho: false };
         break;
       }
       case 'dano': {
         const l = this.lado(e);
         if (e.k) await this.msg(tx(c[e.k], v), 800);
         if (l) {
+          // el golpe de un ataque: su efecto encima del que lo recibe (efectos/<tipo>.png)
+          const u = this.ultimo;
+          if (!e.k && u && !u.hecho && u.lado !== l) { u.hecho = true; await this.fxAtaque(u.a, l); }
           if (e.n > 0) { (l === 'el' ? sfx.hitFoe : sfx.hitMe)(); await this.flash(l === 'el' ? this.foeSpr : this.meSpr); }
           await this.hp(l, e.m.ps);
         }
@@ -392,7 +430,7 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       case 'cura': {
         const l = this.lado(e);
-        if (l) await this.hp(l, e.m.ps);
+        if (l) { this.fxStat('curar', l); await this.hp(l, e.m.ps); }
         if (e.objeto) await this.msg(tx(c.cura, { x: nombreDe(e.m), n: e.n }), 900);
         else if (e.k) await this.msg(tx(c[e.k], v), 900);
         break;
@@ -466,6 +504,40 @@ export default class AvBattleScene extends Phaser.Scene {
     }
   }
 
+  // ---------- efectos (public/assets/efectos/) ----------
+
+  centro(l) {
+    const spr = l === 'el' ? this.foeSpr : this.meSpr;
+    return [spr.x, spr.y - spr.displayHeight * 0.45];
+  }
+
+  // tira de 4 fotogramas de 64×64; los de proyectil (fuego, agua, petardo) viajan los 2 primeros del atacante al defensor
+  async fxAtaque(aId, l) {
+    const t = String(ataque(aId)?.tipo || 'normal').toLowerCase();
+    const key = this.textures.exists(`fx_${t}`) ? `fx_${t}` : 'fx_golpe';
+    const [x, y] = this.centro(l);
+    const sp = this.add.sprite(x, y, key, 0).setDepth(8).setScale(this.k * 1.25);
+    if (['fuego', 'agua', 'petardo'].includes(t)) {
+      const [x0, y0] = this.centro(l === 'el' ? 'yo' : 'el');
+      sp.setPosition(x0, y0);
+      await new Promise((r) => this.tweens.add({ targets: sp, x, y, duration: 260, onUpdate: (tw) => sp.setFrame(tw.progress < 0.5 ? 0 : 1), onComplete: r }));
+      for (const f of [2, 3]) { sp.setFrame(f); await this.wait(100); }
+      sp.destroy();
+      return;
+    }
+    await new Promise((r) => { sp.once('animationcomplete', r); sp.play(key); });
+    sp.destroy();
+  }
+
+  // curar (PS que suben), subir_stat (flechas rojas) y bajar_stat (flechas azules): suben o bajan parpadeando
+  fxStat(key, l) {
+    const [x, y] = this.centro(l);
+    const dy = key === 'bajar_stat' ? 14 : -14;
+    const im = this.add.image(x, y - dy / 2, `fx_${key}`).setDepth(8).setScale(this.k);
+    this.tweens.add({ targets: im, y: y + dy / 2, duration: 650, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: im, alpha: 0.25, duration: 110, yoyo: true, repeat: 2, onComplete: () => this.tweens.add({ targets: im, alpha: 0, duration: 120, onComplete: () => im.destroy() }) });
+  }
+
   lunge(l) {
     const spr = l === 'el' ? this.foeSpr : this.meSpr;
     const dx = l === 'el' ? -14 : 14;
@@ -516,40 +588,67 @@ export default class AvBattleScene extends Phaser.Scene {
     await this.msg(tx(c.noAprende, { x: nombreDe(m), a: nom }), 1000);
   }
 
-  // la Taronja vuela, el bicho se mete dentro, se mueve 1-3 veces y... ¡Capturat! (o se escapa)
-  async ball(e) {
-    const O = AV.reglas.objetos[e.bola];
-    const ball = this.add.image(this.meX + 20, this.meY - 60, O.grande).setScale(0.28).setDepth(15);
-    const tx0 = this.foeX, ty0 = this.foeY - 40 * this.k;
-    await new Promise((r) => this.tweens.add({
-      targets: ball, x: tx0, duration: 520, onComplete: r,
-      onUpdate: (tw) => { const p = tw.progress; ball.y = Phaser.Math.Linear(this.meY - 60, ty0, p) - Math.sin(p * Math.PI) * 70; ball.angle = p * 540; },
+  // el prota de espaldas lanza (entrenadores/prota_*_lanza.png, 5 fotogramas; en el 4º sale la naranja).
+  // Devuelve la Taronja girando (anim/taronja_vuelo) en la mano, ya en la escena.
+  async lanzar(desde = true) {
+    const key = `lanza_${av.prota?.sexo === 'chica' ? 'chica' : 'chico'}`;
+    const px = Math.max(30, this.meX - 46);
+    const tr = this.add.sprite(px, this.meY + 6, key, 0).setOrigin(0.5, 1).setScale(this.k).setDepth(7);
+    if (desde) await new Promise((r) => this.tweens.add({ targets: tr, x: { from: -60, to: px }, duration: 320, ease: 'Cubic.easeOut', onComplete: r }));
+    const bola = await new Promise((r) => {
+      tr.on('animationupdate', (an, fr) => {
+        if (fr.index !== 4) return;
+        r(this.add.sprite(tr.x + 18 * this.k, tr.y - 70 * this.k, 'an_taronja_vuelo', 0).setDepth(15).play('taronja_vuelo'));
+      });
+      tr.play(key);
+    });
+    tr.once('animationcomplete', () => this.tweens.add({ targets: tr, x: -80, duration: 300, delay: 150, onComplete: () => tr.destroy() }));
+    return bola;
+  }
+
+  // vuelo en parábola hasta (x, y)
+  vuelo(bola, x, y, ms = 520, alto = 70) {
+    const x0 = bola.x, y0 = bola.y;
+    return new Promise((r) => this.tweens.addCounter({
+      from: 0, to: 1, duration: ms, onComplete: r,
+      onUpdate: (tw) => { const p = tw.getValue(); bola.setPosition(Phaser.Math.Linear(x0, x, p), Phaser.Math.Linear(y0, y, p) - Math.sin(p * Math.PI) * alto); },
     }));
+  }
+
+  playAnim(sp, key) { return new Promise((r) => { sp.once('animationcomplete', r); sp.play(key); }); }
+
+  // la Taronja vuela, se abre y absorbe al bicho, cae, tiembla 1-3 veces y... ¡capturado! (o revienta y se escapa)
+  async ball(e) {
+    const bola = await this.lanzar();
+    const tx0 = this.foeX, ty0 = this.foeY - 40 * this.k;
+    await this.vuelo(bola, tx0, ty0);
+    bola.stop();
     beep(880, 0.06);
-    // el bicho entra en la naranja
-    this.foeSpr.setTintFill(0xffffff);
-    await new Promise((r) => this.tweens.add({ targets: this.foeSpr, scale: 0.05, y: ty0 + 10, duration: 300, onComplete: r }));
+    // se abre con luz naranja y el bicho entra
+    this.foeSpr.setTintFill(0xffcf3f);
+    this.tweens.add({ targets: this.foeSpr, scale: 0.05, y: ty0 + 6, duration: 320 });
+    await this.playAnim(bola, 'taronja_abre');
     this.foeSpr.setVisible(false);
-    await new Promise((r) => this.tweens.add({ targets: ball, y: this.foeY - 14, angle: 0, duration: 260, ease: 'Bounce.easeOut', onComplete: r }));
+    bola.setTexture('an_taronja_tiembla', 1);
+    await new Promise((r) => this.tweens.add({ targets: bola, y: this.foeY - 16, duration: 280, ease: 'Bounce.easeOut', onComplete: r }));
     for (let i = 0; i < e.meneos; i++) {
-      await this.wait(380);
+      await this.wait(360);
       beep(330, 0.05, 'triangle', 0.05);
-      await new Promise((r) => this.tweens.add({ targets: ball, angle: { from: 0, to: i % 2 ? 22 : -22 }, duration: 120, yoyo: true, onComplete: r }));
+      await this.playAnim(bola, 'taronja_tiembla');
     }
-    await this.wait(380);
+    await this.wait(360);
     const c = C();
     if (e.ok) {
       sfx.fanfare();
-      for (let i = 0; i < 6; i++) {
-        const s = this.add.rectangle(ball.x, ball.y - 6, 3, 3, 0xffcf3f).setDepth(16);
-        this.tweens.add({ targets: s, x: ball.x + Math.cos(i) * 24, y: ball.y - 6 + Math.sin(i) * 18, alpha: 0, duration: 500 });
-      }
-      ball.setTint(0xbbbbbb);
+      await this.playAnim(bola, 'taronja_exito');
+      bola.setTexture('an_taronja_tiembla', 1).setTint(0xbbbbbb);
       await this.msg(tx(c.capturado, { x: nombreDe(e.m) }), 1500);
       this.caught = e.m;
     } else {
-      ball.destroy();
-      this.foeSpr.clearTint().setVisible(true).setScale(this.k).setPosition(this.foeX, this.foeY);
+      this.foeSpr.clearTint().setVisible(true).setScale(this.k * 0.2).setPosition(this.foeX, this.foeY);
+      this.tweens.add({ targets: this.foeSpr, scale: this.k, duration: 260, ease: 'Back.easeOut' });
+      await this.playAnim(bola, 'taronja_falla');
+      bola.destroy();
       this.cry(e.m);
       await this.msg(c.escapa[Math.min(c.escapa.length - 1, Math.max(0, e.meneos - 1))], 1000);
     }
@@ -624,11 +723,14 @@ export default class AvBattleScene extends Phaser.Scene {
   async evolve(m) {
     const c = C();
     const antes = nombreDe(m), antesId = m.id;
-    const bg = this.add.rectangle(0, 0, W, H, 0x000000).setOrigin(0).setDepth(100);
-    const yC = Math.round(this.ty * 0.62);
-    const a = this.add.image(W / 2, yC, `b_frente_${antesId}`).setOrigin(0.5, 1).setDepth(101);
+    // escenas/evolucion_fondo.png: el bicho en el centro, sobre la plataforma
+    const bg = this.add.rectangle(0, 0, W, H, 0x1a1040).setOrigin(0).setDepth(15);
+    const fondo = cover(this, 'esc_evolucion_fondo', { y: 0, h: this.ty }).setDepth(16);
+    const s = fondo.displayHeight / 213;
+    const yC = Math.round(this.ty - (213 - 184) * s);
+    const a = this.add.image(W / 2, yC, `b_frente_${antesId}`).setOrigin(0.5, 1).setDepth(17);
     const nuevoId = especie(antesId).evoluciona_a;
-    const b = this.add.image(W / 2, yC, `b_frente_${nuevoId}`).setOrigin(0.5, 1).setDepth(101).setVisible(false);
+    const b = this.add.image(W / 2, yC, `b_frente_${nuevoId}`).setOrigin(0.5, 1).setDepth(17).setVisible(false);
     await this.msg(tx(c.evoluciona, { x: antes }), 1200);
     // parpadeo en blanco, cada vez más rápido
     a.setTintFill(0xffffff); b.setTintFill(0xffffff);
@@ -644,7 +746,7 @@ export default class AvBattleScene extends Phaser.Scene {
     capturado(m.id);
     sfx.fanfare();
     await this.msg(tx(c.evolucionado, { x: antes, y: especie(m.id).nombre }), 1800);
-    bg.destroy(); a.destroy(); b.destroy();
+    bg.destroy(); fondo.destroy(); a.destroy(); b.destroy();
   }
 
   // ---------- bucle ----------

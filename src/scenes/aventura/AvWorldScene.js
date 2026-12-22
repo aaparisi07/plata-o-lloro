@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
-import { sfx } from '../../systems/sfx.js';
+import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { standFrame } from '../BootScene.js';
 import { readMap } from '../../systems/avmapa.js';
@@ -9,7 +9,7 @@ import { crearBicho, especie } from '../../systems/bichos.js';
 import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, regalarInicial, curarTodo,
 } from '../../systems/aventura.js';
-import { U, say, say1, prota } from './avui.js';
+import { U, say, say1, prota, tx } from './avui.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -34,6 +34,9 @@ export default class AvWorldScene extends Phaser.Scene {
     window.__av = av; // para depurar desde la consola, como __state
     const def = AV.mapas.mapas[av.mapa];
     this.def = def;
+    // el lugar del mapa del móvil queda visitado
+    const lugar = Object.entries(AV.mapaMovil.lugares).find(([, l]) => l.mapas.includes(av.mapa))?.[0];
+    if (lugar && !av.lugares.includes(lugar)) av.lugares.push(lugar);
     this.M = readMap(def, AV.mapas);
     if (av.x == null) {
       const [x, y, d] = def.inicio || [Math.floor(this.M.W / 2), this.M.H - 2, 'up'];
@@ -91,6 +94,15 @@ export default class AvWorldScene extends Phaser.Scene {
       if (o.id === 'mesaIniciales') this.mesaIniciales(img);
       if (o.on) (this.enciende ||= []).push([img, o.on]); // candelabros: se encienden con las luces del gimnasio
     }
+    // animaciones del mapa (anim/): flores en bucle y la máquina de curar del mostrador de Cis
+    for (const a of this.def.animados || []) {
+      if (a.anim === 'centro_curar') {
+        this.maquina = this.add.sprite(a.px, a.py, 'an_centro_curar', 0).setOrigin(0.5, 1).setDepth(a.py + 10);
+        continue;
+      }
+      const sp = this.add.sprite(a.x * T, (a.y + 1) * T, `an_${a.anim}`, 0).setOrigin(0, 1).setDepth(-8);
+      sp.play({ key: a.anim, startFrame: (a.x * 7 + a.y * 3) % 4 });
+    }
     for (const [x, y] of M.trees) this.add.image(x * T + T / 2, (y + 1) * T + 2, 'objetos/arbol').setOrigin(0.5, 1).setDepth((y + 1) * T);
     // puertas del gimnasio (oscuras hasta que se abren)
     this.gates = this.add.graphics().setDepth(-9);
@@ -144,6 +156,12 @@ export default class AvWorldScene extends Phaser.Scene {
     for (const e of this.def.entrenadores || []) {
       const E = AV.entrenadores.entrenadores[e.id];
       add({ kind: 'trainer', id: e.id, E, x: e.x, y: e.y, dir: e.dir, spriteId: E.sprite });
+    }
+    // objetos brillando en el suelo (se cogen con A, una vez)
+    for (const o of this.def.suelo || []) {
+      if (av.flags[`cogido_${o.id}`]) continue;
+      const sprite = this.add.sprite(o.x * T + T / 2, (o.y + 1) * T, 'an_objeto_suelo', 0).setOrigin(0.5, 1).play('objeto_suelo');
+      this.actors.push({ kind: 'item', def: o, x: o.x, y: o.y, sprite });
     }
     // Marz en su gimnasio
     if (this.def.marz) {
@@ -253,6 +271,11 @@ export default class AvWorldScene extends Phaser.Scene {
     sfx.page();
     this.busy = true;
     const dest = AV.mapas.mapas[p.a];
+    // la puerta se abre al entrar en un edificio
+    if (this.def.exterior && !dest.exterior && p.dir === 'up') {
+      const d = this.add.sprite(av.x * T, av.y * T, 'an_puerta', 0).setOrigin(0, 1).setDepth(this.player.depth + 1);
+      await new Promise((r) => { d.once('animationcomplete', r); d.play('puerta'); });
+    }
     Object.assign(av, { mapa: p.a, x: p.ax, y: p.ay, dir: p.dirLlegada || av.dir });
     // se guarda solo al entrar en un edificio
     if (!dest.exterior) guardar();
@@ -277,9 +300,11 @@ export default class AvWorldScene extends Phaser.Scene {
       if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
     }
     if (this.checkTrainers()) return;
-    // hierba alta
+    // hierba alta (se mueve al pisarla)
     const g = this.M.grass[av.y * this.M.W + av.x];
     if (g && this.walked) {
+      const h = this.add.sprite(av.x * T, (av.y + 1) * T, 'an_hierba_pisada', 0).setOrigin(0, 1).setDepth(this.player.depth + 1);
+      h.play('hierba_pisada').once('animationcomplete', () => h.destroy());
       const Z = AV.encuentros[av.mapa]?.[g];
       if (Z && Math.random() < Z.prob) this.wild(Z);
     }
@@ -322,6 +347,7 @@ export default class AvWorldScene extends Phaser.Scene {
   async talkTo(a) {
     this.busy = true;
     if (a.kind === 'marz') { await this.talkMarz(); return; }
+    if (a.kind === 'item') { await this.coger(a); return; }
     this.face(a);
     if (a.kind === 'trainer') {
       const L = U.entrenadores[a.id];
@@ -356,6 +382,29 @@ export default class AvWorldScene extends Phaser.Scene {
     this.scene.bringToTop(key);
   }
 
+  async coger(a) {
+    const o = a.def;
+    addObjeto(o.objeto, o.n || 1);
+    setFlag(`cogido_${o.id}`);
+    a.sprite.destroy();
+    this.actors = this.actors.filter((x) => x !== a);
+    sfx.fanfare();
+    await this.talk([['', tx(U.eventos.encontrado, { o: U.objetos[o.objeto].nombre, n: o.n || 1 })]]);
+  }
+
+  // la máquina de horchata se llena con tantas Taronjas como bichos llevas, brilla y se vacía
+  async maquinaCurar() {
+    const m = this.maquina;
+    if (!m) { this.cameras.main.flash(500, 255, 255, 255); return; }
+    const n = Math.min(6, av.equipo.length);
+    for (let i = 1; i <= n; i++) { m.setFrame(i); beep(520 + i * 60, 0.06, 'square', 0.04); await new Promise((r) => this.time.delayedCall(260, r)); }
+    for (let i = 0; i < 4; i++) { m.setTint(i % 2 ? 0xffffff : 0xa8ffb8); await new Promise((r) => this.time.delayedCall(150, r)); }
+    m.clearTint();
+    this.cameras.main.flash(300, 255, 255, 255);
+    await new Promise((r) => this.time.delayedCall(300, r));
+    m.setFrame(0);
+  }
+
   async cis() {
     const C = U.centro;
     await say(this, C.hola);
@@ -364,9 +413,9 @@ export default class AvWorldScene extends Phaser.Scene {
       curarTodo();
       av.centro = { mapa: 'centro' };
       guardar(); // autoguardado al curar
-      this.cameras.main.flash(500, 255, 255, 255);
+      await this.maquinaCurar();
       sfx.fanfare();
-      await new Promise((res) => this.time.delayedCall(700, res));
+      await new Promise((res) => this.time.delayedCall(400, res));
       await this.talk(C.fin);
     } else await this.talk(C.adios);
   }
@@ -444,8 +493,9 @@ export default class AvWorldScene extends Phaser.Scene {
 
   exclaim(sprite) {
     sfx.notif();
-    const t = addText(this, sprite.x, sprite.y - 34, '!', COLORS.acc, 16).setOrigin(0.5, 1).setDepth(9700);
-    this.tweens.add({ targets: t, y: t.y - 4, yoyo: true, duration: 140, onComplete: () => this.time.delayedCall(300, () => t.destroy()) });
+    // ui/emotes/emote_exclamacion: sale de golpe encima de la cabeza
+    const t = this.add.image(sprite.x, sprite.y - 32, 'emote_exclamacion').setOrigin(0.5, 1).setDepth(9700).setScale(0.2);
+    this.tweens.add({ targets: t, scale: 1, y: t.y - 3, duration: 160, ease: 'Back.easeOut', onComplete: () => this.time.delayedCall(520, () => t.destroy()) });
   }
 
   // ¿te ve algún entrenador? (en línea recta, hasta su 'vista', sin nada en medio)

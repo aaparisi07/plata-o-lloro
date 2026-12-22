@@ -18,7 +18,7 @@ export function nuevaPartida(R, { sexo, nombre }) {
     mapa: 'casa', x: null, y: null, dir: 'down',
     equipo: [], trastero: [],
     bolsa: {}, plata: R.inicio.plata,
-    medallas: [], flags: {}, vencidos: [],
+    medallas: [], lugares: [], flags: {}, vencidos: [],
     vistos: [], capturados: [],
     centro: { mapa: 'centro' },
     gimnasio: 0, // tramo del gimnasio de Marz (0, 1, 2; 3 = ya le has hablado la última vez)
@@ -39,7 +39,7 @@ export function valida(s) {
 
 // partidas de versiones anteriores: aquí se irán añadiendo los cambios de formato
 function migrar(s) {
-  s.medallas ||= []; s.vencidos ||= []; s.vistos ||= []; s.capturados ||= []; s.bolsa ||= {};
+  s.medallas ||= []; s.lugares ||= []; s.vencidos ||= []; s.vistos ||= []; s.capturados ||= []; s.bolsa ||= {};
   s.segundos ||= 0; s.gimnasio ||= 0; s.centro ||= { mapa: 'centro' };
   s.v = VERSION;
   return s;

@@ -29,6 +29,7 @@ export function preloadKit(scene) {
   for (const t of TIPOS) once(`tipo_${t}`, () => L.image(`tipo_${t}`, `ui/tipos/${t}.png`));
   for (const e of ESTADOS) once(`est_${e}`, () => L.image(`est_${e}`, `ui/tipos/est_${e}.png`));
   for (const m of MEDALLAS) once(`medalla_${m}`, () => L.image(`medalla_${m}`, `objetos/items/medalla_${m}.png`));
+  once('objetos/items/mobil', () => L.image('objetos/items/mobil', 'objetos/items/mobil.png'));
   once('emote_exclamacion', () => L.image('emote_exclamacion', 'ui/emotes/emote_exclamacion.png'));
   for (const k of ['fondo', 'fondo_2x', 'logo']) once(`tit_${k}`, () => L.image(`tit_${k}`, `titulo/${k}.png`));
   for (const k of ['intro_casal', 'intro_plaza', 'intro_casal_2x', 'intro_plaza_2x', 'tienda_fondo', 'evolucion_fondo']) once(`esc_${k}`, () => L.image(`esc_${k}`, `escenas/${k}.png`));

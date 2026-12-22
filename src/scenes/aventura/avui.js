@@ -57,6 +57,17 @@ export function makeAnims(scene) {
     });
   }
   makeKitAnims(scene);
+  // icono de la app del carnet (no hay app_carnet en el kit): un carnet pequeñito
+  if (!scene.textures.exists('av_app_carnet')) {
+    const g = scene.make.graphics({ add: false });
+    g.fillStyle(0x7a3a12).fillRoundedRect(0, 3, 24, 18, 3);
+    g.fillStyle(0xfbeed0).fillRoundedRect(1, 4, 22, 16, 2);
+    g.fillStyle(0xe8701e).fillRect(1, 4, 22, 4);
+    g.fillStyle(0xf08a2a).fillCircle(7, 13, 3);
+    g.fillStyle(0x8a6a4a).fillRect(12, 11, 8, 1).fillRect(12, 14, 8, 1).fillRect(12, 17, 6, 1);
+    g.generateTexture('av_app_carnet', 24, 24);
+    g.destroy();
+  }
   // brillo de 4 puntas (la naranja del logo)
   if (!scene.textures.exists('av_brillo')) {
     const g = scene.make.graphics({ add: false });
