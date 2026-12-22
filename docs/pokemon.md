@@ -120,3 +120,26 @@ Objetivo: 100–150, por tandas. Sprites: frente y espalda (96×96) e icono; se 
 | 20 | Abelleta → Abellot | Bicho-Volador | Abeja de la miel |
 
 Sprites de frente: public/assets/bichos/frente/<id>.png (96×96, transparentes, apoyados abajo). Se generan con assets_src/bichos/bich.py a partir de las imágenes de Copilot de assets_src/bichos/originales/.
+
+### 6.4 Tanda 3 (viajes y legendarios)
+| # | Línea | Tipo | Dónde |
+|---|---|---|---|
+| 1 | Vaqueta → Vacona | Normal-Tierra | Asturias |
+| 2 | Sidreta → Sidrot | Agua | Asturias (escanciar) |
+| 3 | Osset → Ós Bru | Lucha-Tierra | Asturias |
+| 4 | Fabeta → Fabada | Huerta-Fuego | Asturias |
+| 5 | Gaiteta → Gaitot | Sonido | Asturias |
+| 6 | Nanet → Nan de Bronze | Ninot-Tierra | Breslavia (enanitos) |
+| 7 | Pierogi → Pierogot | Normal-Fuego | Breslavia |
+| 8 | Ensaïmadeta → Ensaïmada | Normal | Mallorca |
+| 9 | Sobrassada | Fuego | Mallorca |
+| 10 | Sargantana → Sargantanot | Huerta-Tierra | Baleares (lagartija) |
+| 11 | Sombrilleta → Sombrillot | Normal-Volador | Playas (Cullera, Benidorm) |
+
+**Legendarios** (uno de cada, no evolucionan):
+| Nombre | Tipo | Dónde |
+|---|---|---|
+| Micalet | Sonido-Tierra | La Catedral, tras la Liga |
+| Senyora de l'Albufera | Agua-Huerta | La Albufera al atardecer |
+| Tirant | Lucha-Normal | Evento especial |
+| Dama d'Elx | Ninot-Tierra | Escondida (tras derrotar a Marz) |
