@@ -17,3 +17,4 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | escudo_falla.png | 37×64 | Escudo de la falla en grande, para mostrarlo al hablar en el casal o en pantallas. |
 | estanco.png | 143×83 | Estanco "TABACOS" (rojo, con la T) y al lado Humonnos (amarillo, con el mono). Motos aparcadas y farola. |
 | friends.png | 143×92 | Fachada verde, letrero amarillo "FRIEND'S" en rojo, torre de cerveza, persiana con grafiti, terraza blanca y palmera. |
+| club_birra.png | 143×92 | El Club de la Birra (sustituye al Hookah en el Cedro). Fachada negra con triángulos, letrero "CLUB DE LA BIRRA" con letras estrechas, sillas azules. |
