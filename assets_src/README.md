@@ -52,3 +52,9 @@ Hojas de 48×128: 3 columnas de 16 px (quieto, paso 1, paso 2) × 4 filas de 32 
 Generados con `assets_src/personajes/render.py` (muñeco base en `base.py` + modificadores por personaje; los colores y rasgos de cada uno están en `alex_jose.py`, `alvarito.py`, `greg.py`, `felix.py`, `resto.py`).
 Hechos: alex, alvarito, ra, villa, juan, cis, joseja, gregor, felix, javi, erika, sonia, fran (vestido de fallero), marta, claudia (sonia actualizada), sara, marz, sandra (villa actualizado: rubio platino). Falta el resto de NPCs.
 `carrito.png` (16×64): carrito de bebé de Joseja, 4 filas de 16 px (abajo, izquierda, derecha, arriba). Va una casilla por delante de Joseja en la dirección en la que anda.
+
+### NPCs
+| Archivo | Notas |
+|---|---|
+| fu.png, santi.png, sam.png, camarera.png, estanquero.png | 48×128, mismo formato que los personajes |
+| borja.png | **72×192** (frames de 24×48, 1,5× más grande). Ancla por los pies. |

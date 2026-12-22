@@ -325,3 +325,28 @@ def velo(g,d):
         for y in range(10,19):
             for x in (2,13):
                 if g[y][x]=='.': g[y][x]='W'
+
+def calvo(g,d):
+    """Cabeza rapada: el pelo pasa a piel (con brillo arriba)."""
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] in 'Hl': g[y][x]='S' if not (d=='up' and y>12) else 's'
+    if d!='up': 
+        for x in range(6,9):
+            if g[6][x]=='S' or g[7][x]=='S': pass
+def delantal(g,d):
+    """Delantal negro de camarera."""
+    if d in ('down','left'):
+        for y in range(19,26):
+            for x in range(5,11):
+                if g[y][x] in 'TtPp': g[y][x]='n'
+def coleta(g,d):
+    """Coleta alta."""
+    if d=='up':
+        for y in range(12,19):
+            for x in (7,8):
+                g[y][x]='H'
+    elif d=='left':
+        for y in range(9,16):
+            if g[y][3] in '.O': g[y][3]='H'
+            if g[y][2]=='.': g[y][2]='O'
