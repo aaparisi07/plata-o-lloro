@@ -9,3 +9,4 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | Archivo | Tamaño | Notas |
 |---|---|---|
 | mini_rioja.png | 112×112 | Perspectiva 3/4 con lateral derecho visible. Letrero "MINI RIOJA" en blanco. |
+| chino_carpa.png | 139×87 | Misma perspectiva. Letrero "CHINO CARPA" en blanco. Terraza con toldo granate, palomas. |
