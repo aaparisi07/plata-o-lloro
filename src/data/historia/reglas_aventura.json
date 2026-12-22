@@ -116,14 +116,16 @@
       "bola": 1.5,
       "precio": 60,
       "icono": "objetos/bolas/mandarina",
-      "grande": "objetos/bolas/mandarina_grande"
+      "grande": "objetos/bolas/mandarina_grande",
+      "desde": 2
     },
     "llimona": {
       "tipo": "bola",
       "bola": 2,
       "precio": 120,
       "icono": "objetos/bolas/llimona",
-      "grande": "objetos/bolas/llimona_grande"
+      "grande": "objetos/bolas/llimona_grande",
+      "desde": 5
     },
     "taronja_dor": {
       "tipo": "bola",
@@ -153,16 +155,62 @@
       "tipo": "metro",
       "precio": 50,
       "icono": "objetos/items/bitllet_metro"
+    },
+    "bunyol": {
+      "tipo": "cura",
+      "ps": 120,
+      "precio": 150,
+      "desde": 3,
+      "icono": "objetos/items/bunyol"
+    },
+    "coca_llanda": {
+      "tipo": "cura",
+      "ps": 9999,
+      "precio": 300,
+      "desde": 5,
+      "icono": "objetos/items/coca_llanda"
+    },
+    "cremaet": {
+      "tipo": "revive",
+      "ps": 0.5,
+      "precio": 200,
+      "desde": 2,
+      "icono": "objetos/items/cremaet"
+    },
+    "paella": {
+      "tipo": "revive",
+      "ps": 1,
+      "precio": 0,
+      "icono": "objetos/items/paella"
+    },
+    "antimosquits": {
+      "tipo": "repelente",
+      "pasos": 100,
+      "precio": 35,
+      "icono": "objetos/items/antimosquits"
+    },
+    "kebab": {
+      "tipo": "cura",
+      "ps": 80,
+      "precio": 100,
+      "icono": "av_kebab"
     }
   },
   "tienda": {
     "estanco": [
       "taronja",
+      "mandarina",
+      "llimona",
       "horchata",
       "farto",
+      "bunyol",
+      "coca_llanda",
       "agua_valencia",
+      "cremaet",
+      "antimosquits",
       "bitllet_metro"
-    ]
+    ],
+    "_info": "Lo que vende el estanco. Cada objeto sale cuando tienes las medallas de su 'desde' (aventura-mundo.md §6)."
   },
   "inicio": {
     "nivelInicial": 5,
@@ -253,5 +301,6 @@
   "brillante": {
     "_info": "Probabilidad de que un bicho salvaje salga brillante (otros colores, destello al salir y una estrellita junto al nombre). Para probar: ?brillante=1 en la dirección.",
     "prob": 0.005
-  }
+  },
+  "_info_objetos": "cura (ps), estado, bola, revive (ps = fracción de los PS máximos: 0,5 el Cremaet, 1 la Paella), repelente (pasos sin bichos salvajes), metro. desde = medallas que hacen falta para que lo venda el estanco."
 }

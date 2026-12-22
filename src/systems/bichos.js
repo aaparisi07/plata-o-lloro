@@ -347,7 +347,11 @@ export function sacar(b, i) {
 export function usarObjeto(b, id, en, ev) {
   const O = R().objetos[id];
   const m = b.equipo[en];
-  if (O.tipo === 'cura') {
+  if (O.tipo === 'revive') {
+    // Cremaet (mitad de PS) y Paella (todos): solo a los que están KO
+    m.ps = Math.max(1, Math.ceil(maxPs(m) * O.ps)); m.estado = null; m.sueno = 0;
+    ev.push({ t: 'cura', m, lado: null, n: m.ps, objeto: id });
+  } else if (O.tipo === 'cura') {
     const antes = m.ps;
     m.ps = Math.min(maxPs(m), m.ps + O.ps);
     ev.push({ t: 'cura', m, lado: m === b.f.yo.m ? 'yo' : null, n: m.ps - antes, objeto: id });

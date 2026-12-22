@@ -528,18 +528,29 @@ export class AvBagScene extends AvList {
       this.close({ id: k });
       return;
     }
+    // Antimosquits: sin bichos salvajes durante unos pasos (fuera del combate)
+    if (O.tipo === 'repelente') {
+      this.busy = true;
+      if (this.d.modo === 'combate') { await say1(this, U.mochila.soloFuera); this.busy = false; return; }
+      quitaObjeto(k);
+      av.flags.repelente = O.pasos;
+      await say1(this, tx(U.mochila.repelente, { o: U.objetos[k].nombre, n: O.pasos }));
+      this.busy = false;
+      this.draw();
+      return;
+    }
     // curas: en quién
     this.busy = true;
     const en = await new Promise((res) => { this.scene.launch('AvParty', { modo: 'usar', onClose: res }); this.scene.bringToTop('AvParty'); });
     this.busy = false;
     if (en == null) return;
     const m = av.equipo[en];
-    const sirve = O.tipo === 'cura' ? vivo(m) && m.ps < maxPs(m) : !!m.estado;
+    const sirve = O.tipo === 'revive' ? !vivo(m) : O.tipo === 'cura' ? vivo(m) && m.ps < maxPs(m) : !!m.estado;
     if (!sirve) { this.busy = true; await say1(this, U.mochila.noHace); this.busy = false; return; }
     if (this.d.modo === 'combate') { this.close({ id: k, en }); return; }
     quitaObjeto(k);
     this.busy = true;
-    if (O.tipo === 'cura') { const n = Math.min(O.ps, maxPs(m) - m.ps); m.ps += n; await say1(this, tx(U.mochila.curado, { x: nombreDe(m), n })); } else { m.estado = null; m.sueno = 0; await say1(this, tx(U.mochila.limpio, { x: nombreDe(m) })); }
+    if (O.tipo === 'revive') { m.ps = Math.max(1, Math.ceil(maxPs(m) * O.ps)); m.estado = null; await say1(this, tx(U.mochila.revive, { x: nombreDe(m) })); } else if (O.tipo === 'cura') { const n = Math.min(O.ps, maxPs(m) - m.ps); m.ps += n; await say1(this, tx(U.mochila.curado, { x: nombreDe(m), n })); } else { m.estado = null; m.sueno = 0; await say1(this, tx(U.mochila.limpio, { x: nombreDe(m) })); }
     this.busy = false;
     this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
     this.draw();
@@ -590,7 +601,8 @@ export class AvShopScene extends AvList {
   constructor() { super('AvShop'); }
   create() {
     const S = U.tienda;
-    this.list = AV.reglas.tienda.estanco;
+    // lo que vende depende de las medallas ('desde' en reglas_aventura.json > objetos)
+    this.list = AV.reglas.tienda.estanco.filter((k) => (AV.reglas.objetos[k].desde || 0) <= av.medallas.length);
     this.qty = 1;
     this.add.rectangle(0, 0, W, H, 0xfbeed0).setOrigin(0);
     // escenas/tienda_fondo.png: la lista va en la franja crema de la izquierda (105 px del dibujo)
