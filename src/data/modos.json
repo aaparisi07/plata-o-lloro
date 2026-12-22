@@ -23,7 +23,7 @@
       { "id": "bus", "name": "Bus fallero", "record": "max", "unit": "{n} puntos" },
       { "id": "i20", "name": "Aparcar i20", "record": "max", "unit": "{n} puntos" },
       { "id": "maraton", "name": "Media maratón", "record": "min", "unit": "{t}" },
-      { "id": "pasapalabra", "name": "Pasapalabra", "soon": true }
+      { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} aciertos" }
     ],
     "elige": "¿Con quién juegas?",
     "jugar": "JUGAR",

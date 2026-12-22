@@ -15,6 +15,8 @@ export function recordText(g) {
   const r = save.records[g.id];
   if (r == null || (typeof r === 'object' && r.time == null)) return T.sinRecord;
   if (g.record === 'min') return fmt(g.unit, { t: marca(r) });
+  // Pasapalabra: aciertos, y los segundos que sobraron en los decimales (desempate)
+  if (g.record === 'rosco') { const n = Math.floor(r); return fmt(g.unit, { n, t: Math.round((r - n) * 1000) }); }
   return fmt(g.unit, { n: r });
 }
 

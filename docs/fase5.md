@@ -89,7 +89,7 @@ Precios y textos en `estanco.json`.
 | ~~Carrera de Mario Kart~~ | **Quitada del menú** (5.2). |
 | **Aparcar el i20** | Nuevo (5.3). |
 | **Media maratón** | Nuevo (5.4). |
-| **Pasapalabra** | En gris: "Próximamente". |
+| **Pasapalabra** | Nuevo: el rosco de 23 letras con las preguntas del grupo, 150 s. Reglas, pantalla y récord en `docs/minijuegos.md`, sección 5. |
 
 En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
 

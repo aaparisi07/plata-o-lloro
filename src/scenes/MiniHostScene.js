@@ -79,7 +79,8 @@ export default class MiniHostScene extends Phaser.Scene {
       return;
     }
     if (g === 'paella' || g === 'bus') { this.mapGame(g, me); return; }
-    if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); }
+    if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); return; }
+    if (g === 'pasapalabra') { this.finish(await this.play('Pasapalabra', { me })); }
   }
 
   // paella y bus se juegan en el mapa de la falla (fallaWorld.js), sin rivales ni combates
@@ -138,6 +139,6 @@ export default class MiniHostScene extends Phaser.Scene {
 }
 
 // los minijuegos del menú arrancan aquí
-['truc', 'futbolin', 'rondas', 'paella', 'bus', 'i20', 'maraton'].forEach((id) => {
+['truc', 'futbolin', 'rondas', 'paella', 'bus', 'i20', 'maraton', 'pasapalabra'].forEach((id) => {
   LAUNCHERS[id] = (scene) => scene.scene.start('MiniHost', { game: id });
 });
