@@ -10,6 +10,7 @@ import { phoneRows } from '../systems/falla.js';
 import { itemDef, usableOnMap } from '../systems/shop.js';
 import { cromos, cromoName, owned, ownedCount, repes, hasSprite, drawCromoIcon } from '../systems/album.js';
 import { save } from '../systems/save.js';
+import { standFrame } from './BootScene.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
@@ -412,7 +413,7 @@ export default class PhoneScene extends Phaser.Scene {
       g.fillStyle(have ? 0x2e5a3a : 0x161e24).fillRect(x + 2, y + 2, sw - 4, sh - 4);
       this.content.add(g);
       if (hasSprite(c.id)) {
-        const sp = this.add.sprite(x + sw / 2, y + sh - 3, `${c.id}_mapa`, 1).setOrigin(0.5, 1);
+        const sp = this.add.sprite(x + sw / 2, y + sh - 3, `${c.id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
         if (!have) sp.setTintFill(0x3a3550);
         this.content.add(sp);
       } else {

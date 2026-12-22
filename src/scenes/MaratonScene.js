@@ -5,6 +5,7 @@ import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { marca } from './MinisScene.js';
+import { standFrame } from './BootScene.js';
 
 // Media maratón de Valencia (docs/fase5.md, sección 5.4): ritmo con ◀ ▶ alternados, vista lateral.
 // Ciudad de las Artes → el Turia → meta en la pasarela azul. Ra corre a tu lado (Alex si eres Ra).
@@ -39,8 +40,8 @@ export default class MaratonScene extends Phaser.Scene {
     this.ground = Math.round(H * 0.62);
     this.bg = this.add.graphics();
     this.fg = this.add.graphics().setDepth(5);
-    this.runner = this.add.sprite(W * 0.42, this.ground, `${this.me}_mapa`, 7).setOrigin(0.5, 1).setScale(2).setDepth(10);
-    this.mateS = this.add.sprite(W * 0.42 - 34, this.ground - 6, `${this.mate}_mapa`, 7).setOrigin(0.5, 1).setScale(2).setDepth(9);
+    this.runner = this.add.sprite(W * 0.42, this.ground, `${this.me}_mapa`, standFrame('right')).setOrigin(0.5, 1).setScale(2).setDepth(10);
+    this.mateS = this.add.sprite(W * 0.42 - 34, this.ground - 6, `${this.mate}_mapa`, standFrame('right')).setOrigin(0.5, 1).setScale(2).setDepth(9);
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.tramo = addText(this, W / 2, 16, '', COLORS.soft).setOrigin(0.5, 0).setDepth(50);

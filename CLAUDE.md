@@ -36,5 +36,5 @@ Todo el contenido (textos, ataques, eficacias, diálogos) va en `src/data/*.json
 
 ## Forma de trabajar
 - Ve por fases (ver "Hoja de ruta" en el GDD). Al acabar cada fase, el juego tiene que quedar jugable y desplegado.
-- Mientras no haya sprites definitivos, usa placeholders con los colores de cada personaje y el mismo tamaño que los definitivos (32×32 en el mapa, 96×96 en combate), para que el cambio después sea solo sustituir el PNG.
+- Mientras no haya sprites definitivos, usa placeholders con los colores de cada personaje y el mismo tamaño que los definitivos (hojas de 16×32 en el mapa, ver public/assets/sprites/README.md; 96×96 en combate), para que el cambio después sea solo sustituir el PNG.
 - Commits pequeños y en español.

@@ -20,7 +20,8 @@ npm run build        # genera dist/ (lo mismo que hace GitHub Actions)
 npm run preview      # sirve dist/ en local
 npm run sim          # simula noches completas jugando al azar (objetivo: ganar el 50-70% de combates)
 npm run sim -- duelos # tabla 1 contra 1 de cada personaje contra cada rival
-npm run placeholders # regenera sprites, tileset y mapa placeholder (¡sobrescribe el mapa!)
+npm run mapas        # regenera los 4 mapas (public/assets/maps/*.json) con los tiles, edificios y objetos
+npm run placeholders # regenera los sprites placeholder que falten (¡sobrescribe los de combate!)
 ```
 
 Cada push a `main` se publica solo en GitHub Pages (`.github/workflows/deploy.yml`).
@@ -40,7 +41,8 @@ Cada push a `main` se publica solo en GitHub Pages (`.github/workflows/deploy.ym
 | Avisos de la partida y chat del grupo | `src/systems/events.js`, `src/systems/chat.js` |
 | Teclado y controles táctiles | `src/systems/input.js` |
 | Sprites | `public/assets/sprites/` (ver su README) |
-| Mapa de Marxalenes (Tiled JSON) y tileset | `public/assets/maps/`, `public/assets/tiles/` |
+| Mapa de Marxalenes (Tiled JSON, generado con `scripts/mapas.mjs`), tiles, edificios y objetos | `public/assets/maps/`, `tiles/`, `edificios/`, `objetos/` |
+| Material de trabajo de los gráficos (scripts e imágenes originales, fuera del build) | `assets_src/` |
 
 Para cambiar un texto o un ataque no hace falta tocar las escenas: basta con editar el JSON.
 

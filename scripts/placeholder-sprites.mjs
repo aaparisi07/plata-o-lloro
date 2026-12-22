@@ -2,16 +2,18 @@
 //   public/assets/sprites/<id>_mapa.png     96x128: 4 filas (abajo, izquierda, derecha, arriba) x 3 fotogramas de 32x32
 //   public/assets/sprites/<id>_frente.png   96x96 combate de frente
 //   public/assets/sprites/<id>_espalda.png  96x96 combate de espaldas
-// Los fotogramas siguen el orden habitual de las hojas de RPG: [paso 1, quieto, paso 2].
+// Los fotogramas siguen el orden de las hojas nuevas: [quieto, paso 1, paso 2].
+// Si ya hay hoja definitiva en sprites/personajes/<id>.png, no se genera su <id>_mapa.png.
 // El dibujo es el mismo pixel-art 16x16 del prototipo, escalado sin suavizar.
 // Uso: npm run placeholders
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { Canvas } from './png.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
 const chars = JSON.parse(readFileSync(root + 'src/data/characters.json')).characters;
 const npcLooks = JSON.parse(readFileSync(root + 'src/data/npcs.json')).looks;
 const OUT = root + 'public/assets/sprites/';
+const hasSheet = (id) => existsSync(`${OUT}personajes/${id}.png`);
 
 const O = '#14101e', SK = '#f0c49a', SKD = '#d49c72';
 
@@ -80,7 +82,7 @@ function mkSprite(c, dir, frame) {
 }
 
 const DIRS = ['down', 'left', 'right', 'up'];
-const COLS = [1, 0, 2]; // [paso 1, quieto, paso 2] -> fotogramas del prototipo
+const COLS = [0, 1, 2]; // [quieto, paso 1, paso 2] -> fotogramas del prototipo (el orden de las hojas nuevas)
 
 function mapSheet(look) {
   const sheet = new Canvas(96, 128);
@@ -95,15 +97,14 @@ function battle(look, dir) {
 
 let n = 0;
 for (const [id, ch] of Object.entries(chars)) {
-  mapSheet(ch.look).save(`${OUT}${id}_mapa.png`);
+  if (!hasSheet(id)) mapSheet(ch.look).save(`${OUT}${id}_mapa.png`);
   battle(ch.look, 'down').save(`${OUT}${id}_frente.png`);
   battle(ch.look, 'up').save(`${OUT}${id}_espalda.png`);
   n += 3;
 }
 for (const [id, look] of Object.entries(npcLooks)) {
   if (id.startsWith('_')) continue;
-  mapSheet(look).save(`${OUT}${id}_mapa.png`);
-  n++;
+  if (!hasSheet(id)) { mapSheet(look).save(`${OUT}${id}_mapa.png`); n++; }
   if (look.battle) {
     battle(look, 'down').save(`${OUT}${id}_frente.png`);
     battle(look, 'up').save(`${OUT}${id}_espalda.png`);

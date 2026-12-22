@@ -3,6 +3,7 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { standFrame } from './BootScene.js';
 
 // Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE, MINIJUEGOS o HISTORIA (docs/historia.md, sección 1).
 export default class ModeScene extends Phaser.Scene {
@@ -28,7 +29,7 @@ export default class ModeScene extends Phaser.Scene {
     });
     // los 10 en fila abajo, para decorar
     data.characters.order.forEach((id, i) => {
-      this.add.sprite(22 + i * 30, Math.min(H - 18, top + n * (bh + gap) + 30), `${id}_mapa`, 1).setOrigin(0.5, 1).setAlpha(0.6);
+      this.add.sprite(22 + i * 30, Math.min(H - 18, top + n * (bh + gap) + 30), `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1).setAlpha(0.6);
     });
     addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.refresh();

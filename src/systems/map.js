@@ -14,15 +14,41 @@ export function prop(obj, name) {
 // Tiled escribe los colores como #AARRGGBB
 const tiledColor = (c, fallback) => (c ? (c.length === 9 ? `#${c.slice(3)}` : c) : fallback);
 
+// Casillas que no se pisan de una zona, leídas del JSON: tiles con collides y la base de los objetos
+// (propiedad 'solido' = "x0,y0,x1,y1"). Se calcula una vez por zona.
+const gridCache = new Map();
+export function solidGrid(json) {
+  if (gridCache.has(json)) return gridCache.get(json);
+  const W = json.width, H = json.height;
+  const grid = new Uint8Array(W * H);
+  const solidGid = new Set();
+  for (const ts of json.tilesets) {
+    for (const t of ts.tiles || []) if (prop(t, 'collides')) solidGid.add(ts.firstgid + t.id);
+  }
+  for (const l of json.layers.filter((x) => x.type === 'tilelayer')) {
+    l.data.forEach((g, i) => { if (solidGid.has(g)) grid[i] = 1; });
+  }
+  for (const o of json.layers.find((l) => l.name === 'objetos')?.objects || []) {
+    const v = prop(o, 'solido');
+    if (!v) continue;
+    const [x0, y0, x1, y1] = v.split(',').map(Number);
+    for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) grid[y * W + x] = 1;
+  }
+  gridCache.set(json, grid);
+  return grid;
+}
+
+const zoneJson = (scene, zone) => scene.cache.tilemap.get(`mapa_${zone}`)?.data;
+
 // ¿Se puede pisar la casilla (x, y) de otra zona? Lee el JSON del mapa ya cargado, sin crearlo.
 export function walkableIn(scene, zone, x, y) {
-  const json = scene.cache.tilemap.get(`mapa_${zone}`)?.data;
+  const json = zoneJson(scene, zone);
   if (!json || x < 0 || y < 0 || x >= json.width || y >= json.height) return false;
-  const gid = json.layers.find((l) => l.name === 'suelo').data[y * json.width + x];
-  const ts = json.tilesets[0];
-  const t = ts.tiles.find((d) => d.id === gid - ts.firstgid);
-  return !!t && !t.properties.find((p) => p.name === 'collides')?.value;
+  return !solidGrid(json)[y * json.width + x];
 }
+
+// Fila de la acera de arriba de la calle de cada zona: al pasar de zona se conserva la fila relativa a la calle
+export const streetRow = (scene, zone) => prop(zoneJson(scene, zone) || {}, 'calle') ?? 8;
 
 export const zoneWidth = (scene, zone) => scene.cache.tilemap.get(`mapa_${zone}`)?.data.width || 0;
 
@@ -46,17 +72,45 @@ export function frameZone(scene, map, W, H) {
   scene.cameras.main.setBounds(bx, by, bw, bh);
 }
 
+// Texturas que usa el mapa: tilesets y las imágenes de edificios y objetos (public/assets/edificios, objetos)
+export const TILESETS = ['calle', 'chalet', 'piscina'];
+export const MAP_IMAGES = [
+  'edificios/teu_lloc', 'edificios/bar_santi', 'edificios/chino_carpa', 'edificios/mini_rioja', 'edificios/tkedas',
+  'edificios/casal_falla', 'edificios/escudo_falla', 'edificios/estanco', 'edificios/friends', 'edificios/club_birra',
+  'edificios/chalet_casa',
+  'objetos/arbol', 'objetos/banco', 'objetos/barbacoa', 'objetos/coche_blanco', 'objetos/coche_gris', 'objetos/coche_rojo',
+  'objetos/contenedor_azul', 'objetos/contenedor_verde', 'objetos/farola', 'objetos/futbolin', 'objetos/i20',
+  'objetos/mesa_sombrilla', 'objetos/moto', 'objetos/palmera', 'objetos/papelera', 'objetos/seto', 'objetos/tumbonas',
+];
+
 export function createZone(scene, zone, offsetY = 0) {
   const map = scene.make.tilemap({ key: `mapa_${zone}` });
-  const tileset = map.addTilesetImage('marxalenes', 'tiles_marxalenes');
-  const layer = map.createLayer('suelo', tileset, 0, offsetY);
+  const tilesets = TILESETS.map((n) => map.addTilesetImage(n, `tiles_${n}`));
+  const layer = map.createLayer('suelo', tilesets, 0, offsetY).setDepth(-5);
+  const top = map.createLayer('encima', tilesets, 0, offsetY)?.setDepth(-4);
 
-  // rótulos de los bares, como texto del juego (no en el tileset)
+  // el agua de la piscina se mueve: alterna las dos fases cada medio segundo
+  const ts = tilesets.find((t) => t.name === 'piscina');
+  if (ts) {
+    const g = ts.firstgid;
+    const swap = { [g]: g + 1, [g + 1]: g, [g + 2]: g + 3, [g + 3]: g + 2 };
+    const water = [];
+    layer.forEachTile((t) => { if (swap[t.index]) water.push(t); });
+    if (water.length) {
+      scene.time.addEvent({ delay: 520, loop: true, callback: () => water.forEach((t) => { t.index = swap[t.index]; }) });
+    }
+  }
+
+  // edificios y objetos: imágenes apoyadas por abajo, ordenadas por la y de su base
+  const images = (map.getObjectLayer('objetos')?.objects || []).map((o) =>
+    scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.y + offsetY));
+
+  // rótulos sueltos del mapa (los nombres de los bares ya salen en sus letreros)
   const labels = (map.getObjectLayer('rotulos')?.objects || []).map((o) =>
     scene.add.text(o.x, o.y + offsetY, o.name, {
       fontFamily: FONT, fontSize: '8px', color: tiledColor(prop(o, 'color'), '#fff4d6'),
-      backgroundColor: '#14101e', padding: { x: 4, y: 2 },
-    }).setOrigin(0.5, 0));
+      backgroundColor: '#14101ecc', padding: { x: 4, y: 2 },
+    }).setOrigin(0.5, 0).setDepth(-3));
 
   const signs = (map.getObjectLayer('carteles')?.objects || []).map((o) => ({
     id: o.name,
@@ -72,11 +126,12 @@ export function createZone(scene, zone, offsetY = 0) {
   const sp = map.getObjectLayer('inicio')?.objects?.[0];
   const spawn = sp ? { x: Math.floor(sp.x / TILE), y: Math.floor(sp.y / TILE) } : { x: 0, y: 0 };
 
+  const json = scene.cache.tilemap.get(`mapa_${zone}`).data;
+  const grid = solidGrid(json);
   const solidAt = (x, y) => {
     if (x < 0 || y < 0 || x >= map.width || y >= map.height) return true;
-    const t = layer.getTileAt(x, y);
-    return !t || !!t.properties?.collides;
+    return !!grid[y * map.width + x];
   };
 
-  return { map, layer, labels, signs, doors, spawn: sp ? spawn : null, solidAt };
+  return { map, layer, top, images, labels, signs, doors, spawn: sp ? spawn : null, solidAt, calle: prop(json, 'calle') ?? 8 };
 }

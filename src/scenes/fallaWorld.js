@@ -15,14 +15,14 @@ const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[
 const P = () => state.falla.paella;
 const BU = () => state.falla.bus;
 const ACTIVE = ['bizum', 'blocked', 'mezcla', 'ready']; // misión del bus en marcha (antes de subir)
-const STRANDED_SPOTS = [[3, 16], [12, 18], [22, 16]]; // dónde esperan en la falla los que se quedaron en tierra
+const STRANDED_SPOTS = [[4, 20], [20, 20], [27, 16]]; // dónde esperan en la falla los que se quedaron en tierra
 
 // cosas que no son personas pero se pueden mirar (y no se pueden pisar)
 const PROPS = [
-  { id: 'nevera', zone: 'cedro', x: 31, y: 6, when: () => state.mode === 'paella' && P().claudiaAsked && !P().tofu && !P().got.pollo },
-  { id: 'garrafas', zone: 'bares', x: 22, y: 11, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
+  { id: 'nevera', zone: 'cedro', x: 12, y: 8, when: () => state.mode === 'paella' && P().claudiaAsked && !P().tofu && !P().got.pollo },
+  { id: 'garrafas', zone: 'bares', x: 22, y: 14, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
   // el bus, en la calle de la falla, hasta que sale (solo en el minijuego del bus)
-  { id: 'bus', zone: 'falla', x: 3, y: 8, w: 8, h: 2, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
+  { id: 'bus', zone: 'falla', x: 16, y: 10, w: 8, h: 2, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
 ];
 const inProp = (p, x, y) => x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < p.y + (p.h || 1);
 
@@ -536,7 +536,7 @@ export const FallaWorld = {
     if (res.bunuelos) state.moral = true;
     if (vasos) pages.push(['', fmt(J.tienesVasos, { n: vasos })]);
     // todos en la falla, junto a donde estaba el bus
-    Object.assign(state, { zone: 'falla', x: 11, y: 11, dir: 'down' });
+    Object.assign(state, { zone: 'falla', x: 12, y: 14, dir: 'down' });
     state.trail = state.rec.map(() => ({ x: 11, y: 11, dir: 'down' }));
     this.scene.restart({ after: 'bus', pages });
   },

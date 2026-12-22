@@ -7,10 +7,11 @@ import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, pendingMissions } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
-import { walkableIn, zoneWidth } from '../systems/map.js';
+import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
 import { notify } from '../systems/chat.js';
 import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
+import { standFrame } from './BootScene.js';
 
 const near = (a, b, d) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= d;
 
@@ -50,9 +51,9 @@ export const ShopWorld = {
     });
   },
 
-  // aparecer en la acera de otra zona (fila 11, que cruza todas), lo más al centro posible
+  // aparecer en la acera de abajo de la calle de otra zona (cruza todas), lo más al centro posible
   travelTo(z) {
-    const w = zoneWidth(this, z), y = 11;
+    const w = zoneWidth(this, z), y = streetRow(this, z) + 6;
     let x = Math.floor(w / 2);
     for (let d = 0; d < w; d++) {
       if (walkableIn(this, z, x + d, y)) { x += d; break; }
@@ -168,7 +169,7 @@ export const ShopWorld = {
       g.fillStyle(c.nuevo ? 0xffcf3f : 0xb9a9e6).fillRect(-cw / 2, -ch / 2, cw, ch);
       g.fillStyle(0x2e8b3e).fillRect(-cw / 2 + 4, -ch / 2 + 4, cw - 8, 54);
       card.add(g);
-      if (hasSprite(c.id)) card.add(this.add.sprite(0, -ch / 2 + 56, `${c.id}_mapa`, 1).setOrigin(0.5, 1).setScale(1.5));
+      if (hasSprite(c.id)) card.add(this.add.sprite(0, -ch / 2 + 56, `${c.id}_mapa`, standFrame('down')).setOrigin(0.5, 1).setScale(1.5));
       else { const ig = this.add.graphics(); drawCromoIcon(ig, c.id, 0, -ch / 2 + 32); ig.setScale(1); card.add(ig); }
       const nm = addText(this, 0, ch / 2 - 34, cromoName(c.id), COLORS.dark).setOrigin(0.5, 0);
       if (nm.width > cw - 6) nm.setScale((cw - 6) / nm.width);
