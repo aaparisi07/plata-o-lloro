@@ -47,7 +47,8 @@
      "fuego_falla"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "cremà_final"
   },
   {
    "id": "fogueret",
@@ -95,7 +96,8 @@
      "fuego_falla"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "cremà_final"
   },
   {
    "id": "cremadrac",
@@ -160,7 +162,8 @@
      "bola_sombra"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "cremà_final"
   },
   {
    "id": "anguileta",
@@ -208,7 +211,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "riuada"
   },
   {
    "id": "anguilot",
@@ -256,7 +260,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "riuada"
   },
   {
    "id": "allipebre",
@@ -321,7 +326,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "riuada"
   },
   {
    "id": "xufeta",
@@ -369,7 +375,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "regadiu"
   },
   {
    "id": "xufo",
@@ -417,7 +424,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "regadiu"
   },
   {
    "id": "orxatot",
@@ -482,7 +490,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "inicial"
+   "zona_linea": "inicial",
+   "habilidad": "regadiu"
   },
   {
    "id": "granoteta",
@@ -530,7 +539,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "remullat"
   },
   {
    "id": "granota",
@@ -595,7 +605,8 @@
      "hoja_afilada"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "remullat"
   },
   {
    "id": "ratpenat",
@@ -660,7 +671,8 @@
      "psiquico"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "migdiada"
   },
   {
    "id": "ratpenat_reial",
@@ -725,7 +737,8 @@
      "psiquico"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "vol"
   },
   {
    "id": "gavinot",
@@ -790,7 +803,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "vol"
   },
   {
    "id": "colomet",
@@ -855,7 +869,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "vol"
   },
   {
    "id": "colom_de_placa",
@@ -920,7 +935,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "vol"
   },
   {
    "id": "mosquit",
@@ -968,7 +984,8 @@
      "megacuerno"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "pesat"
   },
   {
    "id": "mosquitigre",
@@ -1033,7 +1050,8 @@
      "demolicion"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "pesat"
   },
   {
    "id": "panerola",
@@ -1098,7 +1116,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "closca_dura"
   },
   {
    "id": "panerolassa",
@@ -1163,7 +1182,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "closca_dura"
   },
   {
    "id": "bunyolet",
@@ -1224,7 +1244,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "ple"
   },
   {
    "id": "bunyolas",
@@ -1285,7 +1306,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "ple"
   },
   {
    "id": "petardet",
@@ -1333,7 +1355,8 @@
      "traca_final"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "petardeig"
   },
   {
    "id": "masclet",
@@ -1381,7 +1404,8 @@
      "traca_final"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "petardeig"
   },
   {
    "id": "traca",
@@ -1446,7 +1470,8 @@
      "estruendo"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "petardeig"
   },
   {
    "id": "ninotet",
@@ -1494,7 +1519,8 @@
      "mal_de_ojo"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "indultat"
   },
   {
    "id": "ninot_indultat",
@@ -1555,7 +1581,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "indultat"
   },
   {
    "id": "taronjeta",
@@ -1603,7 +1630,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "vitamina_c"
   },
   {
    "id": "taronger",
@@ -1668,7 +1696,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "vitamina_c"
   },
   {
    "id": "fartonet",
@@ -1716,7 +1745,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "alboraya"
+   "zona_linea": "alboraya",
+   "habilidad": "ple"
   },
   {
    "id": "farto",
@@ -1764,7 +1794,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "alboraya"
+   "zona_linea": "alboraya",
+   "habilidad": "ple"
   },
   {
    "id": "caragol",
@@ -1829,7 +1860,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "closca_dura"
   },
   {
    "id": "caragolas",
@@ -1894,7 +1926,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "closca_dura"
   },
   {
    "id": "barraqueta",
@@ -1959,7 +1992,8 @@
      "hoja_afilada"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "closca_dura"
   },
   {
    "id": "gatet",
@@ -2007,7 +2041,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "escapista"
   },
   {
    "id": "gatas",
@@ -2055,7 +2090,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "escapista"
   },
   {
    "id": "llauneta",
@@ -2103,7 +2139,8 @@
      "traca_final"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "ritme"
   },
   {
    "id": "llaunas",
@@ -2168,7 +2205,8 @@
      "demolicion"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "petardeig"
   },
   {
    "id": "fumet",
@@ -2233,7 +2271,8 @@
      "bola_sombra"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "fumarada"
   },
   {
    "id": "fumarola",
@@ -2298,7 +2337,8 @@
      "bola_sombra"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "fumarada"
   },
   {
    "id": "sardineta",
@@ -2346,7 +2386,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "remullat"
   },
   {
    "id": "sardinot",
@@ -2394,7 +2435,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "remullat"
   },
   {
    "id": "bajoqueta",
@@ -2442,7 +2484,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "vitamina_c"
   },
   {
    "id": "garrofo",
@@ -2490,7 +2533,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "closca_dura"
   },
   {
    "id": "musclet",
@@ -2555,7 +2599,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "closca_dura"
   },
   {
    "id": "clotxina",
@@ -2620,7 +2665,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "closca_dura"
   },
   {
    "id": "rateta",
@@ -2668,7 +2714,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "rata"
   },
   {
    "id": "ratassa",
@@ -2716,7 +2763,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "marxalenes"
+   "zona_linea": "marxalenes",
+   "habilidad": "rata"
   },
   {
    "id": "xirimiteta",
@@ -2764,7 +2812,8 @@
      "vozarron"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "volum"
   },
   {
    "id": "dolcainot",
@@ -2812,7 +2861,8 @@
      "vozarron"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "volum"
   },
   {
    "id": "tabalet",
@@ -2860,7 +2910,8 @@
      "vozarron"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "ritme"
   },
   {
    "id": "tabalas",
@@ -2925,7 +2976,8 @@
      "demolicion"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "ritme"
   },
   {
    "id": "altaveuet",
@@ -2990,7 +3042,8 @@
      "mascleta"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "volum"
   },
   {
    "id": "altaveuas",
@@ -3055,7 +3108,8 @@
      "mascleta"
     ]
    ],
-   "zona_linea": "benimaclet"
+   "zona_linea": "benimaclet",
+   "habilidad": "volum"
   },
   {
    "id": "hamaqueta",
@@ -3103,7 +3157,8 @@
      "comesuenos"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "migdiada"
   },
   {
    "id": "hamacas",
@@ -3151,7 +3206,8 @@
      "comesuenos"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "migdiada"
   },
   {
    "id": "mantet",
@@ -3212,7 +3268,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "migdiada"
   },
   {
    "id": "mantas",
@@ -3273,7 +3330,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "paterna"
+   "zona_linea": "paterna",
+   "habilidad": "migdiada"
   },
   {
    "id": "tortugueta",
@@ -3338,7 +3396,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "migdiada"
   },
   {
    "id": "tortugas",
@@ -3403,7 +3462,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "migdiada"
   },
   {
    "id": "pilotet",
@@ -3451,7 +3511,8 @@
      "a_bocajarro"
     ]
    ],
-   "zona_linea": "mislata"
+   "zona_linea": "mislata",
+   "habilidad": "cabut"
   },
   {
    "id": "pilotas",
@@ -3499,7 +3560,8 @@
      "a_bocajarro"
     ]
    ],
-   "zona_linea": "mislata"
+   "zona_linea": "mislata",
+   "habilidad": "cabut"
   },
   {
    "id": "pilotari",
@@ -3547,7 +3609,8 @@
      "a_bocajarro"
     ]
    ],
-   "zona_linea": "mislata"
+   "zona_linea": "mislata",
+   "habilidad": "ritme"
   },
   {
    "id": "tirantet",
@@ -3595,7 +3658,8 @@
      "a_bocajarro"
     ]
    ],
-   "zona_linea": "team_visto"
+   "zona_linea": "team_visto",
+   "habilidad": "cabut"
   },
   {
    "id": "tirantas",
@@ -3643,7 +3707,8 @@
      "a_bocajarro"
     ]
    ],
-   "zona_linea": "team_visto"
+   "zona_linea": "team_visto",
+   "habilidad": "cabut"
   },
   {
    "id": "rajoleta",
@@ -3691,7 +3756,8 @@
      "terremoto"
     ]
    ],
-   "zona_linea": "torrent"
+   "zona_linea": "torrent",
+   "habilidad": "closca_dura"
   },
   {
    "id": "rajolas",
@@ -3739,7 +3805,8 @@
      "terremoto"
     ]
    ],
-   "zona_linea": "torrent"
+   "zona_linea": "torrent",
+   "habilidad": "roca"
   },
   {
    "id": "codol",
@@ -3787,7 +3854,8 @@
      "terremoto"
     ]
    ],
-   "zona_linea": "torrent"
+   "zona_linea": "torrent",
+   "habilidad": "roca"
   },
   {
    "id": "penyal",
@@ -3852,7 +3920,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "torrent"
+   "zona_linea": "torrent",
+   "habilidad": "roca"
   },
   {
    "id": "garseta",
@@ -3917,7 +3986,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "vol"
   },
   {
    "id": "garsa_reial",
@@ -3982,7 +4052,8 @@
      "surf"
     ]
    ],
-   "zona_linea": "albufera"
+   "zona_linea": "albufera",
+   "habilidad": "vol"
   },
   {
    "id": "meduseta",
@@ -4047,7 +4118,8 @@
      "mascleta"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "petardeig"
   },
   {
    "id": "medusot",
@@ -4112,7 +4184,8 @@
      "mascleta"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "petardeig"
   },
   {
    "id": "polpet",
@@ -4160,7 +4233,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "enganxos"
   },
   {
    "id": "polpas",
@@ -4208,7 +4282,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "enganxos"
   },
   {
    "id": "gambeta",
@@ -4273,7 +4348,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "cremà_final"
   },
   {
    "id": "gambot",
@@ -4338,7 +4414,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "cremà_final"
   },
   {
    "id": "capgros",
@@ -4399,7 +4476,8 @@
      "descanso_n"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "indultat"
   },
   {
    "id": "gargola",
@@ -4464,7 +4542,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "centro"
+   "zona_linea": "centro",
+   "habilidad": "roca"
   },
   {
    "id": "bengaleta",
@@ -4529,7 +4608,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "fumarada"
   },
   {
    "id": "bengalas",
@@ -4594,7 +4674,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "falla"
+   "zona_linea": "falla",
+   "habilidad": "fumarada"
   },
   {
    "id": "carxofeta",
@@ -4642,7 +4723,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "vitamina_c"
   },
   {
    "id": "carxofa",
@@ -4690,7 +4772,8 @@
      "rayo_solar"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "closca_dura"
   },
   {
    "id": "abelleta",
@@ -4755,7 +4838,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "pesat"
   },
   {
    "id": "abellot",
@@ -4820,7 +4904,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "huerta"
+   "zona_linea": "huerta",
+   "habilidad": "pesat"
   },
   {
    "id": "vaqueta",
@@ -4885,7 +4970,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "normal"
   },
   {
    "id": "vacona",
@@ -4950,7 +5036,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "closca_dura"
   },
   {
    "id": "sidreta",
@@ -4998,7 +5085,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "remullat"
   },
   {
    "id": "sidrot",
@@ -5046,7 +5134,8 @@
      "hidrobomba"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "remullat"
   },
   {
    "id": "osset",
@@ -5111,7 +5200,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "cabut"
   },
   {
    "id": "os_bru",
@@ -5176,7 +5266,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "cabut"
   },
   {
    "id": "fabeta",
@@ -5241,7 +5332,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "ple"
   },
   {
    "id": "fabada",
@@ -5306,7 +5398,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "cremà_final"
   },
   {
    "id": "gaiteta",
@@ -5354,7 +5447,8 @@
      "vozarron"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "volum"
   },
   {
    "id": "gaitot",
@@ -5402,7 +5496,8 @@
      "vozarron"
     ]
    ],
-   "zona_linea": "asturias"
+   "zona_linea": "asturias",
+   "habilidad": "volum"
   },
   {
    "id": "nanet",
@@ -5467,7 +5562,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "breslavia"
+   "zona_linea": "breslavia",
+   "habilidad": "indultat"
   },
   {
    "id": "nan_de_bronze",
@@ -5532,7 +5628,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "breslavia"
+   "zona_linea": "breslavia",
+   "habilidad": "roca"
   },
   {
    "id": "pierogi",
@@ -5597,7 +5694,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "breslavia"
+   "zona_linea": "breslavia",
+   "habilidad": "ple"
   },
   {
    "id": "pierogot",
@@ -5662,7 +5760,8 @@
      "lanzallamas"
     ]
    ],
-   "zona_linea": "breslavia"
+   "zona_linea": "breslavia",
+   "habilidad": "cremà_final"
   },
   {
    "id": "ensaimadeta",
@@ -5710,7 +5809,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "mallorca"
+   "zona_linea": "mallorca",
+   "habilidad": "ple"
   },
   {
    "id": "ensaimada",
@@ -5758,7 +5858,8 @@
      "hiper_rayo"
     ]
    ],
-   "zona_linea": "mallorca"
+   "zona_linea": "mallorca",
+   "habilidad": "ple"
   },
   {
    "id": "sobrassada",
@@ -5806,7 +5907,8 @@
      "fuego_falla"
     ]
    ],
-   "zona_linea": "mallorca"
+   "zona_linea": "mallorca",
+   "habilidad": "cremà_final"
   },
   {
    "id": "sargantana",
@@ -5871,7 +5973,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "baleares"
+   "zona_linea": "baleares",
+   "habilidad": "escapista"
   },
   {
    "id": "sargantanot",
@@ -5936,7 +6039,8 @@
      "excavar"
     ]
    ],
-   "zona_linea": "baleares"
+   "zona_linea": "baleares",
+   "habilidad": "roca"
   },
   {
    "id": "sombrilleta",
@@ -6001,7 +6105,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "vol"
   },
   {
    "id": "sombrillot",
@@ -6066,7 +6171,8 @@
      "respiro"
     ]
    ],
-   "zona_linea": "costa"
+   "zona_linea": "costa",
+   "habilidad": "vol"
   },
   {
    "id": "micalet",
@@ -6132,7 +6238,8 @@
     ]
    ],
    "nivel": 55,
-   "zona_linea": "catedral"
+   "zona_linea": "catedral",
+   "habilidad": "volum"
   },
   {
    "id": "senyora_albufera",
@@ -6198,7 +6305,8 @@
     ]
    ],
    "nivel": 55,
-   "zona_linea": "albufera_atardecer"
+   "zona_linea": "albufera_atardecer",
+   "habilidad": "presencia"
   },
   {
    "id": "tirant",
@@ -6260,7 +6368,8 @@
     ]
    ],
    "nivel": 55,
-   "zona_linea": "evento"
+   "zona_linea": "evento",
+   "habilidad": "presencia"
   },
   {
    "id": "dama_elx",
@@ -6326,7 +6435,8 @@
     ]
    ],
    "nivel": 55,
-   "zona_linea": "secreto"
+   "zona_linea": "secreto",
+   "habilidad": "presencia"
   }
  ],
  "zonas": {
