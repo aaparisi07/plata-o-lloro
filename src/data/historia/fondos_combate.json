@@ -1,5 +1,5 @@
 {
- "_info": "Fondos de combate 320x213. jugador/rival = centro de cada plataforma (los pies del bicho van ahi). Para pantallas mas altas, escalar en modo cover y anclar abajo.",
+ "_info": "Fondos de combate 320x213. jugador/rival = centro de cada plataforma (los pies del bicho van ahi). Para pantallas mas altas, escalar en modo cover y anclar abajo. Los gimnasios y salas de la Liga tienen fondo propio (gym_<lider>, liga_<miembro>): se usa en todos los combates dentro de ese edificio.",
  "fondos": {
   "huerta": {
    "png": "fondos_combate/huerta.png",
@@ -120,6 +120,105 @@
    "rival": [
     259,
     109
+   ]
+  },
+  "gym_marz": {
+   "png": "fondos_combate/gym_marz.png",
+   "jugador": [
+    105,
+    174
+   ],
+   "rival": [
+    249,
+    123
+   ]
+  },
+  "gym_felix": {
+   "png": "fondos_combate/gym_felix.png",
+   "jugador": [
+    104,
+    170
+   ],
+   "rival": [
+    245,
+    114
+   ]
+  },
+  "gym_juan": {
+   "png": "fondos_combate/gym_juan.png",
+   "jugador": [
+    112,
+    159
+   ],
+   "rival": [
+    252,
+    106
+   ]
+  },
+  "gym_ra": {
+   "png": "fondos_combate/gym_ra.png",
+   "jugador": [
+    93,
+    172
+   ],
+   "rival": [
+    252,
+    106
+   ]
+  },
+  "gym_joseja": {
+   "png": "fondos_combate/gym_joseja.png",
+   "jugador": [
+    107,
+    162
+   ],
+   "rival": [
+    230,
+    102
+   ]
+  },
+  "gym_gregor": {
+   "png": "fondos_combate/gym_gregor.png",
+   "jugador": [
+    116,
+    165
+   ],
+   "rival": [
+    247,
+    95
+   ]
+  },
+  "gym_villa": {
+   "png": "fondos_combate/gym_villa.png",
+   "jugador": [
+    91,
+    172
+   ],
+   "rival": [
+    238,
+    112
+   ]
+  },
+  "gym_alvarito": {
+   "png": "fondos_combate/gym_alvarito.png",
+   "jugador": [
+    104,
+    179
+   ],
+   "rival": [
+    243,
+    136
+   ]
+  },
+  "liga_erika": {
+   "png": "fondos_combate/liga_erika.png",
+   "jugador": [
+    112,
+    170
+   ],
+   "rival": [
+    226,
+    112
    ]
   }
  },
