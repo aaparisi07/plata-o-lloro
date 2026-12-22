@@ -4,20 +4,20 @@ Diseño completo del juego: `docs/pokemon.md`. Este doc es lo que hay que montar
 Todo el contenido en `src/data/historia/*.json`. Nada de nombres, sprites, sonidos ni música de Pokémon/Nintendo.
 
 ## 0. Entrada
-- El modo **HISTORIA** pasa a abrir la **Aventura** (pantalla de título propia: "PLATA O LLORO — L'AVENTURA").
+- El modo **HISTORIA** pasa a abrir la **Aventura** (pantalla de título propia: "PLATA O LLORO — LA AVENTURA").
 - El capítulo de Asturias que ya existe **no se borra**: más adelante será el destino del avión de Manises. En esta fase queda accesible desde el menú de pausa → "Viajes (beta)".
 - Guardado propio en localStorage (`pol-historia-aventura`), con 1 partida, autoguardado al entrar en cada edificio y opción "Guardar" en el menú.
 
 ## 1. Inicio
 1. Eliges **fallero o fallera** (sprites `prota_chico` / `prota_chica` en mapa y en combate) y escribes tu nombre (máx. 10 letras, con el mismo `<input>` del Pasapalabra).
-2. Te despiertas en tu casa de Marxalenes. Tu madre: "Hui és l'Apuntà a la falla. No faces tard!"
+2. Te despiertas en tu casa de Marxalenes. Tu madre: "¡Hoy es la Apuntà en la falla! ¡No llegues tarde!"
 3. Vas al **casal de la falla**. Fredy, el presidente, hace la Apuntà de los nuevos falleros: te da a elegir **Brasilla, Anguileta o Xufeta** (nivel 5). Él coge el que tiene ventaja sobre el tuyo y **te reta** en la puerta (su bicho a nivel 5).
-4. Te da 5 **Taronjas**, 3 **Horchatas** y el móvil-bichodex: "Apunta tots els bitxos de València".
+4. Te da 5 **Taronjas**, 3 **Horchatas** y el móvil-bichodex: "Apunta todos los bichos de Valencia".
 
 ## 2. Mapas de esta fase (tiles de 16 px)
 - **Marxalenes (pueblo):** tu casa, casa de Fredy, **casal de la falla** (reutiliza `edificios/casal_falla.png`), **centro de curación** (`edificios/historia/centro_curacion.png`, dentro atiende **Cis** con el sprite `entrenadores/enfermero_cis.png`), **estanco = tienda** (`edificios/estanco.png`, atiende el estanquero), **gimnasio de Marz** (`edificios/historia/gimnasio_marz.png`). Calles con los tiles de `calle_tiles.png` y objetos de `objetos/`.
 - **Ruta 1 (Marxalenes → Benicalap):** camino de tierra con hierba alta, una acequia y vallas. Tileset nuevo `tiles/ruta_tiles.png`: 0 césped, 1 hierba alta, 2 camino de tierra, 3 agua, 4 agua con borde de piedra arriba, 5 valla, 6 flores, 7 arena. Árboles y bancos de `objetos/`.
-  - Al final de la ruta, un cartel "Benicalap — Pròximament" y un NPC que no te deja pasar sin la 1ª medalla.
+  - Al final de la ruta, un cartel "Benicalap — Próximamente" y un NPC que no te deja pasar sin la 1ª medalla.
 - Interiores sencillos (una sala) para casa, centro, estanco y casal. El interior del gimnasio de Marz está a oscuras (ver §6).
 
 ## 3. Encuentros salvajes (hierba alta, 1 de cada ~10 pasos)
@@ -30,11 +30,11 @@ Datos en `src/data/historia/encuentros.json` (créalo).
 - Fórmulas estilo GBA (simplificadas): PS = 2·base·nivel/100 + nivel + 10; resto = 2·base·nivel/100 + 5. Daño = ((2·nivel/5+2)·potencia·At/De/50+2) × STAB 1,5 × eficacia × aleatorio 0,85–1. Especial usa "especial" en ataque y defensa. Crítico 1/16 (×1,5).
 - Estados: quemado, paralizado, dormido, envenenado, confuso (efectos de `ataques_bichos.json`).
 - Menú: LUCHAR (4 ataques con PP) / MOCHILA / BICHOS (cambiar) / HUIR (no contra entrenadores).
-- **Experiencia y nivel:** exp = base·nivel_rival/7 (base 60, ×1,5 si es entrenador). Curva "media": exp para nivel n = n³. Al subir se aprenden ataques de `aprende` (si ya tiene 4, preguntar cuál olvida). **Evolución** al llegar a `nivel_evo`, con animación de parpadeo blanco y "¡Què passa? ¡X està evolucionant!".
-- **Captura** con Taronja (×1), Mandarina (×1,5), Llimona (×2), Taronja d'Or (100 %). Fórmula: prob = ((3·PSmax − 2·PS)·ratio·bola)/(3·PSmax)/255 con ratio 190 comunes, 90 raros, 3 legendarios; ×2 si está dormido, ×1,5 paralizado. Animación: se lanza la naranja, el bicho entra, se mueve 1–3 veces y "Capturat!". Mote opcional.
+- **Experiencia y nivel:** exp = base·nivel_rival/7 (base 60, ×1,5 si es entrenador). Curva "media": exp para nivel n = n³. Al subir se aprenden ataques de `aprende` (si ya tiene 4, preguntar cuál olvida). **Evolución** al llegar a `nivel_evo`, con animación de parpadeo blanco y "¿Qué pasa? ¡X está evolucionando!".
+- **Captura** con Taronja (×1), Mandarina (×1,5), Llimona (×2), Taronja d'Or (100 %). Fórmula: prob = ((3·PSmax − 2·PS)·ratio·bola)/(3·PSmax)/255 con ratio 190 comunes, 90 raros, 3 legendarios; ×2 si está dormido, ×1,5 paralizado. Animación: se lanza la naranja, el bicho entra, se mueve 1–3 veces y "¡Capturado!". Mote opcional.
 - **Equipo de 6.** Los que sobran van al **Trastero** (PC del centro de curación).
 - **Debilitado todo el equipo:** vuelves al último centro de curación y pierdes la mitad de la plata.
-- Textos de combate en `src/data/historia/ui_aventura.json` (valenciano/castellano coloquial, como el resto).
+- Textos de combate en `src/data/historia/ui_aventura.json` (en castellano coloquial; solo nombres propios y de objetos en valenciano).
 
 ## 5. Objetos y tienda (estanco)
 | Objeto | Efecto | Precio |
@@ -48,20 +48,28 @@ Iconos: bolas en `objetos/bolas/`. Para horchata, fartó y agua de Valencia usa 
 
 ## 6. Gimnasio de Marz (tipo Ninot) — 1ª medalla
 - Interior **a oscuras**: solo se ve un círculo de luz de 2 casillas alrededor del jugador.
-- Puzle: Marz aparece y desaparece ("Tú no m'has vist"). Hay 3 apariciones; en cada una, si le hablas antes de que desaparezca (2 s), se apagan unas antorchas y se ilumina el siguiente tramo. Al tercero, combate.
-- 2 entrenadores por el camino: "Faller despistat" (Ninotet nv 6) y "Fallera de cartó" (Fumet nv 6, Ninotet nv 7).
-- **Marz:** Ninotet nv 9 y Fumet nv 11 (el Fumet es su as). Frases en el JSON. Al perder: "Vale, vale… ara sí que m'has vist." Te da la **Medalla Careta** y 1 Mandarina.
-- La medalla desbloquea el paso a Benicalap (que en esta fase lleva al cartel "Pròximament").
+- Puzle: Marz aparece y desaparece ("Tú no me has visto"). Hay 3 apariciones; en cada una, si le hablas antes de que desaparezca (2 s), se apagan unas antorchas y se ilumina el siguiente tramo. Al tercero, combate.
+- 2 entrenadores por el camino: "Fallero despistado" (Ninotet nv 6) y "Fallera de cartón" (Fumet nv 6, Ninotet nv 7).
+- **Marz:** Ninotet nv 9 y Fumet nv 11 (el Fumet es su as). Frases en el JSON. Al perder: "Vale, vale… ahora sí que me has visto." Te da la **Medalla Careta** y 1 Mandarina.
+- La medalla desbloquea el paso a Benicalap (que en esta fase lleva al cartel "Próximamente").
 
 ## 7. Entrenadores de la Ruta 1
-- "Xiquet del parc": Colomet nv 4.
-- "Iaia de la plaça": Gatet nv 4, Rateta nv 5 ("Ai, fill meu, que estàs molt prim").
+- "Chaval del parque": Colomet nv 4.
+- "Abuela de la plaza": Gatet nv 4, Rateta nv 5 ("Ay, hijo mío, qué delgado estás").
 - **Fredy** te espera al final de la ruta antes de Benicalap (segundo combate): su inicial nv 9 + Colomet nv 7.
 
 ## 8. Fuera de esta fase
 Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases siguientes. Los datos de todos los bichos ya están en `bichos.json` para que el motor los soporte desde ya.
 
-## 9. Cómo quedó hecho (implementación de la fase 1)
+## 9. Interiores
+- Suelos y paredes: `tiles/interior_tiles.png` (índices en `interior_tiles.txt`: 0 suelo_casa, 1 suelo_centro, 2 suelo_madera, 3 suelo_terrazo, 4 suelo_oscuro, 5 salida, 6 pared_casa, 7 pared_centro, 8 pared_estanco, 9 pared_casal, 10 pared_oscura, 11 ventana).
+- Muebles: `public/assets/interiores/<id>.png`, cada uno con un ancho múltiplo de 16 px (1–5 casillas); colisión en su base, igual que los objetos de la calle.
+  - Casa: cama, escritorio, silla, tele, sofa, mesa_comedor, cocina, nevera, estanteria, planta, alfombra, escalera, ventana_interior, cuadro_falla, felpudo.
+  - Centro de curación (como un centro de curación clásico: mostrador al fondo con Cis detrás y la máquina encima, el ordenador del Trastero en una esquina, bancos de espera): mostrador_centro, maquina_curar, dispensador_horchata, ordenador_trastero, banco_espera, mesita_revistas, palmera_maceta, fuente_agua, reloj, alfombra_centro, puerta_cristal, expositor_horchata.
+  - Estanco (como la tienda clásica: mostrador a un lado con el estanquero, estanterías en las paredes): mostrador_tienda, estanteria_tabaco, estanteria_chuches, caja_naranjas, caja_mandarinas, caja_limones, nevera_bebidas, revistero, expositor_loteria, postales, taburete, puerta_tienda.
+  - Casal (hace de laboratorio: Fredy junto a la mesa de las 3 Taronjas de los iniciales): mesa_iniciales, mesa_presidente, vitrina_premios, estanteria_casal, mesa_cenas, barra_cerveza, paella_pared, ninot_pedestal, estandarte, futbolin_casal, sillas_apiladas, mesa_dj.
+  - Mesa de los iniciales: usa `mesa_iniciales_vacia.png` y pon encima 3 sprites de `objetos/bolas/taronja.png`; al coger el inicial (y cuando Fredy coge el suyo) desaparece la Taronja correspondiente. `mesa_iniciales.png` (con las 3 pintadas) queda de reserva.
+## 10. Cómo quedó hecho (implementación de la fase 1)
 - **Escenas** (`src/scenes/aventura/`): `AvTitle` (título y carga de gráficos), `AvIntro` (fallero/fallera y nombre), `AvWorld` (mapas, cámara de LA NOCHE, puertas, NPC, entrenadores, hierba, gimnasio a oscuras), `AvBattle` (combate nuevo), `AvDex` (Bitxodex en el móvil) y en `AvMenus.js` la pausa, equipo, ficha, mochila, estanco, Trastero y la elección del inicial.
 - **Motor** sin Phaser en `src/systems/bichos.js` (estadísticas, daño, estados, experiencia, ataques, evolución, captura, IA) y la partida en `src/systems/aventura.js` (clave `pol-historia-aventura`, 1 hueco, se guarda al entrar en cada edificio y con GUARDAR).
 - **Datos**: `reglas_aventura.json` (todos los números de equilibrio, objetos y precios), `encuentros.json`, `entrenadores_aventura.json`, `ui_aventura.json` (todos los textos) y `mapas_aventura.json` (mapas en filas de caracteres con leyenda; se regeneran con `npm run mapas:aventura` desde `scripts/mapas_aventura.py`).

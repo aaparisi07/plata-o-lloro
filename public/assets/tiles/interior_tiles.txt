@@ -1,0 +1,12 @@
+0 suelo_casa
+1 suelo_centro
+2 suelo_madera
+3 suelo_terrazo
+4 suelo_oscuro
+5 salida
+6 pared_casa
+7 pared_centro
+8 pared_estanco
+9 pared_casal
+10 pared_oscura
+11 ventana
