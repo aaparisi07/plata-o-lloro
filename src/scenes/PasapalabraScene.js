@@ -52,7 +52,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.koT = addText(this, this.cx + 6, this.cy + 24, '', '#ff6b6b').setOrigin(0, 0).setDepth(5);
     // la pregunta
     this.kind = addText(this, W / 2, this.qY, '', COLORS.acc).setOrigin(0.5, 0);
-    this.clue = addText(this, W / 2, this.qY + 13, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 16, true);
+    this.clue = addText(this, W / 2, this.qY + 11, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 16, true);
     this.msg = addText(this, W / 2, this.msgY, '', '#ffffff').setOrigin(0.5, 0).setDepth(20).setAlign('center').setWordWrapWidth(W - 16, true);
     // la caja de texto y los botones
     this.makeInput();
@@ -78,10 +78,11 @@ export default class PasapalabraScene extends Phaser.Scene {
   layout() {
     this.btnY = H - 28;
     this.boxY = H - 54;
-    this.R = Math.max(70, Math.min(W * 0.4, (H - 150) / 2 - 10));
-    this.cy = 10 + this.R + 10;
+    // el rosco deja sitio debajo para "EMPIEZA POR X" y 2 líneas de pista antes de la caja
+    this.R = Math.max(52, Math.min(W * 0.4, (this.boxY - 74) / 2));
+    this.cy = 8 + this.R + 8;
     this.cx = W / 2;
-    this.qY = this.cy + this.R + 16;
+    this.qY = this.cy + this.R + 12;
     this.msgY = this.boxY - 14;
   }
 
@@ -98,6 +99,8 @@ export default class PasapalabraScene extends Phaser.Scene {
       position: 'fixed', zIndex: 20, boxSizing: 'border-box', margin: 0, padding: '0 8px',
       border: '3px solid #14101e', borderRadius: '3px', background: '#f4ead5', color: '#14101e',
       fontFamily: FONT, fontSize: '16px', outline: 'none', textTransform: 'uppercase', display: 'none',
+      // el body lleva user-select: none y en iOS eso impide escribir en la caja: aquí se vuelve a permitir
+      userSelect: 'text', webkitUserSelect: 'text', touchAction: 'manipulation', pointerEvents: 'auto',
     });
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); this.answer(); }
@@ -105,6 +108,8 @@ export default class PasapalabraScene extends Phaser.Scene {
     });
     // tocar la caja no es "tocar la pantalla" (no responde)
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
+    // iOS solo saca el teclado si el foco se pide dentro del propio toque
+    el.addEventListener('touchend', () => { if (document.activeElement !== el) el.focus(); });
     document.body.appendChild(el);
     this.el = el;
     this.placeInput();
