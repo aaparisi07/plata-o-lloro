@@ -28,7 +28,16 @@ export function preloadAventura(scene) {
   const L = scene.load;
   L.setPath(`${import.meta.env.BASE_URL}assets/`);
   const once = (key, fn) => { if (!scene.textures.exists(key)) fn(); };
-  for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 16, frameHeight: 32 }));
+  // personajes del mapa: primero la hoja nueva de 32×32 (sprites/personajes32/); si no existe, la de 16×32 de siempre.
+  // Las dos tienen el mismo orden de fotogramas (3 columnas × 4 direcciones) y los pies abajo del todo.
+  if (!scene.__fallback32) {
+    scene.__fallback32 = true;
+    L.on('loaderror', (f) => {
+      const m = /^av_(.+)$/.exec(f.key);
+      if (m && f.url.includes('personajes32/')) L.spritesheet(f.key, `sprites/personajes/${m[1]}.png`, { frameWidth: 16, frameHeight: 32 });
+    });
+  }
+  for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
   for (const f of Object.values(AV.fondos.fondos)) once(f.png, () => L.image(f.png, f.png));

@@ -184,7 +184,7 @@ out={
       O("caja_naranjas",0,5,[0,5,1,5]), O("caja_mandarinas",0,6,[0,6,1,6]), O("caja_limones",0,7,[0,7,1,7]),
       O("revistero",10,6,[10,6,11,6])],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"}],
-    "npcs":[{"id":"estanquero","sprite":"estanquero","x":5,"y":2,"dir":"down","accion":"tienda"}]},
+    "npcs":[{"id":"estanquero","sprite":"estanquero","retrato":"estanquero","x":5,"y":2,"dir":"down","accion":"tienda"}]},
   "casal":{"nombre":"casal","filas":casal,"objetos":[
       O("estandarte",3,1), O("paella_pared",7,1),
       O("estanteria_casal",0,2,[0,2,1,2]), O("vitrina_premios",10,2,[10,2,12,2]), O("ninot_pedestal",8,2,[8,2,9,2]),

@@ -1286,6 +1286,7 @@
     {
      "id": "estanquero",
      "sprite": "estanquero",
+     "retrato": "estanquero",
      "x": 5,
      "y": 2,
      "dir": "down",

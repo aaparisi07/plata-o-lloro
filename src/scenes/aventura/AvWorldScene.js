@@ -399,7 +399,11 @@ export default class AvWorldScene extends Phaser.Scene {
     if (n.accion === 'trastero') { this.overlay('AvTrastero', {}); return; }
     if (n.accion === 'tienda') {
       await say(this, U.tienda.hola);
-      this.overlay('AvShop', {}, () => this.talk(U.tienda.adios));
+      this.quitarRetrato();
+      await new Promise((res) => this.overlay('AvShop', {}, res));
+      this.busy = true;
+      this.retrato(this.retratoDe(a));
+      await this.talk(U.tienda.adios);
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
