@@ -24,5 +24,5 @@ Objeto clave activable (mochila, CLAVE) o botón de la bici arriba a la derecha 
 ## Decisiones tomadas sin preguntar
 - Nombres de los entrenadores nuevos inventados (Vicent, Pepe, Rosa, Quique, Jaume, Laura, Marc, Sergi, Dani, Paco, Rubén, Lucía).
 - Equipos que el diseño no daba: recluta de Burjassot (Tirantet 11, Petardet 11) y Fredy 3 (su inicial con ventaja 13, Colomet 12, Bunyolet 11).
-- Equilibrio: Félix baja a Hamaqueta 12 · Ratpenat 12 · Mantàs 14 (el diseño decía 14/14/16), porque con un jugador normal Anguileta y Xufeta se quedaban en 43 % y 35 %.
+- Equilibrio: Félix baja a Hamaqueta 13 · Ratpenat 12 · Mantàs 14 (el diseño decía 14/14/16), porque con un jugador normal Anguileta y Xufeta se quedaban en 43 % y 35 %. Fredy 3 usa la IA de 0,6.
 - Pista nueva de la vecina de Paterna: "con el ruido de los petardos no hay quien se eche la siesta".
