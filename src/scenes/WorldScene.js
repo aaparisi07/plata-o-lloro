@@ -6,6 +6,7 @@ import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes, addPlata } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
+import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
 import { standFrame, cartFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
@@ -129,7 +130,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   buildNpcs() {
-    this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); n.cart?.destroy(); });
+    this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); n.cart?.destroy(); n.tag?.destroy(); });
     (this.absentMarks || []).forEach((m) => m.destroy());
     this.absentMarks = this.absentList().map((n) => addText(this, footX(n.x), n.y * TILE - 2, n.from, COLORS.soft)
       .setOrigin(0.5, 0).setDepth(footY(n.y) - 1).setAlpha(0.8));
@@ -140,10 +141,44 @@ export default class WorldScene extends Phaser.Scene {
       npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
         .setOrigin(0.5, 1).setDepth(footY(n.y)); // Borja tiene su hoja más grande; todos apoyan los pies
       if (n.id === 'joseja') npc.cart = this.makeCart();
+      npc.tag = this.makeTag(n);
       if (n.kind === 'rival') {
         npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
       }
       return npc;
+    });
+  }
+
+  // ---------- nombres encima de la cabeza ----------
+
+  // A 3 casillas o menos sale el nombre; nunca sobre ti ni sobre los del grupo (no están en this.npcs).
+  makeTag(n) {
+    const name = n.tagName || charName(n.sprite || n.id);
+    return this.add.image(0, 0, tinyText(this, name)).setOrigin(0.5, 1).setDepth(8500).setAlpha(0);
+  }
+
+  updateTags() {
+    // con un diálogo o una conversación en marcha se ocultan, para no tapar los bocadillos
+    const hide = this.busy || this.talk.busy;
+    const placed = [];
+    this.npcs.forEach((n) => {
+      const t = n.tag;
+      if (!t) return;
+      const s = n.sprite;
+      // encima de la cabeza; si choca con el de un vecino, un poco más arriba
+      let y = Math.round(s.y - s.displayHeight + 5);
+      const x = Math.round(s.x);
+      while (placed.some((p) => Math.abs(p.x - x) * 2 < p.w + t.width + 2 && Math.abs(p.y - y) < 8)) y -= 8;
+      t.setPosition(x, y);
+      if (t.alpha > 0) placed.push({ x, y, w: t.width });
+      const near = Math.max(Math.abs(n.x - state.x), Math.abs(n.y - state.y)) <= 3;
+      const want = !hide && s.visible && near ? 1 : 0;
+      if (t.want === want) return;
+      t.want = want;
+      this.tweens.killTweensOf(t);
+      // al ocultarse por un diálogo, de golpe; al alejarte, se desvanece
+      if (!want && hide) t.setAlpha(0);
+      else this.tweens.add({ targets: t, alpha: want, duration: 150 });
     });
   }
 
@@ -783,6 +818,7 @@ export default class WorldScene extends Phaser.Scene {
 
   update(time, delta) {
     this.updateCarts();
+    this.updateTags();
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
