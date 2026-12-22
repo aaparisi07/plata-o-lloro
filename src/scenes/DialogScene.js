@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nameTag } from './aventura/kit.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, FONT } from '../systems/dialog.js';
@@ -48,8 +49,7 @@ export default class DialogScene extends Phaser.Scene {
     const y = H - 67;
     this.boxY = y;
     this.add.nineslice(8, y, 'kit_caja_dialogo', null, W - 16, 63, 12, 12, 12, 12).setOrigin(0);
-    this.nameBg = this.add.nineslice(24, y - 15, 'kit_caja_menu', null, 40, 18, 8, 8, 8, 8).setOrigin(0).setVisible(false);
-    this.nameText = this.kt(33, y - 10, '', '#c8501a');
+    this.nameTag = nameTag(this, 20, y - 19);
     this.tw = new TypeWriter(this, 34, y + 14, W - 68, 3);
     this.tw.text.setColor('#3a2414').setShadow(0, 0, '#000', 0, false, false);
     this.arrow = this.add.image(W - 42, y + 41, 'kit_siguiente').setOrigin(0.5, 0).setVisible(false);
@@ -75,7 +75,7 @@ export default class DialogScene extends Phaser.Scene {
       const w = 24 + Math.max(...this.choices.map((c) => c.length)) * 8 + 20;
       // con retrato a la derecha (Aventura), las opciones van a la izquierda, por encima del nombre
       const ret = this.registry.get('retrato');
-      const h = 24 + n * 16, x = ret ? 8 : W - w - 8, y = this.boxY - h - (ret ? 16 : 2);
+      const h = 24 + n * 16, x = ret ? 8 : W - w - 8, y = this.boxY - h - (ret ? 20 : 2);
       this.choiceBg.setPosition(x, y).setSize(w, h);
       this.choiceTexts.forEach((t, i) => t.setPosition(x + 27, y + 13 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
       this.cur.setPosition(x + 13, y + 11 + this.ci * 16);
@@ -94,8 +94,7 @@ export default class DialogScene extends Phaser.Scene {
   showPage() {
     const [name, text] = this.pages[this.i];
     if (this.kit) {
-      this.nameText.setText(name || '');
-      this.nameBg.setVisible(!!name).setSize(this.nameText.width + 18, 18);
+      this.nameTag.poner(name, this.registry.get('colorNombre'));
       this.tw.set(text);
       this.drawKitChoices(false);
       return;

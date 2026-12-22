@@ -192,7 +192,8 @@
         "(La fase 1 acaba aquí. ¡Continuará!)"
       ]
     ],
-    "encontrado": "¡Has encontrado {n} × {o}!"
+    "encontrado": "¡Has encontrado {n} × {o}!",
+    "cerrado": "Está cerrado."
   },
   "apunta": {
     "hola": [

@@ -6,17 +6,20 @@ def chk(rows):
     for i,r in enumerate(rows): assert len(r)==w,(i,r)
     return rows
 # ---------- MARXALENES 32x31 ----------
-W,H=32,31
+# Marxalenes: abajo, delante del centro, el estanco y el gimnasio, una calle de 4 filas (acera y césped)
+# y después 5 filas de árboles, para que la cámara enseñe la calle entera por encima de la caja de texto.
+W,H=32,37
 g=[[',']*W for _ in range(H)]
 for y in range(H):
     g[y][0]='T' if y%2==0 else 'X'; g[y][W-1]='T' if y%2==0 else 'X'
 for x in range(W):
     g[0][x]='T' if x%2==0 else 'X'
-    g[H-1][x]='X'; g[H-2][x]='T' if x%2==1 else 'X'
+    # 2 filas de césped (sólidas) y luego los árboles: el árbol mide casi 3 casillas y si no tapaba la calle
+    for y in range(32,H): g[y][x]='T' if y in (34,36) and (x+y)%2==0 else 'X'
 for y in range(0,12): g[y][16]='.'; g[y][17]='.'
 for (x,y) in [(3,2),(4,2),(5,3),(11,2),(12,3),(22,2),(23,3),(26,2),(28,4),(8,3),(20,4),(29,21),(30,24)]: g[y][x]='*'
 for x in range(1,W-1):
-    g[12][x]='s'; g[13][x]='B'; g[14][x]='a'; g[15][x]='l' if x%3 else 'a'; g[16][x]='a'; g[17][x]='b'; g[18][x]='s'; g[28][x]='s'
+    g[12][x]='s'; g[13][x]='B'; g[14][x]='a'; g[15][x]='l' if x%3 else 'a'; g[16][x]='a'; g[17][x]='b'; g[18][x]='s'; g[28][x]='s'; g[29][x]='s'
 for x in range(15,19):
     for y in (14,15,16): g[y][x]='c'
 marx=chk([''.join(r) for r in g])
@@ -91,7 +94,7 @@ def O(img,col,fila,sol=None,suelo=False,atraves=False,id=None,on=None,dx=0):
     if id: o["id"]=id
     return o
 out={
- "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar). entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
+ "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar); 'color' (opcional) = franja de su etiqueta de nombre. puertas con 'a' = entrables (felpudo si llevan de fuera a un interior, y flecha al acercarte); con 'cerrada' (true o id de cartel) o 'proximament' = no entrables, sin felpudo ni flecha. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda":{
    "_info":"tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
    ",":{"t":"ruta","f":0}, "\"":{"t":"ruta","f":1,"hierba":"hierba"}, "w":{"t":"ruta","f":1,"hierba":"acequia"},
@@ -127,7 +130,7 @@ out={
     ],
     "puertas":[
       {"x":3,"y":12,"dir":"up","a":"casa","ax":4,"ay":6,"dirLlegada":"up"},
-      {"x":10,"y":12,"dir":"up","cerrada":"casaFredy"},
+      {"x":10,"y":12,"dir":"up","cerrada":True},
       {"x":23,"y":12,"dir":"up","a":"casal","ax":5,"ay":7,"dirLlegada":"up"},
       {"x":5,"y":28,"dir":"up","a":"centro","ax":5,"ay":7,"dirLlegada":"up"},
       {"x":12,"y":28,"dir":"up","a":"estanco","ax":5,"ay":7,"dirLlegada":"up"},
@@ -153,7 +156,7 @@ out={
       {"x":9,"y":0,"dir":"up","proximament":True},{"x":10,"y":0,"dir":"up","proximament":True}
     ],
     "carteles":[{"x":11,"y":1,"texto":"cartelBenicalap"},{"x":12,"y":48,"texto":"cartelRuta1"}],
-    "npcs":[{"id":"guardia","sprite":"vigilant","x":9,"y":2,"dir":"down","habla":"guardia","aparta":{"medalla":"careta","x":8,"y":1}}],
+    "npcs":[{"id":"guardia","sprite":"vigilant","x":9,"y":2,"dir":"down","habla":"guardia","aparta":{"medalla":"careta","x":11,"y":3}}],
     "entrenadores":[{"id":"xiquet","x":18,"y":37,"dir":"left"},{"id":"iaia","x":4,"y":27,"dir":"right"}],
     "eventos":[{"x":9,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"},{"x":10,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"}],
     "cruce":{"desde":[10,49],"hasta":[9,9]},
@@ -166,7 +169,7 @@ out={
       O("mesa_comedor",6,5,[6,5,8,5]), O("nevera",9,4,[9,4,9,4],dx=-4), O("planta",9,6,[9,6,9,6],dx=-4),
       O("escalera",8,7,[8,7,9,7]), O("felpudo",4,7,suelo=True)],
     "puertas":[{"x":4,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"},{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"mare","sprite":"ruta_madre","retrato":"madre","x":8,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,4,"up"]},
+    "npcs":[{"id":"mare","sprite":"ruta_madre","retrato":"madre","color":"#e0607e","x":7,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,4,"up"]},
   "centro":{"nombre":"centro","filas":centro,
     "animados":[{"anim":"centro_curar","id":"maquinaCis","px":60,"py":56}],"objetos":[
       O("reloj",2,1), O("puerta_cristal",9,1),
@@ -175,7 +178,7 @@ out={
       O("expositor_horchata",0,5,[0,5,1,5]), O("banco_espera",1,7,[1,7,3,7]), O("mesita_revistas",9,6,[9,6,10,6]), O("banco_espera",8,7,[8,7,10,7]),
       O("alfombra_centro",5,8,suelo=True)],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"}],
-    "npcs":[{"id":"cis","sprite":"cis","retrato":"enfermero_cis","x":5,"y":2,"dir":"down","accion":"curar"},{"id":"pc","x":10,"y":2,"accion":"trastero","invisible":True},{"id":"pc2","x":11,"y":2,"accion":"trastero","invisible":True}],
+    "npcs":[{"id":"cis","sprite":"cis","retrato":"enfermero_cis","color":"#2fb3a0","x":5,"y":2,"dir":"down","accion":"curar"},{"id":"pc","x":10,"y":2,"accion":"trastero","invisible":True},{"id":"pc2","x":11,"y":2,"accion":"trastero","invisible":True}],
     "respawn":[5,4,"up"]},
   "estanco":{"nombre":"estanco","filas":estanco,"objetos":[
       O("puerta_tienda",10,1), O("expositor_loteria",8,1),
@@ -184,7 +187,7 @@ out={
       O("caja_naranjas",0,5,[0,5,1,5]), O("caja_mandarinas",0,6,[0,6,1,6]), O("caja_limones",0,7,[0,7,1,7]),
       O("revistero",10,6,[10,6,11,6])],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":12,"ay":28,"dirLlegada":"down"}],
-    "npcs":[{"id":"estanquero","sprite":"estanquero","retrato":"estanquero","x":5,"y":2,"dir":"down","accion":"tienda"}]},
+    "npcs":[{"id":"estanquero","sprite":"estanquero","retrato":"estanquero","color":"#7a9a2e","x":5,"y":2,"dir":"down","accion":"tienda"}]},
   "casal":{"nombre":"casal","filas":casal,"objetos":[
       O("estandarte",3,1), O("paella_pared",7,1),
       O("estanteria_casal",0,2,[0,2,1,2]), O("vitrina_premios",10,2,[10,2,12,2]), O("ninot_pedestal",8,2,[8,2,9,2]),
@@ -203,7 +206,7 @@ out={
     "entrenadores":[{"id":"faller","x":4,"y":12,"dir":"right"},{"id":"fallera","x":7,"y":5,"dir":"left"}],
     "marz":[{"x":2,"y":16,"dir":"right"},{"x":10,"y":9,"dir":"left"},{"x":6,"y":2,"dir":"down"}],
     "antorchas":[[1,15,0],[11,15,0],[1,19,0],[11,19,0],[1,8,1],[11,8,1],[1,10,1],[11,10,1],[1,1,2],[11,1,2],[1,3,2],[11,3,2]],
-    "npcs":[{"id":"guia","sprite":"vigilant","x":3,"y":19,"dir":"right","habla":"guiaGimnas"}],
+    "npcs":[{"id":"guia","sprite":"vigilant","x":3,"y":18,"dir":"right","habla":"guiaGimnas"}],
     "inicio":[5,19,"up"]}
  }
 }

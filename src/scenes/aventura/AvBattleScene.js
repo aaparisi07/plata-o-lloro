@@ -9,7 +9,7 @@ import {
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
 import { U, tx, hpColor, pedirTexto, prota, say1 } from './avui.js';
-import { KC, kbox, kt, kcursor, kbar, tipoKey, cover } from './kit.js';
+import { KC, kbox, kt, kcursor, kbar, tipoKey, cover, nameTag } from './kit.js';
 
 // Combate de bichos (docs/aventura-fase1.md, sección 4). Escena nueva (no es la de los duelos de la noche,
 // aunque copia el estilo): rival arriba a la derecha de frente, el tuyo abajo a la izquierda de espaldas.
@@ -64,6 +64,7 @@ export default class AvBattleScene extends Phaser.Scene {
     // caja de texto y menús
     this.textBox = kbox(this, 8, this.ty, W - 16, 63, 'dialogo').setDepth(20);
     this.tw = new TypeWriter(this, 34, this.ty + 14, W - 68, 3).setDepth(21);
+    this.nameTag = nameTag(this, 20, this.ty - 19).setDepth(22);
     this.tw.text.setColor(KC.ink).setShadow(0, 0, '#000', 0, false, false);
     this.arrow = this.add.image(W - 42, this.ty + 41, 'kit_siguiente').setOrigin(0.5, 0).setDepth(21).setVisible(false);
     this.menuBox = kbox(this, 0, 0, 10, 10).setDepth(22).setVisible(false);
@@ -139,6 +140,9 @@ export default class AvBattleScene extends Phaser.Scene {
   msg(text, wait = 1500) {
     return new Promise((res) => {
       this.hideMenu();
+      // "NOMBRE: frase" de un entrenador → etiqueta con su nombre encima de la caja y la frase sola
+      const m = /^([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ .]+): ([\s\S]*)$/.exec(text);
+      if (m) { this.nameTag.poner(m[1], this.E?.color); text = m[2]; } else this.nameTag.setVisible(false);
       this.tw.text.setWordWrapWidth(W - 68, true);
       this.tw.set(text);
       this.msgDone = res;

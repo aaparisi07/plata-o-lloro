@@ -24,6 +24,8 @@ export function preloadKit(scene) {
   const L = scene.load;
   const once = (key, fn) => { if (!scene.textures.exists(key)) fn(); };
   for (const k of KIT) once(`kit_${k}`, () => L.image(`kit_${k}`, `ui/kit/${k}.png`));
+  once('kit_felpudo_entrada', () => L.image('kit_felpudo_entrada', 'ui/kit/felpudo_entrada.png'));
+  once('kit_flecha_entrada', () => L.spritesheet('kit_flecha_entrada', 'ui/kit/flecha_entrada.png', { frameWidth: 12, frameHeight: 12 }));
   for (const k of MOCHILA) once(`moch_${k}`, () => L.image(`moch_${k}`, `ui/mochila/${k}.png`));
   for (const k of MAPA) once(`mapa_${k}`, () => L.image(`mapa_${k}`, `ui/mapa/${k}.png`));
   for (const t of TIPOS) once(`tipo_${t}`, () => L.image(`tipo_${t}`, `ui/tipos/${t}.png`));
@@ -55,6 +57,7 @@ export function makeKitAnims(scene) {
   mk('puerta', 'an_puerta', [0, 1, 2, 3], 16);
   mk('objeto_suelo', 'an_objeto_suelo', [0, 1, 2, 3], 6, -1);
   mk('flores', 'an_flores', [0, 1, 2, 3], 3, -1);
+  mk('flecha_entrada', 'kit_flecha_entrada', [0, 1], 1000 / 300, -1);
   for (const s of ['chico', 'chica']) mk(`lanza_${s}`, `lanza_${s}`, [0, 1, 2, 3, 4], 10);
 }
 
@@ -65,6 +68,30 @@ export function kbox(scene, x, y, w, h, kind = 'menu') {
 }
 
 // texto sobre el crema: sin sombra
+// etiqueta del nombre (diálogos del mapa y combates): borde de azulejo, fondo azul liso, nombre en blanco
+// con contorno azul muy oscuro y, abajo, una franja de 2 px con el color del personaje.
+export const NOMBRE = { fondo: 0x1d2a6b, texto: '#ffffff', contorno: '#0b1033', franja: '#f07a1a', alto: 22 };
+export function nameTag(scene, x, y) {
+  const c = scene.add.container(x, y).setVisible(false);
+  const bg = scene.add.nineslice(0, 0, 'kit_caja_menu', null, 40, NOMBRE.alto, 8, 8, 8, 8).setOrigin(0);
+  const g = scene.add.graphics();
+  const t = scene.add.text(0, 6, '', { fontFamily: FONT, fontSize: '8px', color: NOMBRE.texto }).setStroke(NOMBRE.contorno, 3);
+  c.add([bg, g, t]);
+  c.poner = (name, color) => {
+    if (!name) { c.setVisible(false); return c; }
+    t.setText(name);
+    const tw = Math.ceil(t.width);
+    const w = Math.max(40, tw + 18); // 4 px de margen azul a cada lado del nombre, más el borde
+    bg.setSize(w, NOMBRE.alto);
+    g.clear().fillStyle(NOMBRE.fondo).fillRect(4, 4, w - 8, NOMBRE.alto - 8);
+    g.fillStyle(Phaser.Display.Color.HexStringToColor(color || NOMBRE.franja).color).fillRect(4, NOMBRE.alto - 6, w - 8, 2);
+    t.setX(Math.round((w - tw) / 2));
+    c.setVisible(true);
+    return c;
+  };
+  return c;
+}
+
 export function kt(scene, x, y, str, color = KC.ink, size = 8) {
   return scene.add.text(x, y, str, { fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 4 });
 }

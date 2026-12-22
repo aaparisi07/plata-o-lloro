@@ -21,18 +21,26 @@ const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const footX = (x) => x * T + T / 2;
 const footY = (y) => y * T + T - 2;
 
+// color de la franja de la etiqueta del nombre: campo 'color' del NPC o del entrenador con ese retrato
+function colorDe(retrato) {
+  for (const m of Object.values(AV.mapas.mapas)) for (const n of m.npcs || []) if (n.retrato === retrato && n.color) return n.color;
+  for (const e of Object.values(AV.entrenadores.entrenadores)) if (e.retrato === retrato && e.color) return e.color;
+  return null;
+}
+
 export default class AvWorldScene extends Phaser.Scene {
   constructor() { super('AvWorld'); }
 
   init(params) {
     this.params = params || {};
     this.registry.set('retrato', false);
+    this.registry.set('colorNombre', null);
     // Phaser reutiliza la misma instancia de la escena en cada restart/start: todo lo que depende del mapa
     // se borra aquí. Si no, al salir del gimnasio (o perder contra Marz) update() seguía tocando la oscuridad
     // y las antorchas del gimnasio, ya destruidas, petaba en cada frame y la pantalla se quedaba en negro.
     Object.assign(this, {
       busy: false, enCombate: false, walk: null, walked: false, dark: null, torches: [], enciende: null, maquina: null,
-      marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null,
+      marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null, entradas: [], camExtra: 0, camTween: null,
     });
   }
 
@@ -57,7 +65,9 @@ export default class AvWorldScene extends Phaser.Scene {
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
     const cam = this.cameras.main;
-    cam.setBounds(Math.min(0, Math.floor((mw - W) / 2)), Math.min(0, Math.floor((mh - H) / 2)), Math.max(mw, W), Math.max(mh, H));
+    this.camBounds = [Math.min(0, Math.floor((mw - W) / 2)), Math.min(0, Math.floor((mh - H) / 2)), Math.max(mw, W), Math.max(mh, H)];
+    this.camObjetivo = 0;
+    cam.setBounds(...this.camBounds);
     cam.startFollow(this.player, true);
     cam.setFollowOffset(0, 8);
     if (def.oscuro) this.setupDark();
@@ -113,6 +123,62 @@ export default class AvWorldScene extends Phaser.Scene {
     // puertas del gimnasio (oscuras hasta que se abren)
     this.gates = this.add.graphics().setDepth(-9);
     this.drawGates();
+    this.marcarEntradas();
+  }
+
+  // Entradas, a partir de 'puertas': las que tienen 'a' se pueden cruzar. Felpudo (ui/kit/felpudo_entrada) en la
+  // casilla de la puerta si llevan de fuera a un interior, y flecha (ui/kit/flecha_entrada) encima cuando estás a
+  // 2 casillas o menos, también en las salidas a otra ruta. Cerradas y 'proximament': nada.
+  marcarEntradas() {
+    const M = this.M;
+    const grupos = [];
+    for (const p of this.def.puertas || []) {
+      if (!p.a || p.cerrada || p.proximament) continue;
+      const dest = AV.mapas.mapas[p.a];
+      if (this.def.exterior && dest && !dest.exterior) this.add.image(p.x * T, p.y * T, 'kit_felpudo_entrada').setOrigin(0).setDepth(-8);
+      // las puertas de 2 casillas (mismo destino y dirección, una al lado de la otra) llevan una sola flecha
+      const g = grupos.find((q) => q.a === p.a && q.dir === p.dir && q.casillas.some(([x, y]) => Math.abs(x - p.x) + Math.abs(y - p.y) === 1));
+      if (g) g.casillas.push([p.x, p.y]); else grupos.push({ a: p.a, dir: p.dir, necesita: p.necesita, casillas: [[p.x, p.y]] });
+    }
+    const ROT = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
+    this.entradas = grupos.map((g) => {
+      const cx = g.casillas.reduce((s, [x]) => s + x, 0) / g.casillas.length * T + T / 2;
+      const cy = g.casillas.reduce((s, [, y]) => s + y, 0) / g.casillas.length * T + T / 2;
+      const [dx, dy] = DELTA[g.dir];
+      // encima de la puerta (hacia donde se entra), sin salirse del mapa
+      const x = Phaser.Math.Clamp(cx + dx * 14, 7, M.W * T - 7);
+      const y = Phaser.Math.Clamp(cy + dy * 14, 7, M.H * T - 7);
+      const img = this.add.sprite(x, y, 'kit_flecha_entrada', 0).setRotation(ROT[g.dir] || 0).setDepth(9500).setVisible(false);
+      img.play('flecha_entrada');
+      return { ...g, img };
+    });
+  }
+
+  updateEntradas() {
+    for (const e of this.entradas) {
+      const cerca = e.casillas.some(([x, y]) => Math.max(Math.abs(x - av.x), Math.abs(y - av.y)) <= 2);
+      e.img.setVisible(cerca && !(e.necesita === 'inicial' && !flag('inicial')));
+    }
+  }
+
+  // Si se abre un diálogo y la caja de texto taparía al jugador (filas de abajo del mapa), la cámara baja el
+  // límite de abajo para que el jugador quede por encima de la caja; al cerrarse, vuelve.
+  updateCamaraDialogo() {
+    const cam = this.cameras.main;
+    let falta = 0;
+    if (this.scene.isActive('Dialog')) {
+      const pantallaY = this.player.y - (cam.scrollY - this.camExtra);
+      falta = Math.max(0, Math.ceil(pantallaY - (H - 67 - 6)));
+    }
+    if (falta === this.camObjetivo) return;
+    this.camObjetivo = falta;
+    this.camTween?.stop();
+    this.camTween = this.tweens.add({ targets: this, camExtra: falta, duration: 200, ease: 'Sine.easeOut' });
+  }
+
+  aplicarCamExtra() {
+    const b = this.camBounds;
+    if (b) this.cameras.main.setBounds(b[0], b[1], b[2], b[3] + Math.round(this.camExtra));
   }
 
   // las 3 Taronjas de los iniciales encima de la mesa del casal; la tuya y la de Fredy desaparecen al elegir
@@ -271,7 +337,7 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   async useDoor(p) {
-    if (p.cerrada) { this.talk([['', U.carteles[p.cerrada]]]); return; }
+    if (p.cerrada) { this.talk([['', U.carteles[p.cerrada] || U.eventos.cerrado]]); return; }
     if (p.proximament) { this.talk(U.eventos.proximament); return; }
     if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
     sfx.page();
@@ -354,6 +420,7 @@ export default class AvWorldScene extends Phaser.Scene {
   // reto = la pose de reto (<retrato>_reto.png) si existe.
   retrato(key, reto = false) {
     if (!key) return;
+    this.registry.set('colorNombre', colorDe(key));
     const k = reto && this.textures.exists(`ent_${key}_reto`) ? `ent_${key}_reto` : `ent_${key}`;
     if (!this.textures.exists(k)) return;
     this.registry.set('retrato', true);
@@ -365,6 +432,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   quitarRetrato() {
     this.registry.set('retrato', false);
+    this.registry.set('colorNombre', null);
     const r = this.ret;
     if (!r) return;
     this.ret = null;
@@ -656,6 +724,9 @@ export default class AvWorldScene extends Phaser.Scene {
     av.segundos += delta / 1000;
     this.updateMarz(delta);
     this.updateDark(time);
+    this.updateEntradas();
+    this.updateCamaraDialogo();
+    this.aplicarCamExtra();
     if (this.busy) return;
     if (this.walk) {
       const w = this.walk;
