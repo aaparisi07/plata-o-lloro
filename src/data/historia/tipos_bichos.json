@@ -1,0 +1,76 @@
+{
+ "_info": "Eficacias entre tipos de bichos (atacante -> defensor). Lo que no sale es x1.",
+ "tabla": {
+  "Fuego": {
+   "Agua": 0.5,
+   "Huerta": 2,
+   "Tierra": 0.5,
+   "Bicho": 2,
+   "Ninot": 2
+  },
+  "Agua": {
+   "Fuego": 2,
+   "Huerta": 0.5,
+   "Petardo": 0.5,
+   "Tierra": 2
+  },
+  "Huerta": {
+   "Fuego": 0.5,
+   "Agua": 2,
+   "Tierra": 2,
+   "Volador": 0.5,
+   "Bicho": 0.5
+  },
+  "Petardo": {
+   "Agua": 2,
+   "Tierra": 0.5,
+   "Volador": 2,
+   "Siesta": 2
+  },
+  "Tierra": {
+   "Fuego": 2,
+   "Agua": 0.5,
+   "Huerta": 0.5,
+   "Petardo": 2
+  },
+  "Volador": {
+   "Huerta": 2,
+   "Petardo": 0.5,
+   "Bicho": 2,
+   "Lucha": 2
+  },
+  "Bicho": {
+   "Fuego": 0.5,
+   "Huerta": 2,
+   "Volador": 0.5,
+   "Siesta": 2
+  },
+  "Lucha": {
+   "Volador": 0.5,
+   "Siesta": 0.5,
+   "Ninot": 0,
+   "Normal": 2
+  },
+  "Sonido": {
+   "Siesta": 2,
+   "Ninot": 2
+  },
+  "Siesta": {
+   "Petardo": 0.5,
+   "Bicho": 0.5,
+   "Lucha": 2,
+   "Sonido": 2,
+   "Ninot": 0.5
+  },
+  "Ninot": {
+   "Fuego": 0.5,
+   "Sonido": 0.5,
+   "Siesta": 2,
+   "Ninot": 2
+  },
+  "Normal": {
+   "Lucha": 0.5,
+   "Ninot": 0
+  }
+ }
+}

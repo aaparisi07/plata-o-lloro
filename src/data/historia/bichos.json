@@ -1,0 +1,6355 @@
+{
+ "_info": "Bichos del modo historia. stats = base (como Pokémon). aprende = [nivel, id_ataque]. zona_linea = dónde sale salvaje la primera etapa. Sprites: assets/bichos/{frente,espalda,icono}/<id>.png",
+ "bichos": [
+  {
+   "id": "brasilla",
+   "nombre": "Brasilla",
+   "tipos": [
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 3,
+   "evoluciona_a": "fogueret",
+   "nivel_evo": 16,
+   "zona": "inicial",
+   "rareza": "inicial",
+   "texto": "Una brasa de foguera con patitas.",
+   "stats": {
+    "ps": 58,
+    "ataque": 62,
+    "defensa": 55,
+    "especial": 67,
+    "velocidad": 67
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "fogueret",
+   "nombre": "Fogueret",
+   "tipos": [
+    "Fuego"
+   ],
+   "etapa": 2,
+   "etapas": 3,
+   "evoluciona_a": "cremadrac",
+   "nivel_evo": 36,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Hoguera de San Juan con mala leche.",
+   "stats": {
+    "ps": 78,
+    "ataque": 81,
+    "defensa": 72,
+    "especial": 88,
+    "velocidad": 86
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "cremadrac",
+   "nombre": "Cremàdrac",
+   "tipos": [
+    "Fuego",
+    "Ninot"
+   ],
+   "etapa": 3,
+   "etapas": 3,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Dragón de cartón piedra que arde como una falla.",
+   "stats": {
+    "ps": 79,
+    "ataque": 103,
+    "defensa": 94,
+    "especial": 146,
+    "velocidad": 104
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     10,
+     "lenguetazo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     20,
+     "sombra_vil"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     31,
+     "rayo_confuso"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ],
+    [
+     44,
+     "bola_sombra"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "anguileta",
+   "nombre": "Anguileta",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 3,
+   "evoluciona_a": "anguilot",
+   "nivel_evo": 16,
+   "zona": "inicial",
+   "rareza": "inicial",
+   "texto": "Anguila bebé de la Albufera.",
+   "stats": {
+    "ps": 62,
+    "ataque": 60,
+    "defensa": 69,
+    "especial": 62,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "anguilot",
+   "nombre": "Anguilot",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 3,
+   "evoluciona_a": "allipebre",
+   "nivel_evo": 36,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Anguila musculosa con cañas en la cabeza.",
+   "stats": {
+    "ps": 92,
+    "ataque": 72,
+    "defensa": 90,
+    "especial": 79,
+    "velocidad": 73
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "allipebre",
+   "nombre": "Allipebre",
+   "tipos": [
+    "Agua",
+    "Fuego"
+   ],
+   "etapa": 3,
+   "etapas": 3,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Sale de una cassola con ajos en la espalda.",
+   "stats": {
+    "ps": 99,
+    "ataque": 103,
+    "defensa": 100,
+    "especial": 115,
+    "velocidad": 107
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "xufeta",
+   "nombre": "Xufeta",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 3,
+   "evoluciona_a": "xufo",
+   "nivel_evo": 16,
+   "zona": "inicial",
+   "rareza": "inicial",
+   "texto": "Una chufa tímida.",
+   "stats": {
+    "ps": 64,
+    "ataque": 62,
+    "defensa": 67,
+    "especial": 64,
+    "velocidad": 53
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "xufo",
+   "nombre": "Xufó",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 2,
+   "etapas": 3,
+   "evoluciona_a": "orxatot",
+   "nivel_evo": 36,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Chufa grande y alegre.",
+   "stats": {
+    "ps": 77,
+    "ataque": 83,
+    "defensa": 84,
+    "especial": 86,
+    "velocidad": 74
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "orxatot",
+   "nombre": "Orxatot",
+   "tipos": [
+    "Huerta",
+    "Agua"
+   ],
+   "etapa": 3,
+   "etapas": 3,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "inicial",
+   "texto": "Gigante de horchata con capa de hojas.",
+   "stats": {
+    "ps": 108,
+    "ataque": 95,
+    "defensa": 119,
+    "especial": 118,
+    "velocidad": 85
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "inicial"
+  },
+  {
+   "id": "granoteta",
+   "nombre": "Granoteta",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "granota",
+   "nivel_evo": 22,
+   "zona": "albufera",
+   "rareza": "comun",
+   "texto": "Rana de acequia.",
+   "stats": {
+    "ps": 63,
+    "ataque": 56,
+    "defensa": 66,
+    "especial": 61,
+    "velocidad": 54
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "granota",
+   "nombre": "Granota",
+   "tipos": [
+    "Agua",
+    "Huerta"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Capitana de la charca. Se pica con los del Valencia.",
+   "stats": {
+    "ps": 105,
+    "ataque": 83,
+    "defensa": 101,
+    "especial": 106,
+    "velocidad": 75
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "latigo_cepa"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "absorber"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "somnifero"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "hoja_afilada"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "ratpenat",
+   "nombre": "Ratpenat",
+   "tipos": [
+    "Volador",
+    "Siesta"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "ratpenat_reial",
+   "nivel_evo": 28,
+   "zona": "paterna",
+   "rareza": "comun",
+   "texto": "Murciélago dormilón.",
+   "stats": {
+    "ps": 76,
+    "ataque": 57,
+    "defensa": 56,
+    "especial": 67,
+    "velocidad": 44
+   },
+   "aprende": [
+    [
+     1,
+     "picotazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "tornado"
+    ],
+    [
+     10,
+     "bostezo"
+    ],
+    [
+     15,
+     "ataque_ala"
+    ],
+    [
+     20,
+     "confusion"
+    ],
+    [
+     26,
+     "respiro"
+    ],
+    [
+     31,
+     "descanso"
+    ],
+    [
+     38,
+     "pajaro_osado"
+    ],
+    [
+     44,
+     "psiquico"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "ratpenat_reial",
+   "nombre": "Ratpenat Reial",
+   "tipos": [
+    "Volador",
+    "Siesta"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "El murciélago del escudo, con corona.",
+   "stats": {
+    "ps": 124,
+    "ataque": 91,
+    "defensa": 87,
+    "especial": 100,
+    "velocidad": 68
+   },
+   "aprende": [
+    [
+     1,
+     "picotazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "tornado"
+    ],
+    [
+     10,
+     "bostezo"
+    ],
+    [
+     15,
+     "ataque_ala"
+    ],
+    [
+     20,
+     "confusion"
+    ],
+    [
+     26,
+     "respiro"
+    ],
+    [
+     31,
+     "descanso"
+    ],
+    [
+     38,
+     "pajaro_osado"
+    ],
+    [
+     44,
+     "psiquico"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "gavinot",
+   "nombre": "Gavinot",
+   "tipos": [
+    "Volador",
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Gaviota del puerto. Te roba el bocadillo.",
+   "stats": {
+    "ps": 85,
+    "ataque": 86,
+    "defensa": 78,
+    "especial": 81,
+    "velocidad": 100
+   },
+   "aprende": [
+    [
+     1,
+     "picotazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "tornado"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "ataque_ala"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "respiro"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "pajaro_osado"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "colomet",
+   "nombre": "Colomet",
+   "tipos": [
+    "Normal",
+    "Volador"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "colom_de_placa",
+   "nivel_evo": 18,
+   "zona": "marxalenes",
+   "rareza": "comun",
+   "texto": "Paloma de barrio.",
+   "stats": {
+    "ps": 59,
+    "ataque": 60,
+    "defensa": 48,
+    "especial": 60,
+    "velocidad": 73
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "colom_de_placa",
+   "nombre": "Colom de Plaça",
+   "tipos": [
+    "Normal",
+    "Volador"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "La que manda en la plaza del Ayuntamiento.",
+   "stats": {
+    "ps": 101,
+    "ataque": 94,
+    "defensa": 79,
+    "especial": 84,
+    "velocidad": 113
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "mosquit",
+   "nombre": "Mosquit",
+   "tipos": [
+    "Bicho"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "mosquitigre",
+   "nivel_evo": 16,
+   "zona": "marxalenes",
+   "rareza": "comun",
+   "texto": "Mosquito del Turia.",
+   "stats": {
+    "ps": 53,
+    "ataque": 61,
+    "defensa": 58,
+    "especial": 65,
+    "velocidad": 64
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     38,
+     "megacuerno"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "mosquitigre",
+   "nombre": "Mosquitigre",
+   "tipos": [
+    "Bicho",
+    "Lucha"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Mosquito tigre con guantes de boxeo.",
+   "stats": {
+    "ps": 80,
+    "ataque": 129,
+    "defensa": 98,
+    "especial": 61,
+    "velocidad": 101
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "patada"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "corpulencia"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "golpe_karate"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "demolicion"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "panerola",
+   "nombre": "Panerola",
+   "tipos": [
+    "Bicho",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "panerolassa",
+   "nivel_evo": 24,
+   "zona": "marxalenes",
+   "rareza": "comun",
+   "texto": "Cucaracha chulita.",
+   "stats": {
+    "ps": 51,
+    "ataque": 69,
+    "defensa": 80,
+    "especial": 59,
+    "velocidad": 42
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "panerolassa",
+   "nombre": "Panerolassa",
+   "tipos": [
+    "Bicho",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "No hay chancla que la pare.",
+   "stats": {
+    "ps": 79,
+    "ataque": 101,
+    "defensa": 128,
+    "especial": 96,
+    "velocidad": 65
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "bunyolet",
+   "nombre": "Bunyolet",
+   "tipos": [
+    "Fuego",
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "bunyolas",
+   "nivel_evo": 22,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Buñuelo de calabaza.",
+   "stats": {
+    "ps": 62,
+    "ataque": 59,
+    "defensa": 49,
+    "especial": 68,
+    "velocidad": 63
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "bunyolas",
+   "nombre": "Bunyolàs",
+   "tipos": [
+    "Fuego",
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Buñuelo gigante recién frito.",
+   "stats": {
+    "ps": 98,
+    "ataque": 90,
+    "defensa": 79,
+    "especial": 104,
+    "velocidad": 99
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "petardet",
+   "nombre": "Petardet",
+   "tipos": [
+    "Petardo"
+   ],
+   "etapa": 1,
+   "etapas": 3,
+   "evoluciona_a": "masclet",
+   "nivel_evo": 18,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Petardo pequeño y travieso.",
+   "stats": {
+    "ps": 52,
+    "ataque": 59,
+    "defensa": 57,
+    "especial": 67,
+    "velocidad": 76
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     38,
+     "traca_final"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "masclet",
+   "nombre": "Masclet",
+   "tipos": [
+    "Petardo"
+   ],
+   "etapa": 2,
+   "etapas": 3,
+   "evoluciona_a": "traca",
+   "nivel_evo": 34,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Masclet con malas pulgas.",
+   "stats": {
+    "ps": 58,
+    "ataque": 79,
+    "defensa": 77,
+    "especial": 90,
+    "velocidad": 101
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     38,
+     "traca_final"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "traca",
+   "nombre": "Traca",
+   "tipos": [
+    "Petardo",
+    "Sonido"
+   ],
+   "etapa": 3,
+   "etapas": 3,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "La traca entera, explotando.",
+   "stats": {
+    "ps": 81,
+    "ataque": 96,
+    "defensa": 82,
+    "especial": 143,
+    "velocidad": 123
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     10,
+     "chirrido"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     20,
+     "eco_voz"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     31,
+     "canto"
+    ],
+    [
+     38,
+     "traca_final"
+    ],
+    [
+     44,
+     "estruendo"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "ninotet",
+   "nombre": "Ninotet",
+   "tipos": [
+    "Ninot"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "ninot_indultat",
+   "nivel_evo": 30,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Ninot pequeñito de fallera.",
+   "stats": {
+    "ps": 50,
+    "ataque": 60,
+    "defensa": 62,
+    "especial": 70,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "ninot_indultat",
+   "nombre": "Ninot Indultat",
+   "tipos": [
+    "Ninot",
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "El que se salvó del fuego.",
+   "stats": {
+    "ps": 87,
+    "ataque": 91,
+    "defensa": 95,
+    "especial": 108,
+    "velocidad": 89
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "taronjeta",
+   "nombre": "Taronjeta",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "taronger",
+   "nivel_evo": 22,
+   "zona": "huerta",
+   "rareza": "comun",
+   "texto": "Naranja con patitas.",
+   "stats": {
+    "ps": 64,
+    "ataque": 61,
+    "defensa": 59,
+    "especial": 63,
+    "velocidad": 53
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "taronger",
+   "nombre": "Taronger",
+   "tipos": [
+    "Huerta",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Naranjo andante.",
+   "stats": {
+    "ps": 86,
+    "ataque": 91,
+    "defensa": 132,
+    "especial": 105,
+    "velocidad": 55
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "fartonet",
+   "nombre": "Fartonet",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "farto",
+   "nivel_evo": 20,
+   "zona": "alboraya",
+   "rareza": "comun",
+   "texto": "Fartón dormilón.",
+   "stats": {
+    "ps": 69,
+    "ataque": 57,
+    "defensa": 57,
+    "especial": 59,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "alboraya"
+  },
+  {
+   "id": "farto",
+   "nombre": "Fartó",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Fartón con su vaso de horchata.",
+   "stats": {
+    "ps": 110,
+    "ataque": 86,
+    "defensa": 84,
+    "especial": 98,
+    "velocidad": 92
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "alboraya"
+  },
+  {
+   "id": "caragol",
+   "nombre": "Caragol",
+   "tipos": [
+    "Bicho",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "caragolas",
+   "nivel_evo": 22,
+   "zona": "huerta",
+   "rareza": "comun",
+   "texto": "Caracol de huerta.",
+   "stats": {
+    "ps": 50,
+    "ataque": 68,
+    "defensa": 73,
+    "especial": 59,
+    "velocidad": 49
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "caragolas",
+   "nombre": "Caragolàs",
+   "tipos": [
+    "Bicho",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Caracol con concha de roca.",
+   "stats": {
+    "ps": 87,
+    "ataque": 109,
+    "defensa": 119,
+    "especial": 89,
+    "velocidad": 67
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "barraqueta",
+   "nombre": "Barraqueta",
+   "tipos": [
+    "Tierra",
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "albufera",
+   "rareza": "comun",
+   "texto": "Barraca pequeña que camina.",
+   "stats": {
+    "ps": 85,
+    "ataque": 90,
+    "defensa": 120,
+    "especial": 87,
+    "velocidad": 49
+   },
+   "aprende": [
+    [
+     1,
+     "bofeton_lodo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "pedrada"
+    ],
+    [
+     10,
+     "latigo_cepa"
+    ],
+    [
+     15,
+     "bucle_arena"
+    ],
+    [
+     20,
+     "absorber"
+    ],
+    [
+     26,
+     "excavar"
+    ],
+    [
+     31,
+     "somnifero"
+    ],
+    [
+     38,
+     "terremoto"
+    ],
+    [
+     44,
+     "hoja_afilada"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "gatet",
+   "nombre": "Gatet",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "gatas",
+   "nivel_evo": 24,
+   "zona": "marxalenes",
+   "rareza": "comun",
+   "texto": "Gatito callejero.",
+   "stats": {
+    "ps": 67,
+    "ataque": 59,
+    "defensa": 58,
+    "especial": 58,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "gatas",
+   "nombre": "Gatàs",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Gato de callejón con cicatrices. Ra lo odia.",
+   "stats": {
+    "ps": 111,
+    "ataque": 89,
+    "defensa": 93,
+    "especial": 91,
+    "velocidad": 86
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "llauneta",
+   "nombre": "Llauneta",
+   "tipos": [
+    "Petardo"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "llaunas",
+   "nivel_evo": 26,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Lata energética que no duerme.",
+   "stats": {
+    "ps": 45,
+    "ataque": 55,
+    "defensa": 55,
+    "especial": 67,
+    "velocidad": 79
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     38,
+     "traca_final"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "llaunas",
+   "nombre": "Llaunàs",
+   "tipos": [
+    "Petardo",
+    "Lucha"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Lata cachas cargada de electricidad.",
+   "stats": {
+    "ps": 72,
+    "ataque": 123,
+    "defensa": 92,
+    "especial": 74,
+    "velocidad": 109
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     10,
+     "patada"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     20,
+     "corpulencia"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     31,
+     "golpe_karate"
+    ],
+    [
+     38,
+     "traca_final"
+    ],
+    [
+     44,
+     "demolicion"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "fumet",
+   "nombre": "Fumet",
+   "tipos": [
+    "Fuego",
+    "Ninot"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "fumarola",
+   "nivel_evo": 26,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Humo de piti con ascua.",
+   "stats": {
+    "ps": 47,
+    "ataque": 61,
+    "defensa": 52,
+    "especial": 76,
+    "velocidad": 65
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     10,
+     "lenguetazo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     20,
+     "sombra_vil"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     31,
+     "rayo_confuso"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ],
+    [
+     44,
+     "bola_sombra"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "fumarola",
+   "nombre": "Fumarola",
+   "tipos": [
+    "Fuego",
+    "Ninot"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Fantasma de humo y brasas.",
+   "stats": {
+    "ps": 76,
+    "ataque": 98,
+    "defensa": 79,
+    "especial": 119,
+    "velocidad": 97
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     10,
+     "lenguetazo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     20,
+     "sombra_vil"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     31,
+     "rayo_confuso"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ],
+    [
+     44,
+     "bola_sombra"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "sardineta",
+   "nombre": "Sardineta",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "sardinot",
+   "nivel_evo": 20,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Sardina del Cabanyal.",
+   "stats": {
+    "ps": 57,
+    "ataque": 57,
+    "defensa": 66,
+    "especial": 61,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "sardinot",
+   "nombre": "Sardinot",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Sardina con capa de red.",
+   "stats": {
+    "ps": 98,
+    "ataque": 85,
+    "defensa": 103,
+    "especial": 91,
+    "velocidad": 94
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "bajoqueta",
+   "nombre": "Bajoqueta",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "garrofo",
+   "nivel_evo": 18,
+   "zona": "huerta",
+   "rareza": "comun",
+   "texto": "Judía verde de la paella.",
+   "stats": {
+    "ps": 62,
+    "ataque": 57,
+    "defensa": 60,
+    "especial": 68,
+    "velocidad": 54
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "garrofo",
+   "nombre": "Garrofó",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Garrofó fuerte como un toro.",
+   "stats": {
+    "ps": 89,
+    "ataque": 88,
+    "defensa": 93,
+    "especial": 110,
+    "velocidad": 89
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "musclet",
+   "nombre": "Musclet",
+   "tipos": [
+    "Agua",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "clotxina",
+   "nivel_evo": 22,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Mejillón cerrado.",
+   "stats": {
+    "ps": 56,
+    "ataque": 63,
+    "defensa": 86,
+    "especial": 58,
+    "velocidad": 37
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "clotxina",
+   "nombre": "Clòtxina",
+   "tipos": [
+    "Agua",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Clòtxina valenciana con carácter.",
+   "stats": {
+    "ps": 97,
+    "ataque": 91,
+    "defensa": 120,
+    "especial": 99,
+    "velocidad": 63
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "rateta",
+   "nombre": "Rateta",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "ratassa",
+   "nivel_evo": 20,
+   "zona": "marxalenes",
+   "rareza": "comun",
+   "texto": "Ratón agarrado a su moneda.",
+   "stats": {
+    "ps": 65,
+    "ataque": 60,
+    "defensa": 56,
+    "especial": 60,
+    "velocidad": 59
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "ratassa",
+   "nombre": "Ratassa",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Rata sobre su montón de monedas. No paga nunca.",
+   "stats": {
+    "ps": 103,
+    "ataque": 90,
+    "defensa": 91,
+    "especial": 90,
+    "velocidad": 95
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "marxalenes"
+  },
+  {
+   "id": "xirimiteta",
+   "nombre": "Xirimiteta",
+   "tipos": [
+    "Sonido"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "dolcainot",
+   "nivel_evo": 22,
+   "zona": "benimaclet",
+   "rareza": "comun",
+   "texto": "Dolçaina pequeña.",
+   "stats": {
+    "ps": 56,
+    "ataque": 57,
+    "defensa": 49,
+    "especial": 78,
+    "velocidad": 60
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     38,
+     "vozarron"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "dolcainot",
+   "nombre": "Dolçainot",
+   "tipos": [
+    "Sonido"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Dolçaina a todo volumen.",
+   "stats": {
+    "ps": 88,
+    "ataque": 90,
+    "defensa": 85,
+    "especial": 109,
+    "velocidad": 99
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     38,
+     "vozarron"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "tabalet",
+   "nombre": "Tabalet",
+   "tipos": [
+    "Sonido"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "tabalas",
+   "nivel_evo": 22,
+   "zona": "benimaclet",
+   "rareza": "comun",
+   "texto": "Tambor de banda.",
+   "stats": {
+    "ps": 59,
+    "ataque": 59,
+    "defensa": 53,
+    "especial": 68,
+    "velocidad": 61
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     38,
+     "vozarron"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "tabalas",
+   "nombre": "Tabalàs",
+   "tipos": [
+    "Sonido",
+    "Lucha"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Bombo con puños.",
+   "stats": {
+    "ps": 89,
+    "ataque": 117,
+    "defensa": 88,
+    "especial": 78,
+    "velocidad": 98
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     10,
+     "patada"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     20,
+     "corpulencia"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     31,
+     "golpe_karate"
+    ],
+    [
+     38,
+     "vozarron"
+    ],
+    [
+     44,
+     "demolicion"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "altaveuet",
+   "nombre": "Altaveuet",
+   "tipos": [
+    "Sonido",
+    "Petardo"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "altaveuas",
+   "nivel_evo": 28,
+   "zona": "benimaclet",
+   "rareza": "comun",
+   "texto": "Altavoz de bolsillo.",
+   "stats": {
+    "ps": 47,
+    "ataque": 54,
+    "defensa": 47,
+    "especial": 77,
+    "velocidad": 74
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     10,
+     "chispazo"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     20,
+     "onda_trueno"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     31,
+     "masclet"
+    ],
+    [
+     38,
+     "vozarron"
+    ],
+    [
+     44,
+     "mascleta"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "altaveuas",
+   "nombre": "Altaveuàs",
+   "tipos": [
+    "Sonido",
+    "Petardo"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Torre de altavoces de verbena.",
+   "stats": {
+    "ps": 77,
+    "ataque": 81,
+    "defensa": 79,
+    "especial": 119,
+    "velocidad": 114
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     10,
+     "chispazo"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     20,
+     "onda_trueno"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     31,
+     "masclet"
+    ],
+    [
+     38,
+     "vozarron"
+    ],
+    [
+     44,
+     "mascleta"
+    ]
+   ],
+   "zona_linea": "benimaclet"
+  },
+  {
+   "id": "hamaqueta",
+   "nombre": "Hamaqueta",
+   "tipos": [
+    "Siesta"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "hamacas",
+   "nivel_evo": 22,
+   "zona": "paterna",
+   "rareza": "comun",
+   "texto": "Hamaca bostezando.",
+   "stats": {
+    "ps": 77,
+    "ataque": 57,
+    "defensa": 63,
+    "especial": 65,
+    "velocidad": 37
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     38,
+     "comesuenos"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "hamacas",
+   "nombre": "Hamacàs",
+   "tipos": [
+    "Siesta"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Hamaca entre palmeras, dormida.",
+   "stats": {
+    "ps": 118,
+    "ataque": 93,
+    "defensa": 101,
+    "especial": 101,
+    "velocidad": 57
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     38,
+     "comesuenos"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "mantet",
+   "nombre": "Mantet",
+   "tipos": [
+    "Siesta",
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "mantas",
+   "nivel_evo": 22,
+   "zona": "paterna",
+   "rareza": "comun",
+   "texto": "Manta del sofá.",
+   "stats": {
+    "ps": 83,
+    "ataque": 56,
+    "defensa": 61,
+    "especial": 66,
+    "velocidad": 35
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "comesuenos"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "mantas",
+   "nombre": "Mantàs",
+   "tipos": [
+    "Siesta",
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Mantón con cojín. No se levanta.",
+   "stats": {
+    "ps": 136,
+    "ataque": 92,
+    "defensa": 91,
+    "especial": 95,
+    "velocidad": 55
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "comesuenos"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "paterna"
+  },
+  {
+   "id": "tortugueta",
+   "nombre": "Tortugueta",
+   "tipos": [
+    "Siesta",
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "tortugas",
+   "nivel_evo": 30,
+   "zona": "albufera",
+   "rareza": "comun",
+   "texto": "Tortuga de la Albufera.",
+   "stats": {
+    "ps": 86,
+    "ataque": 53,
+    "defensa": 64,
+    "especial": 65,
+    "velocidad": 32
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "comesuenos"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "tortugas",
+   "nombre": "Tortugàs",
+   "tipos": [
+    "Siesta",
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Tortuga vieja con cañas en la concha.",
+   "stats": {
+    "ps": 120,
+    "ataque": 81,
+    "defensa": 108,
+    "especial": 105,
+    "velocidad": 56
+   },
+   "aprende": [
+    [
+     1,
+     "bostezo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "confusion"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "descanso"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "psiquico"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "comesuenos"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "pilotet",
+   "nombre": "Pilotet",
+   "tipos": [
+    "Lucha"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "pilotas",
+   "nivel_evo": 22,
+   "zona": "mislata",
+   "rareza": "comun",
+   "texto": "Balón con patas.",
+   "stats": {
+    "ps": 56,
+    "ataque": 82,
+    "defensa": 60,
+    "especial": 39,
+    "velocidad": 63
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ]
+   ],
+   "zona_linea": "mislata"
+  },
+  {
+   "id": "pilotas",
+   "nombre": "Pilotàs",
+   "tipos": [
+    "Lucha"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Balón cachas con brazalete de capitán.",
+   "stats": {
+    "ps": 99,
+    "ataque": 118,
+    "defensa": 98,
+    "especial": 63,
+    "velocidad": 92
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ]
+   ],
+   "zona_linea": "mislata"
+  },
+  {
+   "id": "pilotari",
+   "nombre": "Pilotari",
+   "tipos": [
+    "Lucha"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "mislata",
+   "rareza": "raro",
+   "texto": "Jugador de pilota valenciana.",
+   "stats": {
+    "ps": 99,
+    "ataque": 130,
+    "defensa": 86,
+    "especial": 63,
+    "velocidad": 92
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ]
+   ],
+   "zona_linea": "mislata"
+  },
+  {
+   "id": "tirantet",
+   "nombre": "Tirantet",
+   "tipos": [
+    "Lucha"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "tirantas",
+   "nivel_evo": 22,
+   "zona": "team_visto",
+   "rareza": "comun",
+   "texto": "Camiseta de tirantes chulita.",
+   "stats": {
+    "ps": 60,
+    "ataque": 79,
+    "defensa": 60,
+    "especial": 45,
+    "velocidad": 57
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ]
+   ],
+   "zona_linea": "team_visto"
+  },
+  {
+   "id": "tirantas",
+   "nombre": "Tirantàs",
+   "tipos": [
+    "Lucha"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Tirantes llenos de músculo. Del Team Visto.",
+   "stats": {
+    "ps": 95,
+    "ataque": 126,
+    "defensa": 87,
+    "especial": 64,
+    "velocidad": 96
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ]
+   ],
+   "zona_linea": "team_visto"
+  },
+  {
+   "id": "rajoleta",
+   "nombre": "Rajoleta",
+   "tipos": [
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "rajolas",
+   "nivel_evo": 30,
+   "zona": "torrent",
+   "rareza": "comun",
+   "texto": "Azulejo valenciano.",
+   "stats": {
+    "ps": 57,
+    "ataque": 58,
+    "defensa": 83,
+    "especial": 59,
+    "velocidad": 43
+   },
+   "aprende": [
+    [
+     1,
+     "bofeton_lodo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "pedrada"
+    ],
+    [
+     15,
+     "bucle_arena"
+    ],
+    [
+     26,
+     "excavar"
+    ],
+    [
+     38,
+     "terremoto"
+    ]
+   ],
+   "zona_linea": "torrent"
+  },
+  {
+   "id": "rajolas",
+   "nombre": "Rajolàs",
+   "tipos": [
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Gólem de azulejos.",
+   "stats": {
+    "ps": 89,
+    "ataque": 100,
+    "defensa": 118,
+    "especial": 99,
+    "velocidad": 64
+   },
+   "aprende": [
+    [
+     1,
+     "bofeton_lodo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "pedrada"
+    ],
+    [
+     15,
+     "bucle_arena"
+    ],
+    [
+     26,
+     "excavar"
+    ],
+    [
+     38,
+     "terremoto"
+    ]
+   ],
+   "zona_linea": "torrent"
+  },
+  {
+   "id": "codol",
+   "nombre": "Còdol",
+   "tipos": [
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "penyal",
+   "nivel_evo": 34,
+   "zona": "torrent",
+   "rareza": "comun",
+   "texto": "Piedra de río gruñona.",
+   "stats": {
+    "ps": 54,
+    "ataque": 63,
+    "defensa": 83,
+    "especial": 61,
+    "velocidad": 39
+   },
+   "aprende": [
+    [
+     1,
+     "bofeton_lodo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "pedrada"
+    ],
+    [
+     15,
+     "bucle_arena"
+    ],
+    [
+     26,
+     "excavar"
+    ],
+    [
+     38,
+     "terremoto"
+    ]
+   ],
+   "zona_linea": "torrent"
+  },
+  {
+   "id": "penyal",
+   "nombre": "Penyal",
+   "tipos": [
+    "Tierra",
+    "Volador"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "El Peñón entero, con nido arriba.",
+   "stats": {
+    "ps": 86,
+    "ataque": 112,
+    "defensa": 105,
+    "especial": 94,
+    "velocidad": 74
+   },
+   "aprende": [
+    [
+     1,
+     "bofeton_lodo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "pedrada"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "bucle_arena"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "excavar"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "terremoto"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "torrent"
+  },
+  {
+   "id": "garseta",
+   "nombre": "Garseta",
+   "tipos": [
+    "Volador",
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "garsa_reial",
+   "nivel_evo": 28,
+   "zona": "albufera",
+   "rareza": "comun",
+   "texto": "Garcita de la Albufera.",
+   "stats": {
+    "ps": 57,
+    "ataque": 61,
+    "defensa": 52,
+    "especial": 55,
+    "velocidad": 75
+   },
+   "aprende": [
+    [
+     1,
+     "picotazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "tornado"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "ataque_ala"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "respiro"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "pajaro_osado"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "garsa_reial",
+   "nombre": "Garsa Reial",
+   "tipos": [
+    "Volador",
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Garza real a una pata.",
+   "stats": {
+    "ps": 98,
+    "ataque": 96,
+    "defensa": 76,
+    "especial": 97,
+    "velocidad": 102
+   },
+   "aprende": [
+    [
+     1,
+     "picotazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "tornado"
+    ],
+    [
+     10,
+     "pistola_agua"
+    ],
+    [
+     15,
+     "ataque_ala"
+    ],
+    [
+     20,
+     "burbuja"
+    ],
+    [
+     26,
+     "respiro"
+    ],
+    [
+     31,
+     "hidropulso"
+    ],
+    [
+     38,
+     "pajaro_osado"
+    ],
+    [
+     44,
+     "surf"
+    ]
+   ],
+   "zona_linea": "albufera"
+  },
+  {
+   "id": "meduseta",
+   "nombre": "Meduseta",
+   "tipos": [
+    "Agua",
+    "Petardo"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "medusot",
+   "nivel_evo": 26,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Medusa de Cullera.",
+   "stats": {
+    "ps": 52,
+    "ataque": 53,
+    "defensa": 57,
+    "especial": 65,
+    "velocidad": 74
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "chispazo"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "onda_trueno"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "masclet"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "mascleta"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "medusot",
+   "nombre": "Medusot",
+   "tipos": [
+    "Agua",
+    "Petardo"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Medusa eléctrica con mala idea.",
+   "stats": {
+    "ps": 80,
+    "ataque": 83,
+    "defensa": 98,
+    "especial": 102,
+    "velocidad": 108
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "chispazo"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "onda_trueno"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "masclet"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "mascleta"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "polpet",
+   "nombre": "Polpet",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "polpas",
+   "nivel_evo": 28,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Pulpito curioso.",
+   "stats": {
+    "ps": 62,
+    "ataque": 56,
+    "defensa": 63,
+    "especial": 61,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "polpas",
+   "nombre": "Polpàs",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Pulpo con sombrilla.",
+   "stats": {
+    "ps": 104,
+    "ataque": 88,
+    "defensa": 100,
+    "especial": 90,
+    "velocidad": 88
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "gambeta",
+   "nombre": "Gambeta",
+   "tipos": [
+    "Agua",
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "gambot",
+   "nivel_evo": 30,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Gamba roja de Dénia.",
+   "stats": {
+    "ps": 56,
+    "ataque": 59,
+    "defensa": 51,
+    "especial": 73,
+    "velocidad": 62
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "gambot",
+   "nombre": "Gambot",
+   "tipos": [
+    "Agua",
+    "Fuego"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Gambón chef.",
+   "stats": {
+    "ps": 89,
+    "ataque": 93,
+    "defensa": 90,
+    "especial": 100,
+    "velocidad": 98
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "capgros",
+   "nombre": "Capgròs",
+   "tipos": [
+    "Ninot",
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "falla",
+   "rareza": "raro",
+   "texto": "Cabezudo de las fiestas.",
+   "stats": {
+    "ps": 87,
+    "ataque": 90,
+    "defensa": 100,
+    "especial": 102,
+    "velocidad": 90
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     20,
+     "gruñido"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     31,
+     "golpe_cuerpo"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ],
+    [
+     44,
+     "descanso_n"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "gargola",
+   "nombre": "Gàrgola",
+   "tipos": [
+    "Ninot",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "centro",
+   "rareza": "raro",
+   "texto": "Gárgola de la Lonja.",
+   "stats": {
+    "ps": 77,
+    "ataque": 104,
+    "defensa": 121,
+    "especial": 106,
+    "velocidad": 63
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "centro"
+  },
+  {
+   "id": "bengaleta",
+   "nombre": "Bengaleta",
+   "tipos": [
+    "Petardo",
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "bengalas",
+   "nivel_evo": 22,
+   "zona": "falla",
+   "rareza": "comun",
+   "texto": "Bengala chispeante.",
+   "stats": {
+    "ps": 48,
+    "ataque": 60,
+    "defensa": 48,
+    "especial": 70,
+    "velocidad": 74
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "traca_final"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "bengalas",
+   "nombre": "Bengalàs",
+   "tipos": [
+    "Petardo",
+    "Fuego"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Bengala de grada.",
+   "stats": {
+    "ps": 68,
+    "ataque": 99,
+    "defensa": 75,
+    "especial": 113,
+    "velocidad": 115
+   },
+   "aprende": [
+    [
+     1,
+     "chispazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "onda_trueno"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "masclet"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "mascleta"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "traca_final"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "falla"
+  },
+  {
+   "id": "carxofeta",
+   "nombre": "Carxofeta",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "carxofa",
+   "nivel_evo": 26,
+   "zona": "huerta",
+   "rareza": "comun",
+   "texto": "Alcachofa tímida.",
+   "stats": {
+    "ps": 62,
+    "ataque": 62,
+    "defensa": 63,
+    "especial": 62,
+    "velocidad": 51
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "carxofa",
+   "nombre": "Carxofa",
+   "tipos": [
+    "Huerta"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Alcachofa con armadura.",
+   "stats": {
+    "ps": 93,
+    "ataque": 95,
+    "defensa": 95,
+    "especial": 104,
+    "velocidad": 83
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "abelleta",
+   "nombre": "Abelleta",
+   "tipos": [
+    "Bicho",
+    "Volador"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "abellot",
+   "nivel_evo": 20,
+   "zona": "huerta",
+   "rareza": "comun",
+   "texto": "Abejita peludita.",
+   "stats": {
+    "ps": 53,
+    "ataque": 65,
+    "defensa": 47,
+    "especial": 53,
+    "velocidad": 81
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "abellot",
+   "nombre": "Abellot",
+   "tipos": [
+    "Bicho",
+    "Volador"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Abeja guerrera con tarro de miel.",
+   "stats": {
+    "ps": 81,
+    "ataque": 100,
+    "defensa": 72,
+    "especial": 91,
+    "velocidad": 127
+   },
+   "aprende": [
+    [
+     1,
+     "picadura"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "disparo_demora"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "zumbido"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "tijera_x"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "megacuerno"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "huerta"
+  },
+  {
+   "id": "vaqueta",
+   "nombre": "Vaqueta",
+   "tipos": [
+    "Normal",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "vacona",
+   "nivel_evo": 22,
+   "zona": "asturias",
+   "rareza": "comun",
+   "texto": "Ternerita con cencerro.",
+   "stats": {
+    "ps": 67,
+    "ataque": 61,
+    "defensa": 79,
+    "especial": 54,
+    "velocidad": 39
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "vacona",
+   "nombre": "Vacona",
+   "tipos": [
+    "Normal",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Vaca asturiana de las de verdad.",
+   "stats": {
+    "ps": 101,
+    "ataque": 102,
+    "defensa": 117,
+    "especial": 87,
+    "velocidad": 64
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "sidreta",
+   "nombre": "Sidreta",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "sidrot",
+   "nivel_evo": 22,
+   "zona": "asturias",
+   "rareza": "comun",
+   "texto": "Botella de sidra burbujeante.",
+   "stats": {
+    "ps": 60,
+    "ataque": 57,
+    "defensa": 63,
+    "especial": 62,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "sidrot",
+   "nombre": "Sidrot",
+   "tipos": [
+    "Agua"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Escancia desde arriba sin fallar.",
+   "stats": {
+    "ps": 99,
+    "ataque": 93,
+    "defensa": 94,
+    "especial": 89,
+    "velocidad": 94
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "burbuja"
+    ],
+    [
+     15,
+     "hidropulso"
+    ],
+    [
+     26,
+     "surf"
+    ],
+    [
+     38,
+     "hidrobomba"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "osset",
+   "nombre": "Osset",
+   "tipos": [
+    "Lucha",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "os_bru",
+   "nivel_evo": 32,
+   "zona": "asturias",
+   "rareza": "comun",
+   "texto": "Osezno torpe.",
+   "stats": {
+    "ps": 54,
+    "ataque": 88,
+    "defensa": 79,
+    "especial": 37,
+    "velocidad": 42
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "os_bru",
+   "nombre": "Ós Bru",
+   "tipos": [
+    "Lucha",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Oso pardo de la montaña.",
+   "stats": {
+    "ps": 93,
+    "ataque": 133,
+    "defensa": 123,
+    "especial": 64,
+    "velocidad": 58
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "corpulencia"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "golpe_karate"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "demolicion"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "a_bocajarro"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "fabeta",
+   "nombre": "Fabeta",
+   "tipos": [
+    "Huerta",
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "fabada",
+   "nivel_evo": 22,
+   "zona": "asturias",
+   "rareza": "comun",
+   "texto": "Fabe blanca.",
+   "stats": {
+    "ps": 54,
+    "ataque": 60,
+    "defensa": 54,
+    "especial": 75,
+    "velocidad": 57
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "fabada",
+   "nombre": "Fabada",
+   "tipos": [
+    "Huerta",
+    "Fuego"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Pota de fabada hirviendo.",
+   "stats": {
+    "ps": 87,
+    "ataque": 101,
+    "defensa": 84,
+    "especial": 117,
+    "velocidad": 81
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "gaiteta",
+   "nombre": "Gaiteta",
+   "tipos": [
+    "Sonido"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "gaitot",
+   "nivel_evo": 22,
+   "zona": "asturias",
+   "rareza": "comun",
+   "texto": "Gaita pequeñita.",
+   "stats": {
+    "ps": 55,
+    "ataque": 56,
+    "defensa": 53,
+    "especial": 70,
+    "velocidad": 66
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     38,
+     "vozarron"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "gaitot",
+   "nombre": "Gaitot",
+   "tipos": [
+    "Sonido"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Gaita con todos los roncones.",
+   "stats": {
+    "ps": 90,
+    "ataque": 91,
+    "defensa": 82,
+    "especial": 114,
+    "velocidad": 93
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "eco_voz"
+    ],
+    [
+     15,
+     "canto"
+    ],
+    [
+     26,
+     "estruendo"
+    ],
+    [
+     38,
+     "vozarron"
+    ]
+   ],
+   "zona_linea": "asturias"
+  },
+  {
+   "id": "nanet",
+   "nombre": "Nanet",
+   "tipos": [
+    "Ninot",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "nan_de_bronze",
+   "nivel_evo": 22,
+   "zona": "breslavia",
+   "rareza": "comun",
+   "texto": "Enanito de bronce travieso.",
+   "stats": {
+    "ps": 45,
+    "ataque": 66,
+    "defensa": 84,
+    "especial": 66,
+    "velocidad": 40
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "breslavia"
+  },
+  {
+   "id": "nan_de_bronze",
+   "nombre": "Nan de Bronze",
+   "tipos": [
+    "Ninot",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Enanito de bronce con martillo.",
+   "stats": {
+    "ps": 80,
+    "ataque": 94,
+    "defensa": 135,
+    "especial": 101,
+    "velocidad": 60
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "sombra_vil"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "rayo_confuso"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "bola_sombra"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "mal_de_ojo"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "breslavia"
+  },
+  {
+   "id": "pierogi",
+   "nombre": "Pierogi",
+   "tipos": [
+    "Normal",
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "pierogot",
+   "nivel_evo": 22,
+   "zona": "breslavia",
+   "rareza": "comun",
+   "texto": "Pierogi cocido.",
+   "stats": {
+    "ps": 60,
+    "ataque": 62,
+    "defensa": 46,
+    "especial": 68,
+    "velocidad": 64
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "breslavia"
+  },
+  {
+   "id": "pierogot",
+   "nombre": "Pierogot",
+   "tipos": [
+    "Normal",
+    "Fuego"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Pierogi frito y crujiente.",
+   "stats": {
+    "ps": 98,
+    "ataque": 92,
+    "defensa": 77,
+    "especial": 105,
+    "velocidad": 98
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "ascuas"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "humo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "rueda_fuego"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "lanzallamas"
+    ]
+   ],
+   "zona_linea": "breslavia"
+  },
+  {
+   "id": "ensaimadeta",
+   "nombre": "Ensaïmadeta",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "ensaimada",
+   "nivel_evo": 22,
+   "zona": "mallorca",
+   "rareza": "comun",
+   "texto": "Ensaimada pequeña.",
+   "stats": {
+    "ps": 70,
+    "ataque": 61,
+    "defensa": 56,
+    "especial": 56,
+    "velocidad": 57
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "mallorca"
+  },
+  {
+   "id": "ensaimada",
+   "nombre": "Ensaïmada",
+   "tipos": [
+    "Normal"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Ensaimada gigante nevada de azúcar.",
+   "stats": {
+    "ps": 112,
+    "ataque": 91,
+    "defensa": 95,
+    "especial": 86,
+    "velocidad": 87
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ]
+   ],
+   "zona_linea": "mallorca"
+  },
+  {
+   "id": "sobrassada",
+   "nombre": "Sobrassada",
+   "tipos": [
+    "Fuego"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "mallorca",
+   "rareza": "raro",
+   "texto": "Sobrasada picante y enfadada.",
+   "stats": {
+    "ps": 85,
+    "ataque": 100,
+    "defensa": 82,
+    "especial": 109,
+    "velocidad": 94
+   },
+   "aprende": [
+    [
+     1,
+     "ascuas"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "humo"
+    ],
+    [
+     15,
+     "rueda_fuego"
+    ],
+    [
+     26,
+     "lanzallamas"
+    ],
+    [
+     38,
+     "fuego_falla"
+    ]
+   ],
+   "zona_linea": "mallorca"
+  },
+  {
+   "id": "sargantana",
+   "nombre": "Sargantana",
+   "tipos": [
+    "Huerta",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "sargantanot",
+   "nivel_evo": 22,
+   "zona": "baleares",
+   "rareza": "comun",
+   "texto": "Lagartija tomando el sol.",
+   "stats": {
+    "ps": 58,
+    "ataque": 63,
+    "defensa": 81,
+    "especial": 59,
+    "velocidad": 39
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "baleares"
+  },
+  {
+   "id": "sargantanot",
+   "nombre": "Sargantanot",
+   "tipos": [
+    "Huerta",
+    "Tierra"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Lagarto turquesa con gola.",
+   "stats": {
+    "ps": 85,
+    "ataque": 105,
+    "defensa": 135,
+    "especial": 90,
+    "velocidad": 56
+   },
+   "aprende": [
+    [
+     1,
+     "latigo_cepa"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "absorber"
+    ],
+    [
+     10,
+     "bofeton_lodo"
+    ],
+    [
+     15,
+     "somnifero"
+    ],
+    [
+     20,
+     "pedrada"
+    ],
+    [
+     26,
+     "hoja_afilada"
+    ],
+    [
+     31,
+     "bucle_arena"
+    ],
+    [
+     38,
+     "rayo_solar"
+    ],
+    [
+     44,
+     "excavar"
+    ]
+   ],
+   "zona_linea": "baleares"
+  },
+  {
+   "id": "sombrilleta",
+   "nombre": "Sombrilleta",
+   "tipos": [
+    "Normal",
+    "Volador"
+   ],
+   "etapa": 1,
+   "etapas": 2,
+   "evoluciona_a": "sombrillot",
+   "nivel_evo": 22,
+   "zona": "costa",
+   "rareza": "comun",
+   "texto": "Sombrilla plegada saltarina.",
+   "stats": {
+    "ps": 68,
+    "ataque": 63,
+    "defensa": 47,
+    "especial": 54,
+    "velocidad": 67
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "sombrillot",
+   "nombre": "Sombrillot",
+   "tipos": [
+    "Normal",
+    "Volador"
+   ],
+   "etapa": 2,
+   "etapas": 2,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": null,
+   "rareza": "comun",
+   "texto": "Sombrilla abierta con nevera.",
+   "stats": {
+    "ps": 109,
+    "ataque": 89,
+    "defensa": 76,
+    "especial": 84,
+    "velocidad": 111
+   },
+   "aprende": [
+    [
+     1,
+     "arañazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     7,
+     "gruñido"
+    ],
+    [
+     10,
+     "picotazo"
+    ],
+    [
+     15,
+     "golpe_cuerpo"
+    ],
+    [
+     20,
+     "tornado"
+    ],
+    [
+     26,
+     "descanso_n"
+    ],
+    [
+     31,
+     "ataque_ala"
+    ],
+    [
+     38,
+     "hiper_rayo"
+    ],
+    [
+     44,
+     "respiro"
+    ]
+   ],
+   "zona_linea": "costa"
+  },
+  {
+   "id": "micalet",
+   "nombre": "Micalet",
+   "tipos": [
+    "Sonido",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "catedral",
+   "rareza": "legendario",
+   "texto": "El campanario de la Catedral, vivo.",
+   "stats": {
+    "ps": 119,
+    "ataque": 115,
+    "defensa": 141,
+    "especial": 139,
+    "velocidad": 86
+   },
+   "aprende": [
+    [
+     1,
+     "chirrido"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     47,
+     "eco_voz"
+    ],
+    [
+     50,
+     "bofeton_lodo"
+    ],
+    [
+     55,
+     "canto"
+    ],
+    [
+     60,
+     "pedrada"
+    ],
+    [
+     66,
+     "estruendo"
+    ],
+    [
+     71,
+     "bucle_arena"
+    ],
+    [
+     78,
+     "vozarron"
+    ],
+    [
+     84,
+     "excavar"
+    ]
+   ],
+   "nivel": 55,
+   "zona_linea": "catedral"
+  },
+  {
+   "id": "senyora_albufera",
+   "nombre": "Senyora de l'Albufera",
+   "tipos": [
+    "Agua",
+    "Huerta"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "albufera_atardecer",
+   "rareza": "legendario",
+   "texto": "Espíritu del lago al atardecer.",
+   "stats": {
+    "ps": 128,
+    "ataque": 108,
+    "defensa": 139,
+    "especial": 130,
+    "velocidad": 94
+   },
+   "aprende": [
+    [
+     1,
+     "pistola_agua"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     47,
+     "burbuja"
+    ],
+    [
+     50,
+     "latigo_cepa"
+    ],
+    [
+     55,
+     "hidropulso"
+    ],
+    [
+     60,
+     "absorber"
+    ],
+    [
+     66,
+     "surf"
+    ],
+    [
+     71,
+     "somnifero"
+    ],
+    [
+     78,
+     "hidrobomba"
+    ],
+    [
+     84,
+     "hoja_afilada"
+    ]
+   ],
+   "nivel": 55,
+   "zona_linea": "albufera_atardecer"
+  },
+  {
+   "id": "tirant",
+   "nombre": "Tirant",
+   "tipos": [
+    "Lucha",
+    "Normal"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "evento",
+   "rareza": "legendario",
+   "texto": "Caballero legendario.",
+   "stats": {
+    "ps": 127,
+    "ataque": 161,
+    "defensa": 119,
+    "especial": 81,
+    "velocidad": 113
+   },
+   "aprende": [
+    [
+     1,
+     "patada"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     47,
+     "corpulencia"
+    ],
+    [
+     55,
+     "golpe_karate"
+    ],
+    [
+     60,
+     "gruñido"
+    ],
+    [
+     66,
+     "demolicion"
+    ],
+    [
+     71,
+     "golpe_cuerpo"
+    ],
+    [
+     78,
+     "a_bocajarro"
+    ],
+    [
+     84,
+     "descanso_n"
+    ]
+   ],
+   "nivel": 55,
+   "zona_linea": "evento"
+  },
+  {
+   "id": "dama_elx",
+   "nombre": "Dama d'Elx",
+   "tipos": [
+    "Ninot",
+    "Tierra"
+   ],
+   "etapa": 1,
+   "etapas": 1,
+   "evoluciona_a": null,
+   "nivel_evo": null,
+   "zona": "secreto",
+   "rareza": "legendario",
+   "texto": "Busto antiguo y misterioso.",
+   "stats": {
+    "ps": 96,
+    "ataque": 124,
+    "defensa": 173,
+    "especial": 123,
+    "velocidad": 84
+   },
+   "aprende": [
+    [
+     1,
+     "lenguetazo"
+    ],
+    [
+     1,
+     "placaje"
+    ],
+    [
+     47,
+     "sombra_vil"
+    ],
+    [
+     50,
+     "bofeton_lodo"
+    ],
+    [
+     55,
+     "rayo_confuso"
+    ],
+    [
+     60,
+     "pedrada"
+    ],
+    [
+     66,
+     "bola_sombra"
+    ],
+    [
+     71,
+     "bucle_arena"
+    ],
+    [
+     78,
+     "mal_de_ojo"
+    ],
+    [
+     84,
+     "excavar"
+    ]
+   ],
+   "nivel": 55,
+   "zona_linea": "secreto"
+  }
+ ],
+ "zonas": {
+  "marxalenes": "Marxalenes y la ruta 1 (hacia Benicalap)",
+  "albufera": "La Albufera y El Saler",
+  "costa": "Playas: Cullera, Gandía, Dénia, Benidorm y el puerto",
+  "falla": "La falla y su explanada (y en marzo, cualquier falla)",
+  "huerta": "Huerta de Riba-roja, Llíria y Meliana",
+  "paterna": "Paterna (cuevas) y ruta de Burjassot",
+  "benimaclet": "Benimaclet",
+  "mislata": "Mislata",
+  "torrent": "Torrent",
+  "alboraya": "Alboraya (horchaterías)",
+  "centro": "Centro de Valencia (Lonja, Mercado)",
+  "team_visto": "Solo en manos del Team Visto (no salvaje)",
+  "asturias": "Asturias (avión)",
+  "breslavia": "Breslavia (avión)",
+  "mallorca": "Mallorca (barco)",
+  "baleares": "Mallorca, Ibiza y Menorca (barco)",
+  "inicial": "Se elige al empezar",
+  "catedral": "Catedral de Valencia, después de la Liga",
+  "albufera_atardecer": "La Albufera al atardecer, tras 8 medallas",
+  "evento": "Evento especial",
+  "secreto": "Escondida; tras ganar a todos"
+ }
+}

@@ -1,0 +1,633 @@
+{
+ "_info": "Ataques de los bichos. efecto: quemar/paralizar/envenenar/dormir/confundir (% prob), baja/sube estadística, cura %, drenar %, carga/recarga, prioridad.",
+ "ataques": {
+  "placaje": {
+   "nombre": "Empentó",
+   "tipo": "Normal",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Un empujón de los de toda la vida."
+  },
+  "arañazo": {
+   "nombre": "Esgarrapada",
+   "tipo": "Normal",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Araña sin miramientos."
+  },
+  "gruñido": {
+   "nombre": "Mala cara",
+   "tipo": "Normal",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 40,
+   "efecto": {
+    "baja": "ataque",
+    "obj": "rival"
+   },
+   "texto": "Pone una cara que baja el ataque del rival."
+  },
+  "golpe_cuerpo": {
+   "nombre": "Panxada",
+   "tipo": "Normal",
+   "potencia": 70,
+   "precision": 100,
+   "pp": 20,
+   "texto": "Se le echa encima con todo."
+  },
+  "hiper_rayo": {
+   "nombre": "Bona nit",
+   "tipo": "Normal",
+   "potencia": 110,
+   "precision": 90,
+   "pp": 5,
+   "efecto": {
+    "recarga": true
+   },
+   "texto": "Golpe brutal; luego descansa un turno."
+  },
+  "descanso_n": {
+   "nombre": "Almorzar",
+   "tipo": "Normal",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "cura": 50,
+    "obj": "propio"
+   },
+   "texto": "Para a almorzar y recupera la mitad de vida."
+  },
+  "ascuas": {
+   "nombre": "Guspira",
+   "tipo": "Fuego",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 25,
+   "efecto": {
+    "quemar": 10
+   },
+   "texto": "Chispas. Puede quemar."
+  },
+  "humo": {
+   "nombre": "Fumarada",
+   "tipo": "Fuego",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 20,
+   "efecto": {
+    "baja": "precision",
+    "obj": "rival"
+   },
+   "texto": "Echa humo a la cara: baja la precisión."
+  },
+  "lanzallamas": {
+   "nombre": "Cremà",
+   "tipo": "Fuego",
+   "potencia": 90,
+   "precision": 100,
+   "pp": 15,
+   "efecto": {
+    "quemar": 10
+   },
+   "texto": "Le prende fuego como a una falla."
+  },
+  "fuego_falla": {
+   "nombre": "Nit del Foc",
+   "tipo": "Fuego",
+   "potencia": 110,
+   "precision": 85,
+   "pp": 5,
+   "efecto": {
+    "quemar": 30
+   },
+   "texto": "Castillo de fuegos artificiales."
+  },
+  "rueda_fuego": {
+   "nombre": "Roda de foc",
+   "tipo": "Fuego",
+   "potencia": 60,
+   "precision": 100,
+   "pp": 25,
+   "efecto": {
+    "quemar": 10
+   },
+   "texto": "Rueda en llamas."
+  },
+  "pistola_agua": {
+   "nombre": "Ruixada",
+   "tipo": "Agua",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 25,
+   "texto": "Le moja con una manguera."
+  },
+  "burbuja": {
+   "nombre": "Bambolles",
+   "tipo": "Agua",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 30,
+   "efecto": {
+    "baja": "velocidad",
+    "prob": 10,
+    "obj": "rival"
+   },
+   "texto": "Burbujas que pueden frenar al rival."
+  },
+  "hidropulso": {
+   "nombre": "Onada",
+   "tipo": "Agua",
+   "potencia": 60,
+   "precision": 100,
+   "pp": 20,
+   "efecto": {
+    "confundir": 20
+   },
+   "texto": "Una ola que puede marear."
+  },
+  "surf": {
+   "nombre": "Gota freda",
+   "tipo": "Agua",
+   "potencia": 90,
+   "precision": 100,
+   "pp": 15,
+   "texto": "Cae un chaparrón encima."
+  },
+  "hidrobomba": {
+   "nombre": "Riuada",
+   "tipo": "Agua",
+   "potencia": 110,
+   "precision": 80,
+   "pp": 5,
+   "texto": "Se desborda todo."
+  },
+  "latigo_cepa": {
+   "nombre": "Bajoqueta",
+   "tipo": "Huerta",
+   "potencia": 45,
+   "precision": 100,
+   "pp": 25,
+   "texto": "Latigazo con una vaina."
+  },
+  "absorber": {
+   "nombre": "Xuclar",
+   "tipo": "Huerta",
+   "potencia": 20,
+   "precision": 100,
+   "pp": 25,
+   "efecto": {
+    "drenar": 50
+   },
+   "texto": "Chupa vida al rival."
+  },
+  "somnifero": {
+   "nombre": "Til·la",
+   "tipo": "Huerta",
+   "potencia": 0,
+   "precision": 75,
+   "pp": 15,
+   "efecto": {
+    "dormir": 100,
+    "obj": "rival"
+   },
+   "texto": "Una infusión que duerme."
+  },
+  "hoja_afilada": {
+   "nombre": "Fulla esmolada",
+   "tipo": "Huerta",
+   "potencia": 55,
+   "precision": 95,
+   "pp": 25,
+   "efecto": {
+    "critico": true
+   },
+   "texto": "Hojas cortantes, crítico fácil."
+  },
+  "rayo_solar": {
+   "nombre": "Sol de l'horta",
+   "tipo": "Huerta",
+   "potencia": 120,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "carga": true
+   },
+   "texto": "Carga un turno y suelta todo el sol."
+  },
+  "chispazo": {
+   "nombre": "Petardet",
+   "tipo": "Petardo",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 30,
+   "efecto": {
+    "paralizar": 10
+   },
+   "texto": "Explosión pequeña. Puede aturdir."
+  },
+  "onda_trueno": {
+   "nombre": "Tro",
+   "tipo": "Petardo",
+   "potencia": 0,
+   "precision": 90,
+   "pp": 20,
+   "efecto": {
+    "paralizar": 100,
+    "obj": "rival"
+   },
+   "texto": "Un estruendo que deja paralizado."
+  },
+  "mascleta": {
+   "nombre": "Mascletà",
+   "tipo": "Petardo",
+   "potencia": 90,
+   "precision": 100,
+   "pp": 15,
+   "efecto": {
+    "paralizar": 10
+   },
+   "texto": "Terremoto de pólvora a las dos."
+  },
+  "traca_final": {
+   "nombre": "Traca final",
+   "tipo": "Petardo",
+   "potencia": 110,
+   "precision": 70,
+   "pp": 10,
+   "efecto": {
+    "paralizar": 30
+   },
+   "texto": "La traca de remate."
+  },
+  "masclet": {
+   "nombre": "Masclet",
+   "tipo": "Petardo",
+   "potencia": 65,
+   "precision": 100,
+   "pp": 20,
+   "efecto": {
+    "paralizar": 10
+   },
+   "texto": "Un buen masclet."
+  },
+  "bofeton_lodo": {
+   "nombre": "Fangada",
+   "tipo": "Tierra",
+   "potencia": 20,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "baja": "precision",
+    "obj": "rival"
+   },
+   "texto": "Barro a la cara."
+  },
+  "bucle_arena": {
+   "nombre": "Arena de platja",
+   "tipo": "Tierra",
+   "potencia": 35,
+   "precision": 85,
+   "pp": 15,
+   "efecto": {
+    "atrapa": true
+   },
+   "texto": "Arena que no deja escapar."
+  },
+  "excavar": {
+   "nombre": "Fer clot",
+   "tipo": "Tierra",
+   "potencia": 80,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "carga": true
+   },
+   "texto": "Se esconde bajo tierra y sale de golpe."
+  },
+  "terremoto": {
+   "nombre": "Terratrèmol",
+   "tipo": "Tierra",
+   "potencia": 100,
+   "precision": 100,
+   "pp": 10,
+   "texto": "Todo tiembla."
+  },
+  "pedrada": {
+   "nombre": "Pedrada",
+   "tipo": "Tierra",
+   "potencia": 50,
+   "precision": 90,
+   "pp": 15,
+   "texto": "Una piedra bien tirada."
+  },
+  "picotazo": {
+   "nombre": "Picotada",
+   "tipo": "Volador",
+   "potencia": 35,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Picotazo rápido."
+  },
+  "tornado": {
+   "nombre": "Ventolera",
+   "tipo": "Volador",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Viento fuerte."
+  },
+  "ataque_ala": {
+   "nombre": "Ala",
+   "tipo": "Volador",
+   "potencia": 60,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Golpe con el ala."
+  },
+  "pajaro_osado": {
+   "nombre": "Vol picat",
+   "tipo": "Volador",
+   "potencia": 100,
+   "precision": 100,
+   "pp": 15,
+   "efecto": {
+    "retroceso": 33
+   },
+   "texto": "Se lanza en picado y se hace daño."
+  },
+  "respiro": {
+   "nombre": "Planejar",
+   "tipo": "Volador",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "cura": 50,
+    "obj": "propio"
+   },
+   "texto": "Planea un rato y recupera vida."
+  },
+  "picadura": {
+   "nombre": "Picada",
+   "tipo": "Bicho",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 35,
+   "efecto": {
+    "envenenar": 10
+   },
+   "texto": "Pica. Puede envenenar."
+  },
+  "disparo_demora": {
+   "nombre": "Teranyina",
+   "tipo": "Bicho",
+   "potencia": 0,
+   "precision": 95,
+   "pp": 40,
+   "efecto": {
+    "baja": "velocidad",
+    "obj": "rival"
+   },
+   "texto": "Telaraña que frena."
+  },
+  "zumbido": {
+   "nombre": "Brunzit",
+   "tipo": "Bicho",
+   "potencia": 70,
+   "precision": 100,
+   "pp": 20,
+   "texto": "Zumbido molesto en la oreja."
+  },
+  "tijera_x": {
+   "nombre": "Mossegada",
+   "tipo": "Bicho",
+   "potencia": 80,
+   "precision": 100,
+   "pp": 15,
+   "texto": "Muerde con ganas."
+  },
+  "megacuerno": {
+   "nombre": "Plaga",
+   "tipo": "Bicho",
+   "potencia": 110,
+   "precision": 85,
+   "pp": 10,
+   "texto": "Llega toda la plaga."
+  },
+  "patada": {
+   "nombre": "Puntapeu",
+   "tipo": "Lucha",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 35,
+   "texto": "Patada al balón… o a la espinilla."
+  },
+  "golpe_karate": {
+   "nombre": "Colp de puny",
+   "tipo": "Lucha",
+   "potencia": 50,
+   "precision": 100,
+   "pp": 25,
+   "efecto": {
+    "critico": true
+   },
+   "texto": "Puñetazo directo."
+  },
+  "corpulencia": {
+   "nombre": "Fer pesses",
+   "tipo": "Lucha",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 20,
+   "efecto": {
+    "sube": "ataque",
+    "obj": "propio"
+   },
+   "texto": "Hace pesas: sube su ataque."
+  },
+  "a_bocajarro": {
+   "nombre": "Xut a porta",
+   "tipo": "Lucha",
+   "potencia": 100,
+   "precision": 100,
+   "pp": 5,
+   "texto": "Chut desde la frontal."
+  },
+  "demolicion": {
+   "nombre": "Placatge",
+   "tipo": "Lucha",
+   "potencia": 75,
+   "precision": 100,
+   "pp": 15,
+   "texto": "Placaje sin balón."
+  },
+  "canto": {
+   "nombre": "Cançó de bressol",
+   "tipo": "Sonido",
+   "potencia": 0,
+   "precision": 55,
+   "pp": 15,
+   "efecto": {
+    "dormir": 100,
+    "obj": "rival"
+   },
+   "texto": "Nana que duerme al rival."
+  },
+  "chirrido": {
+   "nombre": "Xiulit",
+   "tipo": "Sonido",
+   "potencia": 0,
+   "precision": 85,
+   "pp": 40,
+   "efecto": {
+    "baja": "defensa",
+    "obj": "rival"
+   },
+   "texto": "Pitido insoportable: baja la defensa."
+  },
+  "eco_voz": {
+   "nombre": "Rima",
+   "tipo": "Sonido",
+   "potencia": 50,
+   "precision": 100,
+   "pp": 20,
+   "texto": "Una rima que duele."
+  },
+  "estruendo": {
+   "nombre": "Dolçainada",
+   "tipo": "Sonido",
+   "potencia": 80,
+   "precision": 100,
+   "pp": 15,
+   "texto": "Toque de dolçaina en la oreja."
+  },
+  "vozarron": {
+   "nombre": "Altaveu a tope",
+   "tipo": "Sonido",
+   "potencia": 100,
+   "precision": 100,
+   "pp": 10,
+   "texto": "Volumen al máximo."
+  },
+  "bostezo": {
+   "nombre": "Badall",
+   "tipo": "Siesta",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "dormir": 100,
+    "retardo": 1,
+    "obj": "rival"
+   },
+   "texto": "Bosteza y contagia el sueño."
+  },
+  "confusion": {
+   "nombre": "Mareig",
+   "tipo": "Siesta",
+   "potencia": 50,
+   "precision": 100,
+   "pp": 25,
+   "efecto": {
+    "confundir": 10
+   },
+   "texto": "Marea al rival."
+  },
+  "descanso": {
+   "nombre": "Migdiada",
+   "tipo": "Siesta",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "cura": 100,
+    "dormir_propio": 2,
+    "obj": "propio"
+   },
+   "texto": "Siesta: se cura entero y duerme 2 turnos."
+  },
+  "psiquico": {
+   "nombre": "Ñah",
+   "tipo": "Siesta",
+   "potencia": 90,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "baja": "defensa",
+    "prob": 10,
+    "obj": "rival"
+   },
+   "texto": "\"Ñah, yo paso\": duele igual."
+  },
+  "comesuenos": {
+   "nombre": "Somni",
+   "tipo": "Siesta",
+   "potencia": 100,
+   "precision": 100,
+   "pp": 15,
+   "efecto": {
+    "solo_dormido": true,
+    "drenar": 50
+   },
+   "texto": "Solo funciona si el rival duerme."
+  },
+  "lenguetazo": {
+   "nombre": "Ganyota",
+   "tipo": "Ninot",
+   "potencia": 30,
+   "precision": 100,
+   "pp": 30,
+   "efecto": {
+    "paralizar": 30
+   },
+   "texto": "Hace una mueca que paraliza."
+  },
+  "rayo_confuso": {
+   "nombre": "Cartó pedra",
+   "tipo": "Ninot",
+   "potencia": 0,
+   "precision": 100,
+   "pp": 10,
+   "efecto": {
+    "confundir": 100,
+    "obj": "rival"
+   },
+   "texto": "Confunde con figuras de cartón."
+  },
+  "sombra_vil": {
+   "nombre": "Ombra",
+   "tipo": "Ninot",
+   "potencia": 40,
+   "precision": 100,
+   "pp": 30,
+   "efecto": {
+    "prioridad": 1
+   },
+   "texto": "Ataca primero desde la sombra."
+  },
+  "bola_sombra": {
+   "nombre": "Indult",
+   "tipo": "Ninot",
+   "potencia": 80,
+   "precision": 100,
+   "pp": 15,
+   "efecto": {
+    "baja": "defensa",
+    "prob": 20,
+    "obj": "rival"
+   },
+   "texto": "El poder del ninot indultado."
+  },
+  "mal_de_ojo": {
+   "nombre": "Mal d'ull",
+   "tipo": "Ninot",
+   "potencia": 100,
+   "precision": 90,
+   "pp": 10,
+   "texto": "El fantasma de la falla."
+  }
+ }
+}
