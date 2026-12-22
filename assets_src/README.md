@@ -13,3 +13,5 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | tkedas.png | 143×91 | Fachada gris, letrero "T'KEDAS", sombrillas y jardineras de palés. |
 | bar_santi.png | 142×84 | Letrero rojo "BAR SANTI" (letras anchas, draw2), persiana con grafiti, palmera. |
 | teu_lloc.png | 140×91 | Ladrillo rosado, letrero azul marino "EL TEU LLOC", terraza con bravas, plátanos de sombra. |
+| casal_falla.png | 140×90 | Casal de la falla Portugal-Fragata con la plazita y los 2 bancos. Escudo pequeño en la pared central y grafiti "Rinoseronte" en el zócalo (casal.py). |
+| escudo_falla.png | 37×64 | Escudo de la falla en grande, para mostrarlo al hablar en el casal o en pantallas. |
