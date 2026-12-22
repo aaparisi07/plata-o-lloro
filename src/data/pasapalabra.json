@@ -930,6 +930,13 @@
     },
     {
      "tipo": "empieza",
+     "pista": "Primate, simio",
+     "respuestas": [
+      "Vinicius"
+     ]
+    },
+    {
+     "tipo": "empieza",
      "pista": "Segundo equipo de la Comunidad Valenciana",
      "respuestas": [
       "Valencia"
