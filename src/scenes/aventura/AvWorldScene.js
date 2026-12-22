@@ -9,7 +9,7 @@ import { crearBicho, especie } from '../../systems/bichos.js';
 import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo,
 } from '../../systems/aventura.js';
-import { U, say, say1, prota, tx, jingle } from './avui.js';
+import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 
@@ -81,6 +81,8 @@ export default class AvWorldScene extends Phaser.Scene {
     this.globoHud = this.add.image(W - 7, 7, 'av_globo').setScrollFactor(0).setDepth(9903);
     this.grupoT = 0;
     this.revisarGrupo(true);
+    const brillan = [...av.equipo, ...av.trastero].filter((m) => m.brillante).map((m) => m.id);
+    if (brillan.length) cargarBrillantes(this, brillan);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
     if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
   }
@@ -708,6 +710,8 @@ export default class AvWorldScene extends Phaser.Scene {
     for (const [b, w] of Z.bichos) { if ((r -= w) < 0) { id = b; break; } }
     const [lo, hi] = Z.niveles;
     const m = crearBicho(id, lo + Math.floor(Math.random() * (hi - lo + 1)));
+    // 1 de cada 200, brillante
+    if (forzarBrillante() || Math.random() < AV.reglas.brillante.prob) m.brillante = true;
     this.battle({ tipo: 'salvaje', rival: [m] });
   }
 
@@ -720,7 +724,11 @@ export default class AvWorldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.flash(150, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
-    this.time.delayedCall(380, () => {
+    // los brillantes (el rival y los tuyos) se bajan antes de empezar
+    const brillan = [...(opts.rival || []), ...av.equipo].filter((m) => m.brillante).map((m) => m.id);
+    const listos = cargarBrillantes(this, brillan);
+    this.time.delayedCall(380, async () => {
+      await listos;
       cam.fadeOut(220, 0, 0, 0);
       cam.once('camerafadeoutcomplete', () => this.scene.start('AvBattle', { ...opts, fondo: opts.fondo || this.def.fondo || 'ciudad' }));
     });

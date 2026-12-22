@@ -26,6 +26,7 @@ export function nuevaPartida(R, { sexo, nombre }) {
     facil: false, // modo fácil (OPCIONES)
     opciones: { texto: R.texto?.porDefecto || 'rapida' },
     grupo: { avisados: [], leidos: [] }, // chat del grupo
+    brillantes: [], // especies capturadas brillantes (para la Bichodex)
     recibidos: [], // ids de los bichos recibidos por intercambio (no se puede recibir dos veces el mismo)
   };
   return av;
@@ -46,7 +47,7 @@ function migrar(s) {
   s.medallas ||= []; s.lugares ||= []; s.vencidos ||= []; s.vistos ||= []; s.capturados ||= []; s.bolsa ||= {};
   s.segundos ||= 0; s.gimnasio ||= 0; s.centro ||= { mapa: 'centro' };
   // v2: modo fácil, opciones, chat del grupo e intercambios
-  s.facil ??= false; s.opciones ||= { texto: 'rapida' }; s.grupo ||= { avisados: [], leidos: [] }; s.recibidos ||= [];
+  s.facil ??= false; s.opciones ||= { texto: 'rapida' }; s.grupo ||= { avisados: [], leidos: [] }; s.recibidos ||= []; s.brillantes ||= [];
   s.v = VERSION;
   return s;
 }
@@ -93,11 +94,11 @@ export function resumen(s = av) {
 // ---------- exportar / importar ----------
 // código: 'POL1' + 'z' (comprimido) o 'j' (sin comprimir) + '.' + base64url + '.' + control (FNV-1a de 32 bits)
 
-const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
-const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-const unb64 = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
-const pasa = async (bytes, Stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'))).arrayBuffer());
-const puedeComprimir = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+export const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+export const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+export const unb64 = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+export const pasa = async (bytes, Stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'))).arrayBuffer());
+export const puedeComprimir = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
 
 export async function exportar(s = av) {
   const json = JSON.stringify(s);

@@ -8,7 +8,7 @@ import {
   expDeNivel, plataPremio, inicio, multPlata, eficaciaContra,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
-import { U, tx, hpColor, pedirTexto, prota, say1 } from './avui.js';
+import { U, tx, hpColor, pedirTexto, prota, say1, frenteBicho, espaldaBicho, cargarBrillantes } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, cover, nameTag } from './kit.js';
 import { music, temaDeCombate, avJingle, avSfx, musicKey } from '../../systems/avaudio.js';
 
@@ -52,8 +52,8 @@ export default class AvBattleScene extends Phaser.Scene {
     rival.forEach((m) => visto(m.id));
     this.layout();
     this.drawBackground();
-    this.foeSpr = this.add.image(this.foeX, this.foeY, `b_frente_${this.b.f.el.m.id}`).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
-    this.meSpr = this.add.image(this.meX, this.meY, `b_espalda_${this.b.f.yo.m.id}`).setOrigin(0.5, 1).setScale(this.k * 1.1).setDepth(6);
+    this.foeSpr = this.add.image(this.foeX, this.foeY, frenteBicho(this.b.f.el.m)).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
+    this.meSpr = this.add.image(this.meX, this.meY, espaldaBicho(this.b.f.yo.m)).setOrigin(0.5, 1).setScale(this.k * 1.1).setDepth(6);
     // paneles del kit (160×49): nombre, nivel, icono de estado y barras dentro de los huecos
     this.foePanel = this.add.image(...this.foeBoxXY, 'kit_panel_rival').setOrigin(0).setDepth(10);
     this.mePanel = this.add.image(...this.meBoxXY, 'kit_panel_jugador').setOrigin(0).setDepth(10);
@@ -69,6 +69,8 @@ export default class AvBattleScene extends Phaser.Scene {
     // tipos del rival en su panel (o un ? gris si es la primera vez que lo ves)
     this.foeTipos = [0, 1].map(() => this.add.image(0, 0, 'tipo_normal').setOrigin(0).setDepth(12).setVisible(false));
     this.foeQ = kt(this, 0, 0, '?', KC.off).setDepth(12).setVisible(false);
+    this.foeStar = this.add.image(0, 0, 'av_estrella').setOrigin(0).setDepth(12).setVisible(false);
+    this.meStar = this.add.image(0, 0, 'av_estrella').setOrigin(0).setDepth(12).setVisible(false);
     this.foeOwn = this.add.image(0, 0, 'objetos/bolas/taronja').setOrigin(0).setScale(0.375).setDepth(12).setVisible(false);
     this.shown = { yo: this.b.f.yo.m.ps, el: this.b.f.el.m.ps, exp: this.expFrac(this.b.f.yo.m) };
     // el bicho que se ve en cada lado (el motor ya ha resuelto el turno entero; la escena lo va contando)
@@ -135,6 +137,7 @@ export default class AvBattleScene extends Phaser.Scene {
     // ya lo tienes: una Taronja pequeñita al lado del nombre
     const own = av.capturados.includes(el.id) && this.opts.tipo === 'salvaje';
     this.foeOwn.setPosition(fx + 29 + this.foeName.width, fy + 5).setVisible(own && this.foePanel.visible);
+    this.foeStar.setPosition(fx + 28 + this.foeName.width + (own ? 14 : 0), fy + 6).setVisible(!!el.brillante && this.foePanel.visible);
     const tipos = this.conocidos.has(el.id) ? especie(el.id).tipos : [];
     this.foeTipos.forEach((im, i) => {
       if (tipos[i]) im.setTexture(tipoKey(tipos[i])).setPosition(fx + 27 + i * 17, fy + 16).setVisible(this.foePanel.visible);
@@ -143,6 +146,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.foeQ.setPosition(fx + 29, fy + 19).setVisible(!tipos.length && this.foePanel.visible);
     const mg = this.meBox.clear();
     this.meName.setPosition(mx + 27, my + 7).setText(nombreDe(yo));
+    this.meStar.setPosition(mx + 28 + this.meName.width, my + 6).setVisible(!!yo.brillante && this.mePanel.visible);
     this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: yo.nivel }));
     const me = this.shown.yo / maxPs(yo);
     kbar(mg, mx + 27, my + 31, 102, 4, me, hpColor(me));
@@ -239,6 +243,7 @@ export default class AvBattleScene extends Phaser.Scene {
       this.tweens.add({ targets: this.foeSpr, x: { from: W + 60, to: this.foeX }, duration: 420, ease: 'Cubic.easeOut' });
       this.cry(this.b.f.el.m);
       this.boxes('el', true);
+      if (this.b.f.el.m.brillante) await this.destello(this.foeSpr);
       await this.msg(tx(C().salvaje, { x: nombreDe(this.b.f.el.m) }));
     }
     // ¡Adelante! lanza la Taronja (en el 4º fotograma sale la naranja), se abre y sale tu bicho
@@ -258,6 +263,21 @@ export default class AvBattleScene extends Phaser.Scene {
     this.cry(this.b.f.yo.m);
     await this.play(inicio(this.b)); // habilidades que se activan al salir
     this.root();
+  }
+
+  // brillante: estrellitas alrededor del bicho y sfx/exclamacion
+  async destello(spr) {
+    avSfx('exclamacion');
+    await this.wait(300);
+    const cx = spr.x, cy = spr.y - spr.displayHeight * 0.5;
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2, r = 26 + (i % 2) * 10;
+      const st = this.add.image(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 'av_brillo').setDepth(9).setScale(0);
+      this.tweens.add({ targets: st, scale: { from: 0, to: 1.4 }, angle: 90, duration: 220, delay: i * 70, yoyo: true, onComplete: () => st.destroy() });
+    }
+    this.tweens.add({ targets: spr, alpha: 0.5, duration: 90, yoyo: true, repeat: 3, delay: 100 });
+    await this.wait(900);
+    await this.msg(C().brillante, 700);
   }
 
   // recuadro pequeño con la habilidad que se acaba de activar ("¡Siestecita de Mantàs!")
@@ -377,7 +397,7 @@ export default class AvBattleScene extends Phaser.Scene {
     const i = await this.party('cambio', true);
     this.tw.text.setWordWrapWidth(W - 68, true);
     const ev = sacar(this.b, i);
-    this.meSpr.setTexture(`b_espalda_${this.b.f.yo.m.id}`).setVisible(false);
+    this.meSpr.setTexture(espaldaBicho(this.b.f.yo.m)).setVisible(false);
     this.vis.yo = this.b.f.yo.m;
     this.shown.yo = this.b.f.yo.m.ps;
     this.shown.exp = this.expFrac(this.b.f.yo.m);
@@ -511,7 +531,7 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       case 'sale': {
         if (e.lado === 'el') {
-          this.foeSpr.setTexture(`b_frente_${e.m.id}`).setPosition(this.foeX, this.foeY).setVisible(false);
+          this.foeSpr.setTexture(frenteBicho(e.m)).setPosition(this.foeX, this.foeY).setVisible(false);
           this.vis.el = e.m;
           this.shown.el = e.m.ps;
           this.refreshBoxes();
@@ -519,7 +539,7 @@ export default class AvBattleScene extends Phaser.Scene {
           this.appear(this.foeSpr);
           visto(e.m.id);
         } else {
-          this.meSpr.setTexture(`b_espalda_${e.m.id}`).setPosition(this.meX, this.meY).setVisible(false);
+          this.meSpr.setTexture(espaldaBicho(e.m)).setPosition(this.meX, this.meY).setVisible(false);
           this.vis.yo = e.m;
           this.shown.yo = e.m.ps;
           this.shown.exp = this.expFrac(e.m);
@@ -533,7 +553,7 @@ export default class AvBattleScene extends Phaser.Scene {
       case 'cambio': {
         await this.msg(tx(c.cambio, { x: nombreDe(e.vuelve), y: nombreDe(e.sale) }), 800);
         await new Promise((r) => this.tweens.add({ targets: this.meSpr, alpha: 0, scale: 0.2, duration: 220, onComplete: r }));
-        this.meSpr.setTexture(`b_espalda_${e.sale.id}`).setScale(this.k * 1.1);
+        this.meSpr.setTexture(espaldaBicho(e.sale)).setScale(this.k * 1.1);
         this.vis.yo = e.sale;
         this.shown.yo = e.sale.ps;
         this.shown.exp = this.expFrac(e.sale);
@@ -775,6 +795,7 @@ export default class AvBattleScene extends Phaser.Scene {
     const nuevo = !av.capturados.includes(m.id);
     m.estado = null; m.sueno = 0;
     capturado(m.id);
+    if (m.brillante && !av.brillantes.includes(m.id)) av.brillantes.push(m.id);
     if (nuevo) await this.msg(tx(c.dexNuevo, { x: especie(m.id).nombre }), 1300);
     const r = await say1(this, tx(c.mote, { x: especie(m.id).nombre }), {}, [c.moteSi, c.moteNo]);
     if (r === 0) {
@@ -793,9 +814,10 @@ export default class AvBattleScene extends Phaser.Scene {
     const fondo = cover(this, 'esc_evolucion_fondo', { y: 0, h: this.ty }).setDepth(16);
     const s = fondo.displayHeight / 213;
     const yC = Math.round(this.ty - (213 - 184) * s);
-    const a = this.add.image(W / 2, yC, `b_frente_${antesId}`).setOrigin(0.5, 1).setDepth(17);
+    const a = this.add.image(W / 2, yC, frenteBicho(m)).setOrigin(0.5, 1).setDepth(17);
     const nuevoId = especie(antesId).evoluciona_a;
-    const b = this.add.image(W / 2, yC, `b_frente_${nuevoId}`).setOrigin(0.5, 1).setDepth(17).setVisible(false);
+    if (m.brillante) await cargarBrillantes(this, [nuevoId]);
+    const b = this.add.image(W / 2, yC, frenteBicho({ id: nuevoId, brillante: m.brillante })).setOrigin(0.5, 1).setDepth(17).setVisible(false);
     const antesTema = musicKey();
     music(AV.audio.evolucion);
     await this.msg(tx(c.evoluciona, { x: antes }), 1200);

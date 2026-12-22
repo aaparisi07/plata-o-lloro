@@ -239,5 +239,9 @@
       "icono": "av_tupper",
       "activable": true
     }
+  },
+  "brillante": {
+    "_info": "Probabilidad de que un bicho salvaje salga brillante (otros colores, destello al salir y una estrellita junto al nombre). Para probar: ?brillante=1 en la dirección.",
+    "prob": 0.005
   }
 }

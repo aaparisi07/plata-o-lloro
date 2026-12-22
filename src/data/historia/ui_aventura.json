@@ -424,7 +424,14 @@
     "lleno": "Ya llevas 6 bichos.",
     "dejado": "{x} se va al Trastero.",
     "sacado": "{x} vuelve al equipo.",
-    "ayuda": "A: elegir   B: volver"
+    "ayuda": "A: elegir   B: volver",
+    "recibir": "RECIBIR",
+    "opciones": [
+      "DEJAR / SACAR",
+      "INTERCAMBIAR",
+      "VOLVER"
+    ],
+    "recibirFila": "Pegar el código de un amigo"
   },
   "tienda": {
     "hola": [
@@ -726,7 +733,8 @@
       "velocidad": "la velocidad",
       "precision": "la puntería"
     },
-    "infoAtaque": "{t}  POT {p}  PREC {a}  PP {n}/{m}"
+    "infoAtaque": "{t}  POT {p}  PREC {a}  PP {n}/{m}",
+    "brillante": "¡Anda! ¡Este brilla!"
   },
   "estados": {
     "quemado": "QUE",
@@ -754,7 +762,13 @@
     "dex": "Bichodex {c}/{v}",
     "plata": "Plata {n}",
     "tiempo": "Jugado: {t}",
-    "ayuda": "B: volver"
+    "ayuda": "A: compartir   B: volver",
+    "compartir": "COMPARTIR",
+    "archivo": "carnet-fallero.png",
+    "titulo_compartir": "Mi carnet de fallero",
+    "texto_compartir": "Mira mi carnet de fallero de Plata o lloro: L'Aventura.",
+    "descargado": "Hecho: imagen del carnet guardada.",
+    "compartido": "¡Carnet compartido!"
   },
   "mapa": {
     "titulo": "MAPA",
@@ -806,5 +820,30 @@
     "ayuda": "◀ ▶ elegir   A: viajar   B: cancelar",
     "yaAqui": "Ya estás en {x}.",
     "llegas": "Llegas a {x} en metro."
+  },
+  "intercambio": {
+    "aviso": "Ojo: para intercambiar a {x}, se va de tu partida YA y te doy un código para tu colega. Si pierdes el código, lo pierdes. ¿Seguro?",
+    "si": "Sí, intercambiar",
+    "no": "No",
+    "minimo": "No puedes quedarte sin bichos en el equipo.",
+    "codigo": "Código de {x}. Pásaselo a tu colega: lo pega en su Trastero, en RECIBIR. Ya no está en tu partida.",
+    "copiar": "COPIAR",
+    "copiado": "¡COPIADO!",
+    "compartir": "COMPARTIR",
+    "cerrar": "CERRAR",
+    "pega": "Pega aquí el código del bicho que te ha pasado tu colega.",
+    "recibirBoton": "RECIBIR",
+    "cancelar": "CANCELAR",
+    "errores": {
+      "formato": "Ese código no vale: está mal copiado o incompleto.",
+      "control": "Ese código no cuadra: falta o sobra algún trozo.",
+      "especie": "Ese bicho no existe en este juego.",
+      "nivel": "Ese bicho tiene un nivel imposible.",
+      "repetido": "Ese código ya lo has recibido en esta partida."
+    },
+    "llega": "¡Ha llegado {x} (Nv{n}) de parte de {o}!",
+    "adios": "¡Adiós, {x}! Cuídamelo bien.",
+    "ot": "EO: {x}",
+    "_info_ot": "EO = entrenador original (quien lo capturó)."
   }
 }

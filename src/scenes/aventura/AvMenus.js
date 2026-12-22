@@ -4,9 +4,10 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
-import { av, guardar, quitaObjeto, addObjeto, resumen } from '../../systems/aventura.js';
+import { av, guardar, quitaObjeto, addObjeto, resumen, recibir } from '../../systems/aventura.js';
+import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
 import { sinLeer } from '../../systems/grupo.js';
-import { U, tx, drawHp, hpColor, say1, typeChip, debilChip, flujoExportar, flujoImportar, tiempoTxt, prota } from './avui.js';
+import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
@@ -181,9 +182,54 @@ export class AvCarnetScene extends AvList {
       if (av.medallas.includes(id)) this.add.image(x0 + 27.5 + i * 24.2, y0 + 88, `medalla_${id}`).setScale(0.5);
     });
     kt(this, W / 2, y0 + 122, tx(C.tiempo, { t: tiempoTxt(r.segundos) }), '#f4ead5').setOrigin(0.5, 0);
+    this.area = [x0 - 8, y0 - 18, 240, 156];
+    // botón COMPARTIR
+    const bw = 120, bx = Math.round((W - bw) / 2), by = y0 + 146;
+    this.boton = kbox(this, bx, by, bw, 24);
+    kt(this, W / 2, by + 8, C.compartir, KC.acc).setOrigin(0.5, 0);
+    kcursor(this, bx + 6, by + 6);
     addText(this, W / 2, H - 13, C.ayuda, COLORS.soft).setOrigin(0.5, 0);
   }
-  update() { if (input.a || input.b) this.close(); }
+  // PNG del carnet (foto, nombre, medallas, Bichodex y tiempo) a ×3: Web Share con archivo o, si no, descarga
+  compartir() {
+    const C = U.carnet;
+    const [x, y, w, h] = this.area;
+    this.busy = true;
+    this.game.renderer.snapshotArea(x, y, w, h, async (img) => {
+      const k = 3;
+      const cv = document.createElement('canvas');
+      cv.width = w * k; cv.height = h * k;
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#14101e';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, w * k, h * k);
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+      let msg = C.descargado;
+      try {
+        const file = new File([blob], C.archivo, { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: C.titulo_compartir, text: C.texto_compartir });
+          msg = C.compartido;
+        } else throw new Error('sin share');
+      } catch (e) {
+        if (e?.name === 'AbortError') { this.busy = false; return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = C.archivo;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      window.__avCarnetPng = cv.toDataURL('image/png'); // para las pruebas
+      await say1(this, msg);
+      this.busy = false;
+    });
+  }
+  update() {
+    if (this.busy) return;
+    if (input.a) { input.consume(); sfx.confirm(); this.compartir(); return; }
+    if (input.b) this.close();
+  }
 }
 
 // ---------- mapa de la región en el móvil ----------
@@ -272,8 +318,9 @@ export class AvPartyScene extends AvList {
       const y = 20 + i * this.rowH, on = i === this.sel, mv = this.moving === i;
       keep(kbox(this, 4, y, W - 8, this.rowH - 2).setTint(mv ? 0xffd0b0 : 0xffffff));
       if (on) keep(kcursor(this, 12, y + 12));
-      keep(this.add.image(36, y + this.rowH / 2 - 1, `b_icono_${m.id}`).setAlpha(vivo(m) ? 1 : 0.4));
-      keep(kt(this, 56, y + 12, nombreDe(m), on ? KC.acc : KC.ink));
+      keep(this.add.image(36, y + this.rowH / 2 - 1, iconoBicho(m)).setAlpha(vivo(m) ? 1 : 0.4));
+      const nt = keep(kt(this, 56, y + 12, nombreDe(m), on ? KC.acc : KC.ink));
+      if (m.brillante) keep(this.add.image(58 + nt.width, y + 12, 'av_estrella').setOrigin(0));
       keep(kt(this, 150, y + 12, tx(U.equipo.nivel, { n: m.nivel }), KC.soft));
       keep(kt(this, W - 18, y + 12, `${m.ps}/${maxPs(m)}`, KC.ink).setOrigin(1, 0));
       const f = m.ps / maxPs(m);
@@ -341,8 +388,10 @@ export class AvFichaScene extends AvList {
     const T = (x, y, s, c = KC.ink) => keep(kt(this, x, y, s, c));
     // 1: el bicho, tipos, PS y experiencia
     keep(kbox(this, 4, 4, W - 8, 118));
-    keep(this.add.image(60, 114, `b_frente_${m.id}`).setOrigin(0.5, 1));
-    T(118, 17, nombreDe(m), KC.acc);
+    keep(this.add.image(60, 114, frenteBicho(m)).setOrigin(0.5, 1));
+    const nt = T(118, 17, nombreDe(m), KC.acc);
+    if (m.brillante) keep(this.add.image(120 + nt.width, 17, 'av_estrella').setOrigin(0));
+    if (m.ot) T(W - 16, 30, tx(U.intercambio.ot, { x: m.ot }), KC.blue).setOrigin(1, 0);
     T(118, 29, `${e.nombre} · ${tx(U.equipo.nivel, { n: m.nivel })}`, KC.soft);
     let x = 118;
     e.tipos.forEach((t) => { x += typeChip(this, x, 43, t, keep); });
@@ -612,26 +661,31 @@ export class AvTrasteroScene extends AvList {
   create() {
     this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
     addText(this, 8, 6, U.trastero.titulo, COLORS.acc);
-    this.lado = 'equipo'; // equipo | trastero
+    this.lado = 'equipo'; // equipo | trastero | recibir
+    this.lados = ['equipo', 'trastero', 'recibir'];
     this.g = this.add.graphics();
     this.objs = [];
     addText(this, W / 2, H - 12, U.trastero.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.draw();
   }
-  get list() { return this.lado === 'equipo' ? av.equipo : av.trastero; }
+  get list() { return this.lado === 'equipo' ? av.equipo : this.lado === 'trastero' ? av.trastero : ['recibir']; }
   draw() {
     const R = U.trastero;
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
-    const g = this.g.clear();
     // pestañas (las de la mochila)
-    [['equipo', R.dejar], ['trastero', R.sacar]].forEach(([k, s], i) => {
+    [['equipo', R.dejar], ['trastero', R.sacar], ['recibir', R.recibir]].forEach(([k, s], i) => {
       const on = this.lado === k;
-      this.objs.push(this.add.image(4 + i * 100, 18, on ? 'moch_pestana_activa' : 'moch_pestana_normal').setOrigin(0));
-      this.objs.push(kt(this, 52 + i * 100, 31, s, on ? KC.white : KC.ink).setOrigin(0.5, 0));
+      this.objs.push(this.add.image(4 + i * 98, 18, on ? 'moch_pestana_activa' : 'moch_pestana_normal').setOrigin(0).setScale(0.96, 1));
+      this.objs.push(kt(this, 50 + i * 98, 31, s, on ? KC.white : KC.ink).setOrigin(0.5, 0));
     });
-    this.objs.push(addText(this, W - 8, 30, '◀ ▶', COLORS.soft).setOrigin(1, 0));
     const list = this.list;
+    if (this.lado === 'recibir') {
+      this.objs.push(kbox(this, 4, 52, W - 8, 40));
+      this.objs.push(kcursor(this, 12, 66));
+      this.objs.push(kt(this, 32, 68, R.recibirFila, KC.acc));
+      return;
+    }
     if (!list.length) this.objs.push(addText(this, 16, 62, R.vacio, COLORS.soft));
     const per = Math.floor((H - 96) / 22);
     const start = Math.max(0, Math.min(this.sel - per + 1, list.length - per));
@@ -639,30 +693,66 @@ export class AvTrasteroScene extends AvList {
     list.slice(start, start + per).forEach((m, j) => {
       const i = start + j, y = 61 + j * 22, on = i === this.sel;
       if (on) this.objs.push(kcursor(this, 12, y + 4));
-      this.objs.push(this.add.image(36, y + 10, `b_icono_${m.id}`).setScale(0.6));
-      this.objs.push(kt(this, 52, y + 6, nombreDe(m), on ? KC.acc : KC.ink));
+      this.objs.push(this.add.image(36, y + 10, iconoBicho(m)).setScale(0.6));
+      const n = kt(this, 52, y + 6, nombreDe(m), on ? KC.acc : KC.ink);
+      this.objs.push(n);
+      if (m.brillante) this.objs.push(this.add.image(54 + n.width, y + 6, 'av_estrella').setOrigin(0));
       this.objs.push(kt(this, W - 18, y + 6, tx(U.equipo.nivel, { n: m.nivel }), KC.soft).setOrigin(1, 0));
     });
   }
   async pick() {
     const R = U.trastero;
+    if (this.lado === 'recibir') { this.busy = true; await this.recibir(); this.busy = false; this.draw(); return; }
     const m = this.list[this.sel];
     if (!m) return;
     this.busy = true;
-    if (this.lado === 'equipo') {
-      if (av.equipo.length <= 1) await say1(this, R.minimo);
-      else { av.equipo.splice(this.sel, 1); curar(m); av.trastero.push(m); await say1(this, tx(R.dejado, { x: nombreDe(m) })); }
-    } else if (av.equipo.length >= AV.reglas.inicio.equipoMax) await say1(this, R.lleno);
-    else { av.trastero.splice(this.sel, 1); av.equipo.push(m); await say1(this, tx(R.sacado, { x: nombreDe(m) })); }
+    const op = await say1(this, nombreDe(m), {}, R.opciones);
+    if (op === 1) await this.intercambiar(m);
+    else if (op === 0) {
+      if (this.lado === 'equipo') {
+        if (av.equipo.length <= 1) await say1(this, R.minimo);
+        else { av.equipo.splice(this.sel, 1); curar(m); av.trastero.push(m); await say1(this, tx(R.dejado, { x: nombreDe(m) })); }
+      } else if (av.equipo.length >= AV.reglas.inicio.equipoMax) await say1(this, R.lleno);
+      else { av.trastero.splice(this.sel, 1); av.equipo.push(m); await say1(this, tx(R.sacado, { x: nombreDe(m) })); }
+    }
     this.busy = false;
     this.sel = Math.min(this.sel, Math.max(0, this.list.length - 1));
     this.draw();
+  }
+  // el bicho sale de la partida y se enseña su código
+  async intercambiar(m) {
+    const I = U.intercambio;
+    if (this.lado === 'equipo' && av.equipo.length <= 1) { await say1(this, I.minimo); return; }
+    const r = await say1(this, tx(I.aviso, { x: nombreDe(m) }), {}, [I.si, I.no]);
+    if (r !== 0) return;
+    const codigo = await codigoDe(m);
+    const lista = this.lado === 'equipo' ? av.equipo : av.trastero;
+    lista.splice(lista.indexOf(m), 1);
+    guardar();
+    await panelCodigoBicho(this, tx(I.codigo, { x: nombreDe(m) }), codigo);
+    await say1(this, tx(I.adios, { x: nombreDe(m) }));
+  }
+  async recibir() {
+    const I = U.intercambio;
+    const txt = await panelRecibirBicho(this);
+    if (!txt) return;
+    const r = await leerCodigo(txt);
+    if (r.error) { await say1(this, I.errores[r.error] || I.errores.formato); return; }
+    av.recibidos ||= [];
+    av.recibidos.push(r.id);
+    if (r.m.brillante) await cargarBrillantes(this, [r.m.id]);
+    const donde = recibir(r.m, AV.reglas.inicio.equipoMax);
+    if (r.m.brillante && !av.brillantes.includes(r.m.id)) av.brillantes.push(r.m.id);
+    guardar();
+    jingle(this, 'jingle_objeto');
+    await say1(this, tx(I.llega, { x: nombreDe(r.m), n: r.m.nivel, o: r.m.ot }));
+    if (donde === 'trastero') await say1(this, tx(U.combate.alTrastero, { x: nombreDe(r.m) }));
   }
   update() {
     if (this.busy) return;
     const d = input.dir;
     if (d === 'up' || d === 'down') this.move(d === 'up' ? -1 : 1, this.list.length, false);
-    if (d === 'left' || d === 'right') { this.lado = this.lado === 'equipo' ? 'trastero' : 'equipo'; this.sel = 0; sfx.cursor(); this.draw(); }
+    if (d === 'left' || d === 'right') { const i = this.lados.indexOf(this.lado); this.lado = this.lados[(i + (d === 'left' ? 2 : 1)) % 3]; this.sel = 0; sfx.cursor(); this.draw(); }
     if (input.b) { this.close(); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }

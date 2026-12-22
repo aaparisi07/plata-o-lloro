@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { av } from '../../systems/aventura.js';
-import { U, tx, typeChip, debilChip } from './avui.js';
+import { U, tx, typeChip, debilChip, frenteBicho, iconoBicho, cargarBrillantes } from './avui.js';
 
 // La Bitxodex en el móvil (docs/aventura-fase1.md): los 110 bichos de bichos.json en orden, con los vistos y los
 // capturados. Los no vistos salen como ??? y con la silueta en negro. A abre la ficha con sprite, tipos, zona, habilidad y texto.
@@ -35,6 +35,7 @@ export default class AvDexScene extends Phaser.Scene {
     this.rowH = 18;
     this.per = Math.floor((this.sh - 38) / this.rowH);
     this.draw();
+    if (av.brillantes?.length) cargarBrillantes(this, av.brillantes).then(() => this.draw());
   }
 
   estado(b) { return av.capturados.includes(b.id) ? 2 : av.vistos.includes(b.id) ? 1 : 0; }
@@ -53,7 +54,7 @@ export default class AvDexScene extends Phaser.Scene {
       g.fillStyle(on ? 0xffcf3f : j % 2 ? 0xebe0c8 : 0xf4ead5).fillRect(this.sx + 2, y, this.sw - 4, this.rowH - 1);
       this.layer.add(addText(this, this.sx + 6, y + 5, String(i + 1).padStart(3, '0'), '#5a4a86'));
       if (s) {
-        const ic = this.add.image(this.sx + 46, y + this.rowH / 2, `b_icono_${b.id}`).setScale(0.5);
+        const ic = this.add.image(this.sx + 46, y + this.rowH / 2, iconoBicho({ id: b.id, brillante: av.brillantes?.includes(b.id) })).setScale(0.5);
         this.layer.add(ic);
       }
       this.layer.add(addText(this, this.sx + 62, y + 5, s ? b.nombre : this.D.desconocido, '#14101e'));
@@ -74,10 +75,13 @@ export default class AvDexScene extends Phaser.Scene {
     const g = this.add.graphics();
     this.layer.add(g);
     const x0 = this.sx, y0 = this.sy + 34;
-    this.layer.add(addText(this, x0 + 6, y0, `${String(this.sel + 1).padStart(3, '0')}  ${s ? b.nombre : this.D.desconocido}`, '#14101e'));
+    const nt = addText(this, x0 + 6, y0, `${String(this.sel + 1).padStart(3, '0')}  ${s ? b.nombre : this.D.desconocido}`, '#14101e');
+    this.layer.add(nt);
+    if (s === 2 && av.brillantes?.includes(b.id)) this.layer.add(this.add.image(x0 + 8 + nt.width, y0, 'av_estrella').setOrigin(0));
     // sprite (silueta si no lo has visto)
     g.fillStyle(0xe0d4b8).fillRect(x0 + 6, y0 + 14, 100, 100);
-    const im = this.add.image(x0 + 56, y0 + 112, `b_frente_${b.id}`).setOrigin(0.5, 1);
+    const brilla = s === 2 && av.brillantes?.includes(b.id);
+    const im = this.add.image(x0 + 56, y0 + 112, frenteBicho({ id: b.id, brillante: brilla })).setOrigin(0.5, 1);
     if (!s) im.setTintFill(0x14101e);
     this.layer.add(im);
     if (!s) {

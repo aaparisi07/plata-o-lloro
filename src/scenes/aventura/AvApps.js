@@ -221,6 +221,12 @@ export function iconosApps(scene) {
     g.fillStyle(0x8ac4ff).fillRect(5, 8, 22, 1);
     g.fillStyle(0xffffff, 0.6).fillRect(5, 14, 2, 10);
   });
+  // estrellita de los brillantes (7×7)
+  mk('av_estrella', 7, 7, (g) => {
+    g.fillStyle(0x7a4a00).fillRect(3, 0, 1, 7).fillRect(0, 3, 7, 1).fillRect(2, 2, 3, 3);
+    g.fillStyle(0xffd84a).fillRect(3, 1, 1, 5).fillRect(1, 3, 5, 1).fillRect(3, 3, 1, 1);
+    g.fillStyle(0xffffff).fillRect(3, 2, 1, 1);
+  });
   // globo rojo de "sin leer"
   mk('av_globo', 9, 9, (g) => { g.fillStyle(0xffffff).fillCircle(4.5, 4.5, 4.5); g.fillStyle(0xe53935).fillCircle(4.5, 4.5, 3.5); });
 }
@@ -265,10 +271,11 @@ export class AvOpcionesScene extends Phaser.Scene {
       if (v) keep(kt(this, W - 20, y, `◀ ${v} ▶`, on ? KC.acc : KC.soft).setOrigin(1, 0));
       if (k === 'musica' || k === 'efectos') {
         const f = vol[k];
-        g.fillStyle(0x3a2414).fillRect(W - 118, y + 1, 92, 6);
-        g.fillStyle(0xc8b898).fillRect(W - 117, y + 2, 90, 4);
-        g.fillStyle(k === 'musica' ? 0xe8701e : 0x3d8fe0).fillRect(W - 117, y + 2, Math.round(90 * f), 4);
-        keep(kt(this, W - 20, y, `${Math.round(f * 10)}`, KC.soft).setOrigin(0, 0).setX(W - 22));
+        g.setDepth(5);
+        g.fillStyle(0x3a2414).fillRect(W - 132, y + 1, 92, 6);
+        g.fillStyle(0xc8b898).fillRect(W - 131, y + 2, 90, 4);
+        g.fillStyle(k === 'musica' ? 0xe8701e : 0x3d8fe0).fillRect(W - 131, y + 2, Math.round(90 * f), 4);
+        keep(kt(this, W - 18, y, `${Math.round(f * 10)}`, on ? KC.acc : KC.soft).setOrigin(1, 0));
       }
     });
     const k = this.filas[this.sel];

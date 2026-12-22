@@ -179,7 +179,7 @@ export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', b
 // ---------- exportar / importar partida (docs/aventura-menus.md, sección 4) ----------
 
 // panel HTML encima del canvas (como pedirTexto): un texto, una caja y botones. Devuelve { wrap, area, cerrar }.
-function panelHtml(scene, texto, { soloLectura = false, valor = '' } = {}) {
+export function panelHtml(scene, texto, { soloLectura = false, valor = '' } = {}) {
   const canvas = scene.game.canvas;
   const wrap = document.createElement('div');
   Object.assign(wrap.style, { position: 'fixed', zIndex: 30, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch', boxSizing: 'border-box', padding: '10px', background: '#2b1f4a', border: '3px solid #f4ead5', boxShadow: '0 0 0 3px #14101e', fontFamily: FONT });
@@ -263,6 +263,39 @@ export function panelImportar(scene) {
   });
 }
 
+// ---------- intercambio de bichos por código ----------
+
+// enseña el código del bicho con COPIAR, COMPARTIR (Web Share si existe; si no, copia) y CERRAR
+export function panelCodigoBicho(scene, texto, codigo) {
+  const I = U.intercambio;
+  return new Promise((res) => {
+    const p = panelHtml(scene, texto, { soloLectura: true, valor: codigo });
+    p.area.rows = Math.min(10, Math.ceil(codigo.length / 34) + 1);
+    p.area.style.overflow = 'hidden';
+    const copiar = async (b) => {
+      try { await navigator.clipboard.writeText(codigo); } catch { p.area.select(); document.execCommand?.('copy'); }
+      b.textContent = I.copiado;
+    };
+    p.boton(I.copiar, '#3a9b3a', copiar);
+    p.boton(I.compartir, '#3d6fd6', async (b) => {
+      if (navigator.share) { try { await navigator.share({ text: codigo }); return; } catch { /* cancelado */ return; } }
+      await copiar(b);
+    });
+    p.boton(I.cerrar, '#7a5232', () => { p.cerrar(); input.consume(); res(); });
+  });
+}
+
+// pide el código de un bicho; devuelve el texto o null
+export function panelRecibirBicho(scene) {
+  const I = U.intercambio;
+  return new Promise((res) => {
+    const p = panelHtml(scene, I.pega);
+    p.boton(I.recibirBoton, '#3a9b3a', () => { const v = p.area.value; p.cerrar(); input.consume(); res(v); });
+    p.boton(I.cancelar, '#7a5232', () => { p.cerrar(); input.consume(); res(null); });
+    setTimeout(() => p.area.focus(), 50);
+  });
+}
+
 export const tiempoTxt = (seg) => tx(U.partida.tiempo, { h: Math.floor(seg / 3600), m: Math.floor((seg % 3600) / 60) });
 
 // el flujo entero de importar: código → resumen → "¿Sustituir?" → aplicar. Devuelve true si se ha importado.
@@ -317,5 +350,29 @@ export function debilChip(scene, x, y, tipos, label, track = () => {}, color = '
   for (const d of debilidades(tipos)) { track(scene.add.image(cx, y - 2, tipoKey(d)).setOrigin(0).setScale(0.75)); cx += 13; }
   return cx - x;
 }
+
+// ---------- bichos brillantes (public/assets/bichos/brillante/{frente,espalda,icono}/<id>.png) ----------
+// No se cargan con el título (pesan ~2 MB): se bajan cuando hace falta (al salir uno o si llevas alguno).
+
+export const frenteBicho = (m) => (m.brillante ? `bs_frente_${m.id}` : `b_frente_${m.id}`);
+export const espaldaBicho = (m) => (m.brillante ? `bs_espalda_${m.id}` : `b_espalda_${m.id}`);
+export const iconoBicho = (m) => (m.brillante ? `bs_icono_${m.id}` : `b_icono_${m.id}`);
+
+// carga las versiones brillantes de esas especies (si no estaban); resuelve cuando ya están
+export function cargarBrillantes(scene, ids) {
+  const L = scene.load;
+  const falta = [];
+  for (const id of new Set(ids)) for (const k of ['frente', 'espalda', 'icono']) if (!scene.textures.exists(`bs_${k}_${id}`)) falta.push([`bs_${k}_${id}`, `bichos/brillante/${k}/${id}.png`]);
+  if (!falta.length) return Promise.resolve();
+  return new Promise((res) => {
+    L.setPath(`${import.meta.env.BASE_URL}assets/`);
+    falta.forEach(([k, f]) => L.image(k, f));
+    L.once('complete', () => res());
+    L.start();
+  });
+}
+
+// ¿salen todos brillantes? (depuración: ?brillante=1 en la dirección, o __avBrillante = true en la consola)
+export const forzarBrillante = () => !!window.__avBrillante || new URLSearchParams(location.search).get('brillante') === '1';
 
 export const centerX = (w) => Math.round((W - w) / 2);

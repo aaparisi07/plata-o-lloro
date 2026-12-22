@@ -39,3 +39,15 @@
      - **Importar:** pegar el código o subir el archivo → muestra el resumen (nombre, medallas, tiempo) → "¿Sustituir tu partida actual?".
      - Así se puede pasar la partida del móvil al ordenador y viceversa, o guardarla por si acaso.
 - La versión de prueba en /historia/ usa su propio prefijo, así que no pisa nada de la versión normal.
+
+## Mejoras de la fase 1 (hechas)
+- **Tipos del rival**: salen sus iconos si la especie ya estaba vista o capturada antes del combate; si no, un "?" gris. En el menú de ataques, marca de eficacia (▲▲ ×2 o más, ▲ ×1, ▼ ×0,5 o menos, ✕ ×0) y una línea con tipo, potencia, precisión, PP y el texto del ataque.
+- **Apps nuevas del móvil**: TIPOS (tabla de eficacias por tipo), GRUPO (chat de pistas de `grupo_chat.json`, con globo rojo al desbloquear) y OPCIONES (modo fácil, velocidad del texto, volumen, exportar e importar).
+- **Modo fácil** (`reglas.facil`): experiencia ×1,5, estanco a mitad de precio y entrenadores 2 niveles menos. Se pregunta al empezar y se cambia en OPCIONES.
+- **Experiencia compartida**: sin el Tupper, solo el que lucha se lleva experiencia; con el **Tupper de la iaia** (te lo da Amparo en la Ruta 1 al ganarle) los demás se llevan el 50 %. Se activa y desactiva en la mochila (CLAVE).
+- **Correr**: B mantenido mientras andas (×2). B pulsado y soltado sin andar abre el móvil. Los mapas con `sinCorrer` no dejan correr.
+- **Metro**: el Bitllet de metro (estanco, 50) se usa desde la mochila en la entrada de un centro: eliges un pueblo visitado en el mapa y apareces delante de su centro. Se gasta al usarlo.
+- **Texto**: por defecto rápido; mantener A lo acelera ×4; B lo completa; A con el texto completo pasa.
+- **Intercambio por código** (Trastero): INTERCAMBIAR saca el bicho de la partida y da un código `BIX1…` con suma de control; RECIBIR lo valida (formato, control, especie, nivel ≤100, no repetido). La ficha enseña el EO (entrenador original).
+- **Brillantes**: 1/200 en los salvajes, destello al salir, estrellita junto al nombre. Para probar: `?brillante=1` en la dirección.
+- **Carnet**: A = COMPARTIR (PNG con Web Share o descarga).
