@@ -2,7 +2,7 @@
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage
-def run(src, names, out, sizes=None, colors=32):
+def run(src, names, out, sizes=None, colors=64):
     im=Image.open(src).convert('RGB'); a=np.asarray(im).astype(int)
     white=(a.min(2)>235)
     # fondo = blanco conectado con los bordes
@@ -30,7 +30,7 @@ def run(src, names, out, sizes=None, colors=32):
         w,h=crop.size; nw,nh=max(1,round(w*k)),max(1,round(h*k))
         small=crop.resize((nw,nh),Image.BOX)
         al=np.asarray(small)[:,:,3]
-        rgb=small.convert('RGB').quantize(colors,method=Image.Quantize.MEDIANCUT).convert('RGB')
+        rgb=small.convert('RGB').quantize(colors,method=Image.Quantize.FASTOCTREE).convert('RGB')
         o=Image.new('RGBA',(96,96),(0,0,0,0))
         t=rgb.convert('RGBA'); t.putalpha(Image.fromarray(np.where(al>140,255,0).astype(np.uint8)))
         o.paste(t,((96-nw)//2,94-nh),t)   # apoyados abajo
