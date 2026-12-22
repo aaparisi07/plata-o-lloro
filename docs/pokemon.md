@@ -31,8 +31,8 @@ Juego tipo Pokémon dentro del modo historia. **Todo es inventado:** ningún nom
 El orden es una propuesta; se ajusta al montar el mapa.
 
 ## 4. La Liga (Ciudad de las Artes y las Ciencias)
-- **Alto Mando (5):** Erika, Sonia, Claudia, Sandra e Irene.
-- **Campeón:** Alex.
+- **Alto Mando (5):** Erika (Ninot), Sonia (Petardo), Claudia (Agua), Sandra (Bicho) e Irene (Volador).
+- **Campeón:** Alex (equipo mixto).
 - **Marz:** jefe secreto después de la Liga ("Tú no me has visto").
 
 ## 4b. La banda de villanos: Team Visto
@@ -152,3 +152,9 @@ Sprites de frente: public/assets/bichos/frente/<id>.png (96×96, transparentes, 
 | Llimona | Ultra | objetos/bolas/llimona.png |
 | Taronja d'Or | Captura segura | objetos/bolas/taronja_dor.png |
 Iconos de 32×32; versión grande (96×96) en *_grande.png para la animación de lanzar.
+
+## 8. Sprites de entrenador (public/assets/entrenadores/, 96×96)
+Dos poses por personaje: <id>.png (presentación) y <id>_reto.png (reto / derrota).
+- Protagonistas: prota_chico, prota_chico_espalda, prota_chica, prota_chica_espalda (fallero y fallera de gala, con la Taronja).
+- Rival: fredy. Líderes: lider_cis, lider_joseja, lider_juan, lider_gregor, lider_ra, lider_villa, lider_felix, lider_alvarito.
+- Alto Mando: alto_erika, alto_sonia, alto_claudia, alto_sandra, alto_irene. Campeón: campeon_alex. Team Visto: boss_javi.
