@@ -51,6 +51,9 @@ for x in range(1,W-1):
 for x in range(1,W-1):
     if x not in (9,10): g[0][x]='T' if x%2==0 else 'X'; g[1][x]=','
 g[2][10]='|'
+# la iaia corta el paso: valla a lo ancho con un hueco, y ella en el hueco (hay que ganarle para pasar)
+for x in range(4,W-1):
+    if x!=10: g[27][x]='|'
 ruta=chk([''.join(r) for r in g])
 # interiores: 2 filas de pared arriba (con ventanas 'V'), suelo y la salida abajo (docs/aventura-fase1.md §9)
 def room(W,H,pared,suelo,puerta,ventanas=()):
@@ -157,7 +160,7 @@ out={
     ],
     "carteles":[{"x":11,"y":1,"texto":"cartelBenicalap"},{"x":12,"y":48,"texto":"cartelRuta1"}],
     "npcs":[{"id":"guardia","sprite":"vigilant","x":9,"y":2,"dir":"down","habla":"guardia","aparta":{"medalla":"careta","x":11,"y":3}}],
-    "entrenadores":[{"id":"xiquet","x":18,"y":37,"dir":"left"},{"id":"iaia","x":4,"y":27,"dir":"right"}],
+    "entrenadores":[{"id":"xiquet","x":18,"y":37,"dir":"left"},{"id":"iaia","x":10,"y":27,"dir":"down","aparta":{"x":8,"y":26}}],
     "eventos":[{"x":9,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"},{"x":10,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"}],
     "cruce":{"desde":[10,49],"hasta":[9,9]},
     "fredy":{"x":10,"y":6}

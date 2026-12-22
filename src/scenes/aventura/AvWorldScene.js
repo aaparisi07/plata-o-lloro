@@ -257,7 +257,9 @@ export default class AvWorldScene extends Phaser.Scene {
     }
     for (const e of this.def.entrenadores || []) {
       const E = AV.entrenadores.entrenadores[e.id];
-      add({ kind: 'trainer', id: e.id, E, x: e.x, y: e.y, dir: e.dir, spriteId: E.sprite });
+      // 'aparta': cuando ya le has ganado se quita del paso (la iaia de la Ruta 1)
+      const [x, y] = e.aparta && vencido(e.id) ? [e.aparta.x, e.aparta.y] : [e.x, e.y];
+      add({ kind: 'trainer', id: e.id, E, x, y, dir: e.dir, spriteId: E.sprite });
     }
     // objetos brillando en el suelo (se cogen con A, una vez)
     for (const o of this.def.suelo || []) {
