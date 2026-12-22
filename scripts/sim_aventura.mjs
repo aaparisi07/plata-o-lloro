@@ -39,6 +39,11 @@ const APOYO = ['panerola', 'granoteta'];
 // tupper=1: el Tupper de la iaia activado en cuanto te lo da (los que no luchan se llevan el 50 % de la experiencia)
 const FACIL = args.facil === '1';
 const TUPPER = args.tupper === '1';
+// fase=1: solo hasta Fredy 2 (por defecto llega hasta Félix). h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
+const FASE = Number(args.fase || 2);
+const H2 = Number(args.h2 || 10);
+const H3 = Number(args.h3 || 10);
+const CUEVA = Number(args.cueva ?? 15);
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
 const ruta = readMap(MAPAS.mapas.ruta1, MAPAS);
@@ -81,6 +86,8 @@ function combate(p, rival, tipo, ia) {
   // en la hierba entrena al de menos nivel si está sano; si no, el primero que pueda
   // delante va el inicial (o el primero que esté sano); los demás suben con la experiencia repartida
   let sano = p.equipo.findIndex((m) => m.ps > maxPs(m) * 0.5);
+  // en la fase 2, en la hierba, entrena al Petardet si lo tiene (para Félix)
+  if (p.fase2 && tipo === 'salvaje') { const pt = p.equipo.findIndex((m) => m.id === 'petardet' && m.ps > maxPs(m) * 0.5); if (pt >= 0) sano = pt; }
   if (LISTO && tipo === 'salvaje') {
     const ap = p.equipo.findIndex((m) => APOYO.includes(m.id) && m.ps > maxPs(m) * 0.5);
     if (ap >= 0) sano = ap;
@@ -105,6 +112,7 @@ function combate(p, rival, tipo, ia) {
     // capturar
     const quiere = tipo === 'salvaje' && p.bag.taronja > 0 && p.equipo.length < 6
       && (b.f.el.m.id === 'granoteta' || (p.equipo.length < 3 && !p.vistos.has(b.f.el.m.id))
+        || (p.fase2 && b.f.el.m.id === 'petardet' && !p.equipo.some((m) => m.id === 'petardet')) // la pista de Paterna: Félix no aguanta los petardos
         || (LISTO && APOYO.includes(b.f.el.m.id) && !p.equipo.some((m) => APOYO.includes(m.id))));
     if (quiere && (b.f.el.m.ps < maxPs(b.f.el.m) * 0.6 || probCaptura(b, 'taronja') > 0.5)) { accion = { tipo: 'bola', id: 'taronja' }; p.bag.taronja--; }
     else if (yo.ps < maxPs(yo) / 3 && p.bag.horchata > 0) { accion = { tipo: 'objeto', id: 'horchata', en: b.yo }; p.bag.horchata--; }
@@ -157,6 +165,37 @@ function hierba(p, n) {
     if (r === 'derrota') { p.blancos++; centro(p); p.plata = Math.floor(p.plata * (1 - R.derrota.pierdes)); }
   }
 }
+// fase 2: n pasos por una zona de encuentros de un mapa (hierba de las rutas, explanada de la falla, suelo de la cueva)
+function pasos(p, mapa, zonaId, n) {
+  const zona = ENC[mapa][zonaId];
+  for (let i = 0; i < n; i++) {
+    if (Math.random() >= zona.prob) continue;
+    const [a, c] = zona.niveles;
+    const r = combate(p, [crearBicho(pickW(zona.bichos), a + Math.floor(Math.random() * (c - a + 1)))], 'salvaje');
+    p.salvajes++;
+    if (r !== 'derrota' && p.equipo.filter((x) => x.ps > maxPs(x) / 3).length === 0) { p.vueltas++; centro(p); }
+    if (r === 'derrota') { p.blancos++; centro(p); p.plata = Math.floor(p.plata * (1 - R.derrota.pierdes)); }
+  }
+}
+// antes de un combate importante con el centro al lado: si el equipo va tocado, a curar
+const curarSiTocado = (p) => { if (p.equipo.reduce((t, m) => t + m.ps, 0) < 0.7 * p.equipo.reduce((t, m) => t + maxPs(m), 0)) centro(p); };
+// si pierdes contra un entrenador, apareces en el centro y vuelves a por él (como mucho 3 intentos)
+function entrenadorHasta(p, id, intentos = 3) {
+  botiquin(p);
+  for (let i = 0; i < intentos; i++) {
+    const g = entrenador(p, id);
+    if (i === 0) p.gana[id] = g; // lo que cuenta en la tabla: ganar a la primera
+    if (g) return true;
+    p.blancos++; centro(p);
+  }
+  return false;
+}
+// fuera de combate, entre entrenador y entrenador, da Horchatas a los que van por debajo del 40 %
+function botiquin(p) {
+  for (const m of p.equipo) {
+    while (vivo(m) && m.ps < maxPs(m) * 0.4 && p.bag.horchata > 0) { m.ps = Math.min(maxPs(m), m.ps + R.objetos.horchata.ps); p.bag.horchata--; }
+  }
+}
 function centro(p) { curarEquipo(p.equipo); }
 function tienda(p) {
   const O = R.objetos;
@@ -199,17 +238,57 @@ function partida(inicial) {
   hierba(p, hierbaIda);
   p.nivelesFredy = p.equipo[0].nivel;
   p.gana.fredy2 = entrenador(p, 'fredy2');
+  if (FASE >= 2) fase2(p);
   return p;
 }
 
+// Fase 2 (docs/aventura-rutas.md, Rutas 2 y 3; docs/aventura-gimnasios.md §2). El jugador normal no busca la hierba
+// (las rutas se pueden cruzar sin pisarla) pero tampoco la esquiva del todo: H2/H3 pasos por la hierba de cada ruta.
+// Entra en la cueva (por los objetos y el estudiante dormido): CUEVA pasos por su suelo.
+function fase2(p) {
+  p.fase2 = true;
+  centro(p); tienda(p); // Benicalap
+  pasos(p, 'ruta2', 'hierba', H2);
+  entrenadorHasta(p, 'labrador_r2');
+  pasos(p, 'ruta2', 'falla', Math.round(H2 / 2));
+  entrenadorHasta(p, 'fallero_r2');
+  entrenadorHasta(p, 'fallera_r2');
+  entrenadorHasta(p, 'musico_r2');
+  pasos(p, 'ruta2', 'hierba', H2);
+  entrenadorHasta(p, 'xiquet_r2');
+  centro(p); tienda(p); // Burjassot
+  entrenadorHasta(p, 'recluta_burjassot');
+  entrenadorHasta(p, 'estudiante1');
+  entrenadorHasta(p, 'estudiante2');
+  curarSiTocado(p);
+  p.nivelesFredy3 = p.equipo[0].nivel;
+  entrenadorHasta(p, 'fredy3');
+  pasos(p, 'ruta3', 'hierba', H3);
+  entrenadorHasta(p, 'runner_r3');
+  if (CUEVA) { pasos(p, 'cueva1', 'cueva', CUEVA); entrenadorHasta(p, 'dormido_cueva'); pasos(p, 'cueva2', 'cueva', Math.round(CUEVA / 2)); }
+  centro(p); tienda(p); // Paterna
+  entrenadorHasta(p, 'camarero');
+  centro(p);
+  entrenadorHasta(p, 'dormido_gym');
+  entrenadorHasta(p, 'pijama_gym');
+  curarSiTocado(p);
+  p.nivelesFelix = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.gana.felix = p.equipo.some(vivo) && entrenador(p, 'felix');
+}
+
 const pct = (x) => `${Math.round(x * 100)}%`;
-console.log(`Aventura fase 1 · jugador ${LISTO ? 'listo' : 'normal'}${FACIL ? ' · MODO FÁCIL' : ''}${TUPPER ? ' · con Tupper' : ' · sin Tupper'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
+console.log(`Aventura fase ${FASE} · jugador ${LISTO ? 'listo' : 'normal'}${FACIL ? ' · MODO FÁCIL' : ''}${TUPPER ? ' · con Tupper' : ' · sin Tupper'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
 for (const ini of R.inicio.iniciales) {
   const ps = Array.from({ length: N }, () => partida(ini));
   const avg = (f) => (ps.reduce((s, p) => s + f(p), 0) / N);
   const gana = (k) => pct(avg((p) => (p.gana[k] ? 1 : 0)));
   const lvl = ps.map((p) => p.nivelesMarz[0]).sort((a, b) => a - b);
   console.log(`${especie(ini).nombre.padEnd(10)} contra Marz: ${gana('marz').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesMarz[0]).toFixed(1)} (p10 ${lvl[Math.floor(N * 0.1)]}, p90 ${lvl[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesMarz.length).toFixed(1)} bichos, nivel medio ${avg((p) => p.nivelesMarz.reduce((s, n) => s + n, 0) / p.nivelesMarz.length).toFixed(1)}`);
+  if (FASE >= 2) {
+    const lf = ps.map((p) => p.nivelesFelix[0]).sort((a, b) => a - b);
+    console.log(`           FASE 2 · contra Félix: ${gana('felix').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesFelix[0]).toFixed(1)} (p10 ${lf[Math.floor(N * 0.1)]}, p90 ${lf[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesFelix.length).toFixed(1)}, nivel medio ${avg((p) => p.nivelesFelix.reduce((s, n) => s + n, 0) / p.nivelesFelix.length).toFixed(1)}`);
+    console.log(`           Fredy 3 ${gana('fredy3')} (nivel ${avg((p) => p.nivelesFredy3).toFixed(1)}) | recluta ${gana('recluta_burjassot')}, ruta 2 ${['labrador_r2', 'fallero_r2', 'fallera_r2', 'musico_r2', 'xiquet_r2'].map(gana).join('/')}, estudiantes ${gana('estudiante1')}/${gana('estudiante2')}, runner ${gana('runner_r3')}, cueva ${gana('dormido_cueva')}, camarero ${gana('camarero')}, gimnasio ${gana('dormido_gym')}/${gana('pijama_gym')}`);
+  }
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
