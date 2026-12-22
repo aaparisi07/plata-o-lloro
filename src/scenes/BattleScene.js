@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import {
-  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, fmt, bagBattleItems,
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, moveEff, fmt, bagBattleItems,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
@@ -97,6 +97,7 @@ export default class BattleScene extends Phaser.Scene {
     this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, H - 43 + Math.floor(i / 2) * 12, ''));
     // los ataques de duelo tienen nombres largos: van en lista, uno por línea
     this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 46 + i * 10, ''));
+    this.effMarks = this.add.graphics().setDepth(this.moveTexts[0].depth + 1); // ▲ = ▼ de lo ya visto
     this.menuDesc = addText(this, 14, H - 16, '', COLORS.soft);
 
     // panel del equipo
@@ -174,6 +175,7 @@ export default class BattleScene extends Phaser.Scene {
       const on = this.moveSel === i;
       t.setText((on ? '▶ ' : '  ') + moves[i].name).setColor(on ? COLORS.acc : COLORS.ink);
     });
+    this.drawEffMarks(m === 'moves' ? moves : null);
     this.menuDesc.setVisible(m !== 'msg');
     let d = '';
     if (m === 'root') {
@@ -188,6 +190,25 @@ export default class BattleScene extends Phaser.Scene {
     }
     this.menuDesc.setText(d.length > 36 ? `${d.slice(0, 35)}…` : d);
     this.drawTeamPanel();
+  }
+
+  effKey(who, mv) { return `${who}>${this.b.rivalId}>${mv.name}`; }
+
+  // marca junto al nombre: ▲ súper eficaz, = normal, ▼ poco eficaz (dibujadas: la fuente no tiene flechas)
+  drawEffMarks(moves) {
+    const g = this.effMarks.clear();
+    if (!moves) return;
+    const who = activeMember(this.b).id;
+    state.effSeen ||= {};
+    moves.forEach((mv, i) => {
+      const e = state.effSeen[this.effKey(who, mv)];
+      if (e == null) return;
+      const t = this.moveTexts[i];
+      const x = t.x + t.width + 5, y = t.y + 4;
+      if (e > 1) g.fillStyle(0x5ad45a).fillTriangle(x, y + 3, x + 7, y + 3, x + 3.5, y - 3);
+      else if (e < 1) g.fillStyle(0xff6b6b).fillTriangle(x, y - 3, x + 7, y - 3, x + 3.5, y + 3);
+      else g.fillStyle(0xb9a9e6).fillRect(x, y - 2, 7, 1.5).fillRect(x, y + 1, 7, 1.5);
+    });
   }
 
   bagList() { return bagBattleItems(state.bag); }
@@ -336,7 +357,16 @@ export default class BattleScene extends Phaser.Scene {
         if (d === 'up') { this.moveSel = (this.moveSel + 2) % 3; sfx.cursor(); this.showMenus(); }
         if (d === 'down') { this.moveSel = (this.moveSel + 1) % 3; sfx.cursor(); this.showMenus(); }
         if (input.b) { this.mode = 'root'; this.showMenus(); return; }
-        if (input.a) { sfx.confirm(); this.apply(playerTurn(this.b, this.moveSel, data)); }
+        if (input.a) {
+          sfx.confirm();
+          const mv = movesOf(this.b, data)[this.moveSel];
+          const who = activeMember(this.b).id;
+          const r = playerTurn(this.b, this.moveSel, data);
+          // si ha pegado, ya sabes cómo le entra a este rival (para el resto de la noche)
+          const e = moveEff(this.b, mv);
+          if (r.hit === 'foe' && e != null) (state.effSeen ||= {})[this.effKey(who, mv)] = e;
+          this.apply(r);
+        }
         return;
       }
       case 'team':

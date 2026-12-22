@@ -40,23 +40,71 @@ export function setupInput(gameEl) {
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) held[k] = false; if (A_KEYS.includes(e.code)) holdA = false; if (B_KEYS.includes(e.code)) holdB = false; });
   addEventListener('blur', () => { for (const k in held) held[k] = false; holdA = false; holdB = false; });
 
-  for (const btn of document.querySelectorAll('[data-k]')) {
-    const k = btn.dataset.k;
-    const down = (e) => {
-      e.preventDefault(); btn.classList.add('on'); initAudio();
-      if (k === 'a') { pressA = true; holdA = true; }
-      else if (k === 'b') { pressB = true; holdB = true; }
-      else { held[k] = true; pressDir = k; }
+  // Cruceta táctil: un solo manejador para toda la cruceta. La dirección sale de dónde está el dedo
+  // respecto al centro (se puede deslizar de ◀ a ▶ sin levantarlo) y el dedo queda capturado, así no se
+  // suelta si se sale un poco del botón. Cada dedo lleva su dirección (por pointerId).
+  const dpad = document.querySelector('.dpad');
+  if (dpad) {
+    const btns = {};
+    dpad.querySelectorAll('[data-k]').forEach((b) => { btns[b.dataset.k] = b; });
+    const fingers = new Map(); // pointerId -> dirección
+    const dirAt = (e) => {
+      const r = dpad.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.12) return null; // zona muerta del centro
+      return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     };
-    const up = () => { btn.classList.remove('on'); if (k in held) held[k] = false; if (k === 'a') holdA = false; if (k === 'b') holdB = false; };
+    const sync = () => {
+      const on = new Set(fingers.values());
+      for (const k of Object.keys(held)) { held[k] = on.has(k); btns[k]?.classList.toggle('on', on.has(k)); }
+    };
+    const set = (e) => {
+      const d = dirAt(e);
+      const before = fingers.get(e.pointerId);
+      fingers.set(e.pointerId, d);
+      if (d && d !== before) pressDir = d;
+      sync();
+    };
+    dpad.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); initAudio();
+      try { dpad.setPointerCapture(e.pointerId); } catch { /* sin captura también vale */ }
+      set(e);
+    });
+    dpad.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) set(e); });
+    const end = (e) => { fingers.delete(e.pointerId); sync(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => dpad.addEventListener(t, end));
+    dpad.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  // A y B: también con captura, y solo se sueltan al levantar el dedo (no al salirse del botón)
+  for (const btn of document.querySelectorAll('.ab [data-k]')) {
+    const k = btn.dataset.k;
+    const ids = new Set();
+    const down = (e) => {
+      e.preventDefault(); initAudio();
+      try { btn.setPointerCapture(e.pointerId); } catch { /* nada */ }
+      ids.add(e.pointerId);
+      btn.classList.add('on');
+      if (k === 'a') { pressA = true; holdA = true; } else { pressB = true; holdB = true; }
+    };
+    const up = (e) => {
+      ids.delete(e.pointerId);
+      if (ids.size) return;
+      btn.classList.remove('on');
+      if (k === 'a') holdA = false; else holdB = false;
+    };
     btn.addEventListener('pointerdown', down);
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointerleave', up);
-    btn.addEventListener('pointercancel', up);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => btn.addEventListener(t, up));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // tocar la pantalla = A
-  gameEl.addEventListener('pointerdown', () => { pressA = true; holdA = true; initAudio(); });
-  addEventListener('pointerup', () => { holdA = false; });
-  addEventListener('pointercancel', () => { holdA = false; });
+  // (solo el dedo que tocó la pantalla suelta la A: levantar el dedo de la cruceta no la suelta)
+  const screenIds = new Set();
+  const aBtn = document.querySelector('.ab [data-k=a]');
+  gameEl.addEventListener('pointerdown', (e) => { screenIds.add(e.pointerId); pressA = true; holdA = true; initAudio(); });
+  const screenUp = (e) => {
+    if (!screenIds.delete(e.pointerId)) return;
+    if (!aBtn?.classList.contains('on')) holdA = false;
+  };
+  addEventListener('pointerup', screenUp);
+  addEventListener('pointercancel', screenUp);
 }

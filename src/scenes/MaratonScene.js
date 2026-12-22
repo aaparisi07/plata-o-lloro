@@ -8,15 +8,20 @@ import { marca } from './MinisScene.js';
 
 // Media maratón de Valencia (docs/fase5.md, sección 5.4): ritmo con ◀ ▶ alternados, vista lateral.
 // Ciudad de las Artes → el Turia → meta en la pasarela azul. Ra corre a tu lado (Alex si eres Ra).
-// Energía que baja y avituallamientos (A al pasar). En el km 15 a Ra le da la pájara: 20 s con A
-// mantenido sin perder el ritmo para tirar de él. init({ me, onEnd }) → onEnd({ kind: 'min', value, lines })
+// Las huellas de abajo se iluminan cuando toca pisar con ese pie. El ritmo empieza tranquilo y sube poco
+// a poco (sin llegar nunca a ser frenético). Fallar un paso solo frena un poco.
+// Energía que baja y avituallamientos (A al pasar). En el km 15 a Ra le da la pájara: mantén A para
+// tirar de él y sigue pisando cuando toque. init({ me, onEnd }) → onEnd({ kind: 'min', value, lines })
 
 const KM = 21.1;
-const BEAT = 0.42; // segundos entre pasos
-const WIN = 0.13; // margen para ir al ritmo
+const BEAT_START = 0.84; // segundos entre pasos al principio
+const BEAT_END = 0.6; // y al final (nunca más rápido que esto)
+const WIN = 0.32; // margen para ir al ritmo, en fracción del paso (antes ±0,13 s)
+const MISS = 0.965; // lo que te frena un paso fallado (poco)
 const AGUA = [4, 8, 12, 18.5]; // avituallamientos (km)
 const PAJARA = 15;
-const PULL_SECONDS = 20;
+const PULL_SECONDS = 15;
+const PULL_GRACE = 2; // segundos que puedes soltar A sin que se quede atrás
 
 export default class MaratonScene extends Phaser.Scene {
   constructor() { super('Maraton'); }
@@ -47,7 +52,7 @@ export default class MaratonScene extends Phaser.Scene {
     this.help = addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0).setDepth(50);
     if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
     Object.assign(this, {
-      t: 0, km: 0, v: 1, energy: 100, beatN: 0, expect: 'left', hitBeat: -1, lastKey: null,
+      t: 0, km: 0, v: 0.8, energy: 100, bn: 0, bt: 1.2, hit: -1, lit: { left: 0, right: 0 },
       agua: AGUA.map(() => false), pull: null, pulled: false, dropped: false, phase: 'intro', mateOff: 0,
     });
     this.card([T.intro], () => { this.phase = 'run'; });
@@ -66,27 +71,24 @@ export default class MaratonScene extends Phaser.Scene {
     this.tweens.add({ targets: this.fb, alpha: 0, delay: 250, duration: 300 });
   }
 
+  beatGap() { return BEAT_START - (BEAT_START - BEAT_END) * Math.min(1, this.km / KM); }
+  win() { return this.beatGap() * WIN; }
+  want(n) { return n % 2 ? 'right' : 'left'; }
+
   // un paso: ◀ o ▶
   step(key) {
-    const k = Math.round(this.t / BEAT);
-    const near = Math.abs(this.t - k * BEAT) <= WIN;
-    const want = k % 2 ? 'right' : 'left';
-    if (near && key === want && this.hitBeat !== k) {
-      this.hitBeat = k;
-      this.v += (1 - this.v) * 0.3;
+    const near = Math.abs(this.t - this.bt) <= this.win();
+    if (near && key === this.want(this.bn) && this.hit !== this.bn) {
+      this.hit = this.bn;
+      this.v += (1 - this.v) * 0.28;
+      this.lit[key] = 1;
       this.feedback(this.T.bien, '#5ad45a');
       beep(key === 'left' ? 520 : 620, 0.03, 'square', 0.03);
-    } else if (key !== this.lastKey && !near) {
-      // alternando fuera del ritmo: vas más rápido pero gastas más
-      this.v = Math.min(1.25, this.v + 0.035);
-      this.energy -= 1.4;
-      this.feedback(this.T.rapido, COLORS.acc);
-    } else {
-      this.v *= 0.9;
+    } else if (this.hit !== this.bn || !near) {
+      this.v *= MISS;
       this.feedback(this.T.fuera, '#ff6b6b');
       sfx.bump();
     }
-    this.lastKey = key;
   }
 
   update(time, delta) {
@@ -98,10 +100,15 @@ export default class MaratonScene extends Phaser.Scene {
     }
     if (this.phase !== 'run') { this.draw(time); return; }
     this.t += dt;
-    // los pulsos que pasan sin pisar
-    const k = Math.floor((this.t - WIN) / BEAT);
-    if (k > this.beatN) { for (let b = this.beatN + 1; b <= k; b++) if (this.hitBeat !== b) this.v *= 0.94; this.beatN = k; }
     if (input.dir === 'left' || input.dir === 'right') this.step(input.dir);
+    // los pasos que se pasan sin pisar frenan un poco; el siguiente llega según el ritmo de ese km
+    while (this.t > this.bt + this.win()) {
+      if (this.hit !== this.bn) this.v *= MISS;
+      this.bn++;
+      this.bt += this.beatGap();
+    }
+    this.lit.left = Math.max(0, this.lit.left - dt * 3);
+    this.lit.right = Math.max(0, this.lit.right - dt * 3);
     // energía
     this.energy -= 0.32 * this.v * dt;
     if (this.energy <= 0) { this.energy = 0; this.v = Math.min(this.v, 0.55); }
@@ -125,9 +132,9 @@ export default class MaratonScene extends Phaser.Scene {
     }
     if (this.pull && !this.pulled && !this.dropped) {
       this.pull.left -= dt;
-      if (input.holdA) this.pull.off = Math.max(0, this.pull.off - dt);
+      if (input.holdA) this.pull.off = Math.max(0, this.pull.off - dt * 2);
       else this.pull.off += dt;
-      if (this.pull.off > 0.8) { this.dropped = true; this.msg.setText(M.soltado); sfx.bump(); }
+      if (this.pull.off > PULL_GRACE) { this.dropped = true; this.msg.setText(M.soltado); sfx.bump(); }
       else if (this.pull.left <= 0) { this.pulled = true; this.msg.setText(`${charName(this.me)}: ${M.tirar}`); }
     }
     if (this.dropped) this.mateOff = Math.min(160, this.mateOff + 40 * dt);
@@ -218,22 +225,33 @@ export default class MaratonScene extends Phaser.Scene {
     this.drawPad();
   }
 
-  // las dos flechas: la que toca se enciende y un aro se cierra hasta el pulso
+  // las huellas: la del pie que toca se ilumina en su ventana, y se va llenando antes de que llegue
   drawPad() {
     const p = this.pad.clear();
-    const y = this.ground + 40, cx = W / 2;
-    const k = Math.round(this.t / BEAT);
-    const want = k % 2 ? 'right' : 'left';
-    const phase = (this.t / BEAT) - Math.floor(this.t / BEAT);
-    const next = Math.floor(this.t / BEAT) + 1;
-    const nextWant = next % 2 ? 'right' : 'left';
-    [['left', cx - 44], ['right', cx + 44]].forEach(([d, x]) => {
-      const on = this.phase === 'run' && d === want && Math.abs(this.t - k * BEAT) <= WIN;
-      p.fillStyle(0x14101e).fillRect(x - 20, y - 16, 40, 32);
-      p.fillStyle(on ? 0xffcf3f : 0x3d2c66).fillRect(x - 18, y - 14, 36, 28);
-      p.fillStyle(on ? 0x14101e : 0xf4ead5);
-      if (d === 'left') p.fillTriangle(x - 10, y, x + 8, y - 10, x + 8, y + 10); else p.fillTriangle(x + 10, y, x - 8, y - 10, x - 8, y + 10);
-      if (this.phase === 'run' && d === nextWant) p.lineStyle(2, 0xffcf3f, 0.9).strokeCircle(x, y, 18 + 22 * (1 - phase));
+    const y = Math.min(H - 40, this.ground + 46), cx = W / 2;
+    const run = this.phase === 'run';
+    const gap = this.beatGap(), win = this.win();
+    const want = this.want(this.bn);
+    const until = this.bt - this.t; // segundos hasta el paso que toca
+    [['left', cx - 34, -1], ['right', cx + 34, 1]].forEach(([d, x, side]) => {
+      const mine = run && d === want;
+      const inWin = mine && Math.abs(until) <= win;
+      const coming = mine ? Phaser.Math.Clamp(1 - (until - win) / (gap - win), 0, 1) : 0;
+      const ok = this.lit[d];
+      const base = 0x3d2c66;
+      const col = ok > 0 ? 0x5ad45a : inWin ? 0xffcf3f : base;
+      // marco de la huella
+      p.fillStyle(0x14101e).fillRoundedRect(x - 22, y - 26, 44, 52, 8);
+      if (inWin) p.lineStyle(2, 0xffcf3f).strokeRoundedRect(x - 23, y - 27, 46, 54, 9);
+      // la planta y los dedos (el pie izquierdo mira a la izquierda)
+      const draw = (c, a) => {
+        p.fillStyle(c, a).fillEllipse(x + side * 1, y + 4, 18, 30).fillEllipse(x - side * 2, y - 12, 14, 10);
+        [[-6, -21, 4], [-1, -23, 3.5], [4, -22, 3], [8, -19, 2.5]].forEach(([dx, dy, r]) => p.fillCircle(x + side * dx, y + dy, r));
+      };
+      draw(base, 1);
+      if (!inWin && coming > 0 && ok === 0) draw(0xffcf3f, 0.15 + 0.45 * coming);
+      if (inWin || ok > 0) draw(col, ok > 0 ? 0.5 + 0.5 * ok : 1);
+      p.fillStyle(0xf4ead5).fillTriangle(x + side * 0 - side * 6, y + 30, x + side * 6, y + 26, x + side * 6, y + 34);
     });
   }
 }
