@@ -7,7 +7,8 @@ import encuentros from './historia/encuentros.json';
 import entrenadores from './historia/entrenadores_aventura.json';
 import ui from './historia/ui_aventura.json';
 import mapas from './historia/mapas_aventura.json';
+import fondos from './historia/fondos_combate.json';
 import { initBichos } from '../systems/bichos.js';
 
-export const AV = { bichos, ataques, tipos, reglas, encuentros, entrenadores, ui, mapas };
+export const AV = { bichos, ataques, tipos, reglas, encuentros, entrenadores, ui, mapas, fondos };
 initBichos(AV);

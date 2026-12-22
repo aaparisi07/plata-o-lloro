@@ -27,6 +27,7 @@ export function preloadAventura(scene) {
   for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 16, frameHeight: 32 }));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
+  for (const f of Object.values(AV.fondos.fondos)) once(f.png, () => L.image(f.png, f.png));
   // muebles y objetos que salen en los mapas
   for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
     for (const k of [o.img, o.on]) if (k) once(k, () => L.image(k, `${k}.png`));

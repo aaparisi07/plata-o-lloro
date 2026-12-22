@@ -1,5 +1,5 @@
 {
- "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla.",
+ "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. fondo: fondo de combate (fondos_combate.json > por_zona).",
  "leyenda": {
   "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
   ",": {
@@ -157,6 +157,7 @@
   "marxalenes": {
    "nombre": "marxalenes",
    "exterior": true,
+   "fondo": "ciudad",
    "filas": [
     "TXTXTXTXTXTXTXTX..TXTXTXTXTXTXTX",
     "X,,,,,,,,,,,,,,,..,,,,,,,,,,,,,X",
@@ -458,6 +459,7 @@
   "ruta1": {
    "nombre": "ruta1",
    "exterior": true,
+   "fondo": "ruta",
    "filas": [
     "TXTXTXTXT..XTXTXTXTXTT",
     "X,,,,,,,,..,,,,,,,,,,X",
@@ -1391,6 +1393,7 @@
     "OOOOOEEOOOOOO"
    ],
    "oscuro": true,
+   "fondo": "gimnasio",
    "objetos": [
     {
      "img": "interiores/marz_telarana",

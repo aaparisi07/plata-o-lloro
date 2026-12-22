@@ -494,7 +494,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
     this.time.delayedCall(380, () => {
       cam.fadeOut(220, 0, 0, 0);
-      cam.once('camerafadeoutcomplete', () => this.scene.start('AvBattle', { ...opts, fondo: av.mapa }));
+      cam.once('camerafadeoutcomplete', () => this.scene.start('AvBattle', { ...opts, fondo: opts.fondo || this.def.fondo || 'ciudad' }));
     });
   }
 

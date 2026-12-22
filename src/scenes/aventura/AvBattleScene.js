@@ -16,11 +16,6 @@ import { U, tx, drawHp, pedirTexto, prota, say1 } from './avui.js';
 // sucesos de cada turno y aquí se cuentan uno a uno con su animación.
 // init({ tipo: 'salvaje'|'entrenador', rival?: [bichos], id?: entrenador, fondo }) → vuelve a AvWorld con { tras }
 const C = () => U.combate;
-const FONDOS = {
-  ruta1: [0x9ad0f0, 0x6fb04a, 0x5a9a3a], marxalenes: [0x9ad0f0, 0x6fb04a, 0x5a9a3a],
-  gimnasio: [0x1a1030, 0x3a2a5a, 0x2a1f4a], def: [0xe8d8b8, 0xc8b088, 0xb09870],
-};
-
 export default class AvBattleScene extends Phaser.Scene {
   constructor() { super('AvBattle'); }
 
@@ -76,21 +71,24 @@ export default class AvBattleScene extends Phaser.Scene {
     this.ty = H - 58; // caja de texto
     const bh = this.ty;
     this.k = Phaser.Math.Clamp(bh / 290, 0.7, 1);
-    this.foeX = Math.round(W * 0.72); this.foeY = Math.round(bh * 0.42);
-    this.meX = Math.round(W * 0.27); this.meY = bh + 2;
-    this.foeBoxXY = [6, Math.max(6, Math.round(bh * 0.08))];
-    this.meBoxXY = [W - 162, Math.round(bh * 0.6)];
+    // fondo (fondos_combate.json): escalado en modo cover, anclado abajo y centrado entre las dos plataformas
+    const F = AV.fondos;
+    const f = F.fondos[F.por_zona[this.opts.fondo] || this.opts.fondo] || F.fondos.ciudad;
+    const s = Math.max(1, bh / 213);
+    const cx = (f.jugador[0] + f.rival[0]) / 2;
+    const left = Phaser.Math.Clamp(W / 2 - cx * s, W - 320 * s, 0);
+    this.fondo = { f, s, x: left, y: bh - 213 * s };
+    const at = ([x, y]) => [Math.round(left + x * s), Math.round(bh - (213 - y) * s)];
+    [this.foeX, this.foeY] = at(f.rival);
+    [this.meX, this.meY] = at(f.jugador);
+    this.foeY += Math.round(14 * this.k); this.meY += Math.round(8 * this.k); // los pies, un poco dentro de la plataforma
+    this.foeBoxXY = [6, Math.max(6, Math.round(bh * 0.06))];
+    this.meBoxXY = [W - 162, Math.max(this.foeY + 4, bh - 46)];
   }
 
   drawBackground() {
-    const [sky, g1, g2] = FONDOS[this.opts.fondo] || FONDOS.def;
-    const g = this.add.graphics().setDepth(0);
-    g.fillStyle(sky).fillRect(0, 0, W, this.ty);
-    g.fillStyle(g1).fillRect(0, Math.round(this.ty * 0.5), W, this.ty);
-    // las dos plataformas
-    g.fillStyle(g2).fillEllipse(this.foeX, this.foeY - 4, 130 * this.k, 30 * this.k);
-    g.fillStyle(0xffffff, 0.15).fillEllipse(this.foeX, this.foeY - 7, 110 * this.k, 18 * this.k);
-    g.fillStyle(g2).fillEllipse(this.meX, this.meY - 10, 150 * this.k, 34 * this.k);
+    const { f, s, x, y } = this.fondo;
+    this.add.image(x, y, f.png).setOrigin(0).setScale(s).setDepth(0);
   }
 
   expFrac(m) {
