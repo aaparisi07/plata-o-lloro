@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { av } from '../../systems/aventura.js';
-import { U, tx, typeChip } from './avui.js';
+import { U, tx, typeChip, debilChip } from './avui.js';
 
 // La Bitxodex en el móvil (docs/aventura-fase1.md): los 110 bichos de bichos.json en orden, con los vistos y los
 // capturados. Los no vistos salen como ??? y con la silueta en negro. A abre la ficha con sprite, tipos, zona, habilidad y texto.
@@ -86,13 +86,14 @@ export default class AvDexScene extends Phaser.Scene {
     }
     let x = x0 + 114;
     b.tipos.forEach((t) => { x += typeChip(this, x, y0 + 16, t, (o) => this.layer.add(o)); });
+    debilChip(this, x0 + 114, y0 + 32, b.tipos, this.D.debilA, (o) => this.layer.add(o), '#5a4a86');
     const rz = this.D.rareza[b.rareza];
-    if (rz) this.layer.add(addText(this, x0 + 114, y0 + 34, rz, '#d93b3b'));
+    if (rz) this.layer.add(addText(this, x0 + 114, y0 + 46, rz, '#d93b3b'));
     const zona = AV.bichos.zonas[b.zona_linea || b.zona] || AV.bichos.zonas[b.zona] || '';
-    if (zona) this.layer.add(addText(this, x0 + 114, y0 + 48, tx(this.D.zona, { x: zona }), '#5a4a86').setWordWrapWidth(this.sw - 120, true));
+    if (zona) this.layer.add(addText(this, x0 + 114, y0 + 58, tx(this.D.zona, { x: zona }), '#5a4a86').setWordWrapWidth(this.sw - 120, true));
     const hab = AV.habilidades.habilidades[b.habilidad || 'normal'];
-    if (hab) this.layer.add(addText(this, x0 + 114, y0 + 84, tx(this.D.habilidad, { x: hab.nombre }), '#3d6fd6'));
-    if (s === 2) this.layer.add(addText(this, x0 + 114, y0 + 100, this.D.capturado, '#3a9b3a'));
+    if (hab) this.layer.add(addText(this, x0 + 114, y0 + 92, tx(this.D.habilidad, { x: hab.nombre }), '#3d6fd6'));
+    if (s === 2) this.layer.add(addText(this, x0 + 114, y0 + 104, this.D.capturado, '#3a9b3a'));
     const t = addText(this, x0 + 6, y0 + 122, b.texto, '#14101e').setWordWrapWidth(this.sw - 12, true).setLineSpacing(4);
     this.layer.add(t);
   }

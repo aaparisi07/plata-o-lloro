@@ -475,7 +475,9 @@
       "mochila": "MOCHILA",
       "mapa": "MAPA",
       "carnet": "CARNET",
-      "ajustes": "AJUSTES"
+      "ajustes": "AJUSTES",
+      "tipos": "TIPOS",
+      "grupo": "GRUPO"
     },
     "lista": {
       "guardar": "GUARDAR",
@@ -532,7 +534,8 @@
     ],
     "mote": "Mote: {x}",
     "habilidad": "HABILIDAD: {x}",
-    "moviendo": "Elige dónde ponerlo"
+    "moviendo": "Elige dónde ponerlo",
+    "debilA": "Débil a:"
   },
   "mochila": {
     "titulo": "MOCHILA",
@@ -573,7 +576,8 @@
       "raro": "Raro",
       "legendario": "Legendario",
       "inicial": "Inicial"
-    }
+    },
+    "debilA": "Débil a:"
   },
   "combate": {
     "salvaje": "¡Un {x} salvaje!",
@@ -674,7 +678,8 @@
       "especial": "el especial",
       "velocidad": "la velocidad",
       "precision": "la puntería"
-    }
+    },
+    "infoAtaque": "{t}  POT {p}  PREC {a}  PP {n}/{m}"
   },
   "estados": {
     "quemado": "QUE",
@@ -709,5 +714,19 @@
     "aqui": "Estás en: {x}",
     "fuera": "De viaje",
     "ayuda": "B: volver"
+  },
+  "appTipos": {
+    "titulo": "TIPOS",
+    "fuerte": "Pega fuerte a:",
+    "poco": "Pega poco a:",
+    "nada": "No afecta a:",
+    "leFuerte": "Le pegan fuerte:",
+    "ninguno": "A nadie en especial",
+    "ayuda": "Cruceta: elegir tipo   B: cerrar"
+  },
+  "appGrupo": {
+    "titulo": "LA FALLA MARXALENES",
+    "sub": "Fredy, Alex, Javi, Sonia, Gregor y 17 más",
+    "ayuda": "▲▼ subir y bajar   B: cerrar"
   }
 }

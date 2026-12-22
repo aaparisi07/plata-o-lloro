@@ -110,6 +110,17 @@ export function eficacia(tipoAtaque, tiposDefensa) {
   const t = D.tipos.tabla[tipoAtaque] || {};
   return tiposDefensa.reduce((k, d) => k * (t[d] ?? 1), 1);
 }
+// los 12 tipos (los que salen en la tabla, como atacantes o como defensores)
+export function todosTipos() {
+  const set = new Set(Object.keys(D.tipos.tabla));
+  Object.values(D.tipos.tabla).forEach((t) => Object.keys(t).forEach((k) => set.add(k)));
+  D.bichos.bichos.forEach((b) => b.tipos.forEach((t) => set.add(t)));
+  return [...set];
+}
+// eficacia de un ataque contra una especie (doble tipo incluido; sin contar habilidades)
+export const eficaciaContra = (tipoAtaque, id) => eficacia(tipoAtaque, especie(id).tipos);
+// tipos de ataque que le hacen ×2 o más a esta combinación de tipos
+export const debilidades = (tipos) => todosTipos().filter((t) => eficacia(t, tipos) >= 2);
 export const esEspecial = (tipo) => R().especiales.includes(tipo);
 const etapa = (n, p = R().etapas.paso) => (n >= 0 ? 1 + n * p : 1 / (1 + -n * p));
 

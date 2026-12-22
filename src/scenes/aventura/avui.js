@@ -7,10 +7,13 @@ import { fmt } from '../../systems/battle.js';
 import { W, FONT } from '../../systems/dialog.js';
 import { openDialog } from '../DialogScene.js';
 import { DIRS } from '../BootScene.js';
+import { debilidades } from '../../systems/bichos.js';
 import { av, exportar, importar, aplicar, resumen } from '../../systems/aventura.js';
 import { input } from '../../systems/input.js';
 import { preloadKit, makeKitAnims, tipoKey } from './kit.js';
+import { iconosApps } from './AvApps.js';
 import { sfx } from '../../systems/sfx.js';
+import { preloadAvAudio, avJingle } from '../../systems/avaudio.js';
 
 export const U = AV.ui;
 
@@ -37,6 +40,8 @@ export function preloadAventura(scene) {
       if (m && f.url.includes('personajes32/')) L.spritesheet(f.key, `sprites/personajes/${m[1]}.png`, { frameWidth: 16, frameHeight: 32 });
     });
   }
+  // las cabezas del chat del grupo salen de sus hojas de mapa
+  for (const p of Object.values(AV.grupo.personas)) if (p.sprite && !SHEETS.includes(p.sprite)) once(`av_${p.sprite}`, () => L.spritesheet(`av_${p.sprite}`, `sprites/personajes32/${p.sprite}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
@@ -52,7 +57,7 @@ export function preloadAventura(scene) {
   for (const e of Object.values(AV.entrenadores.entrenadores)) if (e.retrato) retratos.add(e.retrato);
   for (const r of [...retratos]) if (/^(lider_|alto_|boss_|campeon_|fredy$|enfermero_cis$)/.test(r) && !r.endsWith('_reto')) retratos.add(`${r}_reto`);
   for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
-  if (!scene.cache.audio.exists('jingle_curar')) L.audio('jingle_curar', ['audio/aventura/jingle_curar.ogg', 'audio/aventura/jingle_curar.mp3']);
+  preloadAvAudio(scene); // jingles y efectos; los temas se bajan por detrás después del título
   for (const o of Object.values(AV.reglas.objetos)) {
     once(o.icono, () => L.image(o.icono, `${o.icono}.png`));
     if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
@@ -73,6 +78,7 @@ export function makeAnims(scene) {
     });
   }
   makeKitAnims(scene);
+  iconosApps(scene);
   // icono de la app del carnet (no hay app_carnet en el kit): un carnet pequeñito
   if (!scene.textures.exists('av_app_carnet')) {
     const g = scene.make.graphics({ add: false });
@@ -113,7 +119,7 @@ export const pages = (list, v = {}) => list.map(([n, t]) => [tx(n, v), tx(t, v)]
 // diálogo que devuelve una promesa (con el índice elegido si hay opciones)
 // jingle (audio/aventura/jingle_*.ogg|mp3), una vez
 export function jingle(scene, key) {
-  try { if (scene.cache.audio.exists(key)) scene.sound.play(key, { volume: 0.8 }); } catch { /* sin sonido */ }
+  try { avJingle(key); } catch { /* sin sonido */ }
 }
 
 export const say = (scene, list, v, choices) => new Promise((res) => openDialog(scene, pages(list, v), res, choices));
@@ -301,6 +307,15 @@ export function typeChip(scene, x, y, tipo, track = () => {}, color = '#3a2414')
   const t = scene.add.text(x + 18, y, tipo.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color });
   track(im); track(t);
   return t.width + 26;
+}
+
+// "Débil a:" y los iconos (a ×0,75) de los tipos que le hacen ×2 o más. Devuelve el ancho.
+export function debilChip(scene, x, y, tipos, label, track = () => {}, color = '#3a2414') {
+  const t = scene.add.text(x, y, label, { fontFamily: FONT, fontSize: '8px', color });
+  track(t);
+  let cx = x + t.width + 4;
+  for (const d of debilidades(tipos)) { track(scene.add.image(cx, y - 2, tipoKey(d)).setOrigin(0).setScale(0.75)); cx += 13; }
+  return cx - x;
 }
 
 export const centerX = (w) => Math.round((W - w) / 2);

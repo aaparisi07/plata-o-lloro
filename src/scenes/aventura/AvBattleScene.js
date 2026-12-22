@@ -5,11 +5,12 @@ import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, TypeWriter } from '../../systems/dialog.js';
 import {
   crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
-  expDeNivel, plataPremio, inicio, multPlata,
+  expDeNivel, plataPremio, inicio, multPlata, eficaciaContra,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
 import { U, tx, hpColor, pedirTexto, prota, say1 } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, cover, nameTag } from './kit.js';
+import { music, temaDeCombate, avJingle, avSfx, musicKey } from '../../systems/avaudio.js';
 
 // Combate de bichos (docs/aventura-fase1.md, sección 4). Escena nueva (no es la de los duelos de la noche,
 // aunque copia el estilo): rival arriba a la derecha de frente, el tuyo abajo a la izquierda de espaldas.
@@ -39,7 +40,10 @@ export default class AvBattleScene extends Phaser.Scene {
       this.eqDef = eq;
       rival = eq.map(bichoDeEntrenador);
     }
+    music(temaDeCombate(o.tipo, this.E));
     this.b = crearCombate({ equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia });
+    // los tipos del rival solo se ven si esa especie ya estaba vista o capturada ANTES del combate
+    this.conocidos = new Set([...av.vistos, ...av.capturados]);
     rival.forEach((m) => visto(m.id));
     this.layout();
     this.drawBackground();
@@ -57,6 +61,9 @@ export default class AvBattleScene extends Phaser.Scene {
     this.meHp = kt(this, 0, 0, '').setDepth(11);
     this.foeSt = this.add.image(0, 0, 'est_quemado').setOrigin(0).setDepth(12).setVisible(false);
     this.meSt = this.add.image(0, 0, 'est_quemado').setOrigin(0).setDepth(12).setVisible(false);
+    // tipos del rival en su panel (o un ? gris si es la primera vez que lo ves)
+    this.foeTipos = [0, 1].map(() => this.add.image(0, 0, 'tipo_normal').setOrigin(0).setDepth(12).setVisible(false));
+    this.foeQ = kt(this, 0, 0, '?', KC.off).setDepth(12).setVisible(false);
     this.foeOwn = this.add.image(0, 0, 'objetos/bolas/taronja').setOrigin(0).setScale(0.375).setDepth(12).setVisible(false);
     this.shown = { yo: this.b.f.yo.m.ps, el: this.b.f.el.m.ps, exp: this.expFrac(this.b.f.yo.m) };
     // el bicho que se ve en cada lado (el motor ya ha resuelto el turno entero; la escena lo va contando)
@@ -70,7 +77,11 @@ export default class AvBattleScene extends Phaser.Scene {
     this.menuBox = kbox(this, 0, 0, 10, 10).setDepth(22).setVisible(false);
     this.menuCur = kcursor(this).setDepth(24).setVisible(false);
     this.menuT = [0, 1, 2, 3].map(() => kt(this, 0, 0, '').setDepth(23));
-    this.menuIc = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'tipo_normal').setOrigin(0).setDepth(23).setVisible(false));
+    this.menuIc = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'tipo_normal').setOrigin(0).setScale(0.75).setDepth(23).setVisible(false));
+    this.menuMk = this.add.graphics().setDepth(23);
+    // cuadro con el texto del ataque elegido, encima de la caja, a la izquierda
+    this.atBox = kbox(this, 4, 0, 150, 52).setDepth(22).setVisible(false);
+    this.atT = kt(this, 14, 0, '', KC.ink).setDepth(23).setWordWrapWidth(130, true).setLineSpacing(2).setVisible(false);
     this.infoT = kt(this, 0, 0, '', KC.soft).setDepth(23);
     this.sel = 0;
     this.msel = 0;
@@ -119,6 +130,12 @@ export default class AvBattleScene extends Phaser.Scene {
     // ya lo tienes: una Taronja pequeñita al lado del nombre
     const own = av.capturados.includes(el.id) && this.opts.tipo === 'salvaje';
     this.foeOwn.setPosition(fx + 29 + this.foeName.width, fy + 5).setVisible(own && this.foePanel.visible);
+    const tipos = this.conocidos.has(el.id) ? especie(el.id).tipos : [];
+    this.foeTipos.forEach((im, i) => {
+      if (tipos[i]) im.setTexture(tipoKey(tipos[i])).setPosition(fx + 27 + i * 17, fy + 16).setVisible(this.foePanel.visible);
+      else im.setVisible(false);
+    });
+    this.foeQ.setPosition(fx + 29, fy + 19).setVisible(!tipos.length && this.foePanel.visible);
     const mg = this.meBox.clear();
     this.meName.setPosition(mx + 27, my + 7).setText(nombreDe(yo));
     this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: yo.nivel }));
@@ -157,6 +174,9 @@ export default class AvBattleScene extends Phaser.Scene {
     this.menuT.forEach((t) => t.setVisible(false));
     this.menuIc.forEach((t) => t.setVisible(false));
     this.infoT.setVisible(false);
+    this.menuMk?.clear();
+    this.atBox?.setVisible(false);
+    this.atT?.setVisible(false);
   }
 
   // ---------- comienzo ----------
@@ -286,6 +306,7 @@ export default class AvBattleScene extends Phaser.Scene {
   drawRoot() {
     const x0 = W - 164, y0 = this.ty;
     this.menuIc.forEach((t) => t.setVisible(false));
+    this.menuMk.clear(); this.atBox.setVisible(false); this.atT.setVisible(false);
     this.menuBox.setPosition(x0, y0).setSize(156, 63).setVisible(true);
     C().menu.forEach((s, i) => {
       const t = this.menuT[i].setVisible(true);
@@ -298,24 +319,50 @@ export default class AvBattleScene extends Phaser.Scene {
     this.tw.text.setWordWrapWidth(W - 200, true);
   }
 
+  // eficacia de un ataque contra el rival (null si no conoces sus tipos o si el ataque es de estado)
+  eficaciaDe(aId) {
+    const el = this.b.f.el.m, at = ataque(aId);
+    if (!this.conocidos.has(el.id) || !at.potencia) return null;
+    return eficaciaContra(at.tipo, el.id);
+  }
+
+  // marca de eficacia: ▲▲ (×2 o más, verde), ▲ (×1, blanco), ▼ (×0,5 o menos, naranja), ✕ (×0, gris)
+  marca(g, x, y, ef) {
+    const tri = (cx, up, col) => {
+      g.fillStyle(0x3a2414).fillTriangle(cx - 4, up ? y + 6 : y, cx + 4, up ? y + 6 : y, cx, up ? y - 1 : y + 7);
+      g.fillStyle(col).fillTriangle(cx - 3, up ? y + 5 : y + 1, cx + 3, up ? y + 5 : y + 1, cx, up ? y + 1 : y + 5);
+    };
+    if (ef === 0) { g.lineStyle(2, 0x9a9a9a).lineBetween(x - 3, y, x + 3, y + 6).lineBetween(x + 3, y, x - 3, y + 6); return; }
+    if (ef >= 2) { tri(x - 5, true, 0x45c04a); tri(x + 4, true, 0x45c04a); return; }
+    if (ef <= 0.5) { tri(x, false, 0xf08a1a); return; }
+    tri(x, true, 0xffffff);
+  }
+
   drawMoves() {
     const y0 = this.ty;
     this.menuBox.setPosition(8, y0).setSize(W - 16, 63).setVisible(true);
     const m = this.b.f.yo.m;
+    const g = this.menuMk.clear();
     for (let i = 0; i < 4; i++) {
-      const t = this.menuT[i].setVisible(true);
+      const t = this.menuT[i].setVisible(true).setLetterSpacing(-1);
       const a = m.ataques[i];
-      const x = 22 + (i % 2) * 146, y = y0 + 15 + Math.floor(i / 2) * 15;
+      const x = 22 + (i % 2) * 140, y = y0 + 13 + Math.floor(i / 2) * 14;
       const ic = this.menuIc[i];
-      if (a) ic.setTexture(tipoKey(ataque(a.id).tipo)).setPosition(x + 12, y - 4).setVisible(true);
+      if (a) ic.setTexture(tipoKey(ataque(a.id).tipo)).setPosition(x + 10, y - 2).setVisible(true);
       else ic.setVisible(false);
-      t.setPosition(x + 31, y).setText(a ? ataque(a.id).nombre : '-').setColor(!a ? KC.off : i === this.msel ? KC.acc : a.pp > 0 ? KC.ink : KC.red);
-      if (i === this.msel) this.menuCur.setPosition(x - 1, y - 2).setVisible(true);
+      t.setPosition(x + 24, y).setText(a ? ataque(a.id).nombre : '-').setColor(!a ? KC.off : i === this.msel ? KC.acc : a.pp > 0 ? KC.ink : KC.red);
+      if (i === this.msel) this.menuCur.setPosition(x - 3, y - 2).setVisible(true);
+      const ef = a ? this.eficaciaDe(a.id) : null;
+      if (ef != null) this.marca(g, x + 128, y, ef);
     }
     const a = m.ataques[this.msel];
     if (a) {
       const at = ataque(a.id);
-      this.infoT.setVisible(true).setPosition(34, y0 + 44).setText(`${tx(C().pp, { n: a.pp, m: at.pp })}   ${tx(C().tipo, { x: at.tipo.toUpperCase() })}`).setColor(KC.soft);
+      const c = C();
+      this.infoT.setVisible(true).setPosition(22, y0 + 42).setLetterSpacing(-1)
+        .setText(tx(c.infoAtaque, { t: at.tipo.toUpperCase(), p: at.potencia || '-', a: at.precision, n: a.pp, m: at.pp })).setColor(KC.soft);
+      this.atBox.setPosition(4, y0 - 54).setVisible(true);
+      this.atT.setPosition(14, y0 - 45).setText(at.texto || '').setVisible(true);
     }
     this.tw.text.setText('');
   }
@@ -409,6 +456,7 @@ export default class AvBattleScene extends Phaser.Scene {
     switch (e.t) {
       case 'msg': {
         let k = e.k;
+        if (k === 'huyes') avSfx('huir');
         if ((k === 'sube' || k === 'baja') && e.lado) this.fxStat(k === 'sube' ? 'subir_stat' : 'bajar_stat', e.lado);
         await this.msg(tx(c[k] || k, v), 1100);
         break;
@@ -427,7 +475,7 @@ export default class AvBattleScene extends Phaser.Scene {
           // el golpe de un ataque: su efecto encima del que lo recibe (efectos/<tipo>.png)
           const u = this.ultimo;
           if (!e.k && u && !u.hecho && u.lado !== l) { u.hecho = true; await this.fxAtaque(u.a, l); }
-          if (e.n > 0) { (l === 'el' ? sfx.hitFoe : sfx.hitMe)(); await this.flash(l === 'el' ? this.foeSpr : this.meSpr); }
+          if (e.n > 0) { if (!avSfx(e.k ? 'bajar_ps' : e.ef > 1 ? 'golpe_eficaz' : e.ef < 1 ? 'golpe_poco' : 'golpe')) (l === 'el' ? sfx.hitFoe : sfx.hitMe)(); await this.flash(l === 'el' ? this.foeSpr : this.meSpr); }
           await this.hp(l, e.m.ps);
         }
         break;
@@ -443,13 +491,14 @@ export default class AvBattleScene extends Phaser.Scene {
       case 'estado': {
         this.refreshBoxes();
         const k = e.k === 'dormido' ? 'dormidoPuesto' : e.k;
+        if (e.k !== 'despierta') avSfx('estado');
         await this.msg(tx(c[k], v), 1000);
         break;
       }
       case 'ko': {
         const l = this.lado(e);
         const spr = l === 'el' ? this.foeSpr : this.meSpr;
-        beep(300, 0.25, 'triangle', 0.06); this.time.delayedCall(180, () => beep(160, 0.3, 'triangle', 0.06));
+        if (!avSfx('debilitado')) { beep(300, 0.25, 'triangle', 0.06); this.time.delayedCall(180, () => beep(160, 0.3, 'triangle', 0.06)); }
         await new Promise((r) => this.tweens.add({ targets: spr, y: spr.y + 40, alpha: 0, duration: 380, onComplete: r }));
         const k = l === 'yo' ? 'ko' : this.opts.tipo === 'salvaje' ? 'koSalvaje' : 'koRival';
         await this.msg(tx(c[k], v), 1000);
@@ -495,7 +544,7 @@ export default class AvBattleScene extends Phaser.Scene {
         break;
       }
       case 'nivel': {
-        sfx.fanfare();
+        avJingle('jingle_subir_nivel') || sfx.fanfare();
         if (e.m === this.vis.yo) { this.shown.yo = e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
         await this.msg(tx(c.nivel, { x: nombreDe(e.m), n: e.nivel }), 1200);
         if (e.m === this.vis.yo) await this.expBar(e.m);
@@ -537,6 +586,7 @@ export default class AvBattleScene extends Phaser.Scene {
   fxStat(key, l) {
     const [x, y] = this.centro(l);
     const dy = key === 'bajar_stat' ? 14 : -14;
+    avSfx(key === 'curar' ? 'curar_item' : key);
     const im = this.add.image(x, y - dy / 2, `fx_${key}`).setDepth(8).setScale(this.k);
     this.tweens.add({ targets: im, y: y + dy / 2, duration: 650, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: im, alpha: 0.25, duration: 110, yoyo: true, repeat: 2, onComplete: () => this.tweens.add({ targets: im, alpha: 0, duration: 120, onComplete: () => im.destroy() }) });
@@ -564,6 +614,7 @@ export default class AvBattleScene extends Phaser.Scene {
 
   expBar(m) {
     const to = this.expFrac(m);
+    if (to > this.shown.exp) avSfx('exp', 0.6);
     return new Promise((r) => {
       this.tweens.addCounter({
         from: this.shown.exp, to, duration: 450,
@@ -602,6 +653,7 @@ export default class AvBattleScene extends Phaser.Scene {
     const bola = await new Promise((r) => {
       tr.on('animationupdate', (an, fr) => {
         if (fr.index !== 4) return;
+        avSfx('lanzar');
         r(this.add.sprite(tr.x + 18 * this.k, tr.y - 70 * this.k, 'an_taronja_vuelo', 0).setDepth(15).play('taronja_vuelo'));
       });
       tr.play(key);
@@ -631,19 +683,20 @@ export default class AvBattleScene extends Phaser.Scene {
     // se abre con luz naranja y el bicho entra
     this.foeSpr.setTintFill(0xffcf3f);
     this.tweens.add({ targets: this.foeSpr, scale: 0.05, y: ty0 + 6, duration: 320 });
+    avSfx('abrir_taronja');
     await this.playAnim(bola, 'taronja_abre');
     this.foeSpr.setVisible(false);
     bola.setTexture('an_taronja_tiembla', 1);
     await new Promise((r) => this.tweens.add({ targets: bola, y: this.foeY - 16, duration: 280, ease: 'Bounce.easeOut', onComplete: r }));
     for (let i = 0; i < e.meneos; i++) {
       await this.wait(360);
-      beep(330, 0.05, 'triangle', 0.05);
+      if (!avSfx('tiembla')) beep(330, 0.05, 'triangle', 0.05);
       await this.playAnim(bola, 'taronja_tiembla');
     }
     await this.wait(360);
     const c = C();
     if (e.ok) {
-      sfx.fanfare();
+      avJingle('jingle_captura') || sfx.fanfare();
       await this.playAnim(bola, 'taronja_exito');
       bola.setTexture('an_taronja_tiembla', 1).setTint(0xbbbbbb);
       await this.msg(tx(c.capturado, { x: nombreDe(e.m) }), 1500);
@@ -651,6 +704,7 @@ export default class AvBattleScene extends Phaser.Scene {
     } else {
       this.foeSpr.clearTint().setVisible(true).setScale(this.k * 0.2).setPosition(this.foeX, this.foeY);
       this.tweens.add({ targets: this.foeSpr, scale: this.k, duration: 260, ease: 'Back.easeOut' });
+      avSfx('escapa');
       await this.playAnim(bola, 'taronja_falla');
       bola.destroy();
       this.cry(e.m);
@@ -666,6 +720,8 @@ export default class AvBattleScene extends Phaser.Scene {
     const E = this.E;
     const tras = { tipo: this.opts.tipo, id: this.opts.id, resultado: fin };
     this.busy = true;
+    if (fin === 'victoria' || fin === 'captura') music(AV.audio.victoria);
+    if (fin === 'derrota') { music(null); avJingle('jingle_derrota'); }
     if (fin === 'victoria' && E) {
       const tr = this.trainerImg(true);
       this.foeSpr.setVisible(false);
@@ -735,6 +791,8 @@ export default class AvBattleScene extends Phaser.Scene {
     const a = this.add.image(W / 2, yC, `b_frente_${antesId}`).setOrigin(0.5, 1).setDepth(17);
     const nuevoId = especie(antesId).evoluciona_a;
     const b = this.add.image(W / 2, yC, `b_frente_${nuevoId}`).setOrigin(0.5, 1).setDepth(17).setVisible(false);
+    const antesTema = musicKey();
+    music(AV.audio.evolucion);
     await this.msg(tx(c.evoluciona, { x: antes }), 1200);
     // parpadeo en blanco, cada vez más rápido
     a.setTintFill(0xffffff); b.setTintFill(0xffffff);
@@ -751,6 +809,7 @@ export default class AvBattleScene extends Phaser.Scene {
     sfx.fanfare();
     await this.msg(tx(c.evolucionado, { x: antes, y: especie(m.id).nombre }), 1800);
     bg.destroy(); fondo.destroy(); a.destroy(); b.destroy();
+    music(antesTema);
   }
 
   // ---------- bucle ----------
