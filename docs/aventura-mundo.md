@@ -19,8 +19,8 @@ Complementa `docs/pokemon.md` (visión) y `docs/aventura-fase1.md` (lo que se mo
 - **Viajes (opcionales, niveles 30–40):** Asturias (el capítulo antiguo se integra aquí), Breslavia, Mallorca/Ibiza/Menorca. Cada viaje: 1 mapa, bichos propios y un entrenador fuerte.
 
 ## 2. Team Visto (Javi)
-- **Burjassot (ruta 2):** reclutas roban un bicho a un niño; los persigues y recuperas. Primer "¡Visto y no contestado!".
-- **Torrent:** su escondite en una nave del polígono (laberinto con flechas en el suelo). Javi aparece por primera vez y se va sin luchar ("Ja et contestaré").
+- **Burjassot (ruta 2):** reclutas roban un bicho a un niño; los persigues y lo recuperas. Primer "¡Visto y no contestado!".
+- **Torrent:** su escondite en una nave del polígono (laberinto con flechas en el suelo). Javi aparece por primera vez y se va sin luchar ("Ya te contestaré").
 - **El Saler:** quieren llevarse a la Senyora de l'Albufera. Combate contra Javi (Tirantàs nv 34).
 - **La Catedral, antes de la Liga (clímax):** combate final contra Javi en lo alto del Micalet (Tirantàs, Llaunàs, Mosquitigre, nv 40–43). Al perder le llegan 200 notificaciones a la vez y contesta a todos. Plan del Team Visto: la Operació Silenci (ver `docs/aventura-historia.md`).
 
@@ -48,18 +48,18 @@ Iniciales y Tirantet no salen salvajes (Tirantet solo lo lleva el Team Visto).
 ## 5. Clases de entrenador (sprites de mapa `sprites/personajes/ruta_<clase>.png`)
 | Clase | Sprite | Dónde | Frase |
 |---|---|---|---|
-| Xiquet del parc | ruta_xiquet | Rutas 1–2 | "El meu Colomet és el més fort del barri!" |
-| Iaia de la plaça | ruta_iaia | Rutas 1, 5 | "Ai, fill meu, que estàs molt prim." |
-| Faller / Fallera | ruta_faller / ruta_fallera | Falla, rutas 2 y 8 | "Açò és més perillós que una mascletà." |
-| Pescador | ruta_pescador | Albufera, puerto | "Tres hores i ni una picada… com Gregor." |
-| Runner | ruta_runner | Ruta 4 (cauce) | "Entrene per a la mitja de Benidorm!" |
-| Llaurador | ruta_llaurador | Huerta | "Xe, no em xafes les bajoques." |
-| Músic de banda | ruta_musico | Benimaclet, falla | "Pasodoble i a lluitar!" |
-| Estudiant | ruta_estudiant | Burjassot (campus) | "Tinc examen demà però açò és més important." |
-| Futbolista | ruta_futbolista | Mislata | "Al descans t'ho explique." |
+| Chaval del parque | ruta_xiquet | Rutas 1–2 | "¡Mi Colomet es el más fuerte del barrio!" |
+| Abuela de la plaza | ruta_iaia | Rutas 1, 5 | "Ay, hijo mío, qué delgado estás." |
+| Faller / Fallera | ruta_faller / ruta_fallera | Falla, rutas 2 y 8 | "Esto es más peligroso que una mascletà." |
+| Pescador | ruta_pescador | Albufera, puerto | "Tres horas y ni una picada… como Gregor." |
+| Runner | ruta_runner | Ruta 4 (cauce) | "¡Entreno para la media de Benidorm!" |
+| Labrador de la huerta | ruta_llaurador | Huerta | "Xe, no me pises las judías." |
+| Músico de banda | ruta_musico | Benimaclet, falla | "¡Pasodoble y a luchar!" |
+| Estudiante | ruta_estudiant | Burjassot (campus) | "Tengo examen mañana pero esto es más importante." |
+| Futbolista | ruta_futbolista | Mislata | "En el descanso te lo explico." |
 | Turista | ruta_turista | Playas | "Paella and sangria, yes!" |
 | Recluta del Team Visto | ruta_recluta_visto | Donde salga el Team Visto | "Visto y no contestado!" |
-| Mare (tu madre) | ruta_madre | Tu casa | Te cura el equipo gratis en casa. |
+| Madre | ruta_madre | Tu casa | Te cura el equipo gratis en casa. |
 
 Por ruta: 3–5 entrenadores, cada uno con 1–3 bichos de su zona, al nivel de la ruta. Los equipos exactos van en `entrenadores_aventura.json`.
 
