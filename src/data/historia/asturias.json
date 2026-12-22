@@ -116,9 +116,9 @@
     "GGGGGGGGGGGGGGGGGGGGGGGG",
     "GTGGHHHHHHHHHHHHHHHGGTGG",
     "GGGGHwwwwwwHwwwwwwHGGGGG",
-    "GGGGHkkkwwwHwpppwwHGGGGG",
+    "GGGGHkkkwmmHwpppwwHGGGGG",
     "GGGGHwwwwmmHwpppwwHGGGGG",
-    "GGGGHwwwwmmwwwwwwwHGGGGG",
+    "GGGGHwwwwwwwwwwwwwHGGGGG",
     "GGGGHwwwwwwHwqqwffHGGGGG",
     "GGGGHwwwwwwHwqqwffHGGGGG",
     "GGGGHHHHDHHHHHHHHHHGGGGG",
@@ -186,13 +186,7 @@
     "~~~~~~~~~~~~~~~~~~~~~~~~",
     "~~~~~~~~~~~~~~~~~~~~~~~~"
    ],
-   "labels": [
-    [
-     11,
-     3.4,
-     "SIDRERÍA"
-    ]
-   ]
+   "labels": []
   },
   "cangas": {
    "nombre": "Cangas de Onís",
@@ -244,11 +238,6 @@
     "~~~~~~~~~~~~~~~~~~~~~~~~"
    ],
    "labels": [
-    [
-     3.5,
-     0.3,
-     "BAR"
-    ],
     [
      14.5,
      0.3,

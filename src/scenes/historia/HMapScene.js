@@ -194,6 +194,7 @@ export default class HMapScene extends Phaser.Scene {
   }
 
   say(pages, cb, choices) {
+    if (!pages || !pages.length) { if (cb) cb(); return; } // sin texto: sigue directamente
     this.busy = true;
     openDialog(this, this.chapter.fill(pages), (ci) => { this.busy = false; input.consume(); if (cb) cb(ci); }, choices);
   }
@@ -216,7 +217,8 @@ export default class HMapScene extends Phaser.Scene {
 
   interact() {
     const [fx, fy] = this.facing();
-    const s = this.spotAt(fx, fy, (q) => !q.meta) || this.spotAt(this.p.x, this.p.y, (q) => q.foto);
+    // lo que tienes delante, o lo que estás pisando (fotos y carteles de suelo)
+    const s = this.spotAt(fx, fy, (q) => !q.meta) || this.spotAt(this.p.x, this.p.y, (q) => !q.meta && !q.npc);
     if (!s) return;
     const U = data.historia.ui.mapa;
     if (s.npc) {
@@ -231,7 +233,7 @@ export default class HMapScene extends Phaser.Scene {
       });
       return;
     }
-    if (s.foto) {
+    if (s.foto && !s.mini) {
       s.gone = true;
       this.say(s.lines || [], () => { this.busy = true; this.chapter.foto(s.foto).then(() => { this.busy = false; input.consume(); }); });
       return;

@@ -24,6 +24,7 @@ export default class ChapterScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#140e24');
     this.U = data.historia.ui;
     this.flow().catch((e) => {
+      if (e && e.message === 'fin') return; // el final ya ha vuelto al mapa de España
       if (e && e.message === 'salir') { this.scene.start('Hub'); return; }
       console.error(e);
       this.scene.start('Hub');

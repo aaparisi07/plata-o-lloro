@@ -56,9 +56,9 @@ export default class CocinaScene extends Phaser.Scene {
     this.fire = this.add.graphics();
     this.pan = this.add.graphics();
     this.bar = this.add.graphics();
-    addText(this, 22, 44, T.fuego, COLORS.soft).setOrigin(0.5, 0);
+    addText(this, 8, 44, T.fuego, COLORS.soft);
     this.promptText = addText(this, W / 2, H - 62, '', COLORS.acc).setOrigin(0.5, 0);
-    this.msgText = addText(this, W / 2, H - 46, '', COLORS.ink).setOrigin(0.5, 0);
+    this.msgText = addText(this, W / 2, H - 46, '', COLORS.ink).setOrigin(0.5, 0).setWordWrapWidth(W - 16, true).setAlign('center');
     this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.list = this.order.map((x, i) => addText(this, W - 8, 44 + i * 11, x, COLORS.soft).setOrigin(1, 0).setAlpha(0.5));
     sfx.confirm();
