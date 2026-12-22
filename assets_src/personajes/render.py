@@ -288,3 +288,40 @@ def puntas_claras(g,d):
     for y in range(14,20):
         for x in range(16):
             if g[y][x]=='H': g[y][x]='l'
+
+def vestido_largo(g,d):
+    """Vestido hasta los tobillos: rellena las piernas y el hueco entre ellas, con vuelo abajo."""
+    for y in range(22,30):
+        r=g[y]; idx=[x for x in range(16) if r[x]!='.']
+        if not idx: continue
+        L,R=min(idx),max(idx)
+        if y>=26: L=max(1,L-1); R=min(14,R+1)
+        for x in range(L,R+1): r[x]='T' if x<(L+R)//2+2 else 't'
+        r[L]='O'; r[R]='O'
+    for x in range(16):
+        if g[29][x] in 'Tt': g[29][x]='O'
+def melena_corta(g,d):
+    """Melena por la barbilla (bob)."""
+    pelo_largo(g,d)
+    for y in range(16,20):
+        for x in range(16):
+            if g[y][x]=='H':
+                g[y][x]= 'T' if d!='left' else 'T'
+    if d=='up':
+        for y in range(16,20):
+            for x in range(3,13):
+                if g[y][x]=='T': pass
+def velo(g,d):
+    """Velo de novia blanco por detrás de la cabeza."""
+    if d=='up':
+        for y in range(12,22):
+            for x in range(4,12):
+                if g[y][x] in 'HSs': g[y][x]='W'
+    elif d=='left':
+        for y in range(9,20):
+            for x in (2,3):
+                if g[y][x] in '.HO': g[y][x]='W'
+    elif d=='down':
+        for y in range(10,19):
+            for x in (2,13):
+                if g[y][x]=='.': g[y][x]='W'
