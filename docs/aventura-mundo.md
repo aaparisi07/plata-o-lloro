@@ -22,7 +22,7 @@ Complementa `docs/pokemon.md` (visión) y `docs/aventura-fase1.md` (lo que se mo
 - **Burjassot (ruta 2):** reclutas roban un bicho a un niño; los persigues y recuperas. Primer "¡Visto y no contestado!".
 - **Torrent:** su escondite en una nave del polígono (laberinto con flechas en el suelo). Javi aparece por primera vez y se va sin luchar ("Ja et contestaré").
 - **El Saler:** quieren llevarse a la Senyora de l'Albufera. Combate contra Javi (Tirantàs nv 34).
-- **Puerto, antes de la Liga:** combate final contra Javi (Tirantàs, Llaunàs, Mosquitigre, nv 40–43). Al perder, por fin contesta: "Vale, vale, ja vaig."
+- **La Catedral, antes de la Liga (clímax):** combate final contra Javi en lo alto del Micalet (Tirantàs, Llaunàs, Mosquitigre, nv 40–43). Al perder le llegan 200 notificaciones a la vez y contesta a todos. Plan del Team Visto: la Operació Silenci (ver `docs/aventura-historia.md`).
 
 ## 3. Fredy (rival)
 Combates: Apuntà (nv 5) · final de la Ruta 1 (nv 9) · Burjassot (nv 15) · Mislata (nv 26) · El Saler (nv 34) · puerta de la Liga (nv 45, equipo de 6). Siempre lleva el inicial con ventaja sobre el tuyo.
