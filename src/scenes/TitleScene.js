@@ -13,23 +13,23 @@ export default class TitleScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1a1230');
 
     // estrellas
-    this.stars = this.add.graphics();
+    this.stars = this.add.graphics().setDepth(-10);
 
     // la fila de locales de fondo, de noche
     createZone(this, 'bares', 90).labels.forEach((l) => l.setVisible(false));
-    this.add.rectangle(0, 90, W, H - 90, 0x1a1230, 0.55).setOrigin(0);
+    this.add.rectangle(0, 90, W, H - 90, 0x1a1230, 0.55).setOrigin(0).setDepth(5000); // encima de edificios y objetos
 
-    const title = addText(this, W / 2, 30, T.name, COLORS.acc, 16).setOrigin(0.5, 0);
+    const title = addText(this, W / 2, 30, T.name, COLORS.acc, 16).setOrigin(0.5, 0).setDepth(5001);
     title.setShadow(2, 2, '#000000', 0, false, true);
-    addText(this, W / 2, 56, T.subtitle).setOrigin(0.5, 0);
+    addText(this, W / 2, 56, T.subtitle).setOrigin(0.5, 0).setDepth(5001);
 
     // los 10 del grupo andando
     data.characters.order.forEach((id, i) => {
-      const s = this.add.sprite(22 + i * 30, H - 28, `${id}_mapa`).setOrigin(0.5, 1);
+      const s = this.add.sprite(22 + i * 30, H - 28, `${id}_mapa`).setOrigin(0.5, 1).setDepth(5001);
       this.time.delayedCall(i * 90, () => s.play(`${id}_andar_down`));
     });
 
-    this.press = addText(this, W / 2, H - 18, T.press, '#ffffff').setOrigin(0.5, 0);
+    this.press = addText(this, W / 2, H - 18, T.press, '#ffffff').setOrigin(0.5, 0).setDepth(5001);
   }
 
   update(time) {

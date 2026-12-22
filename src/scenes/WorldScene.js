@@ -6,7 +6,7 @@ import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes, addPlata } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
-import { createZone, walkableIn, zoneWidth, frameZone, TILE } from '../systems/map.js';
+import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
 import { standFrame, cartFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
@@ -40,7 +40,6 @@ export default class WorldScene extends Phaser.Scene {
     if (state.x === null) state.zone = data.npcs.zones.start;
     const world = createZone(this, state.zone);
     this.world = world;
-    world.labels.forEach((l) => l.setDepth(5000));
 
     if (state.x === null) { state.x = world.spawn.x; state.y = world.spawn.y; state.trail = []; }
 
@@ -113,7 +112,7 @@ export default class WorldScene extends Phaser.Scene {
 
   npcList() {
     const list = data.npcs.npcs.filter((n) => this.npcVisible(n)).map((n) => {
-      if (n.spots) { const { x, y } = n.spots[state.joseja.spot]; return { ...n, x, y }; }
+      if (n.spots) { const { x, y, dir } = n.spots[state.joseja.spot]; return { ...n, x, y, dir: dir || n.dir }; }
       return { ...n };
     });
     list.push(...this.strandedNpcs()); // los que se quedaron en tierra en la ruta del bus
@@ -629,7 +628,9 @@ export default class WorldScene extends Phaser.Scene {
     const next = Z[Z.indexOf(state.zone) + dx];
     if (!next) return false;
     const x = dx > 0 ? 0 : zoneWidth(this, next) - 1;
-    if (!walkableIn(this, next, x, state.y)) return false;
+    // la fila se cuenta desde la calle, que puede estar más arriba o más abajo en cada zona
+    const y = state.y - this.world.calle + streetRow(this, next);
+    if (!walkableIn(this, next, x, y)) return false;
     this.busy = true;
     this.stopAnims();
     sfx.page();
@@ -638,6 +639,7 @@ export default class WorldScene extends Phaser.Scene {
     cam.once('camerafadeoutcomplete', () => {
       state.zone = next;
       state.x = x;
+      state.y = y;
       // el grupo entra detrás de ti
       state.trail = state.rec.map(() => ({ x: state.x, y: state.y, dir: state.dir }));
       this.scene.restart({ after: 'zone' });

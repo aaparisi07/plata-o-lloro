@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { SPRITE_IDS, FRONT_IDS, data } from '../data/index.js';
 import { loadPhotos } from '../systems/photos.js';
 import SHEETS from 'virtual:personajes';
+import { TILESETS, MAP_IMAGES } from '../systems/map.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
 
 export const DIRS = ['down', 'left', 'right', 'up'];
@@ -37,7 +38,8 @@ export default class BootScene extends Phaser.Scene {
     for (const id of [...data.characters.order, 'marz']) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`); // Marz: secreto del álbum
     // fotos reales de los combates, si las hay (systems/photos.js)
     loadPhotos(this);
-    this.load.image('tiles_marxalenes', 'tiles/marxalenes.png');
+    for (const n of TILESETS) this.load.image(`tiles_${n}`, `tiles/${n}_tiles.png`);
+    for (const k of MAP_IMAGES) this.load.image(k, `${k}.png`);
     for (const z of data.npcs.zones.order) this.load.tilemapTiledJSON(`mapa_${z}`, `maps/${z}.json`);
   }
 

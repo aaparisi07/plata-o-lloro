@@ -7,7 +7,7 @@ import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, pendingMissions } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
-import { walkableIn, zoneWidth } from '../systems/map.js';
+import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
 import { notify } from '../systems/chat.js';
 import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
@@ -50,9 +50,9 @@ export const ShopWorld = {
     });
   },
 
-  // aparecer en la acera de otra zona (fila 11, que cruza todas), lo más al centro posible
+  // aparecer en la acera de abajo de la calle de otra zona (cruza todas), lo más al centro posible
   travelTo(z) {
-    const w = zoneWidth(this, z), y = 11;
+    const w = zoneWidth(this, z), y = streetRow(this, z) + 6;
     let x = Math.floor(w / 2);
     for (let d = 0; d < w; d++) {
       if (walkableIn(this, z, x + d, y)) { x += d; break; }

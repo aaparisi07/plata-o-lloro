@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "placeholders": "node scripts/placeholder-sprites.mjs && node scripts/placeholder-map.mjs",
+    "placeholders": "node scripts/placeholder-sprites.mjs",
+    "mapas": "node scripts/mapas.mjs",
     "sim": "node scripts/simulate.mjs"
   },
   "dependencies": {

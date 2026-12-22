@@ -15,7 +15,7 @@
     ],
     "endRestart": "A para volver a empezar",
     "end": "02:00",
-    "javi": {"at": "23:30", "recruits": 5, "zone": "falla", "x": 10, "y": 17},
+    "javi": {"at": "23:30", "recruits": 5, "zone": "falla", "x": 14, "y": 18},
     "lateFrom": "01:30",
     "nightOver": [["", "Son las 02:00. Ya no baja nadie más."], ["", "Os juntáis los que hay."]],
     "final": {
@@ -32,7 +32,7 @@
         {"id": "rioja", "name": "Rioja", "zone": "bares"},
         {"id": "tkedas", "name": "Tkedas", "zone": "bares"},
         {"id": "falla", "name": "Falla", "zone": "falla"},
-        {"id": "friends", "name": "Friends", "zone": "cedro"},
+        {"id": "friends", "name": "Friends", "zone": "falla"},
         {"id": "clubbirra", "name": "Club de la Birra", "zone": "cedro"}
       ],
       "lines": {
