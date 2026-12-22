@@ -157,5 +157,5 @@ Iconos de 32×32; versión grande (96×96) en *_grande.png para la animación de
 ## 8. Sprites de entrenador (public/assets/entrenadores/, 96×96)
 Dos poses por personaje: <id>.png (presentación) y <id>_reto.png (reto / derrota).
 - Protagonistas: prota_chico, prota_chico_espalda, prota_chica, prota_chica_espalda (fallero y fallera de gala, con la Taronja).
-- Rival: fredy. Líderes: lider_cis, lider_joseja, lider_juan, lider_gregor, lider_ra, lider_villa, lider_felix, lider_alvarito.
+- Rival: fredy. Enfermero del centro: enfermero_cis. Líderes: lider_marz (pendiente), lider_joseja, lider_juan, lider_gregor, lider_ra, lider_villa, lider_felix, lider_alvarito.
 - Alto Mando: alto_erika, alto_sonia, alto_claudia, alto_sandra, alto_irene. Campeón: campeon_alex. Team Visto: boss_javi.
