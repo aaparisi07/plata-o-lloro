@@ -88,6 +88,39 @@
     250,
     122
    ]
+  },
+  "asturias": {
+   "png": "fondos_combate/asturias.png",
+   "jugador": [
+    114,
+    162
+   ],
+   "rival": [
+    244,
+    108
+   ]
+  },
+  "breslavia": {
+   "png": "fondos_combate/breslavia.png",
+   "jugador": [
+    105,
+    177
+   ],
+   "rival": [
+    250,
+    139
+   ]
+  },
+  "baleares": {
+   "png": "fondos_combate/baleares.png",
+   "jugador": [
+    109,
+    167
+   ],
+   "rival": [
+    259,
+    109
+   ]
   }
  },
  "por_zona": {
@@ -105,6 +138,10 @@
   "gimnasio": "gimnasio",
   "liga": "liga",
   "micalet": "micalet",
-  "cauce_noche": "micalet"
+  "cauce_noche": "micalet",
+  "asturias": "asturias",
+  "breslavia": "breslavia",
+  "baleares": "baleares",
+  "mallorca": "baleares"
  }
 }

@@ -9,3 +9,16 @@ Objetos sueltos con transparencia, pensados para la rejilla de 16 px (el ancho y
 
 Suelos nuevos: `tiles/exterior_tiles.png` (ver exterior_tiles.txt).
 Originales de Copilot: `assets_src/exterior/`.
+
+## Tanda 2 (fases 3 a 5)
+- **Albufera y El Saler:** barraca (entrable), barraca_canyes, barca_vela (la Barca de l'Albufera), barca_remos, pantalan (tramo vertical pisable), pantalan_final, carrizo (hierba alta de agua), arrozal, duna, pino_saler, silla_socorrista, sombrilla, red_pesca, nasa.
+- **Polígono de Torrent:** nave_visto (escondite del Team Visto, puerta = persiana central), nave_peq, palets, contenedor, carretilla, valla_metal, puerta_valla, conos, cajas, bidon, farola_poligono.
+- **Dentro de la nave (laberinto):** flecha_arriba/derecha/abajo/izquierda y casilla_stop (16×16, son suelo: al pisar una flecha te desliza hasta una casilla_stop o un obstáculo), escritorio_pc, servidor, jaula, cinta, estanteria_metal, pantalla_visto, sofa_naranja, maquina_expendedora, escalera_metal.
+- **Riba-roja, Manises y el Turia:** castillo (Riba-roja), orilla, pasos_rio (piedras para cruzar), alamo, sauce, taller_ceramica (Manises, entrable), jarrones, plato_ceramica, macetas, noria, puente_piedra, mesa_picnic.
+- **Centro de Valencia y Benimaclet:** catedral (con el Micalet; puerta abajo en el centro), torres_serranos (se pasa por el arco), mercado_central, lonja, iglesia_benimaclet, puente_turia (sobre el cauce), palmera_alta.
+
+## Viajes (fase 7)
+- **Asturias:** horreo, casa_asturiana, sidreria (entrable), barriles, caja_sidra, manzano, castano, muro_musgo, portilla, vaca (NPC que muge), roca_musgo, helechos (hierba alta).
+- **Breslavia:** kamienica_rosa/verde/amarilla (casas del Rynek, 3 tiles), ayuntamiento_breslavia, enano y enano_paraguas (los enanitos de bronce: coleccionables escondidos por el mapa), puesto_navidad, puesto_comida, tranvia, farola_breslavia, abeto_nevado, suelo_adoquin.
+- **Baleares:** casa_ibiza, casa_mallorca, talaiot, molino, muro_piedra_seca, olivo, almendro, higuera, llaut, chiringuito, tumbona, cajas_ensaimada.
+- Fondos de combate: fondos_combate/asturias, breslavia y baleares (ya en fondos_combate.json).
