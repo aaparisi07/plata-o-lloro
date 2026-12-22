@@ -390,3 +390,9 @@ def mocador(g,d):
     for x in range(7,9):
         if g[16][x] in 'Tt': g[16][x]='W'
         if g[17][x] in 'Tt': g[17][x]='W'
+
+def faja(g,d):
+    """Faja de fallero en la cintura (color 'Y')."""
+    for y in (21,22):
+        for x in range(16):
+            if g[y][x] in 'TtPp': g[y][x]='Y'
