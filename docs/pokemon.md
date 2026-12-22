@@ -159,3 +159,9 @@ Dos poses por personaje: <id>.png (presentación) y <id>_reto.png (reto / derrot
 - Protagonistas: prota_chico, prota_chico_espalda, prota_chica, prota_chica_espalda (fallero y fallera de gala, con la Taronja).
 - Rival: fredy. Enfermero del centro: enfermero_cis. Líderes: lider_marz, lider_joseja, lider_juan, lider_gregor, lider_ra, lider_villa, lider_felix, lider_alvarito.
 - Alto Mando: alto_erika, alto_sonia, alto_claudia, alto_sandra, alto_irene. Campeón: campeon_alex. Team Visto: boss_javi.
+
+## 9. Edificios del modo historia (public/assets/edificios/historia/)
+- Centro de curación: centro_curacion.png (horchatería con cruz naranja; atiende Cis).
+- Tienda: se reutiliza el estanco (edificios/estanco.png, TABACOS / HUMONNOS).
+- Gimnasios: gimnasio_<líder>.png. Hecho: gimnasio_marz.png.
+- Pendientes: gimnasios de Joseja, Juan, Gregor, Ra, Villa, Félix y Alvarito; puerto; aeropuerto; sede de la Liga.
