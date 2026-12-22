@@ -72,11 +72,11 @@ export default class DialogScene extends Phaser.Scene {
     if (!show) return;
     const n = this.choices.length;
     if (!this.wide) {
-      const w = 24 + Math.max(...this.choices.map((c) => c.length)) * 8 + 14;
+      const w = 24 + Math.max(...this.choices.map((c) => c.length)) * 8 + 20;
       const h = 24 + n * 16, x = W - w - 8, y = this.boxY - h - 2;
       this.choiceBg.setPosition(x, y).setSize(w, h);
-      this.choiceTexts.forEach((t, i) => t.setPosition(x + 24, y + 13 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
-      this.cur.setPosition(x + 11, y + 11 + this.ci * 16);
+      this.choiceTexts.forEach((t, i) => t.setPosition(x + 27, y + 13 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
+      this.cur.setPosition(x + 13, y + 11 + this.ci * 16);
       return;
     }
     // opciones largas: a todo el ancho, una debajo de otra
