@@ -70,10 +70,15 @@ Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases
   - Casal (hace de laboratorio: Fredy junto a la mesa de las 3 Taronjas de los iniciales): mesa_iniciales, mesa_presidente, vitrina_premios, estanteria_casal, mesa_cenas, barra_cerveza, paella_pared, ninot_pedestal, estandarte, futbolin_casal, sillas_apiladas, mesa_dj.
   - Mesa de los iniciales: usa `mesa_iniciales_vacia.png` y pon encima 3 sprites de `objetos/bolas/taronja.png`; al coger el inicial (y cuando Fredy coge el suyo) desaparece la Taronja correspondiente. `mesa_iniciales.png` (con las 3 pintadas) queda de reserva.
 ## 10. Cómo quedó hecho (implementación de la fase 1)
-- **Escenas** (`src/scenes/aventura/`): `AvTitle` (título y carga de gráficos), `AvIntro` (fallero/fallera y nombre), `AvWorld` (mapas, cámara de LA NOCHE, puertas, NPC, entrenadores, hierba, gimnasio a oscuras), `AvBattle` (combate nuevo), `AvDex` (Bitxodex en el móvil) y en `AvMenus.js` la pausa, equipo, ficha, mochila, estanco, Trastero y la elección del inicial.
-- **Motor** sin Phaser en `src/systems/bichos.js` (estadísticas, daño, estados, experiencia, ataques, evolución, captura, IA) y la partida en `src/systems/aventura.js` (clave `pol-historia-aventura`, 1 hueco, se guarda al entrar en cada edificio y con GUARDAR).
+- **Escenas** (`src/scenes/aventura/`): `AvTitle` (título y carga de gráficos), `AvIntro` (fallero/fallera y nombre), `AvWorld` (mapas, cámara de LA NOCHE, puertas, NPC, entrenadores, hierba, gimnasio a oscuras), `AvBattle` (combate nuevo), `AvDex` (Bichodex en el móvil) y en `AvMenus.js` la pausa, equipo, ficha, mochila, estanco, Trastero y la elección del inicial.
+- **Motor** sin Phaser en `src/systems/bichos.js` (estadísticas, daño, estados, experiencia, ataques, evolución, captura, IA) y la partida en `src/systems/aventura.js` (clave `pol-historia-aventura` y la anterior en `pol-historia-aventura-copia`; ver «Guardado» abajo).
 - **Datos**: `reglas_aventura.json` (todos los números de equilibrio, objetos y precios), `encuentros.json`, `entrenadores_aventura.json`, `ui_aventura.json` (todos los textos) y `mapas_aventura.json` (mapas en filas de caracteres con leyenda; se regeneran con `npm run mapas:aventura` desde `scripts/mapas_aventura.py`).
 - **Simulación**: `npm run sim:aventura` (opciones `n=`, `extra=` combates de farmeo, `perfil=listo`, `tabla`).
+- **Textos** en castellano coloquial (solo en valenciano los nombres de bichos, objetos, medallas y fiestas). Diálogos de Fredy, Cis, Marz y la madre sacados de `aventura-historia.md`.
+- **Interiores** (§9): suelos y paredes de `tiles/interior_tiles.png` (la fila de arriba de la pared se pinta sin zócalo) y muebles como `objetos` del mapa con `img: interiores/<id>`; `suelo` = se pinta por debajo de los personajes, `atraves` = se habla por encima (mostradores), `dx` = ajuste en píxeles para piezas de 24 px. La mesa del casal es `mesa_iniciales_vacia` con 3 Taronjas encima: desaparecen la tuya y la de Fredy (`flags.miInicial` / `flags.fredyEligio`). En el gimnasio de Marz, las antorchas son `marz_antorcha` / `_on` según el tramo y los candelabros se encienden con las luces (`on` en el objeto).
+- **Fondos de combate**: `fondos_combate.json`. Cada mapa dice su `fondo` (Marxalenes `ciudad`, Ruta 1 `ruta` → huerta, gimnasio `gimnasio`). Se escala en modo cover (×1 como mínimo), anclado abajo y centrado entre las dos plataformas para que quepan los dos bichos en 320 px.
+- **Habilidades** (`habilidades.json` + `habilidad` en `bichos.json`): las 22 en el motor; sus números en `reglas_aventura.json > habilidades`. Se anuncian en un recuadro pequeño ("¡Migdiada de Mantàs!") y salen en la ficha del bicho y en la Bichodex. La precisión tiene su propio paso de etapa (−1 = ×3/4, `etapas.pasoPrecision`), como siempre.
+- **Guardado** (`aventura-menus.md` §4): autoguardado al entrar en edificios, al capturar, al curar (Cis y la madre) y al ganar a un líder; antes de cada guardado la partida anterior pasa a `-copia` y si la principal está rota se carga la copia. `navigator.storage.persist()` al abrir la Aventura. `manifest.webmanifest` + iconos (`public/icons/`) para añadirla a la pantalla de inicio, y un consejo la primera vez en el título. **OPCIONES > Exportar / Importar partida**: código `POL1…` (JSON comprimido en base64 con control FNV) con COPIAR y DESCARGAR (`partida-plata-o-lloro.json`); importar acepta el código o el archivo, enseña el resumen y pregunta si sustituir. También hay IMPORTAR PARTIDA en el título. Partida nueva pide confirmación dos veces.
 
 ### Decisiones tomadas
 - **Experiencia base 120** (el doc decía 60): con 60 se llegaba a Marz a nivel 7-8 y se perdía casi siempre. Con 120 se llega a 9,5-10,5 sin farmear.
@@ -82,14 +87,15 @@ Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases
 - Encuentros: la hierba normal reparte el 5% de la Granoteta entre el resto; la Granoteta solo sale en la hierba de la acequia (columna junto al agua).
 - El guía de la entrada del gimnasio y el xiquet de la plaça dan la pista contra Marz (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
 
-### Equilibrio (1200 partidas por inicial, jugador normal que captura por el camino, sin farmear)
-Ajustes para que Xufeta no sea imposible: Xufeta aprende **Pedrada** (Tierra) a nv 7 y **Absorber** pasa a nv 9; el **Fumet de Marz** baja a nv 10 y lleva Lengüetazo, Humo, Placaje y Pedrada (sin Ascuas); el **Ninotet de Marz** baja a nv 8. Los equipos de entrenador admiten `[id, nivel, [ataques]]` para fijar los ataques a mano.
+### Equilibrio (1500 partidas por inicial, jugador normal que captura por el camino, sin farmear, con habilidades)
+Ajustes para que Xufeta no sea imposible: Xufeta aprende **Pedrada** (Tierra) a nv 7 y **Absorber** pasa a nv 9; el **Fumet de Marz** lleva Lengüetazo, Humo, Placaje y Pedrada (sin Ascuas); el **Ninotet de Marz** baja a nv 8. Los equipos de entrenador admiten `[id, nivel, [ataques]]` para fijar los ataques a mano.
+Con las habilidades, la **Fumarada** del Fumet (baja tu precisión al salir) dejaba a Xufeta en el 48%: la precisión pasó a su paso clásico (54%) y el **Fumet de Marz bajó a nv 9** (se probaron antes +8 de velocidad o defensa a Xufeta y bajar la IA de Marz, y no llegaban).
 
 | Inicial | Nivel al llegar a Marz | Gana a Marz | Gana a Fredy 2 |
 |---|---|---|---|
-| Brasilla | 9,6 | 73% | 77% |
-| Anguileta | 9,5 | 84% | 84% |
-| Xufeta | 8,7 | 62% | 66% |
+| Brasilla | 9,6 | 87% | 72% |
+| Anguileta | 9,5 | 90% | 80% |
+| Xufeta | 8,6 | 68% | 58% |
 
-Con 6 combates de farmeo: Brasilla 91% (nv 10,4), Anguileta 94% (nv 10,3), Xufeta 76% (nv 9,7). Fredy 2: 93 / 97 / 92%.
+Con 6 combates de farmeo: Brasilla 97% (nv 10,4), Anguileta 95% (nv 10,3), Xufeta 77% (nv 9,6). Fredy 2: 88 / 95 / 88%.
 El guía de la entrada sigue dando la pista (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
