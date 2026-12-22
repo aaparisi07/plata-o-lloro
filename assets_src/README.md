@@ -43,3 +43,6 @@ Recortados de una hoja de Copilot y reducidos a escala 0,12 (los edificios van a
 ## Calle (16×16) — `public/assets/tiles/calle_tiles.png`
 Generados con `calle.py`. Índices: 0-1 asfalto, 2 asfalto con línea discontinua, 3 paso de cebra, 4-5 acera de baldosa, 6 acera con bordillo abajo (la calzada va debajo), 7 acera con bordillo arriba (la calzada va encima), 8-9 arena/terrizo (plazita de la falla), 10 alcorque (hueco de árbol en la acera).
 `calle_maqueta.png`: referencia de una calle con acera, bordillos, calzada de 3 filas con línea central, paso de cebra y los bares apoyados en la acera de arriba.
+
+## Mobiliario urbano — `public/assets/objetos/`
+Escala 0,12. farola (17×40), papelera (14×21), contenedor_verde y contenedor_azul (22×25), banco (27×21), **i20** (24×27, el Hyundai i20 de Gregor, azul cielo, recoloreado a mano desde el coche blanco), coche_blanco, coche_gris, coche_rojo (24×27), moto (18×24), palmera (25×39).
