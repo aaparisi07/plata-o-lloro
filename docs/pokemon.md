@@ -164,4 +164,4 @@ Dos poses por personaje: <id>.png (presentación) y <id>_reto.png (reto / derrot
 - Centro de curación: centro_curacion.png (horchatería con cruz naranja; atiende Cis).
 - Tienda: se reutiliza el estanco (edificios/estanco.png, TABACOS / HUMONNOS).
 - Gimnasios: gimnasio_<líder>.png. Hecho: gimnasio_marz.png.
-- Pendientes: gimnasios de Joseja, Juan, Gregor, Ra, Villa, Félix y Alvarito; puerto; aeropuerto; sede de la Liga.
+- Hechos también: gimnasio_joseja, gimnasio_juan, gimnasio_gregor, gimnasio_ra, gimnasio_villa, gimnasio_felix, gimnasio_alvarito, puerto, aeropuerto, liga (estandartes recoloreados a rojo para no parecer el logo de Batman).

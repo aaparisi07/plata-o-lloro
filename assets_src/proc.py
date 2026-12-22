@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw
 import numpy as np, sys
 src,out,W=sys.argv[1],sys.argv[2],int(sys.argv[3])
-im=Image.open(src).convert('RGB')
+im0=Image.open(src).convert('RGBA'); im=Image.new('RGBA',im0.size,(255,255,255,255)); im.alpha_composite(im0); im=im.convert('RGB')
 a=np.array(im).astype(int)
 # background: near-white flood from corners
 from collections import deque
