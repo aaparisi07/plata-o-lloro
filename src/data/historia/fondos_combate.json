@@ -220,6 +220,83 @@
     226,
     112
    ]
+  },
+  "liga_sonia": {
+   "png": "fondos_combate/liga_sonia.png",
+   "jugador": [
+    110,
+    170
+   ],
+   "rival": [
+    250,
+    119
+   ]
+  },
+  "liga_claudia": {
+   "png": "fondos_combate/liga_claudia.png",
+   "jugador": [
+    108,
+    171
+   ],
+   "rival": [
+    232,
+    96
+   ]
+  },
+  "liga_sandra": {
+   "png": "fondos_combate/liga_sandra.png",
+   "jugador": [
+    112,
+    162
+   ],
+   "rival": [
+    246,
+    104
+   ]
+  },
+  "liga_irene": {
+   "png": "fondos_combate/liga_irene.png",
+   "jugador": [
+    106,
+    156
+   ],
+   "rival": [
+    250,
+    102
+   ]
+  },
+  "liga_campeon": {
+   "png": "fondos_combate/liga_campeon.png",
+   "jugador": [
+    103,
+    177
+   ],
+   "rival": [
+    235,
+    118
+   ]
+  },
+  "nave_visto": {
+   "png": "fondos_combate/nave_visto.png",
+   "jugador": [
+    114,
+    167
+   ],
+   "rival": [
+    245,
+    108
+   ]
+  },
+  "turia_noche": {
+   "png": "fondos_combate/turia_noche.png",
+   "jugador": [
+    111,
+    177
+   ],
+   "rival": [
+    245,
+    119
+   ]
   }
  },
  "por_zona": {
@@ -229,7 +306,7 @@
   "ciudad": "ciudad",
   "pueblo": "ciudad",
   "cueva": "cueva",
-  "nave_visto": "cueva",
+  "nave_visto": "nave_visto",
   "agua": "albufera",
   "albufera": "albufera",
   "costa": "playa",
@@ -237,10 +314,11 @@
   "gimnasio": "gimnasio",
   "liga": "liga",
   "micalet": "micalet",
-  "cauce_noche": "micalet",
+  "cauce_noche": "turia_noche",
   "asturias": "asturias",
   "breslavia": "breslavia",
   "baleares": "baleares",
-  "mallorca": "baleares"
+  "mallorca": "baleares",
+  "ruta_victoria": "turia_noche"
  }
 }
