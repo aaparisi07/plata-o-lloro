@@ -39,3 +39,7 @@ Recortados de una hoja de Copilot y reducidos a escala 0,12 (los edificios van a
 | seto.png | 37×22 |
 
 `chalet_maqueta.png` es una maqueta de referencia de cómo montar la zona 1 (Chalet de Juan): muro blanco alrededor, casa arriba, terraza de terracota abajo a la izquierda con la mesa, barbacoa y futbolín, piscina en L abajo a la derecha con tumbonas.
+
+## Calle (16×16) — `public/assets/tiles/calle_tiles.png`
+Generados con `calle.py`. Índices: 0-1 asfalto, 2 asfalto con línea discontinua, 3 paso de cebra, 4-5 acera de baldosa, 6 acera con bordillo abajo (la calzada va debajo), 7 acera con bordillo arriba (la calzada va encima), 8-9 arena/terrizo (plazita de la falla), 10 alcorque (hueco de árbol en la acera).
+`calle_maqueta.png`: referencia de una calle con acera, bordillos, calzada de 3 filas con línea central, paso de cebra y los bares apoyados en la acera de arriba.
