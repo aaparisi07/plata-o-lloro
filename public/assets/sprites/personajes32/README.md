@@ -9,4 +9,5 @@ Para los nuevos, la hoja de mapa se llama igual que su sprite de combate de entr
 
 ## Grupo y cameos (mismo formato)
 alto_erika, alto_sonia, alto_claudia, alto_sandra, alto_irene, cameo_isa, cameo_marta, cameo_sam, cameo_fu, cameo_santi, cameo_camarera, cameo_borja.
-Pendientes: campeon_alex, boss_javi, lider_juan, lider_joseja, lider_gregor, lider_ra, lider_villa, lider_alvarito.
+Líderes, Alex y Javi: campeon_alex, boss_javi, lider_juan, lider_joseja, lider_gregor, lider_ra, lider_villa, lider_alvarito.
+noche.json: qué archivo nuevo corresponde a cada personaje del modo noche.
