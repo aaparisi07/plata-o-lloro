@@ -7,20 +7,89 @@ import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { Bubbles } from '../systems/bubbles.js';
+import { tinyText } from '../systems/tinyfont.js';
 
 // El bus fallero por dentro (docs/misiones-falla.md, 2.3). Tres tramos, cada uno:
 //   ride   -> todos sentados; comentarios en globo al azar, la promesa de Juan y (en el segundo) Irene
 //   guerra -> guerra de cosas contra el de delante (30 s)
-//   stop   -> bajas a la plaza: 60 s para volver al bus, con algo que te despista
+//   stop   -> bajas a la plaza: recoge a los del grupo que se han bajado (3-5) y vuelve al bus a tiempo
 // init({ aboard: [ids del grupo que sube; tú primero], onEnd(result) })
-// result = { completed, leftIdx, kicked, promesasRotas, stranded: [ids], bunuelos, hits, caught, paradas }
-// (hits, caught y paradas: para el récord del minijuego, docs/fase5.md, sección 5.1)
+// result = { completed, leftIdx, kicked, promesasRotas, stranded: [ids], hits, caught, paradas, recogidos, todos }
+// (hits, caught, recogidos y todos: para el récord del minijuego, docs/fase5.md, sección 5.1)
 
 const SEAT_W = 34, ROW_H = 30;
 const NPCS = ['fran', 'sara', 'sonia', 'claudia', 'erika', 'sandra', 'irene'];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
 const upName = (id) => charName(id).toUpperCase();
+
+// La plaza de cada parada (más grande que la pantalla). Los sitios donde puede estar cada uno, con un margen
+// al azar; box es la falla (no se puede pasar), door la puerta del bus.
+export const PLAZA = {
+  w: 880, h: 780,
+  falla: { x: 440, y: 300 },
+  box: { x0: 360, y0: 216, x1: 520, y1: 370 },
+  door: { x: 520, y: 734 },
+  spots: {
+    foto: { x: 440, y: 440, dir: 'up' },
+    ninots: { x: 236, y: 330, dir: 'left' },
+    churreria: { x: 800, y: 130, dir: 'up' },
+    petardos: { x: 84, y: 130, dir: 'up' },
+    desconocido: { x: 790, y: 450, dir: 'right' },
+    charanga: { x: 104, y: 590, dir: 'left' },
+    barra: { x: 440, y: 120, dir: 'up' },
+  },
+  props: {
+    churreria: { x: 800, y: 100 }, petardos: { x: 84, y: 100 }, barra: { x: 440, y: 90 },
+    ninots: [[196, 300], [206, 360], [180, 332]],
+    charanga: [[62, 570], [70, 612], [48, 592]],
+  },
+};
+const JITTER = 26;
+
+// distancia andando en 4 direcciones; rodear la falla cuesta un poco más
+function walk(a, b) {
+  const f = PLAZA.box;
+  let d = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  const inY = (p) => p.y > f.y0 && p.y < f.y1, inX = (p) => p.x > f.x0 && p.x < f.x1;
+  if (Math.min(a.x, b.x) < f.x0 && Math.max(a.x, b.x) > f.x1 && (inY(a) || inY(b))) d += 80;
+  if (Math.min(a.y, b.y) < f.y0 && Math.max(a.y, b.y) > f.y1 && (inX(a) || inX(b))) d += 80;
+  return d;
+}
+
+// el mejor recorrido: puerta -> todos -> puerta (como mucho 5: 120 órdenes)
+function bestTour(pts) {
+  const door = PLAZA.door;
+  let best = Infinity;
+  const perm = (rest, from, acc) => {
+    if (acc >= best) return;
+    if (!rest.length) { best = Math.min(best, acc + walk(from, door)); return; }
+    rest.forEach((p, i) => perm([...rest.slice(0, i), ...rest.slice(i + 1)], p, acc + walk(from, p)));
+  };
+  perm(pts, door, 0);
+  return best;
+}
+
+// Elige n sitios distintos para que recogerlos a todos vaya justo. Devuelve { spots, secs }.
+export function planStop(n, sitios, B, rnd = Math.random) {
+  const kinds = Object.keys(PLAZA.spots).filter((k) => sitios[k]);
+  const [lo, hi] = B.paradaBanda;
+  const per = B.paradaPorAmigo;
+  let best = null;
+  for (let tries = 0; tries < 400; tries++) {
+    const pickK = kinds.map((k) => [rnd(), k]).sort((p, q) => p[0] - q[0]).slice(0, n).map((p) => p[1]);
+    const spots = pickK.map((kind) => {
+      const s = PLAZA.spots[kind];
+      return { kind, dir: s.dir, x: Math.round(s.x + (rnd() * 2 - 1) * JITTER), y: Math.round(s.y + (rnd() * 2 - 1) * JITTER) };
+    });
+    const secs = bestTour(spots) / B.paradaVelocidad + per * n;
+    const miss = secs < lo ? lo - secs : secs > hi ? secs - hi : 0;
+    if (!best || miss < best.miss) best = { spots, secs, miss };
+    if (!miss) break;
+  }
+  if (!n) best = { spots: [], secs: lo, miss: 0 };
+  return { spots: best.spots, best: best.secs, secs: Math.round(best.secs + B.paradaHolgura) };
+}
 
 export default class BusScene extends Phaser.Scene {
   constructor() { super('Bus'); }
@@ -32,7 +101,7 @@ export default class BusScene extends Phaser.Scene {
     this.passengers = [...aboard, ...NPCS];
     this.leg = 0;
     this.phase = null;
-    this.res = { completed: false, leftIdx: null, kicked: false, promesasRotas: 0, stranded: [], bunuelos: false, hits: 0, caught: 0, paradas: 0 };
+    this.res = { completed: false, leftIdx: null, kicked: false, promesasRotas: 0, stranded: [], hits: 0, caught: 0, paradas: 0, recogidos: 0, todos: 0 };
     this.caughtTotal = 0;
     this.ireneAsked = false;
     this.B = data.balance.falla;
@@ -44,10 +113,10 @@ export default class BusScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x101020).setOrigin(0);
     this.layers = { bus: this.add.container(0, 0), guerra: this.add.container(0, 0).setDepth(100), stop: this.add.container(0, 0) };
     this.bubbles = new Bubbles(this, { depth: 9000, place: (it, w, h) => this.placeBubble(it, w, h) });
-    this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(9500);
-    this.hud2 = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(9500);
-    this.big = addText(this, W / 2, H / 2, '', COLORS.acc, 16).setOrigin(0.5).setDepth(9600).setVisible(false);
-    this.prompt = addText(this, W / 2, H - 22, '', COLORS.acc).setOrigin(0.5, 0).setDepth(9600).setVisible(false);
+    this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(9500).setScrollFactor(0);
+    this.hud2 = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(9500).setScrollFactor(0);
+    this.big = addText(this, W / 2, H / 2, '', COLORS.acc, 16).setOrigin(0.5).setDepth(9600).setVisible(false).setScrollFactor(0);
+    this.prompt = addText(this, W / 2, H - 22, '', COLORS.acc).setOrigin(0.5, 0).setDepth(9600).setVisible(false).setScrollFactor(0);
     this.buildBus();
     this.startRide();
   }
@@ -57,10 +126,12 @@ export default class BusScene extends Phaser.Scene {
   placeBubble(it, w, h) {
     const s = it.who?.spr;
     if (!s) return { x: (W - w) / 2, y: 20 };
-    const top = s.y - (s.displayHeight || 32);
-    const x = Phaser.Math.Clamp(s.x - w / 2, 2, W - w - 2);
+    // los globos van fijos en la pantalla: en la plaza la cámara se mueve
+    const cam = this.cameras.main;
+    const sx = s.x - cam.scrollX, top = s.y - (s.displayHeight || 32) - cam.scrollY;
+    const x = Phaser.Math.Clamp(sx - w / 2, 2, W - w - 2);
     const y = Phaser.Math.Clamp(top - h - 4, 16, H - h - 2);
-    return { x, y, tx: s.x, ty: top };
+    return { x, y, tx: sx, ty: top };
   }
 
   say(id, text, opts = {}) {
@@ -70,7 +141,7 @@ export default class BusScene extends Phaser.Scene {
 
   sprOf(id) {
     if (this.phase === 'guerra' && this.victim === id) return this.victimSpr;
-    if (this.phase === 'stop') return this.stopSprites?.[id] || this.stopMe;
+    if (this.phase === 'stop' || this.phase === 'boarding') return this.stopSprites?.[id] || this.stopMe;
     if (id === 'conductor') return this.driver;
     return this.seats?.[id] || null;
   }
@@ -148,8 +219,10 @@ export default class BusScene extends Phaser.Scene {
     }
     if (this.phase === 'stop') {
       this.hud.setText(fmt(this.J.parada, { x: paradas[this.leg] }));
+      this.hud2.setY(16); // la fila y la cuenta atrás, debajo del nombre de la parada
       return;
     }
+    this.hud2.setY(4);
     this.hud.setText(this.J.titulo);
     this.hud2.setColor(COLORS.ink).setText(this.leg < paradas.length ? fmt(this.J.proxima, { x: paradas[this.leg] }) : '');
   }
@@ -378,88 +451,117 @@ export default class BusScene extends Phaser.Scene {
     this.time.delayedCall(1800, () => this.startStop());
   }
 
+  // La plaza es más grande que la pantalla (la cámara te sigue). Entre 3 y 5 del grupo se han bajado y están
+  // repartidos, cada uno a lo suyo (sitios de falla.json > juego.bus.sitios). Al tocar a uno se pone en la fila
+  // detrás de ti. La cuenta atrás va justa: los sitios se eligen para que el mejor recorrido para recogerlos a
+  // todos y volver tarde entre balance.falla.paradaBanda segundos, y se da ese tiempo + paradaHolgura.
   startStop() {
+    const B = this.B;
     this.phase = 'stop';
     this.bubbles.clear();
     this.show('stop');
     const L = this.layers.stop;
     L.removeAll(true);
+    const PW = PLAZA.w, PH = PLAZA.h;
     const g = this.add.graphics();
-    // la plaza
-    g.fillStyle(0x6c6470).fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < W; x += 16) g.fillStyle(0x76707c).fillRect(x, y, 8, 8);
-    // la falla grande en el centro
-    const fx = W / 2, fy = Math.round(H * 0.42);
-    g.fillStyle(0x4a3a2a).fillRect(fx - 50, fy + 20, 100, 14);
-    g.fillStyle(0xd94a8a).fillTriangle(fx - 46, fy + 20, fx + 46, fy + 20, fx, fy - 40);
-    g.fillStyle(0xffcf3f).fillCircle(fx, fy - 40, 18);
-    g.fillStyle(0x3ab0d9).fillTriangle(fx - 30, fy + 20, fx - 6, fy + 20, fx - 22, fy - 16);
-    g.fillStyle(0x7ad94a).fillTriangle(fx + 6, fy + 20, fx + 30, fy + 20, fx + 22, fy - 12);
-    g.fillStyle(0xf4ead5).fillCircle(fx - 8, fy - 44, 3).fillCircle(fx + 8, fy - 44, 3);
-    g.fillStyle(0x14101e).fillCircle(fx - 8, fy - 44, 1.5).fillCircle(fx + 8, fy - 44, 1.5);
-    g.fillStyle(0xd93b3b).fillEllipse(fx, fy - 32, 14, 6);
-    this.fallaBox = { x0: fx - 52, x1: fx + 52, y0: fy - 60, y1: fy + 34 };
-    // el bus abajo, con la puerta
-    const by = H - 30;
-    g.fillStyle(0x14101e).fillRoundedRect(20, by - 4, W - 40, 34, 6);
-    g.fillStyle(0xe8e0c8).fillRoundedRect(22, by - 2, W - 44, 30, 5);
-    for (let x = 34; x < W - 40; x += 26) g.fillStyle(0x3a4a6a).fillRect(x, by + 2, 18, 10);
-    this.door = { x: W / 2 + 60, y: by - 2 };
-    g.fillStyle(0x2a1a10).fillRect(this.door.x - 9, by - 2, 18, 30);
-    g.fillStyle(0xffcf3f).fillTriangle(this.door.x - 5, by - 14, this.door.x + 5, by - 14, this.door.x, by - 8);
     L.add(g);
-    // el grupo junto al bus
-    this.stopSprites = {};
-    const friends = this.aboard.filter((id) => id !== this.me);
-    friends.forEach((id, i) => {
-      const s = this.add.sprite(40 + i * 22, by - 6, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
-      this.stopSprites[id] = s; L.add(s);
-    });
+    // el suelo de la plaza
+    g.fillStyle(0x6c6470).fillRect(0, 0, PW, PH);
+    for (let y = 0; y < PH; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < PW; x += 16) g.fillStyle(0x76707c).fillRect(x, y, 8, 8);
+    g.fillStyle(0x4a4450).fillRect(0, 0, PW, 4).fillRect(0, 0, 4, PH).fillRect(PW - 4, 0, 4, PH);
+    // la falla grande en el centro
+    const { x: fx, y: fy } = PLAZA.falla;
+    const k = 1.6;
+    g.fillStyle(0x4a3a2a).fillRect(fx - 50 * k, fy + 20 * k, 100 * k, 14 * k);
+    g.fillStyle(0xd94a8a).fillTriangle(fx - 46 * k, fy + 20 * k, fx + 46 * k, fy + 20 * k, fx, fy - 40 * k);
+    g.fillStyle(0xffcf3f).fillCircle(fx, fy - 40 * k, 18 * k);
+    g.fillStyle(0x3ab0d9).fillTriangle(fx - 30 * k, fy + 20 * k, fx - 6 * k, fy + 20 * k, fx - 22 * k, fy - 16 * k);
+    g.fillStyle(0x7ad94a).fillTriangle(fx + 6 * k, fy + 20 * k, fx + 30 * k, fy + 20 * k, fx + 22 * k, fy - 12 * k);
+    g.fillStyle(0xf4ead5).fillCircle(fx - 8 * k, fy - 44 * k, 3 * k).fillCircle(fx + 8 * k, fy - 44 * k, 3 * k);
+    g.fillStyle(0x14101e).fillCircle(fx - 8 * k, fy - 44 * k, 1.5 * k).fillCircle(fx + 8 * k, fy - 44 * k, 1.5 * k);
+    g.fillStyle(0xd93b3b).fillEllipse(fx, fy - 32 * k, 14 * k, 6 * k);
+    g.lineStyle(1, 0xd8d2a8).strokeRect(PLAZA.box.x0 - 6, PLAZA.box.y0 - 6, PLAZA.box.x1 - PLAZA.box.x0 + 12, PLAZA.box.y1 - PLAZA.box.y0 + 12);
+    this.fallaBox = PLAZA.box;
+    this.drawProps(g);
+    // el bus abajo, con la puerta
+    const by = PH - 40;
+    g.fillStyle(0x14101e).fillRoundedRect(60, by - 4, PW - 120, 40, 6);
+    g.fillStyle(0xe8e0c8).fillRoundedRect(62, by - 2, PW - 124, 36, 5);
+    for (let x = 76; x < PW - 80; x += 28) g.fillStyle(0x3a4a6a).fillRect(x, by + 4, 20, 12);
+    g.fillStyle(0xd93b3b).fillRect(62, by + 22, PW - 124, 3);
+    this.door = { ...PLAZA.door };
+    g.fillStyle(0x2a1a10).fillRect(this.door.x - 10, by - 2, 20, 36);
+    g.fillStyle(0xffcf3f).fillTriangle(this.door.x - 6, by - 16, this.door.x + 6, by - 16, this.door.x, by - 9);
     // Sara en la puerta, con la lista
-    this.stopSprites.sara = this.add.sprite(this.door.x + 20, by - 4, 'sara_mapa', standFrame('down')).setOrigin(0.5, 1);
+    this.stopSprites = {};
+    this.stopSprites.sara = this.add.sprite(this.door.x + 24, by - 2, 'sara_mapa', standFrame('down')).setOrigin(0.5, 1).setDepth(by);
     L.add(this.stopSprites.sara);
+    // los que se han bajado, cada uno en su sitio
+    const friends = this.aboard.filter((id) => id !== this.me);
+    const [lo, hi] = B.paradaAmigos;
+    const n = Math.min(friends.length, Phaser.Math.Between(lo, hi));
+    const plan = planStop(n, this.J.sitios, B);
+    this.outs = shuffle(friends).slice(0, n).map((id, i) => {
+      const sp = plan.spots[i];
+      const spr = this.add.sprite(sp.x, sp.y, `${id}_mapa`, standFrame(sp.dir || 'down')).setOrigin(0.5, 1).setDepth(sp.y);
+      L.add(spr);
+      const tag = this.add.image(sp.x, sp.y - 30, tinyText(this, charName(id))).setOrigin(0.5, 1).setDepth(8000);
+      L.add(tag);
+      this.stopSprites[id] = spr;
+      return { id, spr, tag, spot: sp, got: false };
+    });
+    this.line = []; // la fila detrás de ti, en orden
+    this.path = []; // tus últimas posiciones, para que la fila te siga
     this.stopMe = this.add.sprite(this.door.x, by - 6, `${this.me}_mapa`, standFrame('up')).setOrigin(0.5, 1);
     L.add(this.stopMe);
     this.pos = { x: this.door.x, y: by - 6 };
     this.dirMe = 'up';
-    // lo que te despista
-    const kinds = ['foto', 'churreria', ...(friends.length ? ['perdido', 'desconocido'] : [])];
-    this.ev = { kind: pick(kinds), done: false };
-    const E = this.J.eventos;
-    if (this.ev.kind === 'foto') {
-      this.ev.at = { x: fx, y: fy + 48 };
-      const m = this.add.graphics(); m.lineStyle(2, 0xffcf3f).strokeCircle(fx, fy + 44, 7); L.add(m);
-      this.ev.mark = m;
-    }
-    if (this.ev.kind === 'churreria') {
-      this.ev.at = { x: W - 46, y: 74 };
-      const c = this.add.graphics();
-      c.fillStyle(0x14101e).fillRect(W - 72, 34, 52, 34);
-      c.fillStyle(0xf4ead5).fillRect(W - 70, 36, 48, 30);
-      for (let i = 0; i < 4; i++) c.fillStyle(0xd93b3b).fillRect(W - 70 + i * 12, 36, 6, 8);
-      c.fillStyle(0xc98a3a).fillCircle(W - 56, 56, 4).fillCircle(W - 44, 58, 4).fillCircle(W - 34, 55, 4);
-      L.add(c);
-    }
-    if (this.ev.kind === 'perdido' || this.ev.kind === 'desconocido') {
-      const who = pick(friends);
-      this.ev.who = who;
-      const s = this.stopSprites[who];
-      const corner = this.ev.kind === 'perdido' ? pick([{ x: 26, y: 54 }, { x: W - 26, y: 54 }, { x: 26, y: H * 0.55 }]) : { x: W - 50, y: Math.round(H * 0.32) };
-      s.setPosition(corner.x, corner.y);
-      this.ev.at = corner;
-      if (this.ev.kind === 'desconocido') {
-        const st = this.add.sprite(corner.x + 16, corner.y, 'santi_mapa', standFrame('left')).setOrigin(0.5, 1).setTint(0x9aa0ff);
-        L.add(st);
-        this.ev.stranger = st;
-      }
-    }
-    this.remaining = this.B.paradaSegundos * 1000;
+    // flechas en el borde hacia los que faltan (y hacia el bus)
+    this.arrows = this.add.graphics().setScrollFactor(0).setDepth(9400);
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, PW, PH);
+    cam.startFollow(this.stopMe, true, 0.2, 0.2);
+    this.remaining = plan.secs * 1000;
     this.honked = false;
     this.t = 0;
-    const evText = this.ev.kind === 'perdido' || this.ev.kind === 'desconocido' ? fmt(E[this.ev.kind], { name: charName(this.ev.who) }) : E[this.ev.kind];
-    this.say(this.me, evText, { wait: 2600 });
-    if (this.ev.kind === 'desconocido') this.say(this.ev.who, this.J.desconocidoLinea, { wait: 2600 });
+    this.say(this.me, n ? fmt(this.J.bajan, { n, t: plan.secs }) : fmt(this.J.bajanNadie, { t: plan.secs }), { wait: 2600 });
     this.updateHud();
+  }
+
+  // decorado de los sitios: puestos, ninots, la charanga...
+  drawProps(g) {
+    const P = PLAZA.props;
+    // churrería
+    const c = P.churreria;
+    g.fillStyle(0x14101e).fillRect(c.x - 34, c.y - 30, 68, 34);
+    g.fillStyle(0xf4ead5).fillRect(c.x - 32, c.y - 28, 64, 30);
+    for (let i = 0; i < 6; i++) g.fillStyle(0xd93b3b).fillRect(c.x - 32 + i * 11, c.y - 28, 6, 8);
+    g.fillStyle(0xc98a3a).fillCircle(c.x - 14, c.y - 6, 4).fillCircle(c.x, c.y - 4, 4).fillCircle(c.x + 12, c.y - 7, 4);
+    // puesto de petardos
+    const p = P.petardos;
+    g.fillStyle(0x14101e).fillRect(p.x - 30, p.y - 30, 60, 34);
+    g.fillStyle(0x3d6fd6).fillRect(p.x - 28, p.y - 28, 56, 30);
+    g.fillStyle(0xffcf3f).fillRect(p.x - 28, p.y - 28, 56, 6);
+    for (let i = 0; i < 5; i++) g.fillStyle(0xd93b3b).fillRect(p.x - 22 + i * 10, p.y - 14, 4, 12);
+    // la barra del casal
+    const b = P.barra;
+    g.fillStyle(0x14101e).fillRect(b.x - 48, b.y - 26, 96, 30);
+    g.fillStyle(0x8a5a2a).fillRect(b.x - 46, b.y - 24, 92, 26);
+    for (let i = 0; i < 6; i++) g.fillStyle(0xf4ead5).fillRect(b.x - 40 + i * 15, b.y - 32, 5, 8);
+    // ninots sueltos al lado de la falla
+    P.ninots.forEach(([x, y], i) => {
+      g.fillStyle(0x14101e).fillRect(x - 6, y - 22, 12, 22);
+      g.fillStyle([0xffcf3f, 0x3ab0d9, 0xd94a8a][i % 3]).fillRect(x - 5, y - 21, 10, 13);
+      g.fillStyle(0xf2c28b).fillCircle(x, y - 26, 6);
+      g.fillStyle(0x14101e).fillCircle(x - 2, y - 27, 1).fillCircle(x + 2, y - 27, 1);
+    });
+    // la charanga
+    P.charanga.forEach(([x, y], i) => {
+      g.fillStyle(0x14101e).fillRect(x - 5, y - 20, 10, 20);
+      g.fillStyle(0x2a4fa8).fillRect(x - 4, y - 19, 8, 12);
+      g.fillStyle(0xf2c28b).fillCircle(x, y - 24, 5);
+      g.fillStyle(0xffcf3f).fillRect(x + 4, y - 16, 8, 3).fillCircle(x + 13, y - 15, 3 + (i % 2));
+    });
   }
 
   near(p, d = 18) { return p && Math.abs(this.pos.x - p.x) < d && Math.abs(this.pos.y - p.y) < d; }
@@ -469,7 +571,7 @@ export default class BusScene extends Phaser.Scene {
     this.t += delta;
     this.remaining -= delta;
     const secs = Math.max(0, Math.ceil(this.remaining / 1000));
-    this.hud2.setText(`${secs} s`).setColor(secs <= this.B.pitaQuedan ? '#ff5a5a' : COLORS.ink);
+    this.hud2.setText(`${fmt(this.J.fila, { n: this.line.length, t: this.outs.length })}  ${secs} s`).setColor(secs <= this.B.pitaQuedan ? '#ff5a5a' : COLORS.ink);
     if (!this.honked && secs <= this.B.pitaQuedan) {
       this.honked = true;
       this.bubbles.clear();
@@ -480,13 +582,18 @@ export default class BusScene extends Phaser.Scene {
     if (this.remaining <= 0) { this.leftBehind(); return; }
     // andar
     const dir = input.heldDir();
-    const sp = 70 * delta / 1000;
+    const sp = this.B.paradaVelocidad * delta / 1000;
     if (dir) {
       const d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
-      const nx = Phaser.Math.Clamp(this.pos.x + d[0] * sp, 10, W - 10);
-      const ny = Phaser.Math.Clamp(this.pos.y + d[1] * sp, 40, H - 36);
+      const nx = Phaser.Math.Clamp(this.pos.x + d[0] * sp, 10, PLAZA.w - 10);
+      const ny = Phaser.Math.Clamp(this.pos.y + d[1] * sp, 44, PLAZA.h - 46);
       const fb = this.fallaBox;
-      if (!(nx > fb.x0 && nx < fb.x1 && ny > fb.y0 && ny < fb.y1)) { this.pos.x = nx; this.pos.y = ny; }
+      if (!(nx > fb.x0 && nx < fb.x1 && ny > fb.y0 && ny < fb.y1)) {
+        const moved = Math.hypot(nx - this.pos.x, ny - this.pos.y);
+        this.pos.x = nx; this.pos.y = ny;
+        if (moved > 0) this.path.unshift({ x: nx, y: ny, dir });
+        if (this.path.length > 600) this.path.length = 600;
+      }
       if (this.dirMe !== dir || !this.stopMe.anims.isPlaying) this.stopMe.play(`${this.me}_andar_${dir}`, true);
       this.dirMe = dir;
     } else {
@@ -494,43 +601,56 @@ export default class BusScene extends Phaser.Scene {
     }
     this.stopMe.setPosition(Math.round(this.pos.x), Math.round(this.pos.y));
     this.stopMe.setDepth(this.pos.y);
-    // el que has rescatado te sigue
-    if (this.ev.following) {
-      const s = this.stopSprites[this.ev.who];
-      s.x = Phaser.Math.Linear(s.x, this.pos.x - 14, 0.08);
-      s.y = Phaser.Math.Linear(s.y, this.pos.y + 2, 0.08);
-      s.setDepth(s.y);
-    }
-    if (!input.a) {
-      if (this.near(this.door, 12) && this.dirMe === 'down') this.board();
-      return;
-    }
-    // A: lo de la parada, o subir
-    const E = this.ev;
-    if (this.near(this.door, 16)) { this.board(); return; }
-    if (E.done) return;
-    if (E.kind === 'foto' && this.near(E.at, 16)) {
-      E.done = true; E.mark?.destroy();
-      this.cameras.main.flash(200, 255, 255, 255);
+    // tocar a uno: a la fila
+    this.outs.forEach((o) => {
+      if (o.got || !this.near({ x: o.spr.x, y: o.spr.y }, 14)) return;
+      o.got = true;
+      o.tag.destroy();
+      this.line.push(o);
       sfx.confirm();
-      this.say(this.me, this.J.fotoHecha);
-    } else if (E.kind === 'churreria' && this.near(E.at, 22)) {
-      E.done = true; this.res.bunuelos = true;
-      sfx.confirm();
-      this.say(this.me, this.J['buñuelos']);
-    } else if ((E.kind === 'perdido' || E.kind === 'desconocido') && this.near(E.at, 20)) {
-      E.done = true; E.following = true;
-      sfx.confirm();
-      this.say(this.me, fmt(this.J.buscado, { name: charName(E.who) }));
-    }
+      this.say(o.id, pick(this.J.sitios[o.spot.kind].voy));
+    });
+    // la fila te sigue por donde has pasado
+    const GAP = 7; // pasos del camino entre uno y otro (unos 14 px)
+    this.line.forEach((o, i) => {
+      const p = this.path[Math.min(this.path.length - 1, (i + 1) * GAP)];
+      if (!p) return;
+      const moving = !!dir;
+      o.spr.setPosition(Math.round(p.x), Math.round(p.y)).setDepth(p.y);
+      if (moving) { if (!o.spr.anims.isPlaying || o.dir !== p.dir) o.spr.play(`${o.id}_andar_${p.dir}`, true); }
+      else o.spr.stop().setFrame(standFrame(p.dir));
+      o.dir = p.dir;
+    });
+    this.drawArrows();
+    if (this.near(this.door, 14) && (input.a || this.dirMe === 'down')) { input.consume(); this.board(); }
+  }
+
+  // flechas en el borde de la pantalla hacia los que siguen en su sitio, y hacia la puerta si llevas a alguien
+  drawArrows() {
+    const a = this.arrows.clear();
+    const cam = this.cameras.main;
+    const targets = this.outs.filter((o) => !o.got).map((o) => ({ x: o.spr.x, y: o.spr.y - 12, c: 0xffcf3f }));
+    targets.push({ x: this.door.x, y: this.door.y, c: 0x5ad45a });
+    targets.forEach(({ x, y, c }) => {
+      const sx = x - cam.scrollX, sy = y - cam.scrollY;
+      if (sx > 6 && sx < W - 6 && sy > 18 && sy < H - 6) return;
+      const cx = Phaser.Math.Clamp(sx, 10, W - 10), cy = Phaser.Math.Clamp(sy, 24, H - 10);
+      const ang = Math.atan2(sy - cy, sx - cx) || Math.atan2(sy - H / 2, sx - W / 2);
+      const p = (r, t) => [cx + Math.cos(ang + t) * r, cy + Math.sin(ang + t) * r];
+      const [x1, y1] = p(7, 0), [x2, y2] = p(6, 2.4), [x3, y3] = p(6, -2.4);
+      a.fillStyle(0x14101e).fillTriangle(x1 + 1, y1 + 1, x2 + 1, y2 + 1, x3 + 1, y3 + 1);
+      a.fillStyle(c).fillTriangle(x1, y1, x2, y2, x3, y3);
+    });
   }
 
   board() {
     if (this.phase !== 'stop') return;
     this.phase = 'boarding';
     this.res.paradas++;
-    const E = this.ev;
-    const missing = (E.kind === 'perdido' || E.kind === 'desconocido') && !E.following ? [E.who] : [];
+    this.arrows.clear();
+    const missing = this.outs.filter((o) => !o.got).map((o) => o.id);
+    this.res.recogidos += this.line.length;
+    if (this.outs.length && !missing.length) this.res.todos++;
     missing.forEach((id) => {
       this.res.stranded.push(id);
       this.aboard = this.aboard.filter((x) => x !== id);
@@ -541,17 +661,28 @@ export default class BusScene extends Phaser.Scene {
     this.bubbles.clear();
     const C = this.F.saraCuenta;
     this.say('sara', missing.length ? fmt(C.faltan, { n: missing.length }) : C.todos, { big: true, wait: 1500 });
-    missing.forEach((id) => this.say('sara', fmt(this.J.tierra, { name: charName(id) }), { wait: 1500 }));
+    missing.forEach((id) => this.say('sara', fmt(this.J.tierra, { name: charName(id) }), { wait: 1300 }));
     sfx.page();
-    this.time.delayedCall(missing.length ? 3100 : 1600, () => {
+    this.time.delayedCall(1600 + missing.length * 1300, () => {
+      this.leaveStop();
       this.bubbles.clear();
       this.leg++;
       this.startRide();
     });
   }
 
+  // vuelta a la cámara fija del bus
+  leaveStop() {
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.removeBounds();
+    cam.setScroll(0, 0);
+    this.arrows?.clear();
+  }
+
   leftBehind() {
     this.phase = 'left';
+    this.arrows?.clear();
     this.bubbles.clear();
     this.res.leftIdx = this.leg;
     this.stopMe.stop();

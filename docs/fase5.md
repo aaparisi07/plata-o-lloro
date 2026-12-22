@@ -97,8 +97,9 @@ En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
 - **Vais TODOS**, los 10 y Félix también. Se quitan los bizums de Gregor, la frase de Félix "no voy" y la condición de tenerlos reclutados.
 - Gregor solo da la orden de preparar las 3 garrafas.
 - La regla de las 23:00 pasa a ser una **cuenta atrás de 3 minutos reales** para preparar el agua de Valencia y llegar a la falla antes de que salga el bus.
-- Lo demás igual: lista de Sara, comentarios, la promesa de Juan, la guerra de cosas y las 3 paradas.
-- **Récord:** puntuación final (vasos que quedan + impactos en la guerra − veces que te pillan + paradas completadas).
+- Lo demás igual: lista de Sara, comentarios, la promesa de Juan y la guerra de cosas.
+- **Paradas (cambio):** en cada una se bajan entre 3 y 5 del grupo y se reparten por la plaza (foto con la falla, churrería, un desconocido, los ninots, petardos, la charanga, la barra del casal). Hay que recogerlos (al tocarlos se ponen en fila detrás de ti) y volver al bus en una cuenta atrás de 40-45 s que va justa: recogerlos a todos solo sale yendo muy fino. Detalle en `docs/misiones-falla.md`, 2.3.
+- **Récord:** puntuación final = vasos que quedan + impactos en la guerra − veces que te pillan + **2 por cada amigo que subes** en las paradas + **5 por cada parada en la que los subes a todos** (`balance.json > falla`: `puntosAmigo`, `bonusTodos`). Antes sumaba 1 por parada completada; los récords guardados con la cuenta vieja se quedan como están.
 
 ### 5.2 Carrera de Mario Kart (nuevo)
 > **QUITADA del menú de MINIJUEGOS y de los récords:** los obstáculos eran muy difíciles de esquivar. `KartScene` y sus datos (`modos.json > kart`, `minijuegos.json > kart` y `disfraces`) siguen en el código solo porque el modo HISTORIA la usa para el karting de Asturias, sin flotador ni trampas. Lo de abajo queda como referencia.

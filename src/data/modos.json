@@ -53,7 +53,7 @@
     "camas": "{a}-{b} en camas.",
     "gana": "Gana {name}.",
     "movil": "Móvil",
-    "busPuntos": "Vasos {v} + impactos {i} − pillado {c} + paradas {p} = {n} puntos",
+    "busPuntos": "Vasos {v} + impactos {i} − pillado {c} + amigos {a} + todos {b} = {n} puntos",
     "salir": "Salir al menú",
     "seguir": "Seguir",
     "pausa": "¿Qué haces?"

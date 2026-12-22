@@ -281,16 +281,18 @@
       "parada": "PARADA: {x}",
       "volver": "Vuelve a la puerta del bus",
       "pita": "¡PIIIII!",
-      "eventos": {
-        "foto": "¡Foto con la falla! Ponte delante y pulsa A.",
-        "perdido": "¿Y {name}? Se ha perdido. Ve a buscarle.",
-        "churreria": "Una churrería. Huele a buñuelos.",
-        "desconocido": "{name} está hablando con un desconocido. Sácale de ahí."
+      "bajan": "¡Se han bajado {n}! Recógelos y al bus en {t} s.",
+      "bajanNadie": "Estiro las piernas y al bus. {t} s.",
+      "fila": "FILA {n}/{t}",
+      "sitios": {
+        "foto": { "texto": "haciéndose una foto con la falla", "voy": ["¡Espera, que salgo con los ojos cerrados!", "Una más y voy. ¡Patata!"] },
+        "churreria": { "texto": "en la churrería", "voy": ["Me llevo los buñuelos, ¿eh?", "¡Que me los acaban de hacer!"] },
+        "desconocido": { "texto": "hablando con un desconocido", "voy": ["...y por eso el que más sabe de fallas soy yo. ¡Voy!", "Te dejo, que me deja el bus."] },
+        "ninots": { "texto": "mirando los ninots", "voy": ["Ese ninot es clavado a Villa.", "¡Voy, voy! Qué arte tienen."] },
+        "petardos": { "texto": "comprando petardos", "voy": ["Me llevo una caja de trons para luego.", "¡Que me tenían que dar el cambio!"] },
+        "charanga": { "texto": "siguiendo a la charanga", "voy": ["¡Pero si estaba bailando!", "Pa-ra-pa-pa... ¡voy!"] },
+        "barra": { "texto": "pidiendo en la barra del casal", "voy": ["Me lo llevo en vaso de plástico.", "¡Que ya me lo estaban poniendo!"] }
       },
-      "fotoHecha": "¡Patata! Foto con la falla.",
-      "buscado": "¡Vamos, {name}, que nos deja el bus!",
-      "desconocidoLinea": "...y entonces le dije que el que más sabe de fallas soy yo.",
-      "buñuelos": "Buñuelos de calabaza. Moral alta para el próximo combate.",
       "tierra": "{name} se ha quedado en tierra.",
       "tierraVuelve": [
         [
