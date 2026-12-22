@@ -25,3 +25,17 @@ Generados con `tiles.py`. Índices de izquierda a derecha: 0-2 césped (3 varian
 
 ## Piscina (16×16) — `public/assets/tiles/piscina_tiles.png`
 Hecha a mano en `tiles.py` (la de la IA salía torcida y no encajaba en la cuadrícula). Índices: 0-1 agua (2 fases para animar), 2-3 agua pegada al borde de arriba (con sombra, 2 fases), 4 escalera (con transparencia, va encima del agua). El borde de la piscina es el tile 4 de chalet_tiles (piedra). La piscina se monta en L con estos tiles; el agua no se puede pisar.
+
+## Objetos — `public/assets/objetos/`
+Recortados de una hoja de Copilot y reducidos a escala 0,12 (los edificios van a 0,144). Fondo transparente; se colocan apoyados por abajo.
+
+| Archivo | Tamaño |
+|---|---|
+| mesa_sombrilla.png | 37×47 (mesa de terraza del chalet, donde espera Juan) |
+| tumbonas.png | 39×28 |
+| barbacoa.png | 35×44 |
+| futbolin.png | 41×38 (el futbolín del chalet) |
+| arbol.png | 32×43 |
+| seto.png | 37×22 |
+
+`chalet_maqueta.png` es una maqueta de referencia de cómo montar la zona 1 (Chalet de Juan): muro blanco alrededor, casa arriba, terraza de terracota abajo a la izquierda con la mesa, barbacoa y futbolín, piscina en L abajo a la derecha con tumbonas.
