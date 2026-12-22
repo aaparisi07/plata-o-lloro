@@ -113,6 +113,8 @@ export function avSfx(k, v = 1) {
 export function temaDeMapa(id) {
   const P = A().porMapa;
   if (P[id]) return P[id];
+  const pre = Object.keys(P).find((k) => id.startsWith(`${k}_`)); // centro_paterna → centro
+  if (pre) return P[pre];
   const def = AV.mapas.mapas[id];
   if (def?.musica) return def.musica;
   return /^ruta/.test(id) ? A().ruta : A().pueblo;

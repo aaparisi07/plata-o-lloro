@@ -564,7 +564,8 @@ function repartirExp(b, ev) {
   const luchan = [...b.participantes].filter((i) => vivo(b.equipo[i]));
   b.equipo.forEach((m, i) => {
     if (!vivo(m) || m.nivel >= R().exp.nivelMax) return;
-    const n = luchan.includes(i) ? Math.floor(total / luchan.length) : Math.floor(total * b.resto);
+    // expX: los bichos de intercambio suben más rápido (×1,5)
+    const n = Math.floor((luchan.includes(i) ? total / luchan.length : total * b.resto) * (m.expX || 1));
     if (n <= 0) return;
     const sube = ganarExp(m, n);
     m.subioEnCombate = m.subioEnCombate || sube.length > 0;

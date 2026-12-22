@@ -5,9 +5,9 @@ import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { standFrame } from '../BootScene.js';
 import { readMap } from '../../systems/avmapa.js';
-import { crearBicho, especie } from '../../systems/bichos.js';
+import { crearBicho, especie, nombreDe } from '../../systems/bichos.js';
 import {
-  av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo,
+  av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo, visto, capturado,
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
@@ -19,6 +19,8 @@ import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 // (encuentros.json) y los entrenadores te retan si te ven. El gimnasio de Marz está a oscuras (sección 6).
 const T = 16;
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+// fines de semana del reloj del móvil (Fran y Sara en la falla). Para probar: ?finde=1
+const esFinde = () => [0, 6].includes(new Date().getDay()) || new URLSearchParams(location.search).get('finde') === '1';
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const footX = (x) => x * T + T / 2;
 const footY = (y) => y * T + T - 2;
@@ -42,7 +44,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // y las antorchas del gimnasio, ya destruidas, petaba en cada frame y la pantalla se quedaba en negro.
     Object.assign(this, {
       busy: false, enCombate: false, walk: null, walked: false, dark: null, torches: [], enciende: null, maquina: null,
-      bPend: false, marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null, entradas: [], camExtra: 0, camTween: null,
+      bPend: false, quieto: 0, zz: null, luces: null, bici: null, marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null, entradas: [], camExtra: 0, camTween: null,
     });
   }
 
@@ -59,12 +61,13 @@ export default class AvWorldScene extends Phaser.Scene {
       const [x, y, d] = def.inicio || [Math.floor(this.M.W / 2), this.M.H - 2, 'up'];
       Object.assign(av, { x, y, dir: d });
     }
-    this.cameras.main.setBackgroundColor('#000000');
+    // mapas de fuera más bajos que la pantalla (Ruta 2): lo que sobra, verde de pinar en vez de negro
+    this.cameras.main.setBackgroundColor(def.exterior && !def.oscuro ? '#3b6b2e' : '#000000');
     this.cameras.main.fadeIn(220, 0, 0, 0);
     music(temaDeMapa(av.mapa));
     this.drawMap();
     this.buildActors();
-    this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${prota()}`, standFrame(av.dir)).setOrigin(0.5, 1);
+    this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${this.protaKey()}`, standFrame(av.dir)).setOrigin(0.5, 1);
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -81,6 +84,12 @@ export default class AvWorldScene extends Phaser.Scene {
     this.globoHud = this.add.image(W - 7, 7, 'av_globo').setScrollFactor(0).setDepth(9903);
     this.grupoT = 0;
     this.revisarGrupo(true);
+    // botón de la Valenbisi (cuando la tienes y estás fuera)
+    if (flag('valenbisi') && def.exterior) {
+      this.bici = this.add.image(W - 36, 16, 'objetos/items/valenbisi').setScrollFactor(0).setDepth(9902).setScale(0.6).setInteractive({ useHandCursor: true });
+      this.bici.on('pointerdown', () => { if (this.busy || this.walk) return; av.flags.valenbisiOn = !flag('valenbisiOn'); sfx.confirm(); this.ponerBici(); });
+      this.ponerBici();
+    }
     const brillan = [...av.equipo, ...av.trastero].filter((m) => m.brillante).map((m) => m.id);
     if (brillan.length) cargarBrillantes(this, brillan);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
@@ -106,6 +115,13 @@ export default class AvWorldScene extends Phaser.Scene {
             ctx.drawImage(src(c.t), f * T, 0, T, 8, x * T, y * T, T, 8);
             ctx.drawImage(src(c.t), f * T, 3, T, 8, x * T, y * T + 8, T, 8);
           } else ctx.drawImage(src(c.t), f * T, 0, T, T, x * T, y * T, T, T);
+          // alfombras del gimnasio de Félix y lo que vaya pintado encima del suelo
+          if (c.sobre && this.textures.exists(c.sobre)) {
+            const im = this.textures.get(c.sobre).getSourceImage();
+            ctx.drawImage(im, x * T + Math.floor((T - im.width) / 2), y * T + Math.floor((T - im.height) / 2));
+          }
+          // bancal: borde de tierra con sombra abajo (se salta hacia abajo)
+          if (c.bancal) { ctx.fillStyle = 'rgba(70,40,20,0.85)'; ctx.fillRect(x * T, y * T + T - 5, T, 5); ctx.fillStyle = 'rgba(20,16,30,0.35)'; ctx.fillRect(x * T, y * T + T - 2, T, 2); }
           if (c.pared && c.t !== 'interior' && y < M.H - 1 && !M.cell(x, y + 1).pared) { ctx.fillStyle = 'rgba(20,16,30,0.45)'; ctx.fillRect(x * T, y * T + T - 4, T, 4); }
         }
       }
@@ -228,7 +244,10 @@ export default class AvWorldScene extends Phaser.Scene {
       this.actors.push(a);
       return a;
     };
+    const finde = esFinde();
     for (const n of this.def.npcs || []) {
+      if (n.finde && !finde) continue;
+      if (n.sin_finde && finde) continue;
       if (n.si && !flag(n.si)) continue;
       if (n.si_no && flag(n.si_no)) continue;
       let { x, y } = n;
@@ -245,6 +264,12 @@ export default class AvWorldScene extends Phaser.Scene {
       if (av.flags[`cogido_${o.id}`]) continue;
       const sprite = this.add.sprite(o.x * T + T / 2, (o.y + 1) * T, 'an_objeto_suelo', 0).setOrigin(0.5, 1).play('objeto_suelo');
       this.actors.push({ kind: 'item', def: o, x: o.x, y: o.y, sprite });
+    }
+    // rocas que se empujan (cuevas de Paterna): se quedan donde las dejas
+    for (const r of this.def.rocas || []) {
+      const [x, y] = av.flags[`roca_${r.id}`] || [r.x, r.y];
+      const sprite = this.add.image(footX(x), (y + 1) * T, 'exterior/roca_empujable').setOrigin(0.5, 1);
+      this.actors.push({ kind: 'roca', def: r, x, y, sprite });
     }
     // Marz en su gimnasio
     if (this.def.marz) {
@@ -272,6 +297,7 @@ export default class AvWorldScene extends Phaser.Scene {
   sortDepths() {
     this.player.setDepth(this.player.y);
     this.actors.forEach((a) => a.sprite?.setDepth(a.sprite.y));
+    if (this.zz) this.zz.setPosition(this.player.x + 8, this.player.y - 30);
   }
 
   banner() {
@@ -336,6 +362,12 @@ export default class AvWorldScene extends Phaser.Scene {
 
   setupDark() {
     this.dark = this.add.renderTexture(0, 0, W, H).setOrigin(0).setScrollFactor(0).setDepth(9000);
+    if (this.def.oscuro === 'cueva') {
+      // cuevas: medio a oscuras, con tu luz y la de los faroles
+      this.luces = this.def.luces || [];
+      if (!flag('cuevaVista')) { setFlag('cuevaVista'); this.time.delayedCall(300, () => this.talk(U.cueva.entrar)); }
+      return;
+    }
     // antorchas: apagadas o encendidas según el tramo
     this.torches = (this.def.antorchas || []).map(([x, y, k]) => ({ x, y, k,
       img: this.add.image(x * T + 8, (y + 1) * T, 'interiores/marz_antorcha').setOrigin(0.5, 1).setDepth((y + 1) * T - 1) }));
@@ -344,6 +376,14 @@ export default class AvWorldScene extends Phaser.Scene {
 
   updateDark(time) {
     if (!this.dark) return;
+    if (this.luces) {
+      const cam = this.cameras.main;
+      const sx = (wx) => wx - cam.worldView.x, sy = (wy) => wy - cam.worldView.y;
+      this.dark.clear().fill(0x05030a, 0.82);
+      this.dark.erase('av_luz44', sx(this.player.x) - 44, sy(this.player.y - 10) - 44);
+      for (const [x, y] of this.luces) this.dark.erase('av_luz44', sx(x * T + 8) - 44, sy(y * T - 4) - 44);
+      return;
+    }
     const lights = av.gimnasio >= 3;
     const lit = (this.def.antorchas || []).filter(([, , k]) => lights || k === Math.min(av.gimnasio, 2));
     for (const t of this.torches) {
@@ -390,11 +430,47 @@ export default class AvWorldScene extends Phaser.Scene {
     if (door) { this.useDoor(door); return; }
     const [dx, dy] = DELTA[dir];
     const nx = av.x + dx, ny = av.y + dy;
+    this.quieto = 0;
+    // bancal: se salta hacia abajo, dos casillas
+    if (dir === 'down' && this.M.cell(nx, ny)?.bancal && !this.solidAt(nx, ny + 1)) { this.saltar(nx, ny + 1); return; }
+    // roca: se empuja si detrás hay sitio
+    const roca = this.actors.find((a) => a.kind === 'roca' && a.x === nx && a.y === ny);
+    if (roca) { this.empujar(roca, dx, dy); return; }
     if (this.solidAt(nx, ny)) { sfx.bump(); return; }
     this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0 };
     av.x = nx; av.y = ny;
-    this.player.play(`av_${prota()}_andar_${dir}`, true);
+    this.player.play(`av_${this.protaKey()}_andar_${dir}`, true);
     this.player.anims.timeScale = AV.reglas.pasos.msPorCasilla / this.msPaso();
+  }
+
+  // hoja del prota: andando o en la Valenbisi (solo fuera)
+  protaKey() { return flag('valenbisiOn') && this.def.exterior ? `${prota()}_bici` : prota(); }
+
+  ponerBici() {
+    const k = `av_${this.protaKey()}`;
+    if (this.player.texture.key !== k) this.player.setTexture(k, standFrame(av.dir));
+    this.bici?.setAlpha(flag('valenbisiOn') ? 1 : 0.55);
+  }
+
+  saltar(x, y) {
+    this.busy = true;
+    avSfx('bancal');
+    const fy = this.player.y;
+    av.x = x; av.y = y;
+    this.player.setFrame(standFrame('down'));
+    this.tweens.add({ targets: this.player, x: footX(x), duration: 360 });
+    this.tweens.add({ targets: this.player, y: { from: fy, to: fy - 12 }, duration: 140, ease: 'Sine.easeOut', yoyo: false,
+      onComplete: () => this.tweens.add({ targets: this.player, y: footY(y), duration: 220, ease: 'Sine.easeIn', onComplete: () => { this.busy = false; this.sortDepths(); this.walked = true; this.after(); this.walked = false; } }) });
+  }
+
+  empujar(r, dx, dy) {
+    const tx = r.x + dx, ty = r.y + dy;
+    if (this.solidAt(tx, ty) || (this.def.puertas || []).some((q) => q.x === tx && q.y === ty)) { sfx.bump(); return; }
+    r.x = tx; r.y = ty;
+    av.flags[`roca_${r.def.id}`] = [tx, ty];
+    avSfx('choque');
+    this.busy = true;
+    this.tweens.add({ targets: r.sprite, x: footX(tx), y: (ty + 1) * T, duration: 260, onComplete: () => { this.busy = false; this.sortDepths(); } });
   }
 
   async useDoor(p) {
@@ -410,6 +486,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await new Promise((r) => { d.once('animationcomplete', r); d.play('puerta'); });
     }
     Object.assign(av, { mapa: p.a, x: p.ax, y: p.ay, dir: p.dirLlegada || av.dir });
+    // al entrar en un edificio te bajas de la bici
+    if (!dest.exterior) av.flags.valenbisiOn = false;
     // se guarda solo al entrar en un edificio
     if (!dest.exterior) guardar();
     this.cameras.main.fadeOut(180, 0, 0, 0);
@@ -426,6 +504,9 @@ export default class AvWorldScene extends Phaser.Scene {
       if (e.medalla && !tieneMedalla(e.medalla)) continue;
       if (e.accion === 'sinBicho') { this.pushBack(U.eventos.sinBicho); return; }
       if (e.accion === 'fredy2') { this.fredy2(); return; }
+      if (e.accion === 'fredy') { this.fredyEvento(e.id); return; }
+      if (e.accion === 'teamVisto') { this.teamVisto(); return; }
+      if (e.accion === 'agujero') { this.caer(e); return; }
     }
     // Fredy te espera en la puerta del casal
     if (av.mapa === 'marxalenes' && flag('fredyPorta')) {
@@ -433,11 +514,15 @@ export default class AvWorldScene extends Phaser.Scene {
       if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
     }
     if (this.checkTrainers()) return;
+    // sofás-trampa del gimnasio de Félix: te sientas solo y pierdes 2 s (cuentan como quieto)
+    if ((this.def.trampas || []).some(([x, y]) => x === av.x && y === av.y) && this.walked) { this.sentarse(); return; }
     // hierba alta (se mueve al pisarla)
     const g = this.M.grass[av.y * this.M.W + av.x];
     if (g && this.walked) {
-      const h = this.add.sprite(av.x * T, (av.y + 1) * T, 'an_hierba_pisada', 0).setOrigin(0, 1).setDepth(this.player.depth + 1);
-      h.play('hierba_pisada').once('animationcomplete', () => h.destroy());
+      if (!this.M.cell(av.x, av.y).oculta) {
+        const h = this.add.sprite(av.x * T, (av.y + 1) * T, 'an_hierba_pisada', 0).setOrigin(0, 1).setDepth(this.player.depth + 1);
+        h.play('hierba_pisada').once('animationcomplete', () => h.destroy());
+      }
       const Z = AV.encuentros[av.mapa]?.[g];
       if (Z && Math.random() < Z.prob) this.wild(Z);
     }
@@ -523,8 +608,13 @@ export default class AvWorldScene extends Phaser.Scene {
       this.trainerBattle(a);
       return;
     }
+    if (a.kind === 'roca') { await this.talk([['', U.cueva.roca]]); return; }
     const n = a.def;
     if (n.accion === 'curar') { await this.cis(); return; }
+    if (n.accion === 'nerea') { await this.nerea(); return; }
+    if (n.accion === 'intercambioFalla') { await this.intercambioFalla(); return; }
+    if (n.accion === 'felixSofa') { await this.felixSofa(a); return; }
+    if (n.accion === 'felixLider') { await this.felixLider(a); return; }
     if (n.accion === 'trastero') { this.overlay('AvTrastero', {}); return; }
     if (n.accion === 'tienda') {
       await say(this, U.tienda.hola);
@@ -584,7 +674,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const r = await say1(this, C.pregunta, {}, [C.si, C.no], 'CIS');
     if (r === 0) {
       curarTodo();
-      av.centro = { mapa: 'centro' };
+      av.centro = { mapa: AV.mapas.mapas[av.mapa]?.respawn ? av.mapa : 'centro' };
       guardar(); // autoguardado al curar
       await this.maquinaCurar();
       await new Promise((res) => this.time.delayedCall(400, res));
@@ -639,6 +729,170 @@ export default class AvWorldScene extends Phaser.Scene {
     this.retrato('fredy', true);
     await say(this, U.fredy2.llega);
     this.battle({ tipo: 'entrenador', id: 'fredy2' });
+  }
+
+  // Fredy baja desde def.fredy hasta ponerse delante de ti (Ruta 1: fredy2, Burjassot: fredy3)
+  async fredyEvento(id) {
+    this.busy = true;
+    const F = this.def.fredy;
+    const s = this.add.sprite(footX(F.x), footY(F.y), 'av_fredy', standFrame('down')).setOrigin(0.5, 1).setDepth(footY(F.y));
+    this.exclaim(s);
+    await new Promise((r) => this.time.delayedCall(500, r));
+    const ty = av.y - 1;
+    s.play('av_fredy_andar_down');
+    await new Promise((r) => this.tweens.add({ targets: s, x: footX(av.x), y: footY(ty), duration: 120 * Math.max(1, ty - F.y), onComplete: r }));
+    s.stop().setFrame(standFrame('down'));
+    av.dir = 'up';
+    this.player.setFrame(standFrame('up'));
+    this.retrato('fredy', true);
+    await say(this, U[id].llega);
+    this.battle({ tipo: 'entrenador', id });
+  }
+
+  // Burjassot: el chaval llora, el recluta del Team Visto baja del campus y te reta (docs/aventura-historia.md, acto 1)
+  async teamVisto() {
+    this.busy = true;
+    music('team_visto');
+    const chaval = this.actors.find((a) => a.def?.id === 'xiquetPetardet');
+    const rec = this.actors.find((a) => a.def?.id === 'reclutaBurj');
+    if (chaval) { this.face(chaval); this.retrato('clase_chaval'); await say(this, U.visto.llora); this.quitarRetrato(); }
+    if (rec) {
+      this.exclaim(rec.sprite);
+      await new Promise((r) => this.time.delayedCall(500, r));
+      const ty = av.y - 1;
+      rec.sprite.play('av_clase_recluta_visto_andar_down');
+      await new Promise((r) => this.tweens.add({ targets: rec.sprite, x: footX(av.x), y: footY(ty), duration: 130 * Math.max(1, ty - rec.y), onComplete: r }));
+      rec.sprite.stop().setFrame(standFrame('down'));
+      Object.assign(rec, { x: av.x, y: ty });
+    }
+    av.dir = 'up';
+    this.player.setFrame(standFrame('up'));
+    this.retrato('clase_recluta_visto', true);
+    await say(this, U.visto.baja);
+    await say(this, [['RECLUTA', U.entrenadores.recluta_burjassot.reto]]);
+    this.battle({ tipo: 'entrenador', id: 'recluta_burjassot' });
+  }
+
+  // agujero de la cueva: te caes a la sala de abajo
+  caer(e) {
+    this.busy = true;
+    avSfx('bancal');
+    this.tweens.add({ targets: this.player, scale: 0.2, alpha: 0, duration: 380, onComplete: () => {
+      Object.assign(av, { mapa: e.a, x: e.ax, y: e.ay, dir: 'down' });
+      this.cameras.main.fadeOut(160, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ cayendo: true }));
+    } });
+  }
+
+  // gimnasio de Félix: sofá-trampa
+  async sentarse() {
+    this.busy = true;
+    this.player.stop().setFrame(standFrame('down'));
+    this.zzMostrar(true);
+    await this.talk([['', U.felix.sentado]]);
+    this.busy = true;
+    await new Promise((r) => this.time.delayedCall(AV.reglas.gimnasios?.felix?.trampa * 1000 || 2000, r));
+    this.quieto += (this.def.dormir?.trampa || 2) * 1000;
+    this.busy = false;
+  }
+
+  zzMostrar(on) {
+    if (on && !this.zz) {
+      this.zz = this.add.image(this.player.x + 8, this.player.y - 30, 'interiores/felix_burbuja').setOrigin(0, 1).setDepth(9600);
+      this.tweens.add({ targets: this.zz, y: '-=3', duration: 500, yoyo: true, repeat: -1 });
+    }
+    if (!on && this.zz) { this.zz.destroy(); this.zz = null; }
+  }
+
+  // 'Si te paras, te duermes': quieto en alfombra → a la entrada
+  updateDormir(delta) {
+    const D = this.def.dormir;
+    if (!D) return;
+    const enAlfombra = this.M.cell(av.x, av.y)?.alfombra;
+    if (this.walk || !enAlfombra || this.scene.isActive('Dialog') || this.enCombate) {
+      if (this.walk || !enAlfombra) this.quieto = 0;
+      if (!this.busy) this.zzMostrar(false);
+      return;
+    }
+    if (this.busy && !this.zz) return;
+    this.quieto += delta;
+    if (this.quieto > D.segundos * 500) this.zzMostrar(true);
+    if (this.quieto >= D.segundos * 1000) {
+      this.quieto = 0;
+      this.busy = true;
+      this.zzMostrar(false);
+      this.cameras.main.fadeOut(400, 0, 0, 0);
+      this.cameras.main.once('camerafadeoutcomplete', () => {
+        const [x, y, d] = D.entrada;
+        Object.assign(av, { x, y, dir: d });
+        this.player.setPosition(footX(x), footY(y)).setFrame(standFrame(d));
+        this.sortDepths();
+        this.cameras.main.fadeIn(400, 0, 0, 0);
+        this.talk([['', U.felix.frito]]);
+      });
+    }
+  }
+
+  async felixSofa(a) {
+    if (!flag('cremaetFelix')) { await this.talk(U.felix.sofa); return; }
+    await say(this, U.felix.cremaet);
+    setFlag('felixDespierto');
+    guardar();
+    // se levanta y se va al fondo del gimnasio
+    a.sprite.play('av_lider_felix_andar_up');
+    this.tweens.add({ targets: a.sprite, y: a.sprite.y - 60, alpha: 0, duration: 800, onComplete: () => {
+      a.sprite.destroy();
+      this.actors = this.actors.filter((b) => b !== a);
+      const n = this.def.npcs.find((x) => x.id === 'felixLider');
+      const b = { kind: 'npc', def: n, x: n.x, y: n.y, dir: n.dir, spriteId: n.sprite };
+      b.sprite = this.add.sprite(footX(n.x), footY(n.y), `av_${n.sprite}`, standFrame(n.dir)).setOrigin(0.5, 1);
+      this.actors.push(b);
+      this.sortDepths();
+      this.busy = false;
+    } });
+  }
+
+  async felixLider() {
+    if (tieneMedalla('coixi')) { await this.talk(U.felix.despues); return; }
+    this.retrato('lider_felix', true);
+    await say(this, [['FÉLIX', U.entrenadores.felix.reto]]);
+    this.battle({ tipo: 'entrenador', id: 'felix' });
+  }
+
+  // Nerea, psicóloga de bichos: lo a gusto que está el primero del equipo (amistad)
+  async nerea() {
+    const N = U.nerea;
+    await say(this, N.hola);
+    const m = av.equipo[0];
+    const a = m?.amistad ?? 70;
+    const i = a < 90 ? 0 : a < 140 ? 1 : a < 200 ? 2 : 3;
+    await say(this, [['NEREA', tx(N.niveles[i], { x: m ? nombreDe(m) : '' })]]);
+    await this.talk(N.adios);
+  }
+
+  // Fran y Sara (la falla de la Ruta 2): te cambian un bicho suyo por uno tuyo concreto
+  async intercambioFalla() {
+    const F = U.falla;
+    await say(this, [['', F.hola]]);
+    const pend = F.trato.filter((t) => !flag(`falla_${t.dan}`));
+    if (!pend.length) { await this.talk([['', F.nada]]); return; }
+    for (const t of pend) {
+      const dan = especie(t.dan).nombre, piden = especie(t.piden).nombre;
+      const i = av.equipo.findIndex((m) => m.id === t.piden);
+      if (i < 0) { await say(this, [[t.de.toUpperCase(), tx(F.noTienes, { x: dan, y: piden })]]); continue; }
+      const r = await say1(this, tx(F.oferta, { x: dan, y: piden }), {}, [F.si, F.no], t.de.toUpperCase());
+      if (r !== 0) continue;
+      const viejo = av.equipo[i];
+      const nuevo = crearBicho(t.dan, viejo.nivel);
+      Object.assign(nuevo, { mote: t.mote, ot: t.de, expX: 1.5 });
+      av.equipo[i] = nuevo;
+      visto(t.dan); capturado(t.dan);
+      setFlag(`falla_${t.dan}`);
+      guardar();
+      jingle(this, 'jingle_captura');
+      await say(this, [['', tx(F.hecho, { x: nombreDe(viejo), y: nombreDe(nuevo) })]]);
+    }
+    this.busy = false;
   }
 
   async talkMarz() {
@@ -791,11 +1045,43 @@ export default class AvWorldScene extends Phaser.Scene {
     } else if (tras.resultado === 'victoria' && ['alex', 'campeon_alex', 'campeon'].includes(tras.id)) {
       setFlag('campeon'); // (fase futura) el combate final contra Alex
       guardar();
-    } else if (tras.id === 'fredy2' && tras.resultado === 'victoria') {
+    } else if (['fredy2', 'fredy3'].includes(tras.id) && tras.resultado === 'victoria') {
       this.retrato('fredy');
-      await say(this, U.fredy2.despues);
+      if (tras.id === 'fredy3') setFlag('fredy3');
+      await say(this, U[tras.id].despues);
+      guardar();
+    } else if (tras.id === 'recluta_burjassot' && tras.resultado === 'victoria') {
+      music('team_visto');
+      this.retrato('clase_recluta_visto');
+      await say(this, U.visto.pierde);
+      const rec = this.actors.find((a) => a.def?.id === 'reclutaBurj');
+      if (rec) await new Promise((r) => this.tweens.add({ targets: rec.sprite, y: rec.sprite.y - 120, alpha: 0, duration: 700, onComplete: r }));
+      this.quitarRetrato();
+      setFlag('visto_burjassot');
+      this.retrato('clase_chaval');
+      await say(this, U.visto.gracias);
+      addObjeto('taronja', 2);
+      jingle(this, 'jingle_objeto');
+      await say1(this, U.visto.regalo);
+      guardar();
+      music(temaDeMapa(av.mapa));
+    } else if (tras.id === 'camarero' && tras.resultado === 'victoria' && !flag('cremaetFelix')) {
+      setFlag('cremaetFelix');
+      jingle(this, 'jingle_objeto');
+      await say1(this, tx(U.eventos.encontrado, { o: U.mochila.clave.cremaet_felix[0], n: 1 }));
+      guardar();
+    } else if (tras.id === 'felix' && tras.resultado === 'victoria' && !tieneMedalla('coixi')) {
+      this.retrato('lider_felix');
+      av.medallas.push('coixi');
+      jingle(this, 'jingle_medalla');
+      await say1(this, U.felix.medalla);
+      setFlag('valenbisi');
+      await say1(this, U.felix.valenbisi);
+      this.ponerBici();
       guardar();
     }
+    // los del equipo se van encariñando (Nerea lo nota)
+    if (tras.resultado === 'victoria' || tras.resultado === 'captura') av.equipo.forEach((m) => { m.amistad = Math.min(255, (m.amistad ?? 70) + (tras.tipo === 'entrenador' ? 4 : 1)); });
     this.quitarRetrato();
     this.busy = false;
   }
@@ -805,6 +1091,8 @@ export default class AvWorldScene extends Phaser.Scene {
   update(time, delta) {
     av.segundos += delta / 1000;
     this.updateMarz(delta);
+    this.updateDormir(delta);
+    if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
     this.updateCamaraDialogo();
@@ -843,7 +1131,7 @@ export default class AvWorldScene extends Phaser.Scene {
   // ms por casilla: andando, corriendo (×2) o en Valenbisi (más rápido que corriendo)
   msPaso() {
     const P = AV.reglas.pasos;
-    if (av.bici && this.def.exterior) return P.msPorCasilla / (P.bici || 3);
+    if (this.protaKey().endsWith('_bici')) return P.msPorCasilla / (P.bici || 3);
     return this.corriendo() ? P.msPorCasilla / (P.correr || 2) : P.msPorCasilla;
   }
 }

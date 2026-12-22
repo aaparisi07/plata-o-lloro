@@ -462,7 +462,7 @@ export class AvBagScene extends AvList {
     const k = this.tabs[this.tab];
     const O = AV.reglas.objetos;
     // CLAVE: los objetos clave que tienes (reglas.clave) y los billetes de metro
-    if (k === 'clave') return [...Object.keys(AV.reglas.clave).filter((id) => id !== '_info' && av.flags[AV.reglas.clave[id].flag]),
+    if (k === 'clave') return [...Object.keys(AV.reglas.clave).filter((id) => id !== '_info' && av.flags[AV.reglas.clave[id].flag] && !(AV.reglas.clave[id].hasta && av.flags[AV.reglas.clave[id].hasta])),
       ...Object.keys(O).filter((id) => O[id].tipo === 'metro' && av.bolsa[id] > 0)];
     if (k === 'medallas') return [];
     return Object.keys(O).filter((id) => av.bolsa[id] > 0 && O[id].tipo !== 'metro' && (k === 'bolas' ? O[id].tipo === 'bola' : O[id].tipo !== 'bola'));
@@ -549,6 +549,7 @@ export class AvBagScene extends AvList {
     const M = U.mochila;
     const C = AV.reglas.clave[k];
     if (C?.activable) {
+      if (k === 'valenbisi' && !AV.mapas.mapas[av.mapa]?.exterior) { this.busy = true; await say1(this, U.mochila.soloFueraBici); this.busy = false; return; }
       const on = !av.flags[`${k}On`];
       av.flags[`${k}On`] = on;
       sfx.confirm();

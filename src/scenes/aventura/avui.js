@@ -18,10 +18,15 @@ import { preloadAvAudio, avJingle } from '../../systems/avaudio.js';
 export const U = AV.ui;
 
 // personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
-export const SHEETS = ['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant'];
+// Además, todos los que salen en mapas_aventura.json (npcs) y entrenadores_aventura.json (sprite).
+export const SHEETS = [...new Set(['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant',
+  ...Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).map((n) => n.sprite).filter(Boolean)),
+  ...Object.values(AV.entrenadores.entrenadores).map((e) => e.sprite).filter(Boolean)])];
+// el prota en la Valenbisi (sprites/personajes/prota_*_bici.png, ya a 32×32)
+export const BICIS = ['prota_chico_bici', 'prota_chica_bici'];
 export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis',
   'clase_chaval', 'clase_abuela', 'fallero_despistado', 'fallera_carton', 'madre'];
-const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles' };
+const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles', ext: 'tiles/exterior_tiles' };
 const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio_marz', 'edificios/casal_falla', 'edificios/estanco',
   'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde',
   'objetos/bolas/taronja', 'interiores/marz_antorcha', 'interiores/marz_antorcha_on'];
@@ -43,12 +48,16 @@ export function preloadAventura(scene) {
   // las cabezas del chat del grupo salen de sus hojas de mapa
   for (const p of Object.values(AV.grupo.personas)) if (p.sprite && !SHEETS.includes(p.sprite)) once(`av_${p.sprite}`, () => L.spritesheet(`av_${p.sprite}`, `sprites/personajes32/${p.sprite}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  for (const id of BICIS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  // lo que se pinta encima de algunas casillas (alfombras del gimnasio de Félix...)
+  for (const c of Object.values(AV.mapas.leyenda)) if (c.sobre) once(c.sobre, () => L.image(c.sobre, `${c.sobre}.png`));
+  for (const k of ['exterior/roca_empujable', 'interiores/felix_burbuja', 'objetos/items/valenbisi']) once(k, () => L.image(k, `${k}.png`));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
   for (const f of Object.values(AV.fondos.fondos)) once(f.png, () => L.image(f.png, f.png));
   // muebles y objetos que salen en los mapas
   for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
-    for (const k of [o.img, o.on]) if (k) once(k, () => L.image(k, `${k}.png`));
+    for (const k of [o.img, o.on]) if (k && !k.startsWith('av_')) once(k, () => L.image(k, `${k}.png`)); // av_* se dibujan en el juego
   }
   // retratos: los fijos, los de los NPC con 'retrato' (mapas_aventura.json) y los de los entrenadores.
   // Los personajes de historia (líderes, Alto Mando, campeón, jefe, Fredy, Cis) tienen además la pose <retrato>_reto.
@@ -70,7 +79,7 @@ export function preloadAventura(scene) {
 
 export function makeAnims(scene) {
   const WALK = [1, 0, 2, 0];
-  for (const id of SHEETS) {
+  for (const id of [...SHEETS, ...BICIS]) {
     DIRS.forEach((dir, row) => {
       const key = `av_${id}_andar_${dir}`;
       if (scene.anims.exists(key)) return;

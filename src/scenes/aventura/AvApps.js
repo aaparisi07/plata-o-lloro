@@ -221,6 +221,20 @@ export function iconosApps(scene) {
     g.fillStyle(0x8ac4ff).fillRect(5, 8, 22, 1);
     g.fillStyle(0xffffff, 0.6).fillRect(5, 14, 2, 10);
   });
+  // la carpa de la explanada de la falla (Ruta 2): lona a rayas naranjas y blancas sobre cuatro palos
+  mk('av_carpa', 96, 64, (g) => {
+    g.fillStyle(0x14101e).fillRect(6, 22, 3, 42).fillRect(87, 22, 3, 42).fillRect(30, 26, 2, 38).fillRect(64, 26, 2, 38);
+    g.fillStyle(0x8a6a4a).fillRect(7, 22, 1, 42).fillRect(88, 22, 1, 42);
+    g.fillStyle(0x14101e).fillTriangle(0, 24, 48, 0, 96, 24).fillRect(0, 22, 96, 8);
+    for (let i = 0; i < 8; i++) {
+      g.fillStyle(i % 2 ? 0xfbeed0 : 0xe8701e);
+      const x0 = i * 12;
+      g.fillTriangle(48, 2, x0 + 1, 24, x0 + 12, 24);
+      g.fillRect(x0 + 1, 23, 11, 5);
+    }
+    for (let i = 0; i < 8; i++) { g.fillStyle(i % 2 ? 0xe8701e : 0xfbeed0).fillCircle(i * 12 + 6, 28, 5); }
+    g.fillStyle(0x000000, 0.18).fillRect(9, 33, 78, 31);
+  });
   // estrellita de los brillantes (7×7)
   mk('av_estrella', 7, 7, (g) => {
     g.fillStyle(0x7a4a00).fillRect(3, 0, 1, 7).fillRect(0, 3, 7, 1).fillRect(2, 2, 3, 3);
