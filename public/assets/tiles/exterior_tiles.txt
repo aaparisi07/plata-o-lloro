@@ -1,0 +1,6 @@
+0 tierra_ocre (Paterna, caminos secos)
+1 suelo_cueva
+2 losas_silos (Burjassot)
+3 pared_cueva (relleno, no pisable)
+4 tierra_labrada (bancales de huerta)
+El césped, la hierba alta, el camino y el agua siguen en ruta_tiles.png; aceras y calzada en calle_tiles.png.
