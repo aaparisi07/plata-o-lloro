@@ -12,3 +12,4 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | chino_carpa.png | 139×87 | Misma perspectiva. Letrero "CHINO CARPA" en blanco. Terraza con toldo granate, palomas. |
 | tkedas.png | 143×91 | Fachada gris, letrero "T'KEDAS", sombrillas y jardineras de palés. |
 | bar_santi.png | 142×84 | Letrero rojo "BAR SANTI" (letras anchas, draw2), persiana con grafiti, palmera. |
+| teu_lloc.png | 140×91 | Ladrillo rosado, letrero azul marino "EL TEU LLOC", terraza con bravas, plátanos de sombra. |
