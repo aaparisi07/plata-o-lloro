@@ -143,3 +143,12 @@ Sprites de frente: public/assets/bichos/frente/<id>.png (96×96, transparentes, 
 | Senyora de l'Albufera | Agua-Huerta | La Albufera al atardecer |
 | Tirant | Lucha-Normal | Evento especial |
 | Dama d'Elx | Ninot-Tierra | Escondida (tras derrotar a Marz) |
+
+## 7. Bolas de captura (cítricos)
+| Bola | Nivel | Sprite |
+|---|---|---|
+| Taronja | Normal | objetos/bolas/taronja.png |
+| Mandarina | Super | objetos/bolas/mandarina.png |
+| Llimona | Ultra | objetos/bolas/llimona.png |
+| Taronja d'Or | Captura segura | objetos/bolas/taronja_dor.png |
+Iconos de 32×32; versión grande (96×96) en *_grande.png para la animación de lanzar.
