@@ -630,15 +630,18 @@
      "pista": "Lo que contesta Villa cuando le parece bien un plan",
      "respuestas": [
       "Okele",
-      "Okeleh"
+      "Okeleh",
+      "Oki"
      ]
     },
     {
      "tipo": "empieza",
-     "pista": "Radio que contestó Ra en el chat: \"… dígame\"",
+     "pista": "Lo que hace Alex con todos los viajes, las listas y las cuentas",
      "respuestas": [
-      "Onda Cero",
-      "Onda 0"
+      "Organizar",
+      "Organiza",
+      "Organizador",
+      "Organizarlo"
      ]
     }
    ]
