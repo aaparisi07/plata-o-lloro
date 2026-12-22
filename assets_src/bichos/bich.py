@@ -7,7 +7,11 @@ def run(src, names, out, sizes=None, colors=32):
     white=(a.min(2)>235)
     # fondo = blanco conectado con los bordes
     lab,n=ndimage.label(white); border=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))-{0}
-    bg=np.isin(lab,list(border))
+    sizes_=ndimage.sum(white,lab,range(1,n+1))
+    big={i+1 for i,v in enumerate(sizes_) if v>400}   # huecos blancos grandes dentro del bicho (p. ej. dentro de una curva) también son fondo
+    bg=np.isin(lab,list(border|big))
+    light=a.min(2)>190
+    for _ in range(3): bg=bg|(ndimage.binary_dilation(bg)&light)   # quita el halo claro del borde
     fg=~bg
     fg=ndimage.binary_opening(fg,iterations=1)
     lab2,n2=ndimage.label(ndimage.binary_dilation(fg,iterations=6))
