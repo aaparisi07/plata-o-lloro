@@ -137,6 +137,9 @@ def pelo_largo(g,d):
             for x in (2,13):
                 if g[y][x]=='.': g[y][x]='O'
         for x in (4,11): g[9][x]='H'; g[10][x]='H'
+        for y in range(13,17):
+            for x in (4,5,10,11):
+                if g[y][x]=='.': g[y][x]='H'
     elif d=='up':
         for y in range(9,20):
             for x in range(3,13):
