@@ -1,0 +1,110 @@
+{
+ "_info": "Fondos de combate 320x213. jugador/rival = centro de cada plataforma (los pies del bicho van ahi). Para pantallas mas altas, escalar en modo cover y anclar abajo.",
+ "fondos": {
+  "huerta": {
+   "png": "fondos_combate/huerta.png",
+   "jugador": [
+    117,
+    161
+   ],
+   "rival": [
+    244,
+    99
+   ]
+  },
+  "ciudad": {
+   "png": "fondos_combate/ciudad.png",
+   "jugador": [
+    114,
+    171
+   ],
+   "rival": [
+    247,
+    124
+   ]
+  },
+  "cueva": {
+   "png": "fondos_combate/cueva.png",
+   "jugador": [
+    102,
+    167
+   ],
+   "rival": [
+    246,
+    112
+   ]
+  },
+  "albufera": {
+   "png": "fondos_combate/albufera.png",
+   "jugador": [
+    102,
+    165
+   ],
+   "rival": [
+    231,
+    109
+   ]
+  },
+  "playa": {
+   "png": "fondos_combate/playa.png",
+   "jugador": [
+    109,
+    174
+   ],
+   "rival": [
+    251,
+    111
+   ]
+  },
+  "gimnasio": {
+   "png": "fondos_combate/gimnasio.png",
+   "jugador": [
+    96,
+    171
+   ],
+   "rival": [
+    244,
+    108
+   ]
+  },
+  "liga": {
+   "png": "fondos_combate/liga.png",
+   "jugador": [
+    102,
+    174
+   ],
+   "rival": [
+    250,
+    121
+   ]
+  },
+  "micalet": {
+   "png": "fondos_combate/micalet.png",
+   "jugador": [
+    106,
+    172
+   ],
+   "rival": [
+    250,
+    122
+   ]
+  }
+ },
+ "por_zona": {
+  "ruta": "huerta",
+  "hierba": "huerta",
+  "huerta": "huerta",
+  "ciudad": "ciudad",
+  "pueblo": "ciudad",
+  "cueva": "cueva",
+  "nave_visto": "cueva",
+  "agua": "albufera",
+  "albufera": "albufera",
+  "costa": "playa",
+  "playa": "playa",
+  "gimnasio": "gimnasio",
+  "liga": "liga",
+  "micalet": "micalet",
+  "cauce_noche": "micalet"
+ }
+}

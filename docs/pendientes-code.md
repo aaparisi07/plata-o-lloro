@@ -13,5 +13,6 @@ Mientras trabajabas en la fase 1 se han subido a la rama modo-historia más grá
 - Docs nuevos para las fases siguientes (no hace falta montarlos ahora): docs/aventura-historia.md, aventura-mundo.md, aventura-gimnasios.md, aventura-rutas.md, aventura-cameos.md.
 Además, los diálogos de la Aventura van en castellano coloquial (solo los nombres propios de bichos, objetos, medallas y fiestas en valenciano): revisa ui_aventura.json y entrenadores_aventura.json y pasa al castellano lo que hayas escrito en valenciano.
 Además, revisa docs/aventura-menus.md (menú de pausa, ficha de bicho, combate y guardado) y añade lo que falte respecto a lo que ya tienes: las habilidades de los bichos (src/data/historia/habilidades.json + campo habilidad en bichos.json), autoguardado, copia de seguridad, navigator.storage.persist(), manifest para añadir a la pantalla de inicio, y Exportar/Importar partida.
+Fondos de combate: public/assets/fondos_combate/*.png (320x213) con src/data/historia/fondos_combate.json (centro de las plataformas del jugador y del rival, y qué fondo va en cada zona). Úsalos en el combate de bichos en vez del fondo actual.
 Cuando acabes, despliega en /historia/ y dime qué has sustituido.
 ```
