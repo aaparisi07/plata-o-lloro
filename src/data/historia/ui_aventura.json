@@ -117,7 +117,19 @@
     "estanco_paterna": "ESTANCO",
     "bar_paterna": "BAR",
     "casa_paterna": "CASA CUEVA",
-    "gimnasio_felix": "GIMNASIO DE FÉLIX"
+    "gimnasio_felix": "GIMNASIO DE FÉLIX",
+    "ruta4": "RUTA 4",
+    "ribaroja": "RIBA-ROJA",
+    "centro_ribaroja": "CENTRO DE BICHOS",
+    "estanco_ribaroja": "ESTANCO",
+    "chalet_juan": "CHALET DE JUAN",
+    "gimnasio_juan": "GIMNASIO DE JUAN",
+    "ruta5": "RUTA 5",
+    "taller_ceramica": "TALLER DE CERÁMICA",
+    "mislata": "MISLATA",
+    "centro_mislata": "CENTRO DE BICHOS",
+    "estanco_mislata": "ESTANCO",
+    "gimnasio_ra": "GIMNASIO DE RA"
   },
   "npcs": {
     "mare": [
@@ -270,6 +282,56 @@
         "",
         "Debajo de la carpa no hay nadie. Un cartel: \"Fran y Sara, intercambios: sábados y domingos\"."
       ]
+    ],
+    "vecinoRiba": [
+      [
+        "VECINO",
+        "Juan te va a preguntar de todo antes de dejarte pasar. Tú lee lo que pone en las pizarras."
+      ],
+      [
+        "VECINO",
+        "Y si fallas, te toca pelear con su vecino. Que soy yo no, ¿eh? Es otro."
+      ]
+    ],
+    "iaiaRiba": [
+      [
+        "IAIA",
+        "Desde aquí arriba se ve el Turia entero. Y a Juan regando a las tantas."
+      ]
+    ],
+    "isa": [
+      [
+        "ISA",
+        "¿Vas al invernadero de Juan? Te va a hacer un interrogatorio."
+      ],
+      [
+        "ISA",
+        "Si te pregunta la hora, siempre es más tarde de lo que dice."
+      ],
+      [
+        "ISA",
+        "Y fíjate en las pizarras de cada sala: la respuesta siempre está ahí."
+      ]
+    ],
+    "ceramista": [
+      [
+        "CERAMISTA",
+        "Esto es cerámica de Manises, de toda la vida. El reflejo dorado no lo sabe hacer nadie más."
+      ],
+      [
+        "CERAMISTA",
+        "¿Ves ese plato? Tres días en el horno. Si lo rompes, lo pagas. Y si no lo rompes, también, que es para vender."
+      ]
+    ],
+    "vecinoMislata": [
+      [
+        "CHAVAL",
+        "Ra entrena a los benjamines todas las tardes. Dice que es liderazgo."
+      ],
+      [
+        "CHAVAL",
+        "Antes de pelear con él, hay que ganarles a los tres. Y luego, penaltis."
+      ]
     ]
   },
   "carteles": {
@@ -287,7 +349,20 @@
     "cartelRuta3": "RUTA 3 · Burjassot ↔ Paterna",
     "cartelGimFelix": "GIMNASIO DE FÉLIX · Líder: Félix. \"Ñah, yo paso.\"",
     "cartelBar": "BAR DE ENFRENTE. Cremaets desde las 7 de la mañana.",
-    "cartelTorre": "LA TORRE DE PATERNA. Muy alta para subir. Mejor la miras desde aquí."
+    "cartelTorre": "LA TORRE DE PATERNA. Muy alta para subir. Mejor la miras desde aquí.",
+    "cartelRuta4": "RUTA 4 — Parque Natural del Turia. ← Riba-roja · Paterna →",
+    "cartelRibaroja": "RIBA-ROJA DE TÚRIA. ↓ Ruta 5: Manises y Mislata · Ruta 4: Paterna →",
+    "cartelGimJuan": "GIMNASIO DE RIBA-ROJA. Líder: JUAN. «¿Seguro que es aquí? ¿Seguro seguro?»",
+    "cartelCastillo": "El castillo de Riba-roja. Hoy está cerrado. Mañana, igual también.",
+    "cartelRuta5": "RUTA 5. ↑ Riba-roja · Manises y Mislata →",
+    "cartelAeropuerto": "AEROPUERTO DE MANISES. Vuelos a partir de la 5ª medalla.",
+    "aeropuertoCerrado": "Está cerrado. En la puerta pone: «Vuelos a partir de la 5ª medalla».",
+    "cartelGimRa": "GIMNASIO DE MISLATA. Líder: RA. «Si no ganas a mis benjamines, no juegas conmigo».",
+    "cartelCampo": "Campo de fútbol de Mislata. Prohibido jugar con chanclas.",
+    "pizarraRa": "PIZARRA: 1-2-3-1 con los benjamines. Debajo, en pequeño: «Subir el partido a LinkedIn».",
+    "pizarraJuan1": "QUEDADA: viernes a las 22:30 en el Rioja. Viene Gregor con el i20. Alvarito dice que igual.",
+    "pizarraJuan2": "QUEDADA: sábado a las 13:00, paella en el chalet de Villa. El coche lo lleva Ra. Félix trae el sofá (no).",
+    "pizarraJuan3": "QUEDADA: domingo a las 18:00, futbolín en el bar de Riba-roja. Conduce Joseja, con el crío. Marz no ha contestado."
   },
   "eventos": {
     "sinBicho": [
@@ -308,7 +383,8 @@
     ],
     "encontrado": "¡Has encontrado {n} × {o}!",
     "cerrado": "Está cerrado.",
-    "bancal": "¡Hop!"
+    "bancal": "¡Hop!",
+    "medallasCerrado": "Necesitas más medallas para entrar."
   },
   "apunta": {
     "hola": [
@@ -486,6 +562,109 @@
       "reto": "Bueno, venga. Cinco minutos y me vuelvo al sofá.",
       "gana": "Ñah... vale, la Medalla Coixí. Y la Valenbisi, que yo no la uso.",
       "despues": "Zzz... ¿otra vez tú? Ñah."
+    },
+    "runner_r4a": {
+      "reto": "¡Entreno para la media de Benidorm! ¡Aparta o pelea!",
+      "gana": "Me has cortado el ritmo. Y el Strava.",
+      "despues": "Kilómetro 9. Voy bien. Creo."
+    },
+    "runner_r4b": {
+      "reto": "¡Entreno para la media de Benidorm! Hoy toca series... y tú.",
+      "gana": "Mi reloj dice que he perdido. Mi reloj nunca miente.",
+      "despues": "Luego subo la ruta. Con foto de las piernas."
+    },
+    "labrador_r4": {
+      "reto": "¡Eh, tú! ¡Que me pisas las alcachofas!",
+      "gana": "Bueno, bueno. Pero las alcachofas no se tocan.",
+      "despues": "Este año la huerta viene buena. Los bichos, no tanto."
+    },
+    "pescador_r4": {
+      "reto": "Tres horas y ni una picada… como Gregor. ¿Peleamos, por lo menos?",
+      "gana": "Ni pesco ni gano. Hoy no es mi día.",
+      "despues": "Con una caña buena, aquí salen Granotetas y Musclets."
+    },
+    "labradora_r4": {
+      "reto": "Llevo toda la mañana con la azada. Un combate me relaja.",
+      "gana": "Uy, qué fuerte. ¿Te vienes a recoger naranjas?",
+      "despues": "Riba-roja está aquí al lado. Juan, el del invernadero, pregunta mucho."
+    },
+    "labrador_juan": {
+      "reto": "Juan dice que no pases sin que te pregunte. Y yo digo que no pases sin pelear.",
+      "gana": "Vale, pasa. Pero lee la pizarra, que Juan pregunta.",
+      "despues": "La manguera va a su ritmo. Espera a que pare."
+    },
+    "labradora_juan": {
+      "reto": "¿Te sabes la quedada? Primero, a ver si te sabes pelear.",
+      "gana": "Me has regado bien.",
+      "despues": "Juan se lo pregunta todo tres veces. A ti, también."
+    },
+    "futbolin_juan": {
+      "reto": "¡Un futbolín y un combate! Sin girar las barras, ¿eh?",
+      "gana": "¡Eso ha sido girar! Bueno, vale, has ganado.",
+      "despues": "Luego Juan se viene al futbolín. Siempre pregunta si de verdad ha ganado."
+    },
+    "vecino_juan": {
+      "reto": "Juan me ha dicho que te dé un repaso. Tú no te sabes la quedada, ¿eh?",
+      "gana": "Vale, vale. Vuelve a la puerta, que Juan te pregunta otra cosa.",
+      "pierde": "Lee la pizarra, hombre."
+    },
+    "juan": {
+      "reto": "¿Has pasado las tres salas? ¿Seguro? ¿Las tres? Bueno, vale. ¿Peleamos? ¿Seguro?",
+      "gana": "¿Ya está? ¿Me has ganado? ¿Seguro? Vale, la Medalla Mànega. ¿Te vienes luego al futbolín?",
+      "pierde": "¿He ganado? ¿Seguro? Vale. Vuelve cuando quieras. ¿Seguro que quieres?",
+      "despues": "¿Seguro que tienes la medalla? Vale, vale. ¿Te vienes al futbolín o no?"
+    },
+    "abuela_r5": {
+      "reto": "Ay, hijo mío, qué delgado estás. Ven, que peleamos y luego merendamos.",
+      "gana": "Ay, qué mano tienes. Pero come más, ¿eh?",
+      "despues": "Ay, hijo mío, qué delgado estás."
+    },
+    "labrador_r5": {
+      "reto": "¡Eh! ¡Que esto es mi bancal! Pelea o da la vuelta.",
+      "gana": "Bueno, pasa. Pero no me pises las cebollas.",
+      "despues": "Desde aquí se oyen los aviones todo el día."
+    },
+    "futbolista_r5a": {
+      "reto": "En el descanso te lo explico. Ahora, combate.",
+      "gana": "Ha sido fuera de juego. Seguro.",
+      "despues": "En Mislata está el campo. Y Ra, que se cree Guardiola."
+    },
+    "futbolista_r5b": {
+      "reto": "En el descanso te lo explico. ¡Saca tú!",
+      "gana": "Me lesiono. Mañana vuelvo.",
+      "despues": "Los benjamines de Ra son unos cracks. Y unos pesados."
+    },
+    "estudiante_r5": {
+      "reto": "Tengo examen el lunes. Esto es para despejarme.",
+      "gana": "Vale, no me despejo. Me vuelvo a la biblioteca.",
+      "despues": "Los aviones pasan cada poco. Imposible estudiar."
+    },
+    "fredy4": {
+      "reto": "Ra me ha dicho que eres bueno. Ra dice muchas cosas.",
+      "gana": "¡Cuatro! ¡Cuatro veces! El presidente no pierde... cuatro veces seguidas...",
+      "pierde": "¿Ves? Ra dice muchas cosas. Yo, pocas. Pero gano.",
+      "despues": "Me voy a Torrent. Por lo visto allí hay una nave muy rara."
+    },
+    "benjamin_delantero": {
+      "reto": "¡El míster dice que te gane! ¡Yo meto todos los goles!",
+      "gana": "¡Jo! ¡Ha sido penalti!",
+      "despues": "El míster dice que perder también es aprender. Y subirlo a LinkedIn."
+    },
+    "benjamin_defensa": {
+      "reto": "¡De aquí no pasa nadie! Bueno, a veces sí.",
+      "gana": "Me has hecho un caño. Se lo digo a mi madre.",
+      "despues": "El portero es el mejor. Para casi todo."
+    },
+    "benjamin_portero": {
+      "reto": "¡Yo lo paro todo! ¡Hasta tus bichos!",
+      "gana": "Vale, ya me has ganado. Pero los penaltis no me los metes.",
+      "despues": "Cuando quieras, penaltis. Habla con el míster."
+    },
+    "ra": {
+      "reto": "Has ganado a mis benjamines y has metido los penaltis. Ahora, el partido de verdad.",
+      "gana": "Lo subiré a LinkedIn como aprendizaje. Medalla Xiulet. Dale like.",
+      "pierde": "Esto también lo subo. Como caso de éxito. Mío.",
+      "despues": "Ya está en LinkedIn. 14 recomendaciones. Una es de mi madre."
     }
   },
   "gimnasio": {
@@ -647,6 +826,30 @@
     "bitllet_metro": {
       "nombre": "Bitllet de metro",
       "texto": "Desde la entrada de un centro, te lleva a un pueblo ya visitado."
+    },
+    "bunyol": {
+      "nombre": "Bunyol",
+      "texto": "+120 PS. De calabaza, recién hecho."
+    },
+    "coca_llanda": {
+      "nombre": "Coca de llanda",
+      "texto": "Recupera todos los PS. La de la iaia."
+    },
+    "cremaet": {
+      "nombre": "Cremaet",
+      "texto": "Revive a un bicho KO con la mitad de sus PS."
+    },
+    "paella": {
+      "nombre": "Paella",
+      "texto": "Revive a un bicho KO con todos sus PS. No se vende: se encuentra."
+    },
+    "antimosquits": {
+      "nombre": "Antimosquits",
+      "texto": "Durante 100 pasos no te sale ningún bicho salvaje."
+    },
+    "kebab": {
+      "nombre": "Kebab mixto",
+      "texto": "+80 PS. Con todo."
     }
   },
   "menu": {
@@ -781,10 +984,13 @@
     "desactivado": "DESACTIVADO",
     "tupperOn": "Tupper activado: los que no luchan también comen (la mitad de la experiencia).",
     "tupperOff": "Tupper desactivado: la experiencia, solo para el que lucha.",
-    "soloFuera": "Esto no se usa en combate.",
+    "soloFuera": "Esto se usa fuera del combate.",
     "valenbisiOn": "¡Arriba la Valenbisi!",
     "valenbisiOff": "Te bajas de la bici.",
-    "soloFueraBici": "La bici, fuera de los edificios."
+    "soloFueraBici": "La bici, fuera de los edificios.",
+    "revive": "¡{x} se levanta otra vez!",
+    "repelente": "Te echas {o}. Durante {n} pasos no te saldrá ningún bicho.",
+    "repelenteFin": "Se ha acabado el Antimosquits."
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -1167,6 +1373,210 @@
       [
         "",
         "Está oscuro... Los faroles iluminan un poco."
+      ]
+    ]
+  },
+  "juan": {
+    "altavoz": "JUAN (ALTAVOZ)",
+    "pregunta": "Antes de pasar... una pregunta. ¿Seguro que estás preparado?",
+    "bien": [
+      [
+        "JUAN (ALTAVOZ)",
+        "¿Seguro? ...Vale. Correcto. Pasa, pasa."
+      ]
+    ],
+    "mal": [
+      [
+        "JUAN (ALTAVOZ)",
+        "¿Seguro? Vale, pero primero habla con mi vecino."
+      ]
+    ],
+    "otra": [
+      [
+        "JUAN (ALTAVOZ)",
+        "Venga, otra pregunta. A ver si esta te la sabes."
+      ]
+    ],
+    "abierta": "La puerta ya está abierta.",
+    "cerrada": "La puerta está cerrada. Juan pregunta desde el altavoz cuando te acercas.",
+    "mojado": "¡Fsssh! ¡Te ha mojado la manguera! Vuelves al principio de la sala.",
+    "medalla": "¡Has recibido la MEDALLA MÀNEGA!",
+    "premio": "Y Juan te da 2 Bunyols.",
+    "lider": [
+      [
+        "JUAN",
+        "¿Ya has llegado? ¿Seguro? ¿Las tres salas? A ver, que lo compruebo... vale."
+      ]
+    ],
+    "preguntas": {
+      "1": [
+        {
+          "p": "¿A qué hora habéis quedado el viernes?",
+          "o": [
+            "A las 22:00",
+            "A las 22:30",
+            "A las 23:15"
+          ],
+          "ok": 1
+        },
+        {
+          "p": "¿Dónde habéis quedado el viernes?",
+          "o": [
+            "En el casal",
+            "En el Mercadona",
+            "En el Rioja"
+          ],
+          "ok": 2
+        },
+        {
+          "p": "¿Quién lleva el coche el viernes?",
+          "o": [
+            "Gregor, con el i20",
+            "Alvarito",
+            "Nadie, en metro"
+          ],
+          "ok": 0
+        }
+      ],
+      "2": [
+        {
+          "p": "¿Dónde es la paella del sábado?",
+          "o": [
+            "En la playa",
+            "En el chalet de Villa",
+            "En el casal"
+          ],
+          "ok": 1
+        },
+        {
+          "p": "¿Quién lleva el coche el sábado?",
+          "o": [
+            "Félix",
+            "Gregor",
+            "Ra"
+          ],
+          "ok": 2
+        },
+        {
+          "p": "¿A qué hora es la paella del sábado?",
+          "o": [
+            "A las 13:00",
+            "A las 14:30",
+            "A las 12:00"
+          ],
+          "ok": 0
+        }
+      ],
+      "3": [
+        {
+          "p": "¿Quién conduce el domingo?",
+          "o": [
+            "Marz",
+            "Joseja, con el crío",
+            "Juan"
+          ],
+          "ok": 1
+        },
+        {
+          "p": "¿A qué hora es el futbolín del domingo?",
+          "o": [
+            "A las 17:30",
+            "A las 19:00",
+            "A las 18:00"
+          ],
+          "ok": 2
+        },
+        {
+          "p": "¿Dónde es el futbolín del domingo?",
+          "o": [
+            "En el bar de Riba-roja",
+            "En el polideportivo",
+            "En el casal de Marxalenes"
+          ],
+          "ok": 0
+        }
+      ]
+    }
+  },
+  "ra": {
+    "noBenjamines": [
+      [
+        "RA",
+        "Si no ganas a mis benjamines, no juegas conmigo."
+      ]
+    ],
+    "penaltis": [
+      [
+        "RA",
+        "Bien. Ahora, tanda de penaltis contra el portero. Tres tiros. Necesitas dos goles."
+      ]
+    ],
+    "repite": [
+      [
+        "RA",
+        "Otra vez. Y concéntrate."
+      ]
+    ],
+    "superado": [
+      [
+        "RA",
+        "Dos goles. No está mal. Venga, ahora el partido de verdad."
+      ]
+    ],
+    "medalla": "¡Has recibido la MEDALLA XIULET!",
+    "premio": "Y Ra te da 1 Coca de llanda.",
+    "pen": {
+      "titulo": "TANDA DE PENALTIS",
+      "ayuda": "Elige dónde tiras con la cruceta: izquierda, arriba (al centro) o derecha. O toca un botón.",
+      "tiro": "Tiro {n} de 3",
+      "gol": "¡GOOOL!",
+      "parada": "¡PARADA!",
+      "marcador": "Goles: {g}",
+      "izq": "IZQ.",
+      "centro": "CENTRO",
+      "der": "DER."
+    }
+  },
+  "fredy4": {
+    "llega": [
+      [
+        "FREDY",
+        "¡{p}! ¡Te he visto con la medalla de Ra!"
+      ],
+      [
+        "FREDY",
+        "Ra me ha dicho que eres bueno. Ra dice muchas cosas."
+      ],
+      [
+        "FREDY",
+        "A ver si es verdad. ¡En el campo, que hay sitio!"
+      ]
+    ],
+    "despues": [
+      [
+        "FREDY",
+        "Me voy a Torrent. Por lo visto allí hay una nave muy rara, con gente de naranja."
+      ]
+    ]
+  },
+  "marta": {
+    "antes": [
+      [
+        "MARTA",
+        "¿Vas a por Ra? Desde la grada se ve todo. Sobre todo cómo grita a los benjamines."
+      ]
+    ],
+    "regalo": [
+      [
+        "MARTA",
+        "Ra lo va a subir a LinkedIn igual. Toma, para ti."
+      ]
+    ],
+    "regaloObj": "Marta te da 1 Llimona.",
+    "despues": [
+      [
+        "MARTA",
+        "¿Le has dado like? Que luego te lo pregunta."
       ]
     ]
   }

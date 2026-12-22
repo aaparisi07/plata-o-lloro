@@ -1,5 +1,5 @@
 {
-  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba).",
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent.",
   "ruta1": {
     "hierba": {
       "prob": 0.1,
@@ -213,6 +213,167 @@
         [
           "codol",
           10
+        ]
+      ]
+    }
+  },
+  "ruta4": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        16,
+        20
+      ],
+      "bichos": [
+        [
+          "taronjeta",
+          20
+        ],
+        [
+          "bajoqueta",
+          18
+        ],
+        [
+          "caragol",
+          16
+        ],
+        [
+          "carxofeta",
+          16
+        ],
+        [
+          "abelleta",
+          16
+        ],
+        [
+          "granoteta",
+          14
+        ]
+      ]
+    },
+    "pinar": {
+      "prob": 0.1,
+      "niveles": [
+        17,
+        20
+      ],
+      "bichos": [
+        [
+          "caragol",
+          50
+        ],
+        [
+          "abelleta",
+          50
+        ]
+      ]
+    }
+  },
+  "ruta5": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        20,
+        22
+      ],
+      "bichos": [
+        [
+          "taronjeta",
+          22
+        ],
+        [
+          "bajoqueta",
+          20
+        ],
+        [
+          "caragol",
+          18
+        ],
+        [
+          "carxofeta",
+          20
+        ],
+        [
+          "abelleta",
+          20
+        ]
+      ]
+    },
+    "descampado": {
+      "prob": 0.1,
+      "niveles": [
+        21,
+        24
+      ],
+      "bichos": [
+        [
+          "llauneta",
+          36
+        ],
+        [
+          "panerola",
+          32
+        ],
+        [
+          "gatet",
+          32
+        ]
+      ]
+    },
+    "campo": {
+      "prob": 0.1,
+      "niveles": [
+        20,
+        25
+      ],
+      "bichos": [
+        [
+          "pilotet",
+          90
+        ],
+        [
+          "pilotari",
+          10
+        ]
+      ]
+    }
+  },
+  "ruta6": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        24,
+        27
+      ],
+      "bichos": [
+        [
+          "rajoleta",
+          36
+        ],
+        [
+          "codol",
+          32
+        ],
+        [
+          "taronjeta",
+          32
+        ]
+      ]
+    },
+    "descampado": {
+      "prob": 0.1,
+      "niveles": [
+        26,
+        28
+      ],
+      "bichos": [
+        [
+          "panerolassa",
+          50
+        ],
+        [
+          "gatas",
+          50
         ]
       ]
     }

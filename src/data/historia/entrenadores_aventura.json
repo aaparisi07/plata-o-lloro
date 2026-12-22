@@ -387,6 +387,551 @@
         "medalla": "coixi",
         "objetos": {}
       }
+    },
+    "runner_r4a": {
+      "nombre": "Álex",
+      "clase": "Runner",
+      "sprite": "clase_runner",
+      "equipo": [
+        [
+          "pilotet",
+          17
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_runner",
+      "plata": 300
+    },
+    "runner_r4b": {
+      "nombre": "Nuria",
+      "clase": "Runner",
+      "sprite": "clase_runner",
+      "equipo": [
+        [
+          "mosquit",
+          17
+        ],
+        [
+          "colomet",
+          18
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_runner",
+      "plata": 320
+    },
+    "labrador_r4": {
+      "nombre": "Toni",
+      "clase": "Labrador de la huerta",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "carxofeta",
+          18
+        ],
+        [
+          "caragol",
+          18
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 320
+    },
+    "pescador_r4": {
+      "nombre": "Ximo",
+      "clase": "Pescador",
+      "sprite": "ruta_pescador",
+      "equipo": [
+        [
+          "granoteta",
+          19
+        ],
+        [
+          "musclet",
+          19
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescador",
+      "plata": 340
+    },
+    "labradora_r4": {
+      "nombre": "Pepa",
+      "clase": "Labradora",
+      "sprite": "ruta_labradora",
+      "equipo": [
+        [
+          "taronjeta",
+          20
+        ],
+        [
+          "abelleta",
+          20
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labradora",
+      "plata": 360
+    },
+    "labrador_juan": {
+      "nombre": "Vicent",
+      "clase": "Labrador",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "bajoqueta",
+          18
+        ],
+        [
+          "taronjeta",
+          18
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 340
+    },
+    "labradora_juan": {
+      "nombre": "Amparo",
+      "clase": "Labradora",
+      "sprite": "ruta_labradora",
+      "equipo": [
+        [
+          "carxofeta",
+          19
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labradora",
+      "plata": 340
+    },
+    "futbolin_juan": {
+      "nombre": "Rafa",
+      "clase": "Labrador del futbolín",
+      "sprite": "ruta_labrador_futbolin",
+      "equipo": [
+        [
+          "caragol",
+          19
+        ],
+        [
+          "abelleta",
+          19
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador_futbolin",
+      "plata": 360
+    },
+    "vecino_juan": {
+      "nombre": "Salva",
+      "clase": "Vecino de Juan",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "bajoqueta",
+          18
+        ],
+        [
+          "carxofeta",
+          18
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_labrador",
+      "plata": 200
+    },
+    "juan": {
+      "vs": "lider",
+      "color": "#3fae4a",
+      "clase": "Líder",
+      "ia": 0.85,
+      "premio": {
+        "medalla": "manega",
+        "objetos": {
+          "bunyol": 2
+        }
+      },
+      "equipo": [
+        [
+          "garrofo",
+          19
+        ],
+        [
+          "carxofeta",
+          20
+        ],
+        [
+          "taronger",
+          21
+        ]
+      ],
+      "nombre": "Juan",
+      "sprite": "lider_juan",
+      "retrato": "lider_juan",
+      "plata": 1500
+    },
+    "abuela_r5": {
+      "nombre": "Pepica",
+      "clase": "Abuela de la plaza",
+      "sprite": "ruta_iaia",
+      "equipo": [
+        [
+          "fartonet",
+          21
+        ],
+        [
+          "gatas",
+          21
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_abuela",
+      "plata": 360
+    },
+    "labrador_r5": {
+      "nombre": "Batiste",
+      "clase": "Labrador de la huerta",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "garrofo",
+          22
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 360
+    },
+    "futbolista_r5a": {
+      "nombre": "Iker",
+      "clase": "Futbolista",
+      "sprite": "ruta_futbolista",
+      "equipo": [
+        [
+          "pilotet",
+          23
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_futbolista",
+      "plata": 380
+    },
+    "futbolista_r5b": {
+      "nombre": "Rubén",
+      "clase": "Futbolista",
+      "sprite": "ruta_futbolista",
+      "equipo": [
+        [
+          "pilotet",
+          22
+        ],
+        [
+          "mosquitigre",
+          23
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_futbolista",
+      "plata": 400
+    },
+    "estudiante_r5": {
+      "nombre": "Clara",
+      "clase": "Estudiante",
+      "sprite": "clase_estudiante",
+      "equipo": [
+        [
+          "altaveuet",
+          23
+        ],
+        [
+          "llauneta",
+          23
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_estudiante",
+      "plata": 400
+    },
+    "fredy4": {
+      "vs": "lider",
+      "color": "#f2c12e",
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": 26,
+      "equipo": [
+        [
+          "colom_de_placa",
+          24
+        ],
+        [
+          "bunyolas",
+          24
+        ]
+      ],
+      "plata": 1200,
+      "ia": 0.6,
+      "fondo": "gym_ra"
+    },
+    "benjamin_delantero": {
+      "nombre": "Hugo",
+      "clase": "Benjamín delantero",
+      "sprite": "ruta_benjamin_delantero",
+      "equipo": [
+        [
+          "pilotet",
+          22
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_benjamin_delantero",
+      "plata": 300,
+      "fondo": "gym_ra"
+    },
+    "benjamin_defensa": {
+      "nombre": "Leo",
+      "clase": "Benjamín defensa",
+      "sprite": "ruta_benjamin_defensa",
+      "equipo": [
+        [
+          "pilotet",
+          21
+        ],
+        [
+          "mosquit",
+          21
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_benjamin_defensa",
+      "plata": 300,
+      "fondo": "gym_ra"
+    },
+    "benjamin_portero": {
+      "nombre": "Dani",
+      "clase": "Benjamín portero",
+      "sprite": "ruta_benjamin_portero",
+      "equipo": [
+        [
+          "panerolassa",
+          23
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_benjamin_portero",
+      "plata": 320,
+      "fondo": "gym_ra"
+    },
+    "ra": {
+      "vs": "lider",
+      "color": "#d0453a",
+      "clase": "Líder",
+      "ia": 0.85,
+      "premio": {
+        "medalla": "xiulet",
+        "objetos": {
+          "coca_llanda": 1
+        }
+      },
+      "equipo": [
+        [
+          "mosquitigre",
+          23
+        ],
+        [
+          "pilotari",
+          24
+        ],
+        [
+          "pilotas",
+          25
+        ]
+      ],
+      "nombre": "Ra",
+      "sprite": "lider_ra",
+      "retrato": "lider_ra",
+      "plata": 1800,
+      "fondo": "gym_ra"
+    },
+    "padre_r6": {
+      "nombre": "Jordi",
+      "clase": "Padre con carrito",
+      "sprite": "ruta_padre_carrito",
+      "equipo": [
+        [
+          "rateta",
+          25
+        ],
+        [
+          "colomet",
+          25
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_padre_carrito",
+      "plata": 400
+    },
+    "labrador_r6": {
+      "nombre": "Nelo",
+      "clase": "Labrador de la huerta",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "garrofo",
+          26
+        ],
+        [
+          "carxofa",
+          26
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 420
+    },
+    "recluta_n1": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantet",
+          26
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 400,
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "fondo": "nave_visto"
+    },
+    "recluta_n2": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "llauneta",
+          27
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 400,
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "fondo": "nave_visto"
+    },
+    "recluta_n3": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantet",
+          27
+        ],
+        [
+          "mosquitigre",
+          27
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 440,
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "fondo": "nave_visto"
+    },
+    "recluta_n4": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantas",
+          28
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 460,
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "fondo": "nave_visto"
+    },
+    "padre_torre": {
+      "nombre": "Marc",
+      "clase": "Padre con carrito",
+      "sprite": "ruta_padre_carrito",
+      "equipo": [
+        [
+          "rateta",
+          26
+        ],
+        [
+          "colomet",
+          26
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_padre_carrito",
+      "plata": 420,
+      "fondo": "gym_joseja"
+    },
+    "madre_torre": {
+      "nombre": "Lucía",
+      "clase": "Madre del parque",
+      "sprite": "ruta_madre_parque",
+      "equipo": [
+        [
+          "fartonet",
+          27
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_madre_parque",
+      "plata": 420,
+      "fondo": "gym_joseja"
+    },
+    "joseja": {
+      "vs": "lider",
+      "color": "#8a8a9a",
+      "clase": "Líder",
+      "ia": 0.85,
+      "premio": {
+        "medalla": "cotxet",
+        "objetos": {
+          "cremaet": 2
+        }
+      },
+      "equipo": [
+        [
+          "farto",
+          27
+        ],
+        [
+          "ratassa",
+          27
+        ],
+        [
+          "colom_de_placa",
+          28
+        ],
+        [
+          "gatas",
+          29
+        ]
+      ],
+      "nombre": "Joseja",
+      "sprite": "lider_joseja",
+      "retrato": "lider_joseja",
+      "plata": 2200,
+      "fondo": "gym_joseja"
     }
   }
 }
