@@ -33,7 +33,12 @@ El orden es una propuesta; se ajusta al montar el mapa.
 ## 4. La Liga (Ciudad de las Artes y las Ciencias)
 - **Alto Mando (5):** Erika, Sonia, Claudia, Sandra e Irene.
 - **Campeón:** Alex.
-- **Sin asignar todavía:** Javi y Marz (propuesta: Javi como combate sorpresa que aparece donde quiere; Marz como jefe secreto después de la Liga, "Tú no me has visto").
+- **Marz:** jefe secreto después de la Liga ("Tú no me has visto").
+
+## 4b. La banda de villanos: Team Visto
+- **Líder: Javi.** Nunca contesta, aparece a las 23:30 sin avisar y te deja en visto. Su banda roba bichos y los esconde.
+- Uniforme: camiseta de tirantes naranja con un doble check azul. Grito: "¡Visto y no contestado!".
+- Nombre provisional; inventado, sin nada de Pokémon.
 
 ## 5. Tipos (12)
 Fuego, Agua, Huerta, Petardo (el "eléctrico"), Tierra, Volador, Bicho, Lucha, Sonido, Siesta (el "psíquico"), Ninot (el "fantasma"), Normal.
