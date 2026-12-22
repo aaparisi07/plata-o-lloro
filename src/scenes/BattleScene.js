@@ -9,6 +9,7 @@ import {
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
+import { newArtFoot, EFECTOS } from './BootScene.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
 
@@ -48,7 +49,8 @@ export default class BattleScene extends Phaser.Scene {
   // el que pelea: su foto si la hay (marco o recortada) y si no su sprite; (0, 0) es el pie, en el centro
   fighter(id, kind, spriteKey) {
     if (hasPhoto(this, id)) return photoFighter(this, id, this.Z);
-    return this.add.image(0, 0, spriteKey || `${id}_${kind}`).setOrigin(0.5, 1);
+    // los sprites nuevos (entrenadores/, espaldas/) tienen 2 px vacíos bajo los pies
+    return this.add.image(0, newArtFoot(id, kind), spriteKey || `${id}_${kind}`).setOrigin(0.5, 1);
   }
 
   // entrada: el rival llega por la derecha y tu amigo por la izquierda
@@ -254,9 +256,43 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   apply(result) {
-    if (result.hit === 'foe') { this.shake = { who: 'foe', t: 240 }; sfx.hitFoe(); }
-    if (result.hit === 'me') { this.shake = { who: 'me', t: 240 }; sfx.hitMe(); }
+    if (result.hit === 'foe') { this.shake = { who: 'foe', t: 240 }; if (!this.fxSaid) { sfx.hitFoe(); this.playFx('golpe', 'foe'); } }
+    if (result.hit === 'me') {
+      this.shake = { who: 'me', t: 240 }; sfx.hitMe();
+      if (!this.fxSaid) this.playFx(data.audio.efectosAtaque.porRival[this.rivalId] || 'golpe', 'me');
+    }
+    this.fxSaid = false;
     this.say(result.msg, result.next);
+  }
+
+  // ---------- efectos de ataque (efectos/<tipo>.png) ----------
+
+  // tu ataque: por su efecto (data/audio.json → efectosAtaque); los de cura o mejora salen sobre tu amigo
+  myFx(mv, r, eff) {
+    const E = data.audio.efectosAtaque;
+    const kind = (mv && (mv.duel ? E.duelo : E.porEfecto[mv.effect])) || 'golpe';
+    const self = ['curar', 'subir_stat', 'volador'].includes(kind) && !mv.dmg;
+    if (r.hit === 'foe') { this.playFx(self ? 'golpe' : kind, 'foe'); sfx.hitFoe(eff > 1); this.fxSaid = true; }
+    else if (r.hit === null && self) this.playFx(kind, 'me');
+  }
+
+  playFx(kind, who) {
+    const slot = who === 'foe' ? this.foeSprite : this.meSprite;
+    const m = slot.getWorldTransformMatrix();
+    const x = m.tx, y = m.ty - 40;
+    if (EFECTOS.includes(kind)) {
+      const f = this.add.sprite(x, y, `fx_${kind}`, 0).setDepth(40);
+      f.play(`fx_${kind}`);
+      f.once('animationcomplete', () => f.destroy());
+      return;
+    }
+    if (!this.textures.exists(`fx_${kind}`)) return;
+    // sueltos (curar, subir_stat, bajar_stat): suben o bajan parpadeando
+    const up = kind !== 'bajar_stat';
+    if (kind === 'subir_stat') sfx.sube(); else if (kind === 'bajar_stat') sfx.baja();
+    const f = this.add.image(x, y + (up ? 10 : -10), `fx_${kind}`).setDepth(40);
+    this.tweens.add({ targets: f, y: y + (up ? -10 : 10), duration: 700 });
+    this.tweens.add({ targets: f, alpha: 0.2, duration: 120, yoyo: true, repeat: 2, onComplete: () => f.destroy() });
   }
 
   next() {
@@ -365,6 +401,7 @@ export default class BattleScene extends Phaser.Scene {
           // si ha pegado, ya sabes cómo le entra a este rival (para el resto de la noche)
           const e = moveEff(this.b, mv);
           if (r.hit === 'foe' && e != null) (state.effSeen ||= {})[this.effKey(who, mv)] = e;
+          this.myFx(mv, r, e);
           this.apply(r);
         }
         return;

@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { SPRITE_IDS, FRONT_IDS, data } from '../data/index.js';
 import { loadPhotos } from '../systems/photos.js';
 import SHEETS from 'virtual:personajes';
+import NOCHE from 'virtual:noche';
+import { preloadAudio } from '../systems/audio.js';
 import { TILESETS, MAP_IMAGES } from '../systems/map.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
 
@@ -15,6 +17,24 @@ const WALK = [1, 0, 2, 0];
 // el carrito de Joseja: 4 fotogramas de 16x16 (abajo, izquierda, derecha, arriba)
 export const cartFrame = (dir) => Math.max(0, DIRS.indexOf(dir));
 export const hasNewSheet = (id) => !!SHEETS[id] && id !== 'carrito';
+// Gráficos de la Aventura (sprites/personajes32/noche.json): hoja de mapa de 32x32 (3 columnas x 4 filas, el
+// mismo orden), de frente (entrenadores/) y de espaldas (espaldas/). El que no está sigue con la suya.
+export const sheet32 = (id) => NOCHE[id]?.mapa || null;
+export const frontArt = (id) => NOCHE[id]?.frente || null;
+// la hoja nueva de Joseja ya lleva el carrito dibujado
+export const cartInSheet = () => !!sheet32('joseja');
+// los sprites nuevos de combate tienen 2 px vacíos debajo de los pies
+export const newArtFoot = (id, kind) => (kind === 'frente' ? !!frontArt(id) : !!NOCHE[id]?.espalda) ? 2 : 0;
+// los efectos de ataque (efectos/, 4 fotogramas de 64x64) y animaciones del mapa (anim/, 16x16)
+export const EFECTOS = ['agua', 'bicho', 'fuego', 'golpe', 'huerta', 'lucha', 'ninot', 'petardo', 'siesta', 'sonido', 'tierra', 'volador'];
+export const EFECTOS_SUELTOS = ['curar', 'subir_stat', 'bajar_stat'];
+const ANIM16 = ['hierba_pisada', 'puerta', 'objeto_suelo'];
+// quién es quién por el nombre que sale en los diálogos ("FÉLIX" → felix)
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+export const portraitOf = (name) => {
+  const id = norm(name);
+  return NOCHE[id]?.frente ? `ret_${id}` : null;
+};
 
 export default class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -29,13 +49,23 @@ export default class BootScene extends Phaser.Scene {
     this.load.setPath(`${import.meta.env.BASE_URL}assets/`);
     for (const id of SPRITE_IDS) {
       const s = hasNewSheet(id) && SHEETS[id];
-      if (s) this.load.spritesheet(`${id}_mapa`, `sprites/personajes/${id}.png`, { frameWidth: s.fw, frameHeight: s.fh });
+      if (sheet32(id)) this.load.spritesheet(`${id}_mapa`, `sprites/personajes32/${sheet32(id)}.png`, { frameWidth: 32, frameHeight: 32 });
+      else if (s) this.load.spritesheet(`${id}_mapa`, `sprites/personajes/${id}.png`, { frameWidth: s.fw, frameHeight: s.fh });
       else this.load.spritesheet(`${id}_mapa`, `sprites/${id}_mapa.png`, { frameWidth: 32, frameHeight: 32 });
     }
     this.load.spritesheet('carrito', 'sprites/personajes/carrito.png', { frameWidth: 16, frameHeight: 16 });
     // sprites de combate: de espaldas los jugables, de frente también los rivales con sprite propio
-    for (const id of FRONT_IDS) this.load.image(`${id}_frente`, `sprites/${id}_frente.png`);
-    for (const id of [...data.characters.order, 'marz']) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`); // Marz: secreto del álbum
+    for (const id of FRONT_IDS) this.load.image(`${id}_frente`, frontArt(id) ? `entrenadores/${frontArt(id)}.png` : `sprites/${id}_frente.png`);
+    for (const id of [...data.characters.order, 'marz']) { // Marz: secreto del álbum
+      this.load.image(`${id}_espalda`, NOCHE[id]?.espalda ? `espaldas/${id}.png` : `sprites/${id}_espalda.png`);
+    }
+    // retratos de los diálogos: el sprite de frente de cada uno
+    for (const [id, v] of Object.entries(NOCHE)) if (v.frente) this.load.image(`ret_${id}`, `entrenadores/${v.frente}.png`);
+    this.load.image('emote_exclamacion', 'ui/emotes/emote_exclamacion.png');
+    for (const k of ANIM16) this.load.spritesheet(`anim_${k}`, `anim/${k}.png`, { frameWidth: 16, frameHeight: 16 });
+    for (const k of EFECTOS) this.load.spritesheet(`fx_${k}`, `efectos/${k}.png`, { frameWidth: 64, frameHeight: 64 });
+    for (const k of EFECTOS_SUELTOS) this.load.image(`fx_${k}`, `efectos/${k}.png`);
+    preloadAudio(this);
     // fotos reales de los combates, si las hay (systems/photos.js)
     loadPhotos(this);
     for (const n of TILESETS) this.load.image(`tiles_${n}`, `tiles/${n}_tiles.png`);
@@ -54,6 +84,10 @@ export default class BootScene extends Phaser.Scene {
         });
       });
     }
+    for (const k of ANIM16) {
+      this.anims.create({ key: `anim_${k}`, frames: this.anims.generateFrameNumbers(`anim_${k}`, {}), frameRate: k === 'objeto_suelo' ? 6 : 12, repeat: k === 'objeto_suelo' ? -1 : 0 });
+    }
+    for (const k of EFECTOS) this.anims.create({ key: `fx_${k}`, frames: this.anims.generateFrameNumbers(`fx_${k}`, {}), frameRate: 10 });
     this.scene.start('Title');
   }
 }

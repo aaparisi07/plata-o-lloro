@@ -11,6 +11,7 @@ import { itemDef, usableOnMap } from '../systems/shop.js';
 import { cromos, cromoName, owned, ownedCount, repes, hasSprite, drawCromoIcon } from '../systems/album.js';
 import { save } from '../systems/save.js';
 import { standFrame } from './BootScene.js';
+import { vol, setVolume } from '../systems/audio.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
@@ -72,14 +73,23 @@ export default class PhoneScene extends Phaser.Scene {
     // pestañas
     // LA NOCHE: CHAT EQUIPO HORA MOCHILA ÁLBUM; en los minijuegos del mapa, la pestaña de la falla
     const M = data.modos;
-    const label = { chat: ui.tabs[0], team: ui.tabs[1], hour: ui.tabs[2], bag: M.mochila.tab, album: M.album.tab, falla: data.falla.juego.movil.tab };
-    this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album'] : ['chat', 'team', 'falla'];
+    const label = { chat: ui.tabs[0], team: ui.tabs[1], hour: ui.tabs[2], bag: M.mochila.tab, album: M.album.tab, falla: data.falla.juego.movil.tab, sound: '' };
+    this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album', 'sound'] : ['chat', 'team', 'falla', 'sound'];
+    this.soundRow = 0;
+    this.soundEdit = false;
     this.tabs = this.tabIds.map((id) => label[id]);
     this.tabTexts = this.tabs.map((t) => addText(this, 0, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
     // cada pestaña ocupa lo que su texto más un hueco igual para todas
-    const gap = (PW - this.tabTexts.reduce((a, t) => a + t.width, 0)) / this.tabs.length;
+    // (la de SONIDO es el altavoz de la barra de estado, junto a la cobertura: no ocupa sitio en la fila)
+    const nTxt = this.tabIds.filter((id) => id !== 'sound').length;
+    const gap = (PW - this.tabTexts.reduce((a, t) => a + t.width, 0)) / nTxt;
     let tx = PX;
-    this.tabSlots = this.tabTexts.map((t) => { const sl = { x: tx, w: t.width + gap }; t.x = Math.round(tx + sl.w / 2); tx += sl.w; return sl; });
+    this.speakerAt = PX + PW - 42;
+    this.tabSlots = this.tabTexts.map((t, i) => {
+      if (this.tabIds[i] === 'sound') return { x: this.speakerAt - 7, w: 14, y: 14 };
+      const sl = { x: tx, w: t.width + gap }; t.x = Math.round(tx + sl.w / 2); tx += sl.w; return sl;
+    });
+    this.speaker = this.add.graphics();
     this.tabLine = this.add.graphics();
     // contenido con máscara para poder hacer scroll
     this.content = this.add.container(0, 0);
@@ -101,10 +111,11 @@ export default class PhoneScene extends Phaser.Scene {
     this.titleText.setText(priv ? charName(priv) : data.chat.group);
     this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: 1 + missionList().length }));
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
+    this.drawSpeaker(!priv && !this.vote);
     this.tabLine.clear();
     if (!priv) {
       const sl = this.tabSlots[this.tab];
-      this.tabLine.fillStyle(WA.green).fillRect(sl.x + 3, 37, sl.w - 6, 2);
+      this.tabLine.fillStyle(WA.green).fillRect(sl.x + 3, sl.y ?? 37, sl.w - 6, 2);
     } else {
       this.subText.setText('');
     }
@@ -117,6 +128,64 @@ export default class PhoneScene extends Phaser.Scene {
     if (id === 'falla') { this.renderFalla(); this.help.setText(ui.help); }
     if (id === 'bag') this.renderBag();
     if (id === 'album') this.renderAlbum();
+    if (id === 'sound') this.renderSound();
+  }
+
+  drawSpeaker(show) {
+    const g = this.speaker.clear();
+    if (!show || !this.tabIds.includes('sound')) return;
+    const on = this.tabIds[this.tab] === 'sound';
+    const c = on ? 0x25d366 : 0xe9edef, x = Math.round(this.speakerAt) - 5, y = 5;
+    g.fillStyle(c).fillRect(x, y + 2, 3, 4).fillTriangle(x + 2, y + 4, x + 6, y, x + 6, y + 8);
+    g.fillRect(x + 8, y + 2, 1, 4).fillRect(x + 10, y + 1, 1, 6);
+  }
+
+  // ---------- SONIDO: volumen de música y de efectos (systems/audio.js, guardado) ----------
+
+  renderSound() {
+    const U = data.audio.ui;
+    const rows = [['musica', U.musica], ['efectos', U.efectos]];
+    const g = this.add.graphics();
+    this.content.add(g);
+    this.content.add(addText(this, PX + 12, TOP + 5, U.tab, WA.grey));
+    rows.forEach(([k, name], i) => {
+      const y = TOP + 22 + i * 30;
+      const on = this.soundRow === i;
+      g.fillStyle(on ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y - 4, PW - 12, 26, 3);
+      this.content.add(addText(this, PX + 12, y, (on ? '▶ ' : '  ') + name, on ? WA.greenTxt : WA.ink));
+      this.content.add(addText(this, PX + PW - 12, y, `${Math.round(vol[k] * 100)}%`, WA.ink).setOrigin(1, 0));
+      // la barra: 10 rayas
+      const bx = PX + 20, by = y + 12, n = Math.round(vol[k] * 10);
+      for (let s = 0; s < 10; s++) {
+        g.fillStyle(s < n ? (on && this.soundEdit ? 0x25d366 : WA.green) : 0x3b4a54).fillRect(bx + s * 18, by, 15, 5);
+      }
+      if (on && this.soundEdit) {
+        this.content.add(addText(this, bx - 10, by - 2, '◀', WA.greenTxt));
+        this.content.add(addText(this, bx + 182, by - 2, '▶', WA.greenTxt));
+      }
+    });
+    this.help.setText(this.soundEdit ? U.ayudaEdit : U.ayuda);
+  }
+
+  // true si se ha quedado con la tecla
+  soundKeys() {
+    if (this.soundEdit) {
+      const k = this.soundRow ? 'efectos' : 'musica';
+      if (input.dir === 'left' || input.dir === 'right') {
+        setVolume(k, vol[k] + (input.dir === 'right' ? 0.1 : -0.1));
+        sfx.cursor();
+        this.render();
+      } else if (input.a || input.b) {
+        this.soundEdit = false;
+        sfx.confirm();
+        input.consume();
+        this.render();
+      }
+      return true;
+    }
+    if (input.dir === 'up' || input.dir === 'down') { this.soundRow ^= 1; sfx.cursor(); this.render(); return true; }
+    if (input.a) { this.soundEdit = true; sfx.confirm(); input.consume(); this.render(); return true; }
+    return false;
   }
 
   // ---------- la encuesta del final ----------
@@ -503,6 +572,7 @@ export default class PhoneScene extends Phaser.Scene {
       this.scrollKeys();
       return;
     }
+    if (this.tabIds[this.tab] === 'sound' && this.soundKeys()) return;
     if (input.b) { this.close(); return; }
     if (this.tabIds[this.tab] === 'album' && this.albumKeys()) return;
     if (input.dir === 'left' || input.dir === 'right') {

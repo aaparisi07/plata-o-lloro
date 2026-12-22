@@ -1,0 +1,145 @@
+{
+ "_info": "Para el modo noche (rama main): id del personaje de la noche -> archivos nuevos. mapa: sprites/personajes32/<mapa>.png (32x32, 3x4). frente: entrenadores/<frente>.png (96x96). espalda: espaldas/<id>.png (96x96) si existe.",
+ "personajes": {
+  "alex": {
+   "mapa": "campeon_alex",
+   "frente": "campeon_alex",
+   "espalda": "alex"
+  },
+  "javi": {
+   "mapa": "boss_javi",
+   "frente": "boss_javi",
+   "espalda": "javi"
+  },
+  "juan": {
+   "mapa": "lider_juan",
+   "frente": "lider_juan",
+   "espalda": "juan"
+  },
+  "joseja": {
+   "mapa": "lider_joseja",
+   "frente": "lider_joseja",
+   "espalda": "joseja"
+  },
+  "gregor": {
+   "mapa": "lider_gregor",
+   "frente": "lider_gregor",
+   "espalda": "gregor"
+  },
+  "ra": {
+   "mapa": "lider_ra",
+   "frente": "lider_ra",
+   "espalda": "ra"
+  },
+  "villa": {
+   "mapa": "lider_villa",
+   "frente": "lider_villa",
+   "espalda": "villa"
+  },
+  "alvarito": {
+   "mapa": "lider_alvarito",
+   "frente": "lider_alvarito",
+   "espalda": "alvarito"
+  },
+  "felix": {
+   "mapa": "lider_felix",
+   "frente": "lider_felix",
+   "espalda": "felix"
+  },
+  "marz": {
+   "mapa": "marz",
+   "frente": "lider_marz",
+   "espalda": "marz"
+  },
+  "cis": {
+   "mapa": "cis",
+   "frente": "enfermero_cis",
+   "espalda": "cis"
+  },
+  "erika": {
+   "mapa": "alto_erika",
+   "frente": "alto_erika",
+   "espalda": null
+  },
+  "sonia": {
+   "mapa": "alto_sonia",
+   "frente": "alto_sonia",
+   "espalda": null
+  },
+  "claudia": {
+   "mapa": "alto_claudia",
+   "frente": "alto_claudia",
+   "espalda": null
+  },
+  "sandra": {
+   "mapa": "alto_sandra",
+   "frente": "alto_sandra",
+   "espalda": null
+  },
+  "irene": {
+   "mapa": "alto_irene",
+   "frente": "alto_irene",
+   "espalda": null
+  },
+  "isa": {
+   "mapa": "cameo_isa",
+   "frente": "cameo_isa",
+   "espalda": null
+  },
+  "marta": {
+   "mapa": "cameo_marta",
+   "frente": "cameo_marta",
+   "espalda": null
+  },
+  "nerea": {
+   "mapa": "cameo_nerea",
+   "frente": "cameo_nerea",
+   "espalda": null
+  },
+  "fran": {
+   "mapa": "cameo_fran",
+   "frente": "cameo_fran",
+   "espalda": null
+  },
+  "sara": {
+   "mapa": "cameo_sara",
+   "frente": "cameo_sara",
+   "espalda": null
+  },
+  "sam": {
+   "mapa": "cameo_sam",
+   "frente": "cameo_sam",
+   "espalda": null
+  },
+  "fu": {
+   "mapa": "cameo_fu",
+   "frente": "cameo_fu",
+   "espalda": null
+  },
+  "santi": {
+   "mapa": "cameo_santi",
+   "frente": "cameo_santi",
+   "espalda": null
+  },
+  "camarera": {
+   "mapa": "cameo_camarera",
+   "frente": "cameo_camarera",
+   "espalda": null
+  },
+  "borja": {
+   "mapa": "cameo_borja",
+   "frente": "cameo_borja",
+   "espalda": null
+  },
+  "estanquero": {
+   "mapa": "estanquero",
+   "frente": "estanquero",
+   "espalda": null
+  },
+  "fredy": {
+   "mapa": "fredy",
+   "frente": "fredy",
+   "espalda": null
+  }
+ }
+}

@@ -8,7 +8,8 @@ import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
-import { standFrame, cartFrame } from './BootScene.js';
+import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
+import { worldMusic } from '../systems/audio.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -190,7 +191,7 @@ export default class WorldScene extends Phaser.Scene {
   updateCarts() {
     const put = (cart, spr, dir) => {
       const [dx, dy] = DELTA[dir] || DELTA.down;
-      cart.setPosition(spr.x + dx * TILE, spr.y + dy * TILE).setFrame(cartFrame(dir)).setVisible(spr.visible);
+      cart.setPosition(spr.x + dx * TILE, spr.y + dy * TILE).setFrame(cartFrame(dir)).setVisible(spr.visible && !cartInSheet());
       cart.setDepth(cart.y + (dy < 0 ? -0.2 : 0.2));
     };
     this.npcs.forEach((n) => n.cart && put(n.cart, n.sprite, n.dir));
@@ -337,7 +338,7 @@ export default class WorldScene extends Phaser.Scene {
       this.cameras.main.flash(330, 255, 255, 255);
       const pages = [...data.rivals[id].win];
       if (state.mode === 'noche') pages.push(['', fmt(data.modos.plata.gana, { n: data.modos.plata.combate })]);
-      this.dialog(pages, () => this.time.delayedCall(200, () => this.checkEvents()));
+      this.dialog(pages, () => { worldMusic(state); this.time.delayedCall(200, () => this.checkEvents()); });
     } else if (after === 'bus') {
       this.cameras.main.fadeIn(300, 0, 0, 0);
       const pages = this.params.pages || [];
@@ -404,6 +405,7 @@ export default class WorldScene extends Phaser.Scene {
             this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
             this.refreshHud();
             this.markDoor();
+            worldMusic(state);
             this.dialog(F.go.map(([n, t]) => [n, fmt(t, { bar: bar.name })]));
           },
         },
@@ -432,7 +434,9 @@ export default class WorldScene extends Phaser.Scene {
     const bar = state.final.name;
     this.dialog([...F.enter.map(([n, t]) => [n, fmt(t, { bar })]), ...this.quinielaPages()], () => {
       this.busy = true;
-      sfx.page();
+      sfx.puerta();
+      const d = this.finalDoor();
+      if (d) this.tileAnim('puerta', d.x, d.y - 1, 9300);
       this.cameras.main.fadeOut(300, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         this.scene.launch('Rondas', {
@@ -466,6 +470,9 @@ export default class WorldScene extends Phaser.Scene {
     this.buildNpcs();
     this.smoke(J.x, J.y);
     sfx.bump();
+    const jv = this.npcs.find((n) => n.id === 'javi');
+    if (jv) this.emote(jv.sprite);
+    worldMusic(state);
   }
 
   // ---------- Joseja: el escondite ----------
@@ -477,6 +484,7 @@ export default class WorldScene extends Phaser.Scene {
     if (dist > j.vanishAt) return;
     if (state.joseja.seen >= j.stayAfter) { this.encounter('joseja'); return; }
     state.joseja.seen++;
+    this.emote(j.sprite);
     // se va a otro sitio que no esté al lado tuyo
     const options = j.spots.map((_, i) => i).filter((i) => i !== state.joseja.spot
       && (j.spots[i].zone !== state.zone || Math.max(Math.abs(j.spots[i].x - state.x), Math.abs(j.spots[i].y - state.y)) > j.vanishAt + 2));
@@ -487,6 +495,30 @@ export default class WorldScene extends Phaser.Scene {
     j.mark?.setVisible(false);
     emit(`joseja_seen:${state.joseja.seen}`);
     this.dialog(j.vanishLines, () => this.buildNpcs());
+  }
+
+  // el "!" de la Aventura encima de la cabeza (ui/emotes/emote_exclamacion) cuando alguien te ve o te para
+  emote(spr, then) {
+    sfx.exclamacion();
+    const top = spr.y - (spr.displayHeight || 32) + 2;
+    const e = this.add.image(spr.x, top, 'emote_exclamacion').setOrigin(0.5, 1).setDepth(9400).setScale(0.2);
+    this.tweens.add({ targets: e, scale: 1, y: top - 2, duration: 140, ease: 'Back.easeOut' });
+    this.time.delayedCall(700, () => { e.destroy(); if (then) then(); });
+  }
+
+  // animación de 16x16 de anim/ en una casilla (puerta, hierba)
+  tileAnim(k, x, y, depth) {
+    const a = this.add.sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, `anim_${k}`, 0).setDepth(depth ?? y * TILE + TILE - 1);
+    a.play(`anim_${k}`);
+    a.once('animationcomplete', () => a.destroy());
+    return a;
+  }
+
+  // ¿es césped? (chalet_tiles: cesped, cesped_2, cesped_3)
+  isGrass(x, y) {
+    const ts = this.world.map.getTileset('chalet');
+    const i = this.world.layer.getTileAt(x, y)?.index;
+    return !!ts && i >= ts.firstgid && i <= ts.firstgid + 2;
   }
 
   smoke(x, y) {
@@ -503,10 +535,15 @@ export default class WorldScene extends Phaser.Scene {
     const def = rivalDef(id, data);
     // con las cañas no hay combates: te dejan pasar
     if (this.carrying()) { this.dialog([[def.name.toUpperCase(), data.falla.paella.franSara.rivalesPaso]]); return; }
-    this.dialog(def.intro, () => {
+    const npc = this.npcs.find((n) => n.id === id);
+    const go = () => this.dialog(def.intro, () => {
       if (def.special === 'truquet') this.truquet(id);
       else this.startBattle(id);
     });
+    if (!npc) { go(); return; }
+    this.busy = true;
+    this.stopAnims();
+    this.emote(npc.sprite, () => { this.busy = false; go(); });
   }
 
   truquet(id) {
@@ -798,6 +835,7 @@ export default class WorldScene extends Phaser.Scene {
 
   // después de cada casilla andada
   afterStep() {
+    if (this.isGrass(state.x, state.y)) this.tileAnim('hierba_pisada', state.x, state.y, footY(state.y) - 1);
     this.checkBanter();
     // el reloj: +5 minutos cada 20 casillas
     const B = data.balance;

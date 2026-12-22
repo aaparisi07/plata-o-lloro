@@ -18,8 +18,9 @@ import estanco from './estanco.json';
 import minijuegos from './minijuegos.json';
 import modos from './modos.json';
 import pasapalabra from './pasapalabra.json';
+import audio from './audio.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra, audio };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

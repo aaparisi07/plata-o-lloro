@@ -45,10 +45,39 @@ function personajes() {
   };
 }
 
+// Gráficos nuevos de la Aventura para la noche (public/assets/sprites/personajes32/noche.json): 'virtual:noche'
+// da { id: { mapa, frente, espalda } } solo con los ficheros que existen de verdad.
+function noche() {
+  const VID = 'virtual:noche';
+  const A = path.resolve('public/assets');
+  const file = path.join(A, 'sprites/personajes32/noche.json');
+  return {
+    name: 'noche',
+    resolveId(id) { return id === VID ? `\0${VID}` : null; },
+    load(id) {
+      if (id !== `\0${VID}`) return null;
+      const out = {};
+      if (fs.existsSync(file)) {
+        this.addWatchFile(file);
+        const P = JSON.parse(fs.readFileSync(file, 'utf8')).personajes || {};
+        const has = (f) => fs.existsSync(path.join(A, f));
+        for (const [k, v] of Object.entries(P)) {
+          out[k] = {
+            mapa: v.mapa && has(`sprites/personajes32/${v.mapa}.png`) ? v.mapa : null,
+            frente: v.frente && has(`entrenadores/${v.frente}.png`) ? v.frente : null,
+            espalda: has(`espaldas/${k}.png`) ? k : null,
+          };
+        }
+      }
+      return `export default ${JSON.stringify(out)};`;
+    },
+  };
+}
+
 // En GitHub Pages el juego vive en https://<usuario>.github.io/plata-o-lloro/
 export default defineConfig({
   base: '/plata-o-lloro/',
-  plugins: [fotos(), personajes()],
+  plugins: [fotos(), personajes(), noche()],
   build: {
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 2000,

@@ -398,7 +398,7 @@ export default class KartScene extends Phaser.Scene {
   useItem(k) {
     const it = k.item;
     k.item = null;
-    if (it === 'masclet') { k.turbo = 1.4; if (!k.ai) sfx.fanfare(); }
+    if (it === 'masclet') { k.turbo = 1.4; if (!k.ai) sfx.petardo(); }
     if (it === 'chupito') this.hazards.push({ kind: 'chupito', x: k.x - Math.cos(k.a) * 14, y: k.y - Math.sin(k.a) * 14, home: true, gone: 0 });
     if (it === 'confeti') {
       const order = this.ranking();

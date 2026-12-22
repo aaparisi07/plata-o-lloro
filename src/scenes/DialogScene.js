@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import { portraitOf } from './BootScene.js';
 
 // Caja de diálogo que se pinta encima de otra escena.
 // Abrir con openDialog(scene, pages, onEnd, choices). pages = [[nombre, texto], ...]
@@ -27,9 +28,13 @@ export default class DialogScene extends Phaser.Scene {
   create() {
     const y = H - 52;
     this.boxY = y;
+    // retrato: el sprite de frente del que habla, a la derecha y por detrás de la caja (como en la Aventura)
+    this.portrait = this.add.image(W - 52, y + 4, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
+    this.portraitKey = null;
     addBox(this, 4, y, W - 8, 48);
+    // etiqueta del nombre: fondo oscuro liso y nombre en blanco con contorno, 4 px de margen a cada lado
     this.nameBox = this.add.graphics();
-    this.nameText = addText(this, 13, y - 9, '', COLORS.acc);
+    this.nameText = addText(this, 0, y - 9, '', '#ffffff').setStroke('#0b1033', 3).setShadow(0, 0, '#000000', 0);
     this.tw = new TypeWriter(this, 14, y + 11, W - 28, 3);
     this.arrow = addText(this, W - 20, y + 36, '▼', COLORS.acc).setVisible(false);
     this.choiceGfx = this.add.graphics();
@@ -43,9 +48,24 @@ export default class DialogScene extends Phaser.Scene {
     const [name, text] = this.pages[this.i];
     this.nameBox.clear();
     this.nameText.setText(name || '');
-    if (name) drawBox(this.nameBox, 8, this.boxY - 12, this.nameText.width + 10, 14);
+    if (name) {
+      const w = Math.max(28, Math.ceil(this.nameText.width) + 12);
+      this.nameBox.fillStyle(0xf4ead5).fillRect(8, this.boxY - 14, w, 16);
+      this.nameBox.fillStyle(0x0b1033).fillRect(9, this.boxY - 13, w - 2, 14);
+      this.nameText.setPosition(8 + Math.round((w - this.nameText.width) / 2), this.boxY - 10);
+    }
+    this.setPortrait(portraitOf(name));
     this.tw.set(text);
     this.drawChoices(false);
+  }
+
+  setPortrait(key) {
+    if (key === this.portraitKey) return;
+    this.portraitKey = key;
+    this.tweens.killTweensOf(this.portrait);
+    if (!key || !this.textures.exists(key)) { this.portrait.setVisible(false); return; }
+    this.portrait.setTexture(key).setVisible(true).setAlpha(0).setX(W - 40);
+    this.tweens.add({ targets: this.portrait, x: W - 52, alpha: 1, duration: 160, ease: 'Cubic.easeOut' });
   }
 
   get last() { return this.i === this.pages.length - 1; }
@@ -56,15 +76,17 @@ export default class DialogScene extends Phaser.Scene {
     this.choiceTexts.forEach((t, i) => {
       t.setVisible(show);
       if (!show) return;
-      const cy = this.boxY - 14 - (this.choices.length - i) * 14;
-      drawBox(this.choiceGfx, W - 128, cy, 124, 14);
+      const cy = this.boxY - 16 - (this.choices.length - i) * 14;
+      const cx = this.portrait.visible ? 4 : W - 128;
+      drawBox(this.choiceGfx, cx, cy, 124, 14);
       const on = this.ci === i;
-      t.setPosition(W - 122, cy + 3).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
+      t.setPosition(cx + 6, cy + 3).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
     });
   }
 
   drawWideChoices(show) {
-    let y = this.boxY - 14;
+    if (show) this.portrait.setVisible(false); // las frases largas ocupan todo el ancho
+    let y = this.boxY - 16;
     for (let i = this.choices.length - 1; i >= 0; i--) {
       const t = this.choiceTexts[i];
       t.setVisible(show);

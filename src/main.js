@@ -28,6 +28,7 @@ import I20Scene from './scenes/I20Scene.js';
 import MaratonScene from './scenes/MaratonScene.js';
 import PasapalabraScene from './scenes/PasapalabraScene.js';
 import { setupChat } from './systems/chat.js';
+import { initGameAudio } from './systems/audio.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
@@ -71,6 +72,7 @@ async function start() {
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     scene: [BootScene, TitleScene, ModeScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, PhoneScene, DialogScene, EndScene],
   });
+  initGameAudio(game, state);
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola

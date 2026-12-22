@@ -1,0 +1,115 @@
+{
+  "_info": "Música y sonidos de la noche (public/assets/audio/aventura/, ver su README). escenas: el tema de cada escena; World va por zona (zonas) y Battle por rival (lider = los combates difíciles). Volumen por defecto: música 60 %, efectos 100 %; se cambia en el móvil, pestaña SONIDO.",
+  "volumen": {
+    "musica": 0.6,
+    "efectos": 1
+  },
+  "escenas": {
+    "Title": "titulo",
+    "Mode": "titulo",
+    "Select": "titulo",
+    "Minis": "titulo",
+    "Pick": "titulo",
+    "Rondas": "centro",
+    "Truc": "centro",
+    "Futbolin": "centro",
+    "Shop": "centro",
+    "Kart": "ruta",
+    "I20": "ruta",
+    "Maraton": "ruta",
+    "Bus": "ruta",
+    "Cocina": "centro",
+    "Mezcla": "centro",
+    "Pasapalabra": "centro"
+  },
+  "zonas": {
+    "chalet": "ruta",
+    "bares": "marxalenes",
+    "falla": "marxalenes",
+    "cedro": "marxalenes"
+  },
+  "tenso": "team_visto",
+  "combate": "combate_entrenador",
+  "lider": [
+    "alex",
+    "javi",
+    "alvarito"
+  ],
+  "combateLider": "combate_lider",
+  "victoria": "victoria",
+  "finalBueno": "crema",
+  "temas": [
+    "titulo",
+    "marxalenes",
+    "ruta",
+    "combate_entrenador",
+    "combate_lider",
+    "victoria",
+    "centro",
+    "team_visto",
+    "crema"
+  ],
+  "jingles": [
+    "jingle_medalla",
+    "jingle_objeto",
+    "jingle_curar",
+    "jingle_derrota"
+  ],
+  "sfx": [
+    "cursor",
+    "seleccionar",
+    "cancelar",
+    "texto",
+    "golpe",
+    "golpe_eficaz",
+    "golpe_poco",
+    "choque",
+    "puerta",
+    "encuentro",
+    "exclamacion",
+    "guardar",
+    "petardo",
+    "subir_stat",
+    "bajar_stat",
+    "curar_item",
+    "estado",
+    "debilitado",
+    "huir"
+  ],
+  "efectosAtaque": {
+    "_info": "Efecto de efectos/<tipo>.png al pegar. Por el efecto del ataque del jugador y, para el rival, por rival. Lo que no está usa golpe.",
+    "porEfecto": {
+      "confuse": "sonido",
+      "stun": "petardo",
+      "weak": "bajar_stat",
+      "blind": "agua",
+      "gamble": "ninot",
+      "away": "tierra",
+      "stall": "siesta",
+      "heal": "curar",
+      "boost": "subir_stat",
+      "guard": "subir_stat",
+      "dodge": "volador"
+    },
+    "porRival": {
+      "juan": "sonido",
+      "alvarito": "fuego",
+      "ra": "lucha",
+      "villa": "volador",
+      "cis": "huerta",
+      "gregor": "petardo",
+      "felix": "siesta",
+      "javi": "ninot",
+      "joseja": "tierra",
+      "alex": "lucha"
+    },
+    "duelo": "golpe"
+  },
+  "ui": {
+    "tab": "SONIDO",
+    "musica": "MÚSICA",
+    "efectos": "EFECTOS",
+    "ayuda": "A: elegir · B: volver",
+    "ayudaEdit": "◀ ▶ volumen · A: listo"
+  }
+}
