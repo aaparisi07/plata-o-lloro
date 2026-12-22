@@ -17,3 +17,7 @@ def draw(arr,t,x0,y0,col):
             for xx,ch in enumerate(row):
                 if ch=='1': arr[y0+yy,x+xx]=col
         x+=len(g[0])+1
+
+G["'"]=["1","1","0","0","0"]
+G['.']=['0','0','0','0','1']
+G['!']=['1','1','1','0','1']
