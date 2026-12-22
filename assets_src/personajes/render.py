@@ -133,7 +133,7 @@ def pelo_largo(g,d):
     if d=='down':
         for y in range(9,19):
             for x in (3,12):
-                if g[y][x] in 'OTtA': g[y][x]='H'
+                if g[y][x] in 'OTtA.': g[y][x]='H'
             for x in (2,13):
                 if g[y][x]=='.': g[y][x]='O'
         for x in (4,11): g[9][x]='H'; g[10][x]='H'
@@ -146,7 +146,7 @@ def pelo_largo(g,d):
     elif d=='left':
         for y in range(9,19):
             for x in (3,4,5):
-                if g[y][x] in 'OST': g[y][x]='H'
+                if g[y][x] in 'OST.': g[y][x]='H'
             if g[y][2]=='.': g[y][2]='O'
 
 def gafas_sol(g,d):
