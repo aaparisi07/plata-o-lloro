@@ -1,0 +1,75 @@
+{
+ "_info": "App 'Grupo' del móvil: chat del grupo que te dice qué toca ahora. Se enseña el ÚLTIMO bloque cuya condición se cumple (y los anteriores quedan como historial más arriba). Condiciones: 'flag' (av.flags), 'sin_flag', 'medallas' (nº mínimo de medallas), 'medalla' (id). Al desbloquearse un bloque nuevo, el móvil vibra en pantalla (icono con globo rojo) y suena sfx/texto. {nom} = nombre del jugador.",
+ "bloques": [
+  {"id": "inicio", "cond": {}, "mensajes": [
+   ["Fredy", "Hoy es la Apuntà. {nom}, al casal YA, que te estamos esperando."],
+   ["Alex", "Bienvenido al grupo, crack. Aquí se viene a sufrir."],
+   ["Javi", "Visto."]
+  ]},
+  {"id": "inicial", "cond": {"flag": "inicial"}, "mensajes": [
+   ["Sonia", "¿Ya tienes bicho? A ver si no lo pierdes como Gregor las llaves."],
+   ["Gregor", "Eso fue UNA vez."],
+   ["Fredy", "Pásate por el centro, que Cis te cura gratis. Lo del truquet es aparte."]
+  ]},
+  {"id": "bitxodex", "cond": {"flag": "bitxodex"}, "mensajes": [
+   ["Cis", "Si te quedas sin vida, ven al centro. Estoy detrás del mostrador, no tiene pérdida."],
+   ["Erika", "Y captura bichos por la Ruta 1, que con uno solo no vas a ningún sitio. BLV."],
+   ["Juan", "Consejo: en la hierba alta salen bichos. En la de mi huerto, caracoles."]
+  ]},
+  {"id": "antes_marz", "cond": {"flag": "fredy1", "sin_flag": "medalla_careta"}, "mensajes": [
+   ["Alvarito", "El gimnasio de Marz está en Marxalenes. Está todo a oscuras, ve con cuidado."],
+   ["Claudia", "Marz es tipo Ninot. Llévate algo de fuego o de sonido."],
+   ["Marz", "Yo no he dicho nada."]
+  ]},
+  {"id": "medalla1", "cond": {"medallas": 1}, "mensajes": [
+   ["Fredy", "¿Una medalla? Bueno, bueno… Te espero al final de la Ruta 1."],
+   ["Sandra", "Benicalap y luego Burjassot. Hay unos de tirantes naranjas robando bichos, ojito."],
+   ["Javi", "No sé de qué me hablas."]
+  ]},
+  {"id": "visto1", "cond": {"flag": "visto_burjassot"}, "mensajes": [
+   ["Irene", "¿Has visto a los del Team Visto? Qué pesados."],
+   ["Alex", "Félix tiene el gimnasio en Paterna. Pasando por las cuevas."],
+   ["Félix", "Ñah. Si venís, traed un cremaet."]
+  ]},
+  {"id": "medalla2", "cond": {"medallas": 2}, "mensajes": [
+   ["Félix", "Bueno, toma la Valenbisi. Así llegas antes a molestar a otro."],
+   ["Juan", "Te espero en Riba-roja. Te haré unas preguntitas…"],
+   ["Isa", "Pista: a Juan siempre se le hace más tarde de lo que dice."]
+  ]},
+  {"id": "medalla3", "cond": {"medallas": 3}, "mensajes": [
+   ["Ra", "Mislata. Campo de fútbol. Ven con ganas."],
+   ["Marta", "Ra lo va a subir a LinkedIn igual."]
+  ]},
+  {"id": "medalla4", "cond": {"medallas": 4}, "mensajes": [
+   ["Joseja", "Estoy en Torrent… creo. Voy con el carrito, no hagas ruido."],
+   ["Gregor", "El Team Visto tiene una nave en el polígono de Torrent. Huele raro."]
+  ]},
+  {"id": "medalla5", "cond": {"medallas": 5}, "mensajes": [
+   ["Gregor", "Ya tienes avión en Manises, pero antes ven al Saler, que pescamos."],
+   ["Sara", "¿Nos pedimos 4 copas más?"],
+   ["Fran", "Venga, que solo llevamos 7."]
+  ]},
+  {"id": "medalla6", "cond": {"medallas": 6}, "mensajes": [
+   ["Villa", "Benimaclet, esta noche, música a tope. Trae tapones."],
+   ["Sonia", "VILLA, NO MOLESTES."]
+  ]},
+  {"id": "medalla7", "cond": {"medallas": 7}, "mensajes": [
+   ["Alvarito", "Vuelve a Marxalenes, que en marzo planto yo. Mascletà incluida."],
+   ["Fredy", "La falla es nuestra. Que nadie la toque."]
+  ]},
+  {"id": "medalla8", "cond": {"medallas": 8}, "mensajes": [
+   ["Alex", "Ocho medallas. Te espero en la Ciudad de las Artes."],
+   ["Javi", "Antes pásate por el Micalet. Tengo algo que enseñarte. (Visto)"]
+  ]},
+  {"id": "javi_vencido", "cond": {"flag": "javi_vencido"}, "mensajes": [
+   ["Javi", "Perdón por no contestar. Ya contesto a todo. Mirad: 200 notificaciones."],
+   ["Todos", "🎉"],
+   ["Irene", "¿Qué día era la boda? Si fallas, combate."]
+  ]},
+  {"id": "campeon", "cond": {"flag": "campeon"}, "mensajes": [
+   ["Alex", "Bueno… ahora el campeón eres tú. Disfrútalo, que dura poco."],
+   ["Fredy", "¡¡PLANTAMOS EN LA PLAZA DEL AYUNTAMIENTO!!"],
+   ["Javi", "Visto. Y contestado."]
+  ]}
+ ]
+}
