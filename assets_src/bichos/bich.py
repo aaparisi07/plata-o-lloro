@@ -3,7 +3,7 @@ import sys, numpy as np
 from PIL import Image
 from scipy import ndimage
 def run(src, names, out, sizes=None, colors=64):
-    im=Image.open(src).convert('RGB'); a=np.asarray(im).astype(int)
+    im0=Image.open(src).convert('RGBA'); im=Image.new('RGBA',im0.size,(255,255,255,255)); im.alpha_composite(im0); im=im.convert('RGB'); a=np.asarray(im).astype(int)
     white=(a.min(2)>235)
     # fondo = blanco conectado con los bordes
     lab,n=ndimage.label(white); border=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))-{0}
@@ -14,14 +14,16 @@ def run(src, names, out, sizes=None, colors=64):
     for _ in range(3): bg=bg|(ndimage.binary_dilation(bg)&light)   # quita el halo claro del borde
     fg=~bg
     fg=ndimage.binary_opening(fg,iterations=1)
-    lab2,n2=ndimage.label(ndimage.binary_dilation(fg,iterations=6))
+    lab2,n2=ndimage.label(ndimage.binary_dilation(fg,iterations=3))
     objs=ndimage.find_objects(lab2)
     allc=sorted([(s,(s[0].stop-s[0].start)*(s[1].stop-s[1].start),i+1) for i,s in enumerate(objs)],key=lambda t:-t[1])
     main=[[c[0],[c[2]]] for c in allc[:len(names)]]
     # chispas, rayos, vapor...: se pegan al bicho más cercano
     for s2,_,lid in allc[len(names):]:
-        cx=(s2[1].start+s2[1].stop)/2
-        d=[max(0,m[0][1].start-cx,cx-m[0][1].stop) for m in main]
+        def gap(m):
+            a=m[0]; gx=max(0,a[1].start-s2[1].stop,s2[1].start-a[1].stop); gy=max(0,a[0].start-s2[0].stop,s2[0].start-a[0].stop)
+            return (gx*gx+gy*gy)**.5
+        d=[gap(m) for m in main]
         j=int(np.argmin(d))
         if d[j]<80:
             s1=main[j][0]

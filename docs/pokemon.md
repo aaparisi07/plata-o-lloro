@@ -94,3 +94,29 @@ Objetivo: 100–150, por tandas. Sprites: frente y espalda (96×96) e icono; se 
 | 18 | Bajoqueta → Garrofó | Huerta | Las verduras de la paella |
 | 19 | Musclet → Clòtxina | Agua-Tierra | Mejillón del puerto |
 | 20 | Rateta → Ratassa | Normal | No paga nunca. Cualquier parecido con alguien del grupo… |
+
+### 6.3 Tanda 2 (Sonido, Siesta, Lucha, costa y Albufera)
+| # | Línea | Tipo | Idea |
+|---|---|---|---|
+| 1 | Xirimiteta → Dolçainot | Sonido | Dolçaina valenciana |
+| 2 | Tabalet → Tabalàs | Sonido / Sonido-Lucha | Tambor de la banda |
+| 3 | Altaveuet → Altaveuàs | Sonido-Petardo | Altavoz de verbena |
+| 4 | Hamaqueta → Hamacàs | Siesta | Hamaca |
+| 5 | Mantet → Mantàs | Siesta-Normal | La manta del sofá |
+| 6 | Tortugueta → Tortugàs | Siesta-Agua | Tortuga de la Albufera |
+| 7 | Pilotet → Pilotàs | Lucha | Balón de fútbol |
+| 8 | Pilotari | Lucha | Jugador de pilota valenciana |
+| 9 | Tirantet → Tirantàs | Lucha | Camiseta de tirantes (Team Visto) |
+| 10 | Rajoleta → Rajolàs | Tierra | Azulejo valenciano |
+| 11 | Còdol → Penyal | Tierra | Piedra → Peñón de Ifach |
+| 12 | Garseta → Garsa Reial | Volador-Agua | Garza de la Albufera |
+| 13 | Meduseta → Medusot | Agua-Petardo | Medusa de Cullera |
+| 14 | Polpet → Polpàs | Agua | Pulpo |
+| 15 | Gambeta → Gambot | Agua-Fuego | Gamba roja de Dénia |
+| 16 | Capgròs | Ninot-Normal | Cabezudo |
+| 17 | Gàrgola | Ninot-Tierra | Gárgola de la Lonja |
+| 18 | Bengaleta → Bengalàs | Petardo-Fuego | Bengala |
+| 19 | Carxofeta → Carxofa | Huerta | Alcachofa |
+| 20 | Abelleta → Abellot | Bicho-Volador | Abeja de la miel |
+
+Sprites de frente: public/assets/bichos/frente/<id>.png (96×96, transparentes, apoyados abajo). Se generan con assets_src/bichos/bich.py a partir de las imágenes de Copilot de assets_src/bichos/originales/.
