@@ -789,6 +789,194 @@ out["mapas"]["gimnasio_ra"]={"nombre":"gimnasio_ra","fondo":"gym_ra","filas":gr,
   "inicio":[7,19,"up"]}
 # <<< FASE 3
 # >>> FASE 4
+# =====================================================================================================
+# FASE 4 (docs/aventura-rutas.md, Ruta 6; aventura-gimnasios.md §5; aventura-historia.md, acto 2)
+# Ruta 6 (huerta sur y polígono de Torrent), la nave del Team Visto (laberinto de flechas), Torrent con la torre de
+# Joseja, el kebab de Sam y el aeropuerto de Manises por dentro. Mismas normas que las fases 1 a 3.
+# =====================================================================================================
+out["leyenda"].update({
+  "^":{"t":"interior","f":3,"flecha":"up","sobre":"exterior/flecha_arriba"},
+  ">":{"t":"interior","f":3,"flecha":"right","sobre":"exterior/flecha_derecha"},
+  "_":{"t":"interior","f":3,"flecha":"down","sobre":"exterior/flecha_abajo"},
+  "<":{"t":"interior","f":3,"flecha":"left","sobre":"exterior/flecha_izquierda"},
+  "0":{"t":"interior","f":3,"stop":True,"sobre":"exterior/casilla_stop"}
+})
+out["leyenda"]["_info"]+=" Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección)."
+
+# ---------- MISLATA: se abre la salida al sur (Ruta 6) ----------
+mi=out["mapas"]["mislata"]
+for p in mi["puertas"]:
+    if p.get("a")=="ruta6": p.pop("proximament",None)
+
+# ---------- RUTA 6 16x44 (vertical): huerta sur y el polígono de Torrent ----------
+W,H=16,44
+g=lienzo(W,H); borde(g,{(7,0),(8,0),(7,H-1),(8,H-1)})
+rect(g,7,0,8,20,'.')
+rect(g,2,3,5,8,'"'); rect(g,10,9,13,14,'"'); rect(g,2,13,5,17,'"')   # huerta
+rect(g,10,3,13,6,'h')
+rect(g,1,21,W-2,H-2,'L'); rect(g,7,21,8,H-1,'.')                       # el polígono
+rect(g,1,23,2,41,'L')
+rect(g,2,34,5,38,'D'); rect(g,10,38,13,40,'D')                         # solares
+r6=filas(g)
+nave_col=4
+out["mapas"]["ruta6"]={"nombre":"ruta6","exterior":True,"fondo":"huerta","filas":r6,
+  "objetos":[
+    X("exterior/naranjo",2,11,1), X("exterior/naranjo",11,17,1), X("exterior/olivo",11,2,1),
+    X("exterior/lechugas",10,4,1,cols=3), X("exterior/alcachofas",12,6,1),
+    X("exterior/valla_metal",1,20,1), X("exterior/valla_metal",3,20,1), X("exterior/valla_metal",5,20,1,cols=2),
+    X("exterior/valla_metal",9,20,1), X("exterior/valla_metal",11,20,1), X("exterior/valla_metal",13,20,1),
+    X("exterior/puerta_valla",7,20,solido=False,suelo=True),
+    X("exterior/nave_visto",nave_col,27,4),
+    X("exterior/conos",10,22,1), X("exterior/cajas",2,23,1), X("exterior/farola_poligono",5,23,1,cols=1), X("exterior/farola_poligono",10,30,1,cols=1),
+    X("exterior/contenedor",2,31,1), X("exterior/palets",11,32,1), X("exterior/bidon",13,30,1,cols=1),
+    X("exterior/nave_peq",9,36,3), X("exterior/carretilla",2,41,1), X("exterior/cajas",11,41,1),
+    X("exterior/cartel",9,2,1,id="cartelRuta6"), X("exterior/cartel",12,27,1,id="cartelNave")],
+  "suelo":[suelo("r6_coca",12,12,"coca_llanda"),suelo("r6_llimona",3,36,"llimona"),suelo("r6_antimosquits",13,25,"antimosquits"),
+           suelo("r6_taronja",4,4,"taronja")],
+  "puertas":P2(7,0,"up","mislata",14,25)+P2(7,H-1,"down","torrent",15,0)+[
+    {"x":nave_col+3,"y":28,"dir":"up","a":"nave1","ax":8,"ay":16,"dirLlegada":"up"},
+    {"x":nave_col+4,"y":28,"dir":"up","a":"nave1","ax":9,"ay":16,"dirLlegada":"up"}],
+  "carteles":[{"x":9,"y":2,"texto":"cartelRuta6"},{"x":12,"y":27,"texto":"cartelNave"}],
+  "entrenadores":[{"id":"padre_r6","x":5,"y":10,"dir":"right"},{"id":"labrador_r6","x":10,"y":16,"dir":"left"}],
+  "cruce":{"desde":[7,0],"hasta":[7,H-1]}}
+
+# ---------- NAVE DEL TEAM VISTO (mazmorra): dos plantas, tres salas, laberinto de flechas ----------
+# Los laberintos salen de scratchpad/gen_flechas.py y se han comprobado con un resolvedor que usa la misma regla que el
+# juego (se llega a la salida y desde cualquier casilla en la que te puedes parar se puede volver a la entrada).
+# '#' = bloque (cajas, jaulas o bidones del Team Visto, sólidos).
+lab1=['OOOOOOOOOOOOOOOOOO', 'Or##rrrrrrr##r0#rO', 'Orrrrrr>0##_r<rr<O', 'O>rrrr^r0rrr_r^rrO', 'Orrrrrrrrr^r_rr##O', 'Orrrr<rr0rrrr^r>_O', 'Or##r<##rr##__rrrO', 'O###rrrrrr##r>0#rO', 'OOOOOOOOOOOOOOOOOO']
+lab2=['OOOOOOOOOOOOOOOOOO', 'O#r0###r##rrrrr##O', 'Or>0rrrrrr^r^rrrrO', 'Orrr###rrrr^rr0rrO', 'Or>_rrr<##r^rrr##O', 'O^rrrrr0<rrr_##0rO', 'Or##0r_>r0rrr0<rrO', 'O###rr<rrr###rr#rO', 'OOOOOOOOOOOOOOOOOO']
+def bloques(lab,dy,imgs):
+    """los '#' del laberinto pasan a ser objetos sólidos (de dos en dos si se puede)"""
+    obs=[]; k=0
+    for y,row in enumerate(lab):
+        x=0
+        while x<len(row):
+            if row[x]=='#':
+                if x+1<len(row) and row[x+1]=='#':
+                    im=imgs[k%len(imgs)]; k+=1
+                    obs.append({"img":im,"col":x,"fila":y+dy,"s":[x,y+dy,x+1,y+dy]}); x+=2; continue
+                obs.append({"img":"exterior/bidon","col":x,"fila":y+dy,"s":[x,y+dy,x,y+dy]})
+            x+=1
+    return obs
+def suelo_lab(lab): return [r.replace('#','r') for r in lab]
+# planta baja: sala A (entrada, rows 10-16) y sala B (flechas, rows 2-8); salida arriba en (14,1) a la planta de arriba
+n1=["OOOOOOOOOOOOOOOOOO","OOOOOOOOOOOOOOEOOO"]+suelo_lab(lab1)[1:8]+["OOOOOOOOrrOOOOOOOO"]+["Orrrrrrrrrrrrrrrr"+"O" for _ in range(7)]+["OOOOOOOOEEOOOOOOOO"]
+n1=chk(n1)
+cajas=["interiores/micalet_cajas_visto","exterior/cajas","exterior/jaula","exterior/cajas"]
+out["mapas"]["nave1"]={"nombre":"nave1","fondo":"nave_visto","musica":"team_visto","filas":n1,
+  "objetos":bloques(lab1[1:8],2,cajas)+[
+    {"img":"exterior/servidor","col":1,"fila":11,"s":[1,11,2,11]},{"img":"exterior/servidor","col":13,"fila":11,"s":[13,11,14,11]},
+    {"img":"exterior/servidor","col":15,"fila":11,"s":[15,11,16,11]},
+    {"img":"exterior/cinta","col":2,"fila":15,"s":[2,15,4,15]},{"img":"exterior/cinta","col":13,"fila":15,"s":[13,15,15,15]},
+    {"img":"exterior/jaula","col":4,"fila":16,"s":[4,16,5,16]},
+    {"img":"exterior/pantalla_visto","col":11,"fila":9}],
+  "puertas":[{"x":8,"y":17,"dir":"down","a":"ruta6","ax":nave_col+3,"ay":28,"dirLlegada":"down"},
+             {"x":9,"y":17,"dir":"down","a":"ruta6","ax":nave_col+4,"ay":28,"dirLlegada":"down"},
+             {"x":14,"y":1,"dir":"up","a":"nave2","ax":14,"ay":14,"dirLlegada":"up"}],
+  "carteles":[{"x":11,"y":9,"texto":"pantallaVisto"},{"x":12,"y":9,"texto":"pantallaVisto"}],
+  "entrenadores":[{"id":"recluta_n1","x":3,"y":12,"dir":"right"},{"id":"recluta_n2","x":14,"y":13,"dir":"left"}],
+  "inicio":[8,16,"up"]}
+# planta de arriba: sala de flechas (rows 8-14) y la sala del fondo (rows 2-6) con la pizarra, la pantalla y la Paella
+n2=["OOOOOOOOOOOOOOOOOO","OOOOOOOOOOOOOOOOOO"]+["Orrrrrrrrrrrrrrrr"+"O" for _ in range(5)]+["OOOrOOOOOOOOOOOOOO"]+suelo_lab(lab2)[1:8]+["OOOOOOOOOOOOOOEOOO"]
+n2[5]=n2[5][:17]+"E"   # salida de emergencia (a la derecha de la sala del fondo)
+n2=chk(n2)
+out["mapas"]["nave2"]={"nombre":"nave2","fondo":"nave_visto","musica":"team_visto","filas":n2,
+  "objetos":bloques(lab2[1:8],8,cajas)+[
+    {"img":"interiores/juan_pizarra","col":5,"fila":1},{"img":"exterior/pantalla_visto","col":9,"fila":1},
+    {"img":"exterior/servidor","col":12,"fila":2,"s":[12,2,13,2]},{"img":"exterior/servidor","col":1,"fila":2,"s":[1,2,2,2]},
+    {"img":"exterior/jaula","col":5,"fila":6,"s":[5,6,6,6]},{"img":"exterior/jaula","col":7,"fila":6,"s":[7,6,8,6]},
+    {"img":"exterior/cinta","col":10,"fila":6,"s":[10,6,12,6]}],
+  "suelo":[suelo("nave_paella",16,3,"paella")],
+  "puertas":[{"x":14,"y":15,"dir":"down","a":"nave1","ax":14,"ay":2,"dirLlegada":"down"},
+             {"x":17,"y":5,"dir":"right","a":"ruta6","ax":nave_col+8,"ay":26,"dirLlegada":"right"}],
+  "carteles":[{"x":5,"y":1,"texto":"pizarraSilencio"},{"x":6,"y":1,"texto":"pizarraSilencio"},{"x":9,"y":1,"texto":"pantallaVisto"},{"x":10,"y":1,"texto":"pantallaVisto"}],
+  "entrenadores":[{"id":"recluta_n3","x":5,"y":3,"dir":"down"},{"id":"recluta_n4","x":12,"y":4,"dir":"down"}],
+  "eventos":[{"x":14,"y":y,"si_no":"javiNave","accion":"javi"} for y in range(2,7)],
+  "javi":{"x":16,"y":2,"sale":[16,5]},
+  "inicio":[14,14,"up"]}
+
+# ---------- TORRENT 34x38: la torre de Joseja, el kebab de Sam, el parque, centro, estanco y casas ----------
+W,H=34,38
+g=lienzo(W,H); borde(g,{(15,0),(16,0),(15,H-1),(16,H-1)})
+rect(g,14,0,14,12,'s'); rect(g,17,0,17,12,'s'); rect(g,15,0,16,12,'a')
+calle(g,13,1,W-2)
+rect(g,14,17,14,H-1,'s'); rect(g,17,17,17,H-1,'s'); rect(g,15,17,16,H-1,'a')
+rect(g,1,26,13,26,'s')                                   # la acera de la torre
+rect(g,19,19,30,28,',')                                  # el parque
+rect(g,22,23,27,24,'L'); rect(g,24,19,25,28,'L')
+rect(g,1,34,13,34,'s'); rect(g,18,34,W-2,34,'s')         # la acera de las casas
+for (x,y) in [(20,20),(29,20),(20,27),(29,27),(4,3),(28,3),(9,29),(26,30)]: g[y][x]='*'
+tor=filas(g)
+out["mapas"]["torrent"]={"nombre":"torrent","exterior":True,"fondo":"ciudad","filas":tor,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(21,20),(28,27),(5,3),(10,29)]],
+  "objetos":[
+    X("edificios/historia/centro_curacion",2,12,5), X("exterior/bar_esquina",9,12,4,id="kebab"), X("edificios/estanco",20,12,4),
+    X("edificios/historia/gimnasio_joseja",2,25,5),
+    X("exterior/palmera",30,11,1,cols=2), X("exterior/palmera",21,5,1,cols=2), X("exterior/naranjo",26,5,1),
+    X("exterior/palmera",19,21,1,cols=2), X("exterior/palmera",28,21,1,cols=2), X("exterior/naranjo",19,27,1), X("exterior/naranjo",27,27,1),
+    X("exterior/banco",22,22,1), X("exterior/banco",26,26,1), X("exterior/mesa_picnic",20,25,1),
+    X("exterior/naranjo_peq",11,24,1),
+    X("exterior/casa_azul",2,33,4), X("exterior/casa_ladrillo",8,33,4), X("exterior/casa_amarilla",20,33,4), X("exterior/casa_blanca",26,33,4),
+    X("objetos/farola",18,13), X("objetos/papelera",13,17),
+    X("exterior/cartel",18,17,1,id="cartelTorrent"), X("exterior/cartel",11,26,1,id="cartelTorre"), X("exterior/cartel",8,13,1,id="cartelKebab")],
+  "puertas":[
+    {"x":5,"y":13,"dir":"up","a":"centro_torrent","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":11,"y":13,"dir":"up","a":"kebab_sam","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":22,"y":13,"dir":"up","a":"estanco_torrent","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":4,"y":26,"dir":"up","a":"torre_joseja","ax":6,"ay":18,"dirLlegada":"up"},
+    {"x":5,"y":26,"dir":"up","a":"torre_joseja","ax":7,"ay":18,"dirLlegada":"up"},
+    {"x":4,"y":34,"dir":"up","cerrada":True},{"x":10,"y":34,"dir":"up","cerrada":True},{"x":22,"y":34,"dir":"up","cerrada":True},{"x":28,"y":34,"dir":"up","cerrada":True}]
+    +P2(15,0,"up","ruta6",7,43)+P2(15,H-1,"down","ruta7",0,0,proximament=True),
+  "carteles":[{"x":18,"y":17,"texto":"cartelTorrent"},{"x":11,"y":26,"texto":"cartelTorre"},{"x":8,"y":13,"texto":"cartelKebab"}],
+  "npcs":[
+    {"id":"vecinaTorrent","sprite":"ruta_madre","retrato":"madre","x":19,"y":16,"dir":"left","habla":"vecinaTorrent"},
+    {"id":"vecinoKebab","sprite":"clase_labrador","retrato":"clase_labrador","x":12,"y":17,"dir":"up","habla":"vecinoKebab"},
+    {"id":"iaiaParque","sprite":"ruta_iaia","retrato":"clase_abuela","x":30,"y":24,"dir":"left","habla":"iaiaParque"},
+    {"id":"carritoTorre","img":"interiores/joseja_carrito","x":8,"y":26,"dir":"down","accion":"carrito","sitio":"torre","si_no":"josejaVisto","joseja":[9,26]},
+    {"id":"carritoParque","img":"interiores/joseja_carrito","x":23,"y":22,"dir":"down","accion":"carrito","sitio":"parque","si_no":"josejaVisto","joseja":[23,21]}]}
+out["mapas"]["centro_torrent"]=interior("centro","centro_torrent","torrent",5,13,"centro")
+out["mapas"]["estanco_torrent"]=interior("estanco","estanco_torrent","torrent",22,13,"estanco")
+kb=interior("estanco","kebab_sam","torrent",11,13)
+kb["npcs"]=[dict(n) for n in kb.get("npcs",[])]
+for n in kb["npcs"]:
+    if n.get("accion")=="tienda" or "estanquero" in str(n.get("sprite","")):
+        n.update({"id":"sam","sprite":"cameo_sam","retrato":"cameo_sam","color":"#c8743a","accion":"sam"}); n.pop("habla",None)
+kb["objetos"]=[o for o in kb["objetos"] if not any(k in o["img"] for k in ("loteria","tabaco","chuches","postales","caja_","revistero"))]+[
+  O("barra_cerveza",0,3,[0,3,2,3]),O("mesa_comedor",8,6,[8,6,10,6])]
+kb["npcs"].append({"id":"carritoKebab","img":"interiores/joseja_carrito","x":2,"y":6,"dir":"down","accion":"carrito","sitio":"kebab","si_no":"josejaVisto","joseja":[2,5]})
+out["mapas"]["kebab_sam"]=kb
+
+# ---------- LA TORRE (gimnasio de Joseja) 13x20: "El escondite". Dentro no se corre ----------
+tj=["SSSSSSSSSSSSS","SSSSSSSSSSSSS"]+["Sqqqqqqqqqqq"+"S" for _ in range(17)]+["SSSSSSEESSSSS"]
+tj=chk(tj)
+out["mapas"]["torre_joseja"]={"nombre":"torre_joseja","fondo":"gym_joseja","filas":tj,"sinCorrer":True,
+  "objetos":[
+    O("joseja_almena",2,1), O("joseja_almena",9,1), O("joseja_estandarte",4,1), O("joseja_estandarte",7,1),
+    O("joseja_cuna",9,4,[9,4,10,4]), O("joseja_vigilabebes",8,3,[8,3,8,3]), O("joseja_mesa_nota",2,4,[2,4,3,4],id="mesaNota"),
+    O("joseja_alfombra_juegos",5,6,suelo=True), O("joseja_caballito",10,9,[10,9,10,9]), O("joseja_bloques",2,9,[2,9,2,9]),
+    O("joseja_baul",2,14,[2,14,2,14]), O("joseja_escalera",10,16,[10,16,11,16]), O("joseja_tronera",1,11), O("joseja_tronera",10,11),
+    O("joseja_biberon",11,13,[11,13,11,13])],
+  "carteles":[{"x":2,"y":4,"texto":"notaJoseja"},{"x":3,"y":4,"texto":"notaJoseja"}],
+  "puertas":[{"x":6,"y":19,"dir":"down","a":"torrent","ax":4,"ay":26,"dirLlegada":"down"},{"x":7,"y":19,"dir":"down","a":"torrent","ax":5,"ay":26,"dirLlegada":"down"}],
+  "npcs":[{"id":"josejaLider","sprite":"lider_joseja","retrato":"lider_joseja","color":"#8a8a9a","x":6,"y":3,"dir":"down","accion":"josejaLider","si":"josejaVisto"},
+          {"id":"carritoGym","img":"interiores/joseja_carrito","x":7,"y":3,"dir":"down","habla":"carritoGym","si":"josejaVisto"}],
+  "entrenadores":[{"id":"padre_torre","x":9,"y":12,"dir":"left"},{"id":"madre_torre","x":3,"y":7,"dir":"right"}],
+  "inicio":[6,18,"up"]}
+
+# ---------- AEROPUERTO DE MANISES (por dentro) 16x12: se abre con la 5ª medalla ----------
+ae=["SSSSSSSSSSSSSSSS","SSSSSSSSSSSSSSSS"]+["Skkkkkkkkkkkkkk"+"S" for _ in range(9)]+["SSSSSSSEESSSSSSS"]
+ae=chk(ae)
+out["mapas"]["aeropuerto"]={"nombre":"aeropuerto","filas":ae,"musica":"centro",
+  "objetos":[
+    O("aero_ventana",2,1), O("aero_ventana",10,1),
+    O("aero_mostrador",6,4,[6,4,8,4],atraves=True), O("aero_arco",12,4,[12,4,13,4]),
+    O("aero_asientos",1,8,[1,8,3,8]), O("aero_asientos",12,8,[12,8,14,8]),
+    O("aero_planta",1,3,[1,3,1,3]), O("aero_planta",14,3,[14,3,14,3]), O("aero_maquina",3,4,[3,4,4,4]), O("aero_carrito",10,9,[10,9,11,9])],
+  "puertas":[{"x":7,"y":11,"dir":"down","a":"ruta5","ax":30,"ay":10,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"ruta5","ax":31,"ay":10,"dirLlegada":"down"}],
+  "npcs":[{"id":"azafata","sprite":"ruta_madre","retrato":"madre","color":"#3a7ad0","x":7,"y":3,"dir":"down","accion":"aeropuerto"}],
+  "carteles":[{"x":12,"y":4,"texto":"cartelVuelos"},{"x":13,"y":4,"texto":"cartelVuelos"}],
+  "inicio":[7,10,"up"]}
 # <<< FASE 4
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os

@@ -155,7 +155,17 @@
       "x": 84,
       "y": 100,
       "icono": "aeropuerto",
-      "mapas": []
+      "mapas": [
+        "aeropuerto"
+      ],
+      "metro": {
+        "mapa": "ruta5",
+        "x": 30,
+        "y": 12,
+        "dir": "down",
+        "centro": "aeropuerto"
+      },
+      "texto": "El aeropuerto: vuelos a partir de la 5ª medalla."
     },
     "mislata": {
       "nombre": "Mislata",
@@ -176,12 +186,37 @@
         "centro": "centro_mislata"
       }
     },
+    "ruta6": {
+      "nombre": "Ruta 6",
+      "x": 132,
+      "y": 124,
+      "icono": "ruta",
+      "mapas": [
+        "ruta6",
+        "nave1",
+        "nave2"
+      ],
+      "texto": "Huerta sur y el polígono de Torrent, con la nave del Team Visto."
+    },
     "torrent": {
       "nombre": "Torrent",
       "x": 116,
       "y": 148,
       "icono": "gimnasio",
-      "mapas": []
+      "mapas": [
+        "torrent",
+        "centro_torrent",
+        "estanco_torrent",
+        "kebab_sam",
+        "torre_joseja"
+      ],
+      "metro": {
+        "mapa": "torrent",
+        "x": 5,
+        "y": 14,
+        "dir": "down",
+        "centro": "centro_torrent"
+      }
     },
     "benimaclet": {
       "nombre": "Benimaclet",
@@ -240,5 +275,5 @@
       "mapas": []
     }
   },
-  "_info_metro": "metro: los pueblos con centro de curación. Con el Bitllet de metro, desde la entrada de un centro (el interior 'centro' o a 2 casillas o menos de su puerta) se viaja a uno ya visitado y se aparece en (mapa, x, y) mirando a 'dir', delante de su centro."
+  "_info_metro": "metro: los pueblos con centro de curación. Con el Bitllet de metro, desde la entrada de un centro (el interior 'centro' o a 2 casillas o menos de su puerta) se viaja a uno ya visitado y se aparece en (mapa, x, y) mirando a 'dir', delante de su centro. El aeropuerto de Manises cuenta como centro (se sale a la puerta de la valla, en la Ruta 5)."
 }

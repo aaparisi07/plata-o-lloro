@@ -1,7 +1,7 @@
 {
  "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar); 'color' (opcional) = franja de su etiqueta de nombre. puertas con 'a' = entrables (felpudo si llevan de fuera a un interior, y flecha al acercarte); con 'cerrada' (true o id de cartel) o 'proximament' = no entrables, sin felpudo ni flecha. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda": {
-  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json).",
+  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json). Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección).",
   ",": {
    "t": "ruta",
    "f": 0
@@ -211,6 +211,36 @@
    "t": "ruta",
    "f": 1,
    "hierba": "campo"
+  },
+  "^": {
+   "t": "interior",
+   "f": 3,
+   "flecha": "up",
+   "sobre": "exterior/flecha_arriba"
+  },
+  ">": {
+   "t": "interior",
+   "f": 3,
+   "flecha": "right",
+   "sobre": "exterior/flecha_derecha"
+  },
+  "_": {
+   "t": "interior",
+   "f": 3,
+   "flecha": "down",
+   "sobre": "exterior/flecha_abajo"
+  },
+  "<": {
+   "t": "interior",
+   "f": 3,
+   "flecha": "left",
+   "sobre": "exterior/flecha_izquierda"
+  },
+  "0": {
+   "t": "interior",
+   "f": 3,
+   "stop": true,
+   "sobre": "exterior/casilla_stop"
   }
  },
  "mapas": {
@@ -8442,8 +8472,7 @@
      "a": "ruta6",
      "ax": 7,
      "ay": 0,
-     "dirLlegada": "down",
-     "proximament": true
+     "dirLlegada": "down"
     },
     {
      "x": 15,
@@ -8452,8 +8481,7 @@
      "a": "ruta6",
      "ax": 8,
      "ay": 0,
-     "dirLlegada": "down",
-     "proximament": true
+     "dirLlegada": "down"
     }
    ],
    "carteles": [
@@ -9087,6 +9115,2517 @@
    "inicio": [
     7,
     19,
+    "up"
+   ]
+  },
+  "ruta6": {
+   "nombre": "ruta6",
+   "exterior": true,
+   "fondo": "huerta",
+   "filas": [
+    "TXTXTXT..XTXTXTX",
+    "X,,,,,,..,,,,,,X",
+    "T,,,,,,..,,,,,,T",
+    "X,\"\"\"\",..,hhhh,X",
+    "T,\"\"\"\",..,hhhh,T",
+    "X,\"\"\"\",..,hhhh,X",
+    "T,\"\"\"\",..,hhhh,T",
+    "X,\"\"\"\",..,,,,,,X",
+    "T,\"\"\"\",..,,,,,,T",
+    "X,,,,,,..,\"\"\"\",X",
+    "T,,,,,,..,\"\"\"\",T",
+    "X,,,,,,..,\"\"\"\",X",
+    "T,,,,,,..,\"\"\"\",T",
+    "X,\"\"\"\",..,\"\"\"\",X",
+    "T,\"\"\"\",..,\"\"\"\",T",
+    "X,\"\"\"\",..,,,,,,X",
+    "T,\"\"\"\",..,,,,,,T",
+    "X,\"\"\"\",..,,,,,,X",
+    "T,,,,,,..,,,,,,T",
+    "X,,,,,,..,,,,,,X",
+    "T,,,,,,..,,,,,,T",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "XLLLLLL..LLLLLLX",
+    "TLDDDDL..LLLLLLT",
+    "XLDDDDL..LLLLLLX",
+    "TLDDDDL..LLLLLLT",
+    "XLDDDDL..LLLLLLX",
+    "TLDDDDL..LDDDDLT",
+    "XLLLLLL..LDDDDLX",
+    "TLLLLLL..LDDDDLT",
+    "XLLLLLL..LLLLLLX",
+    "TLLLLLL..LLLLLLT",
+    "TXTXTXT..XTXTXTX"
+   ],
+   "objetos": [
+    {
+     "img": "exterior/naranjo",
+     "col": 2,
+     "fila": 11,
+     "s": [
+      2,
+      11,
+      4,
+      11
+     ]
+    },
+    {
+     "img": "exterior/naranjo",
+     "col": 11,
+     "fila": 17,
+     "s": [
+      11,
+      17,
+      13,
+      17
+     ]
+    },
+    {
+     "img": "exterior/olivo",
+     "col": 11,
+     "fila": 2,
+     "s": [
+      11,
+      2,
+      13,
+      2
+     ]
+    },
+    {
+     "img": "exterior/lechugas",
+     "col": 10,
+     "fila": 4,
+     "s": [
+      10,
+      4,
+      12,
+      4
+     ]
+    },
+    {
+     "img": "exterior/alcachofas",
+     "col": 12,
+     "fila": 6,
+     "s": [
+      12,
+      6,
+      14,
+      6
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 1,
+     "fila": 20,
+     "s": [
+      1,
+      20,
+      2,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 3,
+     "fila": 20,
+     "s": [
+      3,
+      20,
+      4,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 5,
+     "fila": 20,
+     "s": [
+      5,
+      20,
+      6,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 9,
+     "fila": 20,
+     "s": [
+      9,
+      20,
+      10,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 11,
+     "fila": 20,
+     "s": [
+      11,
+      20,
+      12,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_metal",
+     "col": 13,
+     "fila": 20,
+     "s": [
+      13,
+      20,
+      14,
+      20
+     ]
+    },
+    {
+     "img": "exterior/puerta_valla",
+     "col": 7,
+     "fila": 20,
+     "suelo": true
+    },
+    {
+     "img": "exterior/nave_visto",
+     "col": 4,
+     "fila": 27,
+     "s": [
+      4,
+      24,
+      11,
+      27
+     ]
+    },
+    {
+     "img": "exterior/conos",
+     "col": 10,
+     "fila": 22,
+     "s": [
+      10,
+      22,
+      12,
+      22
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 2,
+     "fila": 23,
+     "s": [
+      2,
+      23,
+      3,
+      23
+     ]
+    },
+    {
+     "img": "exterior/farola_poligono",
+     "col": 5,
+     "fila": 23,
+     "s": [
+      5,
+      23,
+      5,
+      23
+     ]
+    },
+    {
+     "img": "exterior/farola_poligono",
+     "col": 10,
+     "fila": 30,
+     "s": [
+      10,
+      30,
+      10,
+      30
+     ]
+    },
+    {
+     "img": "exterior/contenedor",
+     "col": 2,
+     "fila": 31,
+     "s": [
+      2,
+      31,
+      4,
+      31
+     ]
+    },
+    {
+     "img": "exterior/palets",
+     "col": 11,
+     "fila": 32,
+     "s": [
+      11,
+      32,
+      12,
+      32
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 13,
+     "fila": 30,
+     "s": [
+      13,
+      30,
+      13,
+      30
+     ]
+    },
+    {
+     "img": "exterior/nave_peq",
+     "col": 9,
+     "fila": 36,
+     "s": [
+      9,
+      34,
+      13,
+      36
+     ]
+    },
+    {
+     "img": "exterior/carretilla",
+     "col": 2,
+     "fila": 41,
+     "s": [
+      2,
+      41,
+      4,
+      41
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 11,
+     "fila": 41,
+     "s": [
+      11,
+      41,
+      12,
+      41
+     ]
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 9,
+     "fila": 2,
+     "s": [
+      9,
+      2,
+      10,
+      2
+     ],
+     "id": "cartelRuta6"
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 12,
+     "fila": 27,
+     "s": [
+      12,
+      27,
+      13,
+      27
+     ],
+     "id": "cartelNave"
+    }
+   ],
+   "suelo": [
+    {
+     "id": "r6_coca",
+     "x": 12,
+     "y": 12,
+     "objeto": "coca_llanda",
+     "n": 1
+    },
+    {
+     "id": "r6_llimona",
+     "x": 3,
+     "y": 36,
+     "objeto": "llimona",
+     "n": 1
+    },
+    {
+     "id": "r6_antimosquits",
+     "x": 13,
+     "y": 25,
+     "objeto": "antimosquits",
+     "n": 1
+    },
+    {
+     "id": "r6_taronja",
+     "x": 4,
+     "y": 4,
+     "objeto": "taronja",
+     "n": 1
+    }
+   ],
+   "puertas": [
+    {
+     "x": 7,
+     "y": 0,
+     "dir": "up",
+     "a": "mislata",
+     "ax": 14,
+     "ay": 25,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 8,
+     "y": 0,
+     "dir": "up",
+     "a": "mislata",
+     "ax": 15,
+     "ay": 25,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 7,
+     "y": 43,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 15,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 8,
+     "y": 43,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 16,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 7,
+     "y": 28,
+     "dir": "up",
+     "a": "nave1",
+     "ax": 8,
+     "ay": 16,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 8,
+     "y": 28,
+     "dir": "up",
+     "a": "nave1",
+     "ax": 9,
+     "ay": 16,
+     "dirLlegada": "up"
+    }
+   ],
+   "carteles": [
+    {
+     "x": 9,
+     "y": 2,
+     "texto": "cartelRuta6"
+    },
+    {
+     "x": 12,
+     "y": 27,
+     "texto": "cartelNave"
+    }
+   ],
+   "entrenadores": [
+    {
+     "id": "padre_r6",
+     "x": 5,
+     "y": 10,
+     "dir": "right"
+    },
+    {
+     "id": "labrador_r6",
+     "x": 10,
+     "y": 16,
+     "dir": "left"
+    }
+   ],
+   "cruce": {
+    "desde": [
+     7,
+     0
+    ],
+    "hasta": [
+     7,
+     43
+    ]
+   }
+  },
+  "nave1": {
+   "nombre": "nave1",
+   "fondo": "nave_visto",
+   "musica": "team_visto",
+   "filas": [
+    "OOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOOOOOOEOOO",
+    "Orrrrrrrrrrrrr0rrO",
+    "Orrrrrr>0rr_r<rr<O",
+    "O>rrrr^r0rrr_r^rrO",
+    "Orrrrrrrrr^r_rrrrO",
+    "Orrrr<rr0rrrr^r>_O",
+    "Orrrr<rrrrrr__rrrO",
+    "Orrrrrrrrrrrr>0rrO",
+    "OOOOOOOOrrOOOOOOOO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OOOOOOOOEEOOOOOOOO"
+   ],
+   "objetos": [
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 2,
+     "fila": 2,
+     "s": [
+      2,
+      2,
+      3,
+      2
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 11,
+     "fila": 2,
+     "s": [
+      11,
+      2,
+      12,
+      2
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 15,
+     "fila": 2,
+     "s": [
+      15,
+      2,
+      15,
+      2
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 9,
+     "fila": 3,
+     "s": [
+      9,
+      3,
+      10,
+      3
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 15,
+     "fila": 5,
+     "s": [
+      15,
+      5,
+      16,
+      5
+     ]
+    },
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 2,
+     "fila": 7,
+     "s": [
+      2,
+      7,
+      3,
+      7
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 6,
+     "fila": 7,
+     "s": [
+      6,
+      7,
+      7,
+      7
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 10,
+     "fila": 7,
+     "s": [
+      10,
+      7,
+      11,
+      7
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 1,
+     "fila": 8,
+     "s": [
+      1,
+      8,
+      2,
+      8
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 3,
+     "fila": 8,
+     "s": [
+      3,
+      8,
+      3,
+      8
+     ]
+    },
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 10,
+     "fila": 8,
+     "s": [
+      10,
+      8,
+      11,
+      8
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 15,
+     "fila": 8,
+     "s": [
+      15,
+      8,
+      15,
+      8
+     ]
+    },
+    {
+     "img": "exterior/servidor",
+     "col": 1,
+     "fila": 11,
+     "s": [
+      1,
+      11,
+      2,
+      11
+     ]
+    },
+    {
+     "img": "exterior/servidor",
+     "col": 13,
+     "fila": 11,
+     "s": [
+      13,
+      11,
+      14,
+      11
+     ]
+    },
+    {
+     "img": "exterior/servidor",
+     "col": 15,
+     "fila": 11,
+     "s": [
+      15,
+      11,
+      16,
+      11
+     ]
+    },
+    {
+     "img": "exterior/cinta",
+     "col": 2,
+     "fila": 15,
+     "s": [
+      2,
+      15,
+      4,
+      15
+     ]
+    },
+    {
+     "img": "exterior/cinta",
+     "col": 13,
+     "fila": 15,
+     "s": [
+      13,
+      15,
+      15,
+      15
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 4,
+     "fila": 16,
+     "s": [
+      4,
+      16,
+      5,
+      16
+     ]
+    },
+    {
+     "img": "exterior/pantalla_visto",
+     "col": 11,
+     "fila": 9
+    }
+   ],
+   "puertas": [
+    {
+     "x": 8,
+     "y": 17,
+     "dir": "down",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 28,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 9,
+     "y": 17,
+     "dir": "down",
+     "a": "ruta6",
+     "ax": 8,
+     "ay": 28,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "dir": "up",
+     "a": "nave2",
+     "ax": 14,
+     "ay": 14,
+     "dirLlegada": "up"
+    }
+   ],
+   "carteles": [
+    {
+     "x": 11,
+     "y": 9,
+     "texto": "pantallaVisto"
+    },
+    {
+     "x": 12,
+     "y": 9,
+     "texto": "pantallaVisto"
+    }
+   ],
+   "entrenadores": [
+    {
+     "id": "recluta_n1",
+     "x": 3,
+     "y": 12,
+     "dir": "right"
+    },
+    {
+     "id": "recluta_n2",
+     "x": 14,
+     "y": 13,
+     "dir": "left"
+    }
+   ],
+   "inicio": [
+    8,
+    16,
+    "up"
+   ]
+  },
+  "nave2": {
+   "nombre": "nave2",
+   "fondo": "nave_visto",
+   "musica": "team_visto",
+   "filas": [
+    "OOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrO",
+    "OrrrrrrrrrrrrrrrrE",
+    "OrrrrrrrrrrrrrrrrO",
+    "OOOrOOOOOOOOOOOOOO",
+    "Orr0rrrrrrrrrrrrrO",
+    "Or>0rrrrrr^r^rrrrO",
+    "Orrrrrrrrrr^rr0rrO",
+    "Or>_rrr<rrr^rrrrrO",
+    "O^rrrrr0<rrr_rr0rO",
+    "Orrr0r_>r0rrr0<rrO",
+    "Orrrrr<rrrrrrrrrrO",
+    "OOOOOOOOOOOOOOEOOO"
+   ],
+   "objetos": [
+    {
+     "img": "exterior/bidon",
+     "col": 1,
+     "fila": 8,
+     "s": [
+      1,
+      8,
+      1,
+      8
+     ]
+    },
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 4,
+     "fila": 8,
+     "s": [
+      4,
+      8,
+      5,
+      8
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 6,
+     "fila": 8,
+     "s": [
+      6,
+      8,
+      6,
+      8
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 8,
+     "fila": 8,
+     "s": [
+      8,
+      8,
+      9,
+      8
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 15,
+     "fila": 8,
+     "s": [
+      15,
+      8,
+      16,
+      8
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 4,
+     "fila": 10,
+     "s": [
+      4,
+      10,
+      5,
+      10
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 6,
+     "fila": 10,
+     "s": [
+      6,
+      10,
+      6,
+      10
+     ]
+    },
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 8,
+     "fila": 11,
+     "s": [
+      8,
+      11,
+      9,
+      11
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 15,
+     "fila": 11,
+     "s": [
+      15,
+      11,
+      16,
+      11
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 13,
+     "fila": 12,
+     "s": [
+      13,
+      12,
+      14,
+      12
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 2,
+     "fila": 13,
+     "s": [
+      2,
+      13,
+      3,
+      13
+     ]
+    },
+    {
+     "img": "interiores/micalet_cajas_visto",
+     "col": 1,
+     "fila": 14,
+     "s": [
+      1,
+      14,
+      2,
+      14
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 3,
+     "fila": 14,
+     "s": [
+      3,
+      14,
+      3,
+      14
+     ]
+    },
+    {
+     "img": "exterior/cajas",
+     "col": 10,
+     "fila": 14,
+     "s": [
+      10,
+      14,
+      11,
+      14
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 12,
+     "fila": 14,
+     "s": [
+      12,
+      14,
+      12,
+      14
+     ]
+    },
+    {
+     "img": "exterior/bidon",
+     "col": 15,
+     "fila": 14,
+     "s": [
+      15,
+      14,
+      15,
+      14
+     ]
+    },
+    {
+     "img": "interiores/juan_pizarra",
+     "col": 5,
+     "fila": 1
+    },
+    {
+     "img": "exterior/pantalla_visto",
+     "col": 9,
+     "fila": 1
+    },
+    {
+     "img": "exterior/servidor",
+     "col": 12,
+     "fila": 2,
+     "s": [
+      12,
+      2,
+      13,
+      2
+     ]
+    },
+    {
+     "img": "exterior/servidor",
+     "col": 1,
+     "fila": 2,
+     "s": [
+      1,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 5,
+     "fila": 6,
+     "s": [
+      5,
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "img": "exterior/jaula",
+     "col": 7,
+     "fila": 6,
+     "s": [
+      7,
+      6,
+      8,
+      6
+     ]
+    },
+    {
+     "img": "exterior/cinta",
+     "col": 10,
+     "fila": 6,
+     "s": [
+      10,
+      6,
+      12,
+      6
+     ]
+    }
+   ],
+   "suelo": [
+    {
+     "id": "nave_paella",
+     "x": 16,
+     "y": 3,
+     "objeto": "paella",
+     "n": 1
+    }
+   ],
+   "puertas": [
+    {
+     "x": 14,
+     "y": 15,
+     "dir": "down",
+     "a": "nave1",
+     "ax": 14,
+     "ay": 2,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 17,
+     "y": 5,
+     "dir": "right",
+     "a": "ruta6",
+     "ax": 12,
+     "ay": 26,
+     "dirLlegada": "right"
+    }
+   ],
+   "carteles": [
+    {
+     "x": 5,
+     "y": 1,
+     "texto": "pizarraSilencio"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "texto": "pizarraSilencio"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "texto": "pantallaVisto"
+    },
+    {
+     "x": 10,
+     "y": 1,
+     "texto": "pantallaVisto"
+    }
+   ],
+   "entrenadores": [
+    {
+     "id": "recluta_n3",
+     "x": 5,
+     "y": 3,
+     "dir": "down"
+    },
+    {
+     "id": "recluta_n4",
+     "x": 12,
+     "y": 4,
+     "dir": "down"
+    }
+   ],
+   "eventos": [
+    {
+     "x": 14,
+     "y": 2,
+     "si_no": "javiNave",
+     "accion": "javi"
+    },
+    {
+     "x": 14,
+     "y": 3,
+     "si_no": "javiNave",
+     "accion": "javi"
+    },
+    {
+     "x": 14,
+     "y": 4,
+     "si_no": "javiNave",
+     "accion": "javi"
+    },
+    {
+     "x": 14,
+     "y": 5,
+     "si_no": "javiNave",
+     "accion": "javi"
+    },
+    {
+     "x": 14,
+     "y": 6,
+     "si_no": "javiNave",
+     "accion": "javi"
+    }
+   ],
+   "javi": {
+    "x": 16,
+    "y": 2,
+    "sale": [
+     16,
+     5
+    ]
+   },
+   "inicio": [
+    14,
+    14,
+    "up"
+   ]
+  },
+  "torrent": {
+   "nombre": "torrent",
+   "exterior": true,
+   "fondo": "ciudad",
+   "filas": [
+    "TXTXTXTXTXTXTXsaasTXTXTXTXTXTXTXTX",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,*,,,,,,,,,saas,,,,,,,,,,*,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "XssssssssssssssssssssssssssssssssX",
+    "TaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
+    "XaalaalaalaalaalaalaalaalaalaalaaX",
+    "TssssssssssssssssssssssssssssssssT",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,LL,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,*,,,LL,,,*,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,LL,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,LL,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,LLLLLL,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,LLLLLL,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,LL,,,,,,,X",
+    "Tssssssssssssssaas,,,,,,LL,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,*,,,LL,,,*,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,LL,,,,,,,T",
+    "X,,,,,,,,*,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,*,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "TssssssssssssssaassssssssssssssssT",
+    "X,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,saas,,,,,,,,,,,,,,,T",
+    "TXTXTXTXTXTXTXsaasTXTXTXTXTXTXTXTX"
+   ],
+   "animados": [
+    {
+     "anim": "flores",
+     "x": 21,
+     "y": 20
+    },
+    {
+     "anim": "flores",
+     "x": 28,
+     "y": 27
+    },
+    {
+     "anim": "flores",
+     "x": 5,
+     "y": 3
+    },
+    {
+     "anim": "flores",
+     "x": 10,
+     "y": 29
+    }
+   ],
+   "objetos": [
+    {
+     "img": "edificios/historia/centro_curacion",
+     "col": 2,
+     "fila": 12,
+     "s": [
+      2,
+      8,
+      8,
+      12
+     ]
+    },
+    {
+     "img": "exterior/bar_esquina",
+     "col": 9,
+     "fila": 12,
+     "s": [
+      9,
+      9,
+      13,
+      12
+     ],
+     "id": "kebab"
+    },
+    {
+     "img": "edificios/estanco",
+     "col": 20,
+     "fila": 12,
+     "s": [
+      20,
+      9,
+      28,
+      12
+     ]
+    },
+    {
+     "img": "edificios/historia/gimnasio_joseja",
+     "col": 2,
+     "fila": 25,
+     "s": [
+      2,
+      21,
+      10,
+      25
+     ]
+    },
+    {
+     "img": "exterior/palmera",
+     "col": 30,
+     "fila": 11,
+     "s": [
+      30,
+      11,
+      31,
+      11
+     ]
+    },
+    {
+     "img": "exterior/palmera",
+     "col": 21,
+     "fila": 5,
+     "s": [
+      21,
+      5,
+      22,
+      5
+     ]
+    },
+    {
+     "img": "exterior/naranjo",
+     "col": 26,
+     "fila": 5,
+     "s": [
+      26,
+      5,
+      28,
+      5
+     ]
+    },
+    {
+     "img": "exterior/palmera",
+     "col": 19,
+     "fila": 21,
+     "s": [
+      19,
+      21,
+      20,
+      21
+     ]
+    },
+    {
+     "img": "exterior/palmera",
+     "col": 28,
+     "fila": 21,
+     "s": [
+      28,
+      21,
+      29,
+      21
+     ]
+    },
+    {
+     "img": "exterior/naranjo",
+     "col": 19,
+     "fila": 27,
+     "s": [
+      19,
+      27,
+      21,
+      27
+     ]
+    },
+    {
+     "img": "exterior/naranjo",
+     "col": 27,
+     "fila": 27,
+     "s": [
+      27,
+      27,
+      29,
+      27
+     ]
+    },
+    {
+     "img": "exterior/banco",
+     "col": 22,
+     "fila": 22,
+     "s": [
+      22,
+      22,
+      23,
+      22
+     ]
+    },
+    {
+     "img": "exterior/banco",
+     "col": 26,
+     "fila": 26,
+     "s": [
+      26,
+      26,
+      27,
+      26
+     ]
+    },
+    {
+     "img": "exterior/mesa_picnic",
+     "col": 20,
+     "fila": 25,
+     "s": [
+      20,
+      25,
+      21,
+      25
+     ]
+    },
+    {
+     "img": "exterior/naranjo_peq",
+     "col": 11,
+     "fila": 24,
+     "s": [
+      11,
+      24,
+      12,
+      24
+     ]
+    },
+    {
+     "img": "exterior/casa_azul",
+     "col": 2,
+     "fila": 33,
+     "s": [
+      2,
+      30,
+      6,
+      33
+     ]
+    },
+    {
+     "img": "exterior/casa_ladrillo",
+     "col": 8,
+     "fila": 33,
+     "s": [
+      8,
+      30,
+      12,
+      33
+     ]
+    },
+    {
+     "img": "exterior/casa_amarilla",
+     "col": 20,
+     "fila": 33,
+     "s": [
+      20,
+      30,
+      24,
+      33
+     ]
+    },
+    {
+     "img": "exterior/casa_blanca",
+     "col": 26,
+     "fila": 33,
+     "s": [
+      26,
+      30,
+      30,
+      33
+     ]
+    },
+    {
+     "img": "objetos/farola",
+     "col": 18,
+     "fila": 13,
+     "s": [
+      18,
+      13,
+      19,
+      13
+     ]
+    },
+    {
+     "img": "objetos/papelera",
+     "col": 13,
+     "fila": 17,
+     "s": [
+      13,
+      17,
+      13,
+      17
+     ]
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 18,
+     "fila": 17,
+     "s": [
+      18,
+      17,
+      19,
+      17
+     ],
+     "id": "cartelTorrent"
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 11,
+     "fila": 26,
+     "s": [
+      11,
+      26,
+      12,
+      26
+     ],
+     "id": "cartelTorre"
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 8,
+     "fila": 13,
+     "s": [
+      8,
+      13,
+      9,
+      13
+     ],
+     "id": "cartelKebab"
+    }
+   ],
+   "puertas": [
+    {
+     "x": 5,
+     "y": 13,
+     "dir": "up",
+     "a": "centro_torrent",
+     "ax": 5,
+     "ay": 7,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 11,
+     "y": 13,
+     "dir": "up",
+     "a": "kebab_sam",
+     "ax": 5,
+     "ay": 7,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 22,
+     "y": 13,
+     "dir": "up",
+     "a": "estanco_torrent",
+     "ax": 5,
+     "ay": 7,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 4,
+     "y": 26,
+     "dir": "up",
+     "a": "torre_joseja",
+     "ax": 6,
+     "ay": 18,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 5,
+     "y": 26,
+     "dir": "up",
+     "a": "torre_joseja",
+     "ax": 7,
+     "ay": 18,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 4,
+     "y": 34,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 10,
+     "y": 34,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 22,
+     "y": 34,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 28,
+     "y": 34,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 15,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 43,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 16,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta6",
+     "ax": 8,
+     "ay": 43,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 15,
+     "y": 37,
+     "dir": "down",
+     "a": "ruta7",
+     "ax": 0,
+     "ay": 0,
+     "dirLlegada": "down",
+     "proximament": true
+    },
+    {
+     "x": 16,
+     "y": 37,
+     "dir": "down",
+     "a": "ruta7",
+     "ax": 1,
+     "ay": 0,
+     "dirLlegada": "down",
+     "proximament": true
+    }
+   ],
+   "carteles": [
+    {
+     "x": 18,
+     "y": 17,
+     "texto": "cartelTorrent"
+    },
+    {
+     "x": 11,
+     "y": 26,
+     "texto": "cartelTorre"
+    },
+    {
+     "x": 8,
+     "y": 13,
+     "texto": "cartelKebab"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "vecinaTorrent",
+     "sprite": "ruta_madre",
+     "retrato": "madre",
+     "x": 19,
+     "y": 16,
+     "dir": "left",
+     "habla": "vecinaTorrent"
+    },
+    {
+     "id": "vecinoKebab",
+     "sprite": "clase_labrador",
+     "retrato": "clase_labrador",
+     "x": 12,
+     "y": 17,
+     "dir": "up",
+     "habla": "vecinoKebab"
+    },
+    {
+     "id": "iaiaParque",
+     "sprite": "ruta_iaia",
+     "retrato": "clase_abuela",
+     "x": 30,
+     "y": 24,
+     "dir": "left",
+     "habla": "iaiaParque"
+    },
+    {
+     "id": "carritoTorre",
+     "img": "interiores/joseja_carrito",
+     "x": 8,
+     "y": 26,
+     "dir": "down",
+     "accion": "carrito",
+     "sitio": "torre",
+     "si_no": "josejaVisto",
+     "joseja": [
+      9,
+      26
+     ]
+    },
+    {
+     "id": "carritoParque",
+     "img": "interiores/joseja_carrito",
+     "x": 23,
+     "y": 22,
+     "dir": "down",
+     "accion": "carrito",
+     "sitio": "parque",
+     "si_no": "josejaVisto",
+     "joseja": [
+      23,
+      21
+     ]
+    }
+   ]
+  },
+  "centro_torrent": {
+   "nombre": "centro",
+   "filas": [
+    "CCCCCCCCCCCC",
+    "CCCCCCCCCCCC",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkEEkkkkk"
+   ],
+   "animados": [
+    {
+     "anim": "centro_curar",
+     "id": "maquinaCis",
+     "px": 60,
+     "py": 56
+    }
+   ],
+   "objetos": [
+    {
+     "img": "interiores/reloj",
+     "col": 2,
+     "fila": 1
+    },
+    {
+     "img": "interiores/puerta_cristal",
+     "col": 9,
+     "fila": 1
+    },
+    {
+     "img": "interiores/dispensador_horchata",
+     "col": 3,
+     "fila": 2,
+     "s": [
+      3,
+      2,
+      3,
+      2
+     ]
+    },
+    {
+     "img": "interiores/ordenador_trastero",
+     "col": 10,
+     "fila": 2,
+     "s": [
+      10,
+      2,
+      11,
+      2
+     ]
+    },
+    {
+     "img": "interiores/mostrador_centro",
+     "col": 3,
+     "fila": 3,
+     "s": [
+      3,
+      3,
+      7,
+      3
+     ],
+     "atraves": true
+    },
+    {
+     "img": "interiores/palmera_maceta",
+     "col": 0,
+     "fila": 3,
+     "s": [
+      0,
+      3,
+      1,
+      3
+     ]
+    },
+    {
+     "img": "interiores/fuente_agua",
+     "col": 11,
+     "fila": 4,
+     "s": [
+      11,
+      4,
+      11,
+      4
+     ]
+    },
+    {
+     "img": "interiores/expositor_horchata",
+     "col": 0,
+     "fila": 5,
+     "s": [
+      0,
+      5,
+      1,
+      5
+     ]
+    },
+    {
+     "img": "interiores/banco_espera",
+     "col": 1,
+     "fila": 7,
+     "s": [
+      1,
+      7,
+      3,
+      7
+     ]
+    },
+    {
+     "img": "interiores/mesita_revistas",
+     "col": 9,
+     "fila": 6,
+     "s": [
+      9,
+      6,
+      10,
+      6
+     ]
+    },
+    {
+     "img": "interiores/banco_espera",
+     "col": 8,
+     "fila": 7,
+     "s": [
+      8,
+      7,
+      10,
+      7
+     ]
+    },
+    {
+     "img": "interiores/alfombra_centro",
+     "col": 5,
+     "fila": 8,
+     "suelo": true
+    }
+   ],
+   "puertas": [
+    {
+     "x": 5,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 5,
+     "ay": 13,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 5,
+     "ay": 13,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "cis",
+     "sprite": "cis",
+     "retrato": "enfermero_cis",
+     "color": "#2fb3a0",
+     "x": 5,
+     "y": 2,
+     "dir": "down",
+     "accion": "curar"
+    },
+    {
+     "id": "pc",
+     "x": 10,
+     "y": 2,
+     "accion": "trastero",
+     "invisible": true
+    },
+    {
+     "id": "pc2",
+     "x": 11,
+     "y": 2,
+     "accion": "trastero",
+     "invisible": true
+    }
+   ],
+   "respawn": [
+    5,
+    4,
+    "up"
+   ]
+  },
+  "estanco_torrent": {
+   "nombre": "estanco",
+   "filas": [
+    "SSSSSSSSSSSS",
+    "SSSSSSSSSSSS",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrEErrrrr"
+   ],
+   "objetos": [
+    {
+     "img": "interiores/puerta_tienda",
+     "col": 10,
+     "fila": 1
+    },
+    {
+     "img": "interiores/expositor_loteria",
+     "col": 8,
+     "fila": 1
+    },
+    {
+     "img": "interiores/estanteria_tabaco",
+     "col": 0,
+     "fila": 2,
+     "s": [
+      0,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "img": "interiores/estanteria_chuches",
+     "col": 2,
+     "fila": 2,
+     "s": [
+      2,
+      2,
+      3,
+      2
+     ]
+    },
+    {
+     "img": "interiores/postales",
+     "col": 7,
+     "fila": 2,
+     "s": [
+      7,
+      2,
+      7,
+      2
+     ]
+    },
+    {
+     "img": "interiores/nevera_bebidas",
+     "col": 10,
+     "fila": 3,
+     "s": [
+      10,
+      2,
+      11,
+      3
+     ]
+    },
+    {
+     "img": "interiores/taburete",
+     "col": 4,
+     "fila": 2,
+     "s": [
+      4,
+      2,
+      4,
+      2
+     ]
+    },
+    {
+     "img": "interiores/mostrador_tienda",
+     "col": 4,
+     "fila": 3,
+     "s": [
+      4,
+      3,
+      6,
+      3
+     ],
+     "atraves": true
+    },
+    {
+     "img": "interiores/caja_naranjas",
+     "col": 0,
+     "fila": 5,
+     "s": [
+      0,
+      5,
+      1,
+      5
+     ]
+    },
+    {
+     "img": "interiores/caja_mandarinas",
+     "col": 0,
+     "fila": 6,
+     "s": [
+      0,
+      6,
+      1,
+      6
+     ]
+    },
+    {
+     "img": "interiores/caja_limones",
+     "col": 0,
+     "fila": 7,
+     "s": [
+      0,
+      7,
+      1,
+      7
+     ]
+    },
+    {
+     "img": "interiores/revistero",
+     "col": 10,
+     "fila": 6,
+     "s": [
+      10,
+      6,
+      11,
+      6
+     ]
+    }
+   ],
+   "puertas": [
+    {
+     "x": 5,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 22,
+     "ay": 13,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 22,
+     "ay": 13,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "estanquero",
+     "sprite": "estanquero",
+     "retrato": "estanquero",
+     "color": "#7a9a2e",
+     "x": 5,
+     "y": 2,
+     "dir": "down",
+     "accion": "tienda"
+    }
+   ]
+  },
+  "kebab_sam": {
+   "nombre": "kebab_sam",
+   "filas": [
+    "SSSSSSSSSSSS",
+    "SSSSSSSSSSSS",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrrrrrrrr",
+    "rrrrrEErrrrr"
+   ],
+   "objetos": [
+    {
+     "img": "interiores/puerta_tienda",
+     "col": 10,
+     "fila": 1
+    },
+    {
+     "img": "interiores/nevera_bebidas",
+     "col": 10,
+     "fila": 3,
+     "s": [
+      10,
+      2,
+      11,
+      3
+     ]
+    },
+    {
+     "img": "interiores/taburete",
+     "col": 4,
+     "fila": 2,
+     "s": [
+      4,
+      2,
+      4,
+      2
+     ]
+    },
+    {
+     "img": "interiores/mostrador_tienda",
+     "col": 4,
+     "fila": 3,
+     "s": [
+      4,
+      3,
+      6,
+      3
+     ],
+     "atraves": true
+    },
+    {
+     "img": "interiores/barra_cerveza",
+     "col": 0,
+     "fila": 3,
+     "s": [
+      0,
+      3,
+      2,
+      3
+     ]
+    },
+    {
+     "img": "interiores/mesa_comedor",
+     "col": 8,
+     "fila": 6,
+     "s": [
+      8,
+      6,
+      10,
+      6
+     ]
+    }
+   ],
+   "puertas": [
+    {
+     "x": 5,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 11,
+     "ay": 13,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 11,
+     "ay": 13,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "sam",
+     "sprite": "cameo_sam",
+     "retrato": "cameo_sam",
+     "color": "#c8743a",
+     "x": 5,
+     "y": 2,
+     "dir": "down",
+     "accion": "sam"
+    },
+    {
+     "id": "carritoKebab",
+     "img": "interiores/joseja_carrito",
+     "x": 2,
+     "y": 6,
+     "dir": "down",
+     "accion": "carrito",
+     "sitio": "kebab",
+     "si_no": "josejaVisto",
+     "joseja": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  "torre_joseja": {
+   "nombre": "torre_joseja",
+   "fondo": "gym_joseja",
+   "filas": [
+    "SSSSSSSSSSSSS",
+    "SSSSSSSSSSSSS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SqqqqqqqqqqqS",
+    "SSSSSSEESSSSS"
+   ],
+   "sinCorrer": true,
+   "objetos": [
+    {
+     "img": "interiores/joseja_almena",
+     "col": 2,
+     "fila": 1
+    },
+    {
+     "img": "interiores/joseja_almena",
+     "col": 9,
+     "fila": 1
+    },
+    {
+     "img": "interiores/joseja_estandarte",
+     "col": 4,
+     "fila": 1
+    },
+    {
+     "img": "interiores/joseja_estandarte",
+     "col": 7,
+     "fila": 1
+    },
+    {
+     "img": "interiores/joseja_cuna",
+     "col": 9,
+     "fila": 4,
+     "s": [
+      9,
+      4,
+      10,
+      4
+     ]
+    },
+    {
+     "img": "interiores/joseja_vigilabebes",
+     "col": 8,
+     "fila": 3,
+     "s": [
+      8,
+      3,
+      8,
+      3
+     ]
+    },
+    {
+     "img": "interiores/joseja_mesa_nota",
+     "col": 2,
+     "fila": 4,
+     "s": [
+      2,
+      4,
+      3,
+      4
+     ],
+     "id": "mesaNota"
+    },
+    {
+     "img": "interiores/joseja_alfombra_juegos",
+     "col": 5,
+     "fila": 6,
+     "suelo": true
+    },
+    {
+     "img": "interiores/joseja_caballito",
+     "col": 10,
+     "fila": 9,
+     "s": [
+      10,
+      9,
+      10,
+      9
+     ]
+    },
+    {
+     "img": "interiores/joseja_bloques",
+     "col": 2,
+     "fila": 9,
+     "s": [
+      2,
+      9,
+      2,
+      9
+     ]
+    },
+    {
+     "img": "interiores/joseja_baul",
+     "col": 2,
+     "fila": 14,
+     "s": [
+      2,
+      14,
+      2,
+      14
+     ]
+    },
+    {
+     "img": "interiores/joseja_escalera",
+     "col": 10,
+     "fila": 16,
+     "s": [
+      10,
+      16,
+      11,
+      16
+     ]
+    },
+    {
+     "img": "interiores/joseja_tronera",
+     "col": 1,
+     "fila": 11
+    },
+    {
+     "img": "interiores/joseja_tronera",
+     "col": 10,
+     "fila": 11
+    },
+    {
+     "img": "interiores/joseja_biberon",
+     "col": 11,
+     "fila": 13,
+     "s": [
+      11,
+      13,
+      11,
+      13
+     ]
+    }
+   ],
+   "carteles": [
+    {
+     "x": 2,
+     "y": 4,
+     "texto": "notaJoseja"
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "texto": "notaJoseja"
+    }
+   ],
+   "puertas": [
+    {
+     "x": 6,
+     "y": 19,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 4,
+     "ay": 26,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 7,
+     "y": 19,
+     "dir": "down",
+     "a": "torrent",
+     "ax": 5,
+     "ay": 26,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "josejaLider",
+     "sprite": "lider_joseja",
+     "retrato": "lider_joseja",
+     "color": "#8a8a9a",
+     "x": 6,
+     "y": 3,
+     "dir": "down",
+     "accion": "josejaLider",
+     "si": "josejaVisto"
+    },
+    {
+     "id": "carritoGym",
+     "img": "interiores/joseja_carrito",
+     "x": 7,
+     "y": 3,
+     "dir": "down",
+     "habla": "carritoGym",
+     "si": "josejaVisto"
+    }
+   ],
+   "entrenadores": [
+    {
+     "id": "padre_torre",
+     "x": 9,
+     "y": 12,
+     "dir": "left"
+    },
+    {
+     "id": "madre_torre",
+     "x": 3,
+     "y": 7,
+     "dir": "right"
+    }
+   ],
+   "inicio": [
+    6,
+    18,
+    "up"
+   ]
+  },
+  "aeropuerto": {
+   "nombre": "aeropuerto",
+   "filas": [
+    "SSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SkkkkkkkkkkkkkkS",
+    "SSSSSSSEESSSSSSS"
+   ],
+   "musica": "centro",
+   "objetos": [
+    {
+     "img": "interiores/aero_ventana",
+     "col": 2,
+     "fila": 1
+    },
+    {
+     "img": "interiores/aero_ventana",
+     "col": 10,
+     "fila": 1
+    },
+    {
+     "img": "interiores/aero_mostrador",
+     "col": 6,
+     "fila": 4,
+     "s": [
+      6,
+      4,
+      8,
+      4
+     ],
+     "atraves": true
+    },
+    {
+     "img": "interiores/aero_arco",
+     "col": 12,
+     "fila": 4,
+     "s": [
+      12,
+      4,
+      13,
+      4
+     ]
+    },
+    {
+     "img": "interiores/aero_asientos",
+     "col": 1,
+     "fila": 8,
+     "s": [
+      1,
+      8,
+      3,
+      8
+     ]
+    },
+    {
+     "img": "interiores/aero_asientos",
+     "col": 12,
+     "fila": 8,
+     "s": [
+      12,
+      8,
+      14,
+      8
+     ]
+    },
+    {
+     "img": "interiores/aero_planta",
+     "col": 1,
+     "fila": 3,
+     "s": [
+      1,
+      3,
+      1,
+      3
+     ]
+    },
+    {
+     "img": "interiores/aero_planta",
+     "col": 14,
+     "fila": 3,
+     "s": [
+      14,
+      3,
+      14,
+      3
+     ]
+    },
+    {
+     "img": "interiores/aero_maquina",
+     "col": 3,
+     "fila": 4,
+     "s": [
+      3,
+      4,
+      4,
+      4
+     ]
+    },
+    {
+     "img": "interiores/aero_carrito",
+     "col": 10,
+     "fila": 9,
+     "s": [
+      10,
+      9,
+      11,
+      9
+     ]
+    }
+   ],
+   "puertas": [
+    {
+     "x": 7,
+     "y": 11,
+     "dir": "down",
+     "a": "ruta5",
+     "ax": 30,
+     "ay": 10,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 8,
+     "y": 11,
+     "dir": "down",
+     "a": "ruta5",
+     "ax": 31,
+     "ay": 10,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "azafata",
+     "sprite": "ruta_madre",
+     "retrato": "madre",
+     "color": "#3a7ad0",
+     "x": 7,
+     "y": 3,
+     "dir": "down",
+     "accion": "aeropuerto"
+    }
+   ],
+   "carteles": [
+    {
+     "x": 12,
+     "y": 4,
+     "texto": "cartelVuelos"
+    },
+    {
+     "x": 13,
+     "y": 4,
+     "texto": "cartelVuelos"
+    }
+   ],
+   "inicio": [
+    7,
+    10,
     "up"
    ]
   }
