@@ -7,6 +7,8 @@ import { W, H, addText, COLORS } from '../systems/dialog.js';
 import { marca } from './MinisScene.js';
 
 // Carrera de karts en la explanada de la falla (docs/fase5.md, sección 5.2), vista desde arriba.
+// FUERA del menú de MINIJUEGOS (demasiado difícil de esquivar, docs/fase5.md 5.2). Se queda porque el
+// modo HISTORIA la usa para el karting de Asturias (sin flotador ni trampas).
 // Antes de correr se hincha el flotador a pulmón (aporrear A 5 s). 3 vueltas y 6 corredores.
 // Pensado para el móvil: el kart acelera solo. ◀ ▶ giran (con algo de ayuda hacia la pista), B frena y,
 // parado, da marcha atrás, y A usa el objeto. Fuera de la pista vas lento pero puedes volver; si pasas 2 s

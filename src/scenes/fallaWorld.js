@@ -15,7 +15,7 @@ const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[
 const P = () => state.falla.paella;
 const BU = () => state.falla.bus;
 const ACTIVE = ['bizum', 'blocked', 'mezcla', 'ready']; // misión del bus en marcha (antes de subir)
-const STRANDED_SPOTS = [[4, 20], [20, 20], [27, 16]]; // dónde esperan en la falla los que se quedaron en tierra
+const STRANDED_SPOTS = [[4, 20], [20, 20], [27, 16], [8, 21], [24, 21], [30, 20], [33, 17], [40, 19], [11, 19], [28, 21], [42, 16], [19, 16]]; // dónde esperan en la falla los que se quedaron en tierra
 
 // cosas que no son personas pero se pueden mirar (y no se pueden pisar)
 const PROPS = [
@@ -511,13 +511,15 @@ export const FallaWorld = {
     bu.promesasRotas = res.promesasRotas;
     bu.kicked = res.kicked;
     // los que se quedaron en tierra salen del equipo y esperan en la falla
-    res.stranded.forEach((id, i) => {
+    res.stranded.forEach((id) => {
       const k = state.rec.indexOf(id);
       if (k < 0) return;
       const m = state.team.find((t) => t.id === id);
       state.rec.splice(k, 1);
       state.team = state.team.filter((t) => t.id !== id);
-      const [x, y] = STRANDED_SPOTS[(bu.stranded.length + i) % STRANDED_SPOTS.length];
+      // el primer sitio libre de la explanada (si no queda ninguno, se repiten)
+      const free = STRANDED_SPOTS.find(([sx, sy]) => !bu.stranded.some((o) => o.x === sx && o.y === sy));
+      const [x, y] = free || STRANDED_SPOTS[bu.stranded.length % STRANDED_SPOTS.length];
       bu.stranded.push({ id, hp: m ? m.hp : data.balance.maxHp, x, y });
     });
     const vasos = Math.max(0, bu.vasos - res.promesasRotas);
@@ -533,7 +535,6 @@ export const FallaWorld = {
       bu.leftAt = data.falla.bus.paradas[res.leftIdx];
       addMinutes(Math.max(0, parseClock(B.busParadas[res.leftIdx]) + B.dejadoMinutes - state.time));
     }
-    if (res.bunuelos) state.moral = true;
     if (vasos) pages.push(['', fmt(J.tienesVasos, { n: vasos })]);
     // todos en la falla, junto a donde estaba el bus
     Object.assign(state, { zone: 'falla', x: 12, y: 14, dir: 'down' });
@@ -541,15 +542,18 @@ export const FallaWorld = {
     this.scene.restart({ after: 'bus', pages });
   },
 
-  // récord del minijuego: vasos que quedan + impactos − veces que te pillan + paradas completadas
+  // récord del minijuego: vasos que quedan + impactos − veces que te pillan + amigos subidos en las paradas
+  // (puntosAmigo cada uno) + bonusTodos por cada parada en la que los subes a todos
   busScore(res) {
     const bu = BU();
+    const B = data.balance.falla;
     const T = data.modos.minis;
     const vasos = Math.max(0, bu.vasos - res.promesasRotas);
-    const value = vasos + res.hits - res.caught + res.paradas;
+    const a = res.recogidos * B.puntosAmigo, b = res.todos * B.bonusTodos;
+    const value = vasos + res.hits - res.caught + a + b;
     this.miniEnd({
       win: res.completed, kind: 'max', value,
-      lines: [fmt(T.busPuntos, { v: vasos, i: res.hits, c: res.caught, p: res.paradas, n: value })],
+      lines: [fmt(T.busPuntos, { v: vasos, i: res.hits, c: res.caught, a, b, n: value })],
     });
   },
 

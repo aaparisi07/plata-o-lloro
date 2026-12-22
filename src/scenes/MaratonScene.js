@@ -13,6 +13,8 @@ import { standFrame } from './BootScene.js';
 // a poco (sin llegar nunca a ser frenético). Fallar un paso solo frena un poco.
 // Energía que baja y avituallamientos (A al pasar). En el km 15 a Ra le da la pájara: mantén A para
 // tirar de él y sigue pisando cuando toque. init({ me, onEnd }) → onEnd({ kind: 'min', value, lines })
+// La carrera dura modos.maraton.segundosReales a ritmo perfecto (antes 150 s, ahora 62: unos 65 s jugando bien).
+// Lo que va por km (fondo, energía, ventana del agua) se escala con ese tiempo para que se juegue igual.
 
 const KM = 21.1;
 const BEAT_START = 0.84; // segundos entre pasos al principio
@@ -21,7 +23,7 @@ const WIN = 0.32; // margen para ir al ritmo, en fracción del paso (antes ±0,1
 const MISS = 0.965; // lo que te frena un paso fallado (poco)
 const AGUA = [4, 8, 12, 18.5]; // avituallamientos (km)
 const PAJARA = 15;
-const PULL_SECONDS = 15;
+const PULL_SECONDS = 8;
 const PULL_GRACE = 2; // segundos que puedes soltar A sin que se quede atrás
 
 export default class MaratonScene extends Phaser.Scene {
@@ -37,6 +39,8 @@ export default class MaratonScene extends Phaser.Scene {
     const T = data.modos.maraton;
     this.T = T;
     this.kmPerSec = KM / T.segundosReales; // a ritmo perfecto
+    this.pxKm = 2600 * T.segundosReales / 150; // píxeles de fondo por km (el fondo corre a la misma velocidad que antes)
+    this.aguaKm = 1.8 * this.kmPerSec; // medio margen del avituallamiento: ~1,8 s
     this.ground = Math.round(H * 0.62);
     this.bg = this.add.graphics();
     this.fg = this.add.graphics().setDepth(5);
@@ -111,7 +115,7 @@ export default class MaratonScene extends Phaser.Scene {
     this.lit.left = Math.max(0, this.lit.left - dt * 3);
     this.lit.right = Math.max(0, this.lit.right - dt * 3);
     // energía
-    this.energy -= 0.32 * this.v * dt;
+    this.energy -= 2.27 * this.kmPerSec * this.v * dt; // la misma energía por km que antes
     if (this.energy <= 0) { this.energy = 0; this.v = Math.min(this.v, 0.55); }
     this.v = Phaser.Math.Clamp(this.v, 0.3, 1.25);
     this.km += this.kmPerSec * this.v * dt;
@@ -119,12 +123,12 @@ export default class MaratonScene extends Phaser.Scene {
     AGUA.forEach((at, i) => {
       if (this.agua[i]) return;
       const d = this.km - at;
-      if (Math.abs(d) < 0.25) {
+      if (Math.abs(d) < this.aguaKm) {
         this.msg.setText(this.T.agua);
         if (input.a) { this.agua[i] = true; this.energy = Math.min(100, this.energy + 35); sfx.confirm(); this.feedback(this.T.aguaOk, '#5ad45a'); this.msg.setText(''); }
-      } else if (d >= 0.25 && d < 0.3) this.msg.setText('');
+      } else if (d >= this.aguaKm && d < this.aguaKm * 1.3) this.msg.setText('');
     });
-    // la pájara del km 15: tirar de él con A mantenido 20 s
+    // la pájara del km 15: tirar de él con A mantenido PULL_SECONDS
     const M = data.minijuegos.maraton;
     if (!this.pull && this.km >= PAJARA) {
       this.pull = { left: PULL_SECONDS, off: 0 };
@@ -166,7 +170,7 @@ export default class MaratonScene extends Phaser.Scene {
     const T = this.T;
     const tramo = this.km < 7 ? 0 : this.km < 18 ? 1 : 2;
     this.tramo.setText(T.tramos[tramo]);
-    const off = this.km * 2600; // los metros a píxeles para el fondo
+    const off = this.km * this.pxKm; // los metros a píxeles para el fondo
     // cielo
     g.fillStyle(0x7fc4ec).fillRect(0, 0, W, this.ground);
     g.fillStyle(0xa8daf4).fillRect(0, this.ground * 0.55, W, this.ground * 0.45);
@@ -190,7 +194,7 @@ export default class MaratonScene extends Phaser.Scene {
       // la pasarela azul y el arco de meta
       g.fillStyle(0x3d6fd6).fillRect(0, this.ground - 34, W, 6);
       for (let x = (-off * 0.5) % 24; x < W; x += 24) g.fillStyle(0x2a4fa8).fillRect(x, this.ground - 28, 3, 28);
-      const metaX = W * 0.42 + (KM - this.km) * 2600;
+      const metaX = W * 0.42 + (KM - this.km) * this.pxKm;
       if (metaX < W + 40) {
         g.fillStyle(0x14101e).fillRect(metaX - 30, this.ground - 70, 6, 70).fillRect(metaX + 24, this.ground - 70, 6, 70);
         g.fillStyle(0xd93b3b).fillRect(metaX - 30, this.ground - 76, 60, 12);
@@ -201,7 +205,7 @@ export default class MaratonScene extends Phaser.Scene {
     for (let x = (-off) % 32; x < W; x += 32) g.fillStyle(0xd8d2a8).fillRect(x, this.ground + 8, 14, 2);
     // avituallamiento cerca
     AGUA.forEach((at, i) => {
-      const x = W * 0.42 + (at - this.km) * 2600;
+      const x = W * 0.42 + (at - this.km) * this.pxKm;
       if (x < -30 || x > W + 30 || this.agua[i]) return;
       g.fillStyle(0x14101e).fillRect(x - 16, this.ground - 16, 32, 16);
       g.fillStyle(0xf4ead5).fillRect(x - 15, this.ground - 15, 30, 4);

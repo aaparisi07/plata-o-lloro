@@ -180,3 +180,12 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 - Joc fora: "{ganador}: JOC FORA QUERIDO. Enmarcad esto 🖼️".
 - Ganar el futbolín: "{ganador}: 4-1 al futbolín. Ni Juan nos para".
 - Perder: "{rival}: Gracias por la ronda, chavales 🍺".
+
+---
+
+## 4. EL MENÚ DE MINIJUEGOS
+
+El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 y media maratón. Pasapalabra sigue en gris, "Próximamente". El detalle de cada uno está en `docs/fase5.md`.
+
+- **Carrera de karts: quitada** del menú y de los récords porque era muy difícil esquivar los obstáculos. La escena (`KartScene`) se queda solo para el karting de Asturias del modo HISTORIA. Si había un récord de karts guardado, se ignora.
+- **Media maratón:** dura unos 60-70 s jugando bien (antes 2-3 minutos).

@@ -11,7 +11,7 @@ import { LAUNCHERS, recordText } from './MinisScene.js';
 
 // Lleva un minijuego suelto del modo MINIJUEGOS (docs/fase5.md, sección 5): elegir jugadores, jugar,
 // guardar el récord y enseñar el resultado. init({ game }) para empezar o init({ game, result }) al acabar.
-// result = { lines: [textos], value, kind: 'max' | 'min' | 'count' | 'kart', win }
+// result = { lines: [textos], value, kind: 'max' | 'min' | 'count', win }
 export default class MiniHostScene extends Phaser.Scene {
   constructor() { super('MiniHost'); }
 
@@ -79,7 +79,6 @@ export default class MiniHostScene extends Phaser.Scene {
       return;
     }
     if (g === 'paella' || g === 'bus') { this.mapGame(g, me); return; }
-    if (g === 'kart') { this.finish(await this.play('Kart', { me })); return; }
     if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); return; }
     // los del modo HISTORIA (capítulo de Asturias)
     const A = data.historia.asturias.minis;
@@ -135,11 +134,7 @@ export default class MiniHostScene extends Phaser.Scene {
     const g = this.def();
     let nuevo = false;
     if (r.kind === 'count') nuevo = save.record(g.id, r.value, 'count');
-    else if (r.kind === 'kart') {
-      const old = save.records.kart || {};
-      nuevo = old.time == null || r.time < old.time || r.pos < old.pos;
-      save.set('kart', { time: Math.min(r.time, old.time ?? Infinity), pos: Math.min(r.pos, old.pos ?? Infinity) });
-    } else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
+    else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
     addBox(this, 8, 20, W - 16, H - 60);
     addText(this, W / 2, 32, g.name.toUpperCase(), COLORS.acc, 16).setOrigin(0.5, 0);
     let y = 62;
@@ -161,6 +156,6 @@ export default class MiniHostScene extends Phaser.Scene {
 }
 
 // los minijuegos del menú arrancan aquí
-['truc', 'futbolin', 'rondas', 'paella', 'bus', 'kart', 'i20', 'maraton', 'caravana', 'sella', 'sidra'].forEach((id) => {
+['truc', 'futbolin', 'rondas', 'paella', 'bus', 'i20', 'maraton', 'caravana', 'sella', 'sidra'].forEach((id) => {
   LAUNCHERS[id] = (scene) => scene.scene.start('MiniHost', { game: id });
 });

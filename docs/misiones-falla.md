@@ -133,6 +133,10 @@ El resto de ingredientes (aceite, tomate, agua, sal y arroz) ya los tiene Erika.
   - **Sonia** cobra: "¡PAGADME POR GRUPOS QUE SE ME BLOQUEA EL MÓVIL!", y saca la política.
   - **Sandra** enseña fotos de la cobaya a quien tenga al lado.
   - **Irene** pregunta por sorpresa: "¿Qué día era la boda?". Te sale el menú; si fallas, "Ya hablaremos en casa".
+  - **Más frases de todo el grupo** (Alvarito, Villa, Ra, Juan, Cis, Gregor, Javi, Félix, Joseja, Alex, Erika, Sonia, Claudia, Fran, Sara, Sandra, Irene y el conductor), en `falla.json > bus.ambiente`.
+    - Las que empiezan por "NOMBRE:" solo salen si ese personaje va en el bus (el conductor siempre).
+    - Salen de un mazo barajado: ninguna se repite hasta que han salido las demás que pueden salir. "¡Alvarito, suelta el vaper!" está dos veces a propósito, para que salga más.
+    - Un par dentro de la lista sale seguido, como un diálogo: Sara "¿Nos pedimos 4 copas más?" y justo después Fran "Venga, que solo llevamos 7."
 - **La promesa de Juan:** si Juan viene, de vez en cuando empieza "Oye, ¿a qué hora…". Tienes 1,5 s para pulsar A y taparle la boca.
   - Si llegas: "Una promesa es una promesa, crack."
   - Si no: "¡JUAN, LA PROMESA!" y la moral baja (ver premio).
@@ -148,15 +152,21 @@ El resto de ingredientes (aceite, tomate, agua, sal y arroz) ya los tiene Erika.
     - Cis siempre acusa a Villa.
     - Gregor ni se gira (calma), así que tiene menos giros.
 - **3 paradas:** **Convento Jerusalén**, **Na Jordana** y **Plaza del Ayuntamiento**.
-  - En cada una bajas a una placita con una falla grande dibujada y tienes **60 s** de cuenta atrás para volver al bus. El bus pita a los 10 s.
-  - En cada parada pasa algo al azar que te despista:
-    - una foto con la falla;
-    - alguien del grupo se pierde y hay que ir a buscarlo;
-    - una churrería (buñuelos: +moral);
-    - alguien hablando con un desconocido al que hay que sacar de allí.
-  - **Si no vuelves a tiempo:** el bus arranca sin ti ("EL BUS NO ESPERA A NADIE"). Vuelves andando a la falla, pierdes el resto de la ruta y +45 min de reloj.
-  - **Si un amigo no vuelve** (el que se perdió y no fuiste a buscar): se queda en tierra y **sale del equipo**. Lo encuentras luego en la falla y vuelve con hablarle.
+  - En cada una bajas a una plaza con una falla grande en el centro. Es más grande que la pantalla: la cámara te sigue y unas flechas en el borde señalan a los que faltan (amarillas) y la puerta del bus (verde).
+  - **Se han bajado entre 3 y 5 del grupo** (si quedan menos en el bus, los que haya) y cada uno está a lo suyo en un sitio de la plaza. Los sitios son 7 y salen al azar (`falla.json > juego.bus.sitios`):
+    - haciéndose una foto con la falla;
+    - en la churrería;
+    - hablando con un desconocido;
+    - mirando los ninots;
+    - comprando petardos;
+    - siguiendo a la charanga;
+    - pidiendo en la barra del casal.
+  - **Objetivo:** recoger a cuantos más mejor y volver al bus a tiempo. Al tocar a uno, dice su frase ("¡Espera, que salgo con los ojos cerrados!") y se pone en fila detrás de ti. Sube al bus quien vaya en la fila cuando llegas a la puerta.
+  - **El tiempo va justo.** Los sitios se eligen para que el mejor recorrido para recogerlos a todos y volver (andando en 4 direcciones y rodeando la falla) dure entre 39 y 43,5 s, y la cuenta atrás es ese tiempo + 1,5 s, redondeado. Queda en **40-45 s**: subirlos a todos solo sale con una ruta casi perfecta y lo normal es decidir a quién dejas. El bus pita a los 10 s finales. Los números están en `balance.json > falla` (`paradaAmigos`, `paradaVelocidad`, `paradaBanda`, `paradaHolgura`).
+  - Ya **no hay sucesos al azar** que te despisten (foto, churrería, perdido, desconocido): ahora son el sitio donde está cada amigo. Se quitan también los buñuelos (+moral).
   - **Sara cuenta** a cada vuelta: "Faltan 2." / "Estamos todos."
+  - **Si un amigo no vuelve:** se queda en tierra y **sale del equipo**. Lo encuentras luego en la falla, en la explanada, y vuelve con hablarle.
+  - **Si TÚ no vuelves a tiempo:** el bus arranca sin ti ("¡EL BUS NO ESPERA A NADIE!"). Vuelves andando a la falla con el equipo que te quede, pierdes el resto de la ruta y +45 min de reloj.
 - Duración en el reloj: **de 23:00 a 00:30**.
 
 ### 2.4 Premio

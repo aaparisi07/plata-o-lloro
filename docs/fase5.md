@@ -86,7 +86,7 @@ Precios y textos en `estanco.json`.
 | **Las Rondas** | Eliges de 3 a 10 jugadores y quiénes. |
 | **Concurso de paellas** | Lo que hizo Code, pero en este modo: el mapa sin rivales, sin combates y sin reloj de noche. Los mismos 6 retos y el minijuego de cocinar. Récord: puntos de la paella. |
 | **Bus fallero** | Cambios en 5.1. |
-| **Carrera de Mario Kart** | Nuevo (5.2). |
+| ~~Carrera de Mario Kart~~ | **Quitada del menú** (5.2). |
 | **Aparcar el i20** | Nuevo (5.3). |
 | **Media maratón** | Nuevo (5.4). |
 | **Pasapalabra** | En gris: "Próximamente". |
@@ -97,10 +97,13 @@ En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
 - **Vais TODOS**, los 10 y Félix también. Se quitan los bizums de Gregor, la frase de Félix "no voy" y la condición de tenerlos reclutados.
 - Gregor solo da la orden de preparar las 3 garrafas.
 - La regla de las 23:00 pasa a ser una **cuenta atrás de 3 minutos reales** para preparar el agua de Valencia y llegar a la falla antes de que salga el bus.
-- Lo demás igual: lista de Sara, comentarios, la promesa de Juan, la guerra de cosas y las 3 paradas.
-- **Récord:** puntuación final (vasos que quedan + impactos en la guerra − veces que te pillan + paradas completadas).
+- Lo demás igual: lista de Sara, comentarios, la promesa de Juan y la guerra de cosas.
+- **Paradas (cambio):** en cada una se bajan entre 3 y 5 del grupo y se reparten por la plaza (foto con la falla, churrería, un desconocido, los ninots, petardos, la charanga, la barra del casal). Hay que recogerlos (al tocarlos se ponen en fila detrás de ti) y volver al bus en una cuenta atrás de 40-45 s que va justa: recogerlos a todos solo sale yendo muy fino. Detalle en `docs/misiones-falla.md`, 2.3.
+- **Récord:** puntuación final = vasos que quedan + impactos en la guerra − veces que te pillan + **2 por cada amigo que subes** en las paradas + **5 por cada parada en la que los subes a todos** (`balance.json > falla`: `puntosAmigo`, `bonusTodos`). Antes sumaba 1 por parada completada; los récords guardados con la cuenta vieja se quedan como están.
 
 ### 5.2 Carrera de Mario Kart (nuevo)
+> **QUITADA del menú de MINIJUEGOS y de los récords:** los obstáculos eran muy difíciles de esquivar. `KartScene` y sus datos (`modos.json > kart`, `minijuegos.json > kart` y `disfraces`) siguen en el código solo porque el modo HISTORIA la usa para el karting de Asturias, sin flotador ni trampas. Lo de abajo queda como referencia.
+
 - **Circuito:** la explanada de la falla vista desde arriba, rodeando la carpa, con curvas entre mesas y sillas. **3 vueltas, 6 corredores**: tú y 5 al azar.
 - **Antes de correr, hinchar el flotador "a pulmón":** aporrear A con ritmo durante 5 s. Cuanto más hinchado, más velocidad punta, pero si te pasas revienta y sales con un flotador pinchado, lento. Alex hincha más rápido ("a pulmón en 2 tandas"). Juan saca "el hinchador de Xiaomi del coche"… y está pinchado.
 - **Controles:** ◀ ▶ para girar, A para acelerar y B para frenar o derrapar.
@@ -147,9 +150,9 @@ En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
   - Si vas más rápido, gastas más energía.
   - Si fallas el ritmo, pierdes velocidad.
 - **Barra de energía:** baja poco a poco y se recarga en los **avituallamientos**: pulsas A al pasar para coger el agua.
-- **Km 15, "tirar de él":** a Ra le da la pájara ("No puedo más…"). Durante 20 s hay que **mantener A pulsado mientras sigues el ritmo** con ◀ ▶ para tirar de él. Si lo sueltas, Ra se queda atrás y la marca sale peor. Si lo llevas hasta el final: "Mucho entrenamiento y tuve que tirar de ti."
-- **Duración:** los 21 km en unos 2-3 minutos reales, con el marcador de km arriba.
-- **Récord:** tiempo final convertido a "marca" (por ejemplo, 1:34:12).
+- **Km 15, "tirar de él":** a Ra le da la pájara ("No puedo más…"). Durante 8 s hay que **mantener A pulsado mientras sigues el ritmo** con ◀ ▶ para tirar de él. Si lo sueltas, Ra se queda atrás y la marca sale peor. Si lo llevas hasta el final: "Mucho entrenamiento y tuve que tirar de ti."
+- **Duración:** los 21 km en **unos 60-70 s reales** jugando bien (`segundosReales: 62` a ritmo perfecto en `modos.json`), con el marcador de km arriba. Antes eran 2-3 minutos y se hacía larguísima: se ha acortado solo el recorrido. El ritmo de las huellas, sus márgenes y lo poco que frena un fallo son los mismos; el fondo, la energía y el margen del agua van por km y se escalan con el tiempo.
+- **Récord:** tiempo final convertido a "marca" (por ejemplo, 1:24:12). El factor de conversión (`factorMarca: 77`) se ha subido al acortar la carrera, así que las marcas siguen en la misma escala que antes y los récords guardados valen.
 
 ---
 
