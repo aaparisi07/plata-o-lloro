@@ -17,18 +17,7 @@ Juego tipo Pokémon dentro del modo historia. **Todo es inventado:** ningún nom
   - Cada destino tiene bichos propios que no salen en Valencia.
 
 ## 3. Gimnasios (8)
-| # | Líder | Sitio | Tipo | Manía |
-|---|---|---|---|---|
-| 1 | Marz | Marxalenes | Ninot | "Tú no me has visto": gimnasio a oscuras, aparece y desaparece |
-| 2 | Joseja | Torrent | Normal | Hay que encontrarlo: se esconde por el pueblo |
-| 3 | Juan | Riba-roja (el chalet) | Huerta | Te pregunta de todo antes de combatir |
-| 4 | Gregor | Puerto / El Saler | Agua | Peces que nunca pesca |
-| 5 | Ra | Mislata | Lucha | Entrena a niños; sarcástico |
-| 6 | Villa | Benimaclet | Sonido | Bichos que riman; fan de Feid |
-| 7 | Félix | Paterna | Siesta | "Ñah": sus bichos te duermen |
-| 8 | Alvarito | La falla | Fuego | Pitis, latas y pólvora |
-
-El orden es una propuesta; se ajusta al montar el mapa.
+El orden y los niveles definitivos están en `docs/aventura-mundo.md` (por geografía): 1 Marz (Marxalenes, Ninot) · 2 Félix (Paterna, Siesta) · 3 Juan (Riba-roja, Huerta) · 4 Ra (Mislata, Lucha) · 5 Joseja (Torrent, Normal) · 6 Gregor (El Saler, Agua) · 7 Villa (Benimaclet, Sonido) · 8 Alvarito (la falla, Fuego).
 
 ## 4. La Liga (Ciudad de las Artes y las Ciencias)
 - **Alto Mando (5):** Erika (Fuego, la cremà), Sonia (Petardo), Claudia (Agua), Sandra (Bicho) e Irene (Volador).
