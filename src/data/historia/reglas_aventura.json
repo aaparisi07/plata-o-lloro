@@ -193,7 +193,7 @@
       "tipo": "cura",
       "ps": 80,
       "precio": 100,
-      "icono": "av_kebab"
+      "icono": "objetos/items/kebab"
     }
   },
   "tienda": {

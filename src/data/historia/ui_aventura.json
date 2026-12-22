@@ -129,7 +129,16 @@
     "mislata": "MISLATA",
     "centro_mislata": "CENTRO DE BICHOS",
     "estanco_mislata": "ESTANCO",
-    "gimnasio_ra": "GIMNASIO DE RA"
+    "gimnasio_ra": "GIMNASIO DE RA",
+    "ruta6": "Ruta 6",
+    "nave1": "Nave del Team Visto",
+    "nave2": "Nave del Team Visto (arriba)",
+    "torrent": "Torrent",
+    "centro_torrent": "Centro de Torrent",
+    "estanco_torrent": "Estanco de Torrent",
+    "kebab_sam": "Kebab de Sam",
+    "torre_joseja": "La torre de Joseja",
+    "aeropuerto": "Aeropuerto de Manises"
   },
   "npcs": {
     "mare": [
@@ -336,6 +345,42 @@
         "CHAVAL",
         "Mi primo dice que contra los de Ra va bien algo que vuele. O que queme. Mira la app de TIPOS."
       ]
+    ],
+    "vecinaTorrent": [
+      [
+        "VECINA",
+        "¿Buscas a Joseja? Ha pasado por aquí con un carrito. Iba hacia la torre."
+      ],
+      [
+        "VECINA",
+        "Iba de puntillas. Dice que si el crío se despierta, no hay quien lo duerma."
+      ]
+    ],
+    "vecinoKebab": [
+      [
+        "VECINO",
+        "¿Joseja? Estaba en el kebab hace un rato. Con el carrito y todo."
+      ],
+      [
+        "VECINO",
+        "Pidió un mixto y se fue sin terminárselo. Raro, raro."
+      ]
+    ],
+    "iaiaParque": [
+      [
+        "IAIA",
+        "El de la gorra y el carrito, ¿no? Se ha sentado en el parque, en un banco."
+      ],
+      [
+        "IAIA",
+        "Aquí viene a que el crío se duerma con los pajaritos."
+      ]
+    ],
+    "carritoGym": [
+      [
+        "",
+        "El carrito de Joseja. El crío duerme como un tronco. Mejor no tocar nada."
+      ]
     ]
   },
   "carteles": {
@@ -353,9 +398,9 @@
     "cartelRuta3": "RUTA 3 · Burjassot ↔ Paterna",
     "cartelGimFelix": "GIMNASIO DE FÉLIX · Líder: Félix. \"Ñah, yo paso.\"",
     "cartelBar": "BAR DE ENFRENTE. Cremaets desde las 7 de la mañana.",
-    "cartelTorre": "LA TORRE DE PATERNA. Muy alta para subir. Mejor la miras desde aquí.",
+    "cartelTorre": "GIMNASIO DE TORRENT · Líder: JOSEJA. «Se ruega silencio: hay un crío durmiendo.»",
     "cartelRuta4": "RUTA 4 — Parque Natural del Turia. ← Riba-roja · Paterna →",
-    "cartelRibaroja": "RIBA-ROJA DE TÚRIA. ↓ Ruta 5: Manises y Mislata · Ruta 4: Paterna →",
+    "cartelRibaroja": "RIBA-ROJA DE TÚRIA. Abajo, la Ruta 5 (Manises y Mislata). A la derecha, la Ruta 4 (Paterna).",
     "cartelGimJuan": "GIMNASIO DE RIBA-ROJA. Líder: JUAN. «¿Seguro que es aquí? ¿Seguro seguro?»",
     "cartelCastillo": "El castillo de Riba-roja. Hoy está cerrado. Mañana, igual también.",
     "cartelRuta5": "RUTA 5. ↑ Riba-roja · Manises y Mislata →",
@@ -366,7 +411,15 @@
     "pizarraRa": "PIZARRA: 1-2-3-1 con los benjamines. Debajo, en pequeño: «Subir el partido a LinkedIn».",
     "pizarraJuan1": "QUEDADA: viernes a las 22:30 en el Rioja. Viene Gregor con el i20. Alvarito dice que igual.",
     "pizarraJuan2": "QUEDADA: sábado a las 13:00, paella en el chalet de Villa. El coche lo lleva Ra. Félix trae el sofá (no).",
-    "pizarraJuan3": "QUEDADA: domingo a las 18:00, futbolín en el bar de Riba-roja. Conduce Joseja, con el crío. Marz no ha contestado."
+    "pizarraJuan3": "QUEDADA: domingo a las 18:00, futbolín en el bar de Riba-roja. Conduce Joseja, con el crío. Marz no ha contestado.",
+    "cartelRuta6": "RUTA 6 · Mislata - Torrent. Huerta sur y polígono industrial.",
+    "cartelNave": "NAVE 14 · PROHIBIDO EL PASO. (Debajo, con rotulador: «Visto».)",
+    "pantallaVisto": "En la pantalla, en grande: dos ticks azules. Un mensaje leído y sin contestar. Da escalofríos.",
+    "pizarraSilencio": "OPERACIÓN SILENCIO: 1) Robar bichos. 2) Robar la campana del Micalet. 3) Sin campana no hay quedadas. 4) Nadie me pregunta por qué no contesto.",
+    "cartelTorrent": "TORRENT. La torre, el parque y el mejor kebab de l'Horta Sud (según Sam).",
+    "cartelKebab": "KEBAB SAM · Kebab mixto, dürüm y lo que haga falta.",
+    "notaJoseja": "Una nota en la mesa: «Vuelvo en 5 min». No pone de cuándo es.",
+    "cartelVuelos": "CONTROL DE SEGURIDAD · Solo pasajeros con billete. Habla con la azafata del mostrador."
   },
   "eventos": {
     "sinBicho": [
@@ -669,6 +722,52 @@
       "gana": "Lo subiré a LinkedIn como aprendizaje. Medalla Xiulet. Dale like.",
       "pierde": "Esto también lo subo. Como caso de éxito. Mío.",
       "despues": "Ya está en LinkedIn. 14 recomendaciones. Una es de mi madre."
+    },
+    "padre_r6": {
+      "reto": "Shhh... que lo acabo de dormir. Bueno, venga, pero bajito.",
+      "gana": "Vale, vale... no grites, que se despierta.",
+      "despues": "Si llego a casa con el crío dormido, he ganado el día."
+    },
+    "labrador_r6": {
+      "reto": "¡Eh, que esto son mis garrofones! Si los quieres, pelea.",
+      "gana": "Toma, llévate unos para la paella. Has ganado.",
+      "despues": "En Torrent hay una nave muy rara. Salen unos de naranja a todas horas."
+    },
+    "recluta_n1": {
+      "reto": "¡Visto y no contestado!",
+      "gana": "El jefe no contesta, pero se va a enterar.",
+      "despues": "Yo solo vigilo la puerta. Y el grupo, que no conteste nadie."
+    },
+    "recluta_n2": {
+      "reto": "¿Has seguido las flechas? Pues aquí te paras.",
+      "gana": "Las flechas te traen hasta aquí, pero no te llevan de vuelta. ¿O sí?",
+      "despues": "Si te pierdes, busca los cuadrados naranjas. Ahí te paras."
+    },
+    "recluta_n3": {
+      "reto": "La Operación Silencio no la para nadie. Y menos tú.",
+      "gana": "Bueno, me callo. Que es lo que mejor se me da.",
+      "despues": "..."
+    },
+    "recluta_n4": {
+      "reto": "Al fondo está el jefe. Bueno, a veces. Cuando le da.",
+      "gana": "El jefe te ha dejado en visto. Es el mayor honor.",
+      "despues": "¿Te ha contestado? ¿A que no? Así es él."
+    },
+    "padre_torre": {
+      "reto": "Bajito, ¿eh? Que aquí todos tenemos uno durmiendo.",
+      "gana": "Shhh... sí, sí, has ganado. Pero no lo celebres.",
+      "despues": "Joseja está arriba. Sube despacito."
+    },
+    "madre_torre": {
+      "reto": "¿Vienes a por Joseja? Primero, yo. Y sin correr.",
+      "gana": "Bien jugado. Y sin despertar a nadie. Así me gusta.",
+      "despues": "Arriba, con la cuna. No hagas ruido."
+    },
+    "joseja": {
+      "reto": "Hola otra vez. Vale, peleamos. Pero bajito, que se ha dormido.",
+      "gana": "Medalla Cotxet. Y baja la voz, que se ha dormido el crío.",
+      "pierde": "Shhh... has perdido. Vuelve cuando quieras, pero sin hacer ruido.",
+      "despues": "Si vas al aeropuerto de Manises, tráeme algo. Unos pañales, por ejemplo."
     }
   },
   "gimnasio": {
@@ -1583,5 +1682,131 @@
         "¿Le has dado like? Que luego te lo pregunta."
       ]
     ]
+  },
+  "javi": {
+    "mira": [
+      [
+        "",
+        "Al fondo de la nave hay alguien. Está mirando el móvil."
+      ],
+      [
+        "???",
+        "..."
+      ]
+    ],
+    "visto": "Visto",
+    "contesta": [
+      [
+        "JAVI",
+        "Ya te contestaré."
+      ]
+    ],
+    "despues": [
+      [
+        "",
+        "Javi se ha ido por la puerta de atrás. Ni un «hola»."
+      ]
+    ]
+  },
+  "joseja": {
+    "carrito": [
+      [
+        "",
+        "Solo está el carrito de Joseja. Hay una nota: «Vuelvo en 5 min»."
+      ]
+    ],
+    "quedan": "Joseja no está. Te quedan {n} sitios por mirar. (Pregunta a la gente de Torrent.)",
+    "aparece": [
+      [
+        "JOSEJA",
+        "Hola otra vez. ¿Qué? Me he ido un momento a Torrent. Ah, que esto es Torrent."
+      ],
+      [
+        "JOSEJA",
+        "Vale, vale. Te espero en la torre. Y sube sin correr, que se despierta el crío."
+      ]
+    ],
+    "crio": [
+      [
+        "JOSEJA",
+        "¡Que se despierta el crío!"
+      ],
+      [
+        "",
+        "Te echan a la entrada de la torre."
+      ]
+    ],
+    "vacio": [
+      [
+        "",
+        "Arriba no hay nadie. En la mesa, una nota: «Vuelvo en 5 min»."
+      ]
+    ],
+    "medalla": "¡Has recibido la MEDALLA COTXET!",
+    "premio": "Y Joseja te da 2 Cremaets. «Para cuando no puedas más. Créeme, llega.»"
+  },
+  "sam": {
+    "hola": [
+      [
+        "SAM",
+        "¡Buenas! Kebab mixto, {p} de plata. Con todo, ¿no?"
+      ]
+    ],
+    "si": "Sí, con todo ({p})",
+    "no": "No, gracias",
+    "sinPlata": [
+      [
+        "SAM",
+        "Uy, que no te llega. Vuelve cuando tengas, que esto no se va a ningún sitio."
+      ]
+    ],
+    "toma": [
+      [
+        "SAM",
+        "¡Marchando! Con todo, ¿no? Claro que sí."
+      ],
+      [
+        "",
+        "Has comprado un Kebab mixto."
+      ]
+    ],
+    "adios": [
+      [
+        "SAM",
+        "Tú te lo pierdes. Aquí estoy hasta las tantas."
+      ]
+    ]
+  },
+  "aero": {
+    "hola": [
+      [
+        "AZAFATA",
+        "Bienvenido al aeropuerto de Manises. ¿A dónde vuelas hoy?"
+      ]
+    ],
+    "destinos": {
+      "asturias": {
+        "nombre": "Asturias",
+        "capitulo": "asturias"
+      },
+      "breslavia": {
+        "nombre": "Breslavia"
+      },
+      "baleares": {
+        "nombre": "Baleares"
+      }
+    },
+    "nada": "Ninguno",
+    "adios": [
+      [
+        "AZAFATA",
+        "Cuando quieras. Aquí estaremos."
+      ]
+    ],
+    "pronto": "Vuelos a {x}... próximamente. De momento, ni uno. Lo siento.",
+    "confirma": "Vuelo a {x} con el grupo. Se guarda la partida y luego vuelves aquí. ¿Embarcas?",
+    "si": "Sí, embarco",
+    "no": "Mejor no",
+    "vuelta": "¡Bienvenido de vuelta a Manises! ¿Qué tal el viaje?"
   }
 }
