@@ -82,8 +82,7 @@ export default class AvDexScene extends Phaser.Scene {
       return;
     }
     let x = x0 + 114;
-    const add = (sc, a, bb, c, d) => { const t = addText(sc, a, bb, c, d); this.layer.add(t); return t; };
-    b.tipos.forEach((t) => { x += typeChip(this, g, x, y0 + 16, t, add); });
+    b.tipos.forEach((t) => { x += typeChip(this, x, y0 + 16, t, (o) => this.layer.add(o)); });
     const rz = this.D.rareza[b.rareza];
     if (rz) this.layer.add(addText(this, x0 + 114, y0 + 34, rz, '#d93b3b'));
     const zona = AV.bichos.zonas[b.zona_linea || b.zona] || AV.bichos.zonas[b.zona] || '';

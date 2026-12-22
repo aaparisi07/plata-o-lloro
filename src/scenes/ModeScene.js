@@ -10,6 +10,7 @@ export default class ModeScene extends Phaser.Scene {
   constructor() { super('Mode'); }
 
   create() {
+    document.body.classList.remove('av'); // fuera de la Aventura, los botones táctiles de siempre
     const T = data.modos.modo;
     this.cameras.main.setBackgroundColor('#1a1230');
     addText(this, W / 2, 18, T.titulo, COLORS.acc, 8).setOrigin(0.5, 0);

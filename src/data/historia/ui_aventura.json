@@ -17,6 +17,28 @@
     "ayuda": "A: elegir   B: volver"
   },
   "intro": {
+    "premisa": {
+      "casal": [
+        [
+          "",
+          "En Valencia cada falla tiene su colla de bichos."
+        ],
+        [
+          "",
+          "Cada año se celebra la Lliga de Bitxos en la Ciudad de las Artes..."
+        ]
+      ],
+      "plaza": [
+        [
+          "",
+          "...y la falla del campeón planta su monumento en la Plaza del Ayuntamiento en marzo."
+        ],
+        [
+          "",
+          "La falla de Marxalenes nunca ha ganado nada, y Fredy, su presidente, está obsesionado."
+        ]
+      ]
+    },
     "bienvenida": [
       [
         "",

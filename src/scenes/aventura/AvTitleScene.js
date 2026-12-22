@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
-import { W, H, addText, addBox, COLORS } from '../../systems/dialog.js';
+import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { hayPartida, cargar, borrar, persistir, resumen, av } from '../../systems/aventura.js';
 import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt } from './avui.js';
+import { kbox, kt, kcursor, KC, cover, kitTactil } from './kit.js';
 
 const KEY_CONSEJO = 'pol-historia-aventura-consejo';
 
@@ -30,40 +31,50 @@ export default class AvTitleScene extends Phaser.Scene {
   create() {
     makeAnims(this);
     persistir(); // que el navegador no borre la partida
+    kitTactil(true);
     // de vuelta de los Viajes (beta): directo a la partida
     if (this.volver && cargar()) { this.scene.start('AvWorld', { cargada: true }); return; }
     this.busy = false;
     const T = U.titulo;
     this.T = T;
     this.cameras.main.setBackgroundColor('#1a1230');
-    // fondo: cielo de falla con una traca de puntitos
-    const g = this.add.graphics();
-    for (let y = 0; y < H; y += 4) g.fillStyle(Phaser.Display.Color.GetColor(26 + y / 12, 18 + y / 18, 48 + y / 10)).fillRect(0, y, W, 4);
-    for (let i = 0; i < 40; i++) g.fillStyle([0xffcf3f, 0xe8a04a, 0xf4ead5][i % 3]).fillRect((i * 97) % W, (i * 53) % Math.round(H * 0.45), 1, 1);
-    const top = Math.round(H * 0.12);
-    addText(this, W / 2, top, T.titulo, COLORS.acc, 16).setOrigin(0.5, 0);
-    addText(this, W / 2, top + 24, T.sub, COLORS.ink, 16).setOrigin(0.5, 0);
-    // los tres iniciales y los dos protas
-    const by = top + 120;
-    ['brasilla', 'anguileta', 'xufeta'].forEach((id, i) => {
-      const im = this.add.image(W / 2 + (i - 1) * 86, by, `b_frente_${id}`).setOrigin(0.5, 1).setScale(0.75);
-      this.tweens.add({ targets: im, y: by - 4, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    });
-    this.add.sprite(W / 2 - 14, by + 34, 'av_prota_chico', 0).setOrigin(0.5, 1);
-    this.add.sprite(W / 2 + 14, by + 34, 'av_prota_chica', 0).setOrigin(0.5, 1);
-    // opciones
+    // fondo (titulo/fondo.png): modo cover, anclado abajo
+    const fondo = cover(this, 'tit_fondo');
+    const s = fondo.displayHeight / 213;
+    // opciones abajo, en una caja semitransparente
     this.hay = hayPartida() && !!cargar();
     this.opts = [...(this.hay ? ['continuar'] : []), 'nueva', 'importar', 'volver'];
-    const oy = Math.min(H - 82, by + 64);
+    const bh = 28 + this.opts.length * 16;
+    const oy = H - bh - 6;
     this.boxY = oy;
-    addBox(this, 60, oy, W - 120, 14 + this.opts.length * 16);
-    this.items = this.opts.map((k, i) => addText(this, 80, oy + 9 + i * 16, T[k], COLORS.ink));
-    this.resumen = addText(this, W / 2, oy - 26, '', COLORS.soft).setOrigin(0.5, 0).setAlign('center');
+    kbox(this, 56, oy, W - 112, bh).setAlpha(0.93);
+    this.items = this.opts.map((k, i) => kt(this, 88, oy + 15 + i * 16, T[k]));
+    this.cur = kcursor(this, 72, 0).setDepth(5);
+    // el logo cae desde arriba con un rebote; la naranja brilla de vez en cuando
+    const logo = this.add.image(W / 2, 6, 'tit_logo').setOrigin(0.5, 0);
+    this.tweens.add({ targets: logo, y: { from: -110, to: 6 }, duration: 900, ease: 'Bounce.easeOut' });
+    const brillo = this.add.image(W / 2 - 144 + 141, 36, 'av_brillo').setScale(0).setDepth(2);
+    this.time.addEvent({ delay: 3200, startAt: 1200, loop: true, callback: () => {
+      brillo.setPosition(logo.x - 144 + 141, logo.y + 30);
+      this.tweens.add({ targets: brillo, scale: { from: 0, to: 1 }, angle: { from: 0, to: 90 }, duration: 260, yoyo: true, ease: 'Sine.easeOut' });
+    } });
+    // los tres iniciales en la plaza, saltando por turnos
+    const logoBottom = 6 + 97;
+    const pies = Math.min(oy - 8, H - Math.round(40 * s));
+    const esc = pies - 64 < logoBottom + 30 ? 0.5 : 2 / 3;
+    this.inis = ['brasilla', 'anguileta', 'xufeta'].map((id, i) => this.add.image(W / 2 + (i - 1) * 92, pies, `b_frente_${id}`).setOrigin(0.5, 1).setScale(esc));
+    let turno = 0;
+    this.time.addEvent({ delay: 520, loop: true, callback: () => {
+      const im = this.inis[turno++ % 3];
+      this.tweens.add({ targets: im, y: pies - 14, duration: 180, yoyo: true, ease: 'Quad.easeOut' });
+    } });
+    // fuegos artificiales en el cielo
+    this.time.addEvent({ delay: 1100, loop: true, callback: () => this.fuego(Phaser.Math.Between(30, W - 30), Phaser.Math.Between(20, Math.max(60, pies - 120))) });
+    this.resumen = addText(this, W / 2, logoBottom + 4, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setDepth(3);
     if (this.hay) {
       const r = resumen(av);
       this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos) }));
     }
-    addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.sel = 0;
     this.refresh();
     this.consejo();
@@ -82,12 +93,23 @@ export default class AvTitleScene extends Phaser.Scene {
   }
 
   refresh() {
-    this.items.forEach((t, i) => t.setText((i === this.sel ? '▶ ' : '  ') + this.T[this.opts[i]]).setColor(i === this.sel ? COLORS.acc : COLORS.ink));
+    this.items.forEach((t, i) => t.setColor(i === this.sel ? KC.acc : KC.ink));
+    this.cur.setY(this.boxY + 13 + this.sel * 16);
+  }
+
+  // una palmera de chispas naranjas, azules y doradas
+  fuego(x, y) {
+    const cols = [[0xff8a2a, 0xffcf3f], [0x4aa8ff, 0xbfe4ff], [0xffd84a, 0xfff2b0]][Phaser.Math.Between(0, 2)];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2, r = Phaser.Math.Between(16, 26);
+      const p = this.add.rectangle(x, y, 2, 2, cols[i % 2]).setDepth(1);
+      this.tweens.add({ targets: p, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r + 8, alpha: 0, duration: 900, ease: 'Quad.easeOut', onComplete: () => p.destroy() });
+    }
   }
 
   async choose() {
     const k = this.opts[this.sel];
-    if (k === 'volver') { this.scene.start('Mode'); return; }
+    if (k === 'volver') { kitTactil(false); this.scene.start('Mode'); return; }
     if (k === 'continuar') { cargar(); this.scene.start('AvWorld', { cargada: true }); return; }
     if (k === 'importar') {
       this.busy = true;
@@ -112,7 +134,7 @@ export default class AvTitleScene extends Phaser.Scene {
     if (this.busy) return;
     const d = input.dir;
     if (d === 'up' || d === 'down') { this.sel = (this.sel + (d === 'up' ? this.opts.length - 1 : 1)) % this.opts.length; sfx.cursor(); this.refresh(); }
-    if (input.b) { sfx.page(); this.scene.start('Mode'); return; }
+    if (input.b) { sfx.page(); kitTactil(false); this.scene.start('Mode'); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.choose(); }
   }
 }

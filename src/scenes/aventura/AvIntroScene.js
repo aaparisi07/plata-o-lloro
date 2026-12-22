@@ -5,6 +5,7 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { nuevaPartida, guardar } from '../../systems/aventura.js';
 import { U, say, pedirTexto } from './avui.js';
+import { cover } from './kit.js';
 
 // Inicio de la Aventura (docs/aventura-fase1.md, sección 1): fallero o fallera y el nombre (máx. 10 letras,
 // con una caja de texto HTML como la del Pasapalabra). Luego te despiertas en tu casa de Marxalenes.
@@ -19,8 +20,21 @@ export default class AvIntroScene extends Phaser.Scene {
     this.run();
   }
 
+  // la premisa (docs/aventura-historia.md) sobre las ilustraciones de la Apuntà y de la plaza del Ayuntamiento
+  async premisa() {
+    const area = { y: 0, h: H - 72 };
+    for (const k of ['casal', 'plaza']) {
+      const im = cover(this, `esc_intro_${k}`, area, 'ancho').setAlpha(0);
+      this.tweens.add({ targets: im, alpha: 1, duration: 600 });
+      this.tweens.add({ targets: im, scale: im.scale * 1.06, duration: 9000, ease: 'Sine.easeInOut' });
+      await say(this, this.T.premisa[k]);
+      await new Promise((r) => this.tweens.add({ targets: im, alpha: 0, duration: 450, onComplete: () => { im.destroy(); r(); } }));
+    }
+  }
+
   async run() {
     const T = this.T;
+    await this.premisa();
     await say(this, T.bienvenida);
     // elegir fallero o fallera
     this.phase = 'sexo';

@@ -24,6 +24,7 @@ export default class HubScene extends Phaser.Scene {
   constructor() { super('Hub'); }
 
   create() {
+    document.body.classList.remove('av'); // fuera de la Aventura, los botones táctiles de siempre
     this.busy = false; // la escena se reutiliza: al volver del capítulo no queda nada a medias
     const U = data.historia.ui.hub;
     this.U = U;

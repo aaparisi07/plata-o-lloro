@@ -5,7 +5,8 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto } from '../../systems/aventura.js';
-import { U, tx, drawHp, say1, typeChip, flujoExportar, flujoImportar } from './avui.js';
+import { U, tx, drawHp, hpColor, say1, typeChip, flujoExportar, flujoImportar } from './avui.js';
+import { KC, kbox, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
 // Trastero (el PC del centro) y la elección del inicial en el casal. Todos reciben onClose(resultado).
@@ -193,36 +194,41 @@ export class AvFichaScene extends AvList {
     this.objs.forEach((o) => o.destroy());
     this.objs = [];
     const m = av.equipo[this.i], e = especie(m.id), g = this.g.clear();
-    const T = (x, y, s, c) => { const t = addText(this, x, y, s, c); this.objs.push(t); return t; };
-    drawBox(g, 4, 4, W - 8, 112);
-    this.objs.push(this.add.image(58, 110, `b_frente_${m.id}`).setOrigin(0.5, 1));
-    T(116, 12, nombreDe(m), COLORS.acc);
-    T(116, 24, `${e.nombre} · ${tx(U.equipo.nivel, { n: m.nivel })}`, COLORS.soft);
-    let x = 116;
-    e.tipos.forEach((t) => { x += typeChip(this, g, x, 38, t, (s, a, b, c, d) => { const o = addText(s, a, b, c, d); this.objs.push(o); return o; }); });
-    T(116, 56, tx(U.equipo.ps, { n: m.ps, m: maxPs(m) }));
-    drawHp(g, 116, 68, 190, m.ps / maxPs(m));
-    const a = expDeNivel(m.nivel), b = expDeNivel(m.nivel + 1);
-    T(116, 78, tx(U.equipo.exp, { n: m.exp, m: b - m.exp }), COLORS.soft);
-    if (m.mote) T(116, 92, tx(U.equipo.mote, { x: m.mote }), COLORS.soft);
-    void a;
+    const keep = (o) => { this.objs.push(o); return o; };
+    const T = (x, y, s, c = KC.ink) => keep(kt(this, x, y, s, c));
+    // 1: el bicho, tipos, PS y experiencia
+    keep(kbox(this, 4, 4, W - 8, 118));
+    keep(this.add.image(60, 114, `b_frente_${m.id}`).setOrigin(0.5, 1));
+    T(118, 17, nombreDe(m), KC.acc);
+    T(118, 29, `${e.nombre} · ${tx(U.equipo.nivel, { n: m.nivel })}`, KC.soft);
+    let x = 118;
+    e.tipos.forEach((t) => { x += typeChip(this, x, 45, t, keep); });
+    T(118, 60, tx(U.equipo.ps, { n: m.ps, m: maxPs(m) }));
+    const f = m.ps / maxPs(m);
+    kbar(g, 118, 72, 180, 4, f, hpColor(f));
+    const b = expDeNivel(m.nivel + 1);
+    T(118, 82, tx(U.equipo.exp, { n: m.exp, m: b - m.exp }), KC.soft);
+    if (m.mote) T(118, 96, tx(U.equipo.mote, { x: m.mote }), KC.soft);
+    if (m.estado && this.textures.exists(`est_${m.estado}`)) keep(this.add.image(W - 44, 14, `est_${m.estado}`).setOrigin(0));
+    // 2: estadísticas y habilidad
+    keep(kbox(this, 4, 124, W - 8, 88));
     const st = statsDe(m.id, m.nivel);
-    drawBox(g, 4, 118, W - 8, 78);
     ['ataque', 'defensa', 'especial', 'velocidad'].forEach((k, j) => {
-      T(14 + (j % 2) * 150, 126 + Math.floor(j / 2) * 16, `${U.equipo.stats[j]} ${st[k]}`);
+      T(18 + (j % 2) * 146, 137 + Math.floor(j / 2) * 14, `${U.equipo.stats[j]} ${st[k]}`);
     });
-    // habilidad (habilidades.json)
     const hab = AV.habilidades.habilidades[habilidad(m)];
-    T(14, 160, tx(U.equipo.habilidad, { x: hab.nombre }), COLORS.acc);
-    T(14, 172, hab.texto, COLORS.soft).setWordWrapWidth(W - 28, true);
-    drawBox(g, 4, 198, W - 8, Math.min(H - 214, 84));
-    T(14, 205, U.equipo.ataques, COLORS.acc);
+    T(18, 167, tx(U.equipo.habilidad, { x: hab.nombre }), KC.blue);
+    T(18, 179, hab.texto, KC.soft).setWordWrapWidth(W - 36, true);
+    // 3: ataques, con el icono de su tipo
+    keep(kbox(this, 4, 214, W - 8, Math.min(H - 232, 94)));
+    T(18, 226, U.equipo.ataques, KC.acc);
     m.ataques.forEach((x2, j) => {
-      const at = ataque(x2.id);
-      T(14, 220 + j * 14, at.nombre, U.tipos[at.tipo]);
-      T(W - 14, 220 + j * 14, tx(U.combate.pp, { n: x2.pp, m: at.pp }), COLORS.soft).setOrigin(1, 0);
+      const at = ataque(x2.id), y = 242 + j * 15;
+      keep(this.add.image(16, y - 4, tipoKey(at.tipo)).setOrigin(0));
+      T(36, y, at.nombre);
+      T(W - 18, y, tx(U.combate.pp, { n: x2.pp, m: at.pp }), KC.soft).setOrigin(1, 0);
     });
-    T(W / 2, H - 12, '▲▼   B', COLORS.soft).setOrigin(0.5, 0);
+    keep(addText(this, W / 2, H - 13, '▲▼   B', COLORS.soft).setOrigin(0.5, 0));
   }
   update() {
     const d = input.dir;

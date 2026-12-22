@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx, beep } from '../../systems/sfx.js';
-import { W, H, addText, addBox, drawBox, TypeWriter, COLORS, blink } from '../../systems/dialog.js';
+import { W, H, TypeWriter } from '../../systems/dialog.js';
 import {
   crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
   expDeNivel, plataPremio, inicio, multPlata,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
-import { U, tx, drawHp, pedirTexto, prota, say1 } from './avui.js';
+import { U, tx, hpColor, pedirTexto, prota, say1 } from './avui.js';
+import { KC, kbox, kt, kcursor, kbar, tipoKey } from './kit.js';
 
 // Combate de bichos (docs/aventura-fase1.md, sección 4). Escena nueva (no es la de los duelos de la noche,
 // aunque copia el estilo): rival arriba a la derecha de frente, el tuyo abajo a la izquierda de espaldas.
@@ -44,25 +45,32 @@ export default class AvBattleScene extends Phaser.Scene {
     this.drawBackground();
     this.foeSpr = this.add.image(this.foeX, this.foeY, `b_frente_${this.b.f.el.m.id}`).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
     this.meSpr = this.add.image(this.meX, this.meY, `b_espalda_${this.b.f.yo.m.id}`).setOrigin(0.5, 1).setScale(this.k * 1.1).setDepth(6);
-    this.foeBox = this.add.graphics().setDepth(10);
-    this.meBox = this.add.graphics().setDepth(10);
-    this.foeName = addText(this, 0, 0, '').setDepth(11);
-    this.meName = addText(this, 0, 0, '').setDepth(11);
-    this.foeLv = addText(this, 0, 0, '').setDepth(11);
-    this.meLv = addText(this, 0, 0, '').setDepth(11);
-    this.meHp = addText(this, 0, 0, '').setDepth(11);
-    this.foeSt = addText(this, 0, 0, '', '#ffffff').setDepth(12);
-    this.meSt = addText(this, 0, 0, '', '#ffffff').setDepth(12);
+    // paneles del kit (160×49): nombre, nivel, icono de estado y barras dentro de los huecos
+    this.foePanel = this.add.image(...this.foeBoxXY, 'kit_panel_rival').setOrigin(0).setDepth(10);
+    this.mePanel = this.add.image(...this.meBoxXY, 'kit_panel_jugador').setOrigin(0).setDepth(10);
+    this.foeBox = this.add.graphics().setDepth(11);
+    this.meBox = this.add.graphics().setDepth(11);
+    this.foeName = kt(this, 0, 0, '').setDepth(11);
+    this.meName = kt(this, 0, 0, '').setDepth(11);
+    this.foeLv = kt(this, 0, 0, '').setDepth(11);
+    this.meLv = kt(this, 0, 0, '').setDepth(11);
+    this.meHp = kt(this, 0, 0, '').setDepth(11);
+    this.foeSt = this.add.image(0, 0, 'est_quemado').setOrigin(0).setDepth(12).setVisible(false);
+    this.meSt = this.add.image(0, 0, 'est_quemado').setOrigin(0).setDepth(12).setVisible(false);
+    this.foeOwn = this.add.image(0, 0, 'objetos/bolas/taronja').setOrigin(0).setScale(0.375).setDepth(12).setVisible(false);
     this.shown = { yo: this.b.f.yo.m.ps, el: this.b.f.el.m.ps, exp: this.expFrac(this.b.f.yo.m) };
     // el bicho que se ve en cada lado (el motor ya ha resuelto el turno entero; la escena lo va contando)
     this.vis = { yo: this.b.f.yo.m, el: this.b.f.el.m };
     // caja de texto y menús
-    this.textBox = addBox(this, 0, this.ty, W, H - this.ty).setDepth(20);
-    this.tw = new TypeWriter(this, 12, this.ty + 10, W - 24, 3).setDepth(21);
-    this.arrow = addText(this, W - 18, H - 14, '▼', COLORS.acc).setDepth(21).setVisible(false);
-    this.menuG = this.add.graphics().setDepth(22);
-    this.menuT = [0, 1, 2, 3].map(() => addText(this, 0, 0, '').setDepth(23));
-    this.infoT = addText(this, 0, 0, '', COLORS.soft).setDepth(23);
+    this.textBox = kbox(this, 8, this.ty, W - 16, 63, 'dialogo').setDepth(20);
+    this.tw = new TypeWriter(this, 34, this.ty + 14, W - 68, 3).setDepth(21);
+    this.tw.text.setColor(KC.ink).setShadow(0, 0, '#000', 0, false, false);
+    this.arrow = this.add.image(W - 42, this.ty + 41, 'kit_siguiente').setOrigin(0.5, 0).setDepth(21).setVisible(false);
+    this.menuBox = kbox(this, 0, 0, 10, 10).setDepth(22).setVisible(false);
+    this.menuCur = kcursor(this).setDepth(24).setVisible(false);
+    this.menuT = [0, 1, 2, 3].map(() => kt(this, 0, 0, '').setDepth(23));
+    this.menuIc = [0, 1, 2, 3].map(() => this.add.image(0, 0, 'tipo_normal').setOrigin(0).setDepth(23).setVisible(false));
+    this.infoT = kt(this, 0, 0, '', KC.soft).setDepth(23);
     this.sel = 0;
     this.msel = 0;
     this.refreshBoxes();
@@ -70,7 +78,7 @@ export default class AvBattleScene extends Phaser.Scene {
   }
 
   layout() {
-    this.ty = H - 58; // caja de texto
+    this.ty = H - 67; // caja de texto (caja_dialogo, 63 de alto)
     const bh = this.ty;
     this.k = Phaser.Math.Clamp(bh / 290, 0.7, 1);
     // fondo (fondos_combate.json): escalado en modo cover, anclado abajo y centrado entre las dos plataformas
@@ -84,8 +92,8 @@ export default class AvBattleScene extends Phaser.Scene {
     [this.foeX, this.foeY] = at(f.rival);
     [this.meX, this.meY] = at(f.jugador);
     this.foeY += Math.round(14 * this.k); this.meY += Math.round(8 * this.k); // los pies, un poco dentro de la plataforma
-    this.foeBoxXY = [6, Math.max(6, Math.round(bh * 0.06))];
-    this.meBoxXY = [W - 162, Math.max(this.foeY + 4, bh - 46)];
+    this.foeBoxXY = [4, Math.max(6, Math.round(bh * 0.05))];
+    this.meBoxXY = [W - 164, Math.max(this.foeY + 2, bh - 52)];
   }
 
   drawBackground() {
@@ -102,31 +110,28 @@ export default class AvBattleScene extends Phaser.Scene {
     const el = this.vis.el, yo = this.vis.yo;
     const [fx, fy] = this.foeBoxXY, [mx, my] = this.meBoxXY;
     const fg = this.foeBox.clear();
-    drawBox(fg, fx, fy, 152, 34);
-    this.foeName.setPosition(fx + 8, fy + 7).setText(nombreDe(el));
-    this.foeLv.setPosition(fx + 144, fy + 7).setOrigin(1, 0).setText(tx(U.equipo.nivel, { n: el.nivel }));
-    drawHp(fg, fx + 26, fy + 22, 118, this.shown.el / maxPs(el));
-    fg.fillStyle(0xffcf3f).fillRect(fx + 8, fy + 21, 14, 6);
-    this.chip(this.foeSt, fg, fx + 104, fy - 8, el.estado);
-    // ya lo tienes: una naranjita al lado del nombre
-    if (av.capturados.includes(el.id) && this.opts.tipo === 'salvaje') fg.fillStyle(0x14101e).fillCircle(fx + 8 + this.foeName.width + 7, fy + 11, 4).fillStyle(0xff8a2a).fillCircle(fx + 8 + this.foeName.width + 7, fy + 11, 3);
+    this.foeName.setPosition(fx + 27, fy + 7).setText(nombreDe(el));
+    this.foeLv.setPosition(fx + 112, fy + 17).setText(tx(U.equipo.nivel, { n: el.nivel }));
+    const fe = this.shown.el / maxPs(el);
+    kbar(fg, fx + 28, fy + 35, 98, 5, fe, hpColor(fe));
+    this.estado(this.foeSt, fx + 126, fy - 1, el.estado, this.foePanel.visible);
+    // ya lo tienes: una Taronja pequeñita al lado del nombre
+    const own = av.capturados.includes(el.id) && this.opts.tipo === 'salvaje';
+    this.foeOwn.setPosition(fx + 29 + this.foeName.width, fy + 5).setVisible(own && this.foePanel.visible);
     const mg = this.meBox.clear();
-    drawBox(mg, mx, my, 156, 46);
-    this.meName.setPosition(mx + 8, my + 7).setText(nombreDe(yo));
-    this.meLv.setPosition(mx + 148, my + 7).setOrigin(1, 0).setText(tx(U.equipo.nivel, { n: yo.nivel }));
-    drawHp(mg, mx + 26, my + 20, 122, this.shown.yo / maxPs(yo));
-    mg.fillStyle(0xffcf3f).fillRect(mx + 8, my + 19, 14, 6);
-    this.meHp.setPosition(mx + 148, my + 27).setOrigin(1, 0).setText(`${Math.max(0, Math.round(this.shown.yo))}/${maxPs(yo)}`);
-    mg.fillStyle(0x14101e).fillRect(mx + 7, my + 39, 142, 4);
-    mg.fillStyle(0x3d8fe0).fillRect(mx + 8, my + 40, Math.round(140 * this.shown.exp), 2);
-    this.chip(this.meSt, mg, mx + 8, my - 8, yo.estado);
+    this.meName.setPosition(mx + 27, my + 7).setText(nombreDe(yo));
+    this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: yo.nivel }));
+    const me = this.shown.yo / maxPs(yo);
+    kbar(mg, mx + 27, my + 31, 102, 4, me, hpColor(me));
+    this.meHp.setPosition(mx + 106, my + 18).setOrigin(1, 0).setText(`${Math.max(0, Math.round(this.shown.yo))}/${maxPs(yo)}`);
+    kbar(mg, mx + 31, my + 40, 94, 2, this.shown.exp, 0x3d8fe0);
+    this.estado(this.meSt, mx + 126, my - 1, yo.estado, this.mePanel.visible);
   }
 
-  chip(t, g, x, y, st) {
-    if (!st) { t.setText(''); return; }
-    const col = { quemado: 0xe86a2c, paralizado: 0xe8c23a, dormido: 0x8a8a98, envenenado: 0xa04ad8 }[st] || 0x888888;
-    t.setText(U.estados[st]).setPosition(x + 3, y + 1);
-    g.fillStyle(0x14101e).fillRect(x - 1, y - 1, t.width + 8, 12).fillStyle(col).fillRect(x, y, t.width + 6, 10);
+  // icono de estado (ui/tipos/est_*) en la muesca de arriba a la derecha del panel
+  estado(im, x, y, st, on) {
+    if (!st || !this.textures.exists(`est_${st}`)) { im.setVisible(false); return; }
+    im.setTexture(`est_${st}`).setPosition(x, y).setVisible(on);
   }
 
   // ---------- textos ----------
@@ -134,7 +139,7 @@ export default class AvBattleScene extends Phaser.Scene {
   msg(text, wait = 1500) {
     return new Promise((res) => {
       this.hideMenu();
-      this.tw.text.setWordWrapWidth(W - 24, true);
+      this.tw.text.setWordWrapWidth(W - 68, true);
       this.tw.set(text);
       this.msgDone = res;
       this.msgT = 0;
@@ -143,16 +148,19 @@ export default class AvBattleScene extends Phaser.Scene {
   }
 
   hideMenu() {
-    this.menuG.clear();
+    this.menuBox.setVisible(false);
+    this.menuCur.setVisible(false);
     this.menuT.forEach((t) => t.setVisible(false));
+    this.menuIc.forEach((t) => t.setVisible(false));
     this.infoT.setVisible(false);
   }
 
   // ---------- comienzo ----------
 
   boxes(lado, on) {
-    const l = lado === 'el' ? [this.foeBox, this.foeName, this.foeLv, this.foeSt] : [this.meBox, this.meName, this.meLv, this.meHp, this.meSt];
+    const l = lado === 'el' ? [this.foePanel, this.foeBox, this.foeName, this.foeLv] : [this.mePanel, this.meBox, this.meName, this.meLv, this.meHp];
     l.forEach((o) => o.setVisible(on));
+    this.refreshBoxes();
   }
 
   async intro() {
@@ -195,13 +203,12 @@ export default class AvBattleScene extends Phaser.Scene {
     const hab = AV.habilidades.habilidades[e.h];
     if (!hab) return;
     const l = this.lado(e) || 'yo';
-    const t = addText(this, 0, 0, tx(C().habilidad, { h: hab.nombre, x: nombreDe(e.m) }), COLORS.acc).setDepth(31);
-    const w = Math.ceil(t.width) + 14, h = 20;
+    const t = kt(this, 0, 0, tx(C().habilidad, { h: hab.nombre, x: nombreDe(e.m) }), KC.acc).setDepth(31);
+    const w = Math.ceil(t.width) + 24, h = 26;
     const x = l === 'el' ? 6 : W - w - 6;
-    const y = l === 'el' ? this.foeBoxXY[1] + 38 : this.meBoxXY[1] - 24;
-    const g = this.add.graphics().setDepth(30);
-    drawBox(g, x, y, w, h);
-    t.setPosition(x + 7, y + 5);
+    const y = l === 'el' ? this.foeBoxXY[1] + 50 : this.meBoxXY[1] - 28;
+    const g = kbox(this, x, y, w, h).setDepth(30);
+    t.setPosition(x + 12, y + 9);
     sfx.cursor?.();
     await this.wait(700);
     this.tweens.add({ targets: [g, t], alpha: 0, delay: 500, duration: 250, onComplete: () => { g.destroy(); t.destroy(); } });
@@ -240,34 +247,38 @@ export default class AvBattleScene extends Phaser.Scene {
   }
 
   drawRoot() {
-    const g = this.menuG.clear();
-    const x0 = W - 150, y0 = this.ty;
-    drawBox(g, x0, y0, 150, H - y0);
+    const x0 = W - 164, y0 = this.ty;
+    this.menuIc.forEach((t) => t.setVisible(false));
+    this.menuBox.setPosition(x0, y0).setSize(156, 63).setVisible(true);
     C().menu.forEach((s, i) => {
       const t = this.menuT[i].setVisible(true);
-      const x = x0 + 12 + (i % 2) * 70, y = y0 + 12 + Math.floor(i / 2) * 18;
+      const x = x0 + 26 + (i % 2) * 66, y = y0 + 18 + Math.floor(i / 2) * 18;
       const off = i === 3 && this.opts.tipo !== 'salvaje';
-      t.setPosition(x, y).setText((i === this.sel ? '▶' : ' ') + s).setColor(off ? '#6a5a8a' : i === this.sel ? COLORS.acc : COLORS.ink);
+      t.setPosition(x, y).setText(s).setColor(off ? KC.off : i === this.sel ? KC.acc : KC.ink);
+      if (i === this.sel) this.menuCur.setPosition(x - 13, y - 2).setVisible(true);
     });
     this.infoT.setVisible(false);
-    this.tw.text.setWordWrapWidth(W - 170, true);
+    this.tw.text.setWordWrapWidth(W - 200, true);
   }
 
   drawMoves() {
-    const g = this.menuG.clear();
     const y0 = this.ty;
-    drawBox(g, 0, y0, W, H - y0);
+    this.menuBox.setPosition(8, y0).setSize(W - 16, 63).setVisible(true);
     const m = this.b.f.yo.m;
     for (let i = 0; i < 4; i++) {
       const t = this.menuT[i].setVisible(true);
       const a = m.ataques[i];
-      const x = 12 + (i % 2) * 150, y = y0 + 9 + Math.floor(i / 2) * 15;
-      t.setPosition(x, y).setText(a ? (i === this.msel ? '▶' : ' ') + ataque(a.id).nombre : ' -').setColor(!a ? '#6a5a8a' : i === this.msel ? COLORS.acc : a.pp > 0 ? COLORS.ink : '#e5484d');
+      const x = 22 + (i % 2) * 146, y = y0 + 15 + Math.floor(i / 2) * 15;
+      const ic = this.menuIc[i];
+      if (a) ic.setTexture(tipoKey(ataque(a.id).tipo)).setPosition(x + 12, y - 4).setVisible(true);
+      else ic.setVisible(false);
+      t.setPosition(x + 31, y).setText(a ? ataque(a.id).nombre : '-').setColor(!a ? KC.off : i === this.msel ? KC.acc : a.pp > 0 ? KC.ink : KC.red);
+      if (i === this.msel) this.menuCur.setPosition(x - 1, y - 2).setVisible(true);
     }
     const a = m.ataques[this.msel];
     if (a) {
       const at = ataque(a.id);
-      this.infoT.setVisible(true).setPosition(12, y0 + 40).setText(`${tx(C().pp, { n: a.pp, m: at.pp })}   ${tx(C().tipo, { x: at.tipo.toUpperCase() })}`).setColor(U.tipos[at.tipo] || COLORS.soft);
+      this.infoT.setVisible(true).setPosition(34, y0 + 44).setText(`${tx(C().pp, { n: a.pp, m: at.pp })}   ${tx(C().tipo, { x: at.tipo.toUpperCase() })}`).setColor(KC.soft);
     }
     this.tw.text.setText('');
   }
@@ -275,7 +286,7 @@ export default class AvBattleScene extends Phaser.Scene {
   async forceSwitch() {
     this.mode = 'overlay';
     const i = await this.party('cambio', true);
-    this.tw.text.setWordWrapWidth(W - 24, true);
+    this.tw.text.setWordWrapWidth(W - 68, true);
     const ev = sacar(this.b, i);
     this.meSpr.setTexture(`b_espalda_${this.b.f.yo.m.id}`).setVisible(false);
     this.vis.yo = this.b.f.yo.m;
@@ -320,7 +331,7 @@ export default class AvBattleScene extends Phaser.Scene {
         return;
       }
       if (this.sel === 3) {
-        if (this.opts.tipo !== 'salvaje') { this.busy = true; this.tw.text.setWordWrapWidth(W - 24, true); await this.msg(C().noHuir); this.root(); return; }
+        if (this.opts.tipo !== 'salvaje') { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(C().noHuir); this.root(); return; }
         this.doTurn({ tipo: 'huir' });
       }
       return;
@@ -328,7 +339,7 @@ export default class AvBattleScene extends Phaser.Scene {
     if (this.mode === 'moves') {
       const a = this.b.f.yo.m.ataques[this.msel];
       if (!a) return;
-      if (a.pp <= 0 && this.b.f.yo.m.ataques.some((x) => x.pp > 0)) { this.busy = true; this.tw.text.setWordWrapWidth(W - 24, true); await this.msg(C().sinPP, 900); this.mode = 'moves'; this.busy = false; this.drawMoves(); return; }
+      if (a.pp <= 0 && this.b.f.yo.m.ataques.some((x) => x.pp > 0)) { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(C().sinPP, 900); this.mode = 'moves'; this.busy = false; this.drawMoves(); return; }
       this.doTurn({ tipo: 'ataque', i: a.pp > 0 ? this.msel : -1 });
     }
   }
@@ -337,7 +348,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.busy = true;
     this.mode = 'play';
     this.hideMenu();
-    this.tw.text.setWordWrapWidth(W - 24, true);
+    this.tw.text.setWordWrapWidth(W - 68, true);
     if (accion.tipo === 'objeto') await this.msg(tx(C().usaObjeto, { o: U.objetos[accion.id].nombre }), 800);
     if (accion.tipo === 'bola') await this.msg(tx(C().lanza, { o: U.objetos[accion.id].nombre }), 500);
     const ev = turno(this.b, accion);
@@ -641,7 +652,7 @@ export default class AvBattleScene extends Phaser.Scene {
   update(time, delta) {
     this.tw.update(delta);
     if (this.msgDone) {
-      this.arrow.setVisible(this.tw.done && blink(time));
+      this.arrow.setVisible(this.tw.done).setY(this.ty + 41 + (Math.floor(time / 300) % 2) * 2);
       if (this.tw.done) this.msgT += delta;
       if (input.a || input.b) { input.consume(); if (!this.tw.done) { this.tw.skip(); return; } }
       else if (!(this.tw.done && this.msgT > this.msgWait)) return;

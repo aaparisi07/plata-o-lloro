@@ -55,3 +55,11 @@ header p { margin: 0; font-size: 10px; opacity: .75; }
   .ab .b { margin-top: calc(var(--cell) * 0.6); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* La Aventura: cruceta y botones A/B con el dibujo del kit (public/assets/ui/kit/) */
+body.av .dpad { background: var(--av-cruceta) center / contain no-repeat; image-rendering: pixelated; }
+body.av .dpad button { background: transparent; border: 0; box-shadow: none; color: transparent; }
+body.av .dpad button.on { background: rgba(255, 255, 255, 0.18); transform: none; box-shadow: none; }
+body.av .ab button { background: var(--av-a) center / contain no-repeat; image-rendering: pixelated; border: 0; box-shadow: none; color: #fff6e0; text-shadow: 2px 2px 0 #14101e; font-family: "Press Start 2P", monospace; }
+body.av .ab .b { background-image: var(--av-b); }
+body.av .ab button.on { transform: translateY(3px); filter: brightness(0.85); box-shadow: none; }

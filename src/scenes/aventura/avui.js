@@ -9,6 +9,7 @@ import { openDialog } from '../DialogScene.js';
 import { DIRS } from '../BootScene.js';
 import { av, exportar, importar, aplicar, resumen } from '../../systems/aventura.js';
 import { input } from '../../systems/input.js';
+import { preloadKit, makeKitAnims, tipoKey } from './kit.js';
 import { sfx } from '../../systems/sfx.js';
 
 export const U = AV.ui;
@@ -40,6 +41,7 @@ export function preloadAventura(scene) {
     once(o.icono, () => L.image(o.icono, `${o.icono}.png`));
     if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
   }
+  preloadKit(scene);
   for (const b of AV.bichos.bichos) {
     for (const k of ['frente', 'espalda', 'icono']) once(`b_${k}_${b.id}`, () => L.image(`b_${k}_${b.id}`, `bichos/${k}/${b.id}.png`));
   }
@@ -53,6 +55,14 @@ export function makeAnims(scene) {
       if (scene.anims.exists(key)) return;
       scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(`av_${id}`, { frames: WALK.map((c) => row * 3 + c) }), frameRate: 8, repeat: -1 });
     });
+  }
+  makeKitAnims(scene);
+  // brillo de 4 puntas (la naranja del logo)
+  if (!scene.textures.exists('av_brillo')) {
+    const g = scene.make.graphics({ add: false });
+    g.fillStyle(0xffffff).fillRect(5, 0, 1, 11).fillRect(0, 5, 11, 1).fillRect(4, 3, 3, 5).fillRect(3, 4, 5, 3);
+    g.generateTexture('av_brillo', 11, 11);
+    g.destroy();
   }
   // luz del gimnasio a oscuras: un círculo blanco con el borde difuminado
   for (const r of [36, 44]) {
@@ -253,12 +263,12 @@ export function drawHp(g, x, y, w, f) {
 }
 
 // etiqueta de tipo con su color
-export function typeChip(scene, g, x, y, tipo, addText) {
-  const col = Phaser.Display.Color.HexStringToColor(U.tipos[tipo] || '#888888').color;
-  const t = addText(scene, x + 3, y + 2, tipo.toUpperCase(), '#ffffff');
-  g.fillStyle(0x14101e).fillRect(x - 1, y - 1, t.width + 8, 13);
-  g.fillStyle(col).fillRect(x, y, t.width + 6, 11);
-  return t.width + 10;
+// icono de tipo (ui/tipos/) y su nombre; track(obj) guarda lo creado para poder borrarlo. Devuelve el ancho.
+export function typeChip(scene, x, y, tipo, track = () => {}, color = '#3a2414') {
+  const im = scene.add.image(x, y - 4, tipoKey(tipo)).setOrigin(0);
+  const t = scene.add.text(x + 18, y, tipo.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color });
+  track(im); track(t);
+  return t.width + 26;
 }
 
 export const centerX = (w) => Math.round((W - w) / 2);

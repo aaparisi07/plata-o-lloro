@@ -1,22 +1,25 @@
 import Phaser from 'phaser';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, FONT } from '../systems/dialog.js';
 
 // Caja de diálogo que se pinta encima de otra escena.
 // Abrir con openDialog(scene, pages, onEnd, choices). pages = [[nombre, texto], ...]
 // Si hay choices, en la última página se elige con arriba/abajo y A; onEnd recibe el índice elegido.
 // Las opciones cortas van en una columna estrecha a la derecha; si alguna es larga (frases de Sandra,
 // Irene o Sonia), ocupan todo el ancho, una encima de otra y partidas en varias líneas.
+// En las escenas de la Aventura (Av*) la caja sale con el kit de azulejo (public/assets/ui/kit/).
 export function openDialog(scene, pages, onEnd, choices) {
-  scene.scene.launch('Dialog', { pages, onEnd, choices });
+  const kit = scene.scene.key.startsWith('Av') && scene.textures.exists('kit_caja_dialogo');
+  scene.scene.launch('Dialog', { pages, onEnd, choices, kit });
   scene.scene.bringToTop('Dialog');
 }
 
 export default class DialogScene extends Phaser.Scene {
   constructor() { super('Dialog'); }
 
-  init({ pages, onEnd, choices }) {
+  init({ pages, onEnd, choices, kit }) {
+    this.kit = !!kit;
     this.pages = pages;
     this.onEnd = onEnd;
     this.choices = choices || null;
@@ -25,6 +28,7 @@ export default class DialogScene extends Phaser.Scene {
   }
 
   create() {
+    if (this.kit) { this.createKit(); return; }
     const y = H - 52;
     this.boxY = y;
     addBox(this, 4, y, W - 8, 48);
@@ -39,8 +43,61 @@ export default class DialogScene extends Phaser.Scene {
     sfx.page();
   }
 
+  // caja de diálogo del kit (304×63), nombre en una cajita de menú, cursor y triangulito de "siguiente"
+  createKit() {
+    const y = H - 67;
+    this.boxY = y;
+    this.add.nineslice(8, y, 'kit_caja_dialogo', null, W - 16, 63, 12, 12, 12, 12).setOrigin(0);
+    this.nameBg = this.add.nineslice(24, y - 15, 'kit_caja_menu', null, 40, 18, 8, 8, 8, 8).setOrigin(0).setVisible(false);
+    this.nameText = this.kt(33, y - 10, '', '#c8501a');
+    this.tw = new TypeWriter(this, 34, y + 14, W - 68, 3);
+    this.tw.text.setColor('#3a2414').setShadow(0, 0, '#000', 0, false, false);
+    this.arrow = this.add.image(W - 42, y + 41, 'kit_siguiente').setOrigin(0.5, 0).setVisible(false);
+    this.choiceBg = this.add.nineslice(0, 0, 'kit_caja_menu', null, 40, 40, 8, 8, 8, 8).setOrigin(0).setVisible(false);
+    this.cur = this.add.image(0, 0, 'kit_cursor').setOrigin(0).setVisible(false);
+    this.wide = (this.choices || []).some((c) => c.length > 13);
+    this.choiceTexts = (this.choices || []).map(() => this.kt(0, 0, '').setWordWrapWidth(W - 48, true));
+    this.showPage();
+    sfx.page();
+  }
+
+  kt(x, y, s, color = '#3a2414') {
+    return this.add.text(x, y, s, { fontFamily: FONT, fontSize: '8px', color, lineSpacing: 4 });
+  }
+
+  drawKitChoices(show) {
+    this.choiceBg.setVisible(show);
+    this.cur.setVisible(show);
+    this.choiceTexts.forEach((t) => t.setVisible(show));
+    if (!show) return;
+    const n = this.choices.length;
+    if (!this.wide) {
+      const w = 24 + Math.max(...this.choices.map((c) => c.length)) * 8 + 14;
+      const h = 24 + n * 16, x = W - w - 8, y = this.boxY - h - 2;
+      this.choiceBg.setPosition(x, y).setSize(w, h);
+      this.choiceTexts.forEach((t, i) => t.setPosition(x + 24, y + 13 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
+      this.cur.setPosition(x + 11, y + 11 + this.ci * 16);
+      return;
+    }
+    // opciones largas: a todo el ancho, una debajo de otra
+    let h = 13;
+    const ys = this.choiceTexts.map((t, i) => { t.setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'); const yy = h; h += t.height + 6; return yy; });
+    h += 6;
+    const y = this.boxY - h - 2;
+    this.choiceBg.setPosition(8, y).setSize(W - 16, h);
+    this.choiceTexts.forEach((t, i) => t.setPosition(32, y + ys[i]));
+    this.cur.setPosition(18, y + ys[this.ci] - 1);
+  }
+
   showPage() {
     const [name, text] = this.pages[this.i];
+    if (this.kit) {
+      this.nameText.setText(name || '');
+      this.nameBg.setVisible(!!name).setSize(this.nameText.width + 18, 18);
+      this.tw.set(text);
+      this.drawKitChoices(false);
+      return;
+    }
     this.nameBox.clear();
     this.nameText.setText(name || '');
     if (name) drawBox(this.nameBox, 8, this.boxY - 12, this.nameText.width + 10, 14);
@@ -51,6 +108,7 @@ export default class DialogScene extends Phaser.Scene {
   get last() { return this.i === this.pages.length - 1; }
 
   drawChoices(show) {
+    if (this.kit) { this.drawKitChoices(show); return; }
     this.choiceGfx.clear();
     if (this.wide) { this.drawWideChoices(show); return; }
     this.choiceTexts.forEach((t, i) => {
@@ -83,7 +141,8 @@ export default class DialogScene extends Phaser.Scene {
   update(time, delta) {
     this.tw.update(delta);
     const choosing = this.choices && this.last && this.tw.done;
-    this.arrow.setVisible(this.tw.done && !choosing && blink(time));
+    this.arrow.setVisible(this.tw.done && !choosing && (this.kit || blink(time)));
+    if (this.kit) this.arrow.y = this.boxY + 41 + (Math.floor(time / 300) % 2) * 2;
     if (choosing) {
       if (input.dir === 'up') { this.ci = (this.ci + this.choices.length - 1) % this.choices.length; sfx.cursor(); }
       if (input.dir === 'down') { this.ci = (this.ci + 1) % this.choices.length; sfx.cursor(); }
