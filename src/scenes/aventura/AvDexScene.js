@@ -26,8 +26,6 @@ export default class AvDexScene extends Phaser.Scene {
     g.fillStyle(0xf4ead5).fillRect(this.sx, this.sy, this.sw, this.sh);
     g.fillStyle(0xd93b3b).fillRect(this.sx, this.sy, this.sw, 18);
     addText(this, this.sx + 6, this.sy + 5, this.D.titulo, '#ffffff');
-    this.cuenta = addText(this, this.sx + this.sw - 6, this.sy + 5, '', '#ffe0e0').setOrigin(1, 0);
-    this.cuenta.setText(`${av.vistos.length}/${av.capturados.length}`);
     this.sub = addText(this, this.sx + 6, this.sy + 22, tx(this.D.cuenta, { v: av.vistos.length, c: av.capturados.length, n: this.list.length }), '#5a4a86');
     this.help = addText(this, W / 2, H - 16, '', COLORS.soft).setOrigin(0.5, 0);
     this.layer = this.add.container(0, 0);

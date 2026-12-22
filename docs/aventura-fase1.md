@@ -60,3 +60,27 @@ Iconos: bolas en `objetos/bolas/`. Para horchata, fartó y agua de Valencia usa 
 
 ## 8. Fuera de esta fase
 Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases siguientes. Los datos de todos los bichos ya están en `bichos.json` para que el motor los soporte desde ya.
+
+## 9. Cómo quedó hecho (implementación de la fase 1)
+- **Escenas** (`src/scenes/aventura/`): `AvTitle` (título y carga de gráficos), `AvIntro` (fallero/fallera y nombre), `AvWorld` (mapas, cámara de LA NOCHE, puertas, NPC, entrenadores, hierba, gimnasio a oscuras), `AvBattle` (combate nuevo), `AvDex` (Bitxodex en el móvil) y en `AvMenus.js` la pausa, equipo, ficha, mochila, estanco, Trastero y la elección del inicial.
+- **Motor** sin Phaser en `src/systems/bichos.js` (estadísticas, daño, estados, experiencia, ataques, evolución, captura, IA) y la partida en `src/systems/aventura.js` (clave `pol-historia-aventura`, 1 hueco, se guarda al entrar en cada edificio y con GUARDAR).
+- **Datos**: `reglas_aventura.json` (todos los números de equilibrio, objetos y precios), `encuentros.json`, `entrenadores_aventura.json`, `ui_aventura.json` (todos los textos) y `mapas_aventura.json` (mapas en filas de caracteres con leyenda; se regeneran con `npm run mapas:aventura` desde `scripts/mapas_aventura.py`).
+- **Simulación**: `npm run sim:aventura` (opciones `n=`, `extra=` combates de farmeo, `perfil=listo`, `tabla`).
+
+### Decisiones tomadas
+- **Experiencia base 120** (el doc decía 60): con 60 se llegaba a Marz a nivel 7-8 y se perdía casi siempre. Con 120 se llega a 9,5-10,5 sin farmear.
+- **Primer combate con Fredy no bloquea**: con nivel 5 y ventaja de tipo él gana casi siempre (IA floja, 0.3). Ganes o pierdas, te da los regalos y sigue la historia.
+- **Segundo combate con Fredy después de la medalla**: antes del gimnasio era imposible (nv 9 con ventaja). Ahora te para al final de la ruta, antes de Benicalap, cuando ya tienes la Medalla Careta.
+- Encuentros: la hierba normal reparte el 5% de la Granoteta entre el resto; la Granoteta solo sale en la hierba de la acequia (columna junto al agua).
+- El guía de la entrada del gimnasio y el xiquet de la plaça dan la pista contra Marz (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
+
+### Equilibrio (600 partidas por inicial, jugador normal que captura por el camino)
+| Inicial | Nivel al llegar a Marz | Gana a Marz | Gana a Fredy 2 |
+|---|---|---|---|
+| Brasilla | 9,6 | 93% | 84% |
+| Anguileta | 9,5 | 74% | 82% |
+| Xufeta | 8,2 | 2% | 19% |
+
+Con 6 combates de farmeo (unos 12 salvajes en total): Brasilla 98% (nv 10,4), Anguileta 89% (nv 10,4), Xufeta 8% (nv 9,2).
+
+**Xufeta** es el inicial difícil: solo tiene ataques Huerta (×0,5 contra Fumet) y Normal (×0 contra Ninot). Con un compañero capturado en la ruta (Granoteta, Panerola o Colomet) y el equipo curado, Marz se gana al 90-99% a nivel 10-11. Si se quiere que sea fácil sin ayuda, hay que tocar `bichos.json` (darle un ataque de Tierra pronto **y** bajar un poco a Fumet; solo con Pedrada a nv 9 pasa del 2% al 13% en el 1 contra 1).
