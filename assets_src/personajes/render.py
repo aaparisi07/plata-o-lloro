@@ -9,7 +9,7 @@ def render(cfg):
          'H':hexc(cfg['pelo']),'T':hexc(cfg['camiseta']),'P':hexc(cfg.get('pantalon','#3a4a78')),'F':hexc(cfg.get('zapatos','#2a2a2a'))}
     pal['s']=shade(pal['S'],0.85); pal['A']=pal['S']; pal['t']=shade(pal['T'],0.78); pal['p']=shade(pal['P'],0.75)
     pal['B']=hexc(cfg.get('barba',cfg['pelo'])); pal['G']=(200,220,240); pal['C']=hexc(cfg.get('collar','#d8d8e0'))
-    pal['g']=(150,150,160); pal['n']=(30,30,40); pal['w']=hexc(cfg.get('raya','#e8e8e8')); pal['W']=(244,244,244); pal['r']=(50,50,56); pal['l']=hexc(cfg.get('mechas',cfg['pelo'])); pal['e']=hexc(cfg.get('logo','#1e4a30')); pal['Y']=(230,190,60); pal['m']=(90,50,140); pal['v']=(170,196,224); pal['V']=(210,224,240); pal['q']=(120,130,170); pal['b']=tuple((a*2+b)//3 for a,b in zip(pal['S'],pal['B']))
+    pal['g']=hexc(cfg.get('gafas','#9696a0')); pal['n']=(30,30,40); pal['w']=hexc(cfg.get('raya','#e8e8e8')); pal['W']=(244,244,244); pal['r']=(50,50,56); pal['l']=hexc(cfg.get('mechas',cfg['pelo'])); pal['e']=hexc(cfg.get('logo','#1e4a30')); pal['Y']=(230,190,60); pal['m']=(90,50,140); pal['v']=(170,196,224); pal['V']=(210,224,240); pal['q']=(120,130,170); pal['b']=tuple((a*2+b)//3 for a,b in zip(pal['S'],pal['B']))
     pal['h']=hexc(cfg.get('gorro','#f4f0e6')); pal['k']=shade(pal['h'],0.8)
     sheet=[]
     for d in ('down','left','up'):
