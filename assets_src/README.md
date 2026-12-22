@@ -15,3 +15,4 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | teu_lloc.png | 140×91 | Ladrillo rosado, letrero azul marino "EL TEU LLOC", terraza con bravas, plátanos de sombra. |
 | casal_falla.png | 140×90 | Casal de la falla Portugal-Fragata con la plazita y los 2 bancos. Escudo pequeño en la pared central y grafiti "Rinoseronte" en el zócalo (casal.py). |
 | escudo_falla.png | 37×64 | Escudo de la falla en grande, para mostrarlo al hablar en el casal o en pantallas. |
+| estanco.png | 143×83 | Estanco "TABACOS" (rojo, con la T) y al lado Humonnos (amarillo, con el mono). Motos aparcadas y farola. |
