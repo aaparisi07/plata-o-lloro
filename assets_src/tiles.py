@@ -49,3 +49,21 @@ casa=Image.open('chalet_casa.png')
 img.alpha_composite(casa,(56,-40))
 img=img.crop((0,0,Wt*T,Ht*T))
 img.resize((img.width*3,img.height*3),Image.NEAREST).save('chalet_mapa_prueba.png')
+
+# --- piscina ---
+A1,A2,A3,A4=(100,190,240),(70,150,220),(200,236,255),(40,110,180)
+def agua(a,fase=0):
+    a[:,:]=A1+(255,)
+    for (x,y) in [(2,3),(3,3),(4,3),(10,9),(11,9),(12,9)]: put(a,x+fase*3,y,A3)
+    for (x,y) in [(6,12),(7,12),(13,4),(14,4)]: put(a,x+fase*2,y,A2)
+def agua_borde(a,fase=0):   # fila de agua pegada al borde de arriba: sombra
+    agua(a,fase)
+    for i in range(T): put(a,i,0,A4); put(a,i,1,A2)
+def escalera(a):
+    a[:,:]=0
+    for y in range(2,15):
+        put(a,4,y,(200,200,210)); put(a,11,y,(200,200,210)); put(a,5,y,(120,120,135)); put(a,12,y,(120,120,135))
+    for y in (5,9,13):
+        for x in range(5,11): put(a,x,y,(180,180,190))
+pisc=[tile(lambda a:agua(a,0)),tile(lambda a:agua(a,1)),tile(lambda a:agua_borde(a,0)),tile(lambda a:agua_borde(a,1)),tile(escalera)]
+Image.fromarray(np.concatenate(pisc,axis=1)).save('piscina_tiles.png')

@@ -22,3 +22,6 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 
 ## Tiles (16×16) — `public/assets/tiles/chalet_tiles.png`
 Generados con `tiles.py`. Índices de izquierda a derecha: 0-2 césped (3 variantes), 3 baldosa terracota, 4 borde de piedra (piscina/caminos), 5 muro blanco.
+
+## Piscina (16×16) — `public/assets/tiles/piscina_tiles.png`
+Hecha a mano en `tiles.py` (la de la IA salía torcida y no encajaba en la cuadrícula). Índices: 0-1 agua (2 fases para animar), 2-3 agua pegada al borde de arriba (con sombra, 2 fases), 4 escalera (con transparencia, va encima del agua). El borde de la piscina es el tile 4 de chalet_tiles (piedra). La piscina se monta en L con estos tiles; el agua no se puede pisar.
