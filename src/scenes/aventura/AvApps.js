@@ -210,6 +210,17 @@ export function iconosApps(scene) {
     g.fillStyle(0x3d6fd6).fillCircle(8, 10, 3.5);
     g.fillStyle(0x075e54).fillRect(2, 13, 12, 2);
   });
+  // el Tupper de la iaia: táper con la tapa azul y lentejas dentro
+  mk('av_tupper', 32, 32, (g) => {
+    g.fillStyle(0x14101e).fillRoundedRect(3, 9, 26, 19, 3);
+    g.fillStyle(0xe8eef2).fillRoundedRect(4, 12, 24, 15, 2);
+    g.fillStyle(0x9a5a2a).fillRect(6, 16, 20, 9);
+    g.fillStyle(0x6a3a1a).fillRect(8, 18, 2, 2).fillRect(13, 20, 2, 2).fillRect(19, 17, 2, 2).fillRect(22, 21, 2, 2).fillRect(10, 22, 2, 2);
+    g.fillStyle(0x14101e).fillRoundedRect(2, 6, 28, 7, 2);
+    g.fillStyle(0x3d8fe0).fillRoundedRect(3, 7, 26, 5, 2);
+    g.fillStyle(0x8ac4ff).fillRect(5, 8, 22, 1);
+    g.fillStyle(0xffffff, 0.6).fillRect(5, 14, 2, 10);
+  });
   // globo rojo de "sin leer"
   mk('av_globo', 9, 9, (g) => { g.fillStyle(0xffffff).fillCircle(4.5, 4.5, 4.5); g.fillStyle(0xe53935).fillCircle(4.5, 4.5, 3.5); });
 }

@@ -5,6 +5,9 @@
 // Los efectos de systems/sfx.js usan estas muestras mientras se juega la Aventura (setSampler).
 import { AV } from '../data/aventura.js';
 import { setSampler } from './sfx.js';
+import { textoCfg } from './dialog.js';
+import { input } from './input.js';
+import { av } from './aventura.js';
 
 const KEY = 'pol-historia-aventura-volumen';
 const A = () => AV.audio;
@@ -140,6 +143,15 @@ function sampler(k) {
   return avSfx(m[0], m[1]);
 }
 
+// velocidad del texto de la Aventura (OPCIONES: lenta, normal o rápida; mantener A acelera)
+function textoAventura(on) {
+  const T = AV.reglas.texto;
+  textoCfg.velocidad = on ? () => T[av?.opciones?.texto || T.porDefecto] || T.rapida : null;
+  textoCfg.acelera = on ? () => input.holdA : () => false;
+  textoCfg.boost = on ? T.mantenerA : 1;
+  textoCfg.mantenerA = on;
+}
+
 // las escenas de la Aventura (AvTitle, AvWorld...) encienden las muestras; al salir a otra parte del juego se apagan
 export function initAvAudio(g) {
   game = g;
@@ -149,9 +161,9 @@ export function initAvAudio(g) {
     g.scene.scenes.forEach((s) => {
       const k = s.sys.settings.key;
       s.sys.events.on('create', () => {
-        const av = /^Av/.test(k);
-        if (av) activo = true;
-        else if (!['Dialog'].includes(k) && activo) { activo = false; stopMusic(); }
+        const esAv = /^Av/.test(k);
+        if (esAv) { activo = true; textoAventura(true); }
+        else if (!['Dialog'].includes(k) && activo) { activo = false; stopMusic(); textoAventura(false); }
       });
     });
   });

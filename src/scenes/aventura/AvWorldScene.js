@@ -7,7 +7,7 @@ import { standFrame } from '../BootScene.js';
 import { readMap } from '../../systems/avmapa.js';
 import { crearBicho, especie } from '../../systems/bichos.js';
 import {
-  av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, regalarInicial, curarTodo,
+  av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo,
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
@@ -42,7 +42,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // y las antorchas del gimnasio, ya destruidas, petaba en cada frame y la pantalla se quedaba en negro.
     Object.assign(this, {
       busy: false, enCombate: false, walk: null, walked: false, dark: null, torches: [], enciende: null, maquina: null,
-      marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null, entradas: [], camExtra: 0, camTween: null,
+      bPend: false, marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null, entradas: [], camExtra: 0, camTween: null,
     });
   }
 
@@ -82,7 +82,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.grupoT = 0;
     this.revisarGrupo(true);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
-    if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
+    if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
   }
 
   // ---------- el mapa ----------
@@ -293,6 +293,43 @@ export default class AvWorldScene extends Phaser.Scene {
     } else if (nuevos.length) this.time.delayedCall(600, () => avSfx('texto'));
   }
 
+  // ---------- metro (Bitllet de metro) ----------
+
+  // pueblos con centro a los que se puede ir: los visitados
+  metroDestinos() {
+    const L = AV.mapaMovil.lugares;
+    return Object.keys(L).filter((id) => L[id].metro && av.lugares.includes(id));
+  }
+
+  // ¿se puede coger el metro aquí? true o el texto de por qué no
+  metroPuede() {
+    const L = AV.mapaMovil.lugares, M = U.metro;
+    const centros = Object.values(L).map((l) => l.metro?.centro).filter(Boolean);
+    const enCentro = centros.includes(av.mapa) || (this.def.exterior && (this.def.puertas || [])
+      .some((p) => centros.includes(p.a) && Math.abs(p.x - av.x) + Math.abs(p.y - av.y) <= 2));
+    if (!enCentro) return M.soloCentro;
+    const d = this.metroDestinos();
+    if (d.length <= 1) return tx(M.nadaDonde, { x: d.map((id) => L[id].nombre).join(', ') || U.mapas[av.mapa] || '' });
+    return true;
+  }
+
+  // abre el mapa para elegir pueblo y te lleva delante de su centro con un fundido
+  async metro() {
+    this.busy = true;
+    const L = AV.mapaMovil.lugares;
+    const id = await new Promise((res) => { this.scene.launch('AvMapa', { elegir: this.metroDestinos(), onClose: res }); this.scene.bringToTop('AvMapa'); });
+    if (!id) { this.busy = false; return; }
+    const aqui = Object.keys(L).find((k) => L[k].mapas.includes(av.mapa) && L[k].metro);
+    if (id === aqui && L[id].metro.mapa === av.mapa) { await this.talk([['', tx(U.metro.yaAqui, { x: L[id].nombre })]]); return; }
+    quitaObjeto('bitllet_metro');
+    avSfx('puerta');
+    const m = L[id].metro;
+    Object.assign(av, { mapa: m.mapa, x: m.x, y: m.y, dir: m.dir || 'down' });
+    guardar();
+    this.cameras.main.fadeOut(400, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ metro: L[id].nombre }));
+  }
+
   // ---------- el gimnasio a oscuras ----------
 
   setupDark() {
@@ -355,6 +392,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0 };
     av.x = nx; av.y = ny;
     this.player.play(`av_${prota()}_andar_${dir}`, true);
+    this.player.anims.timeScale = AV.reglas.pasos.msPorCasilla / this.msPaso();
   }
 
   async useDoor(p) {
@@ -730,6 +768,15 @@ export default class AvWorldScene extends Phaser.Scene {
         await say1(this, U.gimnasio.mandarina);
       }
       guardar();
+    } else if (tras.id === 'iaia' && tras.resultado === 'victoria' && !flag('tupper')) {
+      // la iaia Amparo te da el Tupper (experiencia compartida), ya activado
+      this.retrato(AV.entrenadores.entrenadores.iaia.retrato);
+      await say(this, U.npcs.iaiaTupper);
+      setFlag('tupper');
+      setFlag('tupperOn');
+      jingle(this, 'jingle_objeto');
+      await say1(this, U.npcs.iaiaTupperObj);
+      guardar();
     } else if (tras.resultado === 'victoria' && ['javi', 'boss_javi'].includes(tras.id)) {
       setFlag('javi_vencido'); // (fase futura) el jefe del Team Visto, en el Micalet
       guardar();
@@ -759,7 +806,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.busy) return;
     if (this.walk) {
       const w = this.walk;
-      w.t = Math.min(1, w.t + delta / AV.reglas.pasos.msPorCasilla);
+      w.t = Math.min(1, w.t + delta / this.msPaso());
       this.player.x = Math.round(Phaser.Math.Linear(footX(w.fx), footX(w.tx), w.t));
       this.player.y = Math.round(Phaser.Math.Linear(footY(w.fy), footY(w.ty), w.t));
       this.sortDepths();
@@ -775,9 +822,21 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (input.a) { input.consume(); this.interact(); return; }
-    if (input.b) { input.consume(); this.overlay('AvPause', {}); return; }
+    // B: si lo sueltas sin haber andado, abre el móvil; si lo mantienes mientras andas, corres
+    if (input.b) { input.consume(); this.bPend = true; }
+    if (this.bPend && !input.holdB) { this.bPend = false; this.overlay('AvPause', {}); return; }
     const dir = input.heldDir() || input.dir;
-    if (dir) this.tryStep(dir);
+    if (dir) { if (input.holdB) this.bPend = false; this.tryStep(dir); }
+  }
+
+  // ¿corre? (B mantenido; en los sitios con 'sinCorrer', como el gimnasio de Joseja, no se puede)
+  corriendo() { return input.holdB && !this.def.sinCorrer && !this.bPend; }
+
+  // ms por casilla: andando, corriendo (×2) o en Valenbisi (más rápido que corriendo)
+  msPaso() {
+    const P = AV.reglas.pasos;
+    if (av.bici && this.def.exterior) return P.msPorCasilla / (P.bici || 3);
+    return this.corriendo() ? P.msPorCasilla / (P.correr || 2) : P.msPorCasilla;
   }
 }
 

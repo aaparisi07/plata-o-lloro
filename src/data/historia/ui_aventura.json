@@ -184,7 +184,18 @@
         "GUÍA",
         "Un consejo: sus bichos son de tipo Ninot. Con Agua o Tierra (una Panerola, una Granoteta...) lo tienes más fácil. Lo Normal no les hace nada."
       ]
-    ]
+    ],
+    "iaiaTupper": [
+      [
+        "AMPARO",
+        "Espera, espera, que no te vas así."
+      ],
+      [
+        "AMPARO",
+        "Toma, un tupper de lentejas. Y que coman todos tus bichos, ¿eh? Que estáis en los huesos."
+      ]
+    ],
+    "iaiaTupperObj": "¡Has recibido el Tupper de la iaia! Ya lo llevas activado: los bichos que no luchan se llevan la mitad de la experiencia. Se quita en la mochila (CLAVE)."
   },
   "carteles": {
     "cartelRuta": "↑ RUTA 1 · Benicalap",
@@ -465,6 +476,10 @@
     "agua_valencia": {
       "nombre": "Agua de Valencia",
       "texto": "Quita cualquier estado. Con moderación."
+    },
+    "bitllet_metro": {
+      "nombre": "Bitllet de metro",
+      "texto": "Desde la entrada de un centro, te lleva a un pueblo ya visitado."
     }
   },
   "menu": {
@@ -577,8 +592,21 @@
       "bitxodex": [
         "Bichodex",
         "El móvil con la Bichodex. Apunta todos los bichos que ves y capturas."
+      ],
+      "tupper": [
+        "Tupper de la iaia",
+        "Un tupper de lentejas de la iaia Amparo. Si lo llevas activado, los bichos que no luchan se llevan la mitad de la experiencia. A: activar o desactivar."
+      ],
+      "bitllet_metro": [
+        "Bitllet de metro",
+        "Desde la entrada de un centro de curación, viajas a cualquier pueblo que ya hayas visitado. Se gasta al usarlo."
       ]
-    }
+    },
+    "activado": "ACTIVADO",
+    "desactivado": "DESACTIVADO",
+    "tupperOn": "Tupper activado: los que no luchan también comen (la mitad de la experiencia).",
+    "tupperOff": "Tupper desactivado: la experiencia, solo para el que lucha.",
+    "soloFuera": "Esto no se usa en combate."
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -769,5 +797,14 @@
     "ayudaTexto": "Mantén A para que el texto vaya más rápido; con el texto completo, A pasa al siguiente.",
     "ayudaVolumen": "Se guarda en este navegador.",
     "ayudaPartida": "Un código o un archivo para pasar la partida a otro móvil."
+  },
+  "metro": {
+    "soloCentro": "El metro solo se coge desde la entrada de un centro de curación.",
+    "nadaDonde": "Todavía no hay a dónde ir: de momento solo conoces {x}.",
+    "titulo": "METRO: ¿A DÓNDE VAS?",
+    "destino": "Viajar a: {x}",
+    "ayuda": "◀ ▶ elegir   A: viajar   B: cancelar",
+    "yaAqui": "Ya estás en {x}.",
+    "llegas": "Llegas a {x} en metro."
   }
 }

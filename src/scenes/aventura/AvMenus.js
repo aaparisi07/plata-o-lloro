@@ -192,9 +192,11 @@ export class AvMapaScene extends AvList {
   constructor() { super('AvMapa'); }
   create() {
     const T = U.mapa, L = AV.mapaMovil.lugares;
+    this.elegir = this.data_.elegir || null; // metro: los pueblos a los que se puede ir
     this.add.rectangle(0, 0, W, H, 0x14101e).setOrigin(0);
     const y0 = Math.max(18, Math.round((H - 224) / 2) - 8);
-    addText(this, 8, y0 - 14, T.titulo, COLORS.acc);
+    this.y0 = y0;
+    addText(this, 8, y0 - 14, this.elegir ? U.metro.titulo : T.titulo, COLORS.acc);
     this.add.image(0, y0, 'mapa_valencia').setOrigin(0);
     // lugares visitados
     for (const id of av.lugares) {
@@ -204,16 +206,41 @@ export class AvMapaScene extends AvList {
     // tú: la cabeza del prota y el pin parpadeando encima
     const aqui = Object.entries(L).find(([, l]) => l.mapas.includes(av.mapa));
     const l = aqui?.[1];
-    if (l) {
-      this.add.image(l.x, y0 + l.y - 2, `mapa_cabeza_${av.prota.sexo === 'chica' ? 'chica' : 'chico'}`).setOrigin(0.5, 1);
-      const pin = this.add.image(l.x, y0 + l.y - 16, 'mapa_pin_1').setOrigin(0.5, 1);
+    const pinAt = (lx, ly) => {
+      const pin = this.add.image(lx, y0 + ly - 16, 'mapa_pin_1').setOrigin(0.5, 1);
       this.time.addEvent({ delay: 380, loop: true, callback: () => { pin.setTexture(pin.texture.key === 'mapa_pin_1' ? 'mapa_pin_2' : 'mapa_pin_1'); } });
       this.tweens.add({ targets: pin, y: pin.y - 3, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      return pin;
+    };
+    if (l) {
+      this.add.image(l.x, y0 + l.y - 2, `mapa_cabeza_${av.prota.sexo === 'chica' ? 'chica' : 'chico'}`).setOrigin(0.5, 1);
+      if (!this.elegir) pinAt(l.x, l.y);
+    }
+    if (this.elegir) {
+      // anillo sobre el destino elegido
+      this.sel = Math.max(0, this.elegir.indexOf(aqui?.[0]) + 1) % this.elegir.length;
+      this.ring = this.add.graphics();
+      this.destT = addText(this, 8, y0 + 230, '', COLORS.ink);
+      addText(this, W / 2, H - 13, U.metro.ayuda, COLORS.soft).setOrigin(0.5, 0);
+      this.draw();
+      return;
     }
     addText(this, 8, y0 + 230, tx(T.aqui, { x: l ? l.nombre : T.fuera }), COLORS.ink);
     addText(this, W / 2, H - 13, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
   }
-  update() { if (input.a || input.b) this.close(); }
+  draw() {
+    if (!this.elegir) return;
+    const L = AV.mapaMovil.lugares, l = L[this.elegir[this.sel]];
+    this.ring.clear().lineStyle(2, 0xffcf3f).strokeCircle(l.x, this.y0 + l.y, 11).lineStyle(1, 0x14101e).strokeCircle(l.x, this.y0 + l.y, 13);
+    this.destT.setText(tx(U.metro.destino, { x: l.nombre }));
+  }
+  update() {
+    if (!this.elegir) { if (input.a || input.b) this.close(); return; }
+    const d = input.dir;
+    if (d) this.move(d === 'left' || d === 'up' ? -1 : 1, this.elegir.length);
+    if (input.b) { this.close(null); return; }
+    if (input.a) { input.consume(); sfx.confirm(); this.close(this.elegir[this.sel]); }
+  }
 }
 
 // ---------- equipo ----------
@@ -384,10 +411,12 @@ export class AvBagScene extends AvList {
   }
   get items() {
     const k = this.tabs[this.tab];
-    if (k === 'clave') return av.flags.bitxodex ? Object.keys(U.mochila.clave) : [];
-    if (k === 'medallas') return [];
     const O = AV.reglas.objetos;
-    return Object.keys(O).filter((id) => av.bolsa[id] > 0 && (k === 'bolas' ? O[id].tipo === 'bola' : O[id].tipo !== 'bola'));
+    // CLAVE: los objetos clave que tienes (reglas.clave) y los billetes de metro
+    if (k === 'clave') return [...Object.keys(AV.reglas.clave).filter((id) => id !== '_info' && av.flags[AV.reglas.clave[id].flag]),
+      ...Object.keys(O).filter((id) => O[id].tipo === 'metro' && av.bolsa[id] > 0)];
+    if (k === 'medallas') return [];
+    return Object.keys(O).filter((id) => av.bolsa[id] > 0 && O[id].tipo !== 'metro' && (k === 'bolas' ? O[id].tipo === 'bola' : O[id].tipo !== 'bola'));
   }
   draw() {
     const M = U.mochila;
@@ -421,9 +450,14 @@ export class AvBagScene extends AvList {
     list.slice(top, top + rows).forEach((id, j) => {
       const i = top + j, y = y0 + 8 + j * 24, on = i === this.sel;
       if (on) keep(kcursor(this, 14, y + 6));
-      if (k === 'clave') {
-        keep(this.add.image(38, y + 12, 'objetos/items/mobil').setScale(0.6));
+      if (k === 'clave' && AV.reglas.clave[id]) {
+        const C = AV.reglas.clave[id];
+        keep(this.add.image(38, y + 12, C.icono).setScale(0.6));
         keep(kt(this, 56, y + 8, M.clave[id][0], on ? KC.acc : KC.ink));
+        if (C.activable) {
+          const enc = !!av.flags[`${id}On`];
+          keep(kt(this, W - 18, y + 8, enc ? M.activado : M.desactivado, enc ? KC.green : KC.off).setOrigin(1, 0));
+        }
         return;
       }
       keep(this.add.image(38, y + 12, AV.reglas.objetos[id].icono).setScale(0.6));
@@ -432,12 +466,13 @@ export class AvBagScene extends AvList {
     });
     const id = list[this.sel];
     keep(kbox(this, 8, descY, W - 16, 52));
-    const txt = k === 'clave' ? M.clave[id][1] : U.objetos[id].texto;
+    const txt = M.clave[id]?.[1] || U.objetos[id].texto;
     keep(kt(this, 22, descY + 15, txt, KC.ink).setWordWrapWidth(W - 44, true));
   }
   async pick() {
     const k = this.items[this.sel];
-    if (!k || this.tabs[this.tab] === 'clave') return;
+    if (!k) return;
+    if (this.tabs[this.tab] === 'clave') { await this.usarClave(k); return; }
     const O = AV.reglas.objetos[k];
     if (O.tipo === 'bola') {
       if (this.d.modo !== 'combate' || !this.d.salvaje) { this.busy = true; await say1(this, this.d.modo === 'combate' ? U.combate.noBola : U.mochila.soloCombate); this.busy = false; return; }
@@ -459,6 +494,32 @@ export class AvBagScene extends AvList {
     this.busy = false;
     this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
     this.draw();
+  }
+  // objetos clave: el Tupper se enciende y se apaga; el Bitllet de metro abre el viaje
+  async usarClave(k) {
+    const M = U.mochila;
+    const C = AV.reglas.clave[k];
+    if (C?.activable) {
+      const on = !av.flags[`${k}On`];
+      av.flags[`${k}On`] = on;
+      sfx.confirm();
+      this.draw();
+      this.busy = true;
+      await say1(this, on ? M[`${k}On`] : M[`${k}Off`]);
+      this.busy = false;
+      return;
+    }
+    if (AV.reglas.objetos[k]?.tipo === 'metro') {
+      if (this.d.modo === 'combate') { this.busy = true; await say1(this, U.mochila.soloFuera || U.mochila.noHace); this.busy = false; return; }
+      const w = this.scene.get('AvWorld');
+      const r = w.metroPuede();
+      if (r !== true) { this.busy = true; await say1(this, r); this.busy = false; return; }
+      // cierra la mochila y el móvil y viaja desde el mapa
+      this.close(null);
+      this.scene.stop('AvPause');
+      w.busy = true;
+      w.metro();
+    }
   }
   update() {
     if (this.busy) return;

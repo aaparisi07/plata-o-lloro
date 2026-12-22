@@ -148,6 +148,11 @@
       "tipo": "estado",
       "precio": 25,
       "icono": "objetos/items/agua_valencia"
+    },
+    "bitllet_metro": {
+      "tipo": "metro",
+      "precio": 50,
+      "icono": "objetos/items/bitllet_metro"
     }
   },
   "tienda": {
@@ -155,7 +160,8 @@
       "taronja",
       "horchata",
       "farto",
-      "agua_valencia"
+      "agua_valencia",
+      "bitllet_metro"
     ]
   },
   "inicio": {
@@ -183,7 +189,10 @@
   },
   "pasos": {
     "msPorCasilla": 93,
-    "encuentro": 0.1
+    "encuentro": 0.1,
+    "correr": 2,
+    "bici": 3,
+    "_info_correr": "correr: con B mantenido se va 'correr' veces más rápido (desde el principio; no en los mapas con 'sinCorrer'). bici: la Valenbisi, 'bici' veces más rápido que andando (más que corriendo)."
   },
   "habilidades": {
     "_info": "Números de las habilidades (los nombres y textos, en habilidades.json). aguante = tipo que sube con menos de aguanteUmbral de PS.",
@@ -218,5 +227,17 @@
     "rapida": 120,
     "porDefecto": "rapida",
     "mantenerA": 4
+  },
+  "clave": {
+    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas.",
+    "bitxodex": {
+      "flag": "bitxodex",
+      "icono": "objetos/items/mobil"
+    },
+    "tupper": {
+      "flag": "tupper",
+      "icono": "av_tupper",
+      "activable": true
+    }
   }
 }

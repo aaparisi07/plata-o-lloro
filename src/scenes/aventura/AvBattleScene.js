@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx, beep } from '../../systems/sfx.js';
-import { W, H, TypeWriter } from '../../systems/dialog.js';
+import { W, H, TypeWriter, textoCfg } from '../../systems/dialog.js';
 import {
   crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
   expDeNivel, plataPremio, inicio, multPlata, eficaciaContra,
@@ -824,7 +824,11 @@ export default class AvBattleScene extends Phaser.Scene {
     if (this.msgDone) {
       this.arrow.setVisible(this.tw.done).setY(this.ty + 41 + (Math.floor(time / 300) % 2) * 2);
       if (this.tw.done) this.msgT += delta;
-      if (input.a || input.b) { input.consume(); if (!this.tw.done) { this.tw.skip(); return; } }
+      if (input.a || input.b) {
+        const soloA = input.a && !input.b;
+        input.consume();
+        if (!this.tw.done) { if (!(textoCfg.mantenerA && soloA)) this.tw.skip(); return; }
+      }
       else if (!(this.tw.done && this.msgT > this.msgWait)) return;
       if (!this.tw.done) return;
       const r = this.msgDone;

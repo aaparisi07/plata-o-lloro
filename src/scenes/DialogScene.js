@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { nameTag } from './aventura/kit.js';
 import { input } from '../systems/input.js';
+import { textoCfg } from '../systems/dialog.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, FONT } from '../systems/dialog.js';
 
@@ -150,7 +151,12 @@ export default class DialogScene extends Phaser.Scene {
       this.drawChoices(true);
     }
     if (!(input.a || input.b)) return;
-    if (!this.tw.done) { this.tw.skip(); return; }
+    if (!this.tw.done) {
+      // en la Aventura, A mantenido acelera el texto (no lo salta); B sí lo completa
+      if (textoCfg.mantenerA && input.a && !input.b) return;
+      this.tw.skip();
+      return;
+    }
     if (!this.last) { this.i++; sfx.page(); this.showPage(); return; }
     if (this.choices && !input.a) return; // para elegir hay que pulsar A
     sfx.confirm();

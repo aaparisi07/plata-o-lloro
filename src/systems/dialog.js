@@ -28,6 +28,11 @@ export function addText(scene, x, y, str, color = COLORS.ink, size = 8) {
 }
 
 // Texto que aparece letra a letra dentro de un ancho dado.
+// Velocidad del texto: la Aventura pone aquí sus opciones (systems/avaudio.js, mientras se juega la Aventura).
+// velocidad(): letras por segundo; acelera: true si se está manteniendo A (el texto va 'boost' veces más rápido).
+// mantenerA: si es true, pulsar A con el texto a medias no lo completa de golpe (lo acelera); B sí lo completa.
+export const textoCfg = { velocidad: null, acelera: () => false, boost: 1, mantenerA: false };
+
 export class TypeWriter {
   constructor(scene, x, y, width, maxLines = 3, speed = 72) {
     this.text = addText(scene, x, y, '');
@@ -47,7 +52,8 @@ export class TypeWriter {
   update(delta) {
     if (this.done) return;
     const before = Math.floor(this.shown);
-    this.shown = Math.min(this.full.length, this.shown + (this.speed * delta) / 1000);
+    const sp = (textoCfg.velocidad ? textoCfg.velocidad() : this.speed) * (textoCfg.acelera() ? textoCfg.boost : 1);
+    this.shown = Math.min(this.full.length, this.shown + (sp * delta) / 1000);
     const now = Math.floor(this.shown);
     if (now !== before) {
       if (now % 3 === 0) sfx.type();
