@@ -41,7 +41,7 @@ export class AvPauseScene extends AvList {
     // el móvil (ui/kit/movil.png, pantalla de 111×178 en 17,27): 6 apps arriba y la lista debajo
     this.apps = ['equipo', 'bitxodex', 'mochila', 'mapa', 'tipos', 'grupo', 'carnet', 'ajustes'];
     this.cols = 4;
-    this.lista = ['guardar', 'viajes', 'salir'];
+    this.lista = ['guardar', 'salir']; // los viajes ya no van aquí: se coge el avión en Manises (aeropuerto)
     const px = W - 150, py = Math.min(4, H - 244);
     this.add.image(px, py, 'kit_movil').setOrigin(0);
     const sx = px + 17, sy = py + 27;
@@ -136,12 +136,6 @@ export class AvPauseScene extends AvList {
         }
       } });
       this.scene.bringToTop('AvOpciones');
-    }
-    if (i === 'viajes') {
-      this.busy = true;
-      const r = await say1(this, M.viajes, {}, [M.viajesSi, M.viajesNo]);
-      this.busy = false;
-      if (r === 0) { guardar(); this.game.registry.set('hubDesde', 'aventura'); this.scene.stop('AvWorld'); this.scene.start('Hub'); }
     }
     if (i === 'salir') {
       this.busy = true;

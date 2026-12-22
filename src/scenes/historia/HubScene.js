@@ -23,7 +23,12 @@ const LON0 = -9.7, LAT1 = 44.0, LONW = 14.2, LATH = 8.2, KX = 0.77;
 export default class HubScene extends Phaser.Scene {
   constructor() { super('Hub'); }
 
+  // directo: id de un capítulo al que se entra nada más llegar (el avión de la Aventura, desde el aeropuerto de Manises)
+  init(data) { this.directo = data?.directo || null; }
+
   create() {
+    // de vuelta de un viaje que empezó en el aeropuerto de la Aventura: se vuelve allí
+    if (this.registry.get('hubDesde') === 'aeropuerto' && !this.directo) { this.volverAventura(); return; }
     document.body.classList.remove('av'); // fuera de la Aventura, los botones táctiles de siempre
     this.busy = false; // la escena se reutiliza: al volver del capítulo no queda nada a medias
     const U = data.historia.ui.hub;
@@ -59,7 +64,19 @@ export default class HubScene extends Phaser.Scene {
     this.stars = this.add.graphics().setDepth(11);
     addText(this, W / 2, H - 11, U.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.sel = Math.min(this.registry.get('hubSel') || 0, this.items.length - 1);
+    if (this.directo) {
+      const k = this.items.findIndex((it) => it.c?.id === this.directo);
+      if (k >= 0) this.sel = k;
+    }
     this.refresh();
+    if (this.directo) { this.directo = null; this.enter(); }
+  }
+
+  volverAventura() {
+    const vuelo = this.registry.get('hubDesde') === 'aeropuerto';
+    this.registry.remove('hubDesde');
+    if (vuelo) this.registry.set('vueltaViaje', true);
+    this.scene.start('AvTitle', { volver: true });
   }
 
   proj(lon, lat) { return [Math.round(this.mx + (lon - LON0) * KX * this.s), Math.round(this.my + (LAT1 - lat) * this.s)]; }
@@ -154,8 +171,8 @@ export default class HubScene extends Phaser.Scene {
     if (d === 'right' || d === 'down') { this.sel = (this.sel + 1) % n; sfx.cursor(); this.refresh(); }
     if (input.b) {
       sfx.page();
-      // los viajes se abren desde el menú de la Aventura ("Viajes (beta)"): se vuelve allí
-      if (this.registry.get('hubDesde') === 'aventura') { this.registry.remove('hubDesde'); this.scene.start('AvTitle', { volver: true }); return; }
+      // si se ha venido desde el avión de la Aventura, se vuelve allí
+      if (this.registry.get('hubDesde')) { this.volverAventura(); return; }
       this.scene.start('Mode');
       return;
     }

@@ -86,7 +86,7 @@ export default class DialogScene extends Phaser.Scene {
     let h = 13;
     const ys = this.choiceTexts.map((t, i) => { t.setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'); const yy = h; h += t.height + 6; return yy; });
     h += 6;
-    const y = this.boxY - h - 2;
+    const y = this.boxY - h - (this.registry.get('retrato') ? 20 : 2); // por encima de la etiqueta del nombre
     this.choiceBg.setPosition(8, y).setSize(W - 16, h);
     this.choiceTexts.forEach((t, i) => t.setPosition(32, y + ys[i]));
     this.cur.setPosition(18, y + ys[this.ci] - 1);
