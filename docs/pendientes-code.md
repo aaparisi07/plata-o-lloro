@@ -15,5 +15,7 @@ Además, los diálogos de la Aventura van en castellano coloquial (solo los nomb
 Además, revisa docs/aventura-menus.md (menú de pausa, ficha de bicho, combate y guardado) y añade lo que falte respecto a lo que ya tienes: las habilidades de los bichos (src/data/historia/habilidades.json + campo habilidad en bichos.json), autoguardado, copia de seguridad, navigator.storage.persist(), manifest para añadir a la pantalla de inicio, y Exportar/Importar partida.
 Fondos de combate: public/assets/fondos_combate/*.png (320x213) con src/data/historia/fondos_combate.json (centro de las plataformas del jugador y del rival, y qué fondo va en cada zona). Úsalos en el combate de bichos en vez del fondo actual.
 Para la fase 2 ya hay piezas de exterior en public/assets/exterior/ (ver su README.md) y suelos en tiles/exterior_tiles.png; no hace falta usarlos aún.
+Pantalla de título nueva: public/assets/titulo/ (ver su README.md). Sustituye el título actual de la Aventura.
+Piezas de la Liga (salas de Erika, Sonia, Claudia, Sandra, Irene y el campeón) y de lo alto del Micalet en public/assets/interiores/ (prefijos erika_, sonia_, claudia_, sandra_, irene_, campeon_, micalet_), para la fase 5-6.
 Cuando acabes, despliega en /historia/ y dime qué has sustituido.
 ```
