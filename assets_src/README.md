@@ -46,3 +46,9 @@ Generados con `calle.py`. Índices: 0-1 asfalto, 2 asfalto con línea discontinu
 
 ## Mobiliario urbano — `public/assets/objetos/`
 Escala 0,12. farola (17×40), papelera (14×21), contenedor_verde y contenedor_azul (22×25), banco (27×21), **i20** (24×27, el Hyundai i20 de Gregor, azul cielo, recoloreado a mano desde el coche blanco), coche_blanco, coche_gris, coche_rojo (24×27), moto (18×24), palmera (25×39).
+
+## Personajes — `public/assets/sprites/personajes/`
+Hojas de 48×128: 3 columnas de 16 px (quieto, paso 1, paso 2) × 4 filas de 32 px en este orden: **abajo, izquierda, derecha, arriba**. Para andar: quieto → paso 1 → quieto → paso 2.
+Generados con `assets_src/personajes/render.py` (muñeco base en `base.py` + modificadores por personaje; los colores y rasgos de cada uno están en `alex_jose.py`, `alvarito.py`, `greg.py`, `felix.py`, `resto.py`).
+Hechos: alex, alvarito, ra, villa, juan, cis, joseja, gregor, felix, erika, sonia. Falta javi y el resto de NPCs.
+`carrito.png` (16×64): carrito de bebé de Joseja, 4 filas de 16 px (abajo, izquierda, derecha, arriba). Va una casilla por delante de Joseja en la dirección en la que anda.
