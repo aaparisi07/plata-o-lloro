@@ -6,6 +6,7 @@ import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { hayPartida, cargar, borrar, persistir, resumen, av } from '../../systems/aventura.js';
 import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt } from './avui.js';
 import { kbox, kt, kcursor, KC, cover, kitTactil } from './kit.js';
+import { music, prefetchTemas } from '../../systems/avaudio.js';
 
 const KEY_CONSEJO = 'pol-historia-aventura-consejo';
 
@@ -32,6 +33,8 @@ export default class AvTitleScene extends Phaser.Scene {
     makeAnims(this);
     persistir(); // que el navegador no borre la partida
     kitTactil(true);
+    music(AV.audio.titulo);
+    prefetchTemas(); // el resto de temas, por detrás
     // de vuelta de los Viajes (beta): directo a la partida
     if (this.volver && cargar()) { this.scene.start('AvWorld', { cargada: true }); return; }
     this.busy = false;

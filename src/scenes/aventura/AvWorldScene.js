@@ -10,6 +10,7 @@ import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, regalarInicial, curarTodo,
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle } from './avui.js';
+import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -58,6 +59,7 @@ export default class AvWorldScene extends Phaser.Scene {
     }
     this.cameras.main.setBackgroundColor('#000000');
     this.cameras.main.fadeIn(220, 0, 0, 0);
+    music(temaDeMapa(av.mapa));
     this.drawMap();
     this.buildActors();
     this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${prota()}`, standFrame(av.dir)).setOrigin(0.5, 1);
@@ -340,9 +342,9 @@ export default class AvWorldScene extends Phaser.Scene {
     if (p.cerrada) { this.talk([['', U.carteles[p.cerrada] || U.eventos.cerrado]]); return; }
     if (p.proximament) { this.talk(U.eventos.proximament); return; }
     if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
-    sfx.page();
     this.busy = true;
     const dest = AV.mapas.mapas[p.a];
+    if (!avSfx('puerta')) sfx.page();
     // la puerta se abre al entrar en un edificio
     if (this.def.exterior && !dest.exterior && p.dir === 'up') {
       const d = this.add.sprite(av.x * T, av.y * T, 'an_puerta', 0).setOrigin(0, 1).setDepth(this.player.depth + 1);
@@ -499,7 +501,7 @@ export default class AvWorldScene extends Phaser.Scene {
     setFlag(`cogido_${o.id}`);
     a.sprite.destroy();
     this.actors = this.actors.filter((x) => x !== a);
-    sfx.fanfare();
+    jingle(this, 'jingle_objeto');
     await this.talk([['', tx(U.eventos.encontrado, { o: U.objetos[o.objeto].nombre, n: o.n || 1 })]]);
   }
 
@@ -702,7 +704,7 @@ export default class AvWorldScene extends Phaser.Scene {
       av.gimnasio = 3;
       if (!tieneMedalla('careta')) {
         av.medallas.push('careta');
-        sfx.fanfare();
+        jingle(this, 'jingle_medalla');
         await say1(this, U.gimnasio.medalla);
         await say(this, U.gimnasio.medallaTexto);
         Object.entries(AV.entrenadores.entrenadores.marz.premio.objetos).forEach(([k, n]) => addObjeto(k, n));

@@ -1,0 +1,14 @@
+{
+  "_info": "Música y sonidos de la Aventura (public/assets/audio/aventura/README.md). Los temas NO se cargan al arrancar: después del título se van bajando de uno en uno por detrás (y si uno todavía no ha llegado cuando toca, suena en cuanto llega). Los jingles y los efectos sí se cargan con el título (pesan poco). porMapa: tema de cada mapa; si un mapa no está, 'ruta' si su id empieza por 'ruta' y si no 'pueblo'. Volumen por defecto: música 0,6 y efectos 1 (se cambia en OPCIONES y se guarda en el navegador).",
+  "volumen": { "musica": 0.6, "efectos": 1 },
+  "temas": ["titulo", "marxalenes", "ruta", "combate_salvaje", "combate_entrenador", "combate_lider", "victoria", "centro", "evolucion", "team_visto", "liga", "crema"],
+  "jingles": ["jingle_medalla", "jingle_objeto", "jingle_curar", "jingle_subir_nivel", "jingle_captura", "jingle_derrota"],
+  "sfx": ["cursor", "seleccionar", "cancelar", "texto", "golpe", "golpe_eficaz", "golpe_poco", "tiembla", "lanzar", "abrir_taronja", "escapa", "huir", "choque", "puerta", "bancal", "encuentro", "exp", "bajar_ps", "debilitado", "curar_item", "estado", "subir_stat", "bajar_stat", "exclamacion", "guardar", "petardo"],
+  "titulo": "titulo",
+  "pueblo": "marxalenes",
+  "ruta": "ruta",
+  "porMapa": { "centro": "centro", "estanco": "centro" },
+  "combate": { "salvaje": "combate_salvaje", "entrenador": "combate_entrenador", "lider": "combate_lider" },
+  "victoria": "victoria",
+  "evolucion": "evolucion"
+}

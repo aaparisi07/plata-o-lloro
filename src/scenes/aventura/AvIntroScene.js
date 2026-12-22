@@ -6,6 +6,7 @@ import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { nuevaPartida, guardar } from '../../systems/aventura.js';
 import { U, say, pedirTexto } from './avui.js';
 import { cover, kbox, kt, KC } from './kit.js';
+import { music } from '../../systems/avaudio.js';
 
 // Inicio de la Aventura (docs/aventura-fase1.md, sección 1): fallero o fallera y el nombre (máx. 10 letras,
 // con una caja de texto HTML como la del Pasapalabra). Luego te despiertas en tu casa de Marxalenes.
@@ -15,6 +16,7 @@ export default class AvIntroScene extends Phaser.Scene {
   create() {
     this.T = U.intro;
     this.cameras.main.setBackgroundColor('#1a1230');
+    music(AV.audio.titulo);
     this.phase = 'talk';
     this.sel = 0;
     this.run();

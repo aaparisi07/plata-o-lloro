@@ -49,6 +49,7 @@ import AvBattleScene from './scenes/aventura/AvBattleScene.js';
 import AvDexScene from './scenes/aventura/AvDexScene.js';
 import { AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvInicialScene, AvCarnetScene, AvMapaScene } from './scenes/aventura/AvMenus.js';
 import { setupChat } from './systems/chat.js';
+import { initAvAudio } from './systems/avaudio.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
@@ -92,6 +93,7 @@ async function start() {
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, DialogScene, EndScene],
   });
+  initAvAudio(game);
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola
