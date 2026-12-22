@@ -63,7 +63,7 @@
   ]},
   {"id": "javi_vencido", "cond": {"flag": "javi_vencido"}, "mensajes": [
    ["Javi", "Perdón por no contestar. Ya contesto a todo. Mirad: 200 notificaciones."],
-   ["Todos", "🎉"],
+   ["Todos", "¡VAAAAMOS!"],
    ["Irene", "¿Qué día era la boda? Si fallas, combate."]
   ]},
   {"id": "campeon", "cond": {"flag": "campeon"}, "mensajes": [
