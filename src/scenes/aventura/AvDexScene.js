@@ -7,7 +7,7 @@ import { av } from '../../systems/aventura.js';
 import { U, tx, typeChip } from './avui.js';
 
 // La Bitxodex en el móvil (docs/aventura-fase1.md): los 110 bichos de bichos.json en orden, con los vistos y los
-// capturados. Los no vistos salen como ??? y con la silueta en negro. A abre la ficha con sprite, tipos, zona y texto.
+// capturados. Los no vistos salen como ??? y con la silueta en negro. A abre la ficha con sprite, tipos, zona, habilidad y texto.
 export default class AvDexScene extends Phaser.Scene {
   constructor() { super('AvDex'); }
 
@@ -88,6 +88,8 @@ export default class AvDexScene extends Phaser.Scene {
     if (rz) this.layer.add(addText(this, x0 + 114, y0 + 34, rz, '#d93b3b'));
     const zona = AV.bichos.zonas[b.zona_linea || b.zona] || AV.bichos.zonas[b.zona] || '';
     if (zona) this.layer.add(addText(this, x0 + 114, y0 + 48, tx(this.D.zona, { x: zona }), '#5a4a86').setWordWrapWidth(this.sw - 120, true));
+    const hab = AV.habilidades.habilidades[b.habilidad || 'normal'];
+    if (hab) this.layer.add(addText(this, x0 + 114, y0 + 84, tx(this.D.habilidad, { x: hab.nombre }), '#3d6fd6'));
     if (s === 2) this.layer.add(addText(this, x0 + 114, y0 + 100, this.D.capturado, '#3a9b3a'));
     const t = addText(this, x0 + 6, y0 + 122, b.texto, '#14101e').setWordWrapWidth(this.sw - 12, true).setLineSpacing(4);
     this.layer.add(t);

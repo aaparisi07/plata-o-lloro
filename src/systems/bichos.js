@@ -13,6 +13,10 @@ export function initBichos(d) {
 export const especie = (id) => BY_ID.get(id);
 export const ataque = (id) => D.ataques.ataques[id];
 export const R = () => D.reglas;
+// habilidad del bicho (habilidades.json, campo habilidad de bichos.json)
+export const habilidad = (m) => especie(m.id).habilidad || 'normal';
+const tiene = (f, h) => habilidad(f.m) === h;
+const HAB = new Proxy({}, { get: (_, k) => R().habilidades[k] }); // números de las habilidades (reglas_aventura.json)
 
 // ---------- bichos ----------
 
@@ -107,10 +111,12 @@ export function eficacia(tipoAtaque, tiposDefensa) {
   return tiposDefensa.reduce((k, d) => k * (t[d] ?? 1), 1);
 }
 export const esEspecial = (tipo) => R().especiales.includes(tipo);
-const etapa = (n) => { const p = R().etapas.paso; return n >= 0 ? 1 + n * p : 1 / (1 + -n * p); };
+const etapa = (n, p = R().etapas.paso) => (n >= 0 ? 1 + n * p : 1 / (1 + -n * p));
 
 function statEnCombate(f, stat) {
   let v = statsDe(f.m.id, f.m.nivel)[stat] * etapa(f.etapas[stat] || 0);
+  if (stat === 'defensa' && tiene(f, 'closca_dura')) v *= HAB.closcaDura;
+  if (stat === 'ataque' && tiene(f, 'cabut')) v *= HAB.cabut;
   if (stat === 'velocidad' && f.m.estado === 'paralizado') v *= R().estados.paralizado.velocidad;
   return Math.max(1, v);
 }
@@ -124,13 +130,66 @@ export function calcDano(atk, def, aId, rng, critico = false) {
   const L = atk.m.nivel;
   let d = Math.floor((((2 * L) / 5 + 2) * a.potencia * A) / De / 50) + 2;
   const tiposA = especie(atk.m.id).tipos;
-  const ef = eficacia(a.tipo, especie(def.m.id).tipos);
+  const ef = a.tipo === 'Tierra' && tiene(def, 'vol') ? 0 : eficacia(a.tipo, especie(def.m.id).tipos);
   let mult = (tiposA.includes(a.tipo) ? R().dano.stab : 1) * ef;
+  mult *= multHabilidad(atk, def, a, ef);
   if (critico) mult *= R().dano.multCritico;
   if (rng) mult *= R().dano.aleatorioMin + rng() * (1 - R().dano.aleatorioMin);
   else mult *= (1 + R().dano.aleatorioMin) / 2;
   return { dano: ef === 0 ? 0 : Math.max(1, Math.floor(d * mult)), ef };
 }
+
+// lo que cambian el daño las habilidades del que ataca y del que recibe
+function multHabilidad(atk, def, a, ef) {
+  let k = 1;
+  const h = habilidad(atk.m);
+  if (HAB.aguante[h] === a.tipo && atk.m.ps < maxPs(atk.m) * HAB.aguanteUmbral) k *= HAB.aguanteMult;
+  if (h === 'pesat' && a.tipo === 'Bicho') k *= HAB.pesat;
+  if (h === 'volum' && a.tipo === 'Sonido') k *= HAB.volum;
+  if (h === 'ritme' && atk.vaPrimero) k *= HAB.ritme;
+  if (ef > 1 && tiene(def, 'roca')) k *= HAB.roca;
+  return k;
+}
+// ¿se nota la habilidad del que ataca en este golpe? (para anunciarla)
+function habilidadEnGolpe(atk, def, a, ef) {
+  const h = habilidad(atk.m);
+  if (HAB.aguante[h] === a.tipo && atk.m.ps < maxPs(atk.m) * HAB.aguanteUmbral) return h;
+  if ((h === 'pesat' && a.tipo === 'Bicho') || (h === 'volum' && a.tipo === 'Sonido') || (h === 'ritme' && atk.vaPrimero)) return h;
+  return null;
+}
+const anuncia = (ev, lado, f) => ev.push({ t: 'hab', lado, m: f.m, h: habilidad(f.m) });
+
+// al salir un bicho al combate: las habilidades que bajan algo al rival
+function entra(b, quien, ev) {
+  const f = b.f[quien], o = b.f[quien === 'yo' ? 'el' : 'yo'];
+  if (!f || !o || !vivo(f.m) || !vivo(o.m)) return;
+  const baja = { fumarada: ['precision'], enganxos: ['velocidad'], presencia: ['ataque', 'especial'] }[habilidad(f.m)];
+  if (!baja) return;
+  anuncia(ev, quien, f);
+  const max = R().etapas.max;
+  for (const st of baja) {
+    const cur = o.etapas[st] || 0;
+    if (cur <= -max) continue;
+    o.etapas[st] = cur - 1;
+    ev.push({ t: 'msg', k: 'baja', v: { x: nombreDe(o.m), s: st }, lado: quien === 'yo' ? 'el' : 'yo' });
+  }
+}
+
+// al empezar el combate (después de que salgan los dos): habilidades de entrada
+export function inicio(b) {
+  const ev = [];
+  entra(b, 'yo', ev);
+  entra(b, 'el', ev);
+  return ev;
+}
+
+// al acabar: Vitamina C cura los estados
+function alAcabar(b) {
+  for (const m of b.equipo) if (vivo(m) && habilidad(m) === 'vitamina_c') { m.estado = null; m.sueno = 0; }
+}
+
+// plata del premio: ×2 si el bicho que acaba el combate tiene Rata
+export const multPlata = (b) => (b.f.yo && habilidad(b.f.yo.m) === 'rata' ? 2 : 1);
 
 // ---------- combate ----------
 
@@ -183,13 +242,21 @@ export function eligeRival(b, rng = Math.random) {
 // Un turno entero. accion: { tipo: 'ataque', i } | { tipo: 'cambio', i } | { tipo: 'objeto', id, en } |
 // { tipo: 'bola', id } | { tipo: 'huir' }. Devuelve los sucesos que ha habido. Si el combate acaba, b.fin.
 export function turno(b, accion, rng = Math.random) {
+  const ev = turno0(b, accion, rng);
+  if (b.fin) alAcabar(b);
+  return ev;
+}
+
+function turno0(b, accion, rng) {
   const ev = [];
+  b.f.yo.vaPrimero = false; b.f.el.vaPrimero = false;
   const yo = b.f.yo, el = b.f.el;
   // lo que no es atacar va primero
   if (accion.tipo === 'huir') {
     if (b.tipo !== 'salvaje') { ev.push({ t: 'msg', k: 'noHuir' }); return ev; }
     const H = R().huir;
     b.intentosHuir++;
+    if (tiene(yo, 'escapista')) { anuncia(ev, 'yo', yo); ev.push({ t: 'msg', k: 'huyes' }); b.fin = 'huida'; return ev; }
     const p = H.base + H.porVelocidad * (statEnCombate(yo, 'velocidad') / statEnCombate(el, 'velocidad') - 1) + H.porIntento * (b.intentosHuir - 1);
     if (yo.atrapado <= 0 && rng() < p) { ev.push({ t: 'msg', k: 'huyes' }); b.fin = 'huida'; return ev; }
     ev.push({ t: 'msg', k: yo.atrapado > 0 ? 'atrapadoNoHuye' : 'noHuyes' });
@@ -212,6 +279,7 @@ export function turno(b, accion, rng = Math.random) {
       yoPrimero = vy === ve ? rng() < 0.5 : vy > ve;
     }
     const orden = yoPrimero ? [['yo', miI], ['el', eli]] : [['el', eli], ['yo', miI]];
+    b.f[orden[0][0]].vaPrimero = true;
     for (const [quien, i] of orden) {
       if (b.fin || !vivo(b.f[quien].m) || !vivo(b.f[quien === 'yo' ? 'el' : 'yo'].m)) continue;
       usar(b, quien, i, ev, rng);
@@ -234,11 +302,19 @@ const prioridad = (f, i) => (i >= 0 && f.m.ataques[i] ? (ataque(f.m.ataques[i].i
 
 function cambiar(b, i, ev) {
   const sale = b.f.yo;
+  // al volver: Ple recupera PS, Vitamina C cura el estado
+  if (vivo(sale.m) && tiene(sale, 'ple') && sale.m.ps < maxPs(sale.m)) {
+    const c = Math.min(maxPs(sale.m) - sale.m.ps, Math.floor(maxPs(sale.m) * HAB.ple));
+    sale.m.ps += c;
+    anuncia(ev, 'yo', sale);
+  }
+  if (tiene(sale, 'vitamina_c') && sale.m.estado) { sale.m.estado = null; sale.m.sueno = 0; anuncia(ev, 'yo', sale); }
   b.yo = i;
   b.participantes.add(i);
   b.f.yo = peleador(b.equipo[i]);
   b.f.yo.participo = true;
   ev.push({ t: 'cambio', lado: 'yo', vuelve: sale.m, sale: b.f.yo.m });
+  entra(b, 'yo', ev);
 }
 
 // después de un KO tuyo: sacas otro (no gasta turno)
@@ -249,6 +325,7 @@ export function sacar(b, i) {
   b.participantes.add(i);
   b.f.yo = peleador(b.equipo[i]);
   ev.push({ t: 'sale', lado: 'yo', m: b.f.yo.m });
+  entra(b, 'yo', ev);
   return ev;
 }
 
@@ -336,7 +413,7 @@ function usar(b, quien, i, ev, rng) {
   f.carga = null;
   ev.push({ t: 'usa', lado, m: f.m, a: aId, v: { x: nombreDe(f.m), a: a.nombre } });
   // precisión (con las etapas de precisión del que ataca)
-  const prec = a.precision * etapa(f.etapas.precision || 0);
+  const prec = a.precision * etapa(f.etapas.precision || 0, R().etapas.pasoPrecision);
   if (rng() * 100 >= prec) { ev.push({ t: 'msg', k: 'falla', v: { x: nombreDe(f.m) }, lado }); return; }
   if (e.solo_dormido && o.m.estado !== 'dormido') { ev.push({ t: 'msg', k: 'noFunciona' }); return; }
 
@@ -344,13 +421,38 @@ function usar(b, quien, i, ev, rng) {
   if (a.potencia > 0) {
     const crit = rng() < (e.critico ? R().dano.criticoAlto : R().dano.critico);
     const { dano, ef } = calcDano(f, o, aId, rng, crit);
-    if (ef === 0) { ev.push({ t: 'msg', k: 'noAfecta', v: { x: nombreDe(o.m) } }); return; }
+    if (ef === 0) {
+      if (a.tipo === 'Tierra' && tiene(o, 'vol')) anuncia(ev, quien === 'yo' ? 'el' : 'yo', o);
+      ev.push({ t: 'msg', k: 'noAfecta', v: { x: nombreDe(o.m) } });
+      return;
+    }
+    // Remullat: el Agua le cura en vez de hacerle daño
+    if (a.tipo === 'Agua' && tiene(o, 'remullat')) {
+      anuncia(ev, quien === 'yo' ? 'el' : 'yo', o);
+      const c = Math.min(maxPs(o.m) - o.m.ps, Math.max(1, Math.floor(maxPs(o.m) * HAB.remullat)));
+      if (c > 0) { o.m.ps += c; ev.push({ t: 'cura', lado: quien === 'yo' ? 'el' : 'yo', m: o.m, n: c, k: 'recupera', v: { x: nombreDe(o.m) } }); }
+      else ev.push({ t: 'msg', k: 'noAfecta', v: { x: nombreDe(o.m) } });
+      return;
+    }
+    const hh = habilidadEnGolpe(f, o, a, ef);
+    if (hh) anuncia(ev, quien, f);
     hecho = Math.min(o.m.ps, dano);
+    // Indultat: con los PS a tope, aguanta con 1
+    let indulto = false;
+    if (hecho >= o.m.ps && o.m.ps === maxPs(o.m) && o.m.ps > 1 && tiene(o, 'indultat')) { hecho = o.m.ps - 1; indulto = true; }
     o.m.ps -= hecho;
     ev.push({ t: 'dano', lado: quien === 'yo' ? 'el' : 'yo', m: o.m, n: hecho, ef, crit });
     if (crit) ev.push({ t: 'msg', k: 'critico' });
     if (ef > 1) ev.push({ t: 'msg', k: 'superEficaz' });
     else if (ef < 1) ev.push({ t: 'msg', k: 'pocoEficaz' });
+    if (indulto) { anuncia(ev, quien === 'yo' ? 'el' : 'yo', o); ev.push({ t: 'msg', k: 'aguanta', v: { x: nombreDe(o.m) } }); }
+    // Petardeig: si le pegan con un ataque físico, puede paralizar al que pega
+    if (!esEspecial(a.tipo) && tiene(o, 'petardeig') && !f.m.estado && vivo(f.m) && rng() < HAB.petardeig
+      && !(R().estados.inmunes.paralizado || []).some((t) => especie(f.m.id).tipos.includes(t))) {
+      anuncia(ev, quien === 'yo' ? 'el' : 'yo', o);
+      f.m.estado = 'paralizado';
+      ev.push({ t: 'estado', m: f.m, lado: quien, k: 'paralizado', v: { x: nombreDe(f.m) } });
+    }
     if (e.drenar && hecho > 0 && vivo(f.m)) {
       const c = Math.min(maxPs(f.m) - f.m.ps, Math.max(1, Math.floor((hecho * e.drenar) / 100)));
       if (c > 0) { f.m.ps += c; ev.push({ t: 'cura', lado: quien, m: f.m, n: c, k: 'drena', v: { x: nombreDe(o.m) } }); }
@@ -385,7 +487,7 @@ function usar(b, quien, i, ev, rng) {
     else { o.bostezo = 1 + e.retardo; ev.push({ t: 'msg', k: 'bostezo', v: { x: nombreDe(o.m) } }); }
   }
   if (e.confundir && pasa(e.confundir)) {
-    if (o.confuso > 0) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
+    if (o.confuso > 0 || tiene(o, 'cabut')) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
       o.confuso = rnd(rng, R().estados.confuso.turnos) + 1;
       ev.push({ t: 'msg', k: 'confunde', v: { x: nombreDe(o.m) } });
     }
@@ -423,6 +525,7 @@ function comprobarKO(b, ev) {
       b.el = sig;
       b.f.el = peleador(b.rival[sig]);
       ev.push({ t: 'sale', lado: 'el', m: b.f.el.m });
+      entra(b, 'el', ev);
     }
   }
   if (!vivo(b.f.yo.m) && !b.f.yo.koContado) {
@@ -474,6 +577,12 @@ function finDeTurno(b, ev, rng) {
       const d = Math.max(1, Math.floor(maxPs(f.m) * R().estados.atrapado.danoFraccion));
       f.m.ps = Math.max(0, f.m.ps - d);
       ev.push({ t: 'dano', lado: quien, m: f.m, n: d, k: 'arena', v: { x: nombreDe(f.m) } });
+    }
+    if (vivo(f.m) && tiene(f, 'migdiada') && f.m.ps < maxPs(f.m)) {
+      const c = Math.min(maxPs(f.m) - f.m.ps, Math.max(1, Math.floor(maxPs(f.m) * HAB.migdiada)));
+      f.m.ps += c;
+      anuncia(ev, quien, f);
+      ev.push({ t: 'cura', lado: quien, m: f.m, n: c });
     }
     if (vivo(f.m) && f.bostezo > 0) {
       f.bostezo--;

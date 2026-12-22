@@ -15,12 +15,12 @@
 import { readFileSync } from 'node:fs';
 import {
   initBichos, crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
-  usarObjeto, probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio,
+  usarObjeto, probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio, inicio, multPlata,
 } from '../src/systems/bichos.js';
 import { readMap } from '../src/systems/avmapa.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/historia/${f}.json`, import.meta.url)));
-const D = { bichos: load('bichos'), ataques: load('ataques_bichos'), tipos: load('tipos_bichos'), reglas: load('reglas_aventura') };
+const D = { bichos: load('bichos'), ataques: load('ataques_bichos'), tipos: load('tipos_bichos'), reglas: load('reglas_aventura'), habilidades: load('habilidades') };
 initBichos(D);
 const ENC = load('encuentros');
 const ENT = load('entrenadores_aventura');
@@ -84,6 +84,7 @@ function combate(p, rival, tipo, ia) {
   const lider = sano >= 0 ? sano : p.equipo.findIndex(vivo);
   if (lider == null || lider < 0) return 'derrota';
   const b = crearCombate({ equipo: p.equipo, rival, tipo, ia, primero: lider });
+  inicio(b);
   p.combates++;
   let turnos = 0;
   while (!b.fin && turnos++ < 200) {
@@ -111,7 +112,7 @@ function combate(p, rival, tipo, ia) {
   p.vistos.add(rival[0].id);
   if (b.fin === 'captura') { const m = b.f.el.m; m.ps = Math.max(1, m.ps); p.equipo.push(m); p.capturas.push(m.id); }
   for (const m of p.equipo) if (puedeEvolucionar(m)) { evolucionar(m); p.evos.push(m.id); }
-  if (b.fin === 'victoria' && tipo === 'entrenador') p.plata += p.premio || 0;
+  if (b.fin === 'victoria' && tipo === 'entrenador') p.plata += (p.premio || 0) * multPlata(b);
   return b.fin;
 }
 // para no matar al que quieres capturar: el ataque que menos daño hace (pero que hace algo)

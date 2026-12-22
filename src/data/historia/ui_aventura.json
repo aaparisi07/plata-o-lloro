@@ -464,7 +464,8 @@
       "ESPECIAL",
       "VELOCIDAD"
     ],
-    "mote": "Mote: {x}"
+    "mote": "Mote: {x}",
+    "habilidad": "HABILIDAD: {x}"
   },
   "mochila": {
     "titulo": "MOCHILA",
@@ -483,6 +484,7 @@
     "zona": "Zona: {x}",
     "noVisto": "Todavía no lo has visto.",
     "capturado": "¡Capturado!",
+    "habilidad": "Hab.: {x}",
     "ayuda": "▲▼ mover  ◀▶ página  A: ficha  B: cerrar",
     "ayudaFicha": "◀ ▶ otro   B: volver",
     "rareza": {
@@ -583,6 +585,8 @@
     "usaObjeto": "Has usado {o}.",
     "sinPP": "¡No quedan PP para ese ataque!",
     "debeCambiar": "¿A quién sacas ahora?",
+    "habilidad": "¡{h} de {x}!",
+    "aguanta": "¡{x} aguanta el golpe!",
     "estadisticas": {
       "ataque": "el ataque",
       "defensa": "la defensa",

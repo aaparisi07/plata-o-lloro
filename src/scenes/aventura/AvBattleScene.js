@@ -5,7 +5,7 @@ import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, TypeWriter, COLORS, blink } from '../../systems/dialog.js';
 import {
   crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
-  expDeNivel, plataPremio,
+  expDeNivel, plataPremio, inicio, multPlata,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
 import { U, tx, drawHp, pedirTexto, prota, say1 } from './avui.js';
@@ -54,6 +54,8 @@ export default class AvBattleScene extends Phaser.Scene {
     this.foeSt = addText(this, 0, 0, '', '#ffffff').setDepth(12);
     this.meSt = addText(this, 0, 0, '', '#ffffff').setDepth(12);
     this.shown = { yo: this.b.f.yo.m.ps, el: this.b.f.el.m.ps, exp: this.expFrac(this.b.f.yo.m) };
+    // el bicho que se ve en cada lado (el motor ya ha resuelto el turno entero; la escena lo va contando)
+    this.vis = { yo: this.b.f.yo.m, el: this.b.f.el.m };
     // caja de texto y menús
     this.textBox = addBox(this, 0, this.ty, W, H - this.ty).setDepth(20);
     this.tw = new TypeWriter(this, 12, this.ty + 10, W - 24, 3).setDepth(21);
@@ -97,7 +99,7 @@ export default class AvBattleScene extends Phaser.Scene {
   }
 
   refreshBoxes() {
-    const el = this.b.f.el.m, yo = this.b.f.yo.m;
+    const el = this.vis.el, yo = this.vis.yo;
     const [fx, fy] = this.foeBoxXY, [mx, my] = this.meBoxXY;
     const fg = this.foeBox.clear();
     drawBox(fg, fx, fy, 152, 34);
@@ -184,7 +186,25 @@ export default class AvBattleScene extends Phaser.Scene {
     this.appear(this.meSpr);
     this.boxes('yo', true);
     this.cry(this.b.f.yo.m);
+    await this.play(inicio(this.b)); // habilidades que se activan al salir
     this.root();
+  }
+
+  // recuadro pequeño con la habilidad que se acaba de activar ("¡Migdiada de Mantàs!")
+  async habPopup(e) {
+    const hab = AV.habilidades.habilidades[e.h];
+    if (!hab) return;
+    const l = this.lado(e) || 'yo';
+    const t = addText(this, 0, 0, tx(C().habilidad, { h: hab.nombre, x: nombreDe(e.m) }), COLORS.acc).setDepth(31);
+    const w = Math.ceil(t.width) + 14, h = 20;
+    const x = l === 'el' ? 6 : W - w - 6;
+    const y = l === 'el' ? this.foeBoxXY[1] + 38 : this.meBoxXY[1] - 24;
+    const g = this.add.graphics().setDepth(30);
+    drawBox(g, x, y, w, h);
+    t.setPosition(x + 7, y + 5);
+    sfx.cursor?.();
+    await this.wait(700);
+    this.tweens.add({ targets: [g, t], alpha: 0, delay: 500, duration: 250, onComplete: () => { g.destroy(); t.destroy(); } });
   }
 
   trainerImg(reto) {
@@ -258,6 +278,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.tw.text.setWordWrapWidth(W - 24, true);
     const ev = sacar(this.b, i);
     this.meSpr.setTexture(`b_espalda_${this.b.f.yo.m.id}`).setVisible(false);
+    this.vis.yo = this.b.f.yo.m;
     this.shown.yo = this.b.f.yo.m.ps;
     this.shown.exp = this.expFrac(this.b.f.yo.m);
     await this.play(ev);
@@ -331,7 +352,7 @@ export default class AvBattleScene extends Phaser.Scene {
     for (const e of evs) await this.event(e);
   }
 
-  lado(e) { return e.lado || (e.m === this.b.f.yo.m ? 'yo' : e.m === this.b.f.el.m ? 'el' : null); }
+  lado(e) { return e.lado || (e.m === this.vis.yo ? 'yo' : e.m === this.vis.el ? 'el' : null); }
 
   async event(e) {
     const c = C();
@@ -384,6 +405,7 @@ export default class AvBattleScene extends Phaser.Scene {
       case 'sale': {
         if (e.lado === 'el') {
           this.foeSpr.setTexture(`b_frente_${e.m.id}`).setPosition(this.foeX, this.foeY).setVisible(false);
+          this.vis.el = e.m;
           this.shown.el = e.m.ps;
           this.refreshBoxes();
           await this.msg(tx(c.saca, { e: this.E?.nombre || '', x: nombreDe(e.m) }), 900);
@@ -391,6 +413,7 @@ export default class AvBattleScene extends Phaser.Scene {
           visto(e.m.id);
         } else {
           this.meSpr.setTexture(`b_espalda_${e.m.id}`).setPosition(this.meX, this.meY).setVisible(false);
+          this.vis.yo = e.m;
           this.shown.yo = e.m.ps;
           this.shown.exp = this.expFrac(e.m);
           this.refreshBoxes();
@@ -404,6 +427,7 @@ export default class AvBattleScene extends Phaser.Scene {
         await this.msg(tx(c.cambio, { x: nombreDe(e.vuelve), y: nombreDe(e.sale) }), 800);
         await new Promise((r) => this.tweens.add({ targets: this.meSpr, alpha: 0, scale: 0.2, duration: 220, onComplete: r }));
         this.meSpr.setTexture(`b_espalda_${e.sale.id}`).setScale(this.k * 1.1);
+        this.vis.yo = e.sale;
         this.shown.yo = e.sale.ps;
         this.shown.exp = this.expFrac(e.sale);
         this.refreshBoxes();
@@ -414,18 +438,19 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       case 'exp': {
         await this.msg(tx(e.resto ? c.expResto : c.exp, { x: nombreDe(e.m), n: e.n }), 900);
-        if (e.m === this.b.f.yo.m) await this.expBar(e.m);
+        if (e.m === this.vis.yo) await this.expBar(e.m);
         break;
       }
       case 'nivel': {
         sfx.fanfare();
-        if (e.m === this.b.f.yo.m) { this.shown.yo = e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
+        if (e.m === this.vis.yo) { this.shown.yo = e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
         await this.msg(tx(c.nivel, { x: nombreDe(e.m), n: e.nivel }), 1200);
-        if (e.m === this.b.f.yo.m) await this.expBar(e.m);
+        if (e.m === this.vis.yo) await this.expBar(e.m);
         break;
       }
       case 'aprende': await this.learn(e.m, e.a); break;
       case 'bola': await this.ball(e); break;
+      case 'hab': await this.habPopup(e); break;
       default: break;
     }
   }
@@ -533,7 +558,7 @@ export default class AvBattleScene extends Phaser.Scene {
       this.tweens.add({ targets: tr, x: { from: W + 60, to: this.foeX }, duration: 400 });
       await this.msg(tx(c.victoria, { e: `${E.clase} ${E.nombre}` }), 1100);
       await this.msg(`${E.nombre.toUpperCase()}: ${U.entrenadores[this.opts.id].gana}`, 2200);
-      const n = plataPremio(E, this.eqDef);
+      const n = plataPremio(E, this.eqDef) * multPlata(this.b);
       av.plata += n;
       if (!av.vencidos.includes(this.opts.id)) av.vencidos.push(this.opts.id);
       sfx.fanfare();

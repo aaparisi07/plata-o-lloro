@@ -3,7 +3,7 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
-import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar } from '../../systems/bichos.js';
+import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto } from '../../systems/aventura.js';
 import { U, tx, drawHp, say1, typeChip } from './avui.js';
 
@@ -192,16 +192,20 @@ export class AvFichaScene extends AvList {
     if (m.mote) T(116, 92, tx(U.equipo.mote, { x: m.mote }), COLORS.soft);
     void a;
     const st = statsDe(m.id, m.nivel);
-    drawBox(g, 4, 118, W - 8, 44);
+    drawBox(g, 4, 118, W - 8, 78);
     ['ataque', 'defensa', 'especial', 'velocidad'].forEach((k, j) => {
       T(14 + (j % 2) * 150, 126 + Math.floor(j / 2) * 16, `${U.equipo.stats[j]} ${st[k]}`);
     });
-    drawBox(g, 4, 164, W - 8, Math.min(H - 180, 84));
-    T(14, 171, U.equipo.ataques, COLORS.acc);
+    // habilidad (habilidades.json)
+    const hab = AV.habilidades.habilidades[habilidad(m)];
+    T(14, 160, tx(U.equipo.habilidad, { x: hab.nombre }), COLORS.acc);
+    T(14, 172, hab.texto, COLORS.soft).setWordWrapWidth(W - 28, true);
+    drawBox(g, 4, 198, W - 8, Math.min(H - 214, 84));
+    T(14, 205, U.equipo.ataques, COLORS.acc);
     m.ataques.forEach((x2, j) => {
       const at = ataque(x2.id);
-      T(14, 186 + j * 14, at.nombre, U.tipos[at.tipo]);
-      T(W - 14, 186 + j * 14, tx(U.combate.pp, { n: x2.pp, m: at.pp }), COLORS.soft).setOrigin(1, 0);
+      T(14, 220 + j * 14, at.nombre, U.tipos[at.tipo]);
+      T(W - 14, 220 + j * 14, tx(U.combate.pp, { n: x2.pp, m: at.pp }), COLORS.soft).setOrigin(1, 0);
     });
     T(W / 2, H - 12, '▲▼   B', COLORS.soft).setOrigin(0.5, 0);
   }
