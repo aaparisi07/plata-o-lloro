@@ -140,7 +140,7 @@ def pelo_largo(g,d):
     elif d=='up':
         for y in range(9,20):
             for x in range(3,13):
-                if g[y][x] in 'SsOTt' and y<=19 and 3<=x<=12: g[y][x]='H'
+                if g[y][x] in 'SsOTt.' and y<=19 and 3<=x<=12: g[y][x]='H'
             for x in (2,13):
                 if g[y][x]=='.': g[y][x]='O'
     elif d=='left':
