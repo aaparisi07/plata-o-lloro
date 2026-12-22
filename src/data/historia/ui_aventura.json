@@ -1,288 +1,614 @@
 {
-  "_info": "Todos los textos de la Aventura de bichos (docs/aventura-fase1.md). Valenciano y castellano de colegas, como el resto. Variables entre llaves: {x} bicho o persona, {a} ataque, {n} número, {p} prota, {o} objeto, {s} estadística, {e} entrenador.",
+  "_info": "Todos los textos de la Aventura de bichos (docs/aventura-fase1.md y aventura-historia.md). Castellano coloquial; solo los nombres propios de bichos, objetos, medallas y fiestas en valenciano. Variables entre llaves: {x} bicho o persona, {a} ataque, {n} número, {p} prota, {o} objeto, {s} estadística, {e} entrenador.",
   "titulo": {
     "titulo": "PLATA O LLORO",
-    "sub": "L'AVENTURA",
+    "sub": "LA AVENTURA",
     "continuar": "CONTINUAR",
-    "nueva": "PARTIDA NOVA",
-    "volver": "TORNAR",
-    "resumen": "{p} · {n} medalles · {b} bitxos",
-    "sobreescribir": "Ja tens una partida guardada. Si en comences una nova, es perd. Segur?",
-    "si": "Sí, nova",
+    "nueva": "PARTIDA NUEVA",
+    "volver": "VOLVER",
+    "resumen": "{p} · {n} medallas · {b} bichos",
+    "sobreescribir": "Ya tienes una partida guardada. Si empiezas otra, se pierde. ¿Seguro?",
+    "si": "Sí, nueva",
     "no": "No",
-    "cargando": "CARREGANT BITXOS...",
-    "ayuda": "A: triar   B: tornar"
+    "cargando": "CARGANDO BICHOS...",
+    "ayuda": "A: elegir   B: volver"
   },
   "intro": {
     "bienvenida": [
-      ["", "Bon dia! Benvingut a València, la terra dels bitxos."],
-      ["", "Ací la gent viu amb bitxos: els crien, els entrenen i se'ls emporten de falla."],
-      ["", "Abans de res, conta'm una cosa de tu..."]
+      [
+        "",
+        "¡Buenas! Bienvenido a Valencia, la tierra de los bichos."
+      ],
+      [
+        "",
+        "Aquí la gente vive con bichos: los crían, los entrenan y se los llevan de falla."
+      ],
+      [
+        "",
+        "Antes de nada, cuéntame una cosa de ti..."
+      ]
     ],
-    "sexo": "Ets fallero o fallera?",
+    "sexo": "¿Eres fallero o fallera?",
     "chico": "FALLERO",
     "chica": "FALLERA",
-    "nombre": "I com et diuen?",
-    "placeholder": "El teu nom",
-    "aceptar": "D'ACORD",
-    "porDefecto": { "chico": "Vicent", "chica": "Amparo" },
+    "nombre": "¿Y cómo te llamas?",
+    "placeholder": "Tu nombre",
+    "aceptar": "VALE",
+    "porDefecto": {
+      "chico": "Vicent",
+      "chica": "Amparo"
+    },
     "listo": [
-      ["", "{p}, eh? Molt bé!"],
-      ["", "Hui és l'Apuntà a la falla. Corre, que t'espera una aventura..."]
+      [
+        "",
+        "{p}, ¿eh? ¡Muy bien!"
+      ],
+      [
+        "",
+        "Hoy es la Apuntà en la falla. Corre, que te espera una aventura..."
+      ]
     ]
   },
   "mapas": {
     "marxalenes": "MARXALENES",
     "ruta1": "RUTA 1",
     "casa": "CASA",
-    "centro": "CENTRE DE BITXOS",
-    "estanco": "ESTANC",
+    "centro": "CENTRO DE BICHOS",
+    "estanco": "ESTANCO",
     "casal": "CASAL DE LA FALLA",
-    "gimnasio": "GIMNÀS DE MARZ"
+    "gimnasio": "GIMNASIO DE MARZ"
   },
   "npcs": {
-    "mare": [["MARE", "Hui és l'Apuntà a la falla. No faces tard!"], ["MARE", "El casal està a l'altra part del carrer, a la dreta. Vés!"]],
-    "mareDespues": [["MARE", "Un bitxo! Que bonic... Cuida'l, eh?"], ["MARE", "I si està cansat, porta'l al centre de Cis, que el deixa nou."]],
-    "mareCura": [["MARE", "Ai, que cansats veniu. Descanseu un poc..."]],
-    "vecina": [["VEÏNA", "En la Ruta 1 hi ha hierba alta. Si la xafes, ixen bitxos salvatges."], ["VEÏNA", "Amb una Taronja els pots capturar. Primer cansa'ls un poc!"]],
-    "xiquetPlaca": [["XIQUET", "Diuen que en el gimnàs de Marz no es veu res de res."], ["XIQUET", "I que els ninots no se'ls fan mal els colps normals. Ni Empentó ni res!"]],
-    "fallerCasal": [["FALLER", "Fredy porta vint anys de president. Ningú vol el càrrec."], ["FALLER", "Ell diu que és per vocació. Nosaltres, que és pel bar del casal."]],
-    "guardia": [["VIGILANT", "Per ací no es passa a Benicalap sense una medalla."], ["VIGILANT", "Vés al gimnàs de Marz, a Marxalenes. Si el trobes..."]],
-    "guardiaOk": [["VIGILANT", "La Medalla Careta! Passa, passa."]],
-    "guiaGimnas": [["GUIA", "Al gimnàs de Marz no es veu un pimiento. Fixa't on apareix i parla-li ràpid!"], ["GUIA", "Un consell: els seus bitxos són de tipus Ninot. Amb Aigua o Terra (una Panerola, una Granoteta...) ho tens més fàcil."]]
+    "mare": [
+      [
+        "MADRE",
+        "¡{p}! Hoy es la Apuntà en la falla. No llegues tarde, que Fredy se enfada."
+      ],
+      [
+        "MADRE",
+        "El casal está al otro lado de la calle, a la derecha. ¡Venga!"
+      ]
+    ],
+    "mareDespues": [
+      [
+        "MADRE",
+        "Toma, cómete este bocata. Que allí no te dan nada."
+      ],
+      [
+        "MADRE",
+        "¡Y qué bicho más bonito! Si está cansado, llévalo al centro de Cis."
+      ]
+    ],
+    "mareCura": [
+      [
+        "MADRE",
+        "Ay, qué cansados venís. Descansad un poco..."
+      ]
+    ],
+    "vecina": [
+      [
+        "VECINA",
+        "En la Ruta 1 hay hierba alta. Si la pisas, salen bichos salvajes."
+      ],
+      [
+        "VECINA",
+        "Con una Taronja los puedes capturar. ¡Primero cánsalos un poco!"
+      ]
+    ],
+    "xiquetPlaca": [
+      [
+        "CHAVAL",
+        "Dicen que en el gimnasio de Marz no se ve nada de nada."
+      ],
+      [
+        "CHAVAL",
+        "Y que a los ninots los golpes normales no les hacen nada. ¡Ni un Placaje!"
+      ]
+    ],
+    "fallerCasal": [
+      [
+        "FALLERO",
+        "Fredy lleva veinte años de presidente. Nadie quiere el cargo."
+      ],
+      [
+        "FALLERO",
+        "Él dice que es por vocación. Nosotros, que es por el bar del casal."
+      ]
+    ],
+    "guardia": [
+      [
+        "VIGILANTE",
+        "Por aquí no se pasa a Benicalap sin una medalla."
+      ],
+      [
+        "VIGILANTE",
+        "Ve al gimnasio de Marz, en Marxalenes. Si lo encuentras..."
+      ]
+    ],
+    "guardiaOk": [
+      [
+        "VIGILANTE",
+        "¡La Medalla Careta! Pasa, pasa."
+      ]
+    ],
+    "guiaGimnas": [
+      [
+        "GUÍA",
+        "En el gimnasio de Marz no se ve un pimiento. Fíjate dónde aparece y háblale rápido."
+      ],
+      [
+        "GUÍA",
+        "Un consejo: sus bichos son de tipo Ninot. Con Agua o Tierra (una Panerola, una Granoteta...) lo tienes más fácil. Lo Normal no les hace nada."
+      ]
+    ]
   },
   "carteles": {
     "cartelRuta": "↑ RUTA 1 · Benicalap",
-    "cartelGimnasio": "GIMNÀS DE MARZ · Líder: Marz. \"Tu no m'has vist.\"",
-    "cartelCentro": "CENTRE DE BITXOS · Cis et deixa els bitxos com nous. Gratis.",
-    "cartelBenicalap": "BENICALAP — Pròximament",
+    "cartelGimnasio": "GIMNASIO DE MARZ · Líder: Marz. \"Tú no me has visto.\"",
+    "cartelCentro": "CENTRO DE BICHOS · Cis te deja los bichos como nuevos. Gratis.",
+    "cartelBenicalap": "BENICALAP — Próximamente",
     "cartelRuta1": "RUTA 1 · Marxalenes ↔ Benicalap",
-    "casaFredy": "CASA DE FREDY. Està tancada: Fredy viu en el casal."
+    "casaFredy": "CASA DE FREDY. Está cerrada: Fredy vive en el casal."
   },
   "eventos": {
-    "sinBicho": [["", "Una veu: Ei, ei! No pots eixir sense un bitxo. Passa pel casal de la falla!"]],
-    "proximament": [["", "BENICALAP — Pròximament."], ["", "(La fase 1 acaba ací. Continuarà!)"]]
+    "sinBicho": [
+      [
+        "",
+        "Una voz: ¡Eh, eh! No puedes salir sin un bicho. ¡Pásate por el casal de la falla!"
+      ]
+    ],
+    "proximament": [
+      [
+        "",
+        "BENICALAP — Próximamente."
+      ],
+      [
+        "",
+        "(La fase 1 acaba aquí. ¡Continuará!)"
+      ]
+    ]
   },
   "apunta": {
-    "hola": [["FREDY", "Home, {p}! Ja era hora. Benvingut a l'Apuntà."], ["FREDY", "Enguany cada faller nou s'emporta un bitxo. Ací els tens: tria'n un."]],
-    "elige": "Tria el teu bitxo",
-    "confirma": "{x}, de tipus {t}. Te'l quedes?",
+    "hola": [
+      [
+        "FREDY",
+        "Bienvenido a la mejor falla de Valencia. Bueno, la mejor de Marxalenes. Bueno... de esta calle."
+      ],
+      [
+        "FREDY",
+        "Este año vamos a la Liga de Bichos. ¡Y si ganamos, plantamos en la plaza del Ayuntamiento!"
+      ],
+      [
+        "FREDY",
+        "A los falleros nuevos os toca un bicho. Elige uno: Brasilla, Anguileta o Xufeta."
+      ]
+    ],
+    "elige": "Elige tu bicho",
+    "confirma": "{x}, de tipo {t}. ¿Te lo quedas?",
     "si": "Sí",
     "no": "No",
-    "elegido": [["FREDY", "{x}! Bona elecció... per a mi. Jo em quede {y}."], ["FREDY", "Ix a la porta, que t'espere. Anem a vore qui mana ací."]],
-    "reto": [["FREDY", "Que comence la falla! A vore què saps fer, novato."]],
-    "regalo": [["FREDY", "Bé, bé. Té, per al camí: 5 Taronjes i 3 Orxates."], ["FREDY", "I el mòbil amb la Bitxodex. Apunta tots els bitxos de València."], ["FREDY", "Jo me'n vaig a la Ruta 1. Ens veiem!"]],
-    "regaloObj": "Has rebut 5 Taronjes, 3 Orxates i la Bitxodex!"
+    "elegido": [
+      [
+        "FREDY",
+        "{x}. Buena elección. Yo me quedo {y}."
+      ],
+      [
+        "FREDY",
+        "Sal a la puerta, que te espero. Quiero ver si vales para la falla."
+      ]
+    ],
+    "reto": [
+      [
+        "FREDY",
+        "¡Que empiece la falla! A ver qué sabes hacer, novato."
+      ]
+    ],
+    "regalo": [
+      [
+        "FREDY",
+        "Toma cinco Taronjas para capturar bichos, tres Horchatas y el móvil para apuntarlos todos: la Bichodex."
+      ],
+      [
+        "FREDY",
+        "Y pásate por el centro a ver a Cis. Yo me voy a la Ruta 1. ¡Nos vemos!"
+      ]
+    ],
+    "regaloObj": "¡Has recibido 5 Taronjas, 3 Horchatas y la Bichodex!"
   },
   "fredy2": {
-    "llega": [["FREDY", "{p}! Espera't! Amb la medalla ja et creus algú, eh?"], ["FREDY", "Doncs abans de Benicalap, et toca passar per damunt del president."]],
-    "despues": [["FREDY", "Bah. Ves a Benicalap, ves. Però a la pròxima no tens tanta sort."]]
+    "llega": [
+      [
+        "FREDY",
+        "¡{p}! ¡Espera! ¿Una medalla? Yo tengo... bueno, todavía ninguna. Pero porque no me ha dado la gana."
+      ],
+      [
+        "FREDY",
+        "Antes de ir a Benicalap, te toca pasar por encima del presidente."
+      ]
+    ],
+    "despues": [
+      [
+        "FREDY",
+        "Bah. Ve a Benicalap, ve. Pero la próxima no tienes tanta suerte."
+      ]
+    ]
   },
   "entrenadores": {
-    "fredy1": { "reto": "Que comence la falla!", "gana": "Bah, has tingut sort. A la pròxima, ja vorem.", "pierde": "Ha! Torna quan sàpies jugar, novato." },
-    "fredy2": { "reto": "El president no perd dues voltes!", "gana": "Que no, que no pot ser... Bé, passa.", "pierde": "Ho veus? Torna a l'Apuntà, que encara t'has d'apuntar." },
-    "xiquet": { "reto": "Eh! M'has xafat la pilota! Ara lluitem!", "gana": "Bua, me'n vaig a casa a plorar.", "despues": "El meu Colomet era de la plaça de l'Ajuntament..." },
-    "iaia": { "reto": "Ai, fill meu, que estàs molt prim. Vine, que lluitem.", "gana": "Ai, quina mà que tens. Menja més, eh?", "despues": "Ai, fill meu, que estàs molt prim." },
-    "faller": { "reto": "Ei! On estic? Ah, sí: a lluitar!", "gana": "Ja sabia jo que m'havia perdut...", "despues": "No trobe l'eixida d'ací. Fa vint minuts que la busque." },
-    "fallera": { "reto": "Sóc de cartó pedra però no em desfaig!", "gana": "M'has deixat feta un ninot.", "despues": "Marz està més avant. Si el veus, digues-li que ja!" },
-    "marz": { "reto": "Bé, m'has vist. Ara vorem si em guanyes.", "gana": "Vale, vale... ara sí que m'has vist.", "pierde": "Tu no m'has vist. Torna quan vulgues.", "despues": "Ara que m'has vist, no m'oblides, eh? La Medalla Careta et deixa passar a Benicalap." }
+    "fredy1": {
+      "reto": "¡Que empiece la falla!",
+      "gana": "Bah, has tenido suerte. Ya veremos la próxima.",
+      "pierde": "Normal, normal. Tienes que practicar. Pero tranquilo, te quedas en la falla igual."
+    },
+    "fredy2": {
+      "reto": "¡El presidente no pierde dos veces!",
+      "gana": "Que no, que no puede ser... Bueno, pasa.",
+      "pierde": "¿Lo ves? Vuelve a la Apuntà, que aún te tienes que apuntar."
+    },
+    "xiquet": {
+      "reto": "¡Mi Colomet es el más fuerte del barrio! ¡A pelear!",
+      "gana": "Buah, me voy a casa a llorar.",
+      "despues": "Mi Colomet era de la plaza del Ayuntamiento..."
+    },
+    "iaia": {
+      "reto": "Ay, hijo mío, qué delgado estás. Ven, que peleamos.",
+      "gana": "Ay, qué mano tienes. Come más, ¿eh?",
+      "despues": "Ay, hijo mío, qué delgado estás."
+    },
+    "faller": {
+      "reto": "¡Eh! ¿Dónde estoy? Ah, sí: ¡a pelear!",
+      "gana": "Ya sabía yo que me había perdido...",
+      "despues": "No encuentro la salida de aquí. Llevo veinte minutos buscándola."
+    },
+    "fallera": {
+      "reto": "¡Soy de cartón piedra pero no me deshago!",
+      "gana": "Me has dejado hecha un ninot.",
+      "despues": "Marz está más adelante. Si lo ves, dile que ya vale."
+    },
+    "marz": {
+      "reto": "Vale. Me has visto. Pero no se lo digas a nadie.",
+      "gana": "Vale, vale... ahora sí que me has visto.",
+      "pierde": "Tú no me has visto. Vuelve cuando quieras.",
+      "despues": "Toma, la Medalla Careta. Y no me busques por WhatsApp, que no tengo."
+    }
   },
   "gimnasio": {
-    "entrar": [["", "Està tot fosc... Només es veu un poc al voltant."]],
-    "aparece": "Tu no m'has vist!",
-    "noLlega": "...i ha desaparegut.",
-    "tramo": [
-      [["MARZ", "Ei! M'has vist? Que no, que no m'has vist."], ["", "Unes torxes s'apaguen... i s'encén el tram següent."]],
-      [["MARZ", "Una altra volta? Bé, encara no m'has vist del tot."], ["", "S'apaguen les torxes... i s'encén l'últim tram."]],
-      [["MARZ", "Vale, ja està. M'has trobat tres voltes."]]
+    "entrar": [
+      [
+        "",
+        "Está todo oscuro... Solo se ve un poco alrededor."
+      ]
     ],
-    "bloqueado": "Massa fosc. No es veu per on continuar.",
-    "medalla": "Has rebut la MEDALLA CARETA!",
-    "mandarina": "I Marz et dona 1 Mandarina.",
-    "medallaTexto": [["MARZ", "La Medalla Careta: amb ella pots passar a Benicalap."], ["MARZ", "I té una Mandarina: captura millor que la Taronja."]]
+    "aparece": "¡Tú no me has visto!",
+    "noLlega": "...y ha desaparecido.",
+    "tramo": [
+      [
+        [
+          "MARZ",
+          "Tú no me has visto."
+        ],
+        [
+          "",
+          "Unas antorchas se apagan... y se enciende el tramo siguiente."
+        ]
+      ],
+      [
+        [
+          "MARZ",
+          "Que no me has visto, te he dicho."
+        ],
+        [
+          "",
+          "Se apagan las antorchas... y se enciende el último tramo."
+        ]
+      ],
+      [
+        [
+          "MARZ",
+          "Vale, ya está. Me has encontrado tres veces."
+        ]
+      ]
+    ],
+    "bloqueado": "Demasiado oscuro. No se ve por dónde seguir.",
+    "medalla": "¡Has recibido la MEDALLA CARETA!",
+    "mandarina": "Y Marz te da 1 Mandarina.",
+    "medallaTexto": [
+      [
+        "MARZ",
+        "Toma, la Medalla Careta. Con ella puedes pasar a Benicalap. Y no me busques por WhatsApp, que no tengo."
+      ],
+      [
+        "MARZ",
+        "Y toma una Mandarina: captura mejor que la Taronja."
+      ]
+    ]
   },
   "centro": {
-    "hola": [["CIS", "Benvingut al centre de bitxos. Te'ls deixe com nous en un moment."]],
-    "pregunta": "Vols que cure els teus bitxos?",
-    "si": "Sí, cura'ls",
-    "no": "No, gràcies",
+    "hola": [
+      [
+        "CIS",
+        "¡Buenas! Bienvenido al centro de bichos."
+      ]
+    ],
+    "pregunta": "¿Te curo los bichos? Gratis, eh. El truquet sí que lo cobro.",
+    "si": "Sí, cúralos",
+    "no": "No, gracias",
     "curando": "...",
-    "fin": [["CIS", "Ja estan! Llestos per a la falla."]],
-    "adios": [["CIS", "Torna quan vulgues."]],
-    "derrota": [["CIS", "Ui, quina cara. Els teus bitxos estan rebentats."], ["CIS", "Ja els he curat. Però has perdut la meitat de la plata pel camí..."]]
+    "fin": [
+      [
+        "CIS",
+        "¡Listos! Como nuevos para la falla."
+      ]
+    ],
+    "adios": [
+      [
+        "CIS",
+        "Vuelve cuando quieras."
+      ]
+    ],
+    "derrota": [
+      [
+        "CIS",
+        "Uy, qué cara. Tus bichos están reventados."
+      ],
+      [
+        "CIS",
+        "Ya te los he curado. Pero has perdido la mitad de la plata por el camino..."
+      ]
+    ]
   },
   "trastero": {
-    "encender": "Has encés el Trastero.",
+    "encender": "Has encendido el Trastero.",
     "titulo": "TRASTERO",
-    "dejar": "DEIXAR",
-    "sacar": "TRAURE",
-    "salir": "EIXIR",
-    "vacio": "El Trastero està buit.",
-    "minimo": "Has de portar almenys un bitxo.",
-    "lleno": "Ja portes 6 bitxos.",
-    "dejado": "{x} se'n va al Trastero.",
-    "sacado": "{x} torna a l'equip.",
-    "ayuda": "A: triar   B: tornar"
+    "dejar": "DEJAR",
+    "sacar": "SACAR",
+    "salir": "SALIR",
+    "vacio": "El Trastero está vacío.",
+    "minimo": "Tienes que llevar al menos un bicho.",
+    "lleno": "Ya llevas 6 bichos.",
+    "dejado": "{x} se va al Trastero.",
+    "sacado": "{x} vuelve al equipo.",
+    "ayuda": "A: elegir   B: volver"
   },
   "tienda": {
-    "hola": [["ESTANQUER", "Bones. Tabac no te'n vendré, però per als bitxos tinc de tot."]],
-    "titulo": "ESTANC",
+    "hola": [
+      [
+        "ESTANQUERO",
+        "Buenas. Tabaco no te voy a vender, pero para los bichos tengo de todo."
+      ]
+    ],
+    "titulo": "ESTANCO",
     "plata": "Plata: {n}",
     "precio": "{n}",
-    "cuantos": "Quants? {n}  Total: {t}",
-    "sinPlata": "No t'arriba la plata.",
-    "comprado": "Has comprat {n} × {o}.",
-    "adios": [["ESTANQUER", "Gràcies. Ah, i no fumes, eh?"]],
-    "ayuda": "A: comprar   B: eixir   ◀ ▶ quantitat",
-    "salir": "EIXIR"
+    "cuantos": "¿Cuántos? {n}  Total: {t}",
+    "sinPlata": "No te llega la plata.",
+    "comprado": "Has comprado {n} × {o}.",
+    "adios": [
+      [
+        "ESTANQUERO",
+        "Gracias. Ah, y no fumes, ¿eh?"
+      ]
+    ],
+    "ayuda": "A: comprar   B: salir   ◀ ▶ cantidad",
+    "salir": "SALIR"
   },
   "objetos": {
-    "taronja": { "nombre": "Taronja", "texto": "Per a capturar bitxos. La de tota la vida." },
-    "mandarina": { "nombre": "Mandarina", "texto": "Captura millor que la Taronja." },
-    "llimona": { "nombre": "Llimona", "texto": "Captura molt millor. Àcida, però funciona." },
-    "taronja_dor": { "nombre": "Taronja d'Or", "texto": "No falla mai." },
-    "horchata": { "nombre": "Orxata", "texto": "+20 PS. Fresqueta." },
-    "farto": { "nombre": "Fartó", "texto": "+50 PS. Millor si el sucres en orxata." },
-    "agua_valencia": { "nombre": "Aigua de València", "texto": "Lleva qualsevol estat. Amb moderació." }
+    "taronja": {
+      "nombre": "Taronja",
+      "texto": "Para capturar bichos. La de toda la vida."
+    },
+    "mandarina": {
+      "nombre": "Mandarina",
+      "texto": "Captura mejor que la Taronja."
+    },
+    "llimona": {
+      "nombre": "Llimona",
+      "texto": "Captura mucho mejor. Ácida, pero funciona."
+    },
+    "taronja_dor": {
+      "nombre": "Taronja d'Or",
+      "texto": "No falla nunca."
+    },
+    "horchata": {
+      "nombre": "Horchata",
+      "texto": "+20 PS. Fresquita."
+    },
+    "farto": {
+      "nombre": "Fartó",
+      "texto": "+50 PS. Mejor si lo mojas en horchata."
+    },
+    "agua_valencia": {
+      "nombre": "Agua de Valencia",
+      "texto": "Quita cualquier estado. Con moderación."
+    }
   },
   "menu": {
-    "opciones": ["BITXOS", "MOTXILLA", "MÒBIL", "GUARDAR", "VIATGES (beta)", "EIXIR"],
+    "opciones": [
+      "BICHOS",
+      "MOCHILA",
+      "MÓVIL",
+      "GUARDAR",
+      "VIAJES (beta)",
+      "SALIR"
+    ],
     "guardado": "Partida guardada.",
-    "noGuardado": "No s'ha pogut guardar (el navegador no deixa).",
-    "viajes": "Els viatges del grup (el capítol d'Asturies) encara són beta. Vols anar-hi? La teua partida es guarda abans.",
-    "viajesSi": "Sí, anar-hi",
+    "noGuardado": "No se ha podido guardar (el navegador no deja).",
+    "viajes": "Los viajes del grupo (el capítulo de Asturias) todavía son beta. ¿Quieres ir? Tu partida se guarda antes.",
+    "viajesSi": "Sí, vamos",
     "viajesNo": "No",
-    "salir": "Vols eixir al menú? Es guarda la partida.",
-    "salirSi": "Sí, eixir",
+    "salir": "¿Quieres salir al menú? Se guarda la partida.",
+    "salirSi": "Sí, salir",
     "salirNo": "No",
     "plata": "Plata: {n}",
-    "medallas": "Medalles: {n}",
-    "ayuda": "A: triar   B: tancar"
+    "medallas": "Medallas: {n}",
+    "ayuda": "A: elegir   B: cerrar"
   },
   "equipo": {
-    "titulo": "BITXOS",
+    "titulo": "BICHOS",
     "nivel": "Nv{n}",
     "ps": "PS {n}/{m}",
-    "exp": "EXP {n} · falta {m}",
-    "opciones": ["VEURE", "MOURE", "TORNAR"],
-    "mover": "On el poses?",
-    "ayuda": "A: triar   B: tornar",
-    "cambiaA": "Qui ix?",
-    "yaFuera": "{x} ja està lluitant!",
-    "debil": "{x} no pot lluitar.",
-    "ataques": "ATACS",
-    "stats": ["ATAC", "DEFENSA", "ESPECIAL", "VELOCITAT"],
+    "exp": "EXP {n} · faltan {m}",
+    "opciones": [
+      "VER FICHA",
+      "CAMBIAR ORDEN",
+      "VOLVER"
+    ],
+    "mover": "¿Dónde lo pones?",
+    "ayuda": "A: elegir   B: volver",
+    "cambiaA": "¿Quién sale?",
+    "yaFuera": "¡{x} ya está peleando!",
+    "debil": "{x} no puede pelear.",
+    "ataques": "ATAQUES",
+    "stats": [
+      "ATAQUE",
+      "DEFENSA",
+      "ESPECIAL",
+      "VELOCIDAD"
+    ],
     "mote": "Mote: {x}"
   },
   "mochila": {
-    "titulo": "MOTXILLA",
-    "vacia": "No portes res.",
-    "usarEn": "En qui el fas servir?",
-    "noHace": "No fa res.",
+    "titulo": "MOCHILA",
+    "vacia": "No llevas nada.",
+    "usarEn": "¿En quién lo usas?",
+    "noHace": "No hace nada.",
     "curado": "{x} recupera {n} PS.",
-    "limpio": "{x} ja està com nou.",
-    "soloCombate": "Això només es fa servir en combat.",
-    "ayuda": "A: fer servir   B: tornar"
+    "limpio": "{x} ya está como nuevo.",
+    "soloCombate": "Esto solo se usa en combate.",
+    "ayuda": "A: usar   B: volver"
   },
   "dex": {
-    "titulo": "BITXODEX",
-    "cuenta": "Vistos {v} · Capturats {c} · de {n}",
+    "titulo": "BICHODEX",
+    "cuenta": "Vistos {v} · Capturados {c} · de {n}",
     "desconocido": "???",
     "zona": "Zona: {x}",
-    "noVisto": "Encara no l'has vist.",
-    "ayuda": "▲▼ moure  ◀▶ pàgina  A: fitxa  B: tancar",
-    "ayudaFicha": "◀ ▶ altre   B: tornar",
-    "rareza": { "comun": "", "raro": "Rar", "legendario": "Llegendari", "inicial": "Inicial" }
+    "noVisto": "Todavía no lo has visto.",
+    "capturado": "¡Capturado!",
+    "ayuda": "▲▼ mover  ◀▶ página  A: ficha  B: cerrar",
+    "ayudaFicha": "◀ ▶ otro   B: volver",
+    "rareza": {
+      "comun": "",
+      "raro": "Raro",
+      "legendario": "Legendario",
+      "inicial": "Inicial"
+    }
   },
   "combate": {
-    "salvaje": "Un {x} salvatge!",
-    "reta": "{e} vol lluitar!",
-    "saca": "{e} trau {x}!",
-    "vamos": "Vés, {x}!",
-    "cambio": "Torna, {x}! Vés, {y}!",
-    "menu": ["LLUITAR", "MOTXILLA", "BITXOS", "FUGIR"],
+    "salvaje": "¡Un {x} salvaje!",
+    "reta": "¡{e} quiere pelear!",
+    "saca": "¡{e} saca a {x}!",
+    "vamos": "¡Adelante, {x}!",
+    "cambio": "¡Vuelve, {x}! ¡Adelante, {y}!",
+    "menu": [
+      "LUCHAR",
+      "MOCHILA",
+      "BICHOS",
+      "HUIR"
+    ],
     "pp": "PP {n}/{m}",
-    "tipo": "TIPUS/{x}",
-    "pregunta": "Què fa {x}?",
-    "noHuir": "No es pot fugir d'un combat d'entrenador!",
-    "huyes": "Has fugit sense problemes.",
-    "noHuyes": "No has pogut fugir!",
-    "atrapadoNoHuye": "Estàs atrapat: no pots fugir!",
-    "noBola": "No es pot capturar el bitxo d'un altre!",
-    "recarga": "{x} ha de recuperar l'alé.",
-    "dormido": "{x} està dormint.",
-    "despierta": "{x} s'ha despertat!",
-    "paralizadoNo": "{x} està paralitzat! No es pot moure!",
-    "yaNoConfuso": "{x} ja no està confós.",
-    "confuso": "{x} està confós...",
-    "seGolpea": "S'ha fet mal a si mateix!",
-    "carga": "{x} es prepara per a {a}...",
-    "usa": "{x} usa {a}!",
-    "usaRival": "El {x} rival usa {a}!",
-    "usaSalvaje": "El {x} salvatge usa {a}!",
-    "falla": "Però ha fallat!",
-    "noFunciona": "No ha funcionat.",
-    "noAfecta": "No li fa res a {x}...",
-    "critico": "Colp crític!",
-    "superEficaz": "És molt eficaç!",
-    "pocoEficaz": "No és molt eficaç...",
-    "drena": "{x} perd vida i la xucla l'altre.",
-    "retroceso": "{x} també rep mal pel colp.",
-    "atrapa": "{x} queda atrapat en l'arena!",
-    "quemado": "{x} s'ha cremat!",
-    "paralizado": "{x} està paralitzat!",
-    "envenenado": "{x} està enverinat!",
-    "dormidoPuesto": "{x} s'ha adormit!",
-    "bostezo": "{x} comença a badallar...",
-    "confunde": "{x} està confós!",
-    "baja": "Baixa {s} de {x}!",
-    "sube": "Puja {s} de {x}!",
+    "tipo": "TIPO/{x}",
+    "pregunta": "¿Qué hace {x}?",
+    "noHuir": "¡No se puede huir de un combate contra un entrenador!",
+    "huyes": "Has huido sin problemas.",
+    "noHuyes": "¡No has podido huir!",
+    "atrapadoNoHuye": "¡Estás atrapado: no puedes huir!",
+    "noBola": "¡No se puede capturar el bicho de otro!",
+    "recarga": "{x} tiene que recuperar el aliento.",
+    "dormido": "{x} está dormido.",
+    "despierta": "¡{x} se ha despertado!",
+    "paralizadoNo": "¡{x} está paralizado! ¡No se puede mover!",
+    "yaNoConfuso": "{x} ya no está confuso.",
+    "confuso": "{x} está confuso...",
+    "seGolpea": "¡Se ha hecho daño a sí mismo!",
+    "carga": "{x} se prepara para {a}...",
+    "usa": "¡{x} usa {a}!",
+    "usaRival": "¡El {x} rival usa {a}!",
+    "usaSalvaje": "¡El {x} salvaje usa {a}!",
+    "falla": "¡Pero ha fallado!",
+    "noFunciona": "No ha funcionado.",
+    "noAfecta": "No le afecta a {x}...",
+    "critico": "¡Golpe crítico!",
+    "superEficaz": "¡Es muy eficaz!",
+    "pocoEficaz": "No es muy eficaz...",
+    "drena": "{x} pierde vida y el otro se la chupa.",
+    "retroceso": "{x} también se hace daño con el golpe.",
+    "atrapa": "¡{x} queda atrapado en la arena!",
+    "quemado": "¡{x} se ha quemado!",
+    "paralizado": "¡{x} está paralizado!",
+    "envenenado": "¡{x} está envenenado!",
+    "dormidoPuesto": "¡{x} se ha dormido!",
+    "bostezo": "{x} empieza a bostezar...",
+    "confunde": "¡{x} está confuso!",
+    "baja": "¡Baja {s} de {x}!",
+    "sube": "¡Sube {s} de {x}!",
     "recupera": "{x} recupera vida.",
-    "quema": "{x} es crema!",
-    "veneno": "El verí fa mal a {x}!",
-    "arena": "L'arena fa mal a {x}!",
-    "ko": "{x} s'ha debilitat!",
-    "koRival": "El {x} rival s'ha debilitat!",
-    "koSalvaje": "El {x} salvatge s'ha debilitat!",
-    "exp": "{x} guanya {n} punts d'EXP!",
-    "expResto": "{x} guanya {n} EXP pel repartiment.",
-    "nivel": "{x} puja al nivell {n}!",
-    "aprende": "{x} aprén {a}!",
-    "aprendeLleno": "{x} vol aprendre {a}, però ja en sap 4. Oblida'n un?",
-    "aprendeSi": "Sí, oblidar",
-    "aprendeNo": "No aprendre",
-    "olvidaCual": "Quin oblida?",
-    "olvida": "1, 2 i... pum! {x} ha oblidat {b} i ha aprés {a}!",
-    "noAprende": "{x} no aprén {a}.",
-    "evoluciona": "Què passa? {x} està evolucionant!",
-    "evolucionado": "Enhorabona! {x} s'ha convertit en {y}!",
-    "lanza": "Has llançat una {o}!",
+    "quema": "¡{x} se quema!",
+    "veneno": "¡El veneno hace daño a {x}!",
+    "arena": "¡La arena hace daño a {x}!",
+    "ko": "¡{x} se ha debilitado!",
+    "koRival": "¡El {x} rival se ha debilitado!",
+    "koSalvaje": "¡El {x} salvaje se ha debilitado!",
+    "exp": "¡{x} gana {n} puntos de EXP!",
+    "expResto": "{x} gana {n} EXP por el reparto.",
+    "nivel": "¡{x} sube al nivel {n}!",
+    "aprende": "¡{x} aprende {a}!",
+    "aprendeLleno": "{x} quiere aprender {a}, pero ya sabe 4. ¿Olvida uno?",
+    "aprendeSi": "Sí, olvidar",
+    "aprendeNo": "No aprender",
+    "olvidaCual": "¿Cuál olvida?",
+    "olvida": "1, 2 y... ¡pum! {x} ha olvidado {b} y ha aprendido {a}.",
+    "noAprende": "{x} no aprende {a}.",
+    "evoluciona": "¿Qué pasa? ¡{x} está evolucionando!",
+    "evolucionado": "¡Enhorabuena! ¡{x} se ha convertido en {y}!",
+    "lanza": "¡Has lanzado una {o}!",
     "meneo": "...",
-    "capturado": "Capturat! {x} és teu!",
-    "escapa": ["Oh, no! S'ha escapat!", "Quasi! Per poc!", "Uf! Quasi el tenies!"],
-    "mote": "Vols posar-li mote a {x}?",
+    "capturado": "¡Capturado! ¡{x} es tuyo!",
+    "escapa": [
+      "¡Oh, no! ¡Se ha escapado!",
+      "¡Casi! ¡Por poco!",
+      "¡Uf! ¡Casi lo tenías!"
+    ],
+    "mote": "¿Quieres ponerle mote a {x}?",
     "moteSi": "Sí",
     "moteNo": "No",
     "moteHolder": "Mote",
-    "alTrastero": "L'equip està ple: {x} se'n va al Trastero.",
-    "dexNuevo": "{x} s'ha apuntat a la Bitxodex.",
-    "victoria": "Has guanyat a {e}!",
-    "plata": "Guanyes {n} de plata.",
-    "derrota": "No et queden bitxos que puguen lluitar...",
-    "derrotaTodo": "Tot es torna negre...",
-    "derrotaRival": "Has perdut contra {e}.",
+    "alTrastero": "El equipo está lleno: {x} se va al Trastero.",
+    "dexNuevo": "{x} se ha apuntado en la Bichodex.",
+    "victoria": "¡Has ganado a {e}!",
+    "plata": "Ganas {n} de plata.",
+    "derrota": "No te quedan bichos que puedan pelear...",
+    "derrotaTodo": "Todo se vuelve negro...",
+    "derrotaRival": "Has perdido contra {e}.",
     "cura": "{x} recupera {n} PS.",
-    "limpia": "{x} ja no té cap estat.",
-    "usaObjeto": "Has fet servir {o}.",
-    "sinPP": "No queden PP per a aquest atac!",
-    "debeCambiar": "Qui trau ara?",
-    "estadisticas": { "ataque": "l'atac", "defensa": "la defensa", "especial": "l'especial", "velocidad": "la velocitat", "precision": "la punteria" }
+    "limpia": "{x} ya no tiene ningún estado.",
+    "usaObjeto": "Has usado {o}.",
+    "sinPP": "¡No quedan PP para ese ataque!",
+    "debeCambiar": "¿A quién sacas ahora?",
+    "estadisticas": {
+      "ataque": "el ataque",
+      "defensa": "la defensa",
+      "especial": "el especial",
+      "velocidad": "la velocidad",
+      "precision": "la puntería"
+    }
   },
   "estados": {
-    "quemado": "CRE", "paralizado": "PAR", "dormido": "DOR", "envenenado": "VER"
+    "quemado": "QUE",
+    "paralizado": "PAR",
+    "dormido": "DOR",
+    "envenenado": "ENV"
   },
   "tipos": {
-    "Fuego": "#e86a2c", "Agua": "#3d8fe0", "Huerta": "#4fb04a", "Petardo": "#e8c23a", "Tierra": "#b08a4a", "Volador": "#8ab0e8",
-    "Bicho": "#9ab83a", "Lucha": "#c04a3a", "Sonido": "#d86ab0", "Siesta": "#8a6ad8", "Ninot": "#6a5a8a", "Normal": "#a8a090"
+    "Fuego": "#e86a2c",
+    "Agua": "#3d8fe0",
+    "Huerta": "#4fb04a",
+    "Petardo": "#e8c23a",
+    "Tierra": "#b08a4a",
+    "Volador": "#8ab0e8",
+    "Bicho": "#9ab83a",
+    "Lucha": "#c04a3a",
+    "Sonido": "#d86ab0",
+    "Siesta": "#8a6ad8",
+    "Ninot": "#6a5a8a",
+    "Normal": "#a8a090"
   }
 }

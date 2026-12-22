@@ -1,6 +1,6 @@
 {
   "_info": "Textos del modo HISTORIA que no son de un capítulo: pantalla de modo, mapa de España, móvil del viaje, Tricount, fotos y estrellas. Editable.",
-  "modo": { "nombre": "HISTORIA", "desc": "L'Aventura de bitxos" },
+  "modo": { "nombre": "HISTORIA", "desc": "La Aventura de bichos" },
   "hub": {
     "titulo": "LOS VIAJES",
     "ayuda": "< > elegir   A: entrar   B: atrás",

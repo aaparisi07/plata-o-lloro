@@ -32,7 +32,7 @@
     },
     "xiquet": {
       "nombre": "Pau",
-      "clase": "Xiquet del parc",
+      "clase": "Chaval del parque",
       "sprite": "ruta_xiquet",
       "equipo": [
         [
@@ -45,7 +45,7 @@
     },
     "iaia": {
       "nombre": "Amparo",
-      "clase": "Iaia de la plaça",
+      "clase": "Abuela de la plaza",
       "sprite": "ruta_iaia",
       "equipo": [
         [
@@ -62,7 +62,7 @@
     },
     "faller": {
       "nombre": "Toni",
-      "clase": "Faller despistat",
+      "clase": "Fallero despistado",
       "sprite": "ruta_faller",
       "equipo": [
         [
@@ -75,7 +75,7 @@
     },
     "fallera": {
       "nombre": "Pepa",
-      "clase": "Fallera de cartó",
+      "clase": "Fallera de cartón",
       "sprite": "ruta_fallera",
       "equipo": [
         [
