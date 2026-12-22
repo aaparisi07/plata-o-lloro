@@ -1,0 +1,11 @@
+# Fuentes de los gráficos
+
+- `edificios/*_ia.png`: imagen original generada con IA (Copilot), sin tocar.
+- `proc.py`: quita el fondo, reduce al tamaño del juego y limita la paleta: `python3 proc.py entrada.png salida.png ANCHO COLORES`.
+- `font.py`: fuente de píxeles 3×5 para escribir los letreros.
+
+Los PNG listos para el juego están en `public/assets/edificios/`.
+
+| Archivo | Tamaño | Notas |
+|---|---|---|
+| mini_rioja.png | 112×112 | Perspectiva 3/4 con lateral derecho visible. Letrero "MINI RIOJA" en blanco. |
