@@ -1,8 +1,10 @@
 name: Desplegar en GitHub Pages
 
+# Despliegue doble (docs/historia.md, punto 0): main en la raíz y modo-historia en /historia/.
+# Se lanza con un push a cualquiera de las dos ramas y siempre construye las dos.
 on:
   push:
-    branches: [main]
+    branches: [main, modo-historia]
   workflow_dispatch:
 
 permissions:
@@ -19,16 +21,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: modo-historia
+          path: historia
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
+          cache-dependency-path: |
+            main/package-lock.json
+            historia/package-lock.json
+      - name: Construir main (raíz)
+        working-directory: main
+        run: npm ci && npm run build
+      - name: Construir modo-historia (/historia/)
+        working-directory: historia
+        run: npm ci && npm run build
+        env:
+          POL_BASE: /plata-o-lloro/historia/
+      - name: Juntar las dos
+        run: |
+          mkdir site
+          cp -r main/dist/. site/
+          mkdir site/historia
+          cp -r historia/dist/. site/historia/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: build
