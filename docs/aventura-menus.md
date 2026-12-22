@@ -22,7 +22,7 @@
 - **LUCHAR:** 4 ataques con su tipo (color) y PP. Al elegir: texto del ataque y, si procede, "¡Es muy eficaz!" / "No es muy eficaz…" / "No le afecta…".
 - **Tipos y eficacias:** `src/data/historia/tipos_bichos.json` (12 tipos). STAB ×1,5.
 - **Ataques:** `ataques_bichos.json` (61, con efectos: estados, subir/bajar stats, drenar, curar, carga/recarga, prioridad, críticos).
-- **Habilidades:** `habilidades.json` (22, una por bicho en `bichos.json` → `habilidad`). Se anuncian en un recuadro pequeño cuando se activan ("¡Migdiada de Mantàs!").
+- **Habilidades:** `habilidades.json` (22, una por bicho en `bichos.json` → `habilidad`). Se anuncian en un recuadro pequeño cuando se activan ("¡Siestecita de Mantàs!").
 - **Estados:** quemado (−1/16 por turno, Ataque ×0,5), paralizado (25 % no actúa, Velocidad ×0,5), dormido (1–3 turnos), envenenado (−1/8 por turno), confuso (33 % se golpea a sí mismo, 2–4 turnos). Se ven como etiqueta junto al nivel (QUE, PAR, DOR, ENV).
 - **Cambios de estadística:** de −6 a +6 niveles, como siempre (×1,5 por nivel hacia arriba, etc.). Se resetean al cambiar de bicho.
 - **Entrenadores:** su sprite entra deslizando, frase de inicio; al perder, pose `_reto` y frase de derrota + plata.

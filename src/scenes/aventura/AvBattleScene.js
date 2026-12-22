@@ -235,7 +235,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.root();
   }
 
-  // recuadro pequeño con la habilidad que se acaba de activar ("¡Migdiada de Mantàs!")
+  // recuadro pequeño con la habilidad que se acaba de activar ("¡Siestecita de Mantàs!")
   async habPopup(e) {
     const hab = AV.habilidades.habilidades[e.h];
     if (!hab) return;

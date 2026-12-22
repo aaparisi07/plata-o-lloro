@@ -6,31 +6,31 @@
    "texto": "Con menos de 1/3 de PS, sus ataques de Fuego hacen ×1,5."
   },
   "riuada": {
-   "nombre": "Riuada",
+   "nombre": "Riada",
    "texto": "Con menos de 1/3 de PS, sus ataques de Agua hacen ×1,5."
   },
   "regadiu": {
-   "nombre": "Regadiu",
+   "nombre": "Regadío",
    "texto": "Con menos de 1/3 de PS, sus ataques de Huerta hacen ×1,5."
   },
   "migdiada": {
-   "nombre": "Migdiada",
+   "nombre": "Siestecita",
    "texto": "Recupera 1/16 de sus PS al final de cada turno."
   },
   "petardeig": {
-   "nombre": "Petardeig",
+   "nombre": "Petardeo",
    "texto": "Si le golpean con un ataque físico, 30 % de paralizar al atacante."
   },
   "indultat": {
-   "nombre": "Indultat",
+   "nombre": "Indultado",
    "texto": "Si tiene los PS al máximo, aguanta con 1 PS un golpe que lo debilitaría."
   },
   "closca_dura": {
-   "nombre": "Closca dura",
+   "nombre": "Caparazón duro",
    "texto": "Su Defensa vale ×1,2."
   },
   "pesat": {
-   "nombre": "Pesat",
+   "nombre": "Pesado",
    "texto": "Sus ataques de Bicho hacen ×1,2."
   },
   "rata": {
@@ -42,15 +42,15 @@
    "texto": "Siempre puede huir de combates salvajes."
   },
   "vol": {
-   "nombre": "Vol",
+   "nombre": "Vuelo",
    "texto": "Los ataques de Tierra no le afectan."
   },
   "volum": {
-   "nombre": "Volum",
+   "nombre": "Volumen",
    "texto": "Sus ataques de Sonido hacen ×1,3."
   },
   "remullat": {
-   "nombre": "Remullat",
+   "nombre": "Remojado",
    "texto": "Si le atacan con Agua, en vez de recibir daño recupera 1/4 de sus PS."
   },
   "vitamina_c": {
@@ -58,19 +58,19 @@
    "texto": "Se le curan los estados al cambiarlo o al acabar el combate."
   },
   "fumarada": {
-   "nombre": "Fumarada",
+   "nombre": "Humareda",
    "texto": "Al salir, baja un nivel la precisión del rival."
   },
   "cabut": {
-   "nombre": "Cabut",
+   "nombre": "Cabezón",
    "texto": "No puede ser confundido y su Ataque vale ×1,1."
   },
   "ple": {
-   "nombre": "Ple",
+   "nombre": "Lleno",
    "texto": "Recupera 1/3 de sus PS al cambiarlo."
   },
   "enganxos": {
-   "nombre": "Enganxós",
+   "nombre": "Pegajoso",
    "texto": "Al salir, baja un nivel la velocidad del rival."
   },
   "roca": {
@@ -78,15 +78,15 @@
    "texto": "Recibe ×0,75 de daño de ataques supereficaces."
   },
   "ritme": {
-   "nombre": "Ritme",
+   "nombre": "Ritmo",
    "texto": "Si ataca primero, su ataque hace ×1,2."
   },
   "presencia": {
-   "nombre": "Presència",
+   "nombre": "Presencia",
    "texto": "Al salir, baja un nivel el Ataque y el Especial del rival."
   },
   "normal": {
-   "nombre": "Del barri",
+   "nombre": "Del barrio",
    "texto": "Sin efecto especial. Es de aquí y punto."
   }
  }

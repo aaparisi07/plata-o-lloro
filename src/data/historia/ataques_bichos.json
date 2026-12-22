@@ -2,7 +2,7 @@
  "_info": "Ataques de los bichos. efecto: quemar/paralizar/envenenar/dormir/confundir (% prob), baja/sube estadística, cura %, drenar %, carga/recarga, prioridad.",
  "ataques": {
   "placaje": {
-   "nombre": "Empentó",
+   "nombre": "Empujón",
    "tipo": "Normal",
    "potencia": 40,
    "precision": 100,
@@ -10,7 +10,7 @@
    "texto": "Un empujón de los de toda la vida."
   },
   "arañazo": {
-   "nombre": "Esgarrapada",
+   "nombre": "Arañazo",
    "tipo": "Normal",
    "potencia": 40,
    "precision": 100,
@@ -30,7 +30,7 @@
    "texto": "Pone una cara que baja el ataque del rival."
   },
   "golpe_cuerpo": {
-   "nombre": "Panxada",
+   "nombre": "Panzazo",
    "tipo": "Normal",
    "potencia": 70,
    "precision": 100,
@@ -38,7 +38,7 @@
    "texto": "Se le echa encima con todo."
   },
   "hiper_rayo": {
-   "nombre": "Bona nit",
+   "nombre": "Buenas noches",
    "tipo": "Normal",
    "potencia": 110,
    "precision": 90,
@@ -61,7 +61,7 @@
    "texto": "Para a almorzar y recupera la mitad de vida."
   },
   "ascuas": {
-   "nombre": "Guspira",
+   "nombre": "Chispa",
    "tipo": "Fuego",
    "potencia": 40,
    "precision": 100,
@@ -72,7 +72,7 @@
    "texto": "Chispas. Puede quemar."
   },
   "humo": {
-   "nombre": "Fumarada",
+   "nombre": "Humareda",
    "tipo": "Fuego",
    "potencia": 0,
    "precision": 100,
@@ -106,7 +106,7 @@
    "texto": "Castillo de fuegos artificiales."
   },
   "rueda_fuego": {
-   "nombre": "Roda de foc",
+   "nombre": "Rueda de fuego",
    "tipo": "Fuego",
    "potencia": 60,
    "precision": 100,
@@ -117,7 +117,7 @@
    "texto": "Rueda en llamas."
   },
   "pistola_agua": {
-   "nombre": "Ruixada",
+   "nombre": "Manguerazo",
    "tipo": "Agua",
    "potencia": 40,
    "precision": 100,
@@ -125,7 +125,7 @@
    "texto": "Le moja con una manguera."
   },
   "burbuja": {
-   "nombre": "Bambolles",
+   "nombre": "Burbujas",
    "tipo": "Agua",
    "potencia": 40,
    "precision": 100,
@@ -138,7 +138,7 @@
    "texto": "Burbujas que pueden frenar al rival."
   },
   "hidropulso": {
-   "nombre": "Onada",
+   "nombre": "Ola",
    "tipo": "Agua",
    "potencia": 60,
    "precision": 100,
@@ -149,7 +149,7 @@
    "texto": "Una ola que puede marear."
   },
   "surf": {
-   "nombre": "Gota freda",
+   "nombre": "Gota fría",
    "tipo": "Agua",
    "potencia": 90,
    "precision": 100,
@@ -157,7 +157,7 @@
    "texto": "Cae un chaparrón encima."
   },
   "hidrobomba": {
-   "nombre": "Riuada",
+   "nombre": "Riada",
    "tipo": "Agua",
    "potencia": 110,
    "precision": 80,
@@ -165,7 +165,7 @@
    "texto": "Se desborda todo."
   },
   "latigo_cepa": {
-   "nombre": "Bajoqueta",
+   "nombre": "Vainazo",
    "tipo": "Huerta",
    "potencia": 45,
    "precision": 100,
@@ -173,7 +173,7 @@
    "texto": "Latigazo con una vaina."
   },
   "absorber": {
-   "nombre": "Xuclar",
+   "nombre": "Chupar",
    "tipo": "Huerta",
    "potencia": 20,
    "precision": 100,
@@ -184,7 +184,7 @@
    "texto": "Chupa vida al rival."
   },
   "somnifero": {
-   "nombre": "Til·la",
+   "nombre": "Tila",
    "tipo": "Huerta",
    "potencia": 0,
    "precision": 75,
@@ -196,7 +196,7 @@
    "texto": "Una infusión que duerme."
   },
   "hoja_afilada": {
-   "nombre": "Fulla esmolada",
+   "nombre": "Hoja afilada",
    "tipo": "Huerta",
    "potencia": 55,
    "precision": 95,
@@ -207,7 +207,7 @@
    "texto": "Hojas cortantes, crítico fácil."
   },
   "rayo_solar": {
-   "nombre": "Sol de l'horta",
+   "nombre": "Sol de la huerta",
    "tipo": "Huerta",
    "potencia": 120,
    "precision": 100,
@@ -218,7 +218,7 @@
    "texto": "Carga un turno y suelta todo el sol."
   },
   "chispazo": {
-   "nombre": "Petardet",
+   "nombre": "Petardito",
    "tipo": "Petardo",
    "potencia": 40,
    "precision": 100,
@@ -229,7 +229,7 @@
    "texto": "Explosión pequeña. Puede aturdir."
   },
   "onda_trueno": {
-   "nombre": "Tro",
+   "nombre": "Trueno",
    "tipo": "Petardo",
    "potencia": 0,
    "precision": 90,
@@ -274,7 +274,7 @@
    "texto": "Un buen masclet."
   },
   "bofeton_lodo": {
-   "nombre": "Fangada",
+   "nombre": "Barrazo",
    "tipo": "Tierra",
    "potencia": 20,
    "precision": 100,
@@ -286,7 +286,7 @@
    "texto": "Barro a la cara."
   },
   "bucle_arena": {
-   "nombre": "Arena de platja",
+   "nombre": "Arena de playa",
    "tipo": "Tierra",
    "potencia": 35,
    "precision": 85,
@@ -297,7 +297,7 @@
    "texto": "Arena que no deja escapar."
   },
   "excavar": {
-   "nombre": "Fer clot",
+   "nombre": "Hacer un hoyo",
    "tipo": "Tierra",
    "potencia": 80,
    "precision": 100,
@@ -308,7 +308,7 @@
    "texto": "Se esconde bajo tierra y sale de golpe."
   },
   "terremoto": {
-   "nombre": "Terratrèmol",
+   "nombre": "Terremoto",
    "tipo": "Tierra",
    "potencia": 100,
    "precision": 100,
@@ -324,7 +324,7 @@
    "texto": "Una piedra bien tirada."
   },
   "picotazo": {
-   "nombre": "Picotada",
+   "nombre": "Picotazo",
    "tipo": "Volador",
    "potencia": 35,
    "precision": 100,
@@ -340,7 +340,7 @@
    "texto": "Viento fuerte."
   },
   "ataque_ala": {
-   "nombre": "Ala",
+   "nombre": "Aletazo",
    "tipo": "Volador",
    "potencia": 60,
    "precision": 100,
@@ -348,7 +348,7 @@
    "texto": "Golpe con el ala."
   },
   "pajaro_osado": {
-   "nombre": "Vol picat",
+   "nombre": "Vuelo en picado",
    "tipo": "Volador",
    "potencia": 100,
    "precision": 100,
@@ -359,7 +359,7 @@
    "texto": "Se lanza en picado y se hace daño."
   },
   "respiro": {
-   "nombre": "Planejar",
+   "nombre": "Planear",
    "tipo": "Volador",
    "potencia": 0,
    "precision": 100,
@@ -371,7 +371,7 @@
    "texto": "Planea un rato y recupera vida."
   },
   "picadura": {
-   "nombre": "Picada",
+   "nombre": "Picadura",
    "tipo": "Bicho",
    "potencia": 40,
    "precision": 100,
@@ -382,7 +382,7 @@
    "texto": "Pica. Puede envenenar."
   },
   "disparo_demora": {
-   "nombre": "Teranyina",
+   "nombre": "Telaraña",
    "tipo": "Bicho",
    "potencia": 0,
    "precision": 95,
@@ -394,7 +394,7 @@
    "texto": "Telaraña que frena."
   },
   "zumbido": {
-   "nombre": "Brunzit",
+   "nombre": "Zumbido",
    "tipo": "Bicho",
    "potencia": 70,
    "precision": 100,
@@ -402,7 +402,7 @@
    "texto": "Zumbido molesto en la oreja."
   },
   "tijera_x": {
-   "nombre": "Mossegada",
+   "nombre": "Mordisco",
    "tipo": "Bicho",
    "potencia": 80,
    "precision": 100,
@@ -418,7 +418,7 @@
    "texto": "Llega toda la plaga."
   },
   "patada": {
-   "nombre": "Puntapeu",
+   "nombre": "Patada",
    "tipo": "Lucha",
    "potencia": 40,
    "precision": 100,
@@ -426,7 +426,7 @@
    "texto": "Patada al balón… o a la espinilla."
   },
   "golpe_karate": {
-   "nombre": "Colp de puny",
+   "nombre": "Puñetazo",
    "tipo": "Lucha",
    "potencia": 50,
    "precision": 100,
@@ -437,7 +437,7 @@
    "texto": "Puñetazo directo."
   },
   "corpulencia": {
-   "nombre": "Fer pesses",
+   "nombre": "Hacer pesas",
    "tipo": "Lucha",
    "potencia": 0,
    "precision": 100,
@@ -449,7 +449,7 @@
    "texto": "Hace pesas: sube su ataque."
   },
   "a_bocajarro": {
-   "nombre": "Xut a porta",
+   "nombre": "Chut a puerta",
    "tipo": "Lucha",
    "potencia": 100,
    "precision": 100,
@@ -457,7 +457,7 @@
    "texto": "Chut desde la frontal."
   },
   "demolicion": {
-   "nombre": "Placatge",
+   "nombre": "Placaje",
    "tipo": "Lucha",
    "potencia": 75,
    "precision": 100,
@@ -465,7 +465,7 @@
    "texto": "Placaje sin balón."
   },
   "canto": {
-   "nombre": "Cançó de bressol",
+   "nombre": "Nana",
    "tipo": "Sonido",
    "potencia": 0,
    "precision": 55,
@@ -477,7 +477,7 @@
    "texto": "Nana que duerme al rival."
   },
   "chirrido": {
-   "nombre": "Xiulit",
+   "nombre": "Pitido",
    "tipo": "Sonido",
    "potencia": 0,
    "precision": 85,
@@ -497,7 +497,7 @@
    "texto": "Una rima que duele."
   },
   "estruendo": {
-   "nombre": "Dolçainada",
+   "nombre": "Dulzainazo",
    "tipo": "Sonido",
    "potencia": 80,
    "precision": 100,
@@ -505,7 +505,7 @@
    "texto": "Toque de dolçaina en la oreja."
   },
   "vozarron": {
-   "nombre": "Altaveu a tope",
+   "nombre": "Altavoz a tope",
    "tipo": "Sonido",
    "potencia": 100,
    "precision": 100,
@@ -513,7 +513,7 @@
    "texto": "Volumen al máximo."
   },
   "bostezo": {
-   "nombre": "Badall",
+   "nombre": "Bostezo",
    "tipo": "Siesta",
    "potencia": 0,
    "precision": 100,
@@ -526,7 +526,7 @@
    "texto": "Bosteza y contagia el sueño."
   },
   "confusion": {
-   "nombre": "Mareig",
+   "nombre": "Mareo",
    "tipo": "Siesta",
    "potencia": 50,
    "precision": 100,
@@ -537,7 +537,7 @@
    "texto": "Marea al rival."
   },
   "descanso": {
-   "nombre": "Migdiada",
+   "nombre": "Siesta",
    "tipo": "Siesta",
    "potencia": 0,
    "precision": 100,
@@ -563,7 +563,7 @@
    "texto": "\"Ñah, yo paso\": duele igual."
   },
   "comesuenos": {
-   "nombre": "Somni",
+   "nombre": "Sueño",
    "tipo": "Siesta",
    "potencia": 100,
    "precision": 100,
@@ -575,7 +575,7 @@
    "texto": "Solo funciona si el rival duerme."
   },
   "lenguetazo": {
-   "nombre": "Ganyota",
+   "nombre": "Mueca",
    "tipo": "Ninot",
    "potencia": 30,
    "precision": 100,
@@ -586,7 +586,7 @@
    "texto": "Hace una mueca que paraliza."
   },
   "rayo_confuso": {
-   "nombre": "Cartó pedra",
+   "nombre": "Cartón piedra",
    "tipo": "Ninot",
    "potencia": 0,
    "precision": 100,
@@ -598,7 +598,7 @@
    "texto": "Confunde con figuras de cartón."
   },
   "sombra_vil": {
-   "nombre": "Ombra",
+   "nombre": "Sombra",
    "tipo": "Ninot",
    "potencia": 40,
    "precision": 100,
@@ -609,7 +609,7 @@
    "texto": "Ataca primero desde la sombra."
   },
   "bola_sombra": {
-   "nombre": "Indult",
+   "nombre": "Indulto",
    "tipo": "Ninot",
    "potencia": 80,
    "precision": 100,
@@ -622,7 +622,7 @@
    "texto": "El poder del ninot indultado."
   },
   "mal_de_ojo": {
-   "nombre": "Mal d'ull",
+   "nombre": "Mal de ojo",
    "tipo": "Ninot",
    "potencia": 100,
    "precision": 90,
