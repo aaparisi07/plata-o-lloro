@@ -14,6 +14,7 @@ header p { margin: 0; font-size: 10px; opacity: .75; }
 #game { width: 100%; margin: 0 auto; aspect-ratio: 4 / 3; background: #000; border-radius: 4px; overflow: hidden; }
 #game canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 .pad { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; margin-top: 16px; padding: 0 6px; }
+.pad, .pad * { touch-action: none; } /* sin zoom ni scroll con dos dedos: si no, iOS cancela el primer dedo */
 .dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 2px; }
 .dpad button, .ab button { font: inherit; color: var(--ink); border: 3px solid #000; background: #3d2c66; border-radius: 10px; box-shadow: 0 4px 0 #000; font-size: 14px; touch-action: none; }
 .dpad button.on, .ab button.on { transform: translateY(3px); box-shadow: 0 1px 0 #000; background: #5a4494; }

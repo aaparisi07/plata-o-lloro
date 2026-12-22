@@ -8,13 +8,16 @@ import { marca } from './MinisScene.js';
 
 // Carrera de karts en la explanada de la falla (docs/fase5.md, sección 5.2), vista desde arriba.
 // Antes de correr se hincha el flotador a pulmón (aporrear A 5 s). 3 vueltas y 6 corredores.
-// ◀ ▶ giran, A acelera, B frena y derrapa (o tira el objeto si llevas uno).
+// Pensado para el móvil: el kart acelera solo. ◀ ▶ giran (con algo de ayuda hacia la pista), B frena y,
+// parado, da marcha atrás, y A usa el objeto. Fuera de la pista vas lento pero puedes volver; si pasas 2 s
+// atascado o fuera, Gregor te recoge con el i20 y te deja en la pista (perdiendo un segundo).
 // init({ me, onEnd }) → onEnd({ kind: 'kart', time, pos, win, lines })
 
-const HALF = 17; // medio ancho de la pista
+const HALF = 22; // medio ancho de la pista
 // el circuito, en proporción del hueco (rodea la carpa del centro, con curvas entre las mesas)
-const WAY = [[0.5, 0.9], [0.75, 0.9], [0.9, 0.82], [0.93, 0.62], [0.84, 0.47], [0.93, 0.3], [0.88, 0.12], [0.66, 0.08],
-  [0.5, 0.17], [0.34, 0.08], [0.12, 0.12], [0.07, 0.32], [0.16, 0.5], [0.07, 0.68], [0.12, 0.88], [0.3, 0.92]];
+// (curvas abiertas: las entradas hacia dentro son suaves para que se puedan tomar con el dedo)
+const WAY = [[0.5, 0.9], [0.76, 0.9], [0.89, 0.8], [0.9, 0.62], [0.87, 0.47], [0.9, 0.32], [0.86, 0.15], [0.68, 0.1],
+  [0.5, 0.14], [0.32, 0.1], [0.14, 0.15], [0.1, 0.32], [0.13, 0.47], [0.1, 0.62], [0.11, 0.8], [0.24, 0.9]];
 // colores de cada disfraz: gorra, cuerpo, extra (caparazón o corbata). Se pintan encima del sprite.
 const COSTUME = {
   gregor: { cap: 0xd93b3b, body: 0x3d6fd6 }, alvarito: { cap: 0xffcf3f, body: 0x7a3e9a },
@@ -168,10 +171,10 @@ export default class KartScene extends Phaser.Scene {
     const k = {
       id, x, y, a: ang, v: 0, cont, sprite, ring, cos, idx: this.distTrack(x, y).i, lap: 0, dist: 0,
       inflate: 1, punct: false, spin: 0, slow: 0, turbo: 0, blind: 0, item: null, itemT: 0, done: false, time: 0,
-      ai: i > 0, skill: 0.9 + Math.random() * 0.08, look: 10,
+      ai: i > 0, skill: 0.78 + Math.random() * 0.07, look: 10, stuck: 0, frozen: 0,
     };
     k.dist = this.cum[k.idx] - this.L; // empiezan detrás de la línea
-    if (id === 'felix') k.skill = 0.74; // va lento a propósito
+    if (id === 'felix') k.skill = 0.66; // va lento a propósito
     if (id === 'villa') k.look = 20; // siempre coge atajos
     if (k.ai) k.inflate = 0.85 + Math.random() * 0.15;
     this.drawKart(k);
@@ -258,24 +261,50 @@ export default class KartScene extends Phaser.Scene {
 
   stepKart(k, dt) {
     if (k.done && !k.ai) return;
-    const ins = k.ai ? this.aiInput(k) : { left: input.held.left, right: input.held.right, gas: input.holdA, brake: input.holdB && !k.item };
+    // tú: acelera solo; B frena (y parado, marcha atrás)
+    const ins = k.ai ? this.aiInput(k) : { left: input.held.left, right: input.held.right, gas: !input.holdB, brake: input.holdB };
+    if (k.frozen > 0) { k.frozen -= dt; k.v = 0; this.drawKart(k); return; }
     k.turbo = Math.max(0, k.turbo - dt);
     k.slow = Math.max(0, k.slow - dt);
     k.blind = Math.max(0, k.blind - dt);
     if (k.spin > 0) { k.spin -= dt; k.v *= 0.9; if (k.spin <= 0) k.cont.setAngle(0); }
     else {
       const steer = (ins.right ? 1 : 0) - (ins.left ? 1 : 0);
-      const grip = ins.brake ? 3.6 : 2.6;
-      k.a += steer * grip * Math.min(1, k.v / 35) * dt;
-      let max = this.topSpeed(k);
       const off = this.distTrack(k.x, k.y, k.idx);
       k.idx = off.i;
-      if (off.d > HALF) max *= k.id === 'villa' ? 0.8 : 0.45; // fuera de la pista se va lento (Villa ataja igual)
+      if (k.ai) {
+        const grip = ins.brake ? 3.6 : 2.6;
+        k.a += steer * grip * Math.min(1, k.v / 35) * dt;
+      } else {
+        // giro generoso, también despacio (y al revés si vas marcha atrás)
+        const back = k.v < 0 ? -1 : 1;
+        k.a += steer * back * 2.9 * Math.max(0.6, Math.min(1, Math.abs(k.v) / 30)) * dt;
+        // ayuda: endereza poco a poco hacia la pista (menos si estás girando tú)
+        if (k.v > 5) {
+          const n = this.pts.length;
+          const tgt = this.pts[(k.idx + 9) % n];
+          const diff = Phaser.Math.Angle.Wrap(Math.atan2(tgt.y - k.y, tgt.x - k.x) - k.a);
+          const help = steer ? 0.15 : off.d > HALF * 0.5 ? 1.0 : 0.4;
+          k.a += Phaser.Math.Clamp(diff, -1, 1) * help * dt;
+        }
+      }
+      let max = this.topSpeed(k);
+      const fuera = off.d > HALF;
+      if (fuera) max *= k.id === 'villa' && k.ai ? 0.8 : 0.5; // fuera de la pista se va lento (Villa ataja igual)
       if (k.turbo > 0) k.v = Math.max(k.v, max * 0.9);
-      if (ins.gas) k.v += 80 * dt; else k.v -= 35 * dt;
-      if (ins.brake) k.v -= 110 * dt;
+      if (ins.brake) {
+        if (k.v > 2) k.v -= 120 * dt;
+        else if (!k.ai) k.v = Math.max(-28, k.v - 40 * dt); // marcha atrás
+      } else if (ins.gas) k.v += (k.v < 0 ? 120 : 80) * dt;
+      else k.v -= 35 * dt;
       if (k.v > max) k.v = Math.max(max, k.v - 150 * dt);
-      k.v = Math.max(0, k.v);
+      if (k.ai || !ins.brake) k.v = Math.max(k.ai ? 0 : -28, k.v);
+      // atascado o fuera de pista 2 s: Gregor te recoge con el i20
+      if (!k.ai) {
+        const parado = Math.abs(k.v) < 12 && !ins.brake;
+        k.stuck = fuera || parado ? k.stuck + dt : 0;
+        if (k.stuck >= 2) { this.rescue(k); return; }
+      }
     }
     const nx = k.x + Math.cos(k.a) * k.v * dt, ny = k.y + Math.sin(k.a) * k.v * dt;
     // la carpa, las mesas y los bordes no se pueden atravesar
@@ -285,6 +314,7 @@ export default class KartScene extends Phaser.Scene {
     const out = nx < 4 || nx > W - 4 || ny < 28 || ny > H - 20;
     if (hitCarpa || hitTable || out) {
       if (k.id === 'gregor' && k.ai) { k.a += Math.PI / 2; } // Gregor nunca choca: lo ve venir
+      if (k.ai && k.v < 15) k.a += 0.4; // la IA no se queda clavada contra una mesa
       k.v *= 0.3;
       if (!k.ai) sfx.bump();
     } else { k.x = nx; k.y = ny; }
@@ -306,6 +336,19 @@ export default class KartScene extends Phaser.Scene {
     if (k.ai && k.item) { k.itemT -= dt; if (k.itemT <= 0) this.useItem(k); }
     k.cont.setPosition(Math.round(k.x), Math.round(k.y));
     k.cont.setDepth(10 + k.y / 1000);
+    this.drawKart(k);
+  }
+
+  // te deja en el centro de la pista, mirando hacia delante, y pierdes un segundo
+  rescue(k) {
+    const n = this.pts.length;
+    const p = this.pts[k.idx], q = this.pts[(k.idx + 2) % n];
+    k.x = p.x; k.y = p.y;
+    k.a = Math.atan2(q.y - p.y, q.x - p.x);
+    k.v = 0; k.stuck = 0; k.frozen = 1;
+    k.cont.setPosition(Math.round(k.x), Math.round(k.y));
+    this.flash(k, this.me === 'gregor' ? this.T.rescateGregor : this.T.rescate);
+    sfx.page();
     this.drawKart(k);
   }
 
@@ -345,8 +388,9 @@ export default class KartScene extends Phaser.Scene {
 
   flash(k, text) {
     if (k.ai) return;
-    const t = addText(this, k.x, k.y - 30, text, COLORS.acc).setOrigin(0.5).setDepth(70);
-    this.tweens.add({ targets: t, y: t.y - 12, alpha: 0, duration: 900, onComplete: () => t.destroy() });
+    const t = addText(this, k.x, Math.max(36, k.y - 30), text, COLORS.acc).setOrigin(0.5).setDepth(70).setBackgroundColor('#14101ecc').setPadding(3, 2, 3, 2);
+    t.setX(Phaser.Math.Clamp(k.x, t.width / 2 + 2, W - t.width / 2 - 2));
+    this.tweens.add({ targets: t, y: t.y - 12, alpha: 0, delay: 500, duration: 900, onComplete: () => t.destroy() });
   }
 
   useItem(k) {
@@ -401,7 +445,7 @@ export default class KartScene extends Phaser.Scene {
     }
     if (this.phase === 'race') {
       this.t += dt;
-      if (input.b && this.player.item) this.useItem(this.player);
+      if (input.a && this.player.item) this.useItem(this.player);
       this.karts.forEach((k) => this.stepKart(k, dt));
       this.hazards.forEach((h) => { if (!h.home && (h.gone -= dt) <= 0) h.home = true; });
     }
