@@ -485,7 +485,7 @@ out["mapas"]["paterna"]={"nombre":"paterna","exterior":True,"fondo":"ciudad","fi
     {"x":20,"y":22,"dir":"up","a":"estanco_paterna","ax":5,"ay":7,"dirLlegada":"up"},
     {"x":14,"y":29,"dir":"down","a":"ruta3","ax":6,"ay":0,"dirLlegada":"down"},{"x":15,"y":29,"dir":"down","a":"ruta3","ax":7,"ay":0,"dirLlegada":"down"}],
   "carteles":[{"x":22,"y":12,"texto":"cartelGimFelix"},{"x":23,"y":12,"texto":"cartelGimFelix"},{"x":16,"y":22,"texto":"cartelBar"},{"x":17,"y":22,"texto":"cartelBar"},{"x":24,"y":10,"texto":"cartelTorre"},{"x":25,"y":10,"texto":"cartelTorre"}],
-  "npcs":[{"id":"vecinaPaterna","sprite":"ruta_iaia","retrato":"clase_abuela","x":7,"y":17,"dir":"right","habla":"vecinaPaterna"}]}
+  "npcs":[{"id":"vecinaPaterna","sprite":"ruta_iaia","retrato":"clase_abuela","x":16,"y":17,"dir":"left","habla":"vecinaPaterna"}]}
 out["mapas"]["centro_paterna"]=interior("centro","centro_paterna","paterna",5,22,"centro")
 out["mapas"]["estanco_paterna"]=interior("estanco","estanco_paterna","paterna",20,22,"estanco")
 bar=json.loads(json.dumps(out["mapas"]["casal"])); bar["nombre"]="bar_paterna"
@@ -539,4 +539,258 @@ out["mapas"]["gimnasio_felix"]={"nombre":"gimnasio_felix","fondo":"gym_felix","f
   "entrenadores":[{"id":"dormido_gym","x":12,"y":14,"dir":"left"},{"id":"pijama_gym","x":2,"y":8,"dir":"right"}],
   "inicio":[7,21,"up"]}
 
+# >>> FASE 3
+# =====================================================================================================
+# FASE 3 (docs/aventura-rutas.md, Rutas 4 y 5; aventura-gimnasios.md §3 y §4; aventura-historia.md, acto 2)
+# Ruta 4 (Parque Natural del Turia), Riba-roja y el invernadero de Juan, Ruta 5 (huerta, aeropuerto y polígono
+# de Manises), Mislata con el campo de fútbol y el gimnasio de Ra. Mismas normas: nada a menos de 2 casillas del
+# borde, felpudo y flecha en las puertas.
+# =====================================================================================================
+out["leyenda"].update({
+  "P":{"t":"ruta","f":1,"hierba":"pinar"}, "D":{"t":"ruta","f":1,"hierba":"descampado"}, "F":{"t":"ruta","f":1,"hierba":"campo"}
+})
+out["leyenda"]["_info"]+=" Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json)."
+def suelo(id,x,y,obj,n=1): return {"id":id,"x":x,"y":y,"objeto":obj,"n":n}
+def P2(x,y,dir,a,ax,ay,dl=None,**k):
+    """dos casillas de salida (en horizontal si dir es up/down, en vertical si es left/right)"""
+    d=dl or dir
+    if dir in ('up','down'): return [dict({"x":x,"y":y,"dir":dir,"a":a,"ax":ax,"ay":ay,"dirLlegada":d},**k),dict({"x":x+1,"y":y,"dir":dir,"a":a,"ax":ax+1,"ay":ay,"dirLlegada":d},**k)]
+    return [dict({"x":x,"y":y,"dir":dir,"a":a,"ax":ax,"ay":ay,"dirLlegada":d},**k),dict({"x":x,"y":y+1,"dir":dir,"a":a,"ax":ax,"ay":ay+1,"dirLlegada":d},**k)]
+def calle(g,y,x0,x1):
+    """acera, dos filas de asfalto con raya y acera"""
+    rect(g,x0,y,x1,y,'s'); rect(g,x0,y+1,x1,y+2,'a'); rect(g,x0,y+3,x1,y+3,'s')
+    for x in range(x0,x1+1):
+        if x%3==0: g[y+2][x]='l'
+
+# ---------- PATERNA: salida al oeste (Ruta 4) por la calle de arriba ----------
+pa=out["mapas"]["paterna"]; f=[list(r) for r in pa["filas"]]
+f[13][0]='a'; f[14][0]='a'; pa["filas"]=filas(f)
+pa["puertas"]+=P2(0,13,"left","ruta4",47,9)
+
+# ---------- RUTA 4 48x16: el Parque Natural del Turia (de Paterna, a la derecha, a Riba-roja) ----------
+W,H=48,16
+g=lienzo(W,H); borde(g,{(0,9),(0,10),(W-1,9),(W-1,10)})
+rect(g,1,2,W-2,5,'~')                       # el río
+rect(g,20,3,23,4,',')                       # la isla (sin barca no se llega)
+rect(g,1,9,W-1,10,'.')                      # la senda
+rect(g,44,6,45,8,'='); rect(g,44,11,45,14,'=')   # la acequia que baja al río (pasarela por encima de la senda)
+rect(g,33,6,40,7,'"'); rect(g,3,6,9,7,'"'); rect(g,24,6,28,7,'"')            # hierba de la orilla
+rect(g,13,12,18,13,'P'); rect(g,36,12,41,13,'P')                             # pinar
+rect(g,22,12,30,13,'h')                                                       # huerta
+for x in range(22,31):
+    if x not in (25,26): g[11][x]='|'
+ruta4=filas(g)
+out["mapas"]["ruta4"]={"nombre":"ruta4","exterior":True,"fondo":"huerta","filas":ruta4,
+  "objetos":[
+    X("exterior/pantalan",11,6,solido=False,suelo=True), X("exterior/pantalan",30,6,solido=False,suelo=True),
+    X("exterior/pasos_rio",15,5,solido=False,suelo=True), X("exterior/orilla",40,6,solido=False,suelo=True),
+    X("exterior/carrizo",2,8,1), X("exterior/carrizo",10,7,1), X("exterior/carrizo",29,7,1), X("exterior/carrizo",41,7,1), X("exterior/carrizo",21,4,1),
+    X("exterior/alamo",19,7,1), X("exterior/alamo",31,8,1), X("exterior/sauce",14,8,1), X("exterior/sauce",42,8,1), X("exterior/sauce",21,8,1),
+    X("exterior/pasarela_acequia",43,10,solido=False,suelo=True),
+    X("exterior/pino",11,13,1), X("exterior/pino",33,13,1), X("exterior/pino",2,13,1), X("exterior/alamo",8,13,1),
+    X("exterior/lechugas",22,13,1,cols=3), X("exterior/alcachofas",27,13,1),
+    X("exterior/cartel",42,11,1,id="cartelRuta4")],
+  "suelo":[suelo("r4_horchata1",35,7,"horchata"),suelo("r4_horchata2",16,12,"horchata"),suelo("r4_bunyol",29,12,"bunyol"),
+           suelo("r4_taronja1",4,6,"taronja"),suelo("r4_taronja2",40,13,"taronja"),suelo("r4_coca",22,3,"coca_llanda")],
+  "puertas":P2(W-1,9,"right","paterna",0,13)+P2(0,9,"left","ribaroja",31,17),
+  "carteles":[{"x":42,"y":11,"texto":"cartelRuta4"}],
+  "entrenadores":[{"id":"runner_r4a","x":38,"y":8,"dir":"down"},{"id":"runner_r4b","x":32,"y":11,"dir":"up"},
+                  {"id":"labrador_r4","x":25,"y":12,"dir":"up"},{"id":"pescador_r4","x":12,"y":8,"dir":"down"},
+                  {"id":"labradora_r4","x":6,"y":11,"dir":"up"}],
+  "cruce":{"desde":[W-1,9],"hasta":[0,9]}}
+
+# ---------- RIBA-ROJA 32x33: el castillo en lo alto, la calle, el invernadero de Juan y la noria ----------
+W,H=32,33
+g=lienzo(W,H); borde(g,{(W-1,17),(W-1,18),(14,H-1),(15,H-1)})
+rect(g,10,2,23,8,'p')                                  # el alto del castillo
+rect(g,18,9,19,15,'p')                                 # la cuesta
+calle(g,16,1,W-1)
+rect(g,13,20,13,H-1,'s'); rect(g,16,20,16,H-1,'s'); rect(g,14,20,15,H-1,'a')
+rect(g,1,26,12,26,'s'); rect(g,17,26,W-2,26,'s')
+rect(g,2,29,7,30,'=')                                  # la acequia de la noria
+for (x,y) in [(3,3),(27,4),(6,10),(25,2),(5,22),(21,22),(27,29)]: g[y][x]='*'
+rr=filas(g)
+out["mapas"]["ribaroja"]={"nombre":"ribaroja","exterior":True,"fondo":"huerta","filas":rr,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(4,3),(26,4),(7,10),(4,22),(22,22)]],
+  "objetos":[
+    X("exterior/castillo",14,6,3), X("exterior/muro_piedra",10,8,1), X("exterior/muro_piedra",13,8,1), X("exterior/muro_piedra",20,8,1),
+    X("exterior/olivo",10,5,1), X("exterior/olivo",21,5,1), X("exterior/cipres",12,3,1,cols=1),
+    X("edificios/historia/centro_curacion",2,15,5), X("edificios/estanco",9,15,4),
+    X("edificios/historia/gimnasio_juan",21,15,5),
+    X("exterior/alqueria",2,25,4,dx=8), X("exterior/casa_amarilla",19,25,4), X("exterior/casa_blanca",24,25,4),
+    X("exterior/noria",8,30,2), X("exterior/naranjo",19,29,1), X("exterior/naranjo",24,29,1), X("exterior/naranjo_peq",10,23,1),
+    X("objetos/farola",17,16), X("objetos/banco",22,20), X("exterior/cartel",17,20,1,id="cartelRibaroja"), X("exterior/cartel",20,15,1,id="cartelGimJuan")],
+  "puertas":[
+    {"x":5,"y":16,"dir":"up","a":"centro_ribaroja","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":11,"y":16,"dir":"up","a":"estanco_ribaroja","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":25,"y":16,"dir":"up","a":"gimnasio_juan","ax":7,"ay":27,"dirLlegada":"up"},
+    {"x":4,"y":26,"dir":"up","a":"chalet_juan","ax":4,"ay":6,"dirLlegada":"up"},
+    {"x":21,"y":26,"dir":"up","cerrada":True},{"x":26,"y":26,"dir":"up","cerrada":True}]
+    +P2(W-1,17,"right","ruta4",0,9)+P2(14,H-1,"down","ruta5",6,0),
+  "carteles":[{"x":17,"y":20,"texto":"cartelRibaroja"},{"x":20,"y":15,"texto":"cartelGimJuan"},{"x":15,"y":6,"texto":"cartelCastillo"},{"x":16,"y":6,"texto":"cartelCastillo"},{"x":17,"y":6,"texto":"cartelCastillo"}],
+  "npcs":[{"id":"vecinoRiba","sprite":"clase_labrador","retrato":"clase_labrador","x":11,"y":21,"dir":"down","habla":"vecinoRiba"},
+          {"id":"iaiaRiba","sprite":"ruta_iaia","retrato":"clase_abuela","x":21,"y":7,"dir":"left","habla":"iaiaRiba"}]}
+out["mapas"]["centro_ribaroja"]=interior("centro","centro_ribaroja","ribaroja",5,16,"centro")
+out["mapas"]["estanco_ribaroja"]=interior("estanco","estanco_ribaroja","ribaroja",11,16,"estanco")
+ch=json.loads(json.dumps(out["mapas"]["casa"])); ch["nombre"]="chalet_juan"; ch.pop("inicio",None)
+for p in ch["puertas"]: p.update({"a":"ribaroja","ax":4,"ay":26})
+ch["npcs"]=[{"id":"isa","sprite":"cameo_isa","retrato":"cameo_isa","color":"#e07ab0","x":6,"y":3,"dir":"down","habla":"isa"}]
+out["mapas"]["chalet_juan"]=ch
+
+# ---------- GIMNASIO DE JUAN 15x29: "El interrogatorio" (invernadero de 3 salas) ----------
+# De abajo arriba: sala 1 (entrada), puerta con pregunta, sala 2, puerta, sala 3, puerta, Juan.
+# En cada sala, una pizarra con el plan de una quedada; al pisar la casilla delante de la puerta, Juan pregunta por
+# el altavoz. Las mangueras riegan una fila entera a ritmo fijo: si te pillan, vuelves al principio de la sala.
+gj=chk([
+"VVVVVVVVVVVVVVV",
+"VVVVVVVVVVVVVVV",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"VVVVVVVpVVVVVVV",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"VVVVVVVpVVVVVVV",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"VVVVVVVpVVVVVVV",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"V,,,,,,,,,,,,,V",
+"VVVVVVVEEVVVVVV"])
+out["mapas"]["gimnasio_juan"]={"nombre":"gimnasio_juan","fondo":"gym_juan","filas":gj,"verde":True,
+  "objetos":[
+    O("juan_puerta",7,6,id="puertaJuan3"), O("juan_puerta",7,13,id="puertaJuan2"), O("juan_puerta",7,20,id="puertaJuan1"),
+    O("juan_altavoz",9,6), O("juan_altavoz",9,13), O("juan_altavoz",9,20),
+    O("juan_pizarra",3,13,id="pizarra2"), O("juan_pizarra",3,20,id="pizarra1"), O("juan_pizarra",3,6,id="pizarra3"),
+    O("juan_bancal_lechugas",2,26,[2,26,3,26]), O("juan_bancal_alcachofas",11,26,[11,26,12,26]), O("juan_macetas",2,22,[2,22,2,22]),
+    O("juan_regadera",12,22,[12,22,12,22]), O("juan_carretilla",11,17,[11,17,12,17]), O("juan_bancal_lechugas",2,17,[2,17,3,17]),
+    O("juan_banco",11,8,[11,8,12,8]), O("juan_futbolin",2,9,[2,9,3,9]), O("juan_naranjo",2,3,[2,3,2,3]), O("juan_naranjo",12,3,[12,3,12,3]),
+    O("juan_bancal_alcachofas",11,15,[11,15,12,15]), O("juan_macetas",12,10,[12,10,12,10])],
+  "cerrojos":[{"x":7,"y":20,"flag":"juan_p1"},{"x":7,"y":13,"flag":"juan_p2"},{"x":7,"y":6,"flag":"juan_p3"}],
+  "preguntas":[{"x":7,"y":21,"sala":1},{"x":7,"y":14,"sala":2},{"x":7,"y":7,"sala":3}],
+  "salas":[{"desde":21,"hasta":27,"inicio":[7,27,"up"]},{"desde":14,"hasta":19,"inicio":[7,19,"up"]},{"desde":7,"hasta":12,"inicio":[7,12,"up"]}],
+  "mangueras":[
+    {"x":1,"fila":24,"dir":"right","ms":2600,"on":1100,"fase":0},
+    {"x":13,"fila":17,"dir":"left","ms":2400,"on":1000,"fase":600},{"x":1,"fila":16,"dir":"right","ms":2400,"on":1000,"fase":1800},
+    {"x":13,"fila":11,"dir":"left","ms":2200,"on":950,"fase":0},{"x":1,"fila":9,"dir":"right","ms":2200,"on":950,"fase":1100}],
+  "carteles":[{"x":3,"y":20,"texto":"pizarraJuan1"},{"x":4,"y":20,"texto":"pizarraJuan1"},{"x":3,"y":13,"texto":"pizarraJuan2"},{"x":4,"y":13,"texto":"pizarraJuan2"},
+              {"x":3,"y":6,"texto":"pizarraJuan3"},{"x":4,"y":6,"texto":"pizarraJuan3"}],
+  "puertas":[{"x":7,"y":28,"dir":"down","a":"ribaroja","ax":25,"ay":16,"dirLlegada":"down"},{"x":8,"y":28,"dir":"down","a":"ribaroja","ax":25,"ay":16,"dirLlegada":"down"}],
+  "npcs":[{"id":"juanLider","sprite":"lider_juan","retrato":"lider_juan","color":"#3fae4a","x":7,"y":3,"dir":"down","accion":"juanLider"}],
+  "entrenadores":[{"id":"labrador_juan","x":11,"y":23,"dir":"left"},{"id":"labradora_juan","x":3,"y":15,"dir":"right"},{"id":"futbolin_juan","x":11,"y":10,"dir":"left"}],
+  "inicio":[7,27,"up"]}
+
+# ---------- RUTA 5 40x24 (en L): huerta, la valla del aeropuerto y el polígono de Manises ----------
+W,H=40,24
+g=lienzo(W,H); borde(g,{(6,0),(7,0),(W-1,15),(W-1,16)})
+for y in range(1,11):
+    for x in range(14,W-1): g[y][x]='L' if y>=10 else ','
+rect(g,6,0,7,16,'.'); rect(g,6,15,W-1,16,'.')
+rect(g,2,4,4,11,'"'); rect(g,9,6,12,12,'"'); rect(g,2,18,5,21,'"')     # huerta
+rect(g,24,18,33,21,'D')                                                 # descampado del polígono
+rect(g,14,21,22,21,'L'); rect(g,30,11,31,14,'L')
+for x in range(14,W-1):
+    if x not in (30,31): g[11][x]='|'                                   # la valla del aeropuerto
+for y in range(1,11): g[y][14]='|'
+rect(g,34,12,37,13,'F')                                                 # el césped junto al campo de Mislata
+r5=filas(g)
+out["mapas"]["ruta5"]={"nombre":"ruta5","exterior":True,"fondo":"huerta","filas":r5,"aviones":{"y":3,"cada":14000},
+  "objetos":[
+    X("edificios/historia/aeropuerto",25,9,3), X("exterior/nave_peq",16,9,2), X("exterior/contenedor",21,9,1), X("exterior/cajas",22,7,1),
+    X("exterior/puerta_valla",30,11,solido=False,suelo=True),
+    X("exterior/taller_ceramica",15,20,3), X("exterior/jarrones",20,20,1), X("exterior/plato_ceramica",21,18,1,cols=1), X("exterior/macetas",19,18,1,cols=1),
+    X("exterior/palets",35,20,1), X("exterior/escombros",25,22,solido=False,suelo=True), X("exterior/bidon",34,18,1,cols=1), X("exterior/farola_poligono",23,14,1,cols=1),
+    X("exterior/naranjo",9,4,1), X("exterior/naranjo",2,15,1), X("exterior/lechugas",8,19,1,cols=3), X("exterior/alcachofas",8,21,1),
+    X("exterior/olivo",10,2,1),
+    X("exterior/cartel",8,2,1,id="cartelRuta5"), X("exterior/cartel",28,13,1,id="cartelAeropuerto")],
+  "suelo":[suelo("r5_llimona",3,20,"llimona"),suelo("r5_cremaet",32,20,"cremaet"),suelo("r5_taronja1",11,12,"taronja"),
+           suelo("r5_taronja2",3,5,"taronja"),suelo("r5_taronja3",36,12,"taronja")],
+  "puertas":P2(6,0,"up","ribaroja",14,31)+P2(W-1,15,"right","mislata",0,16)+[
+    {"x":17,"y":21,"dir":"up","a":"taller_ceramica","ax":4,"ay":6,"dirLlegada":"up"},
+    {"x":30,"y":10,"dir":"up","a":"aeropuerto","ax":7,"ay":10,"dirLlegada":"up","medallas":5,"cerrada_hasta":"aeropuertoCerrado"},
+    {"x":31,"y":10,"dir":"up","a":"aeropuerto","ax":8,"ay":10,"dirLlegada":"up","medallas":5,"cerrada_hasta":"aeropuertoCerrado"}],
+  "carteles":[{"x":8,"y":2,"texto":"cartelRuta5"},{"x":28,"y":13,"texto":"cartelAeropuerto"}],
+  "entrenadores":[{"id":"abuela_r5","x":10,"y":5,"dir":"left"},
+                  {"id":"labrador_r5","x":3,"y":13,"dir":"right"},{"id":"estudiante_r5","x":22,"y":13,"dir":"down"},
+                  {"id":"futbolista_r5a","x":33,"y":13,"dir":"down"},{"id":"futbolista_r5b","x":37,"y":18,"dir":"up"}],
+  "cruce":{"desde":[6,0],"hasta":[W-1,15]}}
+tc=json.loads(json.dumps(out["mapas"]["casa"])); tc["nombre"]="taller_ceramica"; tc.pop("inicio",None)
+for p in tc["puertas"]: p.update({"a":"ruta5","ax":17,"ay":21})
+tc["objetos"]=[o for o in tc["objetos"] if "felpudo" in o["img"]]+[
+  {"img":"exterior/jarrones","col":1,"fila":3,"s":[1,3,3,3]},{"img":"exterior/plato_ceramica","col":5,"fila":2,"s":[5,2,5,2]},
+  {"img":"exterior/macetas","col":8,"fila":3,"s":[8,3,8,3]},{"img":"exterior/jarrones","col":7,"fila":6,"s":[7,6,9,6]}]
+tc["npcs"]=[{"id":"ceramista","sprite":"ruta_madre","retrato":"clase_abuela","x":5,"y":4,"dir":"down","habla":"ceramista"}]
+out["mapas"]["taller_ceramica"]=tc
+
+# ---------- MISLATA 30x26: el campo de fútbol, el centro, el estanco y el gimnasio de Ra ----------
+W,H=30,26
+g=lienzo(W,H); borde(g,{(0,15),(0,16),(14,H-1),(15,H-1)})
+calle(g,14,0,W-2)
+rect(g,13,18,13,H-1,'s'); rect(g,16,18,16,H-1,'s'); rect(g,14,18,15,H-1,'a')
+rect(g,2,19,11,23,',')                                  # el campo (césped)
+for x in range(2,12): g[21][x]=','
+rect(g,17,22,W-2,22,'s')
+for (x,y) in [(4,3),(12,2),(24,3),(20,20),(26,20)]: g[y][x]='*'
+mis=filas(g)
+out["mapas"]["mislata"]={"nombre":"mislata","exterior":True,"fondo":"ciudad","filas":mis,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(5,3),(13,2),(23,3)]],
+  "objetos":[
+    X("edificios/historia/centro_curacion",2,13,5), X("edificios/estanco",10,13,4), X("edificios/historia/gimnasio_ra",19,13,5),
+    {"img":"interiores/ra_porteria_peq","col":2,"fila":20,"s":[2,20,3,20]},
+    {"img":"interiores/ra_porteria_peq","col":10,"fila":20,"s":[10,20,11,20]},
+    {"img":"interiores/ra_grada","col":5,"fila":18,"s":[5,18,7,18]},{"img":"interiores/ra_grada","col":2,"fila":18,"s":[2,18,4,18]},
+    {"img":"interiores/ra_banderin","col":2,"fila":23}, {"img":"interiores/ra_banderin","col":11,"fila":23},
+    {"img":"interiores/ra_balon","col":7,"fila":21,"suelo":True},
+    X("exterior/casa_azul",18,21,4), X("exterior/casa_ladrillo",23,21,4),
+    X("objetos/farola",17,14), X("objetos/papelera",17,18), X("exterior/cartel",27,13,1,id="cartelGimRa"), X("exterior/cartel",12,18,1,id="cartelCampo")],
+  "puertas":[
+    {"x":5,"y":14,"dir":"up","a":"centro_mislata","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":12,"y":14,"dir":"up","a":"estanco_mislata","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":23,"y":14,"dir":"up","a":"gimnasio_ra","ax":7,"ay":19,"dirLlegada":"up"},
+    {"x":20,"y":22,"dir":"up","cerrada":True},{"x":25,"y":22,"dir":"up","cerrada":True}]
+    +P2(0,15,"left","ruta5",39,15)+P2(14,H-1,"down","ruta6",7,0,proximament=True),
+  "carteles":[{"x":27,"y":13,"texto":"cartelGimRa"},{"x":12,"y":18,"texto":"cartelCampo"}],
+  "npcs":[{"id":"marta","sprite":"cameo_marta","retrato":"cameo_marta","color":"#d06a3a","x":9,"y":18,"dir":"down","accion":"marta"},
+          {"id":"vecinoMislata","sprite":"ruta_xiquet","retrato":"clase_chaval","x":20,"y":17,"dir":"up","habla":"vecinoMislata"}],
+  "eventos":[{"x":14,"y":20,"medalla":"xiulet","si_no":"fredy4","accion":"fredy","id":"fredy4"},{"x":15,"y":20,"medalla":"xiulet","si_no":"fredy4","accion":"fredy","id":"fredy4"}],
+  "fredy":{"x":9,"y":21}}
+out["mapas"]["centro_mislata"]=interior("centro","centro_mislata","mislata",5,14,"centro")
+out["mapas"]["estanco_mislata"]=interior("estanco","estanco_mislata","mislata",12,14,"estanco")
+
+# ---------- GIMNASIO DE RA 15x21: "Gana a los benjamines" (campo cubierto) ----------
+gr=["OOOOOOOOOOOOOOO","OOOOOOOOOOOOOOO"]+["O,,,,,,,,,,,,,O" for _ in range(17)]+["O,,,,,,,,,,,,,O","OOOOOOOEEOOOOOO"]
+gr=chk(gr)
+out["mapas"]["gimnasio_ra"]={"nombre":"gimnasio_ra","fondo":"gym_ra","filas":gr,
+  "objetos":[
+    O("ra_porteria",6,3,[6,3,8,3]), O("ra_marcador",3,1), O("ra_foco",13,4,[13,4,13,4]), O("ra_foco",1,4,[1,4,1,4]),
+    O("ra_pizarra",10,1), O("ra_banquillo",11,17,[11,17,13,17]), O("ra_saco_balones",2,17,[2,17,2,17]), O("ra_botellas",3,17,[3,17,3,17]),
+    O("ra_conos",5,12,suelo=True), O("ra_conos",9,12,suelo=True), O("ra_banderin",1,10,[1,10,1,10]), O("ra_banderin",13,10,[13,10,13,10]),
+    O("ra_balon",7,7,suelo=True)],
+  "puertas":[{"x":7,"y":20,"dir":"down","a":"mislata","ax":23,"ay":14,"dirLlegada":"down"},{"x":8,"y":20,"dir":"down","a":"mislata","ax":23,"ay":14,"dirLlegada":"down"}],
+  "carteles":[{"x":10,"y":1,"texto":"pizarraRa"},{"x":11,"y":1,"texto":"pizarraRa"}],
+  "npcs":[{"id":"raLider","sprite":"lider_ra","retrato":"lider_ra","color":"#d0453a","x":10,"y":6,"dir":"left","accion":"raLider"}],
+  "entrenadores":[{"id":"benjamin_delantero","x":7,"y":13,"dir":"down"},{"id":"benjamin_defensa","x":4,"y":10,"dir":"down"},
+                  {"id":"benjamin_portero","x":7,"y":4,"dir":"down"}],
+  "penalti":{"x":7,"y":7},
+  "inicio":[7,19,"up"]}
+# <<< FASE 3
+# >>> FASE 4
+# <<< FASE 4
+# hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
+import os
+out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))
 json.dump(out,open('src/data/historia/mapas_aventura.json','w'),ensure_ascii=False,indent=1)

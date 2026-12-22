@@ -47,11 +47,16 @@ export function preloadAventura(scene) {
   }
   // las cabezas del chat del grupo salen de sus hojas de mapa
   for (const p of Object.values(AV.grupo.personas)) if (p.sprite && !SHEETS.includes(p.sprite)) once(`av_${p.sprite}`, () => L.spritesheet(`av_${p.sprite}`, `sprites/personajes32/${p.sprite}.png`, { frameWidth: 32, frameHeight: 32 }));
-  for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  // (mapas_aventura.json > sprites32: las hojas de 32 que hay; las demás, directamente la de 16×32, sin pedir la otra)
+  const hay32 = new Set(AV.mapas.sprites32 || []);
+  for (const id of SHEETS) {
+    if (hay32.size && !hay32.has(id)) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 16, frameHeight: 32 }));
+    else once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  }
   for (const id of BICIS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   // lo que se pinta encima de algunas casillas (alfombras del gimnasio de Félix...)
   for (const c of Object.values(AV.mapas.leyenda)) if (c.sobre) once(c.sobre, () => L.image(c.sobre, `${c.sobre}.png`));
-  for (const k of ['exterior/roca_empujable', 'interiores/felix_burbuja', 'objetos/items/valenbisi']) once(k, () => L.image(k, `${k}.png`));
+  for (const k of ['exterior/roca_empujable', 'interiores/felix_burbuja', 'objetos/items/valenbisi', 'interiores/juan_aspersor', 'interiores/juan_aspersor_on', 'interiores/ra_porteria', 'interiores/ra_balon']) once(k, () => L.image(k, `${k}.png`));
   for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
   for (const f of Object.values(AV.fondos.fondos)) once(f.png, () => L.image(f.png, f.png));
@@ -68,7 +73,7 @@ export function preloadAventura(scene) {
   for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
   preloadAvAudio(scene); // jingles y efectos; los temas se bajan por detrás después del título
   for (const o of Object.values(AV.reglas.objetos)) {
-    once(o.icono, () => L.image(o.icono, `${o.icono}.png`));
+    if (!o.icono.startsWith('av_')) once(o.icono, () => L.image(o.icono, `${o.icono}.png`)); // av_*: se dibujan en el juego
     if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
   }
   preloadKit(scene);

@@ -109,12 +109,46 @@
         "centro": "centro_paterna"
       }
     },
+    "ruta4": {
+      "nombre": "Ruta 4",
+      "x": 80,
+      "y": 60,
+      "icono": "ruta",
+      "mapas": [
+        "ruta4"
+      ],
+      "texto": "El Parque Natural del Turia: senda junto al río, pasarelas y huerta."
+    },
     "ribaroja": {
       "nombre": "Riba-roja",
       "x": 44,
       "y": 68,
       "icono": "gimnasio",
-      "mapas": []
+      "mapas": [
+        "ribaroja",
+        "centro_ribaroja",
+        "estanco_ribaroja",
+        "chalet_juan",
+        "gimnasio_juan"
+      ],
+      "metro": {
+        "mapa": "ribaroja",
+        "x": 5,
+        "y": 17,
+        "dir": "down",
+        "centro": "centro_ribaroja"
+      }
+    },
+    "ruta5": {
+      "nombre": "Ruta 5",
+      "x": 60,
+      "y": 92,
+      "icono": "ruta",
+      "mapas": [
+        "ruta5",
+        "taller_ceramica"
+      ],
+      "texto": "Huerta, la valla del aeropuerto y el polígono de Manises."
     },
     "manises": {
       "nombre": "Manises",
@@ -128,7 +162,19 @@
       "x": 148,
       "y": 100,
       "icono": "gimnasio",
-      "mapas": []
+      "mapas": [
+        "mislata",
+        "centro_mislata",
+        "estanco_mislata",
+        "gimnasio_ra"
+      ],
+      "metro": {
+        "mapa": "mislata",
+        "x": 5,
+        "y": 15,
+        "dir": "down",
+        "centro": "centro_mislata"
+      }
     },
     "torrent": {
       "nombre": "Torrent",
