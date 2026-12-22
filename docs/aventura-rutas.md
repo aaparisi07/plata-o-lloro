@@ -61,7 +61,7 @@ Pinar y barrancos, campus universitario al principio. Entrada a las **cuevas de 
 ## RUTA 4 — Paterna → Riba-roja (nv 16–21) · 48×16 (horizontal)
 El **Parque Natural del Turia**: senda junto al río, con pasarelas de madera y huerta en los bordes.
 - **Hierba:** orilla: zona `huerta` nv 16–20 + Granoteta · pinar: Caragol y Abelleta.
-- **Agua:** el río (sin barca todavía). Con la Canya (más tarde) se pesca: Sardineta? no → **Anguileta salvaje NO**; se pesca Granoteta y Musclet.
+- **Agua:** el río (sin barca todavía). Con la Canya (más tarde) se pescan Granoteta y Musclet. Los iniciales (Anguileta, etc.) nunca salen salvajes.
 - **Entrenadores:** Runner ×2 (Pilotet 17 · Mosquit 17, Colomet 18) · Labrador (Carxofeta 18, Caragol 18) · Pescador (Granoteta 19, Musclet 19) · Labradora (Taronjeta 20, Abelleta 20).
 - **Objetos:** Horchata ×2 · Bunyol · Taronja ×2 · en una isla del río (solo con barca): Coca de llanda.
 
