@@ -18,3 +18,7 @@ Los PNG listos para el juego están en `public/assets/edificios/`.
 | estanco.png | 143×83 | Estanco "TABACOS" (rojo, con la T) y al lado Humonnos (amarillo, con el mono). Motos aparcadas y farola. |
 | friends.png | 143×92 | Fachada verde, letrero amarillo "FRIEND'S" en rojo, torre de cerveza, persiana con grafiti, terraza blanca y palmera. |
 | club_birra.png | 143×92 | El Club de la Birra (sustituye al Hookah en el Cedro). Fachada negra con triángulos, letrero "CLUB DE LA BIRRA" con letras estrechas, sillas azules. |
+| chalet_casa.png | 112×110 | Casa del chalet de Juan, vista desde el jardín (para la zona 1, que se recorre por dentro de la parcela). |
+
+## Tiles (16×16) — `public/assets/tiles/chalet_tiles.png`
+Generados con `tiles.py`. Índices de izquierda a derecha: 0-2 césped (3 variantes), 3 baldosa terracota, 4 borde de piedra (piscina/caminos), 5 muro blanco.
