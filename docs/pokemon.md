@@ -19,7 +19,7 @@ Juego tipo Pokémon dentro del modo historia. **Todo es inventado:** ningún nom
 ## 3. Gimnasios (8)
 | # | Líder | Sitio | Tipo | Manía |
 |---|---|---|---|---|
-| 1 | Cis | Marxalenes | Competición (Lucha) | Te reta al truc antes del combate |
+| 1 | Marz | Marxalenes | Ninot | "Tú no me has visto": gimnasio a oscuras, aparece y desaparece |
 | 2 | Joseja | Torrent | Normal | Hay que encontrarlo: se esconde por el pueblo |
 | 3 | Juan | Riba-roja (el chalet) | Huerta | Te pregunta de todo antes de combatir |
 | 4 | Gregor | Puerto / El Saler | Agua | Peces que nunca pesca |
@@ -31,9 +31,10 @@ Juego tipo Pokémon dentro del modo historia. **Todo es inventado:** ningún nom
 El orden es una propuesta; se ajusta al montar el mapa.
 
 ## 4. La Liga (Ciudad de las Artes y las Ciencias)
-- **Alto Mando (5):** Erika (Ninot), Sonia (Petardo), Claudia (Agua), Sandra (Bicho) e Irene (Volador).
+- **Alto Mando (5):** Erika (Fuego, la cremà), Sonia (Petardo), Claudia (Agua), Sandra (Bicho) e Irene (Volador).
 - **Campeón:** Alex (equipo mixto).
-- **Marz:** jefe secreto después de la Liga ("Tú no me has visto").
+- **Cis:** enfermero del centro de curación de bichos (pijama turquesa). No es un hospital real ni se habla de enfermedades.
+- **Jefe secreto después de la Liga:** hueco libre (antes era Marz).
 
 ## 4b. La banda de villanos: Team Visto
 - **Líder: Javi.** Nunca contesta, aparece a las 23:30 sin avisar y te deja en visto. Su banda roba bichos y los esconde.
