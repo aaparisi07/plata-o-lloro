@@ -275,3 +275,13 @@ def fallero(g,d):
         for (x,y) in [(4,16),(5,17),(11,16),(10,17)]: g[y][x]='q'
     elif d=='up':
         for x in range(4,12): g[16][x]='q'
+
+def lunares(g,d):
+    for y in range(16,23):
+        for x in range(16):
+            if g[y][x] in 'Tt' and y%2==1 and (x+(y//2)*2)%4==0: g[y][x]='w'
+def puntas_claras(g,d):
+    """Melena con mechas: las puntas más claras."""
+    for y in range(14,20):
+        for x in range(16):
+            if g[y][x]=='H': g[y][x]='l'
