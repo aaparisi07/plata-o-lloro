@@ -99,3 +99,11 @@ Con las habilidades, la **Fumarada** del Fumet (baja tu precisión al salir) dej
 
 Con 6 combates de farmeo: Brasilla 97% (nv 10,4), Anguileta 95% (nv 10,3), Xufeta 77% (nv 9,6). Fredy 2: 88 / 95 / 88%.
 El guía de la entrada sigue dando la pista (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
+
+### 10.x Interfaz con el kit gráfico (pendientes-code.md, bloque "Para usar ya en la fase 1")
+- `src/scenes/aventura/kit.js` carga y monta todo el kit: `kbox` (caja_dialogo / caja_menu en 9-slice), `kcursor`, `ksiguiente`, iconos de tipo (`tipoKey`) y de estado, barras, `cover` para los fondos de escena y `kitTactil` (cruceta y botones A/B del kit en móvil, solo en la Aventura).
+- Título nuevo (titulo/) e intro con la premisa sobre intro_casal e intro_plaza (`ui_aventura.json` → `intro.premisa`).
+- Combate: paneles panel_rival / panel_jugador con iconos de estado, menú de ataques con icono de tipo, efectos de efectos/ (proyectil para fuego, agua y petardo; curar, subir_stat y bajar_stat), lanzamiento del prota al empezar, captura con la Taronja (vuelo, se abre, tiembla 1-3 veces, éxito o falla), franja VS antes de Fredy y Marz (`"vs": "lider"` en entrenadores_aventura.json) y evolucion_fondo en la evolución.
+- Mapa: emote de exclamación cuando te ve un entrenador, hierba al pisar, puerta al entrar en edificios, objetos brillando en el suelo (`suelo` en mapas_aventura.py; se cogen una vez), máquina de curar en el mostrador de Cis (se llena con una Taronja por bicho) y flores (`animados`).
+- Menú de pausa = el móvil con apps (equipo, Bichodex, mochila, mapa, carnet, ajustes). Mapa del móvil con los iconos de ui/mapa sobre mapa_valencia (`src/data/historia/mapa_movil.json`; los sitios visitados se guardan en `lugares`). Carnet de fallero con foto, medallas y tiempo.
+- Mochila con su dibujo y 4 pestañas (curar, Taronjas, clave, medallas con el estuche); tienda con tienda_fondo.
