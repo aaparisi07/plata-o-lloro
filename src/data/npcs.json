@@ -122,8 +122,7 @@
       "kind": "talk",
       "lines": [["BORJA", "¿Quieres cositas? Tengo cositas para ti."]],
       "minis": ["futbolin"],
-      "venue": "falla",
-      "scale": 1.5
+      "venue": "falla"
     },
     {
       "id": "sam",

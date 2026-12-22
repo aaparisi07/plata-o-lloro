@@ -33,7 +33,7 @@ const DIR_OF = (a) => {
   if (d < (5 * Math.PI) / 4) return 'left';
   return 'up';
 };
-const FRAME = { down: 1, left: 4, right: 7, up: 10 };
+const FRAME = { down: 0, left: 3, right: 6, up: 9 }; // quieto en cada dirección
 
 export default class KartScene extends Phaser.Scene {
   constructor() { super('Kart'); }

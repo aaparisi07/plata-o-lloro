@@ -412,7 +412,7 @@ export default class PhoneScene extends Phaser.Scene {
       g.fillStyle(have ? 0x2e5a3a : 0x161e24).fillRect(x + 2, y + 2, sw - 4, sh - 4);
       this.content.add(g);
       if (hasSprite(c.id)) {
-        const sp = this.add.sprite(x + sw / 2, y + sh - 3, `${c.id}_mapa`, 1).setOrigin(0.5, 1);
+        const sp = this.add.sprite(x + sw / 2, y + sh - 3, `${c.id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
         if (!have) sp.setTintFill(0x3a3550);
         this.content.add(sp);
       } else {

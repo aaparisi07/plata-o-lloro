@@ -7,7 +7,7 @@ import { state, clock, pendingMissions, missionList, parseClock, addMinutes, add
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
 import { createZone, walkableIn, zoneWidth, frameZone, TILE } from '../systems/map.js';
-import { standFrame } from './BootScene.js';
+import { standFrame, cartFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -30,6 +30,8 @@ export default class WorldScene extends Phaser.Scene {
     this.params = params || {};
     this.busy = false;
     this.walk = null; // paso en curso
+    this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
+    this.groupCart = null;
   }
 
   create() {
@@ -128,7 +130,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   buildNpcs() {
-    this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); });
+    this.npcs.forEach((n) => { n.sprite.destroy(); n.chair?.destroy(); n.mark?.destroy(); n.cart?.destroy(); });
     (this.absentMarks || []).forEach((m) => m.destroy());
     this.absentMarks = this.absentList().map((n) => addText(this, footX(n.x), n.y * TILE - 2, n.from, COLORS.soft)
       .setOrigin(0.5, 0).setDepth(footY(n.y) - 1).setAlpha(0.8));
@@ -137,7 +139,8 @@ export default class WorldScene extends Phaser.Scene {
       const npc = { ...n };
       if (n.sit) npc.chair = this.add.rectangle(footX(n.x), n.y * TILE + 12, 10, 4, 0x6e4521).setDepth(n.y * TILE);
       npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
-        .setOrigin(0.5, 1).setDepth(footY(n.y)).setScale(n.scale || 1); // Borja es grande
+        .setOrigin(0.5, 1).setDepth(footY(n.y)); // Borja tiene su hoja más grande; todos apoyan los pies
+      if (n.id === 'joseja') npc.cart = this.makeCart();
       if (n.kind === 'rival') {
         npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
       }
@@ -145,8 +148,30 @@ export default class WorldScene extends Phaser.Scene {
     });
   }
 
+  // ---------- el carrito de Joseja: siempre una casilla por delante, hacia donde mira ----------
+
+  makeCart() { return this.add.sprite(0, 0, 'carrito', 0).setOrigin(0.5, 1); }
+
+  // dónde va el carrito de cada Joseja que se ve: el del escondite, el del grupo o tú si eres Joseja
+  updateCarts() {
+    const put = (cart, spr, dir) => {
+      const [dx, dy] = DELTA[dir] || DELTA.down;
+      cart.setPosition(spr.x + dx * TILE, spr.y + dy * TILE).setFrame(cartFrame(dir)).setVisible(spr.visible);
+      cart.setDepth(cart.y + (dy < 0 ? -0.2 : 0.2));
+    };
+    this.npcs.forEach((n) => n.cart && put(n.cart, n.sprite, n.dir));
+    if (this.myCart) put(this.myCart, this.player, state.dir);
+    if (this.groupCart) {
+      const i = state.rec.indexOf('joseja');
+      if (i >= 0 && this.followers[i]) put(this.groupCart, this.followers[i], state.trail[i].dir);
+    }
+  }
+
   buildFollowers() {
     this.followers.forEach((f) => f.destroy());
+    this.groupCart?.destroy();
+    this.groupCart = state.rec.includes('joseja') ? this.makeCart() : null;
+    if (!this.myCart && state.me === 'joseja') this.myCart = this.makeCart();
     while (state.trail.length < state.rec.length) state.trail.push({ x: state.x, y: state.y, dir: state.dir });
     this.followers = state.rec.map((id, i) => {
       const t = state.trail[i];
@@ -629,7 +654,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   npcAt(x, y) {
-    return this.npcs.find((n) => n.x === x && n.y === y && n.sprite.visible);
+    return this.npcs.find((n) => n.sprite.visible && ((n.x === x && n.y === y)
+      || (n.cart && n.x + DELTA[n.dir][0] === x && n.y + DELTA[n.dir][1] === y))); // el carrito de Joseja también ocupa
   }
 
   followerAt(x, y) {
@@ -641,7 +667,8 @@ export default class WorldScene extends Phaser.Scene {
     const fx = state.x + dx, fy = state.y + dy;
     const npc = this.npcAt(fx, fy);
     if (npc) {
-      if (!npc.sit) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
+      // se gira hacia ti (Joseja no: el carrito se te echaría encima)
+      if (!npc.sit && !npc.cart) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
       if (state.final && (npc.minis || (npc.kind === 'rival' && this.isActiveRival(npc.id)))) {
         this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
       } else if (npc.kind === 'rival' && this.isActiveRival(npc.id)) this.encounter(npc.id);
@@ -753,6 +780,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    this.updateCarts();
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();

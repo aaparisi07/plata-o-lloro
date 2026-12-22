@@ -25,7 +25,7 @@ export default class ModeScene extends Phaser.Scene {
     });
     // los 10 en fila abajo, para decorar
     data.characters.order.forEach((id, i) => {
-      this.add.sprite(22 + i * 30, top + 2 * (bh + gap) + 36, `${id}_mapa`, 1).setOrigin(0.5, 1).setAlpha(0.6);
+      this.add.sprite(22 + i * 30, top + 2 * (bh + gap) + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1).setAlpha(0.6);
     });
     addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.refresh();
