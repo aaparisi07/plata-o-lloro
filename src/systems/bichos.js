@@ -1,0 +1,488 @@
+// Motor de los combates de bichos de la Aventura (docs/aventura-fase1.md, sección 4). Sin Phaser, para que lo
+// use también la simulación (scripts/sim_aventura.mjs). Los números salen de src/data/historia/reglas_aventura.json
+// y los datos de bichos.json, ataques_bichos.json y tipos_bichos.json. Aquí no hay ni un texto: el combate
+// devuelve una lista de sucesos ({ t, k, v, ... }) y la escena los cuenta con los textos de ui_aventura.json.
+
+let D = null; // { bichos, ataques, tipos, reglas }
+const BY_ID = new Map();
+export function initBichos(d) {
+  D = d;
+  BY_ID.clear();
+  d.bichos.bichos.forEach((b) => BY_ID.set(b.id, b));
+}
+export const especie = (id) => BY_ID.get(id);
+export const ataque = (id) => D.ataques.ataques[id];
+export const R = () => D.reglas;
+
+// ---------- bichos ----------
+
+export function statsDe(id, nivel) {
+  const b = especie(id).stats;
+  const S = R().stats;
+  const st = (base) => Math.floor((2 * base * nivel) / 100) + S.restoMas;
+  return {
+    ps: Math.floor((2 * b.ps * nivel) / 100) + nivel + S.psMas,
+    ataque: st(b.ataque), defensa: st(b.defensa), especial: st(b.especial), velocidad: st(b.velocidad),
+  };
+}
+
+export const expDeNivel = (n) => n ** 3;
+export function nivelDeExp(exp) {
+  let n = 1;
+  while (n < R().exp.nivelMax && expDeNivel(n + 1) <= exp) n++;
+  return n;
+}
+
+// los 4 últimos ataques que haya aprendido hasta ese nivel
+export function ataquesAlNivel(id, nivel) {
+  const ids = [];
+  for (const [n, a] of especie(id).aprende) {
+    if (n > nivel || ids.includes(a)) continue;
+    ids.push(a);
+  }
+  return ids.slice(-4).map((a) => ({ id: a, pp: ataque(a).pp }));
+}
+
+let uid = 0;
+export function crearBicho(id, nivel, extra = {}) {
+  const st = statsDe(id, nivel);
+  return {
+    uid: `${Date.now().toString(36)}${(uid++).toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`,
+    id, nivel, exp: expDeNivel(nivel), ps: st.ps, estado: null, sueno: 0,
+    ataques: ataquesAlNivel(id, nivel), mote: null, ...extra,
+  };
+}
+
+export const maxPs = (m) => statsDe(m.id, m.nivel).ps;
+export const nombreDe = (m) => m.mote || especie(m.id).nombre;
+export const vivo = (m) => m.ps > 0;
+
+export function curar(m) {
+  m.ps = maxPs(m);
+  m.estado = null; m.sueno = 0;
+  m.ataques.forEach((a) => { a.pp = ataque(a.id).pp; });
+}
+
+// sube la experiencia: devuelve los niveles nuevos y los ataques que tocan en cada uno
+export function ganarExp(m, exp) {
+  const out = [];
+  m.exp += exp;
+  const nuevo = nivelDeExp(m.exp);
+  while (m.nivel < nuevo) {
+    const antes = maxPs(m);
+    m.nivel++;
+    m.ps += maxPs(m) - antes;
+    const aprende = especie(m.id).aprende.filter(([n]) => n === m.nivel).map(([, a]) => a)
+      .filter((a) => !m.ataques.some((x) => x.id === a));
+    out.push({ nivel: m.nivel, aprende });
+  }
+  return out;
+}
+
+// aprender un ataque: si tiene sitio, se añade; si no, olvida el de la posición 'olvida' (null = no lo aprende)
+export function aprender(m, a, olvida = null) {
+  if (m.ataques.length < 4) { m.ataques.push({ id: a, pp: ataque(a).pp }); return true; }
+  if (olvida == null) return false;
+  m.ataques[olvida] = { id: a, pp: ataque(a).pp };
+  return true;
+}
+
+export const puedeEvolucionar = (m) => { const e = especie(m.id); return !!(e.evoluciona_a && e.nivel_evo && m.nivel >= e.nivel_evo); };
+export function evolucionar(m) {
+  const antes = maxPs(m);
+  m.id = especie(m.id).evoluciona_a;
+  m.ps += maxPs(m) - antes;
+  return m;
+}
+
+// ---------- tipos y daño ----------
+
+export function eficacia(tipoAtaque, tiposDefensa) {
+  const t = D.tipos.tabla[tipoAtaque] || {};
+  return tiposDefensa.reduce((k, d) => k * (t[d] ?? 1), 1);
+}
+export const esEspecial = (tipo) => R().especiales.includes(tipo);
+const etapa = (n) => { const p = R().etapas.paso; return n >= 0 ? 1 + n * p : 1 / (1 + -n * p); };
+
+function statEnCombate(f, stat) {
+  let v = statsDe(f.m.id, f.m.nivel)[stat] * etapa(f.etapas[stat] || 0);
+  if (stat === 'velocidad' && f.m.estado === 'paralizado') v *= R().estados.paralizado.velocidad;
+  return Math.max(1, v);
+}
+
+// daño de un ataque (sin contar el aleatorio si rng = null: para la IA)
+export function calcDano(atk, def, aId, rng, critico = false) {
+  const a = ataque(aId);
+  const esp = esEspecial(a.tipo);
+  const A = statEnCombate(atk, esp ? 'especial' : 'ataque') * (!esp && atk.m.estado === 'quemado' ? R().estados.quemado.ataque : 1);
+  const De = statEnCombate(def, esp ? 'especial' : 'defensa');
+  const L = atk.m.nivel;
+  let d = Math.floor((((2 * L) / 5 + 2) * a.potencia * A) / De / 50) + 2;
+  const tiposA = especie(atk.m.id).tipos;
+  const ef = eficacia(a.tipo, especie(def.m.id).tipos);
+  let mult = (tiposA.includes(a.tipo) ? R().dano.stab : 1) * ef;
+  if (critico) mult *= R().dano.multCritico;
+  if (rng) mult *= R().dano.aleatorioMin + rng() * (1 - R().dano.aleatorioMin);
+  else mult *= (1 + R().dano.aleatorioMin) / 2;
+  return { dano: ef === 0 ? 0 : Math.max(1, Math.floor(d * mult)), ef };
+}
+
+// ---------- combate ----------
+
+const peleador = (m) => ({ m, etapas: {}, confuso: 0, carga: null, recarga: false, atrapado: 0, bostezo: 0, retrocede: false, participo: false });
+
+// tipo: 'salvaje' | 'entrenador'. equipo: tus bichos (los mismos objetos: el combate los cambia).
+export function crearCombate({ equipo, rival, tipo, entrenador = null, ia = null, primero = null }) {
+  const yo = primero != null && equipo[primero] && vivo(equipo[primero]) ? primero : equipo.findIndex(vivo);
+  const b = {
+    tipo, entrenador, equipo, rival, ia: ia ?? (tipo === 'salvaje' ? 0 : R().ia.mejor),
+    yo: yo, el: 0, intentosHuir: 0, fin: null, debeCambiar: false,
+    participantes: new Set([yo]),
+  };
+  b.f = { yo: peleador(equipo[yo]), el: peleador(rival[0]) };
+  b.f.yo.participo = true;
+  return b;
+}
+
+const rnd = (rng, [a, b]) => a + Math.floor(rng() * (b - a + 1));
+
+// el rival (IA): mejor ataque esperado con probabilidad b.ia, si no, uno al azar con PP
+export function eligeRival(b, rng = Math.random) {
+  const f = b.f.el, o = b.f.yo;
+  const con = f.m.ataques.map((a, i) => ({ a, i })).filter(({ a }) => a.pp > 0);
+  if (!con.length) return -1; // forcejeo
+  if (rng() >= b.ia) return con[Math.floor(rng() * con.length)].i;
+  let best = con[0], bv = -1;
+  for (const c of con) {
+    const at = ataque(c.a.id);
+    let v;
+    if (at.potencia > 0) {
+      v = calcDano(f, o, c.a.id, null).dano * (at.precision / 100);
+      if (at.efecto?.carga || at.efecto?.recarga) v *= 0.6;
+      if (at.efecto?.solo_dormido && o.m.estado !== 'dormido') v = 0;
+    } else {
+      const e = at.efecto || {};
+      v = 0;
+      if ((e.dormir || e.paralizar) && !o.m.estado) v = maxPs(o.m) * 0.25;
+      else if (e.confundir && !o.confuso) v = maxPs(o.m) * 0.15;
+      else if (e.cura && f.m.ps < maxPs(f.m) * 0.4) v = maxPs(f.m) * 0.4;
+      else if (e.baja && (o.etapas[e.baja] || 0) > -2) v = maxPs(o.m) * 0.08;
+      else if (e.sube && (f.etapas[e.sube] || 0) < 2) v = maxPs(o.m) * 0.08;
+    }
+    v *= 0.9 + rng() * 0.2;
+    if (v > bv) { bv = v; best = c; }
+  }
+  return best.i;
+}
+
+// Un turno entero. accion: { tipo: 'ataque', i } | { tipo: 'cambio', i } | { tipo: 'objeto', id, en } |
+// { tipo: 'bola', id } | { tipo: 'huir' }. Devuelve los sucesos que ha habido. Si el combate acaba, b.fin.
+export function turno(b, accion, rng = Math.random) {
+  const ev = [];
+  const yo = b.f.yo, el = b.f.el;
+  // lo que no es atacar va primero
+  if (accion.tipo === 'huir') {
+    if (b.tipo !== 'salvaje') { ev.push({ t: 'msg', k: 'noHuir' }); return ev; }
+    const H = R().huir;
+    b.intentosHuir++;
+    const p = H.base + H.porVelocidad * (statEnCombate(yo, 'velocidad') / statEnCombate(el, 'velocidad') - 1) + H.porIntento * (b.intentosHuir - 1);
+    if (yo.atrapado <= 0 && rng() < p) { ev.push({ t: 'msg', k: 'huyes' }); b.fin = 'huida'; return ev; }
+    ev.push({ t: 'msg', k: yo.atrapado > 0 ? 'atrapadoNoHuye' : 'noHuyes' });
+  } else if (accion.tipo === 'cambio') {
+    cambiar(b, accion.i, ev);
+  } else if (accion.tipo === 'objeto') {
+    usarObjeto(b, accion.id, accion.en, ev);
+  } else if (accion.tipo === 'bola') {
+    lanzar(b, accion.id, ev, rng);
+    if (b.fin) return ev;
+  }
+  const eli = eligeRivalTurno(b, rng);
+  if (accion.tipo === 'ataque') {
+    const miI = accion.i;
+    const prioYo = prioridad(yo, miI), prioEl = prioridad(el, eli);
+    let yoPrimero;
+    if (prioYo !== prioEl) yoPrimero = prioYo > prioEl;
+    else {
+      const vy = statEnCombate(yo, 'velocidad'), ve = statEnCombate(el, 'velocidad');
+      yoPrimero = vy === ve ? rng() < 0.5 : vy > ve;
+    }
+    const orden = yoPrimero ? [['yo', miI], ['el', eli]] : [['el', eli], ['yo', miI]];
+    for (const [quien, i] of orden) {
+      if (b.fin || !vivo(b.f[quien].m) || !vivo(b.f[quien === 'yo' ? 'el' : 'yo'].m)) continue;
+      usar(b, quien, i, ev, rng);
+      if (comprobarKO(b, ev)) break;
+    }
+  } else if (!b.fin) {
+    usar(b, 'el', eli, ev, rng);
+    comprobarKO(b, ev);
+  }
+  if (!b.fin) finDeTurno(b, ev, rng);
+  return ev;
+}
+
+function eligeRivalTurno(b, rng) {
+  const el = b.f.el;
+  if (el.carga) return el.carga.i;
+  return eligeRival(b, rng);
+}
+const prioridad = (f, i) => (i >= 0 && f.m.ataques[i] ? (ataque(f.m.ataques[i].id).efecto?.prioridad || 0) : 0);
+
+function cambiar(b, i, ev) {
+  const sale = b.f.yo;
+  b.yo = i;
+  b.participantes.add(i);
+  b.f.yo = peleador(b.equipo[i]);
+  b.f.yo.participo = true;
+  ev.push({ t: 'cambio', lado: 'yo', vuelve: sale.m, sale: b.f.yo.m });
+}
+
+// después de un KO tuyo: sacas otro (no gasta turno)
+export function sacar(b, i) {
+  const ev = [];
+  b.debeCambiar = false;
+  b.yo = i;
+  b.participantes.add(i);
+  b.f.yo = peleador(b.equipo[i]);
+  ev.push({ t: 'sale', lado: 'yo', m: b.f.yo.m });
+  return ev;
+}
+
+export function usarObjeto(b, id, en, ev) {
+  const O = R().objetos[id];
+  const m = b.equipo[en];
+  if (O.tipo === 'cura') {
+    const antes = m.ps;
+    m.ps = Math.min(maxPs(m), m.ps + O.ps);
+    ev.push({ t: 'cura', m, lado: m === b.f.yo.m ? 'yo' : null, n: m.ps - antes, objeto: id });
+  } else if (O.tipo === 'estado') {
+    m.estado = null; m.sueno = 0;
+    if (m === b.f.yo.m) b.f.yo.confuso = 0;
+    ev.push({ t: 'limpia', m, objeto: id });
+  }
+}
+
+export function probCaptura(b, bola) {
+  const O = R().objetos[bola];
+  if (O.segura) return 1;
+  const m = b.f.el.m, M = maxPs(m);
+  const C = R().captura;
+  const ratio = C.ratio[especie(m.id).rareza] ?? C.ratio.comun;
+  let p = ((3 * M - 2 * m.ps) * ratio * O.bola) / (3 * M) / 255;
+  p *= C.estado[m.estado] || 1;
+  return Math.min(1, p);
+}
+
+function lanzar(b, bola, ev, rng) {
+  if (b.tipo !== 'salvaje') { ev.push({ t: 'msg', k: 'noBola' }); return; }
+  const p = probCaptura(b, bola);
+  const ok = rng() < p;
+  const [mn, mx] = R().captura.meneos;
+  // si se escapa, se mueve menos veces cuanto más difícil era
+  const meneos = ok ? mx : Math.max(mn, Math.min(mx - 1, mn + Math.floor(rng() * (mx - mn) * (0.5 + p))));
+  ev.push({ t: 'bola', bola, meneos, ok, m: b.f.el.m });
+  if (ok) b.fin = 'captura';
+}
+
+function usar(b, quien, i, ev, rng) {
+  const f = b.f[quien], o = b.f[quien === 'yo' ? 'el' : 'yo'];
+  const lado = quien;
+  if (f.recarga) { f.recarga = false; ev.push({ t: 'msg', k: 'recarga', v: { x: nombreDe(f.m) }, lado }); return; }
+  if (f.retrocede) { f.retrocede = false; return; }
+  // estados que no dejan moverse
+  if (f.m.estado === 'dormido') {
+    if (f.m.sueno > 0) { f.m.sueno--; ev.push({ t: 'msg', k: 'dormido', v: { x: nombreDe(f.m) }, lado }); return; }
+    f.m.estado = null;
+    ev.push({ t: 'estado', m: f.m, lado, k: 'despierta', v: { x: nombreDe(f.m) } });
+  }
+  if (f.m.estado === 'paralizado' && rng() < R().estados.paralizado.noSeMueve) {
+    ev.push({ t: 'msg', k: 'paralizadoNo', v: { x: nombreDe(f.m) }, lado }); f.carga = null; return;
+  }
+  if (f.confuso > 0) {
+    f.confuso--;
+    if (f.confuso === 0) ev.push({ t: 'msg', k: 'yaNoConfuso', v: { x: nombreDe(f.m) }, lado });
+    else {
+      ev.push({ t: 'msg', k: 'confuso', v: { x: nombreDe(f.m) }, lado });
+      if (rng() < R().estados.confuso.seGolpea) {
+        const C = R().estados.confuso;
+        const A = statEnCombate(f, 'ataque'), De = statEnCombate(f, 'defensa');
+        const d = Math.max(1, Math.floor((((2 * f.m.nivel) / 5 + 2) * C.potencia * A) / De / 50) + 2);
+        f.m.ps = Math.max(0, f.m.ps - d);
+        ev.push({ t: 'dano', lado, m: f.m, n: d, k: 'seGolpea' });
+        f.carga = null;
+        return;
+      }
+    }
+  }
+  // forcejeo si no quedan PP
+  let aId;
+  if (i < 0 || !f.m.ataques[i]) aId = 'placaje';
+  else {
+    const slot = f.m.ataques[i];
+    aId = slot.id;
+    if (!f.carga) slot.pp = Math.max(0, slot.pp - 1);
+  }
+  const a = ataque(aId);
+  const e = a.efecto || {};
+  if (e.carga && !f.carga) {
+    f.carga = { i };
+    ev.push({ t: 'msg', k: 'carga', v: { x: nombreDe(f.m), a: a.nombre }, lado });
+    return;
+  }
+  f.carga = null;
+  ev.push({ t: 'usa', lado, m: f.m, a: aId, v: { x: nombreDe(f.m), a: a.nombre } });
+  // precisión (con las etapas de precisión del que ataca)
+  const prec = a.precision * etapa(f.etapas.precision || 0);
+  if (rng() * 100 >= prec) { ev.push({ t: 'msg', k: 'falla', v: { x: nombreDe(f.m) }, lado }); return; }
+  if (e.solo_dormido && o.m.estado !== 'dormido') { ev.push({ t: 'msg', k: 'noFunciona' }); return; }
+
+  let hecho = 0;
+  if (a.potencia > 0) {
+    const crit = rng() < (e.critico ? R().dano.criticoAlto : R().dano.critico);
+    const { dano, ef } = calcDano(f, o, aId, rng, crit);
+    if (ef === 0) { ev.push({ t: 'msg', k: 'noAfecta', v: { x: nombreDe(o.m) } }); return; }
+    hecho = Math.min(o.m.ps, dano);
+    o.m.ps -= hecho;
+    ev.push({ t: 'dano', lado: quien === 'yo' ? 'el' : 'yo', m: o.m, n: hecho, ef, crit });
+    if (crit) ev.push({ t: 'msg', k: 'critico' });
+    if (ef > 1) ev.push({ t: 'msg', k: 'superEficaz' });
+    else if (ef < 1) ev.push({ t: 'msg', k: 'pocoEficaz' });
+    if (e.drenar && hecho > 0 && vivo(f.m)) {
+      const c = Math.min(maxPs(f.m) - f.m.ps, Math.max(1, Math.floor((hecho * e.drenar) / 100)));
+      if (c > 0) { f.m.ps += c; ev.push({ t: 'cura', lado: quien, m: f.m, n: c, k: 'drena', v: { x: nombreDe(o.m) } }); }
+    }
+    if (e.retroceso && hecho > 0) {
+      const r = Math.max(1, Math.floor((hecho * e.retroceso) / 100));
+      f.m.ps = Math.max(0, f.m.ps - r);
+      ev.push({ t: 'dano', lado: quien, m: f.m, n: r, k: 'retroceso', v: { x: nombreDe(f.m) } });
+    }
+    if (e.recarga) f.recarga = true;
+    if (e.atrapa && vivo(o.m) && o.atrapado <= 0) { o.atrapado = rnd(rng, R().estados.atrapado.turnos); ev.push({ t: 'msg', k: 'atrapa', v: { x: nombreDe(o.m) } }); }
+    if (!vivo(o.m)) return;
+  }
+  // efectos secundarios (o el efecto entero si es de estado)
+  const sobre = e.obj === 'propio' ? f : o;
+  const ladoSobre = e.obj === 'propio' ? quien : (quien === 'yo' ? 'el' : 'yo');
+  const pasa = (pct) => rng() * 100 < (a.potencia > 0 ? pct : (pct ?? 100));
+  const ponEstado = (st, pct) => {
+    if (!pasa(pct)) return;
+    if (o.m.estado) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); return; }
+    if ((R().estados.inmunes[st] || []).some((t) => especie(o.m.id).tipos.includes(t))) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); return; }
+    o.m.estado = st;
+    if (st === 'dormido') o.m.sueno = rnd(rng, R().estados.dormido.turnos);
+    ev.push({ t: 'estado', m: o.m, lado: quien === 'yo' ? 'el' : 'yo', k: st, v: { x: nombreDe(o.m) } });
+  };
+  if (e.quemar) ponEstado('quemado', e.quemar);
+  if (e.paralizar) ponEstado('paralizado', e.paralizar);
+  if (e.envenenar) ponEstado('envenenado', e.envenenar);
+  if (e.dormir && !e.retardo) ponEstado('dormido', e.dormir);
+  if (e.dormir && e.retardo) {
+    if (o.m.estado || o.bostezo) ev.push({ t: 'msg', k: 'noFunciona' });
+    else { o.bostezo = 1 + e.retardo; ev.push({ t: 'msg', k: 'bostezo', v: { x: nombreDe(o.m) } }); }
+  }
+  if (e.confundir && pasa(e.confundir)) {
+    if (o.confuso > 0) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
+      o.confuso = rnd(rng, R().estados.confuso.turnos) + 1;
+      ev.push({ t: 'msg', k: 'confunde', v: { x: nombreDe(o.m) } });
+    }
+  }
+  if ((e.baja || e.sube) && (e.prob == null || pasa(e.prob))) {
+    const st = e.baja || e.sube, d = e.baja ? -1 : 1;
+    const cur = sobre.etapas[st] || 0, max = R().etapas.max;
+    if ((d < 0 && cur <= -max) || (d > 0 && cur >= max)) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
+      sobre.etapas[st] = cur + d;
+      ev.push({ t: 'msg', k: d < 0 ? 'baja' : 'sube', v: { x: nombreDe(sobre.m), s: st }, lado: ladoSobre });
+    }
+  }
+  if (e.cura && a.potencia === 0) {
+    const c = Math.min(maxPs(f.m) - f.m.ps, Math.floor((maxPs(f.m) * e.cura) / 100));
+    if (c <= 0) ev.push({ t: 'msg', k: 'noFunciona' });
+    else {
+      f.m.ps += c;
+      ev.push({ t: 'cura', lado: quien, m: f.m, n: c, k: 'recupera', v: { x: nombreDe(f.m) } });
+      if (e.dormir_propio) { f.m.estado = 'dormido'; f.m.sueno = e.dormir_propio; ev.push({ t: 'estado', m: f.m, lado: quien, k: 'dormido', v: { x: nombreDe(f.m) } }); }
+    }
+  }
+}
+
+// ¿Ha caído alguien? Experiencia, siguiente bicho del rival o fin del combate.
+function comprobarKO(b, ev) {
+  let algo = false;
+  if (!vivo(b.f.el.m) && !b.f.el.koContado) {
+    b.f.el.koContado = true;
+    algo = true;
+    ev.push({ t: 'ko', lado: 'el', m: b.f.el.m, v: { x: nombreDe(b.f.el.m) } });
+    repartirExp(b, ev);
+    const sig = b.rival.findIndex(vivo);
+    if (sig < 0) b.fin = 'victoria';
+    else {
+      b.el = sig;
+      b.f.el = peleador(b.rival[sig]);
+      ev.push({ t: 'sale', lado: 'el', m: b.f.el.m });
+    }
+  }
+  if (!vivo(b.f.yo.m) && !b.f.yo.koContado) {
+    b.f.yo.koContado = true;
+    algo = true;
+    ev.push({ t: 'ko', lado: 'yo', m: b.f.yo.m, v: { x: nombreDe(b.f.yo.m) } });
+    b.participantes.delete(b.yo);
+    if (!b.equipo.some(vivo)) b.fin = 'derrota';
+    else if (!b.fin) b.debeCambiar = true;
+  }
+  return algo;
+}
+
+export function expPor(b, m) {
+  const E = R().exp;
+  return Math.floor((E.base * m.nivel) / 7 * (b.tipo === 'entrenador' ? E.entrenador : 1));
+}
+
+function repartirExp(b, ev) {
+  const total = expPor(b, b.f.el.m);
+  const luchan = [...b.participantes].filter((i) => vivo(b.equipo[i]));
+  b.equipo.forEach((m, i) => {
+    if (!vivo(m) || m.nivel >= R().exp.nivelMax) return;
+    const n = luchan.includes(i) ? Math.floor(total / luchan.length) : Math.floor(total * R().exp.resto);
+    if (n <= 0) return;
+    const sube = ganarExp(m, n);
+    m.subioEnCombate = m.subioEnCombate || sube.length > 0;
+    ev.push({ t: 'exp', m, n, resto: !luchan.includes(i), lado: m === b.f.yo.m ? 'yo' : null });
+    sube.forEach((s) => {
+      ev.push({ t: 'nivel', m, nivel: s.nivel, lado: m === b.f.yo.m ? 'yo' : null });
+      s.aprende.forEach((a) => ev.push({ t: 'aprende', m, a }));
+    });
+  });
+  b.participantes = new Set(vivo(b.f.yo.m) ? [b.yo] : []);
+}
+
+function finDeTurno(b, ev, rng) {
+  for (const quien of ['yo', 'el']) {
+    const f = b.f[quien];
+    if (!vivo(f.m)) continue;
+    const st = f.m.estado;
+    if (st === 'quemado' || st === 'envenenado') {
+      const d = Math.max(1, Math.floor(maxPs(f.m) * R().estados[st].danoFraccion));
+      f.m.ps = Math.max(0, f.m.ps - d);
+      ev.push({ t: 'dano', lado: quien, m: f.m, n: d, k: st === 'quemado' ? 'quema' : 'veneno', v: { x: nombreDe(f.m) } });
+    }
+    if (vivo(f.m) && f.atrapado > 0) {
+      f.atrapado--;
+      const d = Math.max(1, Math.floor(maxPs(f.m) * R().estados.atrapado.danoFraccion));
+      f.m.ps = Math.max(0, f.m.ps - d);
+      ev.push({ t: 'dano', lado: quien, m: f.m, n: d, k: 'arena', v: { x: nombreDe(f.m) } });
+    }
+    if (vivo(f.m) && f.bostezo > 0) {
+      f.bostezo--;
+      if (f.bostezo === 0 && !f.m.estado) {
+        f.m.estado = 'dormido'; f.m.sueno = rnd(rng, R().estados.dormido.turnos);
+        ev.push({ t: 'estado', m: f.m, lado: quien, k: 'dormido', v: { x: nombreDe(f.m) } });
+      }
+    }
+    comprobarKO(b, ev);
+    if (b.fin) return;
+  }
+}
+
+// ---------- fuera del combate ----------
+
+export function curarEquipo(equipo) { equipo.forEach(curar); }
+export const plataPremio = (ent, equipo) => ent.plata ?? (equipo[equipo.length - 1][1] * R().plataPremio.base);

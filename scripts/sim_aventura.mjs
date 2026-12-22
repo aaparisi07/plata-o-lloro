@@ -1,0 +1,226 @@
+// Simulación de equilibrio de la Aventura, fase 1 (docs/aventura-fase1.md): juega miles de partidas desde la
+// Apuntà hasta Marz con un jugador "normal" y cuenta niveles, combates y victorias.
+// Uso: npm run sim:aventura                 -> resumen por inicial
+//      npm run sim:aventura -- extra=4      -> con 4 combates salvajes de más (farmear) antes del gimnasio
+//
+// Jugador "normal":
+//  - contra entrenadores, si otro de su equipo le pega mucho más fuerte al bicho que sale, cambia;
+//  - lleva el inicial delante en los combates de entrenador; en los salvajes saca al de menos nivel (para subirlo);
+//  - captura con Taronjas los dos primeros bichos distintos que ve (si tiene equipo < 3) y siempre la Granoteta;
+//  - elige el ataque que más daño hace; si un bicho baja de 1/3 de PS y le quedan Horchatas, se la da;
+//  - cura en el centro antes de la ruta, al volver y antes del gimnasio (no entre los entrenadores del gimnasio y Marz);
+//  - con lo que gana compra Horchatas (hasta 5) y Taronjas (hasta 5).
+// Recorrido: Fredy (Apuntà) → ruta 1 de ida (hierba) → xiquet e iaia → vuelta (hierba) → centro →
+//  gimnasio: faller, fallera y Marz → centro → ruta otra vez → Fredy 2 (sale cuando ya tienes la medalla).
+import { readFileSync } from 'node:fs';
+import {
+  initBichos, crearBicho, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
+  usarObjeto, probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio,
+} from '../src/systems/bichos.js';
+import { readMap } from '../src/systems/avmapa.js';
+
+const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/historia/${f}.json`, import.meta.url)));
+const D = { bichos: load('bichos'), ataques: load('ataques_bichos'), tipos: load('tipos_bichos'), reglas: load('reglas_aventura') };
+initBichos(D);
+const ENC = load('encuentros');
+const ENT = load('entrenadores_aventura');
+const MAPAS = load('mapas_aventura');
+const R = D.reglas;
+const args = Object.fromEntries(process.argv.slice(2).map((a) => a.split('=')));
+// para probar números sin tocar el JSON: base=100 resto=0.5
+if (args.base) R.exp.base = Number(args.base);
+if (args.resto) R.exp.resto = Number(args.resto);
+const EXTRA = Number(args.extra || 0);
+const N = Number(args.n || 2000);
+// perfil=listo: además, busca y entrena un bicho de Tierra o Agua (Panerola o Granoteta) para Marz
+const LISTO = args.perfil === 'listo';
+const APOYO = ['panerola', 'granoteta'];
+
+// casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
+const ruta = readMap(MAPAS.mapas.ruta1, MAPAS);
+const hierbaIda = ruta.hierbaMinima;
+
+const pickW = (lista) => {
+  const tot = lista.reduce((s, [, w]) => s + w, 0);
+  let r = Math.random() * tot;
+  for (const [id, w] of lista) { if ((r -= w) < 0) return id; }
+  return lista[0][0];
+};
+
+function mejorAtaque(b) {
+  const f = b.f.yo, o = b.f.el;
+  let best = 0, bv = -1;
+  f.m.ataques.forEach((a, i) => {
+    if (a.pp <= 0) return;
+    const at = ataque(a.id);
+    let v = at.potencia > 0 ? calcDano(f, o, a.id, null).dano * at.precision / 100 : 0;
+    if (at.efecto?.carga) v *= 0.5;
+    if (v > bv) { bv = v; best = i; }
+  });
+  return best;
+}
+
+const danoMax = (m, foe) => Math.max(0, ...m.ataques.map((a) => (ataque(a.id).potencia ? calcDano({ m, etapas: {} }, { m: foe, etapas: {} }, a.id, null).dano : 0)));
+
+function mejorContra(p, foe) {
+  let best = -1, bv = -1;
+  p.equipo.forEach((m, i) => {
+    if (!vivo(m)) return;
+    const f = { m, etapas: {} }, o = { m: foe, etapas: {} };
+    const v = Math.max(...m.ataques.map((a) => (ataque(a.id).potencia ? calcDano(f, o, a.id, null).dano : 0))) * (m.ps / maxPs(m));
+    if (v > bv) { bv = v; best = i; }
+  });
+  return best;
+}
+
+function combate(p, rival, tipo, ia) {
+  // en la hierba entrena al de menos nivel si está sano; si no, el primero que pueda
+  // delante va el inicial (o el primero que esté sano); los demás suben con la experiencia repartida
+  let sano = p.equipo.findIndex((m) => m.ps > maxPs(m) * 0.5);
+  if (LISTO && tipo === 'salvaje') {
+    const ap = p.equipo.findIndex((m) => APOYO.includes(m.id) && m.ps > maxPs(m) * 0.5);
+    if (ap >= 0) sano = ap;
+  }
+  const lider = sano >= 0 ? sano : p.equipo.findIndex(vivo);
+  if (lider == null || lider < 0) return 'derrota';
+  const b = crearCombate({ equipo: p.equipo, rival, tipo, ia, primero: lider });
+  p.combates++;
+  let turnos = 0;
+  while (!b.fin && turnos++ < 200) {
+    if (b.debeCambiar) { sacar(b, mejorContra(p, b.f.el.m)); continue; }
+    const yo = b.f.yo.m;
+    let accion;
+    // contra entrenadores, si otro del equipo le hace mucho más daño a este rival, cambia (una vez por rival)
+    if (tipo === 'entrenador' && b.f.el.m !== p.ultimoVisto) {
+      p.ultimoVisto = b.f.el.m;
+      const mj = mejorContra(p, b.f.el.m);
+      if (mj >= 0 && mj !== b.yo && danoMax(p.equipo[mj], b.f.el.m) > 1.5 * danoMax(yo, b.f.el.m)) accion = { tipo: 'cambio', i: mj };
+    }
+    if (accion) { turno(b, accion); continue; }
+    // capturar
+    const quiere = tipo === 'salvaje' && p.bag.taronja > 0 && p.equipo.length < 6
+      && (b.f.el.m.id === 'granoteta' || (p.equipo.length < 3 && !p.vistos.has(b.f.el.m.id))
+        || (LISTO && APOYO.includes(b.f.el.m.id) && !p.equipo.some((m) => APOYO.includes(m.id))));
+    if (quiere && (b.f.el.m.ps < maxPs(b.f.el.m) * 0.6 || probCaptura(b, 'taronja') > 0.5)) { accion = { tipo: 'bola', id: 'taronja' }; p.bag.taronja--; }
+    else if (yo.ps < maxPs(yo) / 3 && p.bag.horchata > 0) { accion = { tipo: 'objeto', id: 'horchata', en: b.yo }; p.bag.horchata--; }
+    else if (quiere && b.f.el.m.ps < maxPs(b.f.el.m) * 0.6) { accion = { tipo: 'ataque', i: mejorAtaqueFlojo(b) }; }
+    else accion = { tipo: 'ataque', i: mejorAtaque(b) };
+    const ev = turno(b, accion);
+    for (const e of ev) if (e.t === 'aprende') aprender(e.m, e.a, e.m.ataques.length >= 4 ? peor(e.m) : null);
+  }
+  p.vistos.add(rival[0].id);
+  if (b.fin === 'captura') { const m = b.f.el.m; m.ps = Math.max(1, m.ps); p.equipo.push(m); p.capturas.push(m.id); }
+  for (const m of p.equipo) if (puedeEvolucionar(m)) { evolucionar(m); p.evos.push(m.id); }
+  if (b.fin === 'victoria' && tipo === 'entrenador') p.plata += p.premio || 0;
+  return b.fin;
+}
+// para no matar al que quieres capturar: el ataque que menos daño hace (pero que hace algo)
+function mejorAtaqueFlojo(b) {
+  const f = b.f.yo, o = b.f.el;
+  let best = 0, bv = Infinity;
+  f.m.ataques.forEach((a, i) => {
+    const at = ataque(a.id);
+    if (a.pp <= 0 || !at.potencia) return;
+    const v = calcDano(f, o, a.id, null).dano;
+    if (v > 0 && v < bv) { bv = v; best = i; }
+  });
+  return best;
+}
+const peor = (m) => m.ataques.map((a, i) => ({ i, p: ataque(a.id).potencia })).sort((a, b) => a.p - b.p)[0].i;
+
+function entrenador(p, id) {
+  const E = ENT.entrenadores[id];
+  let eq = E.equipo.slice();
+  if (E.segun_inicial) eq = [[ENT.ventaja[p.inicial], E.segun_inicial], ...eq];
+  // el que va delante es el de más PS
+  const rival = eq.map(([b, n]) => crearBicho(b, n));
+  p.premio = plataPremio(E, eq);
+  const r = combate(p, rival, 'entrenador', E.ia);
+  return r === 'victoria';
+}
+
+function hierba(p, n) {
+  for (let i = 0; i < n; i++) {
+    const zona = ENC.ruta1[i % 5 === 0 ? 'acequia' : 'hierba'];
+    if (Math.random() >= zona.prob) continue;
+    const [a, c] = zona.niveles;
+    const m = crearBicho(pickW(zona.bichos), a + Math.floor(Math.random() * (c - a + 1)));
+    const r = combate(p, [m], 'salvaje');
+    p.salvajes++;
+    // si el equipo va tocado, vuelve al centro a curar (y paga los pasos de vuelta por la hierba)
+    if (r !== 'derrota' && p.equipo.filter((x) => x.ps > maxPs(x) / 3).length === 0) { p.vueltas++; centro(p); }
+    if (r === 'derrota') { p.blancos++; centro(p); p.plata = Math.floor(p.plata * (1 - R.derrota.pierdes)); }
+  }
+}
+function centro(p) { curarEquipo(p.equipo); }
+function tienda(p) {
+  const O = R.objetos;
+  while (p.bag.horchata < 5 && p.plata >= O.horchata.precio) { p.bag.horchata++; p.plata -= O.horchata.precio; }
+  while (p.bag.taronja < 5 && p.plata >= O.taronja.precio) { p.bag.taronja++; p.plata -= O.taronja.precio; }
+}
+
+function partida(inicial) {
+  const p = {
+    inicial, equipo: [crearBicho(inicial, R.inicio.nivelInicial)], bag: { taronja: 0, horchata: 0 }, plata: R.inicio.plata,
+    vistos: new Set(), capturas: [], evos: [], combates: 0, salvajes: 0, blancos: 0, vueltas: 0, gana: {},
+  };
+  p.gana.fredy1 = entrenador(p, 'fredy1');
+  centro(p);
+  Object.entries(R.inicio.regalo).forEach(([k, n]) => { p.bag[k] = (p.bag[k] || 0) + n; });
+  tienda(p);
+  hierba(p, hierbaIda);
+  p.gana.xiquet = entrenador(p, 'xiquet');
+  p.gana.iaia = entrenador(p, 'iaia');
+  centro(p);
+  hierba(p, hierbaIda);
+  for (let i = 0; i < EXTRA; i++) {
+    const zona = ENC.ruta1.hierba, [a, c] = zona.niveles;
+    combate(p, [crearBicho(pickW(zona.bichos), a + Math.floor(Math.random() * (c - a + 1)))], 'salvaje'); p.salvajes++;
+    if (!p.equipo.some(vivo)) centro(p);
+  }
+  centro(p);
+  tienda(p);
+  p.gana.faller = entrenador(p, 'faller');
+  p.gana.fallera = entrenador(p, 'fallera');
+  // el centro está al lado del gimnasio: antes de Marz, si el equipo va tocado, vuelve a curar
+  if (p.equipo.reduce((t, m) => t + m.ps, 0) < 0.7 * p.equipo.reduce((t, m) => t + maxPs(m), 0)) centro(p);
+  p.nivelesMarz = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.gana.marz = p.equipo.some(vivo) && entrenador(p, 'marz');
+  // con la medalla, Fredy te espera al final de la ruta
+  centro(p);
+  hierba(p, hierbaIda);
+  p.nivelesFredy = p.equipo[0].nivel;
+  p.gana.fredy2 = entrenador(p, 'fredy2');
+  return p;
+}
+
+const pct = (x) => `${Math.round(x * 100)}%`;
+console.log(`Aventura fase 1 · jugador ${LISTO ? 'listo' : 'normal'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
+for (const ini of R.inicio.iniciales) {
+  const ps = Array.from({ length: N }, () => partida(ini));
+  const avg = (f) => (ps.reduce((s, p) => s + f(p), 0) / N);
+  const gana = (k) => pct(avg((p) => (p.gana[k] ? 1 : 0)));
+  const lvl = ps.map((p) => p.nivelesMarz[0]).sort((a, b) => a - b);
+  console.log(`${especie(ini).nombre.padEnd(10)} contra Marz: ${gana('marz').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesMarz[0]).toFixed(1)} (p10 ${lvl[Math.floor(N * 0.1)]}, p90 ${lvl[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesMarz.length).toFixed(1)} bichos, nivel medio ${avg((p) => p.nivelesMarz.reduce((s, n) => s + n, 0) / p.nivelesMarz.length).toFixed(1)}`);
+  console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
+}
+
+// npm run sim:aventura -- tabla: Marz contra equipos fijos de 3 a cada nivel (curado antes, con 3 Horchatas)
+if (process.argv.includes('tabla')) {
+  console.log('\nMarz contra equipos de 3 (inicial a nivel n; los otros dos a n-1), curados y con 3 Horchatas:');
+  const equipos = { 'con Panerola y Colomet': ['panerola', 'colomet'], 'con Gatet y Rateta': ['gatet', 'rateta'], 'con Granoteta y Colomet': ['granoteta', 'colomet'] };
+  for (const [nom, otros] of Object.entries(equipos)) {
+    for (const ini of R.inicio.iniciales) {
+      const fila = [];
+      for (let n = 9; n <= 12; n++) {
+        let w = 0;
+        for (let k = 0; k < 400; k++) {
+          const p = { inicial: ini, equipo: [crearBicho(ini, n), ...otros.map((o) => crearBicho(o, n - 1))], bag: { horchata: 3, taronja: 0 }, plata: 0, vistos: new Set(), capturas: [], evos: [], combates: 0 };
+          if (entrenador(p, 'marz')) w++;
+        }
+        fila.push(`nv ${n}: ${pct(w / 400).padStart(4)}`);
+      }
+      console.log(`  ${especie(ini).nombre.padEnd(10)} ${nom.padEnd(24)} ${fila.join('  ')}`);
+    }
+  }
+}
