@@ -13,6 +13,7 @@ import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } fr
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 import { acto2 } from './acto2.js';
+import { acto2b } from './acto2b.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -255,6 +256,8 @@ export default class AvWorldScene extends Phaser.Scene {
       let { x, y } = n;
       if (n.aparta && tieneMedalla(n.aparta.medalla)) ({ x, y } = n.aparta);
       if (n.invisible) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, invisible: true }); continue; }
+      // cosas con las que se habla pero que no son personas (el carrito de Joseja): una imagen quieta
+      if (n.img) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, estatico: true, sprite: this.add.image(footX(x), footY(y) + 2, n.img).setOrigin(0.5, 1) }); continue; }
       add({ kind: 'npc', def: n, x, y, dir: n.dir, spriteId: n.sprite });
     }
     for (const e of this.def.entrenadores || []) {
@@ -433,6 +436,8 @@ export default class AvWorldScene extends Phaser.Scene {
     // ¿puerta o salida?
     const door = (this.def.puertas || []).find((p) => p.x === av.x && p.y === av.y && p.dir === dir);
     if (door) { this.useDoor(door); return; }
+    // en la torre de Joseja no se corre (si lo intentas, te echan a la entrada)
+    if (this.correrProhibido()) return;
     const [dx, dy] = DELTA[dir];
     const nx = av.x + dx, ny = av.y + dy;
     this.quieto = 0;
@@ -513,6 +518,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (e.accion === 'fredy') { this.fredyEvento(e.id); return; }
       if (e.accion === 'teamVisto') { this.teamVisto(); return; }
       if (e.accion === 'agujero') { this.caer(e); return; }
+      if (e.accion === 'javi') { this.javiNave(); return; }
     }
     // Fredy te espera en la puerta del casal
     if (av.mapa === 'marxalenes' && flag('fredyPorta')) {
@@ -564,7 +570,7 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   face(a) {
-    if (!a.sprite) return;
+    if (!a.sprite || a.estatico) return;
     a.dir = OPP[av.dir];
     a.sprite.setFrame(standFrame(a.dir));
   }
@@ -1147,4 +1153,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2);
+Object.assign(AvWorldScene.prototype, acto2, acto2b);

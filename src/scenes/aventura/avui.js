@@ -64,6 +64,7 @@ export function preloadAventura(scene) {
   for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
     for (const k of [o.img, o.on]) if (k && !k.startsWith('av_')) once(k, () => L.image(k, `${k}.png`)); // av_* se dibujan en el juego
   }
+  for (const m of Object.values(AV.mapas.mapas)) for (const n of m.npcs || []) if (n.img) once(n.img, () => L.image(n.img, `${n.img}.png`));
   // retratos: los fijos, los de los NPC con 'retrato' (mapas_aventura.json) y los de los entrenadores.
   // Los personajes de historia (líderes, Alto Mando, campeón, jefe, Fredy, Cis) tienen además la pose <retrato>_reto.
   const retratos = new Set(ENTRENADORES_IMG);

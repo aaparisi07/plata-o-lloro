@@ -14,7 +14,7 @@ const footY = (y) => y * T + T - 2;
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 // premio de un líder: medalla, objetos y textos (U[id].medalla, U[id].premio)
-async function premioLider(scene, id, textos) {
+export async function premioLider(scene, id, textos) {
   const E = AV.entrenadores.entrenadores[id];
   if (tieneMedalla(E.premio.medalla)) return false;
   scene.retrato(E.retrato);
@@ -32,6 +32,7 @@ export const acto2 = {
   setupActo2() {
     const d = this.def;
     this.avion = null; // la escena se reutiliza al cambiar de mapa: nada del mapa anterior
+    this.vueltaDeViaje();
 
     // puertas del invernadero: la imagen se quita cuando ya has contestado bien
     this.cerrojoImg = {};
@@ -133,6 +134,7 @@ export const acto2 = {
 
   // ---------- después de cada paso ----------
   pasoActo2() {
+    if (this.pasoFlecha()) return true;
     // Antimosquits: cuenta los pasos
     if (this.walked && av.flags.repelente > 0) {
       av.flags.repelente--;
@@ -176,6 +178,7 @@ export const acto2 = {
   // ---------- hablar ----------
   async hablarActo2(a) {
     const n = a.def;
+    if (await this.hablarActo2b(a)) return true;
     if (n.accion === 'juanLider') {
       const E = AV.entrenadores.entrenadores.juan;
       if (vencido('juan')) { await this.talk([['JUAN', U.entrenadores.juan.despues]]); return true; }
@@ -229,6 +232,7 @@ export const acto2 = {
   // ---------- después de un combate ----------
   async afterActo2(tras) {
     const gana = tras.resultado === 'victoria';
+    if (await this.afterActo2b(tras)) return true;
     if (tras.id === 'vecino_juan') {
       // vuelves a la casilla de antes de la puerta: al pisarla otra vez, otra pregunta
       if (!this.solidAt(av.x, av.y + 1)) { av.y += 1; this.player.setPosition(footX(av.x), footY(av.y)); this.sortDepths(); }
