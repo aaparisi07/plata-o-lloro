@@ -38,7 +38,7 @@ const APOYO = ['panerola', 'granoteta'];
 // facil=1: modo fácil (experiencia ×1,5, estanco a mitad y entrenadores 2 niveles menos)
 // tupper=1: el Tupper de la iaia activado en cuanto te lo da (los que no luchan se llevan el 50 % de la experiencia)
 const FACIL = args.facil === '1';
-const TUPPER = args.tupper === '1';
+const TUPPER = args.tupper !== '0'; // la iaia es inevitable: todo el mundo tiene el Tupper (tupper=0: lo desactiva)
 // fase=1: solo hasta Fredy 2 (por defecto llega hasta Félix). h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
 const FASE = Number(args.fase || 2);
 const H2 = Number(args.h2 || 10);

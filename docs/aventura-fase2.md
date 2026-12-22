@@ -26,3 +26,10 @@ Objeto clave activable (mochila, CLAVE) o botón de la bici arriba a la derecha 
 - Equipos que el diseño no daba: recluta de Burjassot (Tirantet 11, Petardet 11) y Fredy 3 (su inicial con ventaja 13, Colomet 12, Bunyolet 11).
 - Equilibrio: Félix baja a Hamaqueta 13 · Ratpenat 12 · Mantàs 14 (el diseño decía 14/14/16), porque con un jugador normal Anguileta y Xufeta se quedaban en 43 % y 35 %. Fredy 3 usa la IA de 0,6.
 - Pista nueva de la vecina de Paterna: "con el ruido de los petardos no hay quien se eche la siesta".
+
+## Correcciones del acto 2 (antes de la fase 3)
+- **La iaia de la Ruta 1 es inevitable**: valla a lo ancho de la ruta con un hueco, y ella en el hueco mirando hacia abajo. Cuando le ganas se aparta (campo `aparta` del entrenador) y te da el Tupper (activado). Así todo el mundo llega a Fredy 2 con el Tupper. La simulación ya va con Tupper por defecto (`tupper=0` para quitarlo).
+- **Fredy 2**: IA 0,4 (antes la normal). Con Tupper: 68 / 83 / 63 % (Brasilla / Anguileta / Xufeta). Marz con Tupper sigue en su objetivo: 87 / 87 / 66 %.
+- **Félix sube** (antes 13/12/14): Hamaqueta 14 · Ratpenat 14 · Mantàs 17, IA 0,5. Con Tupper: 84 / 68 / 58 %; se llega con el inicial a 19,2 / 18,1 / 17,4. Subirlo más (as 2 niveles por encima del inicial, Mantàs 19-20) lo deja en 15-35 %, así que el as queda 0-1 niveles por debajo del inicial y la IA baja para compensar.
+- **Fredy 3 sube** (antes su inicial 13, Colomet 12, Bunyolet 11): su inicial 15, Colomet 13, Bunyolet 13, IA 0,5. Con Tupper: 54 / 90 / 57 %.
+- Lo que no cuadra: el reparto entre iniciales. Con Xufeta todo es más difícil (Ratpenat es Volador y Fredy elige Brasilla contra ella) y con Anguileta más fácil; un solo ajuste por líder no mete a los tres en la franja.

@@ -32,7 +32,8 @@
           7
         ]
       ],
-      "plata": 300
+      "plata": 300,
+      "ia": 0.4
     },
     "xiquet": {
       "nombre": "Pau",
@@ -267,19 +268,19 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 13,
+      "segun_inicial": 15,
       "equipo": [
         [
           "colomet",
-          12
+          13
         ],
         [
           "bunyolet",
-          11
+          13
         ]
       ],
       "plata": 600,
-      "ia": 0.6
+      "ia": 0.5
     },
     "runner_r3": {
       "nombre": "Sergi",
@@ -369,18 +370,18 @@
       "equipo": [
         [
           "hamaqueta",
-          13
+          14
         ],
         [
           "ratpenat",
-          12
+          14
         ],
         [
           "mantas",
-          14
+          17
         ]
       ],
-      "ia": 0.85,
+      "ia": 0.5,
       "plata": 1200,
       "premio": {
         "medalla": "coixi",
