@@ -1,0 +1,142 @@
+// Piezas compartidas de las escenas de la Aventura de bichos: carga de imágenes, textos con variables,
+// cuadros de diálogo, la caja de texto HTML (para el nombre y los motes) y dibujitos.
+import Phaser from 'phaser';
+import { AV } from '../../data/aventura.js';
+import { fmt } from '../../systems/battle.js';
+import { W, FONT } from '../../systems/dialog.js';
+import { openDialog } from '../DialogScene.js';
+import { DIRS } from '../BootScene.js';
+import { av } from '../../systems/aventura.js';
+
+export const U = AV.ui;
+
+// personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
+export const SHEETS = ['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'mare', 'iaia', 'xiquet', 'faller', 'fallera', 'vigilant'];
+export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis'];
+const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', chalet: 'tiles/chalet_tiles' };
+const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio_marz', 'edificios/casal_falla', 'edificios/estanco',
+  'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde'];
+
+// todo lo de la Aventura, una sola vez (al abrir la pantalla de título)
+export function preloadAventura(scene) {
+  const L = scene.load;
+  L.setPath(`${import.meta.env.BASE_URL}assets/`);
+  const once = (key, fn) => { if (!scene.textures.exists(key)) fn(); };
+  for (const id of SHEETS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 16, frameHeight: 32 }));
+  for (const [k, f] of Object.entries(TILESETS)) once(`avt_${k}`, () => L.spritesheet(`avt_${k}`, `${f}.png`, { frameWidth: 16, frameHeight: 16 }));
+  for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
+  for (const k of ENTRENADORES_IMG) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
+  for (const o of Object.values(AV.reglas.objetos)) {
+    once(o.icono, () => L.image(o.icono, `${o.icono}.png`));
+    if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
+  }
+  for (const b of AV.bichos.bichos) {
+    for (const k of ['frente', 'espalda', 'icono']) once(`b_${k}_${b.id}`, () => L.image(`b_${k}_${b.id}`, `bichos/${k}/${b.id}.png`));
+  }
+}
+
+export function makeAnims(scene) {
+  const WALK = [1, 0, 2, 0];
+  for (const id of SHEETS) {
+    DIRS.forEach((dir, row) => {
+      const key = `av_${id}_andar_${dir}`;
+      if (scene.anims.exists(key)) return;
+      scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(`av_${id}`, { frames: WALK.map((c) => row * 3 + c) }), frameRate: 8, repeat: -1 });
+    });
+  }
+  // luz del gimnasio a oscuras: un círculo blanco con el borde difuminado
+  for (const r of [36, 44]) {
+    const key = `av_luz${r}`;
+    if (scene.textures.exists(key)) continue;
+    const t = scene.textures.createCanvas(key, r * 2, r * 2);
+    const ctx = t.getContext();
+    const g = ctx.createRadialGradient(r, r, r * 0.55, r, r, r);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, r * 2, r * 2);
+    t.refresh();
+  }
+}
+
+// texto con las variables de siempre ({p} = el nombre de tu prota)
+export const tx = (s, v = {}) => fmt(s, { p: av?.prota?.nombre || '', ...v });
+export const pages = (list, v = {}) => list.map(([n, t]) => [tx(n, v), tx(t, v)]);
+
+// diálogo que devuelve una promesa (con el índice elegido si hay opciones)
+export const say = (scene, list, v, choices) => new Promise((res) => openDialog(scene, pages(list, v), res, choices));
+export const say1 = (scene, text, v, choices, name = '') => say(scene, [[name, text]], v, choices);
+
+export const spriteKeyEnt = (id) => `ent_${id}`;
+export const prota = () => (av?.prota?.sexo === 'chica' ? 'prota_chica' : 'prota_chico');
+
+// ---------- caja de texto HTML (nombre, motes) ----------
+
+// Pone un <input> encima del canvas con un botón, como el del Pasapalabra (en el móvil sale el teclado).
+// Devuelve una promesa con el texto (o el que había por defecto si se deja vacío).
+export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', boton = 'OK' }) {
+  return new Promise((res) => {
+    const canvas = scene.game.canvas;
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, { position: 'fixed', zIndex: 30, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch', boxSizing: 'border-box', padding: '10px', background: '#2b1f4a', border: '3px solid #f4ead5', outline: '3px solid #14101e', fontFamily: FONT });
+    const lab = document.createElement('div');
+    lab.textContent = titulo;
+    Object.assign(lab.style, { color: '#ffcf3f', fontSize: '11px', lineHeight: '16px' });
+    const el = document.createElement('input');
+    Object.assign(el, { type: 'text', autocomplete: 'off', spellcheck: false, placeholder, maxLength: max, value: valor });
+    el.setAttribute('autocorrect', 'off');
+    el.setAttribute('enterkeyhint', 'done');
+    Object.assign(el.style, { fontFamily: FONT, fontSize: '16px', padding: '8px', border: '3px solid #14101e', background: '#f4ead5', color: '#14101e', outline: 'none' });
+    const ok = document.createElement('button');
+    ok.textContent = boton;
+    Object.assign(ok.style, { fontFamily: FONT, fontSize: '12px', padding: '10px', background: '#3a9b3a', color: '#fff', border: '3px solid #14101e', cursor: 'pointer' });
+    wrap.append(lab, el, ok);
+    document.body.appendChild(wrap);
+    const place = () => {
+      const r = canvas.getBoundingClientRect();
+      wrap.style.left = `${Math.round(r.left + r.width * 0.06)}px`;
+      wrap.style.width = `${Math.round(r.width * 0.88)}px`;
+      wrap.style.top = `${Math.round(r.top + r.height * 0.18)}px`;
+    };
+    place();
+    const t = setInterval(place, 250);
+    let fin = false;
+    const done = () => {
+      if (fin) return;
+      fin = true;
+      clearInterval(t);
+      const v = el.value.trim().slice(0, max);
+      wrap.remove();
+      res(v);
+    };
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+    ok.addEventListener('click', (e) => { e.preventDefault(); done(); });
+    ok.addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); done(); });
+    ok.addEventListener('touchend', (e) => { e.preventDefault(); e.stopPropagation(); done(); });
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) wrap.addEventListener(ev, (e) => e.stopPropagation());
+    setTimeout(() => el.focus(), 50);
+  });
+}
+
+// ---------- dibujitos ----------
+
+export function hpColor(f) { return f > 0.5 ? 0x5fd068 : f > 0.2 ? 0xffcf3f : 0xe5484d; }
+
+// barra de PS: (x, y) esquina, w ancho
+export function drawHp(g, x, y, w, f) {
+  g.fillStyle(0x14101e).fillRect(x - 1, y - 1, w + 2, 6);
+  g.fillStyle(0x3a2f5a).fillRect(x, y, w, 4);
+  g.fillStyle(hpColor(f)).fillRect(x, y, Math.max(0, Math.round(w * Math.max(0, Math.min(1, f)))), 4);
+  g.fillStyle(0xffffff, 0.35).fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, f))), 1);
+}
+
+// etiqueta de tipo con su color
+export function typeChip(scene, g, x, y, tipo, addText) {
+  const col = Phaser.Display.Color.HexStringToColor(U.tipos[tipo] || '#888888').color;
+  const t = addText(scene, x + 3, y + 2, tipo.toUpperCase(), '#ffffff');
+  g.fillStyle(0x14101e).fillRect(x - 1, y - 1, t.width + 8, 13);
+  g.fillStyle(col).fillRect(x, y, t.width + 6, 11);
+  return t.width + 10;
+}
+
+export const centerX = (w) => Math.round((W - w) / 2);

@@ -51,7 +51,7 @@ export default class ModeScene extends Phaser.Scene {
     if (input.a) {
       sfx.confirm();
       this.registry.set('modeSel', this.sel);
-      this.scene.start(['Select', 'Minis', 'Hub'][this.sel]);
+      this.scene.start(['Select', 'Minis', 'AvTitle'][this.sel]);
     }
   }
 }

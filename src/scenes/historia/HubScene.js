@@ -151,7 +151,13 @@ export default class HubScene extends Phaser.Scene {
     const n = this.items.length;
     if (d === 'left' || d === 'up') { this.sel = (this.sel + n - 1) % n; sfx.cursor(); this.refresh(); }
     if (d === 'right' || d === 'down') { this.sel = (this.sel + 1) % n; sfx.cursor(); this.refresh(); }
-    if (input.b) { sfx.page(); this.scene.start('Mode'); return; }
+    if (input.b) {
+      sfx.page();
+      // los viajes se abren desde el menú de la Aventura ("Viajes (beta)"): se vuelve allí
+      if (this.registry.get('hubDesde') === 'aventura') { this.registry.remove('hubDesde'); this.scene.start('AvTitle', { volver: true }); return; }
+      this.scene.start('Mode');
+      return;
+    }
     if (input.a) this.enter();
   }
 

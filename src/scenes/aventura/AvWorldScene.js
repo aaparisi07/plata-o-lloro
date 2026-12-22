@@ -1,0 +1,561 @@
+import Phaser from 'phaser';
+import { AV } from '../../data/aventura.js';
+import { input } from '../../systems/input.js';
+import { sfx } from '../../systems/sfx.js';
+import { W, H, addText, COLORS } from '../../systems/dialog.js';
+import { standFrame } from '../BootScene.js';
+import { readMap } from '../../systems/avmapa.js';
+import { crearBicho, especie } from '../../systems/bichos.js';
+import {
+  av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, regalarInicial, curarTodo,
+} from '../../systems/aventura.js';
+import { U, say, say1, prota } from './avui.js';
+
+// El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
+// Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
+// cruceta para andar, A para hablar o mirar, B para el menú. La hierba alta lanza encuentros
+// (encuentros.json) y los entrenadores te retan si te ven. El gimnasio de Marz está a oscuras (sección 6).
+const T = 16;
+const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const footX = (x) => x * T + T / 2;
+const footY = (y) => y * T + T - 2;
+
+export default class AvWorldScene extends Phaser.Scene {
+  constructor() { super('AvWorld'); }
+
+  init(params) {
+    this.params = params || {};
+    this.busy = false;
+    this.walk = null;
+  }
+
+  create() {
+    window.__av = av; // para depurar desde la consola, como __state
+    const def = AV.mapas.mapas[av.mapa];
+    this.def = def;
+    this.M = readMap(def, AV.mapas);
+    if (av.x == null) {
+      const [x, y, d] = def.inicio || [Math.floor(this.M.W / 2), this.M.H - 2, 'up'];
+      Object.assign(av, { x, y, dir: d });
+    }
+    this.cameras.main.setBackgroundColor('#000000');
+    this.cameras.main.fadeIn(220, 0, 0, 0);
+    this.drawMap();
+    this.buildActors();
+    this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${prota()}`, standFrame(av.dir)).setOrigin(0.5, 1);
+    this.sortDepths();
+    // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
+    const mw = this.M.W * T, mh = this.M.H * T;
+    const cam = this.cameras.main;
+    cam.setBounds(Math.min(0, Math.floor((mw - W) / 2)), Math.min(0, Math.floor((mh - H) / 2)), Math.max(mw, W), Math.max(mh, H));
+    cam.startFollow(this.player, true);
+    cam.setFollowOffset(0, 8);
+    if (def.oscuro) this.setupDark();
+    this.banner();
+    // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
+    if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
+  }
+
+  // ---------- el mapa ----------
+
+  drawMap() {
+    const key = `avmap_${av.mapa}`;
+    const M = this.M;
+    if (!this.textures.exists(key)) {
+      const tex = this.textures.createCanvas(key, M.W * T, M.H * T);
+      const ctx = tex.getContext();
+      const src = (t) => this.textures.get(`avt_${t}`).getSourceImage();
+      for (let y = 0; y < M.H; y++) {
+        for (let x = 0; x < M.W; x++) {
+          const c = M.cell(x, y);
+          let f = c.f;
+          if (c.var != null && (x * 73 + y * 151 + x * y * 7) % 5 === 0) f = c.var;
+          ctx.drawImage(src(c.t), f * T, 0, T, T, x * T, y * T, T, T);
+          if (c.dibujo) this.mueble(ctx, c.dibujo, x * T, y * T);
+          if (c.felpudo) { ctx.fillStyle = '#7a3b2a'; ctx.fillRect(x * T + 2, y * T + 4, T - 4, T - 6); ctx.fillStyle = '#a8584a'; ctx.fillRect(x * T + 3, y * T + 5, T - 6, 2); }
+          if (c.pared && y < M.H - 1 && !M.cell(x, y + 1).pared) { ctx.fillStyle = 'rgba(20,16,30,0.45)'; ctx.fillRect(x * T, y * T + T - 4, T, 4); }
+        }
+      }
+      tex.refresh();
+    }
+    this.add.image(0, 0, key).setOrigin(0).setDepth(-10);
+    // edificios y objetos, ordenados por la base
+    for (const o of this.def.objetos || []) {
+      const fr = this.textures.get(o.img).getSourceImage();
+      const cols = Math.max(1, Math.ceil(fr.width / T));
+      const x = o.col * T + Math.floor((cols * T - fr.width) / 2);
+      this.add.image(x, (o.fila + 1) * T, o.img).setOrigin(0, 1).setDepth((o.fila + 1) * T - 1);
+    }
+    for (const [x, y] of M.trees) this.add.image(x * T + T / 2, (y + 1) * T + 2, 'objetos/arbol').setOrigin(0.5, 1).setDepth((y + 1) * T);
+    // puertas del gimnasio (oscuras hasta que se abren)
+    this.gates = this.add.graphics().setDepth(-9);
+    this.drawGates();
+  }
+
+  mueble(ctx, kind, px, py) {
+    const r = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(px + x, py + y, w, h); };
+    switch (kind) {
+      case 'mostrador': r('#14101e', 0, 2, 16, 14); r('#a8784a', 0, 3, 16, 9); r('#c8985a', 0, 3, 16, 2); r('#7a5232', 0, 12, 16, 3); break;
+      case 'estanteria': r('#14101e', 0, 0, 16, 16); r('#7a5232', 1, 1, 14, 14); [3, 8, 13].forEach((yy, i) => { r('#5a3a22', 1, yy, 14, 1); for (let k = 0; k < 4; k++) r(['#d93b3b', '#ffcf3f', '#3d6fd6', '#5fd068'][(k + i) % 4], 2 + k * 3, yy - 2, 2, 2); }); break;
+      case 'trastero': r('#14101e', 1, 1, 14, 15); r('#8a8a98', 2, 2, 12, 13); r('#2a6fb0', 3, 3, 10, 6); r('#9ad0ff', 4, 4, 3, 1); r('#5fd068', 11, 11, 2, 2); break;
+      case 'cama': r('#14101e', 0, 0, 16, 16); r('#f4ead5', 1, 1, 14, 5); r('#d93b3b', 1, 6, 14, 9); r('#b02a2a', 1, 13, 14, 2); break;
+      case 'mesa': r('#14101e', 0, 3, 16, 11); r('#c8985a', 0, 4, 16, 7); r('#7a5232', 1, 11, 2, 4); r('#7a5232', 13, 11, 2, 4); break;
+      default: break;
+    }
+  }
+
+  drawGates() {
+    const g = this.gates.clear();
+    const M = this.M;
+    for (let y = 0; y < M.H; y++) {
+      for (let x = 0; x < M.W; x++) {
+        const c = M.cell(x, y);
+        if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) g.fillStyle(0x0a0614).fillRect(x * T, y * T, T, T);
+      }
+    }
+  }
+
+  // ---------- personajes del mapa ----------
+
+  buildActors() {
+    this.actors = [];
+    const add = (a) => {
+      a.sprite = this.add.sprite(footX(a.x), footY(a.y), `av_${a.spriteId}`, standFrame(a.dir)).setOrigin(0.5, 1);
+      this.actors.push(a);
+      return a;
+    };
+    for (const n of this.def.npcs || []) {
+      if (n.si && !flag(n.si)) continue;
+      if (n.si_no && flag(n.si_no)) continue;
+      let { x, y } = n;
+      if (n.aparta && tieneMedalla(n.aparta.medalla)) ({ x, y } = n.aparta);
+      if (n.invisible) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, invisible: true }); continue; }
+      add({ kind: 'npc', def: n, x, y, dir: n.dir, spriteId: n.sprite });
+    }
+    for (const e of this.def.entrenadores || []) {
+      const E = AV.entrenadores.entrenadores[e.id];
+      add({ kind: 'trainer', id: e.id, E, x: e.x, y: e.y, dir: e.dir, spriteId: E.sprite });
+    }
+    // Marz en su gimnasio
+    if (this.def.marz) {
+      const k = Math.min(av.gimnasio, 2);
+      const s = this.def.marz[k];
+      this.marz = add({ kind: 'marz', x: s.x, y: s.y, dir: s.dir, spriteId: 'marz' });
+      this.marzT = 0;
+      this.marzOn = av.gimnasio >= 3;
+      this.marz.sprite.setVisible(this.marzOn);
+      this.marzText = addText(this, 0, 0, U.gimnasio.aparece, COLORS.acc).setOrigin(0.5, 1).setDepth(9600).setVisible(false);
+    }
+  }
+
+  actorAt(x, y) { return this.actors.find((a) => a.x === x && a.y === y && !(a.kind === 'marz' && !this.marzOn)); }
+
+  solidAt(x, y) {
+    const M = this.M;
+    if (x < 0 || y < 0 || x >= M.W || y >= M.H) return true;
+    if (M.solid[y * M.W + x]) return true;
+    const c = M.cell(x, y);
+    if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) return true;
+    return !!this.actorAt(x, y);
+  }
+
+  sortDepths() {
+    this.player.setDepth(this.player.y);
+    this.actors.forEach((a) => a.sprite?.setDepth(a.sprite.y));
+  }
+
+  banner() {
+    const name = U.mapas[av.mapa];
+    if (!name || this.params.sinBanner) return;
+    const t = addText(this, 8, 8, name, COLORS.ink).setScrollFactor(0).setDepth(9901);
+    const g = this.add.graphics().setScrollFactor(0).setDepth(9900);
+    g.fillStyle(0x14101e).fillRect(4, 4, t.width + 10, 16).fillStyle(0x2b1f4a).fillRect(5, 5, t.width + 8, 14);
+    this.tweens.add({ targets: [t, g], alpha: 0, delay: 1600, duration: 400, onComplete: () => { t.destroy(); g.destroy(); } });
+  }
+
+  // ---------- el gimnasio a oscuras ----------
+
+  setupDark() {
+    this.dark = this.add.renderTexture(0, 0, W, H).setOrigin(0).setScrollFactor(0).setDepth(9000);
+    this.torchG = this.add.graphics().setDepth(50);
+    if (!flag('gimnasioVisto')) { setFlag('gimnasioVisto'); this.time.delayedCall(300, () => this.talk(U.gimnasio.entrar)); }
+  }
+
+  updateDark(time) {
+    if (!this.dark) return;
+    const lights = av.gimnasio >= 3;
+    const tg = this.torchG.clear();
+    const lit = (this.def.antorchas || []).filter(([, , k]) => lights || k === Math.min(av.gimnasio, 2));
+    for (const [x, y, k] of this.def.antorchas || []) {
+      const on = lit.some((l) => l[0] === x && l[1] === y && l[2] === k);
+      const px = x * T, py = y * T;
+      tg.fillStyle(0x3a2a1a).fillRect(px + 6, py + 6, 4, 10);
+      if (on) {
+        const f = 2 + Math.sin(time / 90 + x) * 1.2;
+        tg.fillStyle(0xff8a2a).fillCircle(px + 8, py + 4, 3 + f / 2);
+        tg.fillStyle(0xffe08a).fillCircle(px + 8, py + 5, 1.5 + f / 3);
+      }
+    }
+    if (lights) { this.dark.setVisible(false); return; }
+    const cam = this.cameras.main;
+    const sx = (wx) => wx - cam.worldView.x, sy = (wy) => wy - cam.worldView.y;
+    this.dark.clear().fill(0x000000, 0.97);
+    // tu luz: unas 2 casillas alrededor
+    this.dark.erase('av_luz44', sx(this.player.x) - 44, sy(this.player.y - 10) - 44);
+    for (const [x, y] of lit) this.dark.erase('av_luz36', sx(x * T + 8) - 36, sy(y * T + 6) - 36);
+    if (this.marz && this.marzOn) this.dark.erase('av_luz36', sx(this.marz.sprite.x) - 36, sy(this.marz.sprite.y - 12) - 36);
+  }
+
+  // Marz aparece 2 s y desaparece ("Tu no m'has vist"); si le hablas mientras se le ve, se abre el tramo siguiente
+  updateMarz(delta) {
+    if (!this.marz || av.gimnasio >= 3) return;
+    this.marzT += delta;
+    const cycle = 4600, on = 2000;
+    const t = this.marzT % cycle;
+    const now = t < on && !this.busy ? true : (this.busy && this.marzOn);
+    if (now !== this.marzOn) {
+      this.marzOn = now;
+      this.marz.sprite.setVisible(now);
+      if (now) sfx.cursor();
+    }
+    this.marzText.setVisible(this.marzOn && t < 1100).setPosition(this.marz.sprite.x, this.marz.sprite.y - 34);
+  }
+
+  // ---------- andar ----------
+
+  tryStep(dir) {
+    av.dir = dir;
+    this.player.setFrame(standFrame(dir));
+    // ¿puerta o salida?
+    const door = (this.def.puertas || []).find((p) => p.x === av.x && p.y === av.y && p.dir === dir);
+    if (door) { this.useDoor(door); return; }
+    const [dx, dy] = DELTA[dir];
+    const nx = av.x + dx, ny = av.y + dy;
+    if (this.solidAt(nx, ny)) { sfx.bump(); return; }
+    this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0 };
+    av.x = nx; av.y = ny;
+    this.player.play(`av_${prota()}_andar_${dir}`, true);
+  }
+
+  async useDoor(p) {
+    if (p.cerrada) { this.talk([['', U.carteles[p.cerrada]]]); return; }
+    if (p.proximament) { this.talk(U.eventos.proximament); return; }
+    if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
+    sfx.page();
+    this.busy = true;
+    const dest = AV.mapas.mapas[p.a];
+    Object.assign(av, { mapa: p.a, x: p.ax, y: p.ay, dir: p.dirLlegada || av.dir });
+    // se guarda solo al entrar en un edificio
+    if (!dest.exterior) guardar();
+    this.cameras.main.fadeOut(180, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({}));
+  }
+
+  // después de cada paso (y al llegar al mapa)
+  after() {
+    if (this.busy) return;
+    // eventos de casilla
+    for (const e of this.def.eventos || []) {
+      if (e.x !== av.x || e.y !== av.y) continue;
+      if (e.si_no && (flag(e.si_no) || vencido(e.si_no))) continue;
+      if (e.medalla && !tieneMedalla(e.medalla)) continue;
+      if (e.accion === 'sinBicho') { this.pushBack(U.eventos.sinBicho); return; }
+      if (e.accion === 'fredy2') { this.fredy2(); return; }
+    }
+    // Fredy te espera en la puerta del casal
+    if (av.mapa === 'marxalenes' && flag('fredyPorta')) {
+      const f = this.actors.find((a) => a.def?.id === 'fredyPorta');
+      if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
+    }
+    if (this.checkTrainers()) return;
+    // hierba alta
+    const g = this.M.grass[av.y * this.M.W + av.x];
+    if (g && this.walked) {
+      const Z = AV.encuentros[av.mapa]?.[g];
+      if (Z && Math.random() < Z.prob) this.wild(Z);
+    }
+  }
+
+  pushBack(list) {
+    this.busy = true;
+    say(this, list).then(() => {
+      const [dx, dy] = DELTA[OPP[av.dir]];
+      if (!this.solidAt(av.x + dx, av.y + dy)) { av.x += dx; av.y += dy; this.player.setPosition(footX(av.x), footY(av.y)); }
+      av.dir = OPP[av.dir];
+      this.player.setFrame(standFrame(av.dir));
+      this.busy = false;
+    });
+  }
+
+  // ---------- hablar ----------
+
+  talk(list, v) { this.busy = true; return say(this, list, v).then((r) => { this.busy = false; return r; }); }
+
+  async interact() {
+    const [dx, dy] = DELTA[av.dir];
+    let x = av.x + dx, y = av.y + dy;
+    // por encima de los mostradores
+    if (this.M.cell(x, y)?.atraves && !this.actorAt(x, y)) { x += dx; y += dy; }
+    const a = this.actorAt(x, y);
+    if (a) { await this.talkTo(a); return; }
+    const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy);
+    if (c) { this.talk([['', U.carteles[c.texto]]]); return; }
+    const cell = this.M.cell(av.x + dx, av.y + dy);
+    if (cell?.puerta_tramo && av.gimnasio < cell.puerta_tramo) this.talk([['', U.gimnasio.bloqueado]]);
+  }
+
+  face(a) {
+    if (!a.sprite) return;
+    a.dir = OPP[av.dir];
+    a.sprite.setFrame(standFrame(a.dir));
+  }
+
+  async talkTo(a) {
+    this.busy = true;
+    if (a.kind === 'marz') { await this.talkMarz(); return; }
+    this.face(a);
+    if (a.kind === 'trainer') {
+      const L = U.entrenadores[a.id];
+      if (vencido(a.id)) { await this.talk([[a.E.nombre.toUpperCase(), L.despues || L.gana]]); return; }
+      this.trainerBattle(a);
+      return;
+    }
+    const n = a.def;
+    if (n.accion === 'curar') { await this.cis(); return; }
+    if (n.accion === 'trastero') { this.overlay('AvTrastero', {}); return; }
+    if (n.accion === 'tienda') {
+      await say(this, U.tienda.hola);
+      this.overlay('AvShop', {}, () => this.talk(U.tienda.adios));
+      return;
+    }
+    if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (n.id === 'mare' && flag('inicial')) {
+      await say(this, U.npcs.mareDespues);
+      curarTodo();
+      sfx.fanfare();
+      await this.talk(U.npcs.mareCura);
+      return;
+    }
+    if (n.id === 'guardia' && tieneMedalla('careta')) { await this.talk(U.npcs.guardiaOk); return; }
+    await this.talk(U.npcs[n.habla] || [['', '...']]);
+  }
+
+  overlay(key, data, onClose) {
+    this.busy = true;
+    this.scene.launch(key, { ...data, onClose: (r) => { this.busy = false; if (onClose) onClose(r); } });
+    this.scene.bringToTop(key);
+  }
+
+  async cis() {
+    const C = U.centro;
+    await say(this, C.hola);
+    const r = await say1(this, C.pregunta, {}, [C.si, C.no], 'CIS');
+    if (r === 0) {
+      curarTodo();
+      av.centro = { mapa: 'centro' };
+      this.cameras.main.flash(500, 255, 255, 255);
+      sfx.fanfare();
+      await new Promise((res) => this.time.delayedCall(700, res));
+      await this.talk(C.fin);
+    } else await this.talk(C.adios);
+  }
+
+  // ---------- historia ----------
+
+  async apunta(a) {
+    const A = U.apunta;
+    await say(this, A.hola);
+    const id = await new Promise((res) => { this.scene.launch('AvInicial', { onClose: res }); this.scene.bringToTop('AvInicial'); });
+    if (!id) { this.busy = false; return; }
+    const suyo = AV.entrenadores.ventaja[id];
+    regalarInicial(id, AV.reglas.inicio.nivelInicial);
+    setFlag('inicial');
+    setFlag('fredyPorta');
+    setFlag('fredyEligio', suyo);
+    guardar();
+    await say(this, A.elegido, { x: especie(id).nombre, y: especie(suyo).nombre });
+    // Fredy se va a esperarte a la puerta
+    a.sprite.play('av_fredy_andar_down');
+    this.tweens.add({ targets: a.sprite, alpha: 0, y: a.sprite.y + 24, duration: 500, onComplete: () => { a.sprite.destroy(); this.actors = this.actors.filter((b) => b !== a); this.busy = false; } });
+  }
+
+  async fredy1(f) {
+    this.busy = true;
+    this.face(f);
+    this.exclaim(f.sprite);
+    await new Promise((r) => this.time.delayedCall(500, r));
+    await say(this, U.apunta.reto);
+    this.battle({ tipo: 'entrenador', id: 'fredy1' });
+  }
+
+  async fredy2() {
+    this.busy = true;
+    const F = this.def.fredy;
+    const s = this.add.sprite(footX(F.x), footY(F.y), 'av_fredy', standFrame('down')).setOrigin(0.5, 1).setDepth(footY(F.y));
+    this.exclaim(s);
+    await new Promise((r) => this.time.delayedCall(500, r));
+    // baja hasta ponerse delante de ti
+    const ty = av.y - 1;
+    s.play('av_fredy_andar_down');
+    await new Promise((r) => this.tweens.add({ targets: s, x: footX(av.x), y: footY(ty), duration: 120 * Math.max(1, ty - F.y), onComplete: r }));
+    s.stop().setFrame(standFrame('down'));
+    av.dir = 'up';
+    this.player.setFrame(standFrame('up'));
+    await say(this, U.fredy2.llega);
+    this.battle({ tipo: 'entrenador', id: 'fredy2' });
+  }
+
+  async talkMarz() {
+    const k = av.gimnasio;
+    if (k >= 3) { this.face(this.marz); await this.talk([['MARZ', U.entrenadores.marz.despues]]); return; }
+    this.marz.dir = OPP[av.dir];
+    this.marz.sprite.setFrame(standFrame(this.marz.dir));
+    await say(this, U.gimnasio.tramo[k]);
+    if (k < 2) {
+      av.gimnasio = k + 1;
+      sfx.fanfare();
+      this.drawGates();
+      // Marz se va al tramo siguiente
+      const s = this.def.marz[av.gimnasio];
+      Object.assign(this.marz, { x: s.x, y: s.y, dir: s.dir });
+      this.marz.sprite.setPosition(footX(s.x), footY(s.y)).setFrame(standFrame(s.dir));
+      this.marzT = 2100;
+      this.marzOn = false;
+      this.marz.sprite.setVisible(false);
+      this.busy = false;
+      return;
+    }
+    await say(this, [['MARZ', U.entrenadores.marz.reto]]);
+    this.battle({ tipo: 'entrenador', id: 'marz' });
+  }
+
+  exclaim(sprite) {
+    sfx.notif();
+    const t = addText(this, sprite.x, sprite.y - 34, '!', COLORS.acc, 16).setOrigin(0.5, 1).setDepth(9700);
+    this.tweens.add({ targets: t, y: t.y - 4, yoyo: true, duration: 140, onComplete: () => this.time.delayedCall(300, () => t.destroy()) });
+  }
+
+  // ¿te ve algún entrenador? (en línea recta, hasta su 'vista', sin nada en medio)
+  checkTrainers() {
+    for (const a of this.actors) {
+      if (a.kind !== 'trainer' || vencido(a.id) || !a.E.vista) continue;
+      const [dx, dy] = DELTA[a.dir];
+      for (let i = 1; i <= a.E.vista; i++) {
+        const x = a.x + dx * i, y = a.y + dy * i;
+        if (x === av.x && y === av.y) { this.seen(a); return true; }
+        if (this.M.solid[y * this.M.W + x] || this.actorAt(x, y)) break;
+      }
+    }
+    return false;
+  }
+
+  async seen(a) {
+    this.busy = true;
+    this.player.stop().setFrame(standFrame(av.dir));
+    this.exclaim(a.sprite);
+    await new Promise((r) => this.time.delayedCall(600, r));
+    av.dir = OPP[a.dir];
+    this.player.setFrame(standFrame(av.dir));
+    this.trainerBattle(a);
+  }
+
+  async trainerBattle(a) {
+    await say(this, [[a.E.nombre.toUpperCase(), U.entrenadores[a.id].reto]]);
+    this.battle({ tipo: 'entrenador', id: a.id });
+  }
+
+  wild(Z) {
+    this.busy = true;
+    const tot = Z.bichos.reduce((s, [, w]) => s + w, 0);
+    let r = Math.random() * tot, id = Z.bichos[0][0];
+    for (const [b, w] of Z.bichos) { if ((r -= w) < 0) { id = b; break; } }
+    const [lo, hi] = Z.niveles;
+    const m = crearBicho(id, lo + Math.floor(Math.random() * (hi - lo + 1)));
+    this.battle({ tipo: 'salvaje', rival: [m] });
+  }
+
+  battle(opts) {
+    this.busy = true;
+    this.player.stop();
+    sfx.battleStart();
+    const cam = this.cameras.main;
+    cam.flash(150, 255, 255, 255);
+    this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
+    this.time.delayedCall(380, () => {
+      cam.fadeOut(220, 0, 0, 0);
+      cam.once('camerafadeoutcomplete', () => this.scene.start('AvBattle', { ...opts, fondo: av.mapa }));
+    });
+  }
+
+  // ---------- después de un combate ----------
+
+  async afterBattle(tras) {
+    this.busy = true;
+    if (tras.blanco) {
+      await say(this, U.centro.derrota);
+    } else if (tras.id === 'fredy1') {
+      setFlag('fredyPorta', false);
+      setFlag('fredy1');
+      curarTodo();
+      const f = this.actors.find((a) => a.def?.id === 'fredyPorta');
+      await say(this, U.apunta.regalo);
+      Object.entries(AV.reglas.inicio.regalo).forEach(([k, n]) => addObjeto(k, n));
+      setFlag('bitxodex');
+      sfx.fanfare();
+      await say1(this, U.apunta.regaloObj);
+      if (f) {
+        f.sprite.play('av_fredy_andar_up');
+        await new Promise((r) => this.tweens.add({ targets: f.sprite, y: f.sprite.y - 80, alpha: 0, duration: 900, onComplete: r }));
+        this.actors = this.actors.filter((b) => b !== f);
+      }
+      guardar();
+    } else if (tras.id === 'marz' && tras.resultado === 'victoria') {
+      av.gimnasio = 3;
+      if (!tieneMedalla('careta')) {
+        av.medallas.push('careta');
+        sfx.fanfare();
+        await say1(this, U.gimnasio.medalla);
+        await say(this, U.gimnasio.medallaTexto);
+        Object.entries(AV.entrenadores.entrenadores.marz.premio.objetos).forEach(([k, n]) => addObjeto(k, n));
+        await say1(this, U.gimnasio.mandarina);
+      }
+      guardar();
+    } else if (tras.id === 'fredy2' && tras.resultado === 'victoria') {
+      await say(this, U.fredy2.despues);
+      guardar();
+    }
+    this.busy = false;
+  }
+
+  // ---------- bucle ----------
+
+  update(time, delta) {
+    av.segundos += delta / 1000;
+    this.updateMarz(delta);
+    this.updateDark(time);
+    if (this.busy) return;
+    if (this.walk) {
+      const w = this.walk;
+      w.t = Math.min(1, w.t + delta / AV.reglas.pasos.msPorCasilla);
+      this.player.x = Math.round(Phaser.Math.Linear(footX(w.fx), footX(w.tx), w.t));
+      this.player.y = Math.round(Phaser.Math.Linear(footY(w.fy), footY(w.ty), w.t));
+      this.sortDepths();
+      if (w.t < 1) return;
+      this.walk = null;
+      this.walked = true;
+      this.after();
+      this.walked = false;
+      if (this.busy) { this.player.stop().setFrame(standFrame(av.dir)); return; }
+      const dir = input.heldDir();
+      if (dir) { this.tryStep(dir); if (this.walk) return; }
+      this.player.stop().setFrame(standFrame(av.dir));
+      return;
+    }
+    if (input.a) { input.consume(); this.interact(); return; }
+    if (input.b) { input.consume(); this.overlay('AvPause', {}); return; }
+    const dir = input.heldDir() || input.dir;
+    if (dir) this.tryStep(dir);
+  }
+}
+
