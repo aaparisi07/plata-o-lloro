@@ -21,3 +21,14 @@ def draw(arr,t,x0,y0,col):
 G["'"]=["1","1","0","0","0"]
 G['.']=['0','0','0','0','1']
 G['!']=['1','1','1','0','1']
+
+def width2(t): return sum(2*len(G[c][0])+2 for c in t)-2
+def draw2(arr,t,x0,y0,col):
+    """Letras anchas (cada píxel x2 en horizontal)."""
+    x=x0
+    for c in t:
+        g=G[c]
+        for yy,row in enumerate(g):
+            for xx,ch in enumerate(row):
+                if ch=='1': arr[y0+yy,x+2*xx]=col; arr[y0+yy,x+2*xx+1]=col
+        x+=2*len(g[0])+2
