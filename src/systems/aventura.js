@@ -6,14 +6,14 @@ import { crearBicho, curarEquipo, especie } from './bichos.js';
 
 export const KEY = 'pol-historia-aventura';
 export const KEY_COPIA = `${KEY}-copia`;
-const VERSION = 1;
+const VERSION = 2;
 
 // la partida en curso (en memoria); null hasta que se empieza o se carga
 export let av = null;
 
 export function nuevaPartida(R, { sexo, nombre }) {
   av = {
-    v: 1,
+    v: VERSION,
     prota: { sexo, nombre },
     mapa: 'casa', x: null, y: null, dir: 'down',
     equipo: [], trastero: [],
@@ -23,6 +23,10 @@ export function nuevaPartida(R, { sexo, nombre }) {
     centro: { mapa: 'centro' },
     gimnasio: 0, // tramo del gimnasio de Marz (0, 1, 2; 3 = ya le has hablado la última vez)
     segundos: 0,
+    facil: false, // modo fácil (OPCIONES)
+    opciones: { texto: R.texto?.porDefecto || 'rapida' },
+    grupo: { avisados: [], leidos: [] }, // chat del grupo
+    recibidos: [], // ids de los bichos recibidos por intercambio (no se puede recibir dos veces el mismo)
   };
   return av;
 }
@@ -41,6 +45,8 @@ export function valida(s) {
 function migrar(s) {
   s.medallas ||= []; s.lugares ||= []; s.vencidos ||= []; s.vistos ||= []; s.capturados ||= []; s.bolsa ||= {};
   s.segundos ||= 0; s.gimnasio ||= 0; s.centro ||= { mapa: 'centro' };
+  // v2: modo fácil, opciones, chat del grupo e intercambios
+  s.facil ??= false; s.opciones ||= { texto: 'rapida' }; s.grupo ||= { avisados: [], leidos: [] }; s.recibidos ||= [];
   s.v = VERSION;
   return s;
 }
@@ -125,6 +131,9 @@ export function aplicar(s) {
 }
 
 // ---------- ayudas ----------
+
+// multiplicadores del modo fácil (reglas_aventura.json → facil)
+export const facil = () => !!av?.facil;
 
 export const flag = (k) => !!av?.flags[k];
 export const setFlag = (k, v = true) => { av.flags[k] = v; };

@@ -1,56 +1,222 @@
 {
   "_info": "Números de equilibrio de la Aventura de bichos (docs/aventura-fase1.md). Las fórmulas están en src/systems/bichos.js; aquí solo los números. Se prueban con: npm run sim:aventura",
-  "stats": { "_info": "PS = 2·base·nivel/100 + nivel + 10; resto = 2·base·nivel/100 + 5", "psMas": 10, "restoMas": 5 },
-  "dano": { "stab": 1.5, "aleatorioMin": 0.85, "critico": 0.0625, "criticoAlto": 0.125, "multCritico": 1.5 },
-  "especiales": ["Fuego", "Agua", "Huerta", "Petardo", "Siesta", "Sonido"],
-  "etapas": { "_info": "multiplicador de cada etapa de subir/bajar estadística (de -6 a +6). La precisión va con su propio paso (como siempre: −1 = ×3/4)", "paso": 0.5, "pasoPrecision": 0.3333, "max": 6 },
+  "stats": {
+    "_info": "PS = 2·base·nivel/100 + nivel + 10; resto = 2·base·nivel/100 + 5",
+    "psMas": 10,
+    "restoMas": 5
+  },
+  "dano": {
+    "stab": 1.5,
+    "aleatorioMin": 0.85,
+    "critico": 0.0625,
+    "criticoAlto": 0.125,
+    "multCritico": 1.5
+  },
+  "especiales": [
+    "Fuego",
+    "Agua",
+    "Huerta",
+    "Petardo",
+    "Siesta",
+    "Sonido"
+  ],
+  "etapas": {
+    "_info": "multiplicador de cada etapa de subir/bajar estadística (de -6 a +6). La precisión va con su propio paso (como siempre: −1 = ×3/4)",
+    "paso": 0.5,
+    "pasoPrecision": 0.3333,
+    "max": 6
+  },
   "estados": {
-    "quemado": { "danoFraccion": 0.0625, "ataque": 0.5 },
-    "envenenado": { "danoFraccion": 0.125 },
-    "paralizado": { "noSeMueve": 0.25, "velocidad": 0.5 },
-    "dormido": { "turnos": [1, 3] },
-    "confuso": { "turnos": [2, 4], "seGolpea": 0.33, "potencia": 40 },
-    "atrapado": { "turnos": [2, 4], "danoFraccion": 0.0625 },
-    "inmunes": { "quemado": ["Fuego"], "paralizado": ["Petardo"], "envenenado": [] }
+    "quemado": {
+      "danoFraccion": 0.0625,
+      "ataque": 0.5
+    },
+    "envenenado": {
+      "danoFraccion": 0.125
+    },
+    "paralizado": {
+      "noSeMueve": 0.25,
+      "velocidad": 0.5
+    },
+    "dormido": {
+      "turnos": [
+        1,
+        3
+      ]
+    },
+    "confuso": {
+      "turnos": [
+        2,
+        4
+      ],
+      "seGolpea": 0.33,
+      "potencia": 40
+    },
+    "atrapado": {
+      "turnos": [
+        2,
+        4
+      ],
+      "danoFraccion": 0.0625
+    },
+    "inmunes": {
+      "quemado": [
+        "Fuego"
+      ],
+      "paralizado": [
+        "Petardo"
+      ],
+      "envenenado": []
+    }
   },
   "exp": {
-    "_info": "exp = base·nivel_rival/7 (el doc ponía base 60; con 60 se llega a Marz a nivel 7-8 y harían falta unos 40 combates para el 10: ver docs/aventura-fase1.md, equilibrio) (×entrenador si es de entrenador). El que ha luchado se la lleva entera; los demás del equipo que no estén debilitados, la parte 'resto' (repartir experiencia). Curva media: exp para el nivel n = n³",
-    "base": 120, "entrenador": 1.5, "resto": 0.5, "nivelMax": 100
+    "_info": "exp = base·nivel_rival/7 (el doc ponía base 60; con 60 se llega a Marz a nivel 7-8 y harían falta unos 40 combates para el 10: ver docs/aventura-fase1.md, equilibrio) (×entrenador si es de entrenador). El que ha luchado se la lleva entera; los demás del equipo que no estén debilitados, la parte 'resto' (0: sin compartir) o, con el Tupper de la iaia activado, 'restoTupper' (el 50 %). Curva media: exp para el nivel n = n³",
+    "base": 120,
+    "entrenador": 1.5,
+    "resto": 0,
+    "nivelMax": 100,
+    "restoTupper": 0.5
   },
   "captura": {
     "_info": "prob = ((3·PSmax − 2·PS)·ratio·bola)/(3·PSmax)/255, ×estado",
-    "ratio": { "comun": 190, "raro": 90, "legendario": 3, "inicial": 45 },
-    "estado": { "dormido": 2, "paralizado": 1.5 },
-    "meneos": [1, 3]
+    "ratio": {
+      "comun": 190,
+      "raro": 90,
+      "legendario": 3,
+      "inicial": 45
+    },
+    "estado": {
+      "dormido": 2,
+      "paralizado": 1.5
+    },
+    "meneos": [
+      1,
+      3
+    ]
   },
-  "huir": { "base": 0.5, "porVelocidad": 0.5, "porIntento": 0.1 },
-  "ia": { "_info": "los entrenadores eligen el mejor ataque esta proporción de veces; los salvajes, al azar", "mejor": 0.7 },
+  "huir": {
+    "base": 0.5,
+    "porVelocidad": 0.5,
+    "porIntento": 0.1
+  },
+  "ia": {
+    "_info": "los entrenadores eligen el mejor ataque esta proporción de veces; los salvajes, al azar",
+    "mejor": 0.7
+  },
   "objetos": {
-    "taronja": { "tipo": "bola", "bola": 1, "precio": 20, "icono": "objetos/bolas/taronja", "grande": "objetos/bolas/taronja_grande" },
-    "mandarina": { "tipo": "bola", "bola": 1.5, "precio": 60, "icono": "objetos/bolas/mandarina", "grande": "objetos/bolas/mandarina_grande" },
-    "llimona": { "tipo": "bola", "bola": 2, "precio": 120, "icono": "objetos/bolas/llimona", "grande": "objetos/bolas/llimona_grande" },
-    "taronja_dor": { "tipo": "bola", "segura": true, "precio": 0, "icono": "objetos/bolas/taronja_dor", "grande": "objetos/bolas/taronja_dor_grande" },
-    "horchata": { "tipo": "cura", "ps": 20, "precio": 30, "icono": "objetos/items/horchata" },
-    "farto": { "tipo": "cura", "ps": 50, "precio": 70, "icono": "objetos/items/farto" },
-    "agua_valencia": { "tipo": "estado", "precio": 25, "icono": "objetos/items/agua_valencia" }
+    "taronja": {
+      "tipo": "bola",
+      "bola": 1,
+      "precio": 20,
+      "icono": "objetos/bolas/taronja",
+      "grande": "objetos/bolas/taronja_grande"
+    },
+    "mandarina": {
+      "tipo": "bola",
+      "bola": 1.5,
+      "precio": 60,
+      "icono": "objetos/bolas/mandarina",
+      "grande": "objetos/bolas/mandarina_grande"
+    },
+    "llimona": {
+      "tipo": "bola",
+      "bola": 2,
+      "precio": 120,
+      "icono": "objetos/bolas/llimona",
+      "grande": "objetos/bolas/llimona_grande"
+    },
+    "taronja_dor": {
+      "tipo": "bola",
+      "segura": true,
+      "precio": 0,
+      "icono": "objetos/bolas/taronja_dor",
+      "grande": "objetos/bolas/taronja_dor_grande"
+    },
+    "horchata": {
+      "tipo": "cura",
+      "ps": 20,
+      "precio": 30,
+      "icono": "objetos/items/horchata"
+    },
+    "farto": {
+      "tipo": "cura",
+      "ps": 50,
+      "precio": 70,
+      "icono": "objetos/items/farto"
+    },
+    "agua_valencia": {
+      "tipo": "estado",
+      "precio": 25,
+      "icono": "objetos/items/agua_valencia"
+    }
   },
-  "tienda": { "estanco": ["taronja", "horchata", "farto", "agua_valencia"] },
+  "tienda": {
+    "estanco": [
+      "taronja",
+      "horchata",
+      "farto",
+      "agua_valencia"
+    ]
+  },
   "inicio": {
     "nivelInicial": 5,
-    "iniciales": ["brasilla", "anguileta", "xufeta"],
-    "regalo": { "taronja": 5, "horchata": 3 },
+    "iniciales": [
+      "brasilla",
+      "anguileta",
+      "xufeta"
+    ],
+    "regalo": {
+      "taronja": 5,
+      "horchata": 3
+    },
     "plata": 300,
     "equipoMax": 6,
     "nombreMax": 10
   },
-  "derrota": { "_info": "si caen todos: vuelves al último centro y pierdes esta parte de la plata", "pierdes": 0.5 },
-  "plataPremio": { "_info": "plata al ganar a un entrenador = nivel del último bicho × base", "base": 20 },
-  "pasos": { "msPorCasilla": 93, "encuentro": 0.1 },
+  "derrota": {
+    "_info": "si caen todos: vuelves al último centro y pierdes esta parte de la plata",
+    "pierdes": 0.5
+  },
+  "plataPremio": {
+    "_info": "plata al ganar a un entrenador = nivel del último bicho × base",
+    "base": 20
+  },
+  "pasos": {
+    "msPorCasilla": 93,
+    "encuentro": 0.1
+  },
   "habilidades": {
     "_info": "Números de las habilidades (los nombres y textos, en habilidades.json). aguante = tipo que sube con menos de aguanteUmbral de PS.",
-    "aguante": { "cremà_final": "Fuego", "riuada": "Agua", "regadiu": "Huerta" },
-    "aguanteMult": 1.5, "aguanteUmbral": 0.3333,
-    "migdiada": 0.0625, "petardeig": 0.3, "closcaDura": 1.2, "pesat": 1.2, "volum": 1.3,
-    "remullat": 0.25, "cabut": 1.1, "ple": 0.3333, "roca": 0.75, "ritme": 1.2
+    "aguante": {
+      "cremà_final": "Fuego",
+      "riuada": "Agua",
+      "regadiu": "Huerta"
+    },
+    "aguanteMult": 1.5,
+    "aguanteUmbral": 0.3333,
+    "migdiada": 0.0625,
+    "petardeig": 0.3,
+    "closcaDura": 1.2,
+    "pesat": 1.2,
+    "volum": 1.3,
+    "remullat": 0.25,
+    "cabut": 1.1,
+    "ple": 0.3333,
+    "roca": 0.75,
+    "ritme": 1.2
+  },
+  "facil": {
+    "_info": "Modo fácil (OPCIONES; se pregunta al empezar partida): experiencia ×exp, el estanco a 'precio' del precio y los bichos de entrenadores y líderes 'nivelesMenos' niveles por debajo (mínimo 2).",
+    "exp": 1.5,
+    "precio": 0.5,
+    "nivelesMenos": 2
+  },
+  "texto": {
+    "_info": "Velocidad del texto (letras por segundo) y cuánto acelera mantener A. Por defecto 'rapida'.",
+    "lenta": 40,
+    "normal": 72,
+    "rapida": 120,
+    "porDefecto": "rapida",
+    "mantenerA": 4
   }
 }

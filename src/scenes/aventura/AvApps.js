@@ -4,9 +4,11 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText } from '../../systems/dialog.js';
 import { eficacia, todosTipos } from '../../systems/bichos.js';
-import { av } from '../../systems/aventura.js';
+import { av, guardar } from '../../systems/aventura.js';
+import { vol, setVolume } from '../../systems/avaudio.js';
+import { kbox, kt, kcursor, KC } from './kit.js';
 import { bloquesVisibles, marcarLeidos } from '../../systems/grupo.js';
-import { U, tx } from './avui.js';
+import { U, tx, say1, flujoExportar, flujoImportar } from './avui.js';
 import { tipoKey } from './kit.js';
 
 // Apps nuevas del móvil de la Aventura: TIPOS (tabla de eficacias) y GRUPO (el chat con las pistas).
@@ -212,3 +214,89 @@ export function iconosApps(scene) {
   mk('av_globo', 9, 9, (g) => { g.fillStyle(0xffffff).fillCircle(4.5, 4.5, 4.5); g.fillStyle(0xe53935).fillCircle(4.5, 4.5, 3.5); });
 }
 
+
+// ---------- OPCIONES ----------
+// modo fácil, velocidad del texto, volumen de música y efectos, exportar e importar la partida
+
+export class AvOpcionesScene extends Phaser.Scene {
+  constructor() { super('AvOpciones'); }
+  init(d) { this.d = d || {}; this.sel = 0; this.busy = false; }
+  create() {
+    const O = U.opciones;
+    this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
+    addText(this, 8, 6, O.titulo, '#ffcf3f');
+    this.filas = ['facil', 'texto', 'musica', 'efectos', 'exportar', 'importar', 'volver'];
+    this.objs = [];
+    this.g = this.add.graphics();
+    this.ayuda = kbox(this, 4, H - 70, W - 8, 48);
+    this.ayudaT = kt(this, 16, H - 58, '', KC.soft).setWordWrapWidth(W - 32, true);
+    addText(this, W / 2, H - 14, O.ayuda, '#b8a8d8').setOrigin(0.5, 0);
+    this.draw();
+  }
+  valor(k) {
+    const O = U.opciones;
+    if (k === 'facil') return av.facil ? O.si : O.no;
+    if (k === 'texto') return O.velocidades[av.opciones?.texto || 'rapida'];
+    return null;
+  }
+  draw() {
+    const O = U.opciones;
+    this.objs.forEach((o) => o.destroy());
+    this.objs = [];
+    const g = this.g.clear();
+    const keep = (o) => { this.objs.push(o); return o; };
+    keep(kbox(this, 4, 20, W - 8, this.filas.length * 20 + 14));
+    this.filas.forEach((k, i) => {
+      const y = 30 + i * 20, on = i === this.sel;
+      if (on) keep(kcursor(this, 12, y - 2));
+      keep(kt(this, 30, y, O[k], on ? KC.acc : KC.ink));
+      const v = this.valor(k);
+      if (v) keep(kt(this, W - 20, y, `◀ ${v} ▶`, on ? KC.acc : KC.soft).setOrigin(1, 0));
+      if (k === 'musica' || k === 'efectos') {
+        const f = vol[k];
+        g.fillStyle(0x3a2414).fillRect(W - 118, y + 1, 92, 6);
+        g.fillStyle(0xc8b898).fillRect(W - 117, y + 2, 90, 4);
+        g.fillStyle(k === 'musica' ? 0xe8701e : 0x3d8fe0).fillRect(W - 117, y + 2, Math.round(90 * f), 4);
+        keep(kt(this, W - 20, y, `${Math.round(f * 10)}`, KC.soft).setOrigin(0, 0).setX(W - 22));
+      }
+    });
+    const k = this.filas[this.sel];
+    const ay = { facil: O.ayudaFacil, texto: O.ayudaTexto, musica: O.ayudaVolumen, efectos: O.ayudaVolumen, exportar: O.ayudaPartida, importar: O.ayudaPartida }[k] || '';
+    this.ayudaT.setText(ay);
+  }
+  cambia(dir) {
+    const k = this.filas[this.sel];
+    if (k === 'facil') { av.facil = !av.facil; guardar(); }
+    else if (k === 'texto') {
+      const v = ['lenta', 'normal', 'rapida'];
+      const i = v.indexOf(av.opciones?.texto || 'rapida');
+      av.opciones ||= {};
+      av.opciones.texto = v[(i + dir + 3) % 3];
+      guardar();
+    } else if (k === 'musica' || k === 'efectos') setVolume(k, vol[k] + dir * 0.1);
+    else return;
+    sfx.cursor();
+    this.draw();
+  }
+  async pick() {
+    const k = this.filas[this.sel];
+    if (k === 'volver') { this.close(); return; }
+    if (k === 'exportar') { this.busy = true; guardar(); await flujoExportar(this); this.busy = false; return; }
+    if (k === 'importar') {
+      this.busy = true;
+      if (await flujoImportar(this, true)) { this.close('importada'); return; }
+      this.busy = false;
+      return;
+    }
+    this.cambia(1);
+  }
+  close(r) { input.consume(); const cb = this.d.onClose; this.scene.stop(); if (cb) cb(r); }
+  update() {
+    if (this.busy) return;
+    const d = input.dir;
+    if (d === 'up' || d === 'down') { this.sel = (this.sel + (d === 'up' ? this.filas.length - 1 : 1)) % this.filas.length; sfx.cursor(); this.draw(); }
+    if (d === 'left' || d === 'right') this.cambia(d === 'left' ? -1 : 1);
+    if (input.b) { this.close(); return; }
+    if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
+  }
+}

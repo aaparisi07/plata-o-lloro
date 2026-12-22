@@ -33,15 +33,20 @@ export default class AvBattleScene extends Phaser.Scene {
     let rival = o.rival;
     if (this.E) {
       let eq = this.E.equipo.slice();
+      const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
       if (this.E.segun_inicial) {
         const suyo = flag('fredyEligio') ? av.flags.fredyEligio : AV.entrenadores.ventaja[av.equipo[0]?.id] || 'brasilla';
         eq = [[suyo, this.E.segun_inicial], ...eq];
       }
       this.eqDef = eq;
-      rival = eq.map(bichoDeEntrenador);
+      rival = eq.map((x) => bichoDeEntrenador(x, menos));
     }
     music(temaDeCombate(o.tipo, this.E));
-    this.b = crearCombate({ equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia });
+    this.b = crearCombate({
+      equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia,
+      expMult: av.facil ? AV.reglas.facil.exp : 1, // modo fácil
+      resto: av.flags.tupperOn ? AV.reglas.exp.restoTupper : 0, // Tupper de la iaia: los que no luchan se llevan su parte
+    });
     // los tipos del rival solo se ven si esa especie ya estaba vista o capturada ANTES del combate
     this.conocidos = new Set([...av.vistos, ...av.capturados]);
     rival.forEach((m) => visto(m.id));

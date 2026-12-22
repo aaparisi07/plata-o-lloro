@@ -72,6 +72,25 @@
         "",
         "Hoy es la Apuntà en la falla. Corre, que te espera una aventura..."
       ]
+    ],
+    "facil": "Una cosa: ¿has jugado antes a algo así? (Capturar bichos, combates por turnos...)",
+    "facilSi": "Sí, muchas veces",
+    "facilNo": "No, es la primera",
+    "facilPuesto": [
+      [
+        "",
+        "¡Tranqui! Te pongo el modo fácil: tus bichos suben de nivel antes, el estanco te hace precio de amigo y los entrenadores van un poco flojos."
+      ],
+      [
+        "",
+        "Si un día te ves con ganas, lo quitas en OPCIONES."
+      ]
+    ],
+    "normalPuesto": [
+      [
+        "",
+        "¡Así me gusta! Modo normal. Si se te atraganta, en OPCIONES puedes poner el modo fácil cuando quieras."
+      ]
     ]
   },
   "mapas": {
@@ -475,7 +494,7 @@
       "mochila": "MOCHILA",
       "mapa": "MAPA",
       "carnet": "CARNET",
-      "ajustes": "AJUSTES",
+      "ajustes": "OPCIONES",
       "tipos": "TIPOS",
       "grupo": "GRUPO"
     },
@@ -728,5 +747,27 @@
     "titulo": "LA FALLA MARXALENES",
     "sub": "Fredy, Alex, Javi, Sonia, Gregor y 17 más",
     "ayuda": "▲▼ subir y bajar   B: cerrar"
+  },
+  "opciones": {
+    "titulo": "OPCIONES",
+    "facil": "MODO FÁCIL",
+    "texto": "TEXTO",
+    "musica": "MÚSICA",
+    "efectos": "EFECTOS",
+    "exportar": "EXPORTAR PARTIDA",
+    "importar": "IMPORTAR PARTIDA",
+    "volver": "VOLVER",
+    "si": "SÍ",
+    "no": "NO",
+    "velocidades": {
+      "lenta": "LENTO",
+      "normal": "NORMAL",
+      "rapida": "RÁPIDO"
+    },
+    "ayuda": "◀▶ cambiar   A: elegir   B: volver",
+    "ayudaFacil": "Más experiencia, el estanco a mitad de precio y los entrenadores 2 niveles más flojos.",
+    "ayudaTexto": "Mantén A para que el texto vaya más rápido; con el texto completo, A pasa al siguiente.",
+    "ayudaVolumen": "Se guarda en este navegador.",
+    "ayudaPartida": "Un código o un archivo para pasar la partida a otro móvil."
   }
 }

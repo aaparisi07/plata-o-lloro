@@ -58,7 +58,8 @@ export function crearBicho(id, nivel, extra = {}) {
 }
 
 // bicho de un entrenador: [id, nivel] o [id, nivel, [ataques]] (si se le ponen los ataques a mano)
-export function bichoDeEntrenador([id, nivel, ataques]) {
+export function bichoDeEntrenador([id, nivel, ataques], menos = 0) {
+  nivel = Math.max(2, nivel - menos); // modo fácil: unos niveles menos
   return crearBicho(id, nivel, ataques ? { ataques: ataques.map((a) => ({ id: a, pp: ataque(a).pp })) } : {});
 }
 
@@ -207,12 +208,15 @@ export const multPlata = (b) => (b.f.yo && habilidad(b.f.yo.m) === 'rata' ? 2 : 
 const peleador = (m) => ({ m, etapas: {}, confuso: 0, carga: null, recarga: false, atrapado: 0, bostezo: 0, retrocede: false, participo: false });
 
 // tipo: 'salvaje' | 'entrenador'. equipo: tus bichos (los mismos objetos: el combate los cambia).
-export function crearCombate({ equipo, rival, tipo, entrenador = null, ia = null, primero = null }) {
+// expMult: ×experiencia (modo fácil). resto: parte de la experiencia para los que no han luchado
+// (0 sin el Tupper de la iaia; reglas.exp.restoTupper con él activado).
+export function crearCombate({ equipo, rival, tipo, entrenador = null, ia = null, primero = null, expMult = 1, resto = null }) {
   const yo = primero != null && equipo[primero] && vivo(equipo[primero]) ? primero : equipo.findIndex(vivo);
   const b = {
     tipo, entrenador, equipo, rival, ia: ia ?? (tipo === 'salvaje' ? 0 : R().ia.mejor),
     yo: yo, el: 0, intentosHuir: 0, fin: null, debeCambiar: false,
     participantes: new Set([yo]),
+    expMult, resto: resto ?? R().exp.resto,
   };
   b.f = { yo: peleador(equipo[yo]), el: peleador(rival[0]) };
   b.f.yo.participo = true;
@@ -556,11 +560,11 @@ export function expPor(b, m) {
 }
 
 function repartirExp(b, ev) {
-  const total = expPor(b, b.f.el.m);
+  const total = Math.floor(expPor(b, b.f.el.m) * (b.expMult || 1));
   const luchan = [...b.participantes].filter((i) => vivo(b.equipo[i]));
   b.equipo.forEach((m, i) => {
     if (!vivo(m) || m.nivel >= R().exp.nivelMax) return;
-    const n = luchan.includes(i) ? Math.floor(total / luchan.length) : Math.floor(total * R().exp.resto);
+    const n = luchan.includes(i) ? Math.floor(total / luchan.length) : Math.floor(total * b.resto);
     if (n <= 0) return;
     const sube = ganarExp(m, n);
     m.subioEnCombate = m.subioEnCombate || sube.length > 0;

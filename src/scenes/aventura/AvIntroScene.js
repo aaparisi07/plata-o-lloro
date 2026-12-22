@@ -3,8 +3,8 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
-import { nuevaPartida, guardar } from '../../systems/aventura.js';
-import { U, say, pedirTexto } from './avui.js';
+import { nuevaPartida, guardar, av } from '../../systems/aventura.js';
+import { U, say, say1, pedirTexto } from './avui.js';
 import { cover, kbox, kt, KC } from './kit.js';
 import { music } from '../../systems/avaudio.js';
 
@@ -40,7 +40,7 @@ export default class AvIntroScene extends Phaser.Scene {
     await say(this, T.bienvenida);
     // elegir fallero o fallera
     this.phase = 'sexo';
-    addText(this, W / 2, 20, T.sexo, COLORS.acc).setOrigin(0.5, 0);
+    this.sexoT = addText(this, W / 2, 20, T.sexo, COLORS.acc).setOrigin(0.5, 0);
     const cy = Math.round(H * 0.42);
     this.cards = ['chico', 'chica'].map((k, i) => {
       const x = W / 2 + (i ? 64 : -64);
@@ -57,6 +57,13 @@ export default class AvIntroScene extends Phaser.Scene {
     const nombre = await pedirTexto(this, { titulo: T.nombre, placeholder: T.placeholder, max: AV.reglas.inicio.nombreMax, boton: T.aceptar });
     const n = nombre || T.porDefecto[this.sexo];
     nuevaPartida(AV.reglas, { sexo: this.sexo, nombre: n });
+    // ¿modo fácil? (se puede cambiar luego en OPCIONES)
+    this.cards.forEach((c) => { c.g.destroy(); c.im.destroy(); c.t.destroy(); });
+    this.sexoT.destroy();
+    this.add.image(W / 2, Math.round(H * 0.42) + 40, `ent_prota_${this.sexo}`).setOrigin(0.5, 1);
+    const r = await say1(this, T.facil, {}, [T.facilSi, T.facilNo]);
+    av.facil = r === 1;
+    await say(this, av.facil ? T.facilPuesto : T.normalPuesto);
     guardar();
     await say(this, T.listo);
     this.cameras.main.fadeOut(300, 0, 0, 0);

@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import {
   initBichos, crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
-  usarObjeto, probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio, inicio, multPlata,
+  probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio, inicio, multPlata,
 } from '../src/systems/bichos.js';
 import { readMap } from '../src/systems/avmapa.js';
 
@@ -35,6 +35,10 @@ const N = Number(args.n || 2000);
 // perfil=listo: además, busca y entrena un bicho de Tierra o Agua (Panerola o Granoteta) para Marz
 const LISTO = args.perfil === 'listo';
 const APOYO = ['panerola', 'granoteta'];
+// facil=1: modo fácil (experiencia ×1,5, estanco a mitad y entrenadores 2 niveles menos)
+// tupper=1: el Tupper de la iaia activado en cuanto te lo da (los que no luchan se llevan el 50 % de la experiencia)
+const FACIL = args.facil === '1';
+const TUPPER = args.tupper === '1';
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
 const ruta = readMap(MAPAS.mapas.ruta1, MAPAS);
@@ -83,7 +87,7 @@ function combate(p, rival, tipo, ia) {
   }
   const lider = sano >= 0 ? sano : p.equipo.findIndex(vivo);
   if (lider == null || lider < 0) return 'derrota';
-  const b = crearCombate({ equipo: p.equipo, rival, tipo, ia, primero: lider });
+  const b = crearCombate({ equipo: p.equipo, rival, tipo, ia, primero: lider, expMult: FACIL ? R.facil.exp : 1, resto: p.tupper ? R.exp.restoTupper : 0 });
   inicio(b);
   p.combates++;
   let turnos = 0;
@@ -134,7 +138,7 @@ function entrenador(p, id) {
   let eq = E.equipo.slice();
   if (E.segun_inicial) eq = [[ENT.ventaja[p.inicial], E.segun_inicial], ...eq];
   // el que va delante es el de más PS
-  const rival = eq.map(bichoDeEntrenador);
+  const rival = eq.map((x) => bichoDeEntrenador(x, FACIL ? R.facil.nivelesMenos : 0));
   p.premio = plataPremio(E, eq);
   const r = combate(p, rival, 'entrenador', E.ia);
   return r === 'victoria';
@@ -156,8 +160,10 @@ function hierba(p, n) {
 function centro(p) { curarEquipo(p.equipo); }
 function tienda(p) {
   const O = R.objetos;
-  while (p.bag.horchata < 5 && p.plata >= O.horchata.precio) { p.bag.horchata++; p.plata -= O.horchata.precio; }
-  while (p.bag.taronja < 5 && p.plata >= O.taronja.precio) { p.bag.taronja++; p.plata -= O.taronja.precio; }
+  const k = FACIL ? R.facil.precio : 1;
+  const pr = (o) => Math.max(1, Math.ceil(O[o].precio * k));
+  while (p.bag.horchata < 5 && p.plata >= pr('horchata')) { p.bag.horchata++; p.plata -= pr('horchata'); }
+  while (p.bag.taronja < 5 && p.plata >= pr('taronja')) { p.bag.taronja++; p.plata -= pr('taronja'); }
 }
 
 function partida(inicial) {
@@ -172,6 +178,7 @@ function partida(inicial) {
   hierba(p, hierbaIda);
   p.gana.xiquet = entrenador(p, 'xiquet');
   p.gana.iaia = entrenador(p, 'iaia');
+  if (p.gana.iaia && TUPPER) p.tupper = true; // la iaia te da el Tupper
   centro(p);
   hierba(p, hierbaIda);
   for (let i = 0; i < EXTRA; i++) {
@@ -196,7 +203,7 @@ function partida(inicial) {
 }
 
 const pct = (x) => `${Math.round(x * 100)}%`;
-console.log(`Aventura fase 1 · jugador ${LISTO ? 'listo' : 'normal'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
+console.log(`Aventura fase 1 · jugador ${LISTO ? 'listo' : 'normal'}${FACIL ? ' · MODO FÁCIL' : ''}${TUPPER ? ' · con Tupper' : ' · sin Tupper'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
 for (const ini of R.inicio.iniciales) {
   const ps = Array.from({ length: N }, () => partida(ini));
   const avg = (f) => (ps.reduce((s, p) => s + f(p), 0) / N);

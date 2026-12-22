@@ -123,19 +123,18 @@ export class AvPauseScene extends AvList {
     if (i === 'carnet') this.sub('AvCarnet', {});
     if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
     if (i === 'ajustes') {
-      // Exportar / Importar partida
-      const P = U.partida;
+      // OPCIONES: modo fácil, texto, volumen y exportar / importar
       this.busy = true;
-      const r = await say1(this, P.titulo, {}, [P.exportar, P.importar, P.volver]);
-      if (r === 0) { guardar(); await flujoExportar(this); }
-      if (r === 1 && await flujoImportar(this, true)) {
-        // la partida nueva: el mapa se vuelve a montar donde estaba guardada
-        this.scene.stop('AvWorld');
-        this.scene.stop();
-        this.scene.start('AvWorld', { cargada: true });
-        return;
-      }
-      this.busy = false;
+      this.scene.launch('AvOpciones', { onClose: (r) => {
+        this.busy = false;
+        if (r === 'importada') {
+          // la partida nueva: el mapa se vuelve a montar donde estaba guardada
+          this.scene.stop('AvWorld');
+          this.scene.stop();
+          this.scene.start('AvWorld', { cargada: true });
+        }
+      } });
+      this.scene.bringToTop('AvOpciones');
     }
     if (i === 'viajes') {
       this.busy = true;
@@ -473,6 +472,9 @@ export class AvBagScene extends AvList {
 
 // ---------- tienda (estanco) ----------
 
+// precio en el estanco (en modo fácil, a mitad)
+const precio = (k) => Math.max(1, Math.ceil(AV.reglas.objetos[k].precio * (av.facil ? AV.reglas.facil.precio : 1)));
+
 export class AvShopScene extends AvList {
   constructor() { super('AvShop'); }
   create() {
@@ -508,7 +510,7 @@ export class AvShopScene extends AvList {
       const O = AV.reglas.objetos[k];
       keep(this.add.image(24, y + 9, O.icono).setScale(0.6));
       const n = keep(kt(this, 38, y + 4, U.objetos[k].nombre, on ? KC.acc : KC.ink).setWordWrapWidth(sw - 42, true));
-      keep(kt(this, 38, y + n.height + 6, tx(S.precio, { n: O.precio }), KC.soft));
+      keep(kt(this, 38, y + n.height + 6, tx(S.precio, { n: precio(k) }), KC.soft));
       y += n.height + 22;
     });
     const k = this.list[this.sel];
@@ -517,14 +519,14 @@ export class AvShopScene extends AvList {
     if (k) {
       const O = AV.reglas.objetos[k];
       keep(kt(this, 18, yd + 14, U.objetos[k].texto, KC.ink).setWordWrapWidth(W - 36, true));
-      keep(kt(this, 18, yd + 38, tx(S.cuantos, { n: this.qty, t: this.qty * O.precio }) + `   (${av.bolsa[k] || 0})`, KC.acc));
+      keep(kt(this, 18, yd + 38, tx(S.cuantos, { n: this.qty, t: this.qty * precio(k) }) + `   (${av.bolsa[k] || 0})`, KC.acc));
     } else keep(kt(this, 18, yd + 14, S.ayuda, KC.soft).setWordWrapWidth(W - 36, true));
   }
   async pick() {
     const S = U.tienda;
     const k = this.list[this.sel];
     if (!k) { this.close(); return; }
-    const t = this.qty * AV.reglas.objetos[k].precio;
+    const t = this.qty * precio(k);
     this.busy = true;
     if (t > av.plata) await say1(this, S.sinPlata);
     else { av.plata -= t; addObjeto(k, this.qty); sfx.fanfare(); await say1(this, tx(S.comprado, { n: this.qty, o: U.objetos[k].nombre })); }
