@@ -350,3 +350,43 @@ def coleta(g,d):
         for y in range(9,16):
             if g[y][3] in '.O': g[y][3]='H'
             if g[y][2]=='.': g[y][2]='O'
+
+def mangas(g,d):
+    """Mangas blancas de camisa (los brazos de piel pasan a blanco, salvo las manos)."""
+    for y in range(16,21):
+        for x in range(16):
+            if g[y][x]=='A': g[y][x]='W'
+def moños(g,d):
+    """Moños de fallera a los lados y peineta dorada."""
+    if d=='down':
+        for y in range(8,12):
+            for x in (1,2,13,14):
+                g[y][x]='H' if x in (2,13) and 8<y<11 else ('O' if g[y][x]=='.' else g[y][x])
+        for y,xs in [(3,range(6,10)),(4,range(5,11))]:
+            for x in xs: g[y][x]='Y'
+    elif d=='up':
+        for y in range(9,13):
+            for x in range(5,11): g[y][x]='Y' if y==9 else 'H'
+        for y,xs in [(3,range(6,10)),(4,range(5,11))]:
+            for x in xs: g[y][x]='Y'
+    elif d=='left':
+        for y in range(8,12):
+            for x in (1,2):
+                g[y][x]='H' if x==2 and 8<y<11 else 'O'
+        for x in range(4,9): g[4][x]='Y'
+
+def mocador(g,d):
+    """Pañuelo de fallero anudado en la cabeza (sin ala) y camisa blanca bajo el chaleco."""
+    for y in range(3,9):
+        for x in range(16):
+            if g[y][x]=='H': g[y][x]='h'
+    if d=='up':
+        for y in range(9,11):
+            for x in range(6,10):
+                if g[y][x] in 'H': g[y][x]='h'
+        g[10][7]='k'; g[11][7]='k'; g[11][8]='k'
+    elif d=='left':
+        g[8][3]='k'; g[9][2]='k'; g[9][3]='k'
+    for x in range(7,9):
+        if g[16][x] in 'Tt': g[16][x]='W'
+        if g[17][x] in 'Tt': g[17][x]='W'
