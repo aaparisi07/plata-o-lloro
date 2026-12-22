@@ -147,9 +147,9 @@ En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
   - Si vas más rápido, gastas más energía.
   - Si fallas el ritmo, pierdes velocidad.
 - **Barra de energía:** baja poco a poco y se recarga en los **avituallamientos**: pulsas A al pasar para coger el agua.
-- **Km 15, "tirar de él":** a Ra le da la pájara ("No puedo más…"). Durante 20 s hay que **mantener A pulsado mientras sigues el ritmo** con ◀ ▶ para tirar de él. Si lo sueltas, Ra se queda atrás y la marca sale peor. Si lo llevas hasta el final: "Mucho entrenamiento y tuve que tirar de ti."
-- **Duración:** los 21 km en unos 2-3 minutos reales, con el marcador de km arriba.
-- **Récord:** tiempo final convertido a "marca" (por ejemplo, 1:34:12).
+- **Km 15, "tirar de él":** a Ra le da la pájara ("No puedo más…"). Durante 8 s hay que **mantener A pulsado mientras sigues el ritmo** con ◀ ▶ para tirar de él. Si lo sueltas, Ra se queda atrás y la marca sale peor. Si lo llevas hasta el final: "Mucho entrenamiento y tuve que tirar de ti."
+- **Duración:** los 21 km en **unos 60-70 s reales** jugando bien (`segundosReales: 62` a ritmo perfecto en `modos.json`), con el marcador de km arriba. Antes eran 2-3 minutos y se hacía larguísima: se ha acortado solo el recorrido. El ritmo de las huellas, sus márgenes y lo poco que frena un fallo son los mismos; el fondo, la energía y el margen del agua van por km y se escalan con el tiempo.
+- **Récord:** tiempo final convertido a "marca" (por ejemplo, 1:24:12). El factor de conversión (`factorMarca: 77`) se ha subido al acortar la carrera, así que las marcas siguen en la misma escala que antes y los récords guardados valen.
 
 ---
 

@@ -194,7 +194,7 @@
     "tramos": ["Ciudad de las Artes", "Jardín del Turia", "Pasarela azul: ¡META!"],
     "marca": "Marca: {t}",
     "penal": "Ra se ha quedado atrás: +{m} min a la marca.",
-    "segundosReales": 150,
-    "factorMarca": 32
+    "segundosReales": 62,
+    "factorMarca": 77
   }
 }
