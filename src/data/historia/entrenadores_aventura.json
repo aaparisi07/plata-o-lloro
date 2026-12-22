@@ -280,7 +280,7 @@
         ]
       ],
       "plata": 600,
-      "ia": 0.5
+      "ia": 0.3
     },
     "runner_r3": {
       "nombre": "Sergi",
@@ -661,7 +661,7 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 28,
+      "segun_inicial": 30,
       "equipo": [
         [
           "colom_de_placa",
@@ -861,7 +861,8 @@
       "plata": 440,
       "color": "#f08a2a",
       "musica": "team_visto",
-      "fondo": "nave_visto"
+      "fondo": "nave_visto",
+      "ia": 0.3
     },
     "recluta_n4": {
       "nombre": "Recluta",
@@ -878,7 +879,8 @@
       "plata": 460,
       "color": "#f08a2a",
       "musica": "team_visto",
-      "fondo": "nave_visto"
+      "fondo": "nave_visto",
+      "ia": 0.3
     },
     "padre_torre": {
       "nombre": "Marc",
@@ -918,7 +920,7 @@
       "vs": "lider",
       "color": "#8a8a9a",
       "clase": "Líder",
-      "ia": 0.85,
+      "ia": 0.55,
       "premio": {
         "medalla": "cotxet",
         "objetos": {
@@ -928,19 +930,41 @@
       "equipo": [
         [
           "farto",
-          27
+          29,
+          [
+            "placaje",
+            "arañazo",
+            "gruñido",
+            "descanso_n"
+          ]
         ],
         [
           "ratassa",
-          27
+          29,
+          [
+            "placaje",
+            "arañazo",
+            "gruñido"
+          ]
         ],
         [
           "colom_de_placa",
-          28
+          30,
+          [
+            "picotazo",
+            "placaje",
+            "gruñido"
+          ]
         ],
         [
           "gatas",
-          29
+          32,
+          [
+            "placaje",
+            "arañazo",
+            "gruñido",
+            "golpe_cuerpo"
+          ]
         ]
       ],
       "nombre": "Joseja",
