@@ -9,7 +9,7 @@ def render(cfg):
          'H':hexc(cfg['pelo']),'T':hexc(cfg['camiseta']),'P':hexc(cfg.get('pantalon','#3a4a78')),'F':hexc(cfg.get('zapatos','#2a2a2a'))}
     pal['s']=shade(pal['S'],0.85); pal['A']=pal['S']; pal['t']=shade(pal['T'],0.78); pal['p']=shade(pal['P'],0.75)
     pal['B']=hexc(cfg.get('barba',cfg['pelo'])); pal['G']=(200,220,240); pal['C']=hexc(cfg.get('collar','#d8d8e0'))
-    pal['g']=(150,150,160); pal['n']=(30,30,40); pal['w']=hexc(cfg.get('raya','#e8e8e8')); pal['W']=(244,244,244); pal['r']=(50,50,56); pal['l']=hexc(cfg.get('mechas',cfg['pelo'])); pal['e']=hexc(cfg.get('logo','#1e4a30')); pal['Y']=(230,190,60); pal['m']=(90,50,140); pal['b']=tuple((a*2+b)//3 for a,b in zip(pal['S'],pal['B']))
+    pal['g']=(150,150,160); pal['n']=(30,30,40); pal['w']=hexc(cfg.get('raya','#e8e8e8')); pal['W']=(244,244,244); pal['r']=(50,50,56); pal['l']=hexc(cfg.get('mechas',cfg['pelo'])); pal['e']=hexc(cfg.get('logo','#1e4a30')); pal['Y']=(230,190,60); pal['m']=(90,50,140); pal['v']=(170,196,224); pal['V']=(210,224,240); pal['q']=(120,130,170); pal['b']=tuple((a*2+b)//3 for a,b in zip(pal['S'],pal['B']))
     pal['h']=hexc(cfg.get('gorro','#f4f0e6')); pal['k']=shade(pal['h'],0.8)
     sheet=[]
     for d in ('down','left','up'):
@@ -254,3 +254,24 @@ def tirantes(g,d):
     elif d=='left':
         for x in range(16):
             if g[16][x] in 'Tt' and x<=7: g[16][x]='S'
+
+def rizado_corto(g,d):
+    """Pelo rizado corto: contorno ondulado arriba y algún rizo más claro."""
+    y0=next(y for y in range(32) if 'O' in g[y])
+    row=g[y0]
+    for x in range(16):
+        if row[x]=='O' and x%2==0: g[y0-1][x]='O'; g[y0][x]='H'
+    for y in range(y0,y0+5):
+        for x in range(16):
+            if g[y][x]=='H' and (x+y)%3==0: g[y][x]='l'
+def fallero(g,d):
+    """Traje de fallero: camisa clara, chaleco de brocado azul claro y pañuelo de rayas al hombro."""
+    for y in range(16,23):
+        for x in range(16):
+            if g[y][x] in 'Tt':
+                if d=='down' and 6<=x<=9: continue          # camisa visible en el centro
+                g[y][x]='v' if (x+y)%3 else 'V'
+    if d=='down':
+        for (x,y) in [(4,16),(5,17),(11,16),(10,17)]: g[y][x]='q'
+    elif d=='up':
+        for x in range(4,12): g[16][x]='q'

@@ -50,5 +50,5 @@ Escala 0,12. farola (17×40), papelera (14×21), contenedor_verde y contenedor_a
 ## Personajes — `public/assets/sprites/personajes/`
 Hojas de 48×128: 3 columnas de 16 px (quieto, paso 1, paso 2) × 4 filas de 32 px en este orden: **abajo, izquierda, derecha, arriba**. Para andar: quieto → paso 1 → quieto → paso 2.
 Generados con `assets_src/personajes/render.py` (muñeco base en `base.py` + modificadores por personaje; los colores y rasgos de cada uno están en `alex_jose.py`, `alvarito.py`, `greg.py`, `felix.py`, `resto.py`).
-Hechos: alex, alvarito, ra, villa, juan, cis, joseja, gregor, felix, javi, erika, sonia. Falta el resto de NPCs.
+Hechos: alex, alvarito, ra, villa, juan, cis, joseja, gregor, felix, javi, erika, sonia, fran (vestido de fallero). Falta el resto de NPCs.
 `carrito.png` (16×64): carrito de bebé de Joseja, 4 filas de 16 px (abajo, izquierda, derecha, arriba). Va una casilla por delante de Joseja en la dirección en la que anda.
