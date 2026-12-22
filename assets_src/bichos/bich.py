@@ -16,16 +16,24 @@ def run(src, names, out, sizes=None, colors=64):
     fg=ndimage.binary_opening(fg,iterations=1)
     lab2,n2=ndimage.label(ndimage.binary_dilation(fg,iterations=6))
     objs=ndimage.find_objects(lab2)
-    comps=sorted([(s,(s[0].stop-s[0].start)*(s[1].stop-s[1].start)) for s in objs],key=lambda t:-t[1])[:len(names)]
-    comps=sorted(comps,key=lambda t:t[0][1].start)
-    hmax=max(s[0].stop-s[0].start for s,_ in comps)
-    k=94/max(max(s[0].stop-s[0].start,s[1].stop-s[1].start) for s,_ in comps)  # el más grande ocupa 94 px
+    allc=sorted([(s,(s[0].stop-s[0].start)*(s[1].stop-s[1].start),i+1) for i,s in enumerate(objs)],key=lambda t:-t[1])
+    main=[[c[0],[c[2]]] for c in allc[:len(names)]]
+    # chispas, rayos, vapor...: se pegan al bicho más cercano
+    for s2,_,lid in allc[len(names):]:
+        cx=(s2[1].start+s2[1].stop)/2
+        d=[max(0,m[0][1].start-cx,cx-m[0][1].stop) for m in main]
+        j=int(np.argmin(d))
+        if d[j]<80:
+            s1=main[j][0]
+            main[j][0]=(slice(min(s1[0].start,s2[0].start),max(s1[0].stop,s2[0].stop)),slice(min(s1[1].start,s2[1].start),max(s1[1].stop,s2[1].stop)))
+            main[j][1].append(lid)
+    comps=sorted([tuple(m) for m in main],key=lambda t:t[0][1].start)
     res=[]
     tgt={1:[94],2:[72,94],3:[62,80,94]}[len(names)] if not sizes else sizes
-    for i,((s,_),name) in enumerate(zip(comps,names)):
+    for i,((s,ids),name) in enumerate(zip(comps,names)):
         k=tgt[i]/max(s[0].stop-s[0].start,s[1].stop-s[1].start)
         crop=im.crop((s[1].start,s[0].start,s[1].stop,s[0].stop)).convert('RGBA')
-        m=Image.fromarray((fg[s]*255).astype(np.uint8))
+        m=Image.fromarray(((fg[s]&np.isin(lab2[s],ids))*255).astype(np.uint8))
         crop.putalpha(m)
         w,h=crop.size; nw,nh=max(1,round(w*k)),max(1,round(h*k))
         small=crop.resize((nw,nh),Image.BOX)
