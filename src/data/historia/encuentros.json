@@ -1,15 +1,220 @@
 {
-  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx].",
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba).",
   "ruta1": {
     "hierba": {
       "prob": 0.1,
-      "niveles": [2, 5],
-      "bichos": [["colomet", 26], ["gatet", 21], ["rateta", 21], ["mosquit", 16], ["panerola", 16]]
+      "niveles": [
+        2,
+        5
+      ],
+      "bichos": [
+        [
+          "colomet",
+          26
+        ],
+        [
+          "gatet",
+          21
+        ],
+        [
+          "rateta",
+          21
+        ],
+        [
+          "mosquit",
+          16
+        ],
+        [
+          "panerola",
+          16
+        ]
+      ]
     },
     "acequia": {
       "prob": 0.1,
-      "niveles": [2, 5],
-      "bichos": [["colomet", 25], ["gatet", 20], ["rateta", 20], ["mosquit", 15], ["panerola", 15], ["granoteta", 5]]
+      "niveles": [
+        2,
+        5
+      ],
+      "bichos": [
+        [
+          "colomet",
+          25
+        ],
+        [
+          "gatet",
+          20
+        ],
+        [
+          "rateta",
+          20
+        ],
+        [
+          "mosquit",
+          15
+        ],
+        [
+          "panerola",
+          15
+        ],
+        [
+          "granoteta",
+          5
+        ]
+      ]
+    }
+  },
+  "ruta2": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        8,
+        10
+      ],
+      "bichos": [
+        [
+          "colomet",
+          20
+        ],
+        [
+          "gatet",
+          16
+        ],
+        [
+          "rateta",
+          16
+        ],
+        [
+          "mosquit",
+          14
+        ],
+        [
+          "panerola",
+          14
+        ],
+        [
+          "taronjeta",
+          10
+        ],
+        [
+          "bajoqueta",
+          10
+        ]
+      ]
+    },
+    "falla": {
+      "prob": 0.1,
+      "niveles": [
+        9,
+        12
+      ],
+      "bichos": [
+        [
+          "bunyolet",
+          18
+        ],
+        [
+          "petardet",
+          18
+        ],
+        [
+          "ninotet",
+          18
+        ],
+        [
+          "llauneta",
+          16
+        ],
+        [
+          "fumet",
+          14
+        ],
+        [
+          "bengaleta",
+          13
+        ],
+        [
+          "capgros",
+          3
+        ]
+      ]
+    }
+  },
+  "ruta3": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        12,
+        15
+      ],
+      "bichos": [
+        [
+          "ratpenat",
+          28
+        ],
+        [
+          "hamaqueta",
+          24
+        ],
+        [
+          "mantet",
+          24
+        ],
+        [
+          "mosquit",
+          12
+        ],
+        [
+          "abelleta",
+          12
+        ]
+      ]
+    }
+  },
+  "cueva1": {
+    "cueva": {
+      "prob": 0.06,
+      "niveles": [
+        13,
+        16
+      ],
+      "bichos": [
+        [
+          "ratpenat",
+          60
+        ],
+        [
+          "panerola",
+          30
+        ],
+        [
+          "codol",
+          10
+        ]
+      ]
+    }
+  },
+  "cueva2": {
+    "cueva": {
+      "prob": 0.06,
+      "niveles": [
+        13,
+        16
+      ],
+      "bichos": [
+        [
+          "ratpenat",
+          60
+        ],
+        [
+          "panerola",
+          30
+        ],
+        [
+          "codol",
+          10
+        ]
+      ]
     }
   }
 }

@@ -229,7 +229,7 @@
     "mantenerA": 4
   },
   "clave": {
-    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas.",
+    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag.",
     "bitxodex": {
       "flag": "bitxodex",
       "icono": "objetos/items/mobil"
@@ -238,6 +238,16 @@
       "flag": "tupper",
       "icono": "av_tupper",
       "activable": true
+    },
+    "valenbisi": {
+      "flag": "valenbisi",
+      "icono": "objetos/items/valenbisi",
+      "activable": true
+    },
+    "cremaet_felix": {
+      "flag": "cremaetFelix",
+      "hasta": "felixDespierto",
+      "icono": "objetos/items/cremaet"
     }
   },
   "brillante": {

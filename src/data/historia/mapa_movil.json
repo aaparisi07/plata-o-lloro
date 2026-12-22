@@ -36,21 +36,78 @@
       "x": 180,
       "y": 36,
       "icono": "pueblo",
-      "mapas": []
+      "mapas": [
+        "benicalap",
+        "casa_benicalap",
+        "centro_benicalap",
+        "estanco_benicalap"
+      ],
+      "metro": {
+        "mapa": "benicalap",
+        "x": 6,
+        "y": 13,
+        "dir": "down",
+        "centro": "centro_benicalap"
+      }
+    },
+    "ruta2": {
+      "nombre": "Ruta 2",
+      "x": 164,
+      "y": 36,
+      "icono": "ruta",
+      "mapas": [
+        "ruta2"
+      ]
     },
     "burjassot": {
       "nombre": "Burjassot",
       "x": 148,
       "y": 36,
       "icono": "pueblo",
-      "mapas": []
+      "mapas": [
+        "burjassot",
+        "centro_burjassot",
+        "estanco_burjassot"
+      ],
+      "metro": {
+        "mapa": "burjassot",
+        "x": 5,
+        "y": 26,
+        "dir": "down",
+        "centro": "centro_burjassot"
+      }
+    },
+    "ruta3": {
+      "nombre": "Ruta 3",
+      "x": 132,
+      "y": 44,
+      "icono": "ruta",
+      "mapas": [
+        "ruta3",
+        "cueva1",
+        "cueva2"
+      ]
     },
     "paterna": {
       "nombre": "Paterna",
       "x": 116,
       "y": 52,
       "icono": "gimnasio",
-      "mapas": []
+      "mapas": [
+        "paterna",
+        "centro_paterna",
+        "estanco_paterna",
+        "bar_paterna",
+        "casa_paterna",
+        "gimnasio_felix"
+      ],
+      "metro": {
+        "mapa": "paterna",
+        "x": 5,
+        "y": 23,
+        "dir": "down",
+        "centro": "centro_paterna"
+      }
     },
     "ribaroja": {
       "nombre": "Riba-roja",

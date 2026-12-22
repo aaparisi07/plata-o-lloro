@@ -109,7 +109,12 @@
         [
           "fumet",
           9,
-          ["lenguetazo", "humo", "placaje", "pedrada"]
+          [
+            "lenguetazo",
+            "humo",
+            "placaje",
+            "pedrada"
+          ]
         ]
       ],
       "ia": 0.85,
@@ -119,6 +124,267 @@
         "objetos": {
           "mandarina": 1
         }
+      }
+    },
+    "labrador_r2": {
+      "nombre": "Vicent",
+      "clase": "Labrador de la huerta",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "bajoqueta",
+          9
+        ],
+        [
+          "taronjeta",
+          9
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 180
+    },
+    "fallero_r2": {
+      "nombre": "Pepe",
+      "clase": "Fallero",
+      "sprite": "clase_fallero",
+      "equipo": [
+        [
+          "petardet",
+          10
+        ],
+        [
+          "bunyolet",
+          10
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallero",
+      "plata": 200
+    },
+    "fallera_r2": {
+      "nombre": "Rosa",
+      "clase": "Fallera",
+      "sprite": "clase_fallera",
+      "equipo": [
+        [
+          "ninotet",
+          11
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallera",
+      "plata": 220
+    },
+    "musico_r2": {
+      "nombre": "Quique",
+      "clase": "Músico de banda",
+      "sprite": "clase_musico",
+      "equipo": [
+        [
+          "petardet",
+          11
+        ],
+        [
+          "llauneta",
+          11
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_musico",
+      "plata": 220
+    },
+    "xiquet_r2": {
+      "nombre": "Jaume",
+      "clase": "Chaval del parque",
+      "sprite": "ruta_xiquet",
+      "equipo": [
+        [
+          "colomet",
+          12
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_chaval",
+      "plata": 150
+    },
+    "recluta_burjassot": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantet",
+          11
+        ],
+        [
+          "petardet",
+          11
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_recluta_visto",
+      "color": "#f08a2a",
+      "plata": 300,
+      "musica": "team_visto"
+    },
+    "estudiante1": {
+      "nombre": "Laura",
+      "clase": "Estudiante",
+      "sprite": "clase_estudiante",
+      "equipo": [
+        [
+          "mantet",
+          13
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_estudiante",
+      "plata": 260
+    },
+    "estudiante2": {
+      "nombre": "Marc",
+      "clase": "Estudiante",
+      "sprite": "clase_estudiante",
+      "equipo": [
+        [
+          "altaveuet",
+          13
+        ],
+        [
+          "mosquit",
+          13
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_estudiante",
+      "plata": 260
+    },
+    "fredy3": {
+      "vs": "lider",
+      "color": "#f2c12e",
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": 15,
+      "equipo": [
+        [
+          "colomet",
+          13
+        ],
+        [
+          "bunyolet",
+          12
+        ]
+      ],
+      "plata": 600,
+      "ia": 0.6
+    },
+    "runner_r3": {
+      "nombre": "Sergi",
+      "clase": "Runner",
+      "sprite": "clase_runner",
+      "equipo": [
+        [
+          "pilotet",
+          14
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_runner",
+      "plata": 280
+    },
+    "dormido_cueva": {
+      "nombre": "Dani",
+      "clase": "Estudiante dormido",
+      "sprite": "clase_estudiante_dormido",
+      "equipo": [
+        [
+          "hamaqueta",
+          15
+        ],
+        [
+          "ratpenat",
+          15
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_estudiante_dormido",
+      "plata": 300
+    },
+    "camarero": {
+      "nombre": "Paco",
+      "clase": "Camarero",
+      "sprite": "clase_camarero",
+      "equipo": [
+        [
+          "hamaqueta",
+          13
+        ]
+      ],
+      "vista": 0,
+      "retrato": "clase_camarero",
+      "plata": 260
+    },
+    "dormido_gym": {
+      "nombre": "Rubén",
+      "clase": "Estudiante dormido",
+      "sprite": "clase_estudiante_dormido",
+      "equipo": [
+        [
+          "mantet",
+          13
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_estudiante_dormido",
+      "plata": 260
+    },
+    "pijama_gym": {
+      "nombre": "Lucía",
+      "clase": "Estudiante en pijama",
+      "sprite": "clase_estudiante_pijama",
+      "equipo": [
+        [
+          "ratpenat",
+          13
+        ],
+        [
+          "hamaqueta",
+          14
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_estudiante_pijama",
+      "plata": 280
+    },
+    "felix": {
+      "vs": "lider",
+      "color": "#7a6ad8",
+      "nombre": "Félix",
+      "clase": "Líder",
+      "sprite": "lider_felix",
+      "retrato": "lider_felix",
+      "equipo": [
+        [
+          "hamaqueta",
+          14
+        ],
+        [
+          "ratpenat",
+          14
+        ],
+        [
+          "mantas",
+          16
+        ]
+      ],
+      "ia": 0.85,
+      "plata": 1200,
+      "premio": {
+        "medalla": "coixi",
+        "objetos": {}
       }
     }
   }

@@ -100,7 +100,24 @@
     "centro": "CENTRO DE BICHOS",
     "estanco": "ESTANCO",
     "casal": "CASAL DE LA FALLA",
-    "gimnasio": "GIMNASIO DE MARZ"
+    "gimnasio": "GIMNASIO DE MARZ",
+    "benicalap": "BENICALAP",
+    "ruta2": "RUTA 2",
+    "burjassot": "BURJASSOT",
+    "ruta3": "RUTA 3",
+    "cueva1": "CUEVAS DE PATERNA",
+    "cueva2": "CUEVAS DE PATERNA",
+    "paterna": "PATERNA",
+    "centro_benicalap": "CENTRO DE BICHOS",
+    "estanco_benicalap": "ESTANCO",
+    "casa_benicalap": "CASA",
+    "centro_burjassot": "CENTRO DE BICHOS",
+    "estanco_burjassot": "ESTANCO",
+    "centro_paterna": "CENTRO DE BICHOS",
+    "estanco_paterna": "ESTANCO",
+    "bar_paterna": "BAR",
+    "casa_paterna": "CASA CUEVA",
+    "gimnasio_felix": "GIMNASIO DE FÉLIX"
   },
   "npcs": {
     "mare": [
@@ -195,15 +212,78 @@
         "Toma, un tupper de lentejas. Y que coman todos tus bichos, ¿eh? Que estáis en los huesos."
       ]
     ],
-    "iaiaTupperObj": "¡Has recibido el Tupper de la iaia! Ya lo llevas activado: los bichos que no luchan se llevan la mitad de la experiencia. Se quita en la mochila (CLAVE)."
+    "iaiaTupperObj": "¡Has recibido el Tupper de la iaia! Ya lo llevas activado: los bichos que no luchan se llevan la mitad de la experiencia. Se quita en la mochila (CLAVE).",
+    "vecinoBeni": [
+      [
+        "CHAVAL",
+        "En la falla de la Ruta 2 hay unos que te cambian bichos. Pero solo los findes, que entre semana trabajan."
+      ]
+    ],
+    "vecinaBeni": [
+      [
+        "VECINA",
+        "Burjassot está ahí al lado, pasada la huerta. Si vas, mira los Silos."
+      ]
+    ],
+    "senoraBeni": [
+      [
+        "SEÑORA",
+        "¿Tú también vas a por las medallas? Corre, que con B se va más rápido."
+      ]
+    ],
+    "xiquetLlora": [
+      [
+        "CHAVAL",
+        "(Snif...) ¡Unos de tirantes naranjas me han robado el Petardet!"
+      ]
+    ],
+    "xiquetContento": [
+      [
+        "CHAVAL",
+        "¡Mi Petardet ha vuelto! Gracias. Le voy a poner tu nombre... bueno, no."
+      ]
+    ],
+    "reclutaEspera": [
+      [
+        "RECLUTA",
+        "..."
+      ]
+    ],
+    "vecinaPaterna": [
+      [
+        "VECINA",
+        "Félix, el del gimnasio, no se levanta del sofá ni para comer. Dicen que con un cremaet del bar sí."
+      ]
+    ],
+    "abueloPaterna": [
+      [
+        "ABUELA",
+        "En las casas cueva se está fresquito en verano y calentito en invierno. Y no hay que pintar la fachada."
+      ]
+    ],
+    "carpaVacia": [
+      [
+        "",
+        "Debajo de la carpa no hay nadie. Un cartel: \"Fran y Sara, intercambios: sábados y domingos\"."
+      ]
+    ]
   },
   "carteles": {
     "cartelRuta": "↑ RUTA 1 · Benicalap",
     "cartelGimnasio": "GIMNASIO DE MARZ · Líder: Marz. \"Tú no me has visto.\"",
     "cartelCentro": "CENTRO DE BICHOS · Cis te deja los bichos como nuevos. Gratis.",
-    "cartelBenicalap": "BENICALAP — Próximamente",
+    "cartelBenicalap": "↑ BENICALAP",
     "cartelRuta1": "RUTA 1 · Marxalenes ↔ Benicalap",
-    "casaFredy": "CASA DE FREDY. Está cerrada: Fredy vive en el casal."
+    "casaFredy": "CASA DE FREDY. Está cerrada: Fredy vive en el casal.",
+    "cartelBenicalap2": "BENICALAP · ← Ruta 2 (Burjassot) · ↓ Ruta 1 (Marxalenes)",
+    "cartelRuta2": "RUTA 2 · Benicalap ↔ Burjassot. Explanada de la falla a medio camino.",
+    "cartelFacultad": "FACULTAD DE PSICOLOGÍA. Hoy no hay clase: están todos fuera.",
+    "cartelErmita": "ERMITA. Está cerrada.",
+    "cartelSilos": "LOS SILOS DE BURJASSOT. Aquí se guardaba el trigo. Ahora se guardan selfies.",
+    "cartelRuta3": "RUTA 3 · Burjassot ↔ Paterna",
+    "cartelGimFelix": "GIMNASIO DE FÉLIX · Líder: Félix. \"Ñah, yo paso.\"",
+    "cartelBar": "BAR DE ENFRENTE. Cremaets desde las 7 de la mañana.",
+    "cartelTorre": "LA TORRE DE PATERNA. Muy alta para subir. Mejor la miras desde aquí."
   },
   "eventos": {
     "sinBicho": [
@@ -223,7 +303,8 @@
       ]
     ],
     "encontrado": "¡Has encontrado {n} × {o}!",
-    "cerrado": "Está cerrado."
+    "cerrado": "Está cerrado.",
+    "bancal": "¡Hop!"
   },
   "apunta": {
     "hola": [
@@ -326,6 +407,81 @@
       "gana": "Vale, vale... ahora sí que me has visto.",
       "pierde": "Tú no me has visto. Vuelve cuando quieras.",
       "despues": "Toma, la Medalla Careta. Y no me busques por WhatsApp, que no tengo."
+    },
+    "labrador_r2": {
+      "reto": "Xe, no me pises las judías.",
+      "gana": "Vale, vale. Pero las judías, ni tocarlas.",
+      "despues": "Estas bajoquetas no se riegan solas."
+    },
+    "fallero_r2": {
+      "reto": "Esto es más peligroso que una mascletà.",
+      "gana": "¡Me has dejado más quemado que la cremà!",
+      "despues": "Voy a por otra cerveza, que me lo merezco."
+    },
+    "fallera_r2": {
+      "reto": "Esto es más peligroso que una mascletà. ¡En guardia!",
+      "gana": "Se me ha deshecho el moño y todo.",
+      "despues": "Lo bueno de la falla es que el año que viene hay otra."
+    },
+    "musico_r2": {
+      "reto": "¡Pasodoble y a luchar!",
+      "gana": "Me he quedado sin fiato.",
+      "despues": "El que no toca, no se cansa."
+    },
+    "xiquet_r2": {
+      "reto": "¡Mi Colomet es el más fuerte del barrio! Bueno, de este barrio.",
+      "gana": "¡Mi Colomet se ha mareado!",
+      "despues": "Mi primo de Marxalenes también perdió contra ti."
+    },
+    "recluta_burjassot": {
+      "reto": "¡Visto y no contestado!",
+      "gana": "El jefe no contesta, pero se va a enterar.",
+      "despues": "..."
+    },
+    "estudiante1": {
+      "reto": "Tengo examen mañana pero esto es más importante.",
+      "gana": "Bueno, a estudiar. Mañana.",
+      "despues": "Psicología de bichos, tercer curso. Lo llevo fatal."
+    },
+    "estudiante2": {
+      "reto": "Tengo examen mañana pero esto es más importante.",
+      "gana": "Suspendido. Como mañana.",
+      "despues": "La biblioteca cierra a las nueve. La cafetería, nunca."
+    },
+    "fredy3": {
+      "reto": "He oído que hay unos de naranja robando bichos. Si me los encuentro, les monto una mascletà. Pero primero, tú.",
+      "gana": "¡Otra vez! El presidente de la falla no pierde... dos veces seguidas... tres...",
+      "despues": "Me voy a Paterna. Dicen que el líder duerme. Así cualquiera."
+    },
+    "runner_r3": {
+      "reto": "¡Entreno para la media de Benidorm!",
+      "gana": "Me he quedado sin aire. Y sin bichos.",
+      "despues": "Kilómetro 14 de 21. Voy bien."
+    },
+    "dormido_cueva": {
+      "reto": "Zzz... ¿eh? ¿Quién? ¡Vale, vale, pelea!",
+      "gana": "Zzz...",
+      "despues": "Zzz..."
+    },
+    "camarero": {
+      "reto": "¿Un cremaet? Primero me ganas. Normas de la casa.",
+      "gana": "Vale, campeón. Toma, un cremaet para el dormilón de enfrente.",
+      "despues": "¿Otro cremaet? Ese ya va pagado."
+    },
+    "dormido_gym": {
+      "reto": "Zzz... ¿ya es la hora? ¡Ah, un reto!",
+      "gana": "Me vuelvo a dormir.",
+      "despues": "Zzz..."
+    },
+    "pijama_gym": {
+      "reto": "¿Tú también vienes a echarte la siesta? ¡Pues no!",
+      "gana": "Me voy a la cama, que mañana madrugo. O no.",
+      "despues": "Pijama de franela. Lo mejor del mundo."
+    },
+    "felix": {
+      "reto": "Bueno, venga. Cinco minutos y me vuelvo al sofá.",
+      "gana": "Ñah... vale, la Medalla Coixí. Y la Valenbisi, que yo no la uso.",
+      "despues": "Zzz... ¿otra vez tú? Ñah."
     }
   },
   "gimnasio": {
@@ -607,13 +763,24 @@
       "bitllet_metro": [
         "Bitllet de metro",
         "Desde la entrada de un centro de curación, viajas a cualquier pueblo que ya hayas visitado. Se gasta al usarlo."
+      ],
+      "valenbisi": [
+        "Valenbisi",
+        "La bici de Félix. Fuera, vas más rápido que corriendo. A: subir o bajar. Al entrar en un edificio te bajas."
+      ],
+      "cremaet_felix": [
+        "Cremaet para Félix",
+        "Un cremaet del bar de Paterna. Para el líder dormilón."
       ]
     },
     "activado": "ACTIVADO",
     "desactivado": "DESACTIVADO",
     "tupperOn": "Tupper activado: los que no luchan también comen (la mitad de la experiencia).",
     "tupperOff": "Tupper desactivado: la experiencia, solo para el que lucha.",
-    "soloFuera": "Esto no se usa en combate."
+    "soloFuera": "Esto no se usa en combate.",
+    "valenbisiOn": "¡Arriba la Valenbisi!",
+    "valenbisiOff": "Te bajas de la bici.",
+    "soloFueraBici": "La bici, fuera de los edificios."
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -845,5 +1012,158 @@
     "adios": "¡Adiós, {x}! Cuídamelo bien.",
     "ot": "EO: {x}",
     "_info_ot": "EO = entrenador original (quien lo capturó)."
+  },
+  "visto": {
+    "llora": [
+      [
+        "CHAVAL",
+        "(Snif...) ¡Unos de tirantes naranjas me han robado el Petardet!"
+      ],
+      [
+        "CHAVAL",
+        "¡Mira, ese de ahí arriba! ¡Ese es!"
+      ]
+    ],
+    "baja": [
+      [
+        "RECLUTA",
+        "¿Qué miras? ¿Tú también quieres que te robe el bicho?"
+      ]
+    ],
+    "pierde": [
+      [
+        "RECLUTA",
+        "El jefe no contesta, pero se va a enterar."
+      ],
+      [
+        "",
+        "El recluta suelta el Petardet y sale corriendo."
+      ]
+    ],
+    "gracias": [
+      [
+        "CHAVAL",
+        "¡Mi Petardet! ¡Gracias, gracias! Toma, que yo no la necesito."
+      ]
+    ],
+    "regalo": "¡Te ha dado 2 Taronjas!"
+  },
+  "fredy3": {
+    "llega": [
+      [
+        "FREDY",
+        "¡{p}! ¡Por fin te pillo!"
+      ],
+      [
+        "FREDY",
+        "He oído que hay unos de naranja robando bichos. Si me los encuentro, les monto una mascletà."
+      ],
+      [
+        "FREDY",
+        "Pero primero, a ver qué tal te va con el presidente."
+      ]
+    ],
+    "despues": [
+      [
+        "FREDY",
+        "Me voy a Paterna. Dicen que el líder duerme. Así cualquiera."
+      ]
+    ]
+  },
+  "felix": {
+    "sofa": [
+      [
+        "FÉLIX",
+        "Ñah, yo paso."
+      ],
+      [
+        "",
+        "Félix no se levanta del sofá. Sin un cremaet, esto no se mueve."
+      ]
+    ],
+    "cremaet": [
+      [
+        "",
+        "Le das el Cremaet a Félix."
+      ],
+      [
+        "FÉLIX",
+        "...¿Eso es un cremaet? Bueno, venga. Cinco minutos y me vuelvo al sofá."
+      ],
+      [
+        "FÉLIX",
+        "Te espero al fondo. Y una cosa: aquí, si te paras, te duermes."
+      ]
+    ],
+    "frito": "Zzz... ¡te has quedado frito! Te despiertas en la entrada.",
+    "sentado": "Te sientas en el sofá... qué a gusto se está...",
+    "medalla": "¡Has recibido la MEDALLA COIXÍ!",
+    "valenbisi": "¡Has recibido la VALENBISI! Se usa desde la mochila (CLAVE) o con el botón de la bici, arriba a la derecha.",
+    "despues": [
+      [
+        "FÉLIX",
+        "Con la bici llegas antes a todos los sitios. A mí no me hace falta: yo no voy a ningún sitio."
+      ]
+    ]
+  },
+  "nerea": {
+    "hola": [
+      [
+        "NEREA",
+        "Hola, soy Nerea. Psicóloga de bichos. A ver, que te miro al primero del equipo."
+      ]
+    ],
+    "niveles": [
+      "Tu {x} y tú... todavía os estáis conociendo. Dale tiempo.",
+      "Tu {x} está a gusto contigo. Bueno, más o menos.",
+      "Tu {x} está muy a gusto contigo. Se nota.",
+      "Tu {x} te adora. Esto no lo veo todos los días."
+    ],
+    "adios": [
+      [
+        "NEREA",
+        "Vuelve cuando quieras. La primera sesión es gratis. Y la segunda."
+      ]
+    ]
+  },
+  "falla": {
+    "hola": "SARA: ¿Nos pedimos 4 copas más? FRAN: Venga, que solo llevamos 7.",
+    "oferta": "Te cambiamos nuestro {x} por tu {y}. ¿Hace?",
+    "si": "¡Hace!",
+    "no": "Otro día",
+    "noTienes": "Buscamos un {y}. Si traes uno, os cambiamos nuestro {x}.",
+    "hecho": "¡Cambio hecho! {x} se va con Fran y Sara, y te llega {y}.",
+    "nada": "Ya os lo hemos cambiado todo. ¡Salud!",
+    "trato": [
+      {
+        "dan": "gavinot",
+        "piden": "bunyolet",
+        "mote": "Copeta",
+        "de": "Sara"
+      },
+      {
+        "dan": "granoteta",
+        "piden": "petardet",
+        "mote": "Xupito",
+        "de": "Fran"
+      },
+      {
+        "dan": "sombrilleta",
+        "piden": "ninotet",
+        "mote": "Garrafa",
+        "de": "Sara"
+      }
+    ],
+    "_info": "Intercambios de Fran y Sara (docs/aventura-cameos.md): solo los fines de semana (sábado y domingo del reloj del móvil). Los bichos recibidos suben de experiencia ×1,5 (expX)."
+  },
+  "cueva": {
+    "roca": "Es una roca. Parece que se puede empujar.",
+    "agujero": "¡Te caes por el agujero!",
+    "entrar": [
+      [
+        "",
+        "Está oscuro... Los faroles iluminan un poco."
+      ]
+    ]
   }
 }
