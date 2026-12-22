@@ -1,0 +1,91 @@
+# Modo Historia: la aventura de bichos
+
+Juego tipo Pokémon dentro del modo historia. **Todo es inventado:** ningún nombre, sprite, sonido ni música de Pokémon/Nintendo. Solo se copia la mecánica (capturar, equipo de 6, tipos, gimnasios, Liga).
+
+## 1. Protagonista y rival
+- **Protagonista inventado**, chico o chica a elegir al empezar, con nombre libre. Sale de casa en Marxalenes.
+- **Rival: Fredy, el presidente de la falla.** Te va picando toda la aventura; aparece antes de cada gimnasio y en la puerta de la Liga. Siempre lleva el bicho con ventaja sobre tu inicial.
+
+## 2. El mundo: Valencia
+- **Inicio:** Marxalenes.
+- **Pueblos y barrios con rutas entre ellos:** Benicalap, Burjassot, Paterna, Mislata, Torrent, Riba-roja, Llíria, Tavernes Blanques, Meliana, El Saler / Pinedo, Benimaclet.
+- **Costa:** Cullera, Gandía, Dénia, Benidorm.
+- **Zonas especiales:** la Albufera (agua y huerta), la falla (eventos de marzo), el Mestalla y el Ciutat de València, la Ciudad de las Artes y las Ciencias (sede de la Liga).
+- **Viajes:**
+  - Barco desde el Puerto de Valencia: Mallorca, Ibiza, Menorca.
+  - Avión desde Manises: **Asturias** (el capítulo que ya existe pasa a ser este destino) y Breslavia. Más viajes del grupo, después.
+  - Cada destino tiene bichos propios que no salen en Valencia.
+
+## 3. Gimnasios (8)
+| # | Líder | Sitio | Tipo | Manía |
+|---|---|---|---|---|
+| 1 | Cis | Marxalenes | Competición (Lucha) | Te reta al truc antes del combate |
+| 2 | Joseja | Torrent | Normal | Hay que encontrarlo: se esconde por el pueblo |
+| 3 | Juan | Riba-roja (el chalet) | Huerta | Te pregunta de todo antes de combatir |
+| 4 | Gregor | Puerto / El Saler | Agua | Peces que nunca pesca |
+| 5 | Ra | Mislata | Lucha | Entrena a niños; sarcástico |
+| 6 | Villa | Benimaclet | Sonido | Bichos que riman; fan de Feid |
+| 7 | Félix | Paterna | Siesta | "Ñah": sus bichos te duermen |
+| 8 | Alvarito | La falla | Fuego | Pitis, latas y pólvora |
+
+El orden es una propuesta; se ajusta al montar el mapa.
+
+## 4. La Liga (Ciudad de las Artes y las Ciencias)
+- **Alto Mando (5):** Erika, Sonia, Claudia, Sandra e Irene.
+- **Campeón:** Alex.
+- **Sin asignar todavía:** Javi y Marz (propuesta: Javi como combate sorpresa que aparece donde quiere; Marz como jefe secreto después de la Liga, "Tú no me has visto").
+
+## 5. Tipos (12)
+Fuego, Agua, Huerta, Petardo (el "eléctrico"), Tierra, Volador, Bicho, Lucha, Sonido, Siesta (el "psíquico"), Ninot (el "fantasma"), Normal.
+
+Supereficaz (×2):
+| Atacante | Gana a |
+|---|---|
+| Fuego | Huerta, Bicho, Ninot (la cremà) |
+| Agua | Fuego, Tierra |
+| Huerta | Agua, Tierra |
+| Petardo | Agua, Volador, Siesta (te despierta) |
+| Tierra | Fuego, Petardo |
+| Volador | Huerta, Bicho, Lucha |
+| Bicho | Huerta, Siesta |
+| Lucha | Normal |
+| Sonido | Siesta, Ninot |
+| Siesta | Lucha, Sonido |
+| Ninot | Siesta, Ninot |
+| Normal | — |
+
+Poco eficaz (×0,5): lo inverso de la tabla (si A gana a B, B hace ×0,5 a A). Normal y Lucha no le hacen nada a Ninot (×0).
+
+## 6. Bichos
+Objetivo: 100–150, por tandas. Sprites: frente y espalda (96×96) e icono; se generan con Copilot con un prompt de estilo fijo y se procesan para igualar paleta y tamaño.
+
+### 6.1 Iniciales
+| Línea | Tipo | Idea |
+|---|---|---|
+| Brasilla → Fogueret → Cremàdrac | Fuego (→ Fuego/Ninot) | Una brasa de hoguera que acaba siendo un dragón de la cremà |
+| Anguileta → Anguilot → Allipebre | Agua (→ Agua/Fuego) | Anguila de la Albufera; la final es un all i pebre con mala leche |
+| Xufeta → Xufó → Orxatot | Huerta (→ Huerta/Agua) | Una chufa que acaba en un gigante de horchata |
+
+### 6.2 Tanda 1 (rutas de Marxalenes y alrededores)
+| # | Línea | Tipo | Idea |
+|---|---|---|---|
+| 1 | Granoteta → Granota | Agua / Agua-Huerta | Rana de acequia. Si la lleva alguien del Valencia, se enfada |
+| 2 | Ratpenat → Ratpenat Reial | Volador-Siesta | El murciélago del escudo; duerme de día |
+| 3 | Gavinot | Volador-Agua | Gaviota del puerto que roba bocadillos |
+| 4 | Colomet → Colom de Plaça | Normal-Volador | Paloma de la plaza del Ayuntamiento |
+| 5 | Mosquit → Mosquitigre | Bicho / Bicho-Lucha | Mosquito del Turia |
+| 6 | Panerola → Panerolassa | Bicho-Tierra | Cucaracha imposible de matar |
+| 7 | Bunyolet → Bunyolàs | Fuego-Normal | Buñuelo de calabaza |
+| 8 | Petardet → Masclet → Traca | Petardo → Petardo-Sonido | La mascletà en tres fases |
+| 9 | Ninotet → Ninot Indultat | Ninot → Ninot-Normal | El que se salva del fuego |
+| 10 | Taronjeta → Taronger | Huerta / Huerta-Tierra | Naranja que acaba siendo árbol |
+| 11 | Fartonet → Fartó | Normal | Fartón; se moja en horchata para curarse |
+| 12 | Caragol → Caragolàs | Bicho-Tierra | Caracol de huerta |
+| 13 | Barraqueta | Tierra-Huerta | Barraca pequeñita que camina |
+| 14 | Gatet → Gatàs | Normal | Gato callejero. Ra lo odia |
+| 15 | Llauneta → Llaunàs | Petardo | Lata energética que nunca duerme |
+| 16 | Fumet → Fumarola | Fuego-Ninot | Voluta de humo de piti |
+| 17 | Sardineta → Sardinot | Agua | Sardina del Cabanyal |
+| 18 | Bajoqueta → Garrofó | Huerta | Las verduras de la paella |
+| 19 | Musclet → Clòtxina | Agua-Tierra | Mejillón del puerto |
+| 20 | Rateta → Ratassa | Normal | No paga nunca. Cualquier parecido con alguien del grupo… |
