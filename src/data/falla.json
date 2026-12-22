@@ -57,8 +57,8 @@
 
     "claudia": {
       "pide": [["CLAUDIA", "¿El pollo? Tráeme un plato de tofu y hablamos."]],
-      "pistaErika": "Pregunta en el Hookah.",
-      "nevera": [["", "Una nevera olvidada en la puerta del Hookah."], ["", "Un plato de tofu. Nadie sabe cuánto tiempo lleva aquí."]],
+      "pistaErika": "Pregunta en el Club de la Birra.",
+      "nevera": [["", "Una nevera olvidada en la puerta del Club de la Birra."], ["", "Un plato de tofu. Nadie sabe cuánto tiempo lleva aquí."]],
       "exito": [["CLAUDIA", "Perfecto. Toma el pollo."]]
     },
 
@@ -176,7 +176,7 @@
     "neveraNada": [
       [
         "",
-        "Una nevera olvidada en la puerta del Hookah. Mejor no abrirla sin motivo."
+        "Una nevera olvidada en la puerta del Club de la Birra. Mejor no abrirla sin motivo."
       ]
     ],
     "neveraVacia": [

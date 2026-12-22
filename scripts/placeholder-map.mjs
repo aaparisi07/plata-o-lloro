@@ -41,7 +41,7 @@ const ZONES = {
     { x0: 0, x1: 2, name: 'FINCA3', col: '#7a6a5a', label: false },
     { x0: 3, x1: 14, name: 'FRIENDS', col: '#2f5f8a', door: 8, place: 'friends' },
     { x0: 15, x1: 23, name: 'FINCA4', col: '#8a7a6a', label: false },
-    { x0: 24, x1: 35, name: 'HOOKAH', col: '#6a3a7a', door: 29, place: 'hookah' },
+    { x0: 24, x1: 35, name: 'CLUB DE LA BIRRA', col: '#8a5a24', door: 29, place: 'clubbirra' },
     { x0: 36, x1: 39, name: 'FINCA5', col: '#7a6a5a', label: false },
   ],
 };
@@ -165,7 +165,7 @@ function makeZone(id) {
     extraLabels.push(['FALLA PORTUGAL-FRAGATA', 13 * T, 13 * T + 2, '#ffffcf3f']);
   }
   if (id === 'cedro') {
-    // Friends y Hookah; el parque de abajo, y por el este no se sale
+    // Friends y Club de la Birra; el parque de abajo, y por el este no se sale
     fill(0, 12, 39, 19, 'G'); fill(0, 15, 39, 15, '_');
     fill(39, 0, 39, 19, 'T'); fill(0, 19, 39, 19, 'T');
     [[4, 13], [12, 12], [20, 13], [27, 12], [33, 13], [6, 17], [15, 18], [24, 17], [31, 18], [36, 17], [37, 17], [36, 19]].forEach(([x, y]) => set(x, y, 'T'));

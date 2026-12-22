@@ -21,7 +21,7 @@ Si algo choca con docs anteriores (GDD, fase2, minijuegos), manda este documento
 | **1. Chalet de Juan** | Chalet con piscina y mesa de terraza | Juan, solo, en la terraza | — |
 | **2. Bares** | Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas | Joseja (Teu Lloc; sigue escondiéndose 3 veces, ahora por casillas de cualquier zona). Alvarito sentado (Chino Carpa). Ra (Tkedas). Villa (Rioja). Félix y Gregor con el i20 (Bar Santi, desde las 22:00). | Erika (Chino Carpa, **ofrece truc**). CAMARERA (Chino Carpa): "Hola, mi amol". Fu (Rioja, mismo mensaje, ya no ofrece truc). SANTI, camarero del Bar Santi: "¿Quiele Whisky?" (texto provisional, lo cambia Alex). |
 | **3. Falla Portugal-Fragata** | Explanada grande y carpa | Alex, Javi (aparece aquí) y Cis (desde las 22:00) | BORJA, calvo y muy grande: "¿Quieres cositas? Tengo cositas para ti". **Ofrece futbolín.** |
-| **4. Cedro** | Friends y Hookah | — | SAM, en la puerta del Friends: "Amego, ¿quiere shisha?". El Hookah está vacío. |
+| **4. Cedro** | Friends y Club de la Birra | — | SAM, en la puerta del Friends: "Amego, ¿quiere shisha?". El Club de la Birra no tiene a nadie dentro. |
 
 - **Se quitan:** el Szaciro (ahora es el Bar Santi), el CAMARERO del Tkedas, el FALLERO y **Juan versión Valencia**. Si juegas con Alex, su misión es la normal.
 - El sprite de Borja es grande, unas 1,5 veces el de los demás.
@@ -34,7 +34,7 @@ Si algo choca con docs anteriores (GDD, fase2, minijuegos), manda este documento
 El final antiguo desaparece: el de las 02:00 con 4 finales, y Chino Carpa contra Cedro. El nuevo flujo es este:
 
 1. **Junta a todos los que puedas.**
-2. **Elige bar.** Cuando ya no queda nadie por reclutar, o al llegar las 02:00, sale en el móvil la votación "¿A dónde vamos?". Aparecen todos los bares: Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas, Falla, Friends y Hookah. Lo eliges tú y cada amigo suelta una frase sobre el bar elegido.
+2. **Elige bar.** Cuando ya no queda nadie por reclutar, o al llegar las 02:00, sale en el móvil la votación "¿A dónde vamos?". Aparecen todos los bares: Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas, Falla, Friends y Club de la Birra. Lo eliges tú y cada amigo suelta una frase sobre el bar elegido.
 3. **Ve a la puerta.** El grupo te sigue en fila. Al llegar a la puerta del bar elegido, entráis todos.
 4. **Las Rondas.** Se juega con todos los reclutados más tú, de 2 a 10 jugadores. El resultado decide el final:
    - **Ganas tú:** final bueno. Lo celebra el chat y sale "Plata".

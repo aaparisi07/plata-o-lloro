@@ -33,7 +33,7 @@
         {"id": "tkedas", "name": "Tkedas", "zone": "bares"},
         {"id": "falla", "name": "Falla", "zone": "falla"},
         {"id": "friends", "name": "Friends", "zone": "cedro"},
-        {"id": "hookah", "name": "Hookah", "zone": "cedro"}
+        {"id": "clubbirra", "name": "Club de la Birra", "zone": "cedro"}
       ],
       "lines": {
         "teu_lloc": {
@@ -120,17 +120,17 @@
           "javi": "Friends. Ni idea de dónde está, os sigo",
           "felix": "Ñah, eso está lejos. Llévame en brazos"
         },
-        "hookah": {
-          "alex": "¿El Hookah? Según mis datos ahí no va nadie. Me apunto por la ciencia",
-          "alvarito": "El Hookah está vacío, pero pongo yo música",
-          "ra": "¿Al Hookah? No hay nadie. Mejor, el bar entero para nosotros",
-          "villa": "Hookah, papi, vacío, VIP total, nosotros somos el ambiente",
-          "juan": "¿El Hookah? ¿Y por qué está vacío? ¿Está abierto?",
-          "cis": "Al Hookah. Si está vacío, ganamos todo",
-          "joseja": "Si está vacío, mejor, que aquí se oye la videollamada",
-          "gregor": "Tranquilos, un sitio tranquilo. Me gusta",
-          "javi": "¿Hookah? Ni sé dónde es, voy",
-          "felix": "Ñah, si está vacío seguro que hay sofá"
+        "clubbirra": {
+          "alex": "¿El Club de la Birra? Ya tengo un Excel con los grados y el precio por centilitro",
+          "alvarito": "Club de la Birra. Una IPA y pongo yo la música",
+          "ra": "Al Club de la Birra. Una tostada y otra, que hoy no corro",
+          "villa": "Birra artesana, papi, esto es nivel, nada de tercios del chino",
+          "juan": "¿Club de la Birra? ¿Hay que ser socio? ¿Y si no me gusta la cerveza con sabor a fruta?",
+          "cis": "Al Club de la Birra. A ver quién aguanta más con la de 9 grados",
+          "joseja": "Venga, pero yo una sin alcohol, que mañana curro",
+          "gregor": "Una artesana tranquilita. Hoy el i20 se queda aparcado",
+          "javi": "¿Club de la Birra? Ni sé dónde es, voy",
+          "felix": "Ñah, me pido la que tenga el nombre más raro"
         }
       },
       "go": [["", "Vamos todos al {bar}. El grupo te sigue: ve hasta la puerta."]],
