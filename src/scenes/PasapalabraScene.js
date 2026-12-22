@@ -96,7 +96,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     el.setAttribute('enterkeyhint', 'send');
     el.setAttribute('aria-label', this.T.placeholder);
     Object.assign(el.style, {
-      position: 'fixed', zIndex: 20, boxSizing: 'border-box', margin: 0, padding: '0 8px',
+      position: 'absolute', zIndex: 20, boxSizing: 'border-box', margin: 0, padding: '0 8px',
       border: '3px solid #14101e', borderRadius: '3px', background: '#f4ead5', color: '#14101e',
       fontFamily: FONT, fontSize: '16px', outline: 'none', textTransform: 'uppercase', display: 'none',
       // el body lleva user-select: none y en iOS eso impide escribir en la caja: aquí se vuelve a permitir
@@ -110,18 +110,21 @@ export default class PasapalabraScene extends Phaser.Scene {
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
     // iOS solo saca el teclado si el foco se pide dentro del propio toque
     el.addEventListener('touchend', () => { if (document.activeElement !== el) el.focus(); });
-    document.body.appendChild(el);
+    // va dentro del contenedor del canvas: así, cuando iOS mueve la página al sacar el teclado, la caja se mueve con el juego
+    const box = this.game.canvas.parentElement;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    box.appendChild(el);
     this.el = el;
     this.placeInput();
   }
 
   // la caja sigue al canvas (cambia al girar el móvil o al salir el teclado)
   placeInput() {
-    const r = this.game.canvas.getBoundingClientRect();
-    const k = r.width / W;
+    const c = this.game.canvas;
+    const k = c.getBoundingClientRect().width / W;
     const s = this.el.style;
-    s.left = `${Math.round(r.left + 6 * k)}px`;
-    s.top = `${Math.round(r.top + this.boxY * k)}px`;
+    s.left = `${Math.round(c.offsetLeft + 6 * k)}px`;
+    s.top = `${Math.round(c.offsetTop + this.boxY * k)}px`;
     s.width = `${Math.round((W - 12) * k)}px`;
     s.height = `${Math.max(30, Math.round(22 * k))}px`;
     s.display = this.phase === 'play' || this.phase === 'reveal' ? 'block' : 'none';
