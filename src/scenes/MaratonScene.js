@@ -5,6 +5,7 @@ import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { marca } from './MinisScene.js';
+import { standFrame } from './BootScene.js';
 
 // Media maratón de Valencia (docs/fase5.md, sección 5.4): ritmo con ◀ ▶ alternados, vista lateral.
 // Ciudad de las Artes → el Turia → meta en la pasarela azul. Ra corre a tu lado (Alex si eres Ra).

@@ -10,6 +10,7 @@ import { phoneRows } from '../systems/falla.js';
 import { itemDef, usableOnMap } from '../systems/shop.js';
 import { cromos, cromoName, owned, ownedCount, repes, hasSprite, drawCromoIcon } from '../systems/album.js';
 import { save } from '../systems/save.js';
+import { standFrame } from './BootScene.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA

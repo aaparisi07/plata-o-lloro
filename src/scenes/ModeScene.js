@@ -3,6 +3,7 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { standFrame } from './BootScene.js';
 
 // Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE o MINIJUEGOS.
 export default class ModeScene extends Phaser.Scene {

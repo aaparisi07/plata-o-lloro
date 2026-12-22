@@ -11,6 +11,7 @@ import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
 import { notify } from '../systems/chat.js';
 import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
+import { standFrame } from './BootScene.js';
 
 const near = (a, b, d) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= d;
 
