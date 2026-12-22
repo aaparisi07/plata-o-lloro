@@ -341,6 +341,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (n.id === 'mare' && flag('inicial')) {
       await say(this, U.npcs.mareDespues);
       curarTodo();
+      guardar();
       sfx.fanfare();
       await this.talk(U.npcs.mareCura);
       return;
@@ -362,6 +363,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (r === 0) {
       curarTodo();
       av.centro = { mapa: 'centro' };
+      guardar(); // autoguardado al curar
       this.cameras.main.flash(500, 255, 255, 255);
       sfx.fanfare();
       await new Promise((res) => this.time.delayedCall(700, res));
@@ -502,7 +504,9 @@ export default class AvWorldScene extends Phaser.Scene {
 
   async afterBattle(tras) {
     this.busy = true;
+    if (tras.resultado === 'captura') guardar(); // autoguardado al capturar
     if (tras.blanco) {
+      guardar();
       await say(this, U.centro.derrota);
     } else if (tras.id === 'fredy1') {
       setFlag('fredyPorta', false);

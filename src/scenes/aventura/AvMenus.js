@@ -5,7 +5,7 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto } from '../../systems/aventura.js';
-import { U, tx, drawHp, say1, typeChip } from './avui.js';
+import { U, tx, drawHp, say1, typeChip, flujoExportar, flujoImportar } from './avui.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
 // Trastero (el PC del centro) y la elección del inicial en el casal. Todos reciben onClose(resultado).
@@ -35,7 +35,7 @@ export class AvPauseScene extends AvList {
   constructor() { super('AvPause'); }
   create() {
     const M = U.menu;
-    this.opts = M.opciones.map((t, i) => ({ t, i })).filter(({ i }) => i !== 2 || av.flags.bitxodex);
+    this.opts = Object.entries(M.opciones).map(([i, t]) => ({ t, i })).filter(({ i }) => i !== 'movil' || av.flags.bitxodex);
     const w = 150, h = 16 + this.opts.length * 18;
     this.x0 = W - w - 4; this.y0 = 4;
     addBox(this, this.x0, this.y0, w, h);
@@ -61,17 +61,32 @@ export class AvPauseScene extends AvList {
   async pick() {
     const M = U.menu;
     const i = this.opts[this.sel].i;
-    if (i === 0) this.sub('AvParty', { modo: 'ver' });
-    if (i === 1) this.sub('AvBag', { modo: 'menu' });
-    if (i === 2) this.sub('AvDex', {});
-    if (i === 3) { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
-    if (i === 4) {
+    if (i === 'bichos') this.sub('AvParty', { modo: 'ver' });
+    if (i === 'mochila') this.sub('AvBag', { modo: 'menu' });
+    if (i === 'movil') this.sub('AvDex', {});
+    if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
+    if (i === 'opciones') {
+      // Exportar / Importar partida
+      const P = U.partida;
+      this.busy = true;
+      const r = await say1(this, P.titulo, {}, [P.exportar, P.importar, P.volver]);
+      if (r === 0) { guardar(); await flujoExportar(this); }
+      if (r === 1 && await flujoImportar(this, true)) {
+        // la partida nueva: el mapa se vuelve a montar donde estaba guardada
+        this.scene.stop('AvWorld');
+        this.scene.stop();
+        this.scene.start('AvWorld', { cargada: true });
+        return;
+      }
+      this.busy = false;
+    }
+    if (i === 'viajes') {
       this.busy = true;
       const r = await say1(this, M.viajes, {}, [M.viajesSi, M.viajesNo]);
       this.busy = false;
       if (r === 0) { guardar(); this.game.registry.set('hubDesde', 'aventura'); this.scene.stop('AvWorld'); this.scene.start('Hub'); }
     }
-    if (i === 5) {
+    if (i === 'salir') {
       this.busy = true;
       const r = await say1(this, M.salir, {}, [M.salirSi, M.salirNo]);
       this.busy = false;

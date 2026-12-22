@@ -1,8 +1,12 @@
-// Partida de la Aventura de bichos (docs/aventura-fase1.md, sección 0): una sola partida en localStorage con la
-// clave 'pol-historia-aventura', que se guarda sola al entrar en cada edificio y desde el menú ("Guardar").
+// Partida de la Aventura de bichos (docs/aventura-menus.md, sección 4): una sola partida en localStorage con la
+// clave 'pol-historia-aventura' y la anterior en 'pol-historia-aventura-copia' (por si algo se rompe). Se guarda
+// sola al entrar en cada edificio, al capturar, al curar en el centro y al ganar a un líder, y desde el menú.
+// Exportar/Importar: un código de texto (JSON comprimido en base64 con un control) o un archivo .json.
 import { crearBicho, curarEquipo, especie } from './bichos.js';
 
 export const KEY = 'pol-historia-aventura';
+export const KEY_COPIA = `${KEY}-copia`;
+const VERSION = 1;
 
 // la partida en curso (en memoria); null hasta que se empieza o se carga
 export let av = null;
@@ -27,22 +31,97 @@ export function hayPartida() {
   try { return !!localStorage.getItem(KEY); } catch { return false; }
 }
 
+// ¿es una partida que se puede cargar? (también para lo que se importa)
+export function valida(s) {
+  return !!(s && typeof s === 'object' && s.v >= 1 && s.v <= VERSION && s.prota?.nombre && Array.isArray(s.equipo)
+    && Array.isArray(s.trastero) && typeof s.mapa === 'string' && s.flags && typeof s.flags === 'object');
+}
+
+// partidas de versiones anteriores: aquí se irán añadiendo los cambios de formato
+function migrar(s) {
+  s.medallas ||= []; s.vencidos ||= []; s.vistos ||= []; s.capturados ||= []; s.bolsa ||= {};
+  s.segundos ||= 0; s.gimnasio ||= 0; s.centro ||= { mapa: 'centro' };
+  s.v = VERSION;
+  return s;
+}
+
+const leer = (k) => { try { const s = JSON.parse(localStorage.getItem(k)); return valida(s) ? s : null; } catch { return null; } };
+
 export function cargar() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.v === 1) { av = s; return av; }
-  } catch { /* partida rota: como si no hubiera */ }
+  // si la partida está rota, la copia anterior
+  const s = leer(KEY) || leer(KEY_COPIA);
+  if (s) { av = migrar(s); return av; }
   return null;
 }
 
 export function guardar() {
   if (!av) return false;
-  try { localStorage.setItem(KEY, JSON.stringify(av)); return true; } catch { return false; }
+  try {
+    const nuevo = JSON.stringify(av);
+    const antes = localStorage.getItem(KEY);
+    if (antes && antes !== nuevo && valida(JSON.parse(antes))) localStorage.setItem(KEY_COPIA, antes);
+    localStorage.setItem(KEY, nuevo);
+    return true;
+  } catch { return false; }
 }
 
 export function borrar() {
-  try { localStorage.removeItem(KEY); } catch { /* nada */ }
+  try {
+    const antes = localStorage.getItem(KEY);
+    if (antes) localStorage.setItem(KEY_COPIA, antes); // por si te arrepientes: queda como copia
+    localStorage.removeItem(KEY);
+  } catch { /* nada */ }
   av = null;
+}
+
+// que el navegador no borre la partida por su cuenta (Safari a los 7 días sin abrir la web)
+export function persistir() {
+  try { navigator.storage?.persist?.().catch(() => {}); } catch { /* nada */ }
+}
+
+// resumen para enseñar antes de continuar o de importar
+export function resumen(s = av) {
+  return { nombre: s.prota.nombre, medallas: s.medallas.length, bichos: s.capturados.length, segundos: Math.floor(s.segundos || 0) };
+}
+
+// ---------- exportar / importar ----------
+// código: 'POL1' + 'z' (comprimido) o 'j' (sin comprimir) + '.' + base64url + '.' + control (FNV-1a de 32 bits)
+
+const fnv = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
+const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const pasa = async (bytes, Stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'))).arrayBuffer());
+const puedeComprimir = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+
+export async function exportar(s = av) {
+  const json = JSON.stringify(s);
+  let bytes = new TextEncoder().encode(json), modo = 'j';
+  if (puedeComprimir()) { try { bytes = await pasa(bytes, CompressionStream); modo = 'z'; } catch { /* sin comprimir */ } }
+  const cuerpo = b64(bytes);
+  return `POL1${modo}.${cuerpo}.${fnv(cuerpo)}`;
+}
+
+// devuelve la partida que hay en el código o el archivo (sin aplicarla) o null si no vale
+export async function importar(texto) {
+  const t = String(texto || '').replace(/\s+/g, '');
+  let s = null;
+  try {
+    if (t.startsWith('{')) s = JSON.parse(t); // el archivo .json descargado
+    else {
+      const m = /^POL1([zj])\.([A-Za-z0-9_-]+)\.([0-9a-z]+)$/.exec(t);
+      if (!m || fnv(m[2]) !== m[3]) return null;
+      let bytes = unb64(m[2]);
+      if (m[1] === 'z') { if (!puedeComprimir()) return null; bytes = await pasa(bytes, DecompressionStream); }
+      s = JSON.parse(new TextDecoder().decode(bytes));
+    }
+  } catch { return null; }
+  return valida(s) ? migrar(s) : null;
+}
+
+// sustituye la partida actual por la importada (la de antes queda como copia)
+export function aplicar(s) {
+  av = s;
+  return guardar();
 }
 
 // ---------- ayudas ----------

@@ -1,12 +1,15 @@
 // Piezas compartidas de las escenas de la Aventura de bichos: carga de imágenes, textos con variables,
-// cuadros de diálogo, la caja de texto HTML (para el nombre y los motes) y dibujitos.
+// cuadros de diálogo, la caja de texto HTML (para el nombre y los motes), los paneles de exportar/importar
+// partida y dibujitos.
 import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { fmt } from '../../systems/battle.js';
 import { W, FONT } from '../../systems/dialog.js';
 import { openDialog } from '../DialogScene.js';
 import { DIRS } from '../BootScene.js';
-import { av } from '../../systems/aventura.js';
+import { av, exportar, importar, aplicar, resumen } from '../../systems/aventura.js';
+import { input } from '../../systems/input.js';
+import { sfx } from '../../systems/sfx.js';
 
 export const U = AV.ui;
 
@@ -123,6 +126,118 @@ export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', b
     for (const ev of ['pointerdown', 'touchstart', 'mousedown']) wrap.addEventListener(ev, (e) => e.stopPropagation());
     setTimeout(() => el.focus(), 50);
   });
+}
+
+// ---------- exportar / importar partida (docs/aventura-menus.md, sección 4) ----------
+
+// panel HTML encima del canvas (como pedirTexto): un texto, una caja y botones. Devuelve { wrap, area, cerrar }.
+function panelHtml(scene, texto, { soloLectura = false, valor = '' } = {}) {
+  const canvas = scene.game.canvas;
+  const wrap = document.createElement('div');
+  Object.assign(wrap.style, { position: 'fixed', zIndex: 30, display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch', boxSizing: 'border-box', padding: '10px', background: '#2b1f4a', border: '3px solid #f4ead5', boxShadow: '0 0 0 3px #14101e', fontFamily: FONT });
+  const lab = document.createElement('div');
+  lab.textContent = texto;
+  Object.assign(lab.style, { color: '#ffcf3f', fontSize: '10px', lineHeight: '15px' });
+  const area = document.createElement('textarea');
+  Object.assign(area, { readOnly: soloLectura, spellcheck: false, value: valor, rows: 5 });
+  area.setAttribute('autocorrect', 'off');
+  area.setAttribute('autocapitalize', 'off');
+  Object.assign(area.style, { fontFamily: 'monospace', fontSize: '12px', padding: '6px', border: '3px solid #14101e', background: '#f4ead5', color: '#14101e', outline: 'none', resize: 'none', wordBreak: 'break-all' });
+  const fila = document.createElement('div');
+  Object.assign(fila.style, { display: 'flex', gap: '6px', flexWrap: 'wrap' });
+  wrap.append(lab, area, fila);
+  document.body.appendChild(wrap);
+  const place = () => {
+    const r = canvas.getBoundingClientRect();
+    wrap.style.left = `${Math.round(r.left + r.width * 0.04)}px`;
+    wrap.style.width = `${Math.round(r.width * 0.92)}px`;
+    wrap.style.top = `${Math.round(r.top + r.height * 0.08)}px`;
+  };
+  place();
+  const t = setInterval(place, 250);
+  // que las teclas y toques del panel no lleguen al juego
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'keyup']) wrap.addEventListener(ev, (e) => e.stopPropagation());
+  const boton = (txt, color, fn) => {
+    const b = document.createElement('button');
+    b.textContent = txt;
+    Object.assign(b.style, { flex: '1 1 30%', fontFamily: FONT, fontSize: '10px', padding: '10px 4px', background: color, color: '#fff', border: '3px solid #14101e', cursor: 'pointer' });
+    let lock = false;
+    const go = (e) => { e.preventDefault(); e.stopPropagation(); if (lock) return; lock = true; setTimeout(() => { lock = false; }, 300); fn(b); };
+    b.addEventListener('click', go);
+    b.addEventListener('touchend', go);
+    fila.appendChild(b);
+    return b;
+  };
+  const cerrar = () => { clearInterval(t); wrap.remove(); };
+  return { wrap, area, boton, cerrar };
+}
+
+// enseña el código de la partida con COPIAR, DESCARGAR y CERRAR
+export function panelExportar(scene, codigo, json) {
+  const P = U.partida;
+  return new Promise((res) => {
+    const p = panelHtml(scene, P.codigo, { soloLectura: true, valor: codigo });
+    // el código entero a la vista, sin barra de desplazamiento
+    p.area.rows = Math.min(14, Math.ceil(codigo.length / 34) + 1);
+    p.area.style.overflow = 'hidden';
+    p.boton(P.copiar, '#3a9b3a', async (b) => {
+      try { await navigator.clipboard.writeText(codigo); } catch { p.area.select(); document.execCommand?.('copy'); }
+      b.textContent = P.copiado;
+    });
+    p.boton(P.descargar, '#3d6fd6', () => {
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = P.archivo;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+    p.boton(P.cerrar, '#7a5232', () => { p.cerrar(); input.consume(); res(); });
+  });
+}
+
+// pide el código (o el archivo); devuelve el texto o null si se cancela
+export function panelImportar(scene) {
+  const P = U.partida;
+  return new Promise((res) => {
+    const p = panelHtml(scene, P.pega);
+    const file = document.createElement('input');
+    Object.assign(file, { type: 'file', accept: '.json,application/json,text/plain' });
+    file.style.display = 'none';
+    p.wrap.appendChild(file);
+    file.addEventListener('change', async () => {
+      const f = file.files?.[0];
+      if (f) p.area.value = await f.text();
+    });
+    p.boton(P.elegir, '#3d6fd6', () => file.click());
+    p.boton(P.importarBoton, '#3a9b3a', () => { const v = p.area.value; p.cerrar(); input.consume(); res(v); });
+    p.boton(P.cancelar, '#7a5232', () => { p.cerrar(); input.consume(); res(null); });
+    setTimeout(() => p.area.focus(), 50);
+  });
+}
+
+export const tiempoTxt = (seg) => tx(U.partida.tiempo, { h: Math.floor(seg / 3600), m: Math.floor((seg % 3600) / 60) });
+
+// el flujo entero de importar: código → resumen → "¿Sustituir?" → aplicar. Devuelve true si se ha importado.
+export async function flujoImportar(scene, hayActual) {
+  const P = U.partida;
+  const txt = await panelImportar(scene);
+  if (!txt) return false;
+  const s = await importar(txt);
+  if (!s) { await say1(scene, P.mal); return false; }
+  const r = resumen(s);
+  await say1(scene, tx(P.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos) }));
+  if (hayActual) {
+    const k = await say1(scene, P.sustituir, {}, [P.si, P.no]);
+    if (k !== 0) return false;
+  }
+  aplicar(s);
+  sfx.fanfare();
+  await say1(scene, P.hecho);
+  return true;
+}
+
+export async function flujoExportar(scene) {
+  await panelExportar(scene, await exportar(av), JSON.stringify(av));
 }
 
 // ---------- dibujitos ----------

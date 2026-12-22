@@ -6,8 +6,11 @@
     "continuar": "CONTINUAR",
     "nueva": "PARTIDA NUEVA",
     "volver": "VOLVER",
-    "resumen": "{p} · {n} medallas · {b} bichos",
+    "importar": "IMPORTAR PARTIDA",
+    "resumen": "{p} · {n} medallas · {b} bichos\n{t} jugados",
     "sobreescribir": "Ya tienes una partida guardada. Si empiezas otra, se pierde. ¿Seguro?",
+    "sobreescribir2": "¿Seguro del todo? Se borra la partida de {p}.",
+    "consejo": "Consejo: añade esta web a la pantalla de inicio del móvil (Compartir → Añadir a pantalla de inicio) para que no se borre la partida. Y de vez en cuando, expórtala en OPCIONES.",
     "si": "Sí, nueva",
     "no": "No",
     "cargando": "CARGANDO BICHOS...",
@@ -422,14 +425,15 @@
     }
   },
   "menu": {
-    "opciones": [
-      "BICHOS",
-      "MOCHILA",
-      "MÓVIL",
-      "GUARDAR",
-      "VIAJES (beta)",
-      "SALIR"
-    ],
+    "opciones": {
+      "bichos": "BICHOS",
+      "mochila": "MOCHILA",
+      "movil": "MÓVIL",
+      "guardar": "GUARDAR",
+      "opciones": "OPCIONES",
+      "viajes": "VIAJES (beta)",
+      "salir": "SALIR"
+    },
     "guardado": "Partida guardada.",
     "noGuardado": "No se ha podido guardar (el navegador no deja).",
     "viajes": "Los viajes del grupo (el capítulo de Asturias) todavía son beta. ¿Quieres ir? Tu partida se guarda antes.",
@@ -441,6 +445,30 @@
     "plata": "Plata: {n}",
     "medallas": "Medallas: {n}",
     "ayuda": "A: elegir   B: cerrar"
+  },
+  "partida": {
+    "_info": "OPCIONES > Exportar / Importar partida (docs/aventura-menus.md, sección 4)",
+    "titulo": "¿Qué quieres hacer?",
+    "exportar": "Exportar partida",
+    "importar": "Importar partida",
+    "volver": "Volver",
+    "codigo": "Este es el código de tu partida. Cópialo y guárdalo (o descarga el archivo). Con él la puedes pasar a otro móvil o al ordenador.",
+    "copiar": "COPIAR",
+    "copiado": "¡COPIADO!",
+    "descargar": "DESCARGAR",
+    "archivo": "partida-plata-o-lloro.json",
+    "cerrar": "CERRAR",
+    "pega": "Pega aquí el código de la partida o elige el archivo .json que descargaste.",
+    "elegir": "ELEGIR ARCHIVO",
+    "importarBoton": "IMPORTAR",
+    "cancelar": "CANCELAR",
+    "mal": "Ese código no vale: está incompleto o mal copiado.",
+    "resumen": "Partida de {p}: {n} medallas, {b} bichos, {t} jugados.",
+    "sustituir": "¿Sustituir tu partida actual?",
+    "si": "Sí, sustituir",
+    "no": "No",
+    "hecho": "Partida importada.",
+    "tiempo": "{h} h {m} min"
   },
   "equipo": {
     "titulo": "BICHOS",
