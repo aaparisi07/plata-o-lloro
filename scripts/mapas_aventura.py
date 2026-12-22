@@ -210,4 +210,330 @@ out={
     "inicio":[5,19,"up"]}
  }
 }
+
+# =====================================================================================================
+# FASE 2 (docs/aventura-rutas.md, Rutas 2 y 3; docs/aventura-historia.md, acto 1; aventura-gimnasios.md §2)
+# Benicalap, Ruta 2, Burjassot (los Silos y el campus), Ruta 3, las cuevas de Paterna, Paterna y el gimnasio
+# de Félix. Mismas normas que la fase 1: nada a menos de 2 casillas del borde, felpudo y flecha en las puertas.
+# =====================================================================================================
+from PIL import Image
+def ancho(img):
+    try: return Image.open('public/assets/'+img+'.png').size[0]
+    except Exception: return 16
+def X(img,col,fila,filas=1,solido=True,suelo=False,dx=0,id=None,cols=None):
+    """objeto de exterior apoyado por abajo; sólido en sus 'filas' de abajo"""
+    o={"img":img,"col":col,"fila":fila}
+    if dx: o["dx"]=dx
+    n=cols or max(1,-(-ancho(img)//16))
+    if solido and not suelo: o["s"]=[col,fila-filas+1,col+n-1,fila]
+    if suelo: o["suelo"]=True
+    if id: o["id"]=id
+    return o
+def lienzo(W,H,c=','):
+    return [[c]*W for _ in range(H)]
+def borde(g,huecos=()):
+    H=len(g); W=len(g[0])
+    for y in range(H):
+        for x in (0,W-1):
+            if (x,y) not in huecos: g[y][x]='T' if y%2==0 else 'X'
+    for x in range(W):
+        for y in (0,H-1):
+            if (x,y) not in huecos: g[y][x]='T' if x%2==0 else 'X'
+def rect(g,x0,y0,x1,y1,c):
+    for y in range(y0,y1+1):
+        for x in range(x0,x1+1): g[y][x]=c
+def filas(g): return chk([''.join(r) for r in g])
+def puerta2(x,y,dir,a,ax,ay,dl):
+    return [{"x":x,"y":y,"dir":dir,"a":a,"ax":ax,"ay":ay,"dirLlegada":dl},{"x":x+1,"y":y,"dir":dir,"a":a,"ax":ax+1 if dir in('up','down') else ax,"ay":ay if dir in('up','down') else ay+1,"dirLlegada":dl}]
+def interior(base,id,sale,ax,ay,nombre=None):
+    """copia de un interior de la fase 1 (centro, estanco) con la salida a otro pueblo"""
+    m=json.loads(json.dumps(out["mapas"][base]))
+    m["nombre"]=nombre or id
+    for p in m["puertas"]: p.update({"a":sale,"ax":ax,"ay":ay})
+    return m
+
+# ---------- nuevas casillas ----------
+out["leyenda"].update({
+  "p":{"t":"ext","f":0}, "u":{"t":"ext","f":1}, "U":{"t":"ext","f":1,"hierba":"cueva","oculta":True},
+  "L":{"t":"ext","f":2}, "W":{"t":"ext","f":3,"solido":True,"pared":True}, "h":{"t":"ext","f":4},
+  "v":{"t":"ext","f":4,"solido":True,"bancal":True}, "f":{"t":"ruta","f":1,"hierba":"falla"},
+  "m":{"t":"ext","f":1,"alfombra":True,"sobre":"interiores/felix_alfombra"}
+})
+out["leyenda"]["_info"]+=" Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla."
+
+# ---------- RUTA 1: la salida de arriba lleva a Benicalap ----------
+r1=out["mapas"]["ruta1"]
+r1["puertas"]=[p for p in r1["puertas"] if not p.get("proximament")]+[
+  {"x":9,"y":0,"dir":"up","a":"benicalap","ax":13,"ay":25,"dirLlegada":"up"},
+  {"x":10,"y":0,"dir":"up","a":"benicalap","ax":14,"ay":25,"dirLlegada":"up"}]
+
+# ---------- BENICALAP 28x26 ----------
+W,H=28,26
+g=lienzo(W,H); borde(g,{(0,13),(0,14),(13,25),(14,25)})
+rect(g,1,12,W-1,12,'s'); rect(g,0,13,W-1,14,'a'); rect(g,1,15,W-1,15,'s')
+for x in range(0,W):
+    if x%3==0: g[14][x]='l'
+rect(g,12,16,12,24,'s'); rect(g,15,16,15,24,'s'); rect(g,13,16,14,25,'a')
+rect(g,1,23,11,24,'s'); rect(g,16,23,26,24,'s')
+for (x,y) in [(3,3),(9,2),(20,3),(24,4),(6,9),(18,19),(25,19)]: g[y][x]='*'
+beni=filas(g)
+out["mapas"]["benicalap"]={"nombre":"benicalap","exterior":True,"fondo":"ciudad","filas":beni,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(2,4),(8,3),(21,2),(25,5),(5,10),(19,20)]],
+  "objetos":[
+    X("edificios/historia/centro_curacion",3,11,5), X("edificios/estanco",11,11,4), X("exterior/casa_blanca",21,11,4),
+    X("exterior/casa_amarilla",2,22,4), X("exterior/casa_azul",7,22,4), X("exterior/casa_ladrillo",17,22,4),
+    X("exterior/naranjo",22,22,2), X("exterior/naranjo_peq",24,19,1),
+    X("objetos/farola",10,12), X("objetos/banco",20,16), X("objetos/papelera",17,16), X("exterior/pozo",9,17,1),
+    X("exterior/cartel",15,24,1,id="cartelBenicalap")],
+  "puertas":[
+    {"x":6,"y":12,"dir":"up","a":"centro_benicalap","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":13,"y":12,"dir":"up","a":"estanco_benicalap","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":23,"y":12,"dir":"up","a":"casa_benicalap","ax":4,"ay":6,"dirLlegada":"up"},
+    {"x":4,"y":23,"dir":"up","cerrada":True},{"x":9,"y":23,"dir":"up","cerrada":True},{"x":19,"y":23,"dir":"up","cerrada":True},
+    {"x":13,"y":25,"dir":"down","a":"ruta1","ax":9,"ay":0,"dirLlegada":"down"},
+    {"x":14,"y":25,"dir":"down","a":"ruta1","ax":10,"ay":0,"dirLlegada":"down"},
+    {"x":0,"y":13,"dir":"left","a":"ruta2","ax":39,"ay":6,"dirLlegada":"left"},
+    {"x":0,"y":14,"dir":"left","a":"ruta2","ax":39,"ay":7,"dirLlegada":"left"}],
+  "carteles":[{"x":15,"y":24,"texto":"cartelBenicalap2"}],
+  "npcs":[{"id":"vecinoBeni","sprite":"ruta_xiquet","retrato":"clase_chaval","x":18,"y":17,"dir":"left","habla":"vecinoBeni"},
+          {"id":"vecinaBeni","sprite":"ruta_iaia","retrato":"clase_abuela","x":4,"y":16,"dir":"down","habla":"vecinaBeni"}]}
+out["mapas"]["centro_benicalap"]=interior("centro","centro_benicalap","benicalap",6,12,"centro")
+out["mapas"]["estanco_benicalap"]=interior("estanco","estanco_benicalap","benicalap",13,12,"estanco")
+cb=out["mapas"]["casa"]; casaB=json.loads(json.dumps(cb)); casaB["nombre"]="casa_benicalap"
+for p in casaB["puertas"]: p.update({"a":"benicalap","ax":23,"ay":12})
+casaB.pop("inicio",None)
+casaB["npcs"]=[{"id":"senoraBeni","sprite":"ruta_madre","retrato":"madre","x":7,"y":3,"dir":"left","habla":"senoraBeni"}]
+out["mapas"]["casa_benicalap"]=casaB
+
+# ---------- RUTA 2 40x14 (el esquema de docs/aventura-rutas.md, en espejo: Benicalap a la derecha) ----------
+W,H=40,14
+g=lienzo(W,H); borde(g,{(0,6),(0,7),(W-1,6),(W-1,7)})
+for x in range(W): g[1][x]='T' if x%2 else 'X'; g[12][x]='T' if x%2 else 'X'
+rect(g,0,6,W-1,7,'.')                                   # el camino
+rect(g,28,2,34,4,'"'); rect(g,26,9,30,11,'"')           # huerta de la derecha (hierba)
+rect(g,3,2,8,4,'"'); rect(g,9,9,12,11,'"')              # huerta de la izquierda
+rect(g,14,2,24,11,'a'); rect(g,14,6,24,7,'.')           # explanada de la falla
+rect(g,13,2,13,11,'|'); rect(g,25,2,25,11,'|'); g[6][13]='.'; g[7][13]='.'; g[6][25]='.'; g[7][25]='.'
+rect(g,16,9,22,11,'f')                                  # la hierba de la falla
+rect(g,3,8,10,8,'v')                                    # el bancal (se salta hacia abajo)
+rect(g,3,9,8,11,'h')                                    # tierra labrada debajo del bancal
+rect(g,35,9,37,10,'h')
+ruta2=filas(g)
+out["mapas"]["ruta2"]={"nombre":"ruta2","exterior":True,"fondo":"huerta","filas":ruta2,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(36,3),(27,4),(10,3),(2,10),(31,10)]],
+  "objetos":[
+    X("exterior/naranjo",36,4,1), X("exterior/naranjo_peq",26,3,1), X("exterior/naranjo_peq",10,4,1), X("exterior/cipres",2,4,1),
+    X("exterior/acequia_recta",26,8,1), X("exterior/acequia_recta",32,8,1), X("exterior/acequia_recta",35,8,1), X("exterior/pasarela_acequia",29,8,suelo=True),
+    X("exterior/lechugas",35,10,1,cols=3), X("exterior/alcachofas",31,11,1),
+    X("exterior/valla_canyes",26,5,1), X("exterior/valla_canyes",9,5,1),
+    X("av_carpa",15,4,2,cols=6), X("objetos/mesa_sombrilla",22,4,1), X("objetos/banco",21,10), X("objetos/farola",14,5),
+    X("exterior/cartel",37,5,1,id="cartelRuta2")],
+  "suelo":[{"id":"r2_taronja1","x":4,"y":10,"objeto":"farto","n":1},{"id":"r2_taronja2","x":33,"y":3,"objeto":"taronja","n":1},
+           {"id":"r2_taronja3","x":11,"y":10,"objeto":"taronja","n":1},{"id":"r2_taronja4","x":23,"y":9,"objeto":"taronja","n":1},
+           {"id":"r2_agua","x":36,"y":11,"objeto":"agua_valencia","n":1}],
+  "puertas":[
+    {"x":39,"y":6,"dir":"right","a":"benicalap","ax":0,"ay":13,"dirLlegada":"right"},{"x":39,"y":7,"dir":"right","a":"benicalap","ax":0,"ay":14,"dirLlegada":"right"},
+    {"x":0,"y":6,"dir":"left","a":"burjassot","ax":29,"ay":26,"dirLlegada":"left"},{"x":0,"y":7,"dir":"left","a":"burjassot","ax":29,"ay":27,"dirLlegada":"left"}],
+  "carteles":[{"x":37,"y":5,"texto":"cartelRuta2"}],
+  "npcs":[{"id":"fran","sprite":"cameo_fran","retrato":"cameo_fran","color":"#3d8fe0","x":17,"y":5,"dir":"down","accion":"intercambioFalla","finde":True},
+          {"id":"sara","sprite":"cameo_sara","retrato":"cameo_sara","color":"#e0607e","x":18,"y":5,"dir":"down","accion":"intercambioFalla","finde":True},
+          {"id":"carpaNadie","x":17,"y":5,"invisible":True,"habla":"carpaVacia","sin_finde":True}],
+  "entrenadores":[{"id":"labrador_r2","x":31,"y":5,"dir":"down"},{"id":"fallero_r2","x":21,"y":5,"dir":"down"},{"id":"fallera_r2","x":16,"y":8,"dir":"up"},
+                  {"id":"musico_r2","x":6,"y":5,"dir":"down"},{"id":"xiquet_r2","x":2,"y":9,"dir":"up"}],
+  "cruce":{"desde":[39,6],"hasta":[0,6]}}
+
+# ---------- BURJASSOT 30x32: el campus arriba, los Silos en medio y el pueblo abajo ----------
+W,H=30,32
+g=lienzo(W,H); borde(g,{(14,0),(15,0),(W-1,26),(W-1,27)})
+rect(g,14,0,15,11,'.')                                   # camino del campus
+rect(g,2,12,27,18,'L')                                   # la explanada de los Silos
+rect(g,1,25,W-1,25,'s'); rect(g,0,26,W-1,27,'a'); rect(g,1,28,W-1,28,'s')
+for x in range(W):
+    if x%3==0: g[27][x]='l'
+rect(g,20,19,21,24,'L'); rect(g,10,19,10,24,'L')
+for (x,y) in [(4,3),(9,6),(22,3),(25,7),(6,30),(23,30)]: g[y][x]='*'
+burj=filas(g)
+bal=[X("exterior/balaustrada",c,11,1) for c in (2,5,8,11)]+[X("exterior/balaustrada",c,11,1) for c in (16,19,22,25)]
+for o in bal:
+    if o["col"]==11: o["s"]=[11,11,12,11]
+    if o["col"]==16: o["s"]=[16,11,18,11]
+out["mapas"]["burjassot"]={"nombre":"burjassot","exterior":True,"fondo":"ciudad","filas":burj,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(3,4),(10,7),(21,4),(26,6),(5,29),(24,29)]],
+  "objetos":bal+[
+    X("exterior/escalinata",13,11,suelo=True),
+    X("exterior/casa_ladrillo",4,8,3), X("exterior/pino",20,6,1), X("exterior/pino",23,9,1), X("exterior/cipres",11,5,1), X("exterior/cipres",18,4,1),
+    X("objetos/banco",8,9), X("objetos/banco",19,9),
+    X("exterior/silo_redondo",4,14,1), X("exterior/silo_cuadrado",8,16,1), X("exterior/silo_redondo",12,14,1), X("exterior/silo_cuadrado",17,16,1),
+    X("exterior/silo_redondo",6,17,1), X("exterior/ermita",22,17,3), X("exterior/palmera",2,17,1), X("exterior/palmera",25,13,1),
+    X("exterior/farola",15,13), X("exterior/farola",19,13),
+    X("edificios/historia/centro_curacion",2,24,5), X("edificios/estanco",11,24,4), X("exterior/casa_blanca",22,24,4),
+    X("exterior/naranjo_peq",3,29,1), X("exterior/naranjo_peq",12,29,1), X("exterior/naranjo_peq",20,29,1)],
+  "puertas":[
+    {"x":5,"y":25,"dir":"up","a":"centro_burjassot","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":13,"y":25,"dir":"up","a":"estanco_burjassot","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":24,"y":25,"dir":"up","cerrada":True},{"x":6,"y":9,"dir":"up","cerrada":"cartelFacultad"},{"x":23,"y":18,"dir":"up","cerrada":"cartelErmita"},
+    {"x":29,"y":26,"dir":"right","a":"ruta2","ax":0,"ay":6,"dirLlegada":"right"},{"x":29,"y":27,"dir":"right","a":"ruta2","ax":0,"ay":7,"dirLlegada":"right"},
+    {"x":14,"y":0,"dir":"up","a":"ruta3","ax":6,"ay":39,"dirLlegada":"up"},{"x":15,"y":0,"dir":"up","a":"ruta3","ax":7,"ay":39,"dirLlegada":"up"}],
+  "carteles":[{"x":4,"y":14,"texto":"cartelSilos"},{"x":5,"y":14,"texto":"cartelSilos"}],
+  "npcs":[
+    {"id":"nerea","sprite":"cameo_nerea","retrato":"cameo_nerea","color":"#9b59d0","x":8,"y":10,"dir":"down","accion":"nerea"},
+    {"id":"xiquetPetardet","sprite":"ruta_xiquet","retrato":"clase_chaval","x":12,"y":13,"dir":"up","si_no":"visto_burjassot","habla":"xiquetLlora"},
+    {"id":"xiquetContento","sprite":"ruta_xiquet","retrato":"clase_chaval","x":12,"y":13,"dir":"down","si":"visto_burjassot","habla":"xiquetContento"},
+    {"id":"reclutaBurj","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","color":"#f08a2a","x":15,"y":8,"dir":"down","si_no":"visto_burjassot","habla":"reclutaEspera"}],
+  "entrenadores":[{"id":"estudiante1","x":10,"y":3,"dir":"right"},{"id":"estudiante2","x":21,"y":8,"dir":"left"}],
+  "eventos":[{"x":14,"y":12,"si_no":"visto_burjassot","accion":"teamVisto"},{"x":15,"y":12,"si_no":"visto_burjassot","accion":"teamVisto"},
+             {"x":14,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"},{"x":15,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"}],
+  "fredy":{"x":14,"y":0},
+  "recluta":{"x":15,"y":8}}
+out["mapas"]["centro_burjassot"]=interior("centro","centro_burjassot","burjassot",5,25,"centro")
+out["mapas"]["estanco_burjassot"]=interior("estanco","estanco_burjassot","burjassot",13,25,"estanco")
+
+# ---------- RUTA 3 14x40: pinar y barranco; la entrada a las cuevas ----------
+W,H=14,40
+g=lienzo(W,H); borde(g,{(6,0),(7,0),(6,H-1),(7,H-1)})
+for y in range(H): g[y][1]='T' if y%2 else 'X'; g[y][12]='T' if y%2 else 'X'
+rect(g,6,0,7,H-1,'p')
+rect(g,6,30,9,31,'p'); rect(g,8,18,10,19,'p'); rect(g,3,10,6,11,'p')
+rect(g,2,33,5,37,'"'); rect(g,8,24,11,28,'"'); rect(g,2,14,5,20,'"'); rect(g,8,4,11,8,'"')
+ruta3=filas(g)
+out["mapas"]["ruta3"]={"nombre":"ruta3","exterior":True,"fondo":"cueva","filas":ruta3,
+  "objetos":[
+    X("exterior/pino",8,36,1), X("exterior/pino",2,28,1), X("exterior/pino",8,15,1), X("exterior/pino",2,6,1),
+    X("exterior/talud",8,22,1), X("exterior/talud",2,25,1),
+    X("exterior/entrada_cueva",8,29,2), X("exterior/rocas_ocre",3,22), X("exterior/roca_ocre",10,11), X("exterior/arbusto_seco",4,12,solido=False,suelo=True), X("exterior/matojo",9,33,solido=False,suelo=True),
+    X("exterior/cartel",8,38,1,id="cartelRuta3")],
+  "suelo":[{"id":"r3_antimosquits","x":3,"y":37,"objeto":"antimosquits","n":1},{"id":"r3_taronja1","x":11,"y":24,"objeto":"taronja","n":1},{"id":"r3_taronja2","x":3,"y":11,"objeto":"taronja","n":1}],
+  "puertas":[
+    {"x":6,"y":39,"dir":"down","a":"burjassot","ax":14,"ay":0,"dirLlegada":"down"},{"x":7,"y":39,"dir":"down","a":"burjassot","ax":15,"ay":0,"dirLlegada":"down"},
+    {"x":9,"y":30,"dir":"up","a":"cueva1","ax":8,"ay":12,"dirLlegada":"up"},{"x":10,"y":30,"dir":"up","a":"cueva1","ax":9,"ay":12,"dirLlegada":"up"},
+    {"x":6,"y":0,"dir":"up","a":"paterna","ax":14,"ay":28,"dirLlegada":"up"},{"x":7,"y":0,"dir":"up","a":"paterna","ax":15,"ay":28,"dirLlegada":"up"}],
+  "carteles":[{"x":8,"y":38,"texto":"cartelRuta3"}],
+  "entrenadores":[{"id":"runner_r3","x":9,"y":19,"dir":"left"}],
+  "cruce":{"desde":[6,39],"hasta":[6,0]}}
+
+# ---------- CUEVAS DE PATERNA: 2 salas medio a oscuras ----------
+cueva1=chk([
+"WWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW",
+"WWUUUUUWWWUUUUUUWW",
+"WWUUUUUWWWUUUUUUWW",
+"WWUWWWWUUUUUWWUUWW",
+"WWUWWWWUUUUUWWUUWW",
+"WWUUUUUUWWUUUUUUWW",
+"WWWWUUUUWWUUUUWWWW",
+"WWUUUUUUUUUUUUUUWW",
+"WWUUUUWWUUUUWWUUWW",
+"WWUUUUWWUUUUWWUUWW",
+"WWWWWWWWuuuWWWWWWW",
+"WWWWWWWWuuuWWWWWWW",
+"WWWWWWWWuuuWWWWWWW"])
+out["mapas"]["cueva1"]={"nombre":"cueva1","fondo":"cueva","filas":cueva1,"oscuro":"cueva","sinMapaExterior":True,
+  "objetos":[X("exterior/farol_poste",2,9,1,cols=1),X("exterior/farol_poste",15,3,1,cols=1),X("exterior/estalagmita",11,5),X("exterior/escombros",14,9,1),
+             X("exterior/viga_mina",6,7,solido=False,suelo=True),X("exterior/charco",2,6,solido=False,suelo=True),X("exterior/agujero",4,3,solido=False,suelo=True)],
+  "luces":[[2,9],[15,3]],
+  "rocas":[{"id":"roca1","x":2,"y":5}],
+  "puertas":[{"x":8,"y":13,"dir":"down","a":"ruta3","ax":9,"ay":30,"dirLlegada":"down"},{"x":9,"y":13,"dir":"down","a":"ruta3","ax":10,"ay":30,"dirLlegada":"down"},{"x":10,"y":13,"dir":"down","a":"ruta3","ax":10,"ay":30,"dirLlegada":"down"}],
+  "eventos":[{"x":4,"y":3,"accion":"agujero","a":"cueva2","ax":3,"ay":3},{"x":5,"y":3,"accion":"agujero","a":"cueva2","ax":3,"ay":3}],
+  "inicio":[9,12,"up"]}
+cueva2=chk([
+"WWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW",
+"WWUUUUUUWWWWUUUUWW",
+"WWUUUUUUUUUUUUUUWW",
+"WWWWUUWWWWUUWWUUWW",
+"WWUUUUUUUUUUWWUUWW",
+"WWUUWWWWWWUUUUUUWW",
+"WWUUUUUUUUUUWWUUWW",
+"WWWWUUWWWWWWWWUUWW",
+"WWUUUUUUUUUUUUUUWW",
+"WWWWWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWWWWW"])
+out["mapas"]["cueva2"]={"nombre":"cueva2","fondo":"cueva","filas":cueva2,"oscuro":"cueva",
+  "objetos":[X("exterior/escalera_mano",2,2,1,cols=1),X("exterior/farol_poste",11,7,1,cols=1),X("exterior/vagoneta",6,5,1),X("exterior/viga_mina",13,3,solido=False,suelo=True),
+             X("exterior/estalagmita",8,9),X("exterior/charco",10,3,solido=False,suelo=True)],
+  "luces":[[11,7],[2,2]],
+  "suelo":[{"id":"cueva_cremaet","x":3,"y":9,"objeto":"cremaet","n":1},{"id":"cueva_mandarina","x":15,"y":9,"objeto":"mandarina","n":1}],
+  "puertas":[{"x":2,"y":3,"dir":"up","a":"cueva1","ax":6,"ay":3,"dirLlegada":"down"}],
+  "entrenadores":[{"id":"dormido_cueva","x":11,"y":5,"dir":"left"}]}
+
+# ---------- PATERNA 30x30: casas cueva, el gimnasio de Félix y el bar de enfrente ----------
+W,H=30,30
+g=lienzo(W,H,'p'); borde(g,{(14,H-1),(15,H-1)})
+rect(g,1,12,W-2,12,'s'); rect(g,1,13,W-2,14,'a'); rect(g,1,15,W-2,15,'s')
+for x in range(W):
+    if x%3==0: g[14][x]='l'
+rect(g,1,22,W-2,22,'s'); rect(g,1,23,W-2,24,'a'); rect(g,1,25,W-2,25,'s')
+rect(g,14,16,15,21,'a'); rect(g,14,26,15,H-1,'a')
+for (x,y) in [(3,2),(10,3),(25,2),(6,27),(22,27)]: g[y][x]=','
+pat=filas(g)
+out["mapas"]["paterna"]={"nombre":"paterna","exterior":True,"fondo":"ciudad","filas":pat,
+  "objetos":[
+    X("exterior/casa_cueva",2,10,2), X("exterior/casa_cueva_ventana",7,10,2),
+    X("exterior/chimenea_alta",4,6,1,cols=1,dx=4), X("exterior/chimenea_med",8,6,1,cols=1), X("exterior/chimenea_peq",3,4,1,cols=1),
+    X("edificios/historia/gimnasio_felix",13,11,5), X("exterior/torre_paterna",23,10,3),
+    X("edificios/historia/centro_curacion",2,21,5), X("exterior/bar_esquina",9,21,4), X("edificios/estanco",18,21,4),
+    X("exterior/rocas_ocre",3,27), X("exterior/arbusto_seco",11,27,solido=False,suelo=True), X("exterior/matojo",24,27,solido=False,suelo=True),
+    X("exterior/roca_ocre",26,18), X("exterior/arbusto_seco",27,4,solido=False,suelo=True), X("objetos/farola",12,12), X("objetos/banco",22,16), X("exterior/cartel",22,12,1), X("exterior/cartel",16,22,1)],
+  "puertas":[
+    {"x":3,"y":11,"dir":"up","a":"casa_paterna","ax":4,"ay":6,"dirLlegada":"up"},{"x":4,"y":11,"dir":"up","a":"casa_paterna","ax":5,"ay":6,"dirLlegada":"up"},
+    {"x":17,"y":12,"dir":"up","a":"gimnasio_felix","ax":7,"ay":22,"dirLlegada":"up"},
+    {"x":5,"y":22,"dir":"up","a":"centro_paterna","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":11,"y":22,"dir":"up","a":"bar_paterna","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":20,"y":22,"dir":"up","a":"estanco_paterna","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":14,"y":29,"dir":"down","a":"ruta3","ax":6,"ay":0,"dirLlegada":"down"},{"x":15,"y":29,"dir":"down","a":"ruta3","ax":7,"ay":0,"dirLlegada":"down"}],
+  "carteles":[{"x":22,"y":12,"texto":"cartelGimFelix"},{"x":23,"y":12,"texto":"cartelGimFelix"},{"x":16,"y":22,"texto":"cartelBar"},{"x":17,"y":22,"texto":"cartelBar"},{"x":24,"y":10,"texto":"cartelTorre"},{"x":25,"y":10,"texto":"cartelTorre"}],
+  "npcs":[{"id":"vecinaPaterna","sprite":"ruta_iaia","retrato":"clase_abuela","x":7,"y":17,"dir":"right","habla":"vecinaPaterna"}]}
+out["mapas"]["centro_paterna"]=interior("centro","centro_paterna","paterna",5,22,"centro")
+out["mapas"]["estanco_paterna"]=interior("estanco","estanco_paterna","paterna",20,22,"estanco")
+bar=json.loads(json.dumps(out["mapas"]["casal"])); bar["nombre"]="bar_paterna"
+bar["objetos"]=[o for o in bar["objetos"] if o["img"].split("/")[-1] in ("barra_cerveza","mesa_cenas","futbolin_casal","sillas_apiladas","paella_pared")]
+for p in bar["puertas"]: p.update({"a":"paterna","ax":11,"ay":22})
+bar["npcs"]=[]
+bar["entrenadores"]=[{"id":"camarero","x":3,"y":5,"dir":"down"}]
+out["mapas"]["bar_paterna"]=bar
+casaP=json.loads(json.dumps(out["mapas"]["casa"])); casaP["nombre"]="casa_paterna"; casaP.pop("inicio",None)
+for p in casaP["puertas"]: p.update({"a":"paterna","ax":3,"ay":11})
+casaP["puertas"][1]["ax"]=4
+casaP["npcs"]=[{"id":"abueloPaterna","sprite":"ruta_iaia","retrato":"clase_abuela","x":7,"y":3,"dir":"left","habla":"abueloPaterna"}]
+out["mapas"]["casa_paterna"]=casaP
+
+# ---------- GIMNASIO DE FÉLIX 15x24: "Si te paras, te duermes" ----------
+gf=chk([
+"WWWWWWWWWWWWWWW",
+"WWWWWWWWWWWWWWW",
+"WWuuuuuuuuuuuWW",
+"WWuuuuuuuuuuuWW",
+"WWWWWWmmmWWWWWW",
+"WWmmmmmmmmmmuWW",
+"WWmWWWWWWWWWmWW",
+"WWmWWuuuuuWWmWW",
+"WWmmmmmuummmmWW",
+"WWWWWWmWWWWWWWW",
+"WWuummmmmmmmmWW",
+"WWWWWWWWWWWWmWW",
+"WWmmmmmmmmmmmWW",
+"WWmWWWWWWWWWWWW",
+"WWmmmmmuummmmWW",
+"WWWWWWWWWWWWmWW",
+"WWuummmmmmmmmWW",
+"WWuWWWWWWWWWWWW",
+"WWuuuuuuuuuuuWW",
+"WWWWWWWuWWWWWWW",
+"WWuuuuuuuuuuuWW",
+"WWuuuuuuuuuuuWW",
+"WWuuuuuuuuuuuWW",
+"WWWWWWWEEWWWWWW"])
+out["mapas"]["gimnasio_felix"]={"nombre":"gimnasio_felix","fondo":"gym_felix","filas":gf,"dormir":{"entrada":[7,21,"up"],"segundos":3,"trampa":2},
+  "objetos":[
+    O("felix_sofa",4,20,[4,20,6,20]), O("felix_mesa_cremaet",9,20,[9,20,10,20]), O("felix_lampara_pie",11,21,[11,21,11,21]),
+    O("felix_sillon",9,7,[9,7,10,7]), O("felix_sofa",5,7,[5,7,7,7]), O("felix_sillon",4,11),
+    O("felix_hamaca",6,2,[6,2,8,2]), O("felix_cojines",3,3,[3,3,3,3]), O("felix_gato",11,3,[11,3,11,3]), O("felix_manta",2,22,suelo=True),
+    O("felix_pilar",2,18,[2,18,2,18]), O("felix_pilar",12,18,[12,18,12,18]), O("felix_mesita_lampara",12,2,[12,2,12,2])],
+  "trampas":[[6,8],[7,8],[9,8],[10,8],[4,12],[5,12]],
+  "puertas":[{"x":7,"y":23,"dir":"down","a":"paterna","ax":17,"ay":12,"dirLlegada":"down"},{"x":8,"y":23,"dir":"down","a":"paterna","ax":17,"ay":12,"dirLlegada":"down"}],
+  "npcs":[{"id":"felixSofa","sprite":"lider_felix","retrato":"lider_felix","color":"#7a6ad8","x":7,"y":19,"dir":"down","si_no":"felixDespierto","accion":"felixSofa"},
+          {"id":"felixLider","sprite":"lider_felix","retrato":"lider_felix","color":"#7a6ad8","x":7,"y":3,"dir":"down","si":"felixDespierto","accion":"felixLider"}],
+  "entrenadores":[{"id":"dormido_gym","x":12,"y":14,"dir":"left"},{"id":"pijama_gym","x":2,"y":8,"dir":"right"}],
+  "inicio":[7,21,"up"]}
+
 json.dump(out,open('src/data/historia/mapas_aventura.json','w'),ensure_ascii=False,indent=1)
