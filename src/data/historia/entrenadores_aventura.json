@@ -546,7 +546,7 @@
       "vs": "lider",
       "color": "#3fae4a",
       "clase": "Líder",
-      "ia": 0.85,
+      "ia": 0.65,
       "premio": {
         "medalla": "manega",
         "objetos": {
@@ -556,15 +556,15 @@
       "equipo": [
         [
           "garrofo",
-          19
+          22
         ],
         [
           "carxofeta",
-          20
+          23
         ],
         [
           "taronger",
-          21
+          24
         ]
       ],
       "nombre": "Juan",
@@ -661,7 +661,7 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 26,
+      "segun_inicial": 28,
       "equipo": [
         [
           "colom_de_placa",
@@ -673,7 +673,7 @@
         ]
       ],
       "plata": 1200,
-      "ia": 0.6,
+      "ia": 0.45,
       "fondo": "gym_ra"
     },
     "benjamin_delantero": {
@@ -729,7 +729,7 @@
       "vs": "lider",
       "color": "#d0453a",
       "clase": "Líder",
-      "ia": 0.85,
+      "ia": 0.6,
       "premio": {
         "medalla": "xiulet",
         "objetos": {
@@ -739,15 +739,31 @@
       "equipo": [
         [
           "mosquitigre",
-          23
+          26,
+          [
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
         ],
         [
           "pilotari",
-          24
+          27,
+          [
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
         ],
         [
           "pilotas",
-          25
+          28,
+          [
+            "patada",
+            "placaje",
+            "corpulencia",
+            "golpe_karate"
+          ]
         ]
       ],
       "nombre": "Ra",
