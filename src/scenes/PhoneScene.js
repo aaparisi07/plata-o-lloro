@@ -12,6 +12,7 @@ import { cromos, cromoName, owned, ownedCount, repes, hasSprite, drawCromoIcon }
 import { save } from '../systems/save.js';
 import { standFrame } from './BootScene.js';
 import { vol, setVolume } from '../systems/audio.js';
+import { modoCombates, setModoCombates } from '../systems/photos.js';
 
 // El móvil: el grupo de WhatsApp como menú. Se abre con B en el mapa.
 // Pestañas: CHAT (historial del grupo), EQUIPO (quién ha bajado y su Paciencia; A abre su chat privado), HORA
@@ -164,13 +165,24 @@ export default class PhoneScene extends Phaser.Scene {
         this.content.add(addText(this, bx + 182, by - 2, '▶', WA.greenTxt));
       }
     });
-    this.help.setText(this.soundEdit ? U.ayudaEdit : U.ayuda);
+    // Combates: Fotos / Dibujos
+    const y = TOP + 22 + 2 * 30;
+    const on = this.soundRow === 2;
+    g.fillStyle(on ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y - 4, PW - 12, 26, 3);
+    this.content.add(addText(this, PX + 12, y, (on ? '▶ ' : '  ') + U.combates, on ? WA.greenTxt : WA.ink));
+    const fotos = modoCombates() === 'fotos';
+    [[U.fotos, fotos], [U.dibujos, !fotos]].forEach(([t, sel], j) => {
+      const x = PX + 20 + j * 92;
+      g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y + 11, 84, 10, 3);
+      this.content.add(addText(this, x + 42, y + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
+    });
+    this.help.setText(this.soundEdit ? U.ayudaEdit : this.soundRow === 2 ? U.ayudaCombates : U.ayuda);
   }
 
   // true si se ha quedado con la tecla
   soundKeys() {
     if (this.soundEdit) {
-      const k = this.soundRow ? 'efectos' : 'musica';
+      const k = this.soundRow === 1 ? 'efectos' : 'musica';
       if (input.dir === 'left' || input.dir === 'right') {
         setVolume(k, vol[k] + (input.dir === 'right' ? 0.1 : -0.1));
         sfx.cursor();
@@ -183,7 +195,8 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return true;
     }
-    if (input.dir === 'up' || input.dir === 'down') { this.soundRow ^= 1; sfx.cursor(); this.render(); return true; }
+    if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : 2)) % 3; sfx.cursor(); this.render(); return true; }
+    if (input.a && this.soundRow === 2) { setModoCombates(modoCombates() === 'fotos' ? 'dibujos' : 'fotos'); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a) { this.soundEdit = true; sfx.confirm(); input.consume(); this.render(); return true; }
     return false;
   }

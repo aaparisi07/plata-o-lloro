@@ -110,6 +110,11 @@
     "musica": "MÚSICA",
     "efectos": "EFECTOS",
     "ayuda": "A: elegir · B: volver",
-    "ayudaEdit": "◀ ▶ volumen · A: listo"
-  }
+    "ayudaEdit": "◀ ▶ volumen · A: listo",
+    "combates": "COMBATES",
+    "fotos": "Fotos",
+    "dibujos": "Dibujos",
+    "ayudaCombates": "A: cambiar · B: volver"
+  },
+  "_info_combates": "Fila COMBATES de la pestaña SONIDO: Fotos (las fotos reales mandan, si hay) o Dibujos (siempre los sprites de entrenadores/ y espaldas/). Por defecto Fotos; se guarda en el navegador (pol-combates)."
 }

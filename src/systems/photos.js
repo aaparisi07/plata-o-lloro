@@ -21,7 +21,16 @@ export function loadPhotos(scene) {
   });
 }
 
-export const hasPhoto = (scene, id) => !!photoFile(id) && scene.textures.exists(`foto_${id}`);
+// interruptor del móvil (pestaña SONIDO): 'fotos' (por defecto) o 'dibujos' (siempre los sprites nuevos)
+const KEY = 'pol-combates';
+let modo = (() => { try { return localStorage.getItem(KEY) === 'dibujos' ? 'dibujos' : 'fotos'; } catch { return 'fotos'; } })();
+export const modoCombates = () => modo;
+export function setModoCombates(m) {
+  modo = m === 'dibujos' ? 'dibujos' : 'fotos';
+  try { localStorage.setItem(KEY, modo); } catch { /* sin almacenamiento */ }
+}
+
+export const hasPhoto = (scene, id) => modo === 'fotos' && !!photoFile(id) && scene.textures.exists(`foto_${id}`);
 
 // ¿el PNG tiene transparencia de verdad? (se mira en pequeño)
 const cutoutCache = {};
