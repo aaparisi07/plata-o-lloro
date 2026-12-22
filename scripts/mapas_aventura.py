@@ -91,7 +91,7 @@ def O(img,col,fila,sol=None,suelo=False,atraves=False,id=None,on=None,dx=0):
     if id: o["id"]=id
     return o
 out={
- "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. fondo: fondo de combate (fondos_combate.json > por_zona).",
+ "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda":{
    "_info":"tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
    ",":{"t":"ruta","f":0}, "\"":{"t":"ruta","f":1,"hierba":"hierba"}, "w":{"t":"ruta","f":1,"hierba":"acequia"},
@@ -188,7 +188,7 @@ out={
       O("barra_cerveza",0,8,[0,7,2,8]), O("mesa_dj",10,8,[10,8,12,8]), O("futbolin_casal",8,8,[8,8,9,8])],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
     "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
-  "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"fondo":"gimnasio","objetos":[
+  "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"fondo":"gym_marz","objetos":[
       O("marz_telarana",1,0), O("marz_telarana",11,0), O("marz_candelabro",4,0,on="marz_candelabro_on"), O("marz_candelabro",8,0,on="marz_candelabro_on"),
       O("marz_careta",2,2,[2,2,3,2]), O("marz_cuerpo_ninot",9,2,[9,2,10,2]), O("marz_niebla",4,3,suelo=True),
       O("marz_valla",8,4), O("marz_valla",1,4), O("marz_valla",2,11), O("marz_valla",9,11),
