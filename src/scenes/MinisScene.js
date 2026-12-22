@@ -14,12 +14,11 @@ export function recordText(g) {
   const T = data.modos.minis;
   const r = save.records[g.id];
   if (r == null || (typeof r === 'object' && r.time == null)) return T.sinRecord;
-  if (g.record === 'kart') return fmt(g.unit, { t: marca(r.time, true), p: r.pos });
   if (g.record === 'min') return fmt(g.unit, { t: marca(r) });
   return fmt(g.unit, { n: r });
 }
 
-// segundos -> "1:34:12" (o "1:23.4" con décimas para el kart)
+// segundos -> "1:34:12" (o "1:23.4" con décimas: el karting del modo HISTORIA)
 export function marca(s, tenths = false) {
   if (tenths) { const m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; }
   s = Math.round(s);
@@ -104,9 +103,6 @@ function drawIcon(g, id, cx, y) {
   } else if (id === 'bus') {
     R(0x14101e, 1, 4, 38, 20); R(0xe8e0c8, 2, 5, 36, 17); R(0x3a4a6a, 4, 7, 8, 6); R(0x3a4a6a, 14, 7, 8, 6); R(0x3a4a6a, 24, 7, 8, 6);
     R(0xd93b3b, 2, 16, 36, 2); R(0x14101e, 7, 22, 6, 5); R(0x14101e, 27, 22, 6, 5);
-  } else if (id === 'kart') {
-    R(0x14101e, 6, 10, 28, 14); R(0xd93b3b, 7, 11, 26, 11); R(0xffcf3f, 14, 4, 12, 8); R(0xd93b3b, 14, 2, 12, 3);
-    R(0x14101e, 4, 20, 8, 8); R(0x14101e, 28, 20, 8, 8);
   } else if (id === 'i20') {
     R(0x14101e, 2, 8, 36, 16); R(0xc8d8e8, 3, 9, 34, 13); R(0x3a4a6a, 10, 10, 18, 5); R(0xffffff, 6, 8, 2, 2); R(0xffffff, 22, 9, 3, 1);
     R(0x14101e, 6, 22, 7, 6); R(0x14101e, 27, 22, 7, 6); R(0xff8c1a, 36, 18, 3, 8); R(0xffffff, 36, 21, 3, 2);

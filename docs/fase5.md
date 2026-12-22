@@ -86,7 +86,7 @@ Precios y textos en `estanco.json`.
 | **Las Rondas** | Eliges de 3 a 10 jugadores y quiénes. |
 | **Concurso de paellas** | Lo que hizo Code, pero en este modo: el mapa sin rivales, sin combates y sin reloj de noche. Los mismos 6 retos y el minijuego de cocinar. Récord: puntos de la paella. |
 | **Bus fallero** | Cambios en 5.1. |
-| **Carrera de Mario Kart** | Nuevo (5.2). |
+| ~~Carrera de Mario Kart~~ | **Quitada del menú** (5.2). |
 | **Aparcar el i20** | Nuevo (5.3). |
 | **Media maratón** | Nuevo (5.4). |
 | **Pasapalabra** | En gris: "Próximamente". |
@@ -101,6 +101,8 @@ En todos se elige personaje al empezar, salvo en el i20, que siempre es Gregor.
 - **Récord:** puntuación final (vasos que quedan + impactos en la guerra − veces que te pillan + paradas completadas).
 
 ### 5.2 Carrera de Mario Kart (nuevo)
+> **QUITADA del menú de MINIJUEGOS y de los récords:** los obstáculos eran muy difíciles de esquivar. `KartScene` y sus datos (`modos.json > kart`, `minijuegos.json > kart` y `disfraces`) siguen en el código solo porque el modo HISTORIA la usa para el karting de Asturias, sin flotador ni trampas. Lo de abajo queda como referencia.
+
 - **Circuito:** la explanada de la falla vista desde arriba, rodeando la carpa, con curvas entre mesas y sillas. **3 vueltas, 6 corredores**: tú y 5 al azar.
 - **Antes de correr, hinchar el flotador "a pulmón":** aporrear A con ritmo durante 5 s. Cuanto más hinchado, más velocidad punta, pero si te pasas revienta y sales con un flotador pinchado, lento. Alex hincha más rápido ("a pulmón en 2 tandas"). Juan saca "el hinchador de Xiaomi del coche"… y está pinchado.
 - **Controles:** ◀ ▶ para girar, A para acelerar y B para frenar o derrapar.

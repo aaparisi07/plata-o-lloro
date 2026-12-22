@@ -13,7 +13,7 @@ const B_KEYS = ['Escape', 'KeyX', 'Backspace'];
 const held = { up: false, down: false, left: false, right: false };
 let pressA = false, pressB = false, pressDir = null;
 let holdA = false; // A mantenido (llenar las garrafas, acelerar en el kart)
-let holdB = false; // B mantenido (frenar en el kart)
+let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 
 export const input = {
   held,
