@@ -1,5 +1,5 @@
 // Las misiones de la falla en el mapa (docs/misiones-falla.md): lo que pasa al hablar con Erika, Sandra,
-// Irene, Sonia, Claudia, Fran y Sara, Fu y el grupo; la nevera del Hookah; las cañas; y el bus fallero.
+// Irene, Sonia, Claudia, Fran y Sara, Fu y el grupo; la nevera del Club de la Birra; las cañas; y el bus fallero.
 // Son métodos de WorldScene (se mezclan con Object.assign al final de WorldScene.js).
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
@@ -236,7 +236,7 @@ export const FallaWorld = {
     pick(0, list, 0);
   },
 
-  // Claudia: pollo a cambio de tofu (la nevera del Hookah)
+  // Claudia: pollo a cambio de tofu (la nevera del Club de la Birra)
   claudia(npc) {
     const C = data.falla.paella.claudia;
     const p = P();

@@ -67,8 +67,8 @@ El resto de ingredientes (aceite, tomate, agua, sal y arroz) ya los tiene Erika.
 
 ### 1.6 Claudia y el tofu
 - Claudia te pide un plato de tofu a cambio del pollo.
-- La pista de Erika: "Pregunta en el Hookah."
-- El Hookah (Cedro) está vacío, pero al acercarte a la puerta sale un punto de interacción: **una nevera olvidada**. Dentro está el tofu: "Un plato de tofu. Nadie sabe cuánto tiempo lleva aquí."
+- La pista de Erika: "Pregunta en el Club de la Birra."
+- El Club de la Birra (Cedro, bar de cervezas artesanas) no tiene a nadie dentro, pero al acercarte a la puerta sale un punto de interacción: **una nevera olvidada**. Dentro está el tofu: "Un plato de tofu. Nadie sabe cuánto tiempo lleva aquí."
 - Se lo llevas a Claudia y te da el pollo.
 
 ### 1.7 Fran y Sara: una ronda

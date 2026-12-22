@@ -25,7 +25,7 @@ Fila de locales en la parte norte, de oeste a este:
 
 Delante de los locales pasa una calle con pasos de cebra. En la parte sur están la plaza con la **carpa de la falla Portugal-Fragata** y el **parque de Marxalenes**, con bancos y árboles. El i20 de Gregor está aparcado en la calle.
 
-Zonas para más adelante: el Cedro (Hookah, Club de la Birra y Friends), la playa de Port Saplaya, el chalet de Juan y la casa de Alex en Llíria.
+Zonas para más adelante: el Cedro (Club de la Birra y Friends), la playa de Port Saplaya, el chalet de Juan y la casa de Alex en Llíria.
 
 Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas.
 
