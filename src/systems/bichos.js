@@ -53,6 +53,11 @@ export function crearBicho(id, nivel, extra = {}) {
   };
 }
 
+// bicho de un entrenador: [id, nivel] o [id, nivel, [ataques]] (si se le ponen los ataques a mano)
+export function bichoDeEntrenador([id, nivel, ataques]) {
+  return crearBicho(id, nivel, ataques ? { ataques: ataques.map((a) => ({ id: a, pp: ataque(a).pp })) } : {});
+}
+
 export const maxPs = (m) => statsDe(m.id, m.nivel).ps;
 export const nombreDe = (m) => m.mote || especie(m.id).nombre;
 export const vivo = (m) => m.ps > 0;

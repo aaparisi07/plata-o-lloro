@@ -14,7 +14,7 @@
 //  gimnasio: faller, fallera y Marz → centro → ruta otra vez → Fredy 2 (sale cuando ya tienes la medalla).
 import { readFileSync } from 'node:fs';
 import {
-  initBichos, crearBicho, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
+  initBichos, crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
   usarObjeto, probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio,
 } from '../src/systems/bichos.js';
 import { readMap } from '../src/systems/avmapa.js';
@@ -133,7 +133,7 @@ function entrenador(p, id) {
   let eq = E.equipo.slice();
   if (E.segun_inicial) eq = [[ENT.ventaja[p.inicial], E.segun_inicial], ...eq];
   // el que va delante es el de más PS
-  const rival = eq.map(([b, n]) => crearBicho(b, n));
+  const rival = eq.map(bichoDeEntrenador);
   p.premio = plataPremio(E, eq);
   const r = combate(p, rival, 'entrenador', E.ia);
   return r === 'victoria';

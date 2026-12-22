@@ -98,11 +98,12 @@
       "equipo": [
         [
           "ninotet",
-          9
+          8
         ],
         [
           "fumet",
-          11
+          10,
+          ["lenguetazo", "humo", "placaje", "pedrada"]
         ]
       ],
       "ia": 0.85,

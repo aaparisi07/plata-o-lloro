@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, TypeWriter, COLORS, blink } from '../../systems/dialog.js';
 import {
-  crearBicho, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
+  crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, maxPs, vivo, nombreDe, aprender, puedeEvolucionar, evolucionar,
   expDeNivel, plataPremio,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
@@ -41,7 +41,7 @@ export default class AvBattleScene extends Phaser.Scene {
         eq = [[suyo, this.E.segun_inicial], ...eq];
       }
       this.eqDef = eq;
-      rival = eq.map(([id, n]) => crearBicho(id, n));
+      rival = eq.map(bichoDeEntrenador);
     }
     this.b = crearCombate({ equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia });
     rival.forEach((m) => visto(m.id));

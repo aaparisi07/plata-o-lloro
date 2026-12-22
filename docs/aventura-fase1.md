@@ -82,13 +82,14 @@ Resto de pueblos, gimnasios, Liga, Team Visto, barco/avión y legendarios: fases
 - Encuentros: la hierba normal reparte el 5% de la Granoteta entre el resto; la Granoteta solo sale en la hierba de la acequia (columna junto al agua).
 - El guía de la entrada del gimnasio y el xiquet de la plaça dan la pista contra Marz (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
 
-### Equilibrio (600 partidas por inicial, jugador normal que captura por el camino)
+### Equilibrio (1200 partidas por inicial, jugador normal que captura por el camino, sin farmear)
+Ajustes para que Xufeta no sea imposible: Xufeta aprende **Pedrada** (Tierra) a nv 7 y **Absorber** pasa a nv 9; el **Fumet de Marz** baja a nv 10 y lleva Lengüetazo, Humo, Placaje y Pedrada (sin Ascuas); el **Ninotet de Marz** baja a nv 8. Los equipos de entrenador admiten `[id, nivel, [ataques]]` para fijar los ataques a mano.
+
 | Inicial | Nivel al llegar a Marz | Gana a Marz | Gana a Fredy 2 |
 |---|---|---|---|
-| Brasilla | 9,6 | 93% | 84% |
-| Anguileta | 9,5 | 74% | 82% |
-| Xufeta | 8,2 | 2% | 19% |
+| Brasilla | 9,6 | 73% | 77% |
+| Anguileta | 9,5 | 84% | 84% |
+| Xufeta | 8,7 | 62% | 66% |
 
-Con 6 combates de farmeo (unos 12 salvajes en total): Brasilla 98% (nv 10,4), Anguileta 89% (nv 10,4), Xufeta 8% (nv 9,2).
-
-**Xufeta** es el inicial difícil: solo tiene ataques Huerta (×0,5 contra Fumet) y Normal (×0 contra Ninot). Con un compañero capturado en la ruta (Granoteta, Panerola o Colomet) y el equipo curado, Marz se gana al 90-99% a nivel 10-11. Si se quiere que sea fácil sin ayuda, hay que tocar `bichos.json` (darle un ataque de Tierra pronto **y** bajar un poco a Fumet; solo con Pedrada a nv 9 pasa del 2% al 13% en el 1 contra 1).
+Con 6 combates de farmeo: Brasilla 91% (nv 10,4), Anguileta 94% (nv 10,3), Xufeta 76% (nv 9,7). Fredy 2: 93 / 97 / 92%.
+El guía de la entrada sigue dando la pista (Agua, Tierra, Volador; lo Normal no le hace nada a los Ninot).
