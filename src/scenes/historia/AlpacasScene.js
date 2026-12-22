@@ -15,6 +15,8 @@ export default class AlpacasScene extends Phaser.Scene {
   init({ T, onEnd }) { Object.assign(this, { T, onEnd, waitA: false }); }
 
   create() {
+    // Phaser reutiliza la escena: hay que limpiar lo que quedó de la partida anterior
+    this.over = false; this.paused = false; this.waitA = false;
     const T = this.T;
     this.cameras.main.setBackgroundColor('#7ab0d8');
     this.g = this.add.graphics();

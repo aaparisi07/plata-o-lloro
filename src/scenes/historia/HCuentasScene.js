@@ -16,6 +16,8 @@ export default class HCuentasScene extends Phaser.Scene {
   init({ run, onEnd }) { this.run = run; this.onEnd = onEnd; }
 
   create() {
+    // Phaser reutiliza la escena: hay que limpiar lo que quedó de la partida anterior
+    this.over = false; this.paused = false; this.waitA = false;
     const U = data.historia.ui.cuentas;
     this.U = U;
     this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);

@@ -25,6 +25,8 @@ export default class SellaScene extends Phaser.Scene {
   }
 
   create() {
+    // Phaser reutiliza la escena: hay que limpiar lo que quedó de la partida anterior
+    this.over = false; this.paused = false; this.waitA = false;
     const T = this.T;
     this.cameras.main.setBackgroundColor('#3f7a35');
     this.g = this.add.graphics();

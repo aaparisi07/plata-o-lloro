@@ -15,6 +15,7 @@ export default class HChatScene extends Phaser.Scene {
   init({ titulo, msgs, onEnd }) { this.titulo = titulo; this.msgs = msgs; this.onEnd = onEnd; this.i = 0; }
 
   create() {
+    this.done = false;
     this.add.rectangle(0, 0, W, H, 0x0f1a14).setOrigin(0);
     const g = this.add.graphics();
     g.fillStyle(0x1f3a2a).fillRect(0, 0, W, 22);

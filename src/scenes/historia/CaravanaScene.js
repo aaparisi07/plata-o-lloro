@@ -33,6 +33,8 @@ export default class CaravanaScene extends Phaser.Scene {
   }
 
   create() {
+    // Phaser reutiliza la escena: hay que limpiar lo que quedó de la partida anterior
+    this.over = false; this.paused = false; this.waitA = false;
     this.cameras.main.setBackgroundColor('#4f8a3a');
     this.road = this.add.graphics();
     this.cars = this.add.graphics().setDepth(5);
