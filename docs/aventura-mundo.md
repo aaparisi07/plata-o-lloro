@@ -82,4 +82,4 @@ Por ruta: 3–5 entrenadores, cada uno con 1–3 bichos de su zona, al nivel de 
 **Objetos clave:** Móvil (bichodex y mapa) · Valenbisi (bici, el doble de rápido) · Canya de Gregor (pescar) · Barca de l'Albufera (cruzar agua) · Billete de avión / barco (viajes) · las 8 medallas.
 
 ## 7. Iconos que faltan
-Hechos: Horchata, Fartó, Agua de Valencia y las 4 bolas. Faltan (se piden a Copilot): Bunyol, Coca de llanda, Cremaet, Paella, Antimosquits, Bitllet de metro, Valenbisi, Canya, Barca, Móvil y las 8 medallas.
+Hechos todos: objetos/items/<id>.png (horchata, farto, agua_valencia, bunyol, coca_llanda, cremaet, paella, antimosquits, bitllet_metro, valenbisi, canya, barca, mobil, medalla_careta…medalla_metxa) y objetos/bolas/.
