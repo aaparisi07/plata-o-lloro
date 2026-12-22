@@ -133,6 +133,10 @@ El resto de ingredientes (aceite, tomate, agua, sal y arroz) ya los tiene Erika.
   - **Sonia** cobra: "¡PAGADME POR GRUPOS QUE SE ME BLOQUEA EL MÓVIL!", y saca la política.
   - **Sandra** enseña fotos de la cobaya a quien tenga al lado.
   - **Irene** pregunta por sorpresa: "¿Qué día era la boda?". Te sale el menú; si fallas, "Ya hablaremos en casa".
+  - **Más frases de todo el grupo** (Alvarito, Villa, Ra, Juan, Cis, Gregor, Javi, Félix, Joseja, Alex, Erika, Sonia, Claudia, Fran, Sara, Sandra, Irene y el conductor), en `falla.json > bus.ambiente`.
+    - Las que empiezan por "NOMBRE:" solo salen si ese personaje va en el bus (el conductor siempre).
+    - Salen de un mazo barajado: ninguna se repite hasta que han salido las demás que pueden salir. "¡Alvarito, suelta el vaper!" está dos veces a propósito, para que salga más.
+    - Un par dentro de la lista sale seguido, como un diálogo: Sara "¿Nos pedimos 4 copas más?" y justo después Fran "Venga, que solo llevamos 7."
 - **La promesa de Juan:** si Juan viene, de vez en cuando empieza "Oye, ¿a qué hora…". Tienes 1,5 s para pulsar A y taparle la boca.
   - Si llegas: "Una promesa es una promesa, crack."
   - Si no: "¡JUAN, LA PROMESA!" y la moral baja (ver premio).

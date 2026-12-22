@@ -227,23 +227,60 @@ export default class BusScene extends Phaser.Scene {
     this.hud2.setColor(COLORS.ink).setText(this.leg < paradas.length ? fmt(this.J.proxima, { x: paradas[this.leg] }) : '');
   }
 
-  ambientLine() {
-    const list = this.F.ambiente.filter((l) => this.aboard.includes('alvarito') || !l.includes('Alvarito'));
-    let line = pick(list);
-    const others = this.passengers.filter((id) => id !== this.me);
-    let who = pick(others);
+  // Comentarios de ambiente (falla.json > bus.ambiente). "NOMBRE: texto" solo sale si NOMBRE va en el bus
+  // (el conductor siempre). Un par ["SARA: …", "FRAN: …"] sale seguido, como un diálogo. Salen de un mazo
+  // barajado: ninguna se repite hasta que han salido las demás, y al barajar de nuevo las últimas no van primero.
+  speakerOf(line) {
     const m = line.match(/^([A-ZÁÉÍÓÚÑ]+): (.*)$/);
-    if (m) {
-      const id = this.passengers.find((p) => upName(p) === m[1]);
-      if (id) { who = id; line = m[2]; }
+    if (!m) return { id: null, text: line };
+    if (m[1] === 'CONDUCTOR') return { id: 'conductor', text: m[2] };
+    return { id: this.passengers.find((p) => upName(p) === m[1]) || false, text: m[2] };
+  }
+
+  lineOk(entry) {
+    return [entry].flat().every((l) => this.speakerOf(l).id !== false && (this.aboard.includes('alvarito') || !l.includes('Alvarito')));
+  }
+
+  drawAmbient() {
+    const all = this.F.ambiente;
+    const recent = this.recentAmbient || [];
+    for (let pass = 0; pass < 2; pass++) {
+      if (!this.ambDeck || !this.ambDeck.length) {
+        const fresh = shuffle(all.map((_, i) => i));
+        // las que acaban de salir, al fondo del mazo nuevo
+        this.ambDeck = [...fresh.filter((i) => !recent.includes(i)), ...fresh.filter((i) => recent.includes(i))];
+      }
+      const k = this.ambDeck.findIndex((i) => this.lineOk(all[i]));
+      if (k >= 0) {
+        const i = this.ambDeck.splice(k, 1)[0];
+        this.recentAmbient = [...recent, i].slice(-6);
+        return all[i];
+      }
+      this.ambDeck = []; // en este mazo no queda ninguna que pueda salir: se baraja otro
     }
-    if (line.includes('{x}')) {
-      const target = pick(others.filter((id) => id !== who && id !== 'alvarito')) || who;
-      line = fmt(line, { x: charName(target) });
-    }
-    // Sonia también saca la política
-    if (who === 'sonia' && Math.random() < 0.3) line = data.falla.paella.sonia.intro[0][1];
-    this.say(who, line);
+    return null;
+  }
+
+  ambientLine() {
+    const entry = this.drawAmbient();
+    if (!entry) return 0;
+    const others = this.passengers.filter((id) => id !== this.me);
+    let total = 0;
+    [entry].flat().forEach((raw) => {
+      const sp = this.speakerOf(raw);
+      let who = sp.id || pick(others);
+      let line = sp.text;
+      if (line.includes('{x}')) {
+        const target = pick(others.filter((id) => id !== who && id !== 'alvarito')) || who;
+        line = fmt(line, { x: charName(target) });
+      }
+      // Sonia también saca la política
+      if (who === 'sonia' && !Array.isArray(entry) && Math.random() < 0.3) line = data.falla.paella.sonia.intro[0][1];
+      const wait = Math.min(3000, 1300 + line.length * 40);
+      this.say(who, line, { wait });
+      total += wait;
+    });
+    return total;
   }
 
   updateRide(delta) {
@@ -281,8 +318,8 @@ export default class BusScene extends Phaser.Scene {
     }
     if (this.irenePending && this.t > this.rideLen / 2) { this.irenePending = false; this.askIrene(); return; }
     if (this.t >= this.nextAmbient && !this.bubbles.busy) {
-      this.ambientLine();
-      this.nextAmbient = this.t + 2200 + Math.random() * 1600;
+      const ms = this.ambientLine();
+      this.nextAmbient = this.t + Math.max(2200, ms) + Math.random() * 1600;
     }
     if (this.t >= this.rideLen && (!p || p.state !== 'on')) {
       this.bubbles.clear();
