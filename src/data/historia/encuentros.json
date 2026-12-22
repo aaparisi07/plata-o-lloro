@@ -1,0 +1,15 @@
+{
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx].",
+  "ruta1": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [2, 5],
+      "bichos": [["colomet", 26], ["gatet", 21], ["rateta", 21], ["mosquit", 16], ["panerola", 16]]
+    },
+    "acequia": {
+      "prob": 0.1,
+      "niveles": [2, 5],
+      "bichos": [["colomet", 25], ["gatet", 20], ["rateta", 20], ["mosquit", 15], ["panerola", 15], ["granoteta", 5]]
+    }
+  }
+}
