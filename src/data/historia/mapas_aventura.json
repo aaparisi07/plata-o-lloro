@@ -1,5 +1,5 @@
 {
- "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
+ "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar). entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda": {
   "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
   ",": {
@@ -470,6 +470,7 @@
     {
      "id": "fredyPorta",
      "sprite": "fredy",
+     "retrato": "fredy",
      "x": 23,
      "y": 13,
      "dir": "up",
@@ -478,6 +479,7 @@
     {
      "id": "vecina",
      "sprite": "ruta_iaia",
+     "retrato": "clase_abuela",
      "x": 27,
      "y": 15,
      "dir": "left",
@@ -486,6 +488,7 @@
     {
      "id": "xiquet2",
      "sprite": "ruta_xiquet",
+     "retrato": "clase_chaval",
      "x": 6,
      "y": 20,
      "dir": "down",
@@ -920,6 +923,7 @@
     {
      "id": "mare",
      "sprite": "ruta_madre",
+     "retrato": "madre",
      "x": 8,
      "y": 3,
      "dir": "left",
@@ -1095,6 +1099,7 @@
     {
      "id": "cis",
      "sprite": "cis",
+     "retrato": "enfermero_cis",
      "x": 5,
      "y": 2,
      "dir": "down",
@@ -1450,6 +1455,7 @@
     {
      "id": "fredyCasal",
      "sprite": "fredy",
+     "retrato": "fredy",
      "x": 5,
      "y": 3,
      "dir": "down",
@@ -1459,6 +1465,7 @@
     {
      "id": "fallerCasal",
      "sprite": "ruta_faller",
+     "retrato": "fallero_despistado",
      "x": 8,
      "y": 4,
      "dir": "left",

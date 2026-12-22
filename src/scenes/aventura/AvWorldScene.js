@@ -9,7 +9,7 @@ import { crearBicho, especie } from '../../systems/bichos.js';
 import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, regalarInicial, curarTodo,
 } from '../../systems/aventura.js';
-import { U, say, say1, prota, tx } from './avui.js';
+import { U, say, say1, prota, tx, jingle } from './avui.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -26,8 +26,14 @@ export default class AvWorldScene extends Phaser.Scene {
 
   init(params) {
     this.params = params || {};
-    this.busy = false;
-    this.walk = null;
+    this.registry.set('retrato', false);
+    // Phaser reutiliza la misma instancia de la escena en cada restart/start: todo lo que depende del mapa
+    // se borra aquí. Si no, al salir del gimnasio (o perder contra Marz) update() seguía tocando la oscuridad
+    // y las antorchas del gimnasio, ya destruidas, petaba en cada frame y la pantalla se quedaba en negro.
+    Object.assign(this, {
+      busy: false, enCombate: false, walk: null, walked: false, dark: null, torches: [], enciende: null, maquina: null,
+      marz: null, marzOn: false, marzT: 0, marzText: null, taronjas: null, gates: null, actors: [], ret: null,
+    });
   }
 
   create() {
@@ -344,7 +350,40 @@ export default class AvWorldScene extends Phaser.Scene {
     a.sprite.setFrame(standFrame(a.dir));
   }
 
+  // retrato grande del que habla (entrenadores/<retrato>.png), encima de la caja de diálogo, a la derecha.
+  // reto = la pose de reto (<retrato>_reto.png) si existe.
+  retrato(key, reto = false) {
+    if (!key) return;
+    const k = reto && this.textures.exists(`ent_${key}_reto`) ? `ent_${key}_reto` : `ent_${key}`;
+    if (!this.textures.exists(k)) return;
+    this.registry.set('retrato', true);
+    if (this.ret) { this.ret.setTexture(k); return; }
+    const x = W - 6;
+    this.ret = this.add.image(x + 28, H - 66, k).setOrigin(1, 1).setScrollFactor(0).setDepth(9800).setAlpha(0);
+    this.tweens.add({ targets: this.ret, x, alpha: 1, duration: 180, ease: 'Cubic.easeOut' });
+  }
+
+  quitarRetrato() {
+    this.registry.set('retrato', false);
+    const r = this.ret;
+    if (!r) return;
+    this.ret = null;
+    this.tweens.add({ targets: r, x: r.x + 28, alpha: 0, duration: 150, onComplete: () => r.destroy() });
+  }
+
+  retratoDe(a) {
+    if (a.kind === 'marz') return AV.entrenadores.entrenadores.marz.retrato;
+    if (a.kind === 'trainer') return a.E.retrato;
+    return a.def?.retrato;
+  }
+
   async talkTo(a) {
+    this.retrato(this.retratoDe(a));
+    await this.hablarCon(a);
+    if (!this.enCombate) this.quitarRetrato();
+  }
+
+  async hablarCon(a) {
     this.busy = true;
     if (a.kind === 'marz') { await this.talkMarz(); return; }
     if (a.kind === 'item') { await this.coger(a); return; }
@@ -368,7 +407,7 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, U.npcs.mareDespues);
       curarTodo();
       guardar();
-      sfx.fanfare();
+      jingle(this, 'jingle_curar');
       await this.talk(U.npcs.mareCura);
       return;
     }
@@ -395,7 +434,8 @@ export default class AvWorldScene extends Phaser.Scene {
   // la máquina de horchata se llena con tantas Taronjas como bichos llevas, brilla y se vacía
   async maquinaCurar() {
     const m = this.maquina;
-    if (!m) { this.cameras.main.flash(500, 255, 255, 255); return; }
+    jingle(this, 'jingle_curar');
+    if (!m) { this.cameras.main.flash(500, 255, 255, 255); await new Promise((r) => this.time.delayedCall(1200, r)); return; }
     const n = Math.min(6, av.equipo.length);
     for (let i = 1; i <= n; i++) { m.setFrame(i); beep(520 + i * 60, 0.06, 'square', 0.04); await new Promise((r) => this.time.delayedCall(260, r)); }
     for (let i = 0; i < 4; i++) { m.setTint(i % 2 ? 0xffffff : 0xa8ffb8); await new Promise((r) => this.time.delayedCall(150, r)); }
@@ -414,7 +454,6 @@ export default class AvWorldScene extends Phaser.Scene {
       av.centro = { mapa: 'centro' };
       guardar(); // autoguardado al curar
       await this.maquinaCurar();
-      sfx.fanfare();
       await new Promise((res) => this.time.delayedCall(400, res));
       await this.talk(C.fin);
     } else await this.talk(C.adios);
@@ -446,6 +485,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.face(f);
     this.exclaim(f.sprite);
     await new Promise((r) => this.time.delayedCall(500, r));
+    this.retrato('fredy', true);
     await say(this, U.apunta.reto);
     this.battle({ tipo: 'entrenador', id: 'fredy1' });
   }
@@ -463,6 +503,7 @@ export default class AvWorldScene extends Phaser.Scene {
     s.stop().setFrame(standFrame('down'));
     av.dir = 'up';
     this.player.setFrame(standFrame('up'));
+    this.retrato('fredy', true);
     await say(this, U.fredy2.llega);
     this.battle({ tipo: 'entrenador', id: 'fredy2' });
   }
@@ -487,6 +528,7 @@ export default class AvWorldScene extends Phaser.Scene {
       this.busy = false;
       return;
     }
+    this.retrato(AV.entrenadores.entrenadores.marz.retrato, true);
     await say(this, [['MARZ', U.entrenadores.marz.reto]]);
     this.battle({ tipo: 'entrenador', id: 'marz' });
   }
@@ -523,6 +565,7 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   async trainerBattle(a) {
+    this.retrato(a.E.retrato, true);
     await say(this, [[a.E.nombre.toUpperCase(), U.entrenadores[a.id].reto]]);
     this.battle({ tipo: 'entrenador', id: a.id });
   }
@@ -539,6 +582,8 @@ export default class AvWorldScene extends Phaser.Scene {
 
   battle(opts) {
     this.busy = true;
+    this.enCombate = true;
+    this.time.delayedCall(250, () => this.quitarRetrato());
     this.player.stop();
     sfx.battleStart();
     const cam = this.cameras.main;
@@ -556,9 +601,15 @@ export default class AvWorldScene extends Phaser.Scene {
     this.busy = true;
     if (tras.resultado === 'captura') guardar(); // autoguardado al capturar
     if (tras.blanco) {
+      // como al perder en los juegos de DS: apareces delante de Cis, te dice lo suyo y la máquina te cura
       guardar();
-      await say(this, U.centro.derrota);
+      this.retrato('enfermero_cis');
+      const [primera, ...resto] = U.centro.derrota;
+      await say(this, [primera]);
+      await this.maquinaCurar();
+      if (resto.length) await say(this, resto);
     } else if (tras.id === 'fredy1') {
+      this.retrato('fredy');
       setFlag('fredyPorta', false);
       setFlag('fredy1');
       curarTodo();
@@ -575,6 +626,7 @@ export default class AvWorldScene extends Phaser.Scene {
       }
       guardar();
     } else if (tras.id === 'marz' && tras.resultado === 'victoria') {
+      this.retrato(AV.entrenadores.entrenadores.marz.retrato);
       av.gimnasio = 3;
       if (!tieneMedalla('careta')) {
         av.medallas.push('careta');
@@ -586,9 +638,11 @@ export default class AvWorldScene extends Phaser.Scene {
       }
       guardar();
     } else if (tras.id === 'fredy2' && tras.resultado === 'victoria') {
+      this.retrato('fredy');
       await say(this, U.fredy2.despues);
       guardar();
     }
+    this.quitarRetrato();
     this.busy = false;
   }
 

@@ -36,7 +36,14 @@ export function preloadAventura(scene) {
   for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
     for (const k of [o.img, o.on]) if (k) once(k, () => L.image(k, `${k}.png`));
   }
-  for (const k of ENTRENADORES_IMG) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
+  // retratos: los fijos, los de los NPC con 'retrato' (mapas_aventura.json) y los de los entrenadores.
+  // Los personajes de historia (líderes, Alto Mando, campeón, jefe, Fredy, Cis) tienen además la pose <retrato>_reto.
+  const retratos = new Set(ENTRENADORES_IMG);
+  for (const m of Object.values(AV.mapas.mapas)) for (const n of m.npcs || []) if (n.retrato) retratos.add(n.retrato);
+  for (const e of Object.values(AV.entrenadores.entrenadores)) if (e.retrato) retratos.add(e.retrato);
+  for (const r of [...retratos]) if (/^(lider_|alto_|boss_|campeon_|fredy$|enfermero_cis$)/.test(r) && !r.endsWith('_reto')) retratos.add(`${r}_reto`);
+  for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
+  if (!scene.cache.audio.exists('jingle_curar')) L.audio('jingle_curar', ['audio/aventura/jingle_curar.ogg', 'audio/aventura/jingle_curar.mp3']);
   for (const o of Object.values(AV.reglas.objetos)) {
     once(o.icono, () => L.image(o.icono, `${o.icono}.png`));
     if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
@@ -95,6 +102,11 @@ export const tx = (s, v = {}) => fmt(s, { p: av?.prota?.nombre || '', ...v });
 export const pages = (list, v = {}) => list.map(([n, t]) => [tx(n, v), tx(t, v)]);
 
 // diálogo que devuelve una promesa (con el índice elegido si hay opciones)
+// jingle (audio/aventura/jingle_*.ogg|mp3), una vez
+export function jingle(scene, key) {
+  try { if (scene.cache.audio.exists(key)) scene.sound.play(key, { volume: 0.8 }); } catch { /* sin sonido */ }
+}
+
 export const say = (scene, list, v, choices) => new Promise((res) => openDialog(scene, pages(list, v), res, choices));
 export const say1 = (scene, text, v, choices, name = '') => say(scene, [[name, text]], v, choices);
 

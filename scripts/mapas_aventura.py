@@ -91,7 +91,7 @@ def O(img,col,fila,sol=None,suelo=False,atraves=False,id=None,on=None,dx=0):
     if id: o["id"]=id
     return o
 out={
- "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
+ "_info":"Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar). entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda":{
    "_info":"tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador).",
    ",":{"t":"ruta","f":0}, "\"":{"t":"ruta","f":1,"hierba":"hierba"}, "w":{"t":"ruta","f":1,"hierba":"acequia"},
@@ -137,9 +137,9 @@ out={
     ],
     "carteles":[{"x":15,"y":11,"texto":"cartelRuta"},{"x":22,"y":28,"texto":"cartelGimnasio"},{"x":7,"y":28,"texto":"cartelCentro"}],
     "npcs":[
-      {"id":"fredyPorta","sprite":"fredy","x":23,"y":13,"dir":"up","si":"fredyPorta"},
-      {"id":"vecina","sprite":"ruta_iaia","x":27,"y":15,"dir":"left","habla":"vecina"},
-      {"id":"xiquet2","sprite":"ruta_xiquet","x":6,"y":20,"dir":"down","habla":"xiquetPlaca"}
+      {"id":"fredyPorta","sprite":"fredy","retrato":"fredy","x":23,"y":13,"dir":"up","si":"fredyPorta"},
+      {"id":"vecina","sprite":"ruta_iaia","retrato":"clase_abuela","x":27,"y":15,"dir":"left","habla":"vecina"},
+      {"id":"xiquet2","sprite":"ruta_xiquet","retrato":"clase_chaval","x":6,"y":20,"dir":"down","habla":"xiquetPlaca"}
     ],
     "eventos":[{"x":16,"y":1,"si_no":"inicial","accion":"sinBicho"},{"x":17,"y":1,"si_no":"inicial","accion":"sinBicho"}]
   },
@@ -166,7 +166,7 @@ out={
       O("mesa_comedor",6,5,[6,5,8,5]), O("nevera",9,4,[9,4,9,4],dx=-4), O("planta",9,6,[9,6,9,6],dx=-4),
       O("escalera",8,7,[8,7,9,7]), O("felpudo",4,7,suelo=True)],
     "puertas":[{"x":4,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"},{"x":5,"y":7,"dir":"down","a":"marxalenes","ax":3,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"mare","sprite":"ruta_madre","x":8,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,4,"up"]},
+    "npcs":[{"id":"mare","sprite":"ruta_madre","retrato":"madre","x":8,"y":3,"dir":"left","habla":"mare"}],"inicio":[2,4,"up"]},
   "centro":{"nombre":"centro","filas":centro,
     "animados":[{"anim":"centro_curar","id":"maquinaCis","px":60,"py":56}],"objetos":[
       O("reloj",2,1), O("puerta_cristal",9,1),
@@ -175,7 +175,7 @@ out={
       O("expositor_horchata",0,5,[0,5,1,5]), O("banco_espera",1,7,[1,7,3,7]), O("mesita_revistas",9,6,[9,6,10,6]), O("banco_espera",8,7,[8,7,10,7]),
       O("alfombra_centro",5,8,suelo=True)],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":5,"ay":28,"dirLlegada":"down"}],
-    "npcs":[{"id":"cis","sprite":"cis","x":5,"y":2,"dir":"down","accion":"curar"},{"id":"pc","x":10,"y":2,"accion":"trastero","invisible":True},{"id":"pc2","x":11,"y":2,"accion":"trastero","invisible":True}],
+    "npcs":[{"id":"cis","sprite":"cis","retrato":"enfermero_cis","x":5,"y":2,"dir":"down","accion":"curar"},{"id":"pc","x":10,"y":2,"accion":"trastero","invisible":True},{"id":"pc2","x":11,"y":2,"accion":"trastero","invisible":True}],
     "respawn":[5,4,"up"]},
   "estanco":{"nombre":"estanco","filas":estanco,"objetos":[
       O("puerta_tienda",10,1), O("expositor_loteria",8,1),
@@ -192,7 +192,7 @@ out={
       O("mesa_presidente",0,5,[0,4,2,5]), O("mesa_cenas",9,6,[9,5,11,6]), O("sillas_apiladas",12,5,[12,4,12,5],dx=-4),
       O("barra_cerveza",0,8,[0,7,2,8]), O("mesa_dj",10,8,[10,8,12,8]), O("futbolin_casal",8,8,[8,8,9,8])],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"fredyCasal","sprite":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
+    "npcs":[{"id":"fredyCasal","sprite":"fredy","retrato":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","retrato":"fallero_despistado","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
   "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"fondo":"gym_marz","objetos":[
       O("marz_telarana",1,0), O("marz_telarana",11,0), O("marz_candelabro",4,0,on="marz_candelabro_on"), O("marz_candelabro",8,0,on="marz_candelabro_on"),
       O("marz_careta",2,2,[2,2,3,2]), O("marz_cuerpo_ninot",9,2,[9,2,10,2]), O("marz_niebla",4,3,suelo=True),
