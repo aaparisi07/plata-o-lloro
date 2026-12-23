@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state, clock, missionList, parseClock } from '../systems/state.js';
+import { state, clock, missionList, parseClock, addMinutes } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawCoin, fitText } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
@@ -128,7 +128,7 @@ export default class PhoneScene extends Phaser.Scene {
     const id = this.tabIds[this.tab];
     if (id === 'chat') { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
     if (id === 'team') { this.renderTeam(); this.help.setText(ui.helpTeam); }
-    if (id === 'hour') { this.renderHour(); this.help.setText(ui.help); }
+    if (id === 'hour') { this.renderHour(); this.help.setText(this.canWait() ? ui.helpHour : ui.help); }
     if (id === 'falla') { this.renderFalla(); this.help.setText(ui.help); }
     if (id === 'bag') this.renderBag();
     if (id === 'album') this.renderAlbum();
@@ -410,6 +410,17 @@ export default class PhoneScene extends Phaser.Scene {
     this.clampScroll(false);
   }
 
+  // esperar un rato sin dar vueltas (el reloj, si no, solo corre al andar, en los combates y en los minijuegos)
+  canWait() { return !state.final && state.time < parseClock(data.missions.main.end); }
+
+  wait() {
+    if (!this.canWait()) { sfx.bump(); return; }
+    addMinutes(Math.min(data.balance.esperarMinutos, parseClock(data.missions.main.end) - state.time));
+    sfx.page();
+    this.waited = true;
+    this.render();
+  }
+
   renderHour() {
     const ui = this.ui;
     const end = parseClock(data.missions.main.end);
@@ -439,6 +450,11 @@ export default class PhoneScene extends Phaser.Scene {
       this.content.add(t);
       y += t.height + 6;
     });
+    if (this.canWait()) {
+      y += 4;
+      const b = this.add.graphics().fillStyle(WA.green).fillRoundedRect(PX + 30, y, PW - 60, 20, 4);
+      this.content.add([b, addText(this, cx, y + 6, fmt(ui.wait, { m: data.balance.esperarMinutos }), WA.ink).setOrigin(0.5, 0)]);
+    }
     this.contentH = 0;
     this.scroll = 0;
     this.content.y = 0;
@@ -628,6 +644,7 @@ export default class PhoneScene extends Phaser.Scene {
     }
     const tabId = this.tabIds[this.tab];
     if (tabId === 'como' && input.a) { sfx.confirm(); input.consume(); this.scene.launch('Como', {}); this.scene.bringToTop('Como'); return; }
+    if (tabId === 'hour' && input.a) { input.consume(); this.wait(); return; }
     if (tabId === 'bag' || tabId === 'album') { this.updateExtra(tabId); return; }
     if (tabId === 'team') {
       if (input.dir === 'up' || input.dir === 'down') {

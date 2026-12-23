@@ -249,3 +249,9 @@ El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concu
 - **Truc:** los tiempos de las máquinas están en `truc.json > ai.base` (`thinkMs`, `cantoMs`, `bazaMs`). Cuando un canto espera por ti sale "PULSA A".
 - **Pasapalabra:** en las respuestas de varias palabras vale la principal (la de la letra): "agua" por "Agua de Valencia". Dura 150 s.
 - **Aparcar el i20:** la cruceta táctil tiene diagonales, para girar y dar marcha atrás con un solo dedo.
+
+## Partida guardada, pantalla y pruebas (revisión de la noche)
+
+- **LA NOCHE se guarda sola** en el navegador mientras andas por el mapa (`src/systems/noche.js`): al volver a entrar se ofrece "Continuar" o "Empezar otra". Se borra al llegar al final.
+- **Esperar 15 min** está en el móvil, pestaña HORA (`balance.json > esperarMinutos`). Quieto, el reloj sigue sin avanzar.
+- **Pruebas:** `npm run revisar:textos` (textos que se salen o se pisan, en tamaño iPhone 13; `alto=844` para otra altura), `npm run revisar:mapa` (nadie pegado a nadie ni tapando puertas) y `npm run revisar:sprites` (recortes malos y píxeles semitransparentes).

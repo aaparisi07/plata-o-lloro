@@ -26,6 +26,7 @@
   "andar": {"casillaMs": 114, "primerPaso": 1.35, "girarMs": 90, "fronteraMs": 450},
   "stepsPerTick": 20,
   "stepMinutes": 5,
+  "esperarMinutos": 15,
   "winMinutes": 30,
   "loseMinutes": 30,
   "loseRestore": 50,

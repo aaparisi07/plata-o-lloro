@@ -2,9 +2,12 @@ import Phaser from 'phaser';
 import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { W, H, addText, addBox, fitText, COLORS } from '../systems/dialog.js';
 import { hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { save } from '../systems/save.js';
+import { fmt } from '../systems/battle.js';
+import { nocheGuardada, continuarNoche } from '../systems/noche.js';
+import { openDialog } from './DialogScene.js';
 import { standFrame } from './BootScene.js';
 
 // Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE, MINIJUEGOS o CÓMO SE JUEGA.
@@ -21,7 +24,8 @@ export default class ModeScene extends Phaser.Scene {
     const bg = pic(this, W / 2, H, 'menu_fondo_2x').setOrigin(0.5, 1);
     bg.setScale(Math.max(W / bg.width, (H * 0.68) / bg.height));
     addText(this, W / 2, 18, T.titulo, COLORS.acc, 8).setOrigin(0.5, 0);
-    const opts = [[T.noche, T.nocheDesc], [T.minis, T.minisDesc], [data.ayuda.menu, null]];
+    this.saved = nocheGuardada();
+    const opts = [[T.noche, this.saved ? fmt(T.sigue, this.saved) : T.nocheDesc], [T.minis, T.minisDesc], [data.ayuda.menu, null]];
     const bh = 54, gap = H >= 320 ? 14 : 8, small = 24; // la última, más pequeña
     const top = Math.round((H - (bh * 2 + small + gap * 2)) * (H >= 320 ? 0.34 : 0.5));
     this.sel = this.registry.get('modeSel') || 0;
@@ -29,7 +33,7 @@ export default class ModeScene extends Phaser.Scene {
       const y = top + i * (bh + gap);
       const frame = this.add.graphics();
       const t = addText(this, W / 2, y + (desc ? 12 : 8), name, COLORS.ink, desc ? 16 : 8).setOrigin(0.5, 0);
-      if (desc) addText(this, W / 2, y + 36, desc, COLORS.soft).setOrigin(0.5, 0);
+      if (desc) fitText(addText(this, W / 2, y + 36, desc, COLORS.soft).setOrigin(0.5, 0), W - 56);
       return { y, h: desc ? bh : small, frame, t };
     });
     // los 10 en fila abajo, para decorar
@@ -55,8 +59,13 @@ export default class ModeScene extends Phaser.Scene {
     this.scene.bringToTop('Como');
   }
 
+  nueva() {
+    if (save.prefs.comoVisto) this.scene.start('Select');
+    else this.como(() => this.scene.start('Select'));
+  }
+
   update() {
-    if (this.scene.isActive('Como')) return;
+    if (this.scene.isActive('Como') || this.scene.isActive('Dialog')) return;
     const d = input.dir;
     if (d === 'up' || d === 'down') { this.sel = (this.sel + (d === 'down' ? 1 : 2)) % 3; sfx.cursor(); this.refresh(); }
     if (input.b) { this.scene.start('Title'); return; }
@@ -65,8 +74,15 @@ export default class ModeScene extends Phaser.Scene {
       this.registry.set('modeSel', this.sel);
       if (this.sel === 2) this.como();
       else if (this.sel === 1) this.scene.start('Minis');
-      else if (save.prefs.comoVisto) this.scene.start('Select');
-      else this.como(() => this.scene.start('Select'));
+      else if (this.saved) {
+        // hay una noche a medias: seguirla o empezar otra
+        input.consume();
+        const T = data.modos.modo;
+        openDialog(this, [['', fmt(T.medias, this.saved)]], (ci) => {
+          if (ci === 0 && continuarNoche()) this.scene.start('World', { after: 'continuar' });
+          if (ci === 1) this.nueva();
+        }, T.opciones);
+      } else this.nueva();
     }
   }
 }

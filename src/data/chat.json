@@ -14,6 +14,8 @@
     "nextJavi": "Javi suele dejarse ver sobre las 23:30.",
     "nextLate": "Hasta las {at} no salen: {who}.",
     "help": "< > pestaña ^v mover B salir",
+    "helpHour": "< > pestaña A esperar B salir",
+    "wait": "Esperar {m} min",
     "helpTeam": "< > pestaña A abrir B salir",
     "helpPrivate": "B volver",
     "notif": "{from}: {text}"

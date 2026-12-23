@@ -7,6 +7,7 @@ import { state, clock, pendingMissions, missionList, parseClock, addMinutes, add
 import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
 import { save } from '../systems/save.js';
+import { guardarNoche, borrarNoche } from '../systems/noche.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
 import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
@@ -49,6 +50,10 @@ export default class WorldScene extends Phaser.Scene {
     this.npcs = [];
     this.buildNpcs();
     this.buildProps();
+
+    // una sombra a los pies de cada uno, para que se despeguen del suelo
+    this.shadows = this.add.graphics().setDepth(-2.5);
+    this.savedAt = 0;
 
     // jugador y grupo
     this.player = this.add.sprite(footX(state.x), footY(state.y), `${state.me}_mapa`, standFrame(state.dir)).setOrigin(0.5, 1);
@@ -313,7 +318,7 @@ export default class WorldScene extends Phaser.Scene {
     this.dropToast();
     clearToasts();
     this.scene.launch('Phone', {
-      onClose: () => { this.busy = false; this.refreshHud(); },
+      onClose: () => { this.busy = false; this.refreshHud(); if (state.mode === 'noche') this.timePassed(); },
       // MOCHILA: los objetos de mapa se usan desde el móvil
       onUse: (id) => { this.busy = false; this.refreshHud(); this.useBagItem(id); },
     });
@@ -353,6 +358,20 @@ export default class WorldScene extends Phaser.Scene {
         onComplete: () => { items.forEach((o) => o.destroy()); this.toast = null; },
       });
     });
+  }
+
+  // ha pasado un rato (esperando en el móvil): la gente que llega o se va, y lo que toque a esa hora
+  timePassed() {
+    if (this.npcList().map((n) => n.id).join() !== this.visibleKey) this.buildNpcs();
+    this.buildProps();
+    this.checkEvents();
+  }
+
+  drawShadows() {
+    const g = this.shadows.clear().fillStyle(0x0c0818, 0.38);
+    const at = (s) => s.visible && g.fillEllipse(s.x, s.y - 1, 17, 6);
+    [this.player, ...this.followers].forEach(at);
+    this.npcs.forEach((n) => !n.sit && at(n.sprite));
   }
 
   // ---------- llegada al mapa ----------
@@ -538,6 +557,7 @@ export default class WorldScene extends Phaser.Scene {
 
   endNight(ending, winner = null) {
     state.ending = ending;
+    borrarNoche();
     state.winner = winner;
     state.endChatFrom = state.chat.length;
     clearToasts();
@@ -1026,6 +1046,9 @@ export default class WorldScene extends Phaser.Scene {
   update(time, delta) {
     this.updateCarts();
     this.updateTags();
+    this.drawShadows();
+    // la partida se guarda sola, cuando no hay nada a medias
+    if (!this.busy && !this.walk && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
