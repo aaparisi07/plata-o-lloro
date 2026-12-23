@@ -1,7 +1,7 @@
 {
   "_info": "Gran Premi de Marxalenes (docs/karts.md). Los puntos van en px de circuito.png; todo lo demás, en unidades del juego (px × pista.escala; la pantalla mide 320). centro, ideal y ancho_px los escribe assets_src/minis/carrera/superficies.py.",
-  "_tuColor": "tu flecha y tu punto del minimapa: que no se parezca al de ningún coche",
-  "tuColor": "ff2fb0",
+  "_tuColor": "tu flecha, el contorno de tu coche y tu punto del minimapa: que no se parezca al de ningún coche",
+  "tuColor": "12e6ff",
   "vueltas": 2,
   "rivales": 5,
   "pista": {

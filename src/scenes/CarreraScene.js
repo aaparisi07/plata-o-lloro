@@ -78,8 +78,9 @@ export default class CarreraScene extends Phaser.Scene {
       const tag = c.player || c.M.oculto ? null : this.add.image(0, 0, tinyText(this, charName(c.id))).setDepth(12);
       this.sprites[c.id] = { im, sombra, luz, tag };
     });
-    // cuál eres: una flecha y «TÚ» encima de tu coche, del mismo color que tu punto en el minimapa
+    // cuál eres: una flecha y «TÚ» encima de tu coche y un contorno, del mismo color que tu punto en el minimapa
     this.cTu = parseInt(D.tuColor, 16);
+    this.tuC = [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6], [-1.2, -1.2], [1.2, 1.2], [-1.2, 1.2], [1.2, -1.2]].map(([dx, dy]) => pic(this, 0, 0, G(`coche_${this.me}`), D.pista.sprite).setTintFill(this.cTu).setDepth(9.5).setData({ dx, dy }));
     this.tuF = this.add.graphics().setDepth(13).fillStyle(0x14101e).fillTriangle(-11, -14, 11, -14, 0, 3).fillStyle(0xffffff).fillTriangle(-9, -13, 9, -13, 0, 1).fillStyle(this.cTu).fillTriangle(-6.5, -11.8, 6.5, -11.8, 0, -2);
     this.tuT = this.add.image(0, 0, tinyText(this, this.T.tu, 0xffffff)).setScale(1.5).setDepth(13);
     this.grua = pic(this, 0, 0, G('grua_arriba'), D.pista.sprite).setDepth(11).setVisible(false);
@@ -403,7 +404,7 @@ export default class CarreraScene extends Phaser.Scene {
     P.lab = P.ops.map((o, i) => t(o.x, o.y + 22, T.manos[i], COLORS.ink));
     const tit = t(W / 2, y + 12, T.titulo, COLORS.acc);
     if (tit.width > W - 36) tit.setScale((W - 36) / tit.width);
-    P.cosas = [velo, f(addBox(this, 8, y, W - 16, h)), P.g, P.msg, ...P.lab, tit, cara(this.me, 46, 'right'), cara(con, W - 46, 'left'), t(46, y + 100, charName(this.me), COLORS.acc), t(W - 46, y + 100, this.nombre(con), COLORS.ink)];
+    P.cosas = [velo, f(addBox(this, 8, y, W - 16, h)), P.g, P.msg, ...P.lab, tit, cara(this.me, 54, 'right'), cara(con, W - 54, 'left'), t(54, y + 100, charName(this.me), COLORS.acc), t(W - 54, y + 100, this.nombre(con), COLORS.ink)];
     this.pintaPpt();
   }
 
@@ -470,8 +471,10 @@ export default class CarreraScene extends Phaser.Scene {
       }
     });
     const bote = Math.abs(Math.sin(now / 220)) * 4;
-    this.tuF.setPosition(p.x, p.y - 27 - bote);
-    this.tuT.setPosition(p.x, p.y - 47 - bote);
+    const alto = (Math.abs(Math.sin(p.a)) * p.l + Math.abs(Math.cos(p.a)) * p.w) / 2 + 3 + bote; // pegada a tu coche, vaya como vaya
+    this.tuC.forEach((o) => o.setPosition(p.x + o.getData('dx'), p.y + o.getData('dy')).setRotation(p.a + Math.PI / 2));
+    this.tuF.setPosition(p.x, p.y - alto);
+    this.tuT.setPosition(p.x, p.y - alto - 20);
     this.polvo.forEach((q) => { if (!q.visible) return; const t = q.getData('t') - dt; q.setData('t', t).setAlpha(Math.max(0, t * 1.5)).setScale(1.8 - t * 1.6); if (t <= 0) q.setVisible(false); });
     const g = R.grua;
     this.grua.setVisible(!!g && g.x !== undefined);
