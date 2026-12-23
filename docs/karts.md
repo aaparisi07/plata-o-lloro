@@ -43,3 +43,23 @@ Los números y las manías van en `src/data/carrera.json` para poder ajustarlos.
 ## 5. Gráficos (Copilot) y sonido
 - Copilot: los 10 coches vistos desde arriba, la imagen grande del circuito, la decoración (gradas, boxes, punto de carga, grúa, semáforo, bandera, podio) y la pantalla del podio. Prompts en el chat del 23/12.
 - Sonido: el pack chiptune que ya hay (motor = un tono que sube con la velocidad, frenazo, choque, semáforo, bandera a cuadros). Música original, nada con derechos.
+
+## 6. Cómo está hecho
+- **Lógica:** `src/systems/carrera.js`, sin Phaser. La usan igual la escena (`src/scenes/CarreraScene.js`) y el simulador (`npm run sim:carrera`). Números, frases y textos: `src/data/carrera.json`.
+- **Escala:** `circuito.png` a ×2 (3072×2048 unidades; la pantalla mide 320 de ancho) y los coches a 0,4: el más ancho queda en 26 unidades.
+- **Ancho de la pista:** el dibujo original tenía 28 px en la horquilla de abajo a la izquierda, 34 en la chicane y 30 en la calle del pueblo (un tejado se metía en el asfalto), y no cabían 3 coches. `assets_src/minis/carrera/ensanchar.py` abre esos tramos partiendo de `circuito_original.png`, que no se toca. Ahora el tramo más estrecho tiene 44 px (88 unidades): 3 coches de los anchos (78) y margen, más los pianos, que también se pisan. La media es de 58 px.
+- **Superficies:** `assets_src/minis/carrera/superficies.py` saca de los colores `superficies.png` (gris = código × 30: 0 hierba, 1 asfalto, 2 piano, 3 grava, 4 neumáticos, 5 no se pisa, 6 boxes, 7 acera), la línea central y la línea ideal. Si cambia el circuito: `ensanchar.py` (si hace falta) y luego `superficies.py`.
+- **Atajos y atascos:** hay 17 controles en orden por vuelta; si te saltas uno, el comisario te devuelve a la pista. Contra un muro el coche se va girando y separando solo, y si pasas 2 s sin moverte también te recoge el comisario.
+- **Ayudas para el dedo (solo tu coche):** al soltar la cruceta se endereza con la carretera, y girando no se cruza de más (`fisica.ayuda` y `fisica.cruzado`).
+- **Calentamiento:** se salta con B en la tarjeta o, ya en marcha, manteniendo B con el coche parado (B es también el freno).
+
+### Dificultad
+`npm run sim:carrera -- 45` juega con un jugador simulado que usa los mismos botones, contra 5 rivales al azar y con todos los coches por turnos:
+
+| Jugador | Podio | Gana | Puesto medio | Mejor vuelta |
+|---|---|---|---|---|
+| Torpe (40 carreras) | 0 % | 0 % | 5,7 | 1:29.9 |
+| Normal (90 carreras) | 56 % | 10 % | 3,3 | 1:20.4 |
+| Bueno (40 carreras) | 95 % | 73 % | 1,4 | 1:13.0 |
+
+Para hacerlo más fácil o más difícil: `ia.nivel` (lo rápido que van los rivales; bajar los dos números 0,02 sube el podio del normal unos 15 puntos) e `ia.goma` (cuánto afloja el que va muy por delante de ti).
