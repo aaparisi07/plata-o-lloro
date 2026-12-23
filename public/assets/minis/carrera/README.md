@@ -1,0 +1,5 @@
+# Gráficos del Gran Premi de Marxalenes (docs/karts.md)
+- coche_<id>.png: los 10 coches vistos desde arriba, con el morro hacia ARRIBA (para girarlos, rotar la imagen). Todos a la misma escala (una berlina mide 48 px de ancho); en el juego se pueden dibujar a la mitad. joseja (monovolumen con la silla del bebé), felix (el Toreto), cis (eléctrico blanco), juan (Civic blanco), alvarito (berlina negra), gregor (i20 azul), alex (coche de alquiler con la maleta), ra (furgoneta de los benjamines), villa (tuneado morado), marz (negro tintado).
+- Decoración (vista desde arriba o de frente): grada, boxes, cargador (punto de carga de Cis), grua_amarilla (provisional: va a llegar la roja de Mapfre), semaforo_apagado / semaforo_rojo / semaforo_fuera (las 5 luces de salida: se pueden encender de una en una recortando la de rojo), bandera (a cuadros), neumaticos, cono, comisario, podio, trofeo.
+- podio_fondo.png (320×213 y _2x): pantalla final con el podio vacío; los 3 primeros van encima de cada escalón.
+- El circuito va aparte (circuito.png), cuando llegue.

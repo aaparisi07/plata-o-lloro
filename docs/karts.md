@@ -9,6 +9,7 @@ Sustituye al karting de flotadores del menú de MINIJUEGOS (la KartScene de flot
 - Minimapa en una esquina con los puntos de todos los coches.
 
 ## 2. Cómo se conduce
+- **Despacio:** los coches van bastante lentos (más de paseo que de Fórmula 1), para disfrutar del recorrido y que cueste poco no perder el control. Las diferencias de velocidad entre coches son pequeñas; lo que decide son las manías y frenar bien.
 - **Acelera solo NO**: ▲ o A acelera, ▼ o B frena y marcha atrás, ◀ ▶ giran. En el móvil, la cruceta y los botones de siempre.
 - El giro depende de la velocidad: a tope gira menos, así que hay que frenar antes de las curvas cerradas.
 - Los coches **chocan entre sí** pero no se rompen ni se atraviesan: se empujan un poco y siguen.
@@ -29,8 +30,8 @@ Tres números por coche (1-5): **velocidad punta**, **aceleración** y **agarre*
 | Félix | El Toreto (pequeño) | 2 | 3 | 5 | Lento pero **nunca se sale**: la hierba y la grava casi no le frenan. «Ñah, yo voy a mi ritmo.» |
 | Cis | Eléctrico blanco | 5 | 5 | 3 | Rapidísimo, pero la **batería** baja mucho a tope. Si se queda sin batería va al 40 % hasta que entra a cargar en el **punto de carga** del box (parada de 3 s). |
 | Juan | Civic blanco | 2 | 2 | 3 | Dice que tiene muchos caballos («¿Tú sabes cuántos CV tiene esto?»), pero va lento. Compensa: frena muy tarde sin salirse (buen agarre al frenar). |
-| Alvarito | Berlina negra (BMW) | 5 | 4 | 3 | Rápido. De vez en cuando **se para** (avería) y viene **la grúa del seguro**: 4 s parado. Lleva la pantalla puesta: «Espera, que estoy cambiando la canción». |
-| Gregor | El i20 azul | 4 | 4 | 4 | Equilibrado y con calma: nunca choca contra los rivales (la IA los esquiva). Pero también **se para** de vez en cuando y viene la grúa. «Mi i20…» |
+| Alvarito | Berlina negra (BMW) | 5 | 4 | 3 | Rápido. De vez en cuando **se para** (avería) y viene **la grúa roja de Mapfre**: 4 s parado. Lleva la pantalla puesta: «Espera, que estoy cambiando la canción». |
+| Gregor | El i20 azul | 4 | 4 | 4 | Equilibrado y con calma: nunca choca contra los rivales (la IA los esquiva). Pero también **se para** de vez en cuando y viene la grúa de Mapfre. «Mi i20…» |
 | Alex | Coche de alquiler gris (de los viajes de curro) | 3 | 3 | 4 | El organizador: **la línea ideal** (unas marcas en el suelo, solo para él) le enseña por dónde ir y cuándo frenar. «Lo tengo todo planeado.» |
 | Ra | La furgoneta del equipo de benjamines | 3 | 4 | 2 | Buena salida (acelera como nadie en la parrilla) pero patina en curva. Grita a los de delante: el coche que tiene justo delante a veces se aparta («¡Aparta, que soy el míster!»). |
 | Villa | Coche tuneado morado, con altavoces | 4 | 3 | 3 | Si va cerca de otro coche, el reguetón le «rebufa»: +10 % de velocidad detrás de alguien (rebufo más fuerte que el normal). Rima al adelantar. |
