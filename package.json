@@ -11,7 +11,8 @@
     "placeholders": "node scripts/placeholder-sprites.mjs",
     "mapas": "node scripts/mapas.mjs",
     "sim": "node scripts/simulate.mjs",
-    "sim:futbolin": "node scripts/sim_futbolin.mjs"
+    "sim:futbolin": "node scripts/sim_futbolin.mjs",
+    "sim:carrera": "node scripts/sim_carrera.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
