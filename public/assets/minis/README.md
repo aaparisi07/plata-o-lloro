@@ -30,3 +30,17 @@ Recortados con fondo transparente. Originales en `assets_src/minis/`. Pantalla d
 - barra.png (112×94): la barra del bar.
 - cubata, cerveza, chupito, vino, horchata, vaso_vacio, vaso_plastico, vasos_pila.
 - bus_lado.png (160×79) y bus_detras.png: el bus fallero. parada.png.
+
+## i20/ (aparcar el i20)
+- calle.png (tramo de calle con acera arriba, repetible en horizontal), plaza.png (plaza de aparcamiento con líneas).
+- coche_blanco/gris/rojo/azul.png (32×~53, vistos desde arriba, el morro hacia arriba), moto.png, cono.png, bolardo.png, contenedor.png, alcorque.png (naranjo en su alcorque), farola_base.png. El i20 sigue siendo objetos/i20.png (escálalo a la misma talla que estos coches).
+
+## pasapalabra/
+- estudio.png (320×161): plató de fondo; el círculo blanco del centro es una pantalla para poner encima el rosco o a quien concursa.
+- burbuja_azul/verde/roja/amarilla.png (32×32): letras del rosco (pendiente, acierto, fallo, la actual); la letra va encima.
+- atril.png, reloj.png (cuenta atrás sin números), pulsador.png.
+
+## Fondos (320×213 y _2x)
+- truc/mesa_fondo.png: la mesa del bar vista desde arriba para el truc, con el tapete verde vacío en el centro para las cartas y un sitio en cada lado.
+- menu_fondo.png: fondo del menú de la noche ("¿A qué jugamos?"), con el tercio de arriba vacío para el título.
+- final_noche.png: el grupo brindando en la terraza a las 02:00, para el final de la noche.
