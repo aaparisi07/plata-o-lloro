@@ -9,11 +9,13 @@ import { fondo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { standFrame } from './BootScene.js';
 import { marca } from './MinisScene.js';
+import { pintaMano } from '../systems/manos.js';
 import * as C from '../systems/carrera.js';
 
 // Gran Premi de Marxalenes (docs/karts.md), visto desde arriba con la cámara siguiendo a tu coche.
 // Aquí solo se pinta y se escucha: coches, manías, choques y vueltas están en systems/carrera.js, y los
-// números y los textos en data/carrera.json. Sesión: calentamiento → clasificación → parrilla → 3 vueltas → podio.
+// números y los textos en data/carrera.json. Sesión: calentamiento → clasificación → parrilla → carrera → podio (el calentamiento
+// y la clasificación se pueden saltar).
 // init({ me, onEnd }) → onEnd({ kind: 'carrera', time (mejor vuelta), pos, win, lines })
 
 const DT = 1 / 60;
@@ -28,10 +30,10 @@ export default class CarreraScene extends Phaser.Scene {
     this.onEnd = onEnd;
     this.D = data.carrera;
     this.T = this.D.textos;
-    this.modo = 'espera'; // espera | tarjeta | corre | meta | podio | fin
+    this.modo = 'espera'; // espera | tarjeta | corre | ppt | meta | podio | fin
   }
 
-  preload() { loadMini(this, 'carrera'); }
+  preload() { loadMini(this, 'carrera', 'carreraBalon'); }
 
   create() {
     hiRes(this);
@@ -54,6 +56,10 @@ export default class CarreraScene extends Phaser.Scene {
       const s = pic(this, o.x * this.E, o.y * this.E, G(o.g), o.s).setOrigin(0.5, 1).setDepth(o.solido ? 8 : 6);
       if (o.solido) C.solidoEn(this.K, o, s.width, s.height);
     });
+    // el taller del pit lane
+    const ta = this.K.boxes.taller;
+    this.add.graphics().setDepth(4).lineStyle(3, 0xffcf3f, 0.9).strokeRect(ta.x - 34, ta.y - 20, 68, 40);
+    this.add.image(ta.x, ta.y - 28, tinyText(this, this.T.taller)).setDepth(6);
     // corredores: tú y cinco al azar; Javi nunca viene, y Marz solo si está desbloqueado
     const pool = Object.keys(D.coches).filter((id) => id !== this.me && (id !== 'marz' || albumComplete()));
     this.ids = [this.me, ...Phaser.Utils.Array.Shuffle(pool).slice(0, D.rivales)];
@@ -69,6 +75,10 @@ export default class CarreraScene extends Phaser.Scene {
       this.sprites[c.id] = { im, sombra, luz, tag };
     });
     this.grua = pic(this, 0, 0, G('grua_arriba'), D.pista.sprite).setDepth(11).setVisible(false);
+    this.guia = this.add.graphics().setDepth(5);
+    this.balon = pic(this, 0, 0, 'futbolin/pelota').setDepth(14).setVisible(false);
+    this.balon.setScale(17 / this.balon.width);
+    this.balonS = this.add.ellipse(0, 0, 10, 6, 0x000000, 0.3).setDepth(9).setVisible(false);
     this.polvo = Array.from({ length: 36 }, () => this.add.rectangle(0, 0, 4, 4, 0xffffff).setDepth(9).setVisible(false).setData('t', 0));
     this.nPolvo = 0;
     this.hud();
@@ -78,6 +88,15 @@ export default class CarreraScene extends Phaser.Scene {
     this.events.once('shutdown', () => motor.stop());
     this.game.events.on('hidden', motor.mute); this.game.events.on('blur', motor.mute);
     this.events.once('shutdown', () => { this.game.events.off('hidden', motor.mute); this.game.events.off('blur', motor.mute); });
+    // tocar la pantalla: el balón de Ra y el piedra, papel o tijera. En el teclado, la C
+    this.onTap = (e) => {
+      const r = this.game.canvas.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W, y = ((e.clientY - r.top) / r.height) * H;
+      if (this.modo === 'ppt') this.tocaPpt(x, y);
+      else if (this.bBalon && Math.hypot(x - this.bBalon.x, y - this.bBalon.y) < 30) this.chuta = true;
+    };
+    this.onTecla = (e) => { if (e.code === 'KeyC' && !e.repeat) this.chuta = true; };
+    this.game.canvas.addEventListener('pointerdown', this.onTap); addEventListener('keydown', this.onTecla);
+    this.events.once('shutdown', () => { this.game.canvas.removeEventListener('pointerdown', this.onTap); removeEventListener('keydown', this.onTecla); });
     this.calentamiento();
   }
 
@@ -113,17 +132,60 @@ export default class CarreraScene extends Phaser.Scene {
     // semáforo y avisos grandes
     const sx = W / 2, sy = Math.round(H * 0.2);
     this.sem = ['semaforo_apagado', 'semaforo_rojo', 'semaforo_fuera'].map((n) => this.fijo(pic(this, sx, sy, G(n), H > 300 ? 2.5 : 2), HUD + 3).setOrigin(0.5, 0).setVisible(false));
-    this.gordo = this.fijo(addText(this, W / 2, Math.round(H * 0.3), '', COLORS.acc, 16), HUD + 4).setOrigin(0.5).setAlign('center');
+    this.gordo = this.fijo(addText(this, W / 2, Math.max(122, Math.round(H * 0.3)), '', COLORS.acc, 16), HUD + 4).setOrigin(0.5).setAlign('center');
     this.gordoHasta = 0;
     // batería del eléctrico
     if (this.R.player.M.vueltas) {
       this.batG = this.fijo(this.add.graphics(), HUD + 1);
       this.batT = this.texto(6, 72, this.T.bateria, COLORS.ink);
     }
+    // noticias de la carrera (arriba) y el globo de quien habla (encima de su coche)
+    this.notG = this.fijo(this.add.graphics());
+    this.notT = this.texto(11, this.batG ? 103 : 79, '').setWordWrapWidth(198, true).setLineSpacing(2);
+    this.notHasta = 0; this.noticias = [];
+    this.gloG = this.add.graphics().setDepth(15);
+    this.gloT = addText(this, 0, 0, '', '#14101e').setDepth(16).setShadow(0, 0, '#000', 0, false, false).setWordWrapWidth(120, true).setLineSpacing(2);
+    this.globo = null;
+    // el balón de Ra
+    if (this.me === 'ra') {
+      const b = this.bBalon = { x: W - 30, y: this.mini.y - 32 };
+      this.balG = this.fijo(this.add.graphics());
+      this.balI = this.fijo(pic(this, b.x, b.y - 3, 'futbolin/pelota'), HUD + 1);
+      this.balI.setScale(20 / this.balI.width);
+      this.balT = this.texto(b.x, b.y + 11, this.T.balon, COLORS.ink, 0.5);
+    }
     this.verHud(false);
   }
 
-  verHud(on) { [this.miniF, this.miniG, this.fTabla, ...this.tabla, ...this.der, this.batG, this.batT].forEach((o) => o?.setVisible(on)); }
+  // un aviso arriba, en cola
+  noticia(txt, ms = 2800) { if (this.noticias.length > 2) this.noticias.shift(); this.noticias.push({ txt, ms }); }
+  // un globo encima del coche de quien habla
+  habla(id, txt, ms = 2400) { this.globo = { id, hasta: this.time.now + ms }; this.gloT.setText(txt); }
+
+  pintaAvisos() {
+    const now = this.time.now;
+    if (now > this.notHasta) {
+      const f = this.noticias.shift();
+      this.notG.clear(); this.notT.setText(f ? f.txt : '');
+      if (f) {
+        this.notG.fillStyle(0x14101e, 0.9).fillRect(5, this.notT.y - 6, this.notT.width + 12, this.notT.height + 10).fillStyle(0xffcf3f).fillRect(3, this.notT.y - 6, 3, this.notT.height + 10);
+        this.notHasta = now + f.ms;
+      }
+    }
+    const G2 = this.gloG.clear(), o = this.globo;
+    if (o && now > o.hasta) this.globo = null;
+    const c = this.globo && this.R.cars.find((x) => x.id === o.id), cam = this.cameras.main;
+    const ve = c && c.x > cam.scrollX - 10 && c.x < cam.scrollX + W + 10 && c.y > cam.scrollY - 10 && c.y < cam.scrollY + H + 10;
+    this.gloT.setVisible(!!ve);
+    if (!ve) return;
+    const w = this.gloT.width + 12, h = this.gloT.height + 10;
+    const x = Phaser.Math.Clamp(c.x - w / 2, cam.scrollX + 4, cam.scrollX + W - w - 4), y = Math.max(cam.scrollY + 4, c.y - 36 - h);
+    G2.fillStyle(0x14101e).fillRect(x - 2, y - 2, w + 4, h + 4).fillTriangle(c.x - 7, y + h, c.x + 7, y + h, c.x, y + h + 11)
+      .fillStyle(0xf4ead5).fillRect(x, y, w, h).fillTriangle(c.x - 4, y + h - 1, c.x + 4, y + h - 1, c.x, y + h + 7);
+    this.gloT.setPosition(x + 6, y + 6);
+  }
+
+  verHud(on) { [this.miniF, this.miniG, this.fTabla, ...this.tabla, ...this.der, this.batG, this.batT, this.balG, this.balI, this.balT, this.notG, this.notT, this.gloG].forEach((o) => o?.setVisible(on)); }
 
   aviso(s, ms = 1400, col = COLORS.acc) {
     this.gordo.setText(s).setColor(col).setScale(1);
@@ -184,13 +246,13 @@ export default class CarreraScene extends Phaser.Scene {
   clasificacion() {
     const T = this.T;
     this.arranca('clasificacion');
-    this.tarjeta(T.clasificacion, T.clasificacionTxt, T.seguir, () => sfx.confirm());
+    this.tarjeta(T.clasificacion, T.clasificacionTxt, T.saltar, () => sfx.confirm(), () => { sfx.confirm(); this.parrilla(); });
   }
 
   parrilla() {
     const T = this.T;
     this.sale = C.clasificar(this.R, this.R.player.fin);
-    const lista = this.sale.map((x, i) => `${i + 1}  ${this.nombre(x.id).padEnd(9)}${marca(x.t, true)}`.replace(/ /g, '\u00a0')).join('\n');
+    const lista = this.sale.map((x, i) => `${i + 1}  ${this.nombre(x.id).padEnd(9)}${x.t === Infinity ? T.sinTiempo : marca(x.t, true)}`.replace(/ /g, '\u00a0')).join('\n');
     this.arranca('carrera', this.sale.map((x) => x.id));
     this.tarjeta(T.parrilla, fmt(T.parrillaTxt, { lista }), T.seguir, () => { sfx.confirm(); this.sem[0].setVisible(true); });
   }
@@ -209,22 +271,25 @@ export default class CarreraScene extends Phaser.Scene {
       return;
     }
     if (this.modo === 'podio') { this.updatePodio(); return; }
+    if (this.modo === 'ppt') { this.updatePpt(delta); return; }
     if (this.modo !== 'corre' && this.modo !== 'meta') return;
     const R = this.R, p = R.player;
     this.acc += Math.min(0.1, delta / 1000);
     // en la parrilla, el dedo que cerró la tarjeta no cuenta como salida nula
     if (R.sem && !R.sem.fuera && !(input.holdA || input.held.up)) this.gracia = 0;
     const listo = !(R.sem && !R.sem.fuera && time < this.gracia);
-    const inp = { left: input.held.left, right: input.held.right, gas: listo && (input.holdA || input.held.up), brake: input.holdB || input.held.down };
+    const inp = { left: input.held.left, right: input.held.right, gas: listo && (input.holdA || input.held.up), brake: input.holdB || input.held.down, balon: this.chuta };
+    this.chuta = false;
     while (this.acc >= DT) { this.acc -= DT; C.step(R, DT, inp); }
     const ev = R.ev;
     R.ev = [];
     ev.forEach((e) => this.evento(e));
     if (this.modo === 'podio' || this.modo === 'tarjeta') return;
-    // el calentamiento se salta manteniendo B con el coche parado
-    if (R.fase === 'calentamiento' && this.modo === 'corre') {
+    if (this.modo === 'ppt') return;
+    // el calentamiento y la clasificación se saltan manteniendo B con el coche parado
+    if (R.fase !== 'carrera' && this.modo === 'corre') {
       this.saltar = inp.brake && p.v < 5 ? this.saltar + delta / 1000 : 0;
-      if (this.saltar > this.D.sesion.saltarS) { sfx.confirm(); this.clasificacion(); return; }
+      if (this.saltar > this.D.sesion.saltarS) { sfx.confirm(); if (R.fase === 'calentamiento') this.clasificacion(); else this.parrilla(); return; }
     }
     this.pinta(delta / 1000);
     const cel = R.sem && !R.sem.fuera;
@@ -242,6 +307,10 @@ export default class CarreraScene extends Phaser.Scene {
       this.sem[0].setVisible(false); this.sem[1].setVisible(false); this.sem[2].setVisible(true);
       this.time.delayedCall(900, () => this.sem[2].setVisible(false));
       if (!p.penal) this.aviso(T.ya, 900);
+      this.time.delayedCall(1300, () => { // cuando se quita el semáforo
+        if (p.emb) { this.habla(this.me, F[this.me].embrague, 3200); this.noticia(T.embragueAviso, 6000); }
+        if (this.bBalon) this.noticia(T.balonAyuda, 5000);
+      });
     }
     if (e.k === 'nula') { sfx.bump(); beep(160, 0.4, 'sawtooth', 0.06); this.aviso(fmt(T.nula, { s: D.sesion.penalizacion }), 1900, '#ff6b6b'); }
     if (e.k === 'choque' && (e.id === this.me || e.con === this.me)) { sfx.bump(); this.cameras.main.shake(90, Math.min(0.006, e.f / 22000)); }
@@ -253,6 +322,9 @@ export default class CarreraScene extends Phaser.Scene {
       if (e.clave === 'cargando') beep(520, 0.1, 'sine', 0.06);
       if (e.clave === 'lleno') sfx.sube();
     }
+    if (e.k === 'suceso') this.suceso(e);
+    if (e.k === 'balonDa') { sfx.bump(); if (e.id === this.me) { this.cameras.main.shake(180, 0.006); this.aviso(T.balonDa, 1300, '#ff6b6b'); } }
+    if (e.k === 'ppt') this.abrePpt(e.con);
     if (e.k === 'averia') {
       sfx.baja();
       if (e.id === this.me) this.aviso(T.grua, 2400);
@@ -270,6 +342,95 @@ export default class CarreraScene extends Phaser.Scene {
       sfx.sube();
       this.aviso(e.n === D.vueltas - 1 ? T.ultima : fmt(T.vuelta, { n: e.n + 1, t: D.vueltas }), 1500);
     }
+  }
+
+  // lo que le pasa a cada uno (docs/karts.md, 4.1): un globo sobre su coche y un aviso arriba
+  suceso(e) {
+    const S = this.T.sucesos[e.clave] || {}, mio = e.id === this.me;
+    if (this.modo !== 'corre') return;
+    const f = this.D.frases[e.id]?.[e.clave];
+    if (f && !this.oculto(e.id)) this.habla(e.id, f);
+    const txt = (mio && S.tuyo) || (e.con === this.me && S.aTi) || S.otro;
+    if (txt && (mio || e.con === this.me || e.clave === 'nah')) { this.noticias = []; this.notHasta = 0; } // lo tuyo, al momento
+    if (txt) this.noticia(fmt(txt, { a: this.nombre(e.id), b: e.con ? this.nombre(e.con) : '' }), S.ms || 2800);
+    if (e.clave === 'nah') {
+      sfx.sube();
+      if (mio) this.cam = null;
+      const c = this.R.cars.find((x) => x.id === e.id);
+      const h = this.add.circle(c.x, c.y, 8, 0xffffff, 0.9).setDepth(13);
+      this.tweens.add({ targets: h, radius: 60, alpha: 0, duration: 600, onComplete: () => h.destroy() });
+    }
+    if (e.clave === 'croacia') { beep(1180, 0.09, 'sine', 0.05); this.time.delayedCall(140, () => beep(1180, 0.09, 'sine', 0.05)); }
+    if (e.clave === 'balonazo') beep(210, 0.1, 'triangle', 0.09);
+    if (e.clave === 'embragueListo' && mio) sfx.sube();
+    if (e.clave === 'piqueGana' && (mio || e.con === this.me)) { if (mio) sfx.sube(); else sfx.baja(); }
+  }
+
+  // ---------- piedra, papel o tijera ----------
+
+  abrePpt(con) {
+    const T = this.T.ppt, h = 196, y = Math.round((H - h) / 2), D = HUD + 20;
+    this.modo = 'ppt';
+    motor.set(0, 0);
+    sfx.page();
+    const f = (o, d = 1) => { this.fijo(o, D + d); return o; };
+    const velo = f(this.add.rectangle(0, 0, W, H, 0x14101e, 0.6).setOrigin(0), 0);
+    const t = (x, yy, s, col) => f(addText(this, x, yy, s, col).setOrigin(0.5, 0).setAlign('center'), 3);
+    const cara = (id, x, dir) => f(this.add.sprite(x, y + 98, `${id}_mapa`, standFrame(dir)).setOrigin(0.5, 1).setScale(1.8), 3);
+    const P = this.ppt = { con, y, sel: 0, fase: 'elige', t: 0, listo: this.time.now + 450 };
+    P.g = f(this.add.graphics(), 3);
+    P.msg = t(W / 2, y + 112, T.elige, COLORS.ink).setWordWrapWidth(W - 40, true);
+    P.ops = [0, 1, 2].map((i) => ({ x: W / 2 + (i - 1) * 92, y: y + 152 }));
+    P.lab = P.ops.map((o, i) => t(o.x, o.y + 22, T.manos[i], COLORS.ink));
+    const tit = t(W / 2, y + 12, T.titulo, COLORS.acc);
+    if (tit.width > W - 36) tit.setScale((W - 36) / tit.width);
+    P.cosas = [velo, f(addBox(this, 8, y, W - 16, h)), P.g, P.msg, ...P.lab, tit, cara(this.me, 46, 'right'), cara(con, W - 46, 'left'), t(46, y + 100, charName(this.me), COLORS.acc), t(W - 46, y + 100, this.nombre(con), COLORS.ink)];
+    this.pintaPpt();
+  }
+
+  tocaPpt(x, y) {
+    const P = this.ppt;
+    if (P.fase !== 'elige') return;
+    const i = P.ops.findIndex((o) => Math.abs(x - o.x) < 44 && Math.abs(y - o.y) < 36);
+    if (i >= 0) { P.sel = i; P.toca = true; }
+  }
+
+  pintaPpt() {
+    const P = this.ppt, g = P.g.clear();
+    const elige = P.fase === 'elige';
+    P.ops.forEach((o, i) => {
+      const on = P.sel === i;
+      g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(o.x - 42, o.y - 22, 84, 56).fillStyle(on ? 0x5a3f9a : 0x3d2c66).fillRect(o.x - 40, o.y - 20, 80, 52);
+      pintaMano(g, i, o.x, o.y, 2);
+      P.lab[i].setColor(on ? COLORS.acc : COLORS.ink);
+    });
+    if (elige) return;
+    pintaMano(g, P.sel, W / 2 - 34, P.y + 66, 3);
+    pintaMano(g, P.suya, W / 2 + 34, P.y + 66, 3);
+  }
+
+  updatePpt() {
+    const P = this.ppt, T = this.T.ppt, now = this.time.now;
+    if (P.fase === 'elige') {
+      if (now < P.listo) { P.toca = false; return; }
+      const d = input.dir;
+      if (d === 'left' || d === 'right') { P.sel = (P.sel + (d === 'left' ? 2 : 1)) % 3; sfx.move?.(); this.pintaPpt(); }
+      if (P.toca || (input.a && !input.aTap)) {
+        input.consume(); P.toca = false;
+        const r = C.sacar(this.R, P.sel);
+        Object.assign(P, { fase: 'sale', suya: r.suya, r: r.g, hasta: now + (r.g ? 1900 : 1300) });
+        P.msg.setText(fmt(r.g > 0 ? T.ganas : r.g < 0 ? T.pierdes : T.empate, { b: this.nombre(P.con) })).setColor(r.g > 0 ? COLORS.acc : r.g < 0 ? '#ff8a8a' : COLORS.ink);
+        if (r.g > 0) sfx.sube(); else if (r.g < 0) sfx.baja(); else sfx.bump();
+        this.pintaPpt();
+      }
+      return;
+    }
+    if (now < P.hasta && !(input.a && now > P.hasta - 1000)) return;
+    input.consume();
+    if (!P.r) { P.fase = 'elige'; P.msg.setText(T.otra).setColor(COLORS.ink); P.listo = now + 250; this.pintaPpt(); return; }
+    P.cosas.forEach((o) => o.destroy());
+    this.ppt = null; this.modo = 'corre'; this.acc = 0; this.chuta = false;
+    C.acabaPpt(this.R, P.r);
   }
 
   // ---------- pintar ----------
@@ -302,6 +463,24 @@ export default class CarreraScene extends Phaser.Scene {
         L.lineStyle(4, sobra > 14 ? 0xff4a3a : sobra > 0 ? 0xffcf3f : 0x5ad45a, 0.75 * (1 - k / 26)).lineBetween(q.x, q.y, q.x + (q2.x - q.x) * 0.55, q.y + (q2.y - q.y) * 0.55);
       }
     }
+    // el balón de Ra, por el aire
+    const B = R.balon;
+    this.balon.setVisible(!!B); this.balonS.setVisible(!!B);
+    if (B) { this.balon.setPosition(B.x, B.y - (B.alto || 0) * 26).setRotation(B.t * 12); this.balonS.setPosition(B.x, B.y + 4); }
+    // por dónde se entra a boxes, si te hace falta
+    const pa = !p.pit && p.carga <= 0 && p.fin === null && C.paradaDe(R, p), gu = this.guia.clear();
+    if (pa && this.K.entradaS - p.s < 1500 && p.s < this.K.L - 60) {
+      const pts = [...this.K.boxes.entrada, pa], fa = Math.floor(now / 140) % 3;
+      let n = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], q = Math.hypot(b.x - a.x, b.y - a.y), an = Math.atan2(b.y - a.y, b.x - a.x), co = Math.cos(an), si = Math.sin(an);
+        for (let u = 0; u < q - 8; u += 26, n++) {
+          const x = a.x + co * u, y = a.y + si * u;
+          gu.fillStyle(0xffcf3f, n % 3 === fa ? 1 : 0.55).fillTriangle(x + co * 11, y + si * 11, x - si * 9, y + co * 9, x + si * 9, y - co * 9);
+        }
+      }
+      if (p.emb && !p.avisoBox) { p.avisoBox = true; this.aviso(this.T.entraBoxes, 1800); }
+    }
     // cámara: un poco por delante del coche
     const tx = p.x + Math.cos(p.dir) * p.v * 0.36, ty = p.y + Math.sin(p.dir) * p.v * 0.36;
     if (!this.cam) this.cam = { x: tx, y: ty }; else { const k = 1 - Math.exp(-3.2 * dt); this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k; }
@@ -309,6 +488,7 @@ export default class CarreraScene extends Phaser.Scene {
     this.cameras.main.setScroll(r(Phaser.Math.Clamp(this.cam.x - W / 2, 0, this.mundo.w - W)), r(Phaser.Math.Clamp(this.cam.y - H / 2, 0, this.mundo.h - H)));
     this.pintaHud();
     this.pintaFrase();
+    this.pintaAvisos();
     if (now > this.gordoHasta && this.gordo.text) this.gordo.setText('');
   }
 
@@ -342,6 +522,12 @@ export default class CarreraScene extends Phaser.Scene {
     let w = 0;
     this.der.forEach((t, k) => { if (t.text !== L[k]) t.setText(L[k]); w = Math.max(w, t.width); });
     f.fillStyle(0x14101e, 0.62).fillRect(W - w - 11, 3, w + 8, L.filter(Boolean).length * 11 + 4);
+    if (this.bBalon) {
+      const b = this.bBalon, hay = carrera && C.quedaBalon(R, p), tiro = hay && C.objetivoBalon(R, p);
+      [this.balI, this.balT].forEach((o) => o.setVisible(carrera).setAlpha(hay ? 1 : 0.35));
+      this.balG.clear();
+      if (carrera) this.balG.fillStyle(tiro && this.time.now % 500 < 300 ? 0xffcf3f : 0x14101e, hay ? 1 : 0.5).fillCircle(b.x, b.y, 25).fillStyle(0x2b1f4a, hay ? 1 : 0.5).fillCircle(b.x, b.y, 22);
+    }
     if (this.batG) {
       const b = p.bat, y = this.batT.y;
       this.batT.setVisible(carrera);

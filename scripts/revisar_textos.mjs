@@ -291,6 +291,16 @@ const P = {
       await espera(500);
       await mirar(`${k} entrada`);
       for (let i = 0; i < 5; i++) { await tecla('Enter', 500); await mirar(`${k} ${i + 1}`); }
+      if (k !== 'Carrera') continue;
+      // los avisos de cada suceso y el piedra, papel o tijera
+      const n = await dentro(() => { const s = window.esc('Carrera'); s.modo = 'corre'; s.sem.forEach((x) => x.setVisible(false)); s.aviso(' ', 1); window.avisos = [s.T.embragueAviso, s.T.balonAyuda, ...Object.values(s.T.sucesos).flatMap((x) => [x.otro, x.tuyo, x.aTi]).filter(Boolean)]; return window.avisos.length; });
+      for (let i = 0; i < n; i++) {
+        await dentro((j) => { const s = window.esc('Carrera'); s.notHasta = 0; s.noticias = [{ txt: window.avisos[j].replace('{a}', 'ALVARITO').replace('{b}', 'GREGOR'), ms: 9000 }]; s.pintaAvisos(); }, i);
+        await mirar(`Carrera aviso ${i + 1}`);
+      }
+      await dentro(() => { const s = window.esc('Carrera'), el = s.R.cars[1]; s.noticias = []; s.R.ppt = { yo: s.R.player, el }; s.abrePpt(el.id); });
+      await mirar('Carrera piedra, papel o tijera');
+      for (const r of ['ganas', 'pierdes', 'empate', 'otra']) { await dentro((q) => { const s = window.esc('Carrera'); s.ppt.msg.setText(s.T.ppt[q].replace('{b}', 'ALVARITO')); }, r); await mirar(`Carrera ppt ${r}`); }
     }
     const ids = await dentro(() => window.__data.characters.order);
     await noche('alex', ids.filter((x) => x !== 'alex'), { mode: 'bus' });
