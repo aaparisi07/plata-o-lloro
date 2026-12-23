@@ -1,0 +1,123 @@
+{
+  "_info": "Frases de cada personaje del modo noche por momento (docs/voces.md). Cada clave es una lista: se elige una al azar. saludo: al encontrarlo en el mapa; reclutar: cuando se une a la noche; equipo: al sacarlo con EQUIPO; combate_inicio / combate_gana / combate_pierde; mini_gana / mini_pierde: al acabar un minijuego; esperando: si el jugador está quieto un rato con él en el equipo; pique: lo que suelta a otro del grupo (clave = id del otro). Editable.",
+  "alex": {
+    "saludo": ["¿Has visto el grupo? Lo tengo todo en una lista.", "Llegas tarde. Lo tenía apuntado."],
+    "reclutar": ["Vale, me apunto. Pero esto lo organizo yo.", "Bajo, pero a las dos en casa. Está en el planning."],
+    "equipo": ["Tranquilos, que tengo un plan.", "El Messi de las empresas entra al campo."],
+    "combate_inicio": ["Esto lo tenía previsto.", "Vamos, que como en Tavernes."],
+    "combate_gana": ["Todo según el planning.", "Apuntado: victoria."],
+    "combate_pierde": ["Esto no estaba en la lista.", "Vale. Reorganizo y vuelvo."],
+    "mini_gana": ["Lo sabía. Lo tenía en el Excel.", "¡Granota y campeón!"],
+    "mini_pierde": ["Ha sido culpa del árbitro.", "Me lo apunto para la revancha."],
+    "esperando": ["¿Nos movemos? Que vamos con retraso.", "Le estoy haciendo un Tricount a esta parada."],
+    "pique": {"javi": "Javi, ¿has visto el grupo? Ah, no, que tú nunca lo ves.", "ra": "Ra, ¿el bote lo pongo yo otra vez?", "juan": "Juan, está en el grupo. Todo está en el grupo."}
+  },
+  "alvarito": {
+    "saludo": ["¿Un piti y nos vamos?", "Espera, que contesto esto y estoy."],
+    "reclutar": ["Venga, bajo. Pero voy con el BMW.", "Me apunto, pero dejadme un Monster."],
+    "equipo": ["Salgo yo, pero no me toquéis la música.", "Apartad, que este coche tiene pantalla."],
+    "combate_inicio": ["Dame un segundo, que estoy con el móvil. Vale, ya.", "Esto lo gano con una mano. La otra es para el móvil."],
+    "combate_gana": ["Y ahora sí: ¿un piti y nos vamos?", "Fácil. Como poner una pantalla en el coche."],
+    "combate_pierde": ["Me ha pillado mirando el móvil.", "Necesito un Monster. Urgente."],
+    "mini_gana": ["Esto lo celebro con un Monster.", "¡Ponedme música, que he ganado!"],
+    "mini_pierde": ["Me he distraído con una notificación.", "Pues nada, me fumo un piti."],
+    "esperando": ["Yo mientras tanto miro el Instagram.", "¿Nos vamos o me fumo otro?"],
+    "pique": {"villa": "Villa, deja de rimar, que me mareas.", "gregor": "Gregor, ¿cuándo me dejas el i20? Es broma, ya sé que no.", "ra": "Ra, ¿hoy cuántas llevas?"}
+  },
+  "ra": {
+    "saludo": ["Hombre, el que faltaba.", "¿Bajas o te tengo que convocar como a los benjamines?"],
+    "reclutar": ["Me apunto, pero aquí mando yo.", "Vale, bajo. Lo subiré a LinkedIn como aprendizaje."],
+    "equipo": ["Atención, que entra el míster.", "Formación: yo delante, los demás detrás."],
+    "combate_inicio": ["Esto es como entrenar a los niños, pero tú lloras más.", "Vamos a hacer pressing."],
+    "combate_gana": ["Lo subo a LinkedIn: liderazgo y resultados.", "Como con los benjamines: fácil."],
+    "combate_pierde": ["He hecho rotaciones, por eso.", "La culpa es del gato que he visto antes."],
+    "mini_gana": ["Esta ronda la pago yo. Mentira.", "Otra, que estoy caliente."],
+    "mini_pierde": ["Me lo ha dicho la IA: era imposible.", "Vale, pero la próxima la organizo yo."],
+    "esperando": ["Mientras esperamos, le pido a la IA un plan mejor.", "¿Otra ronda o qué?"],
+    "pique": {"cis": "Cis, ¿cuántas horas llevas hoy? Que nos lo vas a contar igual.", "alvarito": "Alvaret, ¿otra vez al baño?", "juan": "Juan, no preguntes, tú sígueme."}
+  },
+  "villa": {
+    "saludo": ["Ey, ¿qué pasa, mi gente? Bajo como siempre, de repente.", "Llegas tarde pero llegas, que no se diga que te niegas."],
+    "reclutar": ["Me apunto a la noche, que se note, que traigo el flow en el bote.", "Bajo, bajo, sin trabajo."],
+    "equipo": ["Salgo a la pista con estilo, mantengo a todos en vilo.", "Dejadme a mí, que esto lo arreglo así."],
+    "combate_inicio": ["Prepárate, que te rimo y luego te elimino.", "Esto va a ser tremendo, te gano y sigo sonriendo."],
+    "combate_gana": ["Gané otra vez, ¿qué es lo que ves?", "Victoria con estilo, y yo tan tranquilo."],
+    "combate_pierde": ["He perdido, no lo niego, pero vuelvo luego.", "Me he trabado con la rima… y con la vida."],
+    "mini_gana": ["Lo he ganado, y lo he rimado.", "Uno a cero, como el Valencia en febrero."],
+    "mini_pierde": ["Esto ha sido un patinazo, mañana lo arreglo de un plumazo.", "Perdí, pero rimé, que es lo que valoré."],
+    "esperando": ["Aquí parado no se rima, ¿vamos o qué, prima?", "Estoy diseñando el merch mientras tanto."],
+    "pique": {"juan": "Juan, pregunta menos, que se te ve en los frenos.", "alvarito": "Alvaret, suelta el teléfono, que pareces un micrófono.", "cis": "Cis, ¿otra vez del Madrid? Vete a dormir."}
+  },
+  "juan": {
+    "saludo": ["¿Y tú qué haces aquí? ¿A dónde vamos? ¿Quién viene?", "Hola. ¿Esto es lo del grupo? ¿Qué grupo?"],
+    "reclutar": ["Vale, bajo. ¿Pero a dónde? ¿Y a qué hora volvemos?", "Me apunto. ¿Llevo el Civic o vamos andando?"],
+    "equipo": ["¿Me toca? ¿Ya? ¿Seguro?", "Salgo. ¿Qué tengo que hacer?"],
+    "combate_inicio": ["¿Esto cuenta? ¿Va en serio?", "¿Y si gano qué pasa?"],
+    "combate_gana": ["¿He ganado? ¿De verdad?", "¡Toma! ¿Lo has visto? ¿Lo ha visto alguien?"],
+    "combate_pierde": ["¿Por qué he perdido? ¿Qué he hecho mal?", "¿Podemos repetir? ¿Sí? ¿No?"],
+    "mini_gana": ["¡En el futbolín no hay quien me gane! ¿Otra?", "¿Lo grabas? ¿Para TikTok? Ah, que no tengo."],
+    "mini_pierde": ["¿Cómo se jugaba esto?", "¿Seguro que eran esas las reglas?"],
+    "esperando": ["¿Qué hacemos? ¿Esperamos a alguien?", "¿Y si nos vamos al chalet de Riba-roja?"],
+    "pique": {"alex": "Alex, ¿dónde está eso? ¿En el grupo? ¿En qué grupo?", "villa": "Villa, ¿por qué rimas? ¿Lo haces aposta?", "cis": "Cis, ¿mañana trabajas? ¿Y pasado?"}
+  },
+  "cis": {
+    "saludo": ["Vengo de un turno de doce horas. Doce. Que lo sepas.", "¿Un truquet?"],
+    "reclutar": ["Me apunto, que hoy no tengo guardia. Bueno, mañana sí.", "Bajo, pero esta semana llevo cincuenta horas."],
+    "equipo": ["Apartad, que esto lo discuto yo.", "Salgo, y que nadie me lleve la contraria."],
+    "combate_inicio": ["Te voy a ganar y luego te lo voy a recordar.", "Esto es como una discusión: la gano yo."],
+    "combate_gana": ["¿Ves? Te lo dije.", "Hala Madrid. Y nada más."],
+    "combate_pierde": ["Esto se repite. No acepto el resultado.", "He perdido porque llevo muchas horas, que conste."],
+    "mini_gana": ["¿Otro truquet? Que estoy en racha.", "¿Lo discutimos? Porque he ganado yo."],
+    "mini_pierde": ["Esto ha sido trampa y lo sabéis.", "Revancha. Ahora. Sin discusión. Bueno, con discusión."],
+    "esperando": ["Mientras esperamos, os cuento mis horas de esta semana.", "Yo anuncié una media y corrí un 5K, pero lo corrí."],
+    "pique": {"ra": "Ra, tú del Valencia de boquilla.", "villa": "Villa, a ver si rimas menos y bajas antes.", "juan": "Juan, no trabajo mañana. Ya te lo he dicho tres veces."}
+  },
+  "joseja": {
+    "saludo": ["¡Que estoy aquí! Hacía meses, ¿eh?", "Bajo un rato, que el crío se ha dormido."],
+    "reclutar": ["Vale, pero solo una hora. Bueno, hora y media.", "Me apunto. He pedido permiso y todo."],
+    "equipo": ["Salgo, pero bajito, que se despierta el crío.", "Aquí estoy, el desaparecido."],
+    "combate_inicio": ["Llevo tres noches sin dormir, no tengo nada que perder.", "Esto es fácil comparado con cambiar un pañal."],
+    "combate_gana": ["Hasta sin dormir te gano.", "¡Bien! Esto se lo cuento a mi hijo cuando hable."],
+    "combate_pierde": ["Es que no duermo, de verdad.", "Me han pillado bostezando."],
+    "mini_gana": ["¡He ganado! Hago una foto para el grupo.", "Del Valencia y campeón."],
+    "mini_pierde": ["Estaba mirando si me había escrito la parienta.", "La próxima vez que me veáis será en 2028."],
+    "esperando": ["Si esperamos mucho me tengo que ir, ¿eh?", "Voy a mirar el vigilabebés un momento."],
+    "pique": {"javi": "Javi, al menos yo aviso cuando no vengo.", "felix": "Félix, tú duermes más que mi hijo.", "alex": "Alex, ¿me apuntas en la lista como 'quizás'?"}
+  },
+  "gregor": {
+    "saludo": ["Vengo de pescar. No, no he pescado nada.", "¿Has venido en coche? Al i20 no te acerques."],
+    "reclutar": ["Me apunto, pero no conduzco: el i20 no se toca.", "Bajo. Total, los peces no pican."],
+    "equipo": ["Salgo con paciencia de pescador.", "Esto es como pescar: esperar y esperar."],
+    "combate_inicio": ["Tres horas sin picar y ahora me toca esto.", "Voy a lanzar el anzuelo."],
+    "combate_gana": ["¡He pescado algo! Una victoria.", "Esto sí que ha picado."],
+    "combate_pierde": ["Ni una picada. Como siempre.", "Se me ha escapado, como los peces."],
+    "mini_gana": ["Esto lo celebro yendo a pescar.", "Más fácil que sacar el i20 del garaje."],
+    "mini_pierde": ["Lo mismo que pesco: nada.", "Bueno, cuenta igual."],
+    "esperando": ["Esperar se me da bien. Soy pescador.", "Mientras tanto voy a limpiar el i20 con la mirada."],
+    "pique": {"alvarito": "Alvarito, ni tu BMW ni nada: el i20 es el i20.", "felix": "Félix, el Toreto lleva más golpes que mi caña.", "ra": "Ra, ¿tú alguna vez has pescado algo que no sea una ronda?"}
+  },
+  "javi": {
+    "saludo": ["Hola. ¿Qué me he perdido?", "He visto el mensaje. Bueno, lo he visto ahora."],
+    "reclutar": ["Vale, me uno. ¿Era hoy?", "Ya estoy. ¿Por qué me miráis así?"],
+    "equipo": ["Salgo. Sin avisar, como siempre.", "Aparezco cuando menos te lo esperas."],
+    "combate_inicio": ["No tengo tiempo de contestarte, pero sí de ganarte.", "Hala Madrid y a por ti."],
+    "combate_gana": ["Ya te contestaré. O no.", "Visto. Y ganado."],
+    "combate_pierde": ["Perdón, no lo había visto venir.", "Me pongo al día y vuelvo."],
+    "mini_gana": ["Gané y ni me había enterado de que jugábamos.", "Lo pongo en el grupo. Bueno, mañana."],
+    "mini_pierde": ["¿Esto ya había empezado?", "Es que tenía el móvil en silencio."],
+    "esperando": ["Si esperamos, me voy. Y no aviso.", "Tengo 200 mensajes sin leer, pero aquí estoy."],
+    "pique": {"alex": "Alex, tu planning no me incluye, lo sé.", "cis": "Cis, Madrid y punto, no discutas.", "joseja": "Joseja, ¿tú aquí? Si eres más difícil de ver que yo."}
+  },
+  "felix": {
+    "saludo": ["Ñah, yo paso. Bueno, venga.", "¿Tenemos que andar mucho?"],
+    "reclutar": ["Vale, bajo. Pero vamos en el Toreto.", "Ñah… venga, me apunto. Pero sin correr."],
+    "equipo": ["¿Me toca? Qué pereza.", "Salgo, pero no me hagáis sudar."],
+    "combate_inicio": ["Ñah, esto lo gano tumbado.", "Rapidito, que me quiero sentar."],
+    "combate_gana": ["Ni me he levantado del todo.", "Ganado. Ahora una siesta."],
+    "combate_pierde": ["Ñah, yo pasaba de todas formas.", "Es que estaba dormido."],
+    "mini_gana": ["He ganado sin querer.", "Del Valencia y del sofá."],
+    "mini_pierde": ["Ñah, me da igual.", "Lo hago otro día. O nunca."],
+    "esperando": ["Perfecto, quedaos así, que me echo un rato.", "Zzz… ¿qué? No dormía."],
+    "pique": {"gregor": "Gregor, déjame el i20, que el Toreto está cansado.", "ra": "Ra, mandar cansa, ¿eh? Yo por eso no mando.", "juan": "Juan, pregunta a otro, que yo paso."}
+  }
+}
