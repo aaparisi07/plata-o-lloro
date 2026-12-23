@@ -42,7 +42,7 @@ Datos editables en `src/data/truc.json`, `src/data/futbolin.json` y `src/data/pa
 - En pareja cuenta el envit más alto de los dos. Si hay empate, gana el más cercano al mà.
 - **Solo puedes envidar antes de tirar tu primera carta.** Cuando alguien ha envidado, los demás pueden subir aunque ya hayan tirado.
 - Las piedras del envit se cuentan **al final de la mano**: ahí se enseñan las cartas.
-- Siempre se envida antes de trucar. Si se truca y el truc se quiere antes de envidar, ya no hay envit.
+- Siempre se envida antes de trucar. Si te trucan en la primera baza y nadie ha envidado, puedes **envidar antes de contestar** (ENVIDO, TORNO o FALTA), aunque ya hayas tirado carta; se resuelve el envit y luego contestas al truc. Si el truc se quiere (o se sube) sin envidar, ya no hay envit en esa mano. Alex y Alvarito, si ligan y les trucan, están obligados a envidar antes. Abrir con TORNO vale 4, y 1 si no se quiere. Prueba: `npm run prueba:truc`.
 
 **Piedras del envit**
 

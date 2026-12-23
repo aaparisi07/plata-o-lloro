@@ -177,6 +177,17 @@ function pickResponder(g, team, kind) {
   const h = g.hand;
   const [a, b] = team === 0 ? [0, 2] : [1, 3];
   if (team === 0) return 0;
+  // si uno tiene que envidar antes de contestar al truc (Alex y Alvarito cuando ligan), contesta ese
+  if (kind === 'truc') {
+    const envida = [a, b].find((s) => {
+      const prev = h.truc.responder;
+      h.truc.responder = s;
+      const o = options(g, s);
+      h.truc.responder = prev;
+      return o.mode === 'truc' && o.actions.some((x) => x.type === 'envido' && x.forced);
+    });
+    if (envida !== undefined) return envida;
+  }
   const fa = obligedToAccept(g, a, kind), fb = obligedToAccept(g, b, kind);
   if (fa !== fb) return fa ? a : b;
   const val = (s) => (kind === 'envit' ? h.envitVal[s] : h.power[s]);
@@ -196,6 +207,9 @@ export function actor(g) {
 function envitOpenFor(h, seat) {
   return h.envit.state === 'open' && !h.firstPlayed[seat] && h.truc.accepted === 0;
 }
+// "El envit va antes": si te trucan en la primera baza y nadie ha envidado, puedes envidar antes de contestar,
+// aunque ya hayas tirado tu carta (subir el truc es quererlo: entonces ya no hay envit)
+const envitAntesDelTruc = (h) => h.envit.state === 'open' && h.results.length === 0 && h.truc.accepted === 0;
 
 // Devuelve { seat, mode, cardsEnabled, randomCard, actions: [{ type, level?, enabled, forced, reason }], lines, thinkMs, liePending }
 export function options(g, seat) {
@@ -211,12 +225,12 @@ export function options(g, seat) {
     mode = 'envit';
     add('quiero'); add('noquiero');
     if (h.envit.seq === 'envido') { add('torno'); add('falta'); }
-    if (h.envit.seq === 'torno') add('falta');
+    if (h.envit.seq === 'torno' || h.envit.seq === 'tornoDirecto') add('falta');
   } else if (h.truc.pending && h.truc.responder === seat) {
     mode = 'truc';
     add('quiero'); add('noquiero');
     if (h.truc.level < 4) add('truc', { level: h.truc.level + 1 });
-    if (envitOpenFor(h, seat)) { add('envido'); add('falta'); }
+    if (envitAntesDelTruc(h)) { add('envido'); add('torno'); add('falta'); }
   } else if (h.turn === seat && !h.done) {
     cardsEnabled = true;
     if (envitOpenFor(h, seat)) { add('envido'); add('falta'); }
@@ -247,12 +261,12 @@ function applyForced(g, seat, o) {
 
   switch (p.forced) {
     case 'envitSiLiga': {
-      // Alex y Alvarito: si ligan, en su primer turno solo ENVIDO; si el rival envida, NO QUIERO bloqueado
+      // Alex y Alvarito: si ligan, en su primer turno (o si les trucan antes de que haya envit) solo ENVIDO; si el rival envida, NO QUIERO bloqueado
       const liga = h.envitVal[seat] >= 24;
       if (!liga) break;
       if (o.mode === 'envit' && block(o, (a) => a.type === 'noquiero', line)) say(line);
       const env = o.actions.find((a) => a.type === 'envido' && a.enabled);
-      if (first && env && h.envit.state === 'open') {
+      if ((first || o.mode === 'truc') && env && h.envit.state === 'open') {
         block(o, (a) => a.type !== 'envido', line);
         env.forced = true;
         if (o.cardsEnabled) { o.cardsEnabled = false; }
@@ -353,7 +367,8 @@ export function apply(g, seat, action) {
     case 'torno': {
       const prev = h.envit.state === 'pending' ? h.envit.seq : null;
       let seq = a.type;
-      if (a.type === 'falta') seq = prev === 'torno' ? 'faltaTrasTorno' : prev === 'envido' ? 'faltaTrasEnvido' : 'faltaDirecta';
+      if (a.type === 'falta') seq = prev?.startsWith('torno') ? 'faltaTrasTorno' : prev === 'envido' ? 'faltaTrasEnvido' : 'faltaDirecta';
+      if (a.type === 'torno' && !prev) seq = 'tornoDirecto'; // para contestar a un truc: vale 4, y 1 si no se quiere
       Object.assign(h.envit, { state: 'pending', seq, caller: seat, responder: null });
       h.envit.responder = pickResponder(g, 1 - team, 'envit');
       log(g, a.type === 'falta' ? U.falta : U[a.type], { name: name(g, seat) });
@@ -361,7 +376,7 @@ export function apply(g, seat, action) {
       break;
     }
     case 'truc': {
-      if (h.truc.pending) h.truc.accepted = h.truc.level; // subir es aceptar lo anterior
+      if (h.truc.pending) { h.truc.accepted = h.truc.level; if (h.envit.state === 'open') h.envit.state = 'closed'; } // subir es aceptar lo anterior
       Object.assign(h.truc, { level: a.level, pending: true, caller: seat, responder: null });
       h.truc.responder = pickResponder(g, 1 - team, 'truc');
       log(g, U.truc[a.level - 1], { name: name(g, seat) });
@@ -642,7 +657,7 @@ export function decide(g, seat) {
   }
 
   if (o.mode === 'envit') {
-    const need = { envido: 27, torno: 29, faltaDirecta: 31, faltaTrasEnvido: 31, faltaTrasTorno: 31 }[h.envit.seq];
+    const need = { envido: 27, torno: 29, tornoDirecto: 29, faltaDirecta: 31, faltaTrasEnvido: 31, faltaTrasTorno: 31 }[h.envit.seq];
     if (on('falta') && env >= 33) return { type: 'falta' };
     if (on('torno') && env >= 31 && rng() < 0.6) return { type: 'torno' };
     if (on('quiero') && (env >= need || rng() < bluff)) return { type: 'quiero' };
@@ -652,7 +667,7 @@ export function decide(g, seat) {
 
   if (o.mode === 'truc') {
     // antes de contestar al truc, si tiene envit, envida
-    if (on('envido') && env >= p.envitMin) return { type: 'envido' };
+    if (on('envido') && env >= p.envitMin) return { type: env >= 33 && on('falta') ? 'falta' : 'envido' };
     const lvl = h.truc.level;
     const need = 17 + 3 * lvl + (lvl === 3 ? 8 : 0); // el joc fora se lo guarda para cuando lo tiene muy claro
     const raise = on('truc');
@@ -718,6 +733,8 @@ export function partnerAdvice(g) {
   const p = g.profiles[mate];
   const envit = o.mode === 'envit';
   const good = envit ? h.envitVal[mate] >= (p.envitMin || 29) : h.power[mate] >= (p.trucMinPower || 22);
+  // le ha tocado truc a tu pareja sin envit y él liga: que se envide antes
+  if (!envit && p.forced === 'envitSiLiga' && h.envitVal[mate] >= 24 && o.actions.some((a) => a.type === 'envido' && a.enabled)) return 'envidaAntes';
   if (p.noSabe) return 'noSaben';
   switch (p.forced) {
     case 'envitSiLiga': return envit && h.envitVal[mate] >= 24 ? p.char : null;
@@ -726,7 +743,7 @@ export function partnerAdvice(g) {
     case 'mentiraCadaMano': return good ? 'raNoLleva' : 'raLleva'; // Ra miente: aconseja lo contrario
     case 'calma': {
       // Gregor aconseja lo lógico: lo que haría él con lo que sabe de la pareja
-      const need = envit ? { envido: 27, torno: 29 }[h.envit.seq] || 31 : 17 + 3 * h.truc.level;
+      const need = envit ? { envido: 27, torno: 29, tornoDirecto: 29 }[h.envit.seq] || 31 : 17 + 3 * h.truc.level;
       const v = envit ? teamEnvit(g, mate) : teamStrength(g, mate);
       return v >= need ? 'gregorSi' : 'gregorNo';
     }

@@ -33,6 +33,7 @@
       "_info": "Piedras. 'no' = las que se lleva quien hizo la última subida si el otro no quiere. 'falta' = las que le faltan a la pareja que va por delante para cerrar la cama.",
       "envido": {"quiero": 2, "no": 1},
       "torno": {"quiero": 4, "no": 2},
+      "tornoDirecto": {"quiero": 4, "no": 1},
       "faltaTrasEnvido": {"quiero": "falta", "no": 2},
       "faltaTrasTorno": {"quiero": "falta", "no": 4},
       "faltaDirecta": {"quiero": "falta", "no": 1}
@@ -141,7 +142,7 @@
       "envit": "ENVIT: {v}", "truc": "TRUC: {v}", "none": "—",
       "stone": "{n} piedra", "stones": "{n} piedras", "faltaN": "falta ({n})", "partida": "la partida",
       "pending": "{v} · {k} pendiente", "accepted": "{v} · querido", "rejected": "{v} · no querido",
-      "names": {"envido": "envit", "torno": "torno", "faltaDirecta": "falta", "faltaTrasEnvido": "falta", "faltaTrasTorno": "falta", "truc": ["truc", "retruc", "quatre val", "joc fora"]}
+      "names": {"envido": "envit", "torno": "torno", "tornoDirecto": "torno", "faltaDirecta": "falta", "faltaTrasEnvido": "falta", "faltaTrasTorno": "falta", "truc": ["truc", "retruc", "quatre val", "joc fora"]}
     },
     "history": "HISTORIAL DE LA MANO",
     "historyHelp": "B: cerrar",
