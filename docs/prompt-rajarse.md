@@ -13,15 +13,15 @@ Jugando a los karts en el iPhone, la página se ha ampliado de golpe y no se pod
 5. Prueba automática en el iPhone 13 simulado: doble toque y pellizco en el mapa, en los karts y en el truc, y comprueba que la escala visual sigue en 1 (window.visualViewport.scale).
 
 === PARTE B: RAJARSE (docs/rajarse.md, léelo entero) ===
-Cuando alguien te sigue en la noche, a mitad de camino puede intentar rajarse; si le ganas su minijuego sigue contigo, si no, se baja. Los gráficos están en public/assets/minis/rajarse/ (con README) y todo el contenido va en src/data/rajarse.json: reglas, frases, preguntas, tabla de animales, Monster, rimas, plantillas de Juan, valores de Félix, medicamentos.
+Cuando alguien te sigue en la noche, a mitad de camino puede intentar rajarse; si le ganas su minijuego sigue contigo, si no, se baja. Los gráficos están en public/assets/minis/rajarse/ (con README) y todo el contenido va en src/data/rajarse.json: reglas, frases, preguntas, tabla de animales, números del Monster, rimas, plantillas de Juan, valores de Félix, medicamentos.
 6. REGLAS (§1): 30 % por persona y noche, como mucho una vez cada uno, nunca dos en el mismo tramo y a mitad de trayecto. Aviso con su frase, pantalla de reto con EMPEZAR; gana → sigue, pierde → se baja y vuelve a su sitio (se puede reclutar otra vez). Javi y Marz no se rajan.
-7. Una escena por minijuego, usando el kit común de preguntas para Ra, Alex, Juan, Alvarito y Cis:
+7. Una escena por minijuego, usando el kit común de preguntas para Ra, Alex, Juan y Cis:
    - Gregor, pesca (§2)
    - Ra, ¿cuál es más rápido? (§3): parejas sacadas solas de la tabla, 2 fáciles (el doble o más) y 3 difíciles (10–25 % de diferencia), los "discutidos" solo en fáciles y los "en picado" con su nota.
    - Alex, Excel y Tricount (§4)
    - Villa, rimas en opción A (§5): comprueba con un script que cada correcta rima en consonante y cada trampa solo en asonante.
    - Juan, la historia (§6)
-   - Alvarito, los Monster (§7): la lista está POR CONFIRMAR, déjala en el JSON con su fecha y un aviso en docs para revisarla.
+   - Alvarito, a ver quién se acaba antes el Monster (§7): machacar A con la barra de atragantarse; los gráficos nuevos (fondo_barra, mano_lata, lata_aplastada, eructo, sudor, mareo, glu, medidor) están en monster/.
    - Joseja, el bebé (§8)
    - Félix, despertarle (§9): con la comprobación de que siempre hay combinación de 3 que llega a 12.
    - Cis, ¿real o inventado? (§10): solo nombres, nada de para qué sirven; con el easter egg del Permatrago.

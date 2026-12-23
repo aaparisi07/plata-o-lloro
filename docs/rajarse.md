@@ -150,20 +150,15 @@ Ejemplo:
 
 Ahí faltan "cómo acabó" y uno de los otros datos. Si Juan pregunta "¿Y cómo acabó la cosa?", hay que contestar ("Pues…"). Si pregunta "¿Dónde era eso?", es "¡Ya te lo he dicho!".
 
-## 7. Alvarito: los Monster
-- Sale una lata (de las 12 de `monster/`, por color) con el nombre del sabor encima, y tres botones:
-  - `boton_verde` = Mercadona,
-  - `boton_naranja` = Consum,
-  - `boton_ninguno` = en ninguno.
-- **3 preguntas**; aciertas 2 y te sigue. Si el sabor está en los dos súper, vale cualquiera de los dos botones.
-- La lista va en `rajarse.json > monster` con la **fecha de revisión**, para poder actualizarla sin tocar código. Cada sabor tiene `nombre`, `lata` (color), `mercadona` y `consum` (true/false).
-- **Lista (revisada en las tiendas online el 23/12/2026):**
-  - **En los dos:** Green (la clásica, negra y verde), Ultra (la blanca, sin azúcar; en Consum sale como "Light Ultra") y Mango Loco.
-  - **Solo Mercadona:** Ultra Vice Guava.
-  - **Solo Consum:** ninguno encontrado en la tienda online.
-  - **En ninguno** (existen en España, pero no en estos dos súper): Ultra Paradise, Pipeline Punch, Rehab Té y Limón, Juiced Bad Apple, Ultra Strawberry, Ultra Fantasy Ruby Red, Juiced Monarch y Ultra Watermelon.
-- Como casi todo está en los dos o en ninguno, de las 3 preguntas: 1 de "en los dos" (vale cualquiera de los dos súper), 1 de "en ninguno" y 1 al azar entre la Vice Guava (solo Mercadona) y otra de "en ninguno". Si algún día aparece uno solo en Consum, se añade al JSON.
-- Al acertar la Vice Guava, Alvarito: "Esa solo en el Mercadona, ¿eh? Que lo sé yo".
+## 7. Alvarito: a ver quién se acaba antes el Monster
+- Fondo `monster/fondo_barra` (barra del bar con dos taburetes; gráfico pendiente de Copilot). Tú a la izquierda y Alvarito a la derecha, cada uno con su retrato y su lata: una de las 12 de `monster/`, la tuya la eliges tú y la de Alvarito es siempre `lata_negra_verde`.
+- Machacas A para beber: cada pulsación baja el nivel de tu lata, y Code dibuja una barra de nivel al lado.
+- **Barra de atragantarse** (`medidor`): cada pulsación la sube y se vacía sola poco a poco. Si llega al rojo, **eructas** (`eructo`, nube grande): pierdes 2 s sin poder beber y la barra vuelve a cero. La gracia está en encontrar el ritmo sin pasarte.
+- Alvarito bebe a ritmo fijo, unas 5 pulsaciones por segundo, y eructa una vez a mitad ("Perdón, perdón").
+- Gana el primero que vacía la lata, que sale aplastada (`lata_aplastada`). Una partida dura unos 15–20 s. Ganas y te sigue.
+- Detalles: gotas de sudor (`sudor`) cuando la barra pasa de amarillo, la espiral (`mareo`) al eructar y burbujas de "glu-glu" (`glu`) mientras bebes.
+- Frases: si ganas, "Joder, ¿tú de qué vas? Va, me quedo". Si pierdes, "Aprende, chaval. Yo me piro".
+- Los números (pulsaciones por lata, subida y bajada de la barra, ritmo de Alvarito) van en `rajarse.json > monster`.
 
 ## 8. Joseja: que no llore el bebé
 - Fondo `bebe/fondo` con el bebé delante de la cuna. El bebé pide cosas con las burbujas `pide_*` (biberón, chupete, sonajero, pañal). Abajo hay 6 botones con los objetos: biberón, chupete, sonajero, pañal, osito y mantita.
@@ -209,7 +204,7 @@ Una de cada tipo como mínimo, en el tono del grupo (hay que revisar con Alex):
 - **alex:** aviso "Perdonad, que me llama Croacia…" · gana "Va, que el Excel puede esperar" · pierde "Me voy a acabar el informe"
 - **villa:** aviso "Me rajo, que no hay nivel" · gana "Tienes flow, hermano" · pierde "Sin rima no hay fiesta"
 - **juan:** aviso "Uy, ¿dónde íbamos? Yo creo que me vuelvo" · gana "Vale, vale, me quedo, cuéntame más" · pierde "Me he perdido, me voy pa' casa"
-- **alvarito:** aviso "Voy a por un Monster y ahora vengo… o no" · gana "Tú sí que sabes" · pierde "Ni sabes dónde venden Monster. Adiós"
+- **alvarito:** aviso "Voy a por un Monster y ahora vengo… o no" · gana "Joder, ¿tú de qué vas? Va, me quedo" · pierde "Aprende, chaval. Yo me piro"
 - **joseja:** aviso "Tío, me llama la familia, que el crío no duerme" · gana "Bueno, se ha dormido, sigo" · pierde "Me voy, que el crío no para"
 - **felix:** aviso "Ñah, yo paso" (y se tumba) · gana "Vaaale, ya voy…" · pierde "Zzz…"
 - **cis:** aviso "Yo me voy a casa a ver la tele" · gana "Hostia, sabes más que el farmacéutico" · pierde "Me piro al sofá"
