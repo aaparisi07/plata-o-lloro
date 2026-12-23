@@ -5,6 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
+import { guardarNoche } from '../systems/noche.js';
 import {
   createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, moveEff, fmt, bagBattleItems,
 } from '../systems/battle.js';
@@ -303,6 +304,7 @@ export default class BattleScene extends Phaser.Scene {
     recruit(id);
     state.plata += data.modos.plata.combate; // +10 de plata (docs/fase5.md, sección 3)
     addMinutes(data.balance.winMinutes);
+    guardarNoche(); // antes de la frase de victoria: si se recarga ahí, no se pierde nada
     this.scene.start('World', { after: 'win', id });
   }
 
@@ -314,6 +316,7 @@ export default class BattleScene extends Phaser.Scene {
     state.y = null;
     state.dir = 'down';
     state.trail = [];
+    guardarNoche();
     this.scene.start('World', { after: 'lose' });
   }
 

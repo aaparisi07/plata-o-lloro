@@ -5,6 +5,7 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { sfx } from '../systems/sfx.js';
 import { state, addMinutes, pendingMissions } from '../systems/state.js';
+import { guardarNoche } from '../systems/noche.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
 import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
@@ -64,6 +65,7 @@ export const ShopWorld = {
     this.cameras.main.once('camerafadeoutcomplete', () => {
       Object.assign(state, { zone: z, x, y, dir: 'down' });
       state.trail = state.rec.map(() => ({ x, y, dir: 'down' }));
+      guardarNoche();
       this.scene.restart({ after: 'zone' });
     });
   },
@@ -77,6 +79,7 @@ export const ShopWorld = {
     }
     spend(state, 'tabaco');
     state.tabacoAlvarito = true;
+    guardarNoche();
     sfx.confirm();
     this.dialog([['', M.tabacoAlvarito]]);
   },
@@ -107,6 +110,7 @@ export const ShopWorld = {
       const best = bestMove(data, [state.me, ...state.rec], rival);
       text = fmt(M.mecheroConsejo, { rival: charName(rival), move: `"${best.name}" de ${charName(best.who)}` });
     }
+    guardarNoche();
     sfx.confirm();
     this.dialog([[asker, data.estanco.mechero.pide], [asker, text]], () => this.refreshHud());
   },
@@ -144,6 +148,7 @@ export const ShopWorld = {
     });
     this.time.delayedCall(350 + 3 * 550 + 300, () => {
       state.plata += res.plata;
+      guardarNoche();
       if (res.plata >= 25) sfx.fanfare(); else sfx.page();
       this.refreshHud();
       this.busy = false;
@@ -156,6 +161,7 @@ export const ShopWorld = {
     if (!spend(state, 'cromos')) return;
     const A = data.modos.album;
     const { got, completed } = openPack(data.balance.estanco.cromosPorSobre);
+    guardarNoche();
     this.busy = true;
     this.stopAnims();
     const cw = 72, ch = 96, gap = 10, x0 = (W - (cw * 3 + gap * 2)) / 2, y = Math.round(H / 2 - ch / 2 - 24);

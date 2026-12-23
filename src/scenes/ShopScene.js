@@ -5,6 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { state } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { buy } from '../systems/shop.js';
+import { guardarNoche } from '../systems/noche.js';
 import { W, H, addBox, addText, COLORS, drawCoin } from '../systems/dialog.js';
 import { openDialog } from './DialogScene.js';
 
@@ -82,6 +83,7 @@ export default class ShopScene extends Phaser.Scene {
       this.dialog([['ALEX', it.alex], ['JUAN', it.juan], ['', M.quinielaElige]], (ci) => {
         buy(state, data, 'quiniela');
         state.quiniela = M.quinielaOpc[ci];
+        guardarNoche();
         sfx.confirm();
         this.refresh();
         this.dialog([['', fmt(M.quinielaApuesta, { x: state.quiniela })]]);
@@ -89,6 +91,7 @@ export default class ShopScene extends Phaser.Scene {
       return;
     }
     buy(state, data, it.id);
+    guardarNoche();
     sfx.confirm();
     this.refresh();
     this.dialog([['', fmt(T.comprado, { item: it.name })]]);

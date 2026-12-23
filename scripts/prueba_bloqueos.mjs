@@ -87,6 +87,51 @@ const pruebas = {
     await espera(200);
     assert.equal(await esc('Rondas', 's => s.g.deal.bids[0]'), q.n, `se tocó el ${q.n} con la marca en el ${q.marca}`);
   },
+  // 1 ------------------------------------------------------------------
+  async '1 Guardado: recargar en la frase de victoria no pierde el combate'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 9, time: 21 * 60 + 35, plata: 20 }, ['juan']);
+    await espera(1300);
+    await page.evaluate(() => __game.scene.getScene('World').startBattle('alvarito'));
+    await hasta(() => __game.scene.isActive('Battle'));
+    await espera(700);
+    await esc('Battle', 's => { s.win(); }');
+    await hasta(() => __game.scene.isActive('Dialog'));
+    const antes = await estado();
+    await recarga();
+    const g = await guardada();
+    assert.deepEqual([g.rec, g.time, g.plata], [['juan', 'alvarito'], antes.time, 30]);
+    // y desde el menú se sigue con eso
+    await page.evaluate(() => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('Mode'); });
+    await espera(900);
+    await A(1, 900); await A(1, 700); await A(1, 1200);
+    await hasta(() => __game.scene.isActive('World'));
+    const s = await estado();
+    assert.deepEqual([s.rec, s.plata], [['juan', 'alvarito'], 30]);
+  },
+  async '1 Guardado: al perder, al cambiar de zona, al comprar y tras un minijuego'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 9, plata: 40 }, ['juan', 'cis']);
+    await page.evaluate(() => __game.scene.getScene('World').startBattle('alvarito'));
+    await hasta(() => __game.scene.isActive('Battle'));
+    await espera(700);
+    await esc('Battle', 's => { s.lose(); }');
+    await hasta(() => __game.scene.isActive('Dialog'));
+    assert.equal((await guardada()).time, (await estado()).time, 'al perder');
+    await cierraDialogos();
+    // compra
+    await page.evaluate(() => { const w = __game.scene.getScene('World'); w.busy = true; w.scene.launch('Shop', { onClose() {} }); });
+    await espera(600);
+    await esc('Shop', 's => { s.sel = 1; s.purchase(); }');
+    assert.deepEqual((await guardada()).bag, (await estado()).bag, 'al comprar');
+    assert.equal(Object.keys((await guardada()).bag).length, 1);
+    await page.evaluate(() => { __game.scene.stop('Dialog'); __game.scene.stop('Shop'); });
+    // minijuego: el resultado queda guardado antes de leerlo
+    await esc('World', 's => { s.busy = true; s.afterMini(s.miniPrize("futbolin", { win: true, score: [4, 0] }, { partner: "juan" })); }');
+    assert.equal((await guardada()).plata, (await estado()).plata, 'tras el minijuego');
+    await cierraDialogos();
+    // cambio de zona
+    await page.evaluate(() => { const w = __game.scene.getScene('World'); __state.x = w.world.map.width - 1; __state.y = w.world.calle + 1; w.busy = false; w.changeZone(1); });
+    await hasta(() => JSON.parse(localStorage.getItem('plata-o-lloro:noche'))?.state.zone === 'falla');
+  },
 };
 
 let mal = 0;

@@ -318,7 +318,7 @@ export default class WorldScene extends Phaser.Scene {
     this.dropToast();
     clearToasts();
     this.scene.launch('Phone', {
-      onClose: () => { this.busy = false; this.refreshHud(); if (state.mode === 'noche') this.timePassed(); },
+      onClose: () => { this.busy = false; guardarNoche(); this.refreshHud(); if (state.mode === 'noche') this.timePassed(); },
       // MOCHILA: los objetos de mapa se usan desde el móvil
       onUse: (id) => { this.busy = false; this.refreshHud(); this.useBagItem(id); },
     });
@@ -455,6 +455,7 @@ export default class WorldScene extends Phaser.Scene {
         vote: {
           onPick: (bar) => {
             state.final = { bar: bar.id, name: bar.name, zone: bar.zone };
+            guardarNoche();
             this.busy = false;
             this.hudBox.destroy();
             this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
@@ -740,6 +741,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   afterMini(pages) {
+    guardarNoche();
     this.refreshHud();
     this.dialog(pages, () => this.checkEvents());
   }
@@ -822,6 +824,7 @@ export default class WorldScene extends Phaser.Scene {
       state.y = y;
       // el grupo entra detrás de ti
       state.trail = state.rec.map(() => ({ x: state.x, y: state.y, dir: state.dir }));
+      guardarNoche();
       this.scene.restart({ after: 'zone' });
     });
     return true;
@@ -1047,8 +1050,9 @@ export default class WorldScene extends Phaser.Scene {
     this.updateCarts();
     this.updateTags();
     this.drawShadows();
-    // la partida se guarda sola, cuando no hay nada a medias
-    if (!this.busy && !this.walk && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }
+    // la partida se guarda sola, también andando (state lleva ya la casilla a la que vas); y además, en el momento,
+    // tras cada combate, compra, minijuego, objeto y cambio de zona (guardarNoche)
+    if (!this.busy && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
