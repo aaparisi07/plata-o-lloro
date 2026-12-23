@@ -48,7 +48,7 @@ const { partida, DIR } = require('./lib.cjs');
   const ps0 = await T.ev(() => window.__av.equipo.map((m) => m.ps));
   await T.ev(() => { window.__av.equipo[0].ps = Math.max(1, window.__av.equipo[0].ps - 40); });
   const psMenos = await T.ev(() => window.__av.equipo[0].ps);
-  await fin('grupo_felix');
+  await fin('grupo_felix'); await T.skipDialog(); await p.waitForTimeout(400); await T.skipDialog();
   ok('entre combates: vuelves a mandar y no se cura', await T.ev(() => window.__av.flags.grupoTurno === 1) && (await T.ev(() => window.__av.equipo[0].ps)) === psMenos);
   await sigueFu();
   ok('combate 2: Joseja, sin curar', await enCombate() && (await T.ev(() => window.__av.equipo[0].ps)) === psMenos, `${ps0[0]} → ${psMenos}`);
