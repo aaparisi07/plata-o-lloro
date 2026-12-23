@@ -1737,7 +1737,7 @@
     },
     "paczki": {
       "nombre": "Pączki",
-      "texto": "Un bollo relleno de mermelada. Quita el estado (veneno, quemadura, sueño...)."
+      "texto": "Bollo de mermelada. Quita el estado: veneno, quemadura, sueño..."
     },
     "ensaimada_viaje": {
       "nombre": "Ensaïmada de viaje",
@@ -1745,7 +1745,7 @@
     },
     "orxata": {
       "nombre": "Orxata",
-      "texto": "Orxata de Alboraya, de la buena. Recupera todos los PP de todos los ataques de un bicho."
+      "texto": "Orxata de Alboraya. Llena los PP de todos los ataques de un bicho."
     }
   },
   "menu": {
