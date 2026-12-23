@@ -2140,7 +2140,7 @@
       "equipo": [
         [
           "bunyolas",
-          36,
+          40,
           [
             "ascuas",
             "placaje",
@@ -2149,7 +2149,7 @@
         ],
         [
           "gambot",
-          36,
+          40,
           [
             "pistola_agua",
             "burbuja",
@@ -2159,7 +2159,7 @@
         ],
         [
           "sargantanot",
-          37,
+          41,
           [
             "hoja_afilada",
             "pedrada",
@@ -2169,7 +2169,7 @@
         ],
         [
           "bengalas",
-          37,
+          41,
           [
             "chispazo",
             "ascuas",
@@ -2203,7 +2203,7 @@
       "equipo": [
         [
           "llaunas",
-          37,
+          40,
           [
             "golpe_karate",
             "chispazo",
@@ -2213,7 +2213,7 @@
         ],
         [
           "altaveuas",
-          37,
+          40,
           [
             "eco_voz",
             "chispazo",
@@ -2223,7 +2223,7 @@
         ],
         [
           "garsa_reial",
-          38,
+          41,
           [
             "tornado",
             "pistola_agua",
@@ -2233,7 +2233,7 @@
         ],
         [
           "medusot",
-          38,
+          41,
           [
             "pistola_agua",
             "burbuja",
@@ -2267,7 +2267,7 @@
       "equipo": [
         [
           "polpas",
-          38,
+          41,
           [
             "pistola_agua",
             "burbuja",
@@ -2276,7 +2276,7 @@
         ],
         [
           "tortugas",
-          38,
+          41,
           [
             "confusion",
             "pistola_agua",
@@ -2286,7 +2286,7 @@
         ],
         [
           "gambot",
-          39,
+          41,
           [
             "pistola_agua",
             "burbuja",
@@ -2296,7 +2296,7 @@
         ],
         [
           "clotxina",
-          39,
+          42,
           [
             "pedrada",
             "pistola_agua",
@@ -2328,7 +2328,7 @@
       "equipo": [
         [
           "mosquitigre",
-          38,
+          41,
           [
             "golpe_karate",
             "picadura",
@@ -2338,7 +2338,7 @@
         ],
         [
           "panerolassa",
-          38,
+          41,
           [
             "pedrada",
             "picadura",
@@ -2348,7 +2348,7 @@
         ],
         [
           "clotxina",
-          39,
+          42,
           [
             "pedrada",
             "pistola_agua",
@@ -2357,7 +2357,7 @@
         ],
         [
           "caragolas",
-          39,
+          42,
           [
             "pedrada",
             "picadura",
@@ -2391,7 +2391,7 @@
       "equipo": [
         [
           "colom_de_placa",
-          37,
+          40,
           [
             "arañazo",
             "placaje",
@@ -2401,7 +2401,7 @@
         ],
         [
           "sombrillot",
-          37,
+          40,
           [
             "arañazo",
             "placaje",
@@ -2411,7 +2411,7 @@
         ],
         [
           "rajolas",
-          38,
+          41,
           [
             "pedrada",
             "bucle_arena",
@@ -2420,7 +2420,7 @@
         ],
         [
           "garsa_reial",
-          38,
+          41,
           [
             "tornado",
             "pistola_agua",
@@ -2442,7 +2442,59 @@
       "plata": 4800,
       "ia": 0.2,
       "fondo": "liga_irene",
-      "musica": "liga"
+      "musica": "liga",
+      "equipo_por_inicial": {
+        "xufeta": [
+          [
+            "colom_de_placa",
+            40,
+            [
+              "arañazo",
+              "placaje",
+              "tornado",
+              "descanso_n"
+            ]
+          ],
+          [
+            "rajolas",
+            40,
+            [
+              "pedrada",
+              "bucle_arena",
+              "bofeton_lodo"
+            ]
+          ],
+          [
+            "sombrillot",
+            40,
+            [
+              "arañazo",
+              "placaje",
+              "tornado",
+              "descanso_n"
+            ]
+          ],
+          [
+            "clotxina",
+            40,
+            [
+              "pedrada",
+              "pistola_agua",
+              "placaje"
+            ]
+          ],
+          [
+            "penyal",
+            48,
+            [
+              "ataque_ala",
+              "pedrada",
+              "placaje",
+              "respiro"
+            ]
+          ]
+        ]
+      }
     },
     "campeon_alex": {
       "vs": "campeon",
@@ -2517,8 +2569,68 @@
       "ia": 0.2,
       "fondo": "liga_campeon",
       "musica": "liga",
-      "menos_inicial": {
-        "xufeta": 6
+      "equipo_por_inicial": {
+        "xufeta": [
+          [
+            "os_bru",
+            39,
+            [
+              "golpe_karate",
+              "pedrada",
+              "placaje",
+              "corpulencia"
+            ]
+          ],
+          [
+            "hamacas",
+            39,
+            [
+              "confusion",
+              "placaje",
+              "descanso"
+            ]
+          ],
+          [
+            "traca",
+            40,
+            [
+              "eco_voz",
+              "chispazo",
+              "placaje",
+              "canto"
+            ]
+          ],
+          [
+            "orxatot",
+            40,
+            [
+              "hoja_afilada",
+              "pistola_agua",
+              "pedrada",
+              "somnifero"
+            ]
+          ],
+          [
+            "ninot_indultat",
+            41,
+            [
+              "placaje",
+              "sombra_vil",
+              "lenguetazo",
+              "gruñido"
+            ]
+          ],
+          [
+            "allipebre",
+            50,
+            [
+              "surf",
+              "confusion",
+              "placaje",
+              "humo"
+            ]
+          ]
+        ]
       }
     },
     "rev_marz": {

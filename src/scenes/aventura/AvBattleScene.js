@@ -38,6 +38,11 @@ export default class AvBattleScene extends Phaser.Scene {
       if (this.E.equipo_si && capProgreso(this.E.equipo_si.capitulo)?.done) eq = this.E.equipo_si.equipo.slice();
       const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
       let menosEq = 0;
+      if (this.E.equipo_por_inicial) { // otro equipo según tu inicial (Alex contra Xufeta: menos Fuego y Volador)
+        const V = AV.entrenadores.ventaja, suyo = av.flags.fredyEligio;
+        const mio = Object.keys(V).find((k) => V[k] === suyo) || av.equipo[0]?.id;
+        if (this.E.equipo_por_inicial[mio]) eq = this.E.equipo_por_inicial[mio].slice();
+      }
       if (this.E.menos_inicial) { // niveles de menos según tu inicial, para todos menos el as (Alex: al de Xufeta le pega más fuerte su equipo)
         const V = AV.entrenadores.ventaja, suyo = av.flags.fredyEligio;
         const mio = Object.keys(V).find((k) => V[k] === suyo) || av.equipo[0]?.id;

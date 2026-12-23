@@ -38,6 +38,8 @@ const APOYO = ['panerola', 'granoteta'];
 // facil=1: modo fácil (experiencia ×1,5, estanco a mitad y entrenadores 2 niveles menos)
 // tupper=1: el Tupper de la iaia activado en cuanto te lo da (los que no luchan se llevan el 50 % de la experiencia)
 const FACIL = args.facil === '1';
+// objetos=0: en la Liga no compra ni usa curas (para comparar)
+const OBJ = args.objetos !== '0';
 const TUPPER = args.tupper !== '0'; // la iaia es inevitable: todo el mundo tiene el Tupper (tupper=0: lo desactiva)
 // fase=1: solo hasta Fredy 2; 2: hasta Félix; 3: hasta Ra y Fredy 4; 4 (por defecto): hasta Joseja. h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
 const FASE = Number(args.fase || 4);
@@ -62,7 +64,7 @@ const pickW = (lista) => {
   return lista[0][0];
 };
 
-function mejorAtaque(b) {
+function mejorAtaque(b, ahorra = false) {
   const f = b.f.yo, o = b.f.el;
   let best = 0, bv = -1;
   f.m.ataques.forEach((a, i) => {
@@ -72,6 +74,15 @@ function mejorAtaque(b) {
     if (at.efecto?.carga) v *= 0.5;
     if (v > bv) { bv = v; best = i; }
   });
+  // en la Liga ahorra PP, como haría cualquiera: si varios lo debilitan seguro, usa el que más PP le quedan
+  if (ahorra) {
+    let kp = -1;
+    f.m.ataques.forEach((a, i) => {
+      const at = ataque(a.id);
+      if (a.pp <= 0 || !at.potencia || at.efecto?.carga || at.precision < 90) return;
+      if (calcDano(f, o, a.id, null).dano * 0.85 >= o.m.ps && a.pp > kp) { kp = a.pp; best = i; }
+    });
+  }
   return best;
 }
 
@@ -121,9 +132,9 @@ function combate(p, rival, tipo, ia) {
         || (p.fase2 && b.f.el.m.id === 'petardet' && !p.equipo.some((m) => m.id === 'petardet')) // la pista de Paterna: Félix no aguanta los petardos
         || (LISTO && APOYO.includes(b.f.el.m.id) && !p.equipo.some((m) => APOYO.includes(m.id))));
     if (quiere && (b.f.el.m.ps < maxPs(b.f.el.m) * 0.6 || probCaptura(b, 'taronja') > 0.5)) { accion = { tipo: 'bola', id: 'taronja' }; p.bag.taronja--; }
-    else if (yo.ps < maxPs(yo) / 3 && curaMejor(p, yo)) { const id = curaMejor(p, yo); accion = { tipo: 'objeto', id, en: b.yo }; p.bag[id]--; }
+    else if (!p.sinCuras && yo.ps < maxPs(yo) * (p.enLiga ? 0.4 : 1 / 3) && curaMejor(p, yo)) { const id = curaMejor(p, yo); accion = { tipo: 'objeto', id, en: b.yo }; p.bag[id]--; }
     else if (quiere && b.f.el.m.ps < maxPs(b.f.el.m) * 0.6) { accion = { tipo: 'ataque', i: mejorAtaqueFlojo(b) }; }
-    else accion = { tipo: 'ataque', i: mejorAtaque(b) };
+    else accion = { tipo: 'ataque', i: mejorAtaque(b, !!p.enLiga) };
     const ev = turno(b, accion);
     for (const e of ev) if (e.t === 'aprende') aprender(e.m, e.a, e.m.ataques.length >= 4 ? peor(e.m) : null);
   }
@@ -155,7 +166,7 @@ const peor = (m) => m.ataques.map((a, i) => ({ i, p: ataque(a.id).potencia })).s
 
 function entrenador(p, id) {
   const E = ENT.entrenadores[id];
-  let eq = E.equipo.slice();
+  let eq = (E.equipo_por_inicial?.[p.inicial] || E.equipo).slice();
   if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; const v = typeof S === 'object' ? S[suyo] ?? S.otro : S; const fid = E.formas?.[suyo] || suyo; eq = [Array.isArray(v) ? [fid, ...v] : [fid, v], ...eq]; }
   // el que va delante es el de más PS
   const rival = eq.map((x, i) => bichoDeEntrenador(x, (FACIL ? R.facil.nivelesMenos : 0) + (i < eq.length - 1 ? E.menos_inicial?.[p.inicial] || 0 : 0)));
@@ -340,7 +351,7 @@ function fase3(p) {
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 console.log(`Aventura fase ${FASE} · jugador ${LISTO ? 'listo' : 'normal'}${FACIL ? ' · MODO FÁCIL' : ''}${TUPPER ? ' · con Tupper' : ' · sin Tupper'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
-for (const ini of R.inicio.iniciales) {
+for (const ini of R.inicio.iniciales.filter((i) => !args.ini || args.ini.split(',').includes(i))) {
   const ps = Array.from({ length: N }, () => partida(ini));
   const avg = (f) => (ps.reduce((s, p) => s + f(p), 0) / N);
   const gana = (k) => pct(avg((p) => (p.gana[k] ? 1 : 0)));
@@ -491,14 +502,17 @@ function fase8Linea(ps, gana, niv) {
 // objetos. Si pierde, vuelve a empezar desde Erika (como mucho 3 intentos). 'liga' = las 6 de un tirón a la primera.
 function tiendaLiga(p) {
   const O = R.objetos, k = FACIL ? R.facil.precio : 1, pr = (o) => Math.max(1, Math.ceil(O[o].precio * k));
-  // antes de la Liga el jugador normal se carga la mochila con lo que le deja la plata: 15 Bunyols, 6 Cremaets y 4 Cocas
   p.plataLiga ??= p.plata;
-  while ((p.bag.bunyol || 0) < 15 && p.plata >= pr('bunyol') + 200) { p.bag.bunyol = (p.bag.bunyol || 0) + 1; p.plata -= pr('bunyol'); }
-  while ((p.bag.cremaet || 0) < 6 && p.plata >= pr('cremaet') + 200) { p.bag.cremaet = (p.bag.cremaet || 0) + 1; p.plata -= pr('cremaet'); }
-  while ((p.bag.coca_llanda || 0) < 4 && p.plata >= pr('coca_llanda') + 200) { p.bag.coca_llanda = (p.bag.coca_llanda || 0) + 1; p.plata -= pr('coca_llanda'); }
+  if (!OBJ) return;
+  // un jugador normal, con la plata que lleva, se carga la mochila en la tienda de la recepcionista
+  // (como mucho 20 Bunyols, 10 Cremaets y 10 Cocas, y se guarda 1000 de plata)
+  const compra = (o, n) => { while ((p.bag[o] || 0) < n && p.plata >= pr(o) + 1000) { p.bag[o] = (p.bag[o] || 0) + 1; p.plata -= pr(o); } };
+  compra('cremaet', 4); compra('bunyol', 10); compra('coca_llanda', 4);
+  compra('cremaet', 10); compra('bunyol', 20); compra('coca_llanda', 10);
 }
 // entre sala y sala de la Liga: reanima a los debilitados (Paella, Cremaet) y cura a los que van por debajo del 85 %
 function botiquinLiga(p) {
+  if (!OBJ) return;
   for (const m of p.equipo) {
     if (!vivo(m)) for (const o of ['cremaet', 'paella']) if (p.bag[o] > 0 && !vivo(m)) { m.ps = Math.max(1, Math.floor(maxPs(m) * R.objetos[o].ps)); p.bag[o]--; }
     for (const o of ['farto', 'kebab', 'bunyol', 'coca_llanda']) {
@@ -521,6 +535,7 @@ function fase9(p) {
     centro(p); tienda(p); tiendaLiga(p);
     if (intento === 0) p.nivelesLiga = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
     let ok = true;
+    p.sinCuras = !OBJ; p.enLiga = true;
     for (const id of LIGA) {
       botiquinLiga(p);
       if (!p.nivelesAlex && id === 'campeon_alex') p.nivelesAlex = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
@@ -528,6 +543,7 @@ function fase9(p) {
       if (!(id in p.gana)) p.gana[id] = g; // la primera vez que llega a cada una
       if (!g) { ok = false; p.blancos++; break; }
     }
+    p.sinCuras = false; p.enLiga = false;
     if (intento === 0) p.gana.liga = ok;
     if (ok) { p.campeon = intento + 1; break; }
   }
