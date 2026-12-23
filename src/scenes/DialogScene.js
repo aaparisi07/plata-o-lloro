@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, pagesOf } from '../systems/dialog.js';
 import { portraitOf } from './BootScene.js';
 import { fitCam } from '../systems/minigfx.js';
 
@@ -37,8 +37,10 @@ export default class DialogScene extends Phaser.Scene {
     // etiqueta del nombre: fondo oscuro liso y nombre en blanco con contorno, 4 px de margen a cada lado
     this.nameBox = this.add.graphics();
     this.nameText = addText(this, 0, y - 9, '', '#ffffff').setStroke('#0b1033', 3).setShadow(0, 0, '#000000', 0);
-    this.tw = new TypeWriter(this, 14, y + 11, W - 28, 3);
-    this.arrow = addText(this, W - 20, y + 36, '▼', COLORS.acc).setVisible(false);
+    this.tw = new TypeWriter(this, 14, y + 8, W - 36, 3); // sin llegar a la flecha
+    // lo que no cabe en tres líneas sigue en otra página
+    this.pages = this.pages.flatMap(([n, t]) => pagesOf(this.tw.text, t, 3).map((x) => [n, x]));
+    this.arrow = addText(this, W - 20, y + 33, '▼', COLORS.acc).setVisible(false);
     this.choiceGfx = this.add.graphics();
     this.wide = (this.choices || []).some((c) => c.length > 13);
     this.choiceTexts = (this.choices || []).map(() => addText(this, 0, 0, '').setWordWrapWidth(W - 40, true));
@@ -78,11 +80,11 @@ export default class DialogScene extends Phaser.Scene {
     this.choiceTexts.forEach((t, i) => {
       t.setVisible(show);
       if (!show) return;
-      const cy = this.boxY - 16 - (this.choices.length - i) * 14;
-      const cx = this.portrait.visible ? 4 : W - 128;
-      drawBox(this.choiceGfx, cx, cy, 124, 14);
+      const cy = this.boxY - 16 - (this.choices.length - i) * 17;
+      const cx = this.portrait.visible ? 4 : W - 134;
+      drawBox(this.choiceGfx, cx, cy, 130, 18);
       const on = this.ci === i;
-      t.setPosition(cx + 6, cy + 3).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
+      t.setPosition(cx + 7, cy + 5).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
     });
   }
 
@@ -95,7 +97,7 @@ export default class DialogScene extends Phaser.Scene {
       if (!show) continue;
       const on = this.ci === i;
       t.setText(this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
-      const h = t.height + 9;
+      const h = t.height + 10;
       y -= h;
       drawBox(this.choiceGfx, 4, y, W - 8, h);
       t.setPosition(24, y + 5);

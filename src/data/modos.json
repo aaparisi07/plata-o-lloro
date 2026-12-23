@@ -74,6 +74,7 @@
     "cartel": [["", "El estanco. Lotería, tabaco, sellos y cosas raras."]],
     "titulo": "ESTANCO",
     "tienes": "Llevas {n} de plata",
+    "pregunta": "{item}: {p} de plata.",
     "opciones": ["¿Qué es esto?", "Comprar", "Nada"],
     "comprar": ["Comprar", "Nada"],
     "comprado": "Te llevas: {item}.",
@@ -137,7 +138,7 @@
     "repe": "REPE",
     "todoRepes": "Todo repes.",
     "falta": "Te falta este.",
-    "ayuda": "^v<> mover   < > en los bordes: pestaña",
+    "ayuda": "Mover · en el borde: pestaña",
     "nombres": { "i20": "EL i20", "carpa": "LA CARPA", "chinocarpa": "CHINO CARPA", "rioja": "EL RIOJA", "paella59": "PAELLA 59", "rinoseronte": "RINOSERONTE" },
     "completo": "¡ÁLBUM COMPLETO!"
   },

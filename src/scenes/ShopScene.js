@@ -29,14 +29,17 @@ export default class ShopScene extends Phaser.Scene {
     this.plata = addText(this, W - 40, 12, '', COLORS.ink);
     this.rowH = 11;
     this.listTop = 26;
-    this.descY = bottom - 40;
+    // la descripción más larga manda: que quepan todas enteras
+    this.desc = addText(this, 14, 0, '', COLORS.soft).setWordWrapWidth(W - 28, true).setLineSpacing(2);
+    const rows = Math.max(...this.items.map((it) => this.desc.getWrappedText(it.info).length));
+    this.descY = bottom - 8 - rows * 10;
+    this.desc.setY(this.descY);
     this.visible = Math.max(3, Math.floor((this.descY - 4 - this.listTop) / this.rowH));
     this.rows = Array.from({ length: Math.min(this.visible, this.items.length) }, (_, i) => ({
       name: addText(this, 14, this.listTop + i * this.rowH, ''),
       price: addText(this, W - 18, this.listTop + i * this.rowH, '').setOrigin(1, 0),
     }));
     this.add.graphics().fillStyle(0x5a4a86).fillRect(12, this.descY - 3, W - 24, 1);
-    this.desc = addText(this, 14, this.descY, '', COLORS.soft).setWordWrapWidth(W - 28, true).setLineSpacing(2);
     this.refresh();
   }
 
@@ -51,8 +54,7 @@ export default class ShopScene extends Phaser.Scene {
       r.price.setText(String(it.price)).setColor(can ? COLORS.ink : '#ff6b6b');
     });
     const it = this.items[this.sel];
-    const lines = this.desc.getWrappedText(it.info).slice(0, 3);
-    this.desc.setText(lines.join('\n'));
+    this.desc.setText(this.desc.getWrappedText(it.info).join('\n'));
   }
 
   dialog(pages, cb, choices) {
@@ -63,7 +65,7 @@ export default class ShopScene extends Phaser.Scene {
     const E = data.estanco, T = data.modos.estanco;
     const it = this.items[this.sel];
     const who = E.npc;
-    this.dialog([[who, `${it.name}: ${it.price} de plata.`]], (ci) => {
+    this.dialog([[who, fmt(T.pregunta, { item: it.name, p: it.price })]], (ci) => {
       if (ci === 0) this.dialog([[who, it.say]], (c2) => { if (c2 === 0) this.purchase(); }, T.comprar);
       if (ci === 1) this.purchase();
     }, T.opciones);
@@ -93,7 +95,10 @@ export default class ShopScene extends Phaser.Scene {
   }
 
   update() {
-    if (this.scene.isActive('Dialog')) return;
+    // con el menú de compra encima, la descripción se quita (si no, se pisan)
+    const talking = this.scene.isActive('Dialog');
+    this.desc.setVisible(!talking);
+    if (talking) return;
     const n = this.items.length;
     if (input.dir === 'up') { this.sel = (this.sel + n - 1) % n; sfx.cursor(); this.refresh(); }
     if (input.dir === 'down') { this.sel = (this.sel + 1) % n; sfx.cursor(); this.refresh(); }

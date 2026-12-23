@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, clock, missionList, parseClock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, drawCoin } from '../systems/dialog.js';
+import { W, H, addText, drawCoin, fitText } from '../systems/dialog.js';
 import { post } from '../systems/chat.js';
 import { phoneRows } from '../systems/falla.js';
 import { itemDef, usableOnMap } from '../systems/shop.js';
@@ -459,22 +459,24 @@ export default class PhoneScene extends Phaser.Scene {
       return;
     }
     this.bagSel = Phaser.Math.Clamp(this.bagSel, 0, ids.length - 1);
-    const rowH = 12, infoH = 52;
+    // el hueco de abajo, para la descripción más larga de lo que llevas (o el aviso)
+    const probe = addText(this, 0, 0, '').setWordWrapWidth(PW - 16, true);
+    const need = Math.max(...ids.map((id) => probe.getWrappedText(itemDef(data, id).info).length), probe.getWrappedText(M.soloCombate).length);
+    probe.destroy();
+    const rowH = 12, infoH = need * 10 + 6;
     const vis = Math.max(3, Math.floor((BOTTOM - TOP - infoH - 6) / rowH));
     const first = Phaser.Math.Clamp(this.bagSel - Math.floor(vis / 2), 0, Math.max(0, ids.length - vis));
     ids.slice(first, first + vis).forEach((id, k) => {
       const i = first + k, y = TOP + 4 + k * rowH, on = i === this.bagSel;
       const def = itemDef(data, id);
       if (on) { const g = this.add.graphics().fillStyle(WA.line).fillRect(PX + 2, y - 1, PW - 4, rowH); this.content.add(g); }
-      const nm = def.name.length > 23 ? `${def.name.slice(0, 22)}…` : def.name;
-      this.content.add(addText(this, PX + 8, y + 1, nm, on ? WA.greenTxt : usableOnMap(def) ? WA.ink : WA.grey));
-      this.content.add(addText(this, PX + PW - 8, y + 1, `x${state.bag[id]}`, WA.grey).setOrigin(1, 0));
+      this.content.add(fitText(addText(this, PX + 4, y + 1, def.name, on ? WA.greenTxt : usableOnMap(def) ? WA.ink : WA.grey), PW - 28));
+      this.content.add(addText(this, PX + PW - 4, y + 1, `x${state.bag[id]}`, WA.grey).setOrigin(1, 0));
     });
     const def = itemDef(data, ids[this.bagSel]);
     const iy = BOTTOM - infoH;
     this.content.add(this.add.graphics().fillStyle(WA.line).fillRect(PX + 6, iy - 3, PW - 12, 1));
     const t = addText(this, PX + 8, iy, this.bagMsg || def.info, this.bagMsg ? WA.red : WA.grey).setWordWrapWidth(PW - 16, true).setLineSpacing(2);
-    t.setText(t.getWrappedText(t.text).slice(0, 4).join('\n'));
     this.content.add(t);
   }
 
