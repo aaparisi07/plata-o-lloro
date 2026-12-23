@@ -153,7 +153,7 @@ const peor = (m) => m.ataques.map((a, i) => ({ i, p: ataque(a.id).potencia })).s
 function entrenador(p, id) {
   const E = ENT.entrenadores[id];
   let eq = E.equipo.slice();
-  if (E.segun_inicial) eq = [[ENT.ventaja[p.inicial], E.segun_inicial], ...eq];
+  if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; eq = [[suyo, typeof S === 'object' ? S[suyo] ?? S.otro : S], ...eq]; }
   // el que va delante es el de más PS
   const rival = eq.map((x) => bichoDeEntrenador(x, FACIL ? R.facil.nivelesMenos : 0));
   p.premio = plataPremio(E, eq);

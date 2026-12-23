@@ -1,5 +1,5 @@
 {
-  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). vs: franja de presentación antes del combate (ui/kit/vs_<vs>.png). color: franja de su etiqueta de nombre (por defecto naranja). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo.",
+  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). vs: franja de presentación antes del combate (ui/kit/vs_<vs>.png). color: franja de su etiqueta de nombre (por defecto naranja). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo, a ese nivel (o un objeto con un nivel por cada bicho suyo: { \"xufeta\": 31, \"brasilla\": 30, \"anguileta\": 30 }).",
   "ventaja": {
     "brasilla": "anguileta",
     "anguileta": "xufeta",
@@ -381,7 +381,7 @@
           17
         ]
       ],
-      "ia": 0.5,
+      "ia": 0.4,
       "plata": 1200,
       "premio": {
         "medalla": "coixi",
@@ -546,7 +546,7 @@
       "vs": "lider",
       "color": "#3fae4a",
       "clase": "Líder",
-      "ia": 0.65,
+      "ia": 0.55,
       "premio": {
         "medalla": "manega",
         "objetos": {
@@ -564,7 +564,13 @@
         ],
         [
           "taronger",
-          24
+          24,
+          [
+            "latigo_cepa",
+            "pedrada",
+            "bucle_arena",
+            "hoja_afilada"
+          ]
         ]
       ],
       "nombre": "Juan",
@@ -661,7 +667,11 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 30,
+      "segun_inicial": {
+        "xufeta": 35,
+        "anguileta": 31,
+        "brasilla": 30
+      },
       "equipo": [
         [
           "colom_de_placa",
