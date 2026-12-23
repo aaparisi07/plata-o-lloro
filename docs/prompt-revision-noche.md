@@ -48,4 +48,6 @@ Tarea en la rama main (git pull antes), para cuando acabes el Gran Premi: un ami
 34. Reloj: avanza 5 minutos cada 20 pasos y con los combates y minijuegos, y quieto no pasa. Mantenlo así, pero añade en el móvil una opción «Esperar 15 min» para no tener que dar vueltas cuando esperas a alguien.
 
 Al acabar, pásame la lista de los 34 con lo que has hecho en cada uno (o por qué no) y capturas en el móvil de: la selección de personaje, el truc con los cantos y la seña, el futbolín, la pantalla de CÓMO SE JUEGA, la flecha hacia un amigo y el retrato de Irene.
+
+Y al final, aparte, un resumen MUY breve para el amigo que hizo la revisión: una lista punto por punto, una línea por punto y en lenguaje normal (sin nombres de archivos ni términos técnicos), de lo que ha cambiado en la noche y los minijuegos gracias a su revisión. Si algo no se ha hecho, una línea diciendo qué y por qué.
 ```
