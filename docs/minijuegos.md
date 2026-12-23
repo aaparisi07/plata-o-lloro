@@ -131,32 +131,40 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 
 ### 2.1 Partida
 - 2 contra 2 en la carpa de la falla. Cada pareja tiene **delantero** y **portero**; el jugador elige compañero y posición.
-- Hay **7 bolas**; gana quien marque **4 goles**, así que nunca hay empate.
+- Futbolín **en tiempo real**: gana el primero que llegue a **4 goles** (`golesParaGanar`).
 - Juegan todos los personajes.
 
-### 2.2 Cómo funciona cada bola
-1. **Saque.** La posesión inicial va al azar, alternando cada bola.
-2. **Chute.** Cuando tu delantero tiene la bola, aparece una **barra de potencia**; pulsa A en el momento justo.
-   - Zona verde: timing perfecto (+15). Amarilla: bien (0). Roja: mal (−20).
-3. **Parada.** Cuando chuta el rival y tú eres el portero, aparece la misma barra.
-   - Perfecto resta 20 al % de gol; bien, 8; mal, 0.
-4. **Fórmula:** `gol% = chute + timing − (defensa del portero − 40) × 0,5 − parada`, limitado al **10–90%**.
-5. **Juan:** si chuta él, es **75% fijo**. No le afectan ni el timing ni el portero.
-6. **Rebote.** Si el chute no es gol, la bola pasa al otro equipo, que chuta él. Como mucho hay 4 chutes por bola; si nadie marca, la bola se pierde.
-7. **Molinillo.** Aporrear A (3 pulsaciones o más en 0,5 s) es **molinillo**: falta, y la bola pasa al rival, que chuta sin parada (si estabas parando, tiro libre para ellos).
-8. **Bolas perdidas.** Si tras las 7 bolas nadie ha llegado a 4, gana el que vaya por delante; si van empatados, se juega **bola de oro** hasta que alguien marque.
+### 2.2 Cómo se juega
+- **Mesa vista desde arriba**, en horizontal: tú defiendes la portería de la izquierda (rojos) y ellos la de la derecha (azules).
+- **Barras** de cada equipo: portero (1 muñeco), defensa (2) y delantero (3). Las del portero y la defensa llevan la cara del portero de la pareja; la del delantero, la del delantero.
+- **Mover**: cruceta arriba/abajo, o arrastrar el dedo por la pantalla. Todas tus barras se mueven a la vez, como cuando agarras dos barras.
+- **Golpe**: A (o tocar la pantalla) hace girar todas tus barras un momento.
+  - Si la pelota toca un muñeco tuyo mientras gira, sale disparada hacia la portería rival. El ángulo depende de dónde le da, más un poco de azar.
+  - Sin golpe, la pelota rebota en el muñeco sin fuerza.
+- **Pelota**:
+  - Rebota en las bandas y en los muñecos, con algo de azar en el ángulo.
+  - Tiene rozamiento y una velocidad mínima, así que nunca se para del todo.
+  - Si se queda atascada unos segundos, saque desde el centro.
+- **Gol**: si entra en la portería. Después de cada gol, saque desde el centro hacia el que lo ha encajado.
+- **El rival** lo lleva la IA:
+  - Ve la pelota con un poco de retraso y apunta con algo de error. El error cambia cada rato.
+  - Mueve sus barras a una velocidad limitada y golpea cuando la tiene a tiro (no siempre).
+- Todos los números (mesa, portería, velocidades, rozamiento, golpe y error de la IA) están en `src/data/futbolin.json`. `npm run sim:futbolin` juega cientos de partidos con un jugador torpe, uno normal y uno bueno contra varias parejas.
 
 ### 2.3 Stats
+- **Chute**: fuerza del golpe en las barras de ese personaje (`golpe.efectoChute`).
+- **Defensa**: lo bien que sigue la pelota la IA cuando ese personaje es el portero rival (menos error y menos retraso, `ia.efectoDefensa`). El chute del delantero rival hace que golpee más a menudo.
+- **Desvío**: Javi lleva `desvio` 22, así que dispara cañonazos sin puntería.
 
 | Personaje | Chute | Defensa | Nota |
 |---|---|---|---|
-| Juan | 75 (fijo) | 60 | El mejor, sin duda |
+| Juan | 75 | 60 | El que más pega |
+| Javi | 70 | 40 | Cañonazos sin puntería |
 | Cis | 55 | 50 | |
 | Alvarito | 55 | 45 | |
 | Villa | 50 | 40 | |
 | Ra | 50 | 50 | |
 | Alex | 45 | 50 | |
-| Javi | 45 | 40 | Cañonazos sin puntería |
 | Gregor | 40 | 60 | |
 | Joseja | 40 | 55 | |
 | Félix | 30 | 35 | |
