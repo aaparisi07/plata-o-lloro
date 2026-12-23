@@ -176,13 +176,14 @@ export class AvCarnetScene extends AvList {
       if (av.medallas.includes(id)) this.add.image(x0 + 27.5 + i * 24.2, y0 + 88, `medalla_${id}`).setScale(0.5);
     });
     kt(this, W / 2, y0 + 122, tx(C.tiempo, { t: tiempoTxt(r.segundos) }), '#f4ead5').setOrigin(0.5, 0);
+    this.hayFama = !!av.fama?.length;
     this.area = [x0 - 8, y0 - 18, 240, 156];
     // botón COMPARTIR
     const bw = 120, bx = Math.round((W - bw) / 2), by = y0 + 146;
     this.boton = kbox(this, bx, by, bw, 24);
     kt(this, W / 2, by + 8, C.compartir, KC.acc).setOrigin(0.5, 0);
     kcursor(this, bx + 6, by + 6);
-    addText(this, W / 2, H - 13, C.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    addText(this, W / 2, H - 13, this.hayFama ? C.ayudaFama : C.ayuda, COLORS.soft).setOrigin(0.5, 0);
   }
   // PNG del carnet (foto, nombre, medallas, Bichodex y tiempo) a ×3: Web Share con archivo o, si no, descarga
   compartir() {
@@ -222,7 +223,46 @@ export class AvCarnetScene extends AvList {
   update() {
     if (this.busy) return;
     if (input.a) { input.consume(); sfx.confirm(); this.compartir(); return; }
+    if (input.dir === 'up' && this.hayFama) { input.consume(); sfx.confirm(); this.busy = true; this.scene.launch('AvFama', { onClose: () => { this.busy = false; } }); this.scene.bringToTop('AvFama'); return; }
     if (input.b) this.close();
+  }
+}
+
+// ---------- Sala de la fama (docs/aventura-fase9.md): cada vez que ganas la Liga, tu equipo con la fecha ----------
+
+export class AvFamaScene extends AvList {
+  constructor() { super('AvFama'); }
+  create() {
+    const F = U.fama;
+    this.lista = (av.fama || []).slice().reverse(); // la última arriba
+    this.add.rectangle(0, 0, W, H, 0x14101e).setOrigin(0);
+    addText(this, W / 2, 6, F.titulo, COLORS.acc).setOrigin(0.5, 0);
+    this.cont = this.add.container(0, 0);
+    addText(this, W / 2, H - 13, F.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    this.draw();
+  }
+  draw() {
+    this.cont.removeAll(true);
+    const F = U.fama, e = this.lista[this.sel];
+    if (!e) { this.cont.add(kt(this, W / 2, 60, F.vacia, '#f4ead5').setOrigin(0.5, 0)); return; }
+    const n = this.lista.length - this.sel;
+    this.cont.add(kt(this, W / 2, 24, tx(F.entrada, { n, f: e.fecha, t: this.lista.length }), '#f4ead5').setOrigin(0.5, 0));
+    const x0 = Math.round((W - 300) / 2);
+    e.equipo.forEach((m, i) => {
+      const cx = x0 + 50 + (i % 3) * 100, cy = 44 + Math.floor(i / 3) * 96;
+      this.cont.add(kbox(this, cx - 46, cy, 92, 88));
+      const im = this.add.image(cx, cy + 58, frenteBicho({ id: m.id })).setOrigin(0.5, 1);
+      im.setScale(Math.min(1, 56 / Math.max(im.width, im.height)));
+      this.cont.add(im);
+      this.cont.add(kt(this, cx, cy + 62, m.mote || especie(m.id).nombre, KC.acc).setOrigin(0.5, 0));
+      this.cont.add(kt(this, cx, cy + 74, tx(F.nivel, { n: m.nivel }), KC.ink).setOrigin(0.5, 0));
+    });
+  }
+  update() {
+    if (input.b || input.a) { input.consume(); this.close(); return; }
+    const d = input.dir;
+    if (d === 'left' || d === 'up') { input.consume(); this.move(-1, this.lista.length, false); }
+    if (d === 'right' || d === 'down') { input.consume(); this.move(1, this.lista.length, false); }
   }
 }
 
@@ -562,6 +602,12 @@ export class AvBagScene extends AvList {
       this.busy = true;
       await say1(this, on ? M[`${k}On`] : M[`${k}Off`]);
       this.busy = false;
+      return;
+    }
+    if (C?.usa === 'fama') {
+      this.busy = true;
+      this.scene.launch('AvFama', { onClose: () => { this.busy = false; } });
+      this.scene.bringToTop('AvFama');
       return;
     }
     // la Canya y la Barca: se usan en el mapa (mirando al agua)

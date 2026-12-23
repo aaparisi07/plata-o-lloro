@@ -152,7 +152,8 @@ export default class AvWorldScene extends Phaser.Scene {
       const fr = this.textures.get(o.img).getSourceImage();
       const cols = Math.max(1, Math.ceil(fr.width / T));
       const x = o.col * T + Math.floor((cols * T - fr.width) / 2) + (o.dx || 0);
-      const img = this.add.image(x, (o.fila + 1) * T, o.img).setOrigin(0, 1).setDepth(o.suelo ? -8 : (o.fila + 1) * T - 1);
+      const img = this.add.image(x, (o.fila + 1) * T, o.img).setOrigin(0, 1).setDepth(o.encima ? 8500 : o.suelo ? -8 : (o.fila + 1) * T - 1);
+      if (o.encima) (this.encima ||= []).push(img); // puentes: se pasa por debajo
       if (o.id === 'mesaIniciales') this.mesaIniciales(img);
       if (o.on) (this.enciende ||= []).push([img, o.on]); // candelabros: se encienden con las luces del gimnasio
     }
@@ -179,7 +180,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const M = this.M;
     const grupos = [];
     for (const p of this.def.puertas || []) {
-      if (!p.a || p.cerrada || p.proximament || this.puertaBloqueada(p)) continue;
+      if (!p.a || p.cerrada || p.proximament || this.puertaBloqueada(p) || this.puertaFalta(p)) continue;
       const dest = AV.mapas.mapas[p.a];
       if (this.def.exterior && dest && !dest.exterior) this.add.image(p.x * T, p.y * T, 'kit_felpudo_entrada').setOrigin(0).setDepth(-8);
       // las puertas de 2 casillas (mismo destino y dirección, una al lado de la otra) llevan una sola flecha
@@ -524,7 +525,12 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (p.proximament) { this.talk(U.eventos.proximament); return; }
+    if (this.puertaFalta(p)) {
+      const c = U.carteles[p.cartel_flag] || [['', U.eventos.cerrado]];
+      this.retrato({ BORJA: 'cameo_borja', FREDY: 'fredy' }[c[0][0]] || null); await this.talk(c); this.quitarRetrato(); return;
+    }
     if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
+    if (p.liga) { this.busy = true; const si = await this.puertaLiga(p); this.busy = false; if (!si) return; }
     this.busy = true;
     const dest = AV.mapas.mapas[p.a];
     if (!avSfx('puerta')) sfx.page();

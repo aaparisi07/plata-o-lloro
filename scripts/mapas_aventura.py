@@ -1525,9 +1525,128 @@ out["mapas"]["marxalenes"]["npcs"].append(dict(id="erikaBus",sprite="alto_erika"
 out["mapas"]["burjassot"]["npcs"].append(dict(id="soniaBiblio",sprite="alto_sonia",retrato="alto_sonia",color="#d8a020",x=3,y=9,dir="down",habla="soniaBiblio",**AM))
 out["mapas"]["casal"]["npcs"].append(dict(id="claudiaFalla",sprite="alto_claudia",retrato="alto_claudia",color="#2a7ed8",x=4,y=6,dir="left",habla="claudiaFalla",**AM))
 out["mapas"]["torrent"]["npcs"]+= [dict(id="sandraParque",sprite="alto_sandra",retrato="alto_sandra",color="#6aa22a",x=27,y=22,dir="down",habla="sandraParque",**AM),
-                                    dict(id="cobaya",img="exterior/jaula",x=26,y=22,dir="down",habla="cobaya",**AM)]
+                                    dict(id="cobaya",img="interiores/sandra_jaula_cobaya",x=26,y=22,dir="down",habla="cobaya",**AM)]
 out["mapas"]["casa_meliana"]["npcs"].append(dict(id="ireneMeliana",sprite="alto_irene",retrato="alto_irene",color="#8a6ad8",x=5,y=5,dir="up",habla="ireneMeliana",**AM))
 # <<< FASE 8
+# >>> FASE 9
+# =====================================================================================================
+# FASE 9 (docs/aventura-rutas.md RUTA VICTÒRIA; aventura-historia.md LA LLIGA): el cauce de noche hasta la Ciudad de
+# las Artes, Fredy 6 en la puerta de la Liga, la recepción con Cis y las 6 salas (Alto Mando y Alex), sin volver atrás.
+# =====================================================================================================
+out["leyenda"].update({
+  "Ú":{"t":"sext","f":10,"hierba":"tunel","oculta":True},
+  "Ŵ":{"t":"sint","f":13,"solido":True,"pared":True},
+  "ê":{"t":"sint","f":9,"sobre":"interiores/erika_suelo_brasas"},
+  "ŝ":{"t":"sint","f":9,"sobre":"interiores/sonia_suelo_rayas"},
+  "ś":{"t":"sint","f":9,"sobre":"interiores/sonia_suelo_rayos"},
+  "ĉ":{"t":"sint","f":2},
+  "ā":{"t":"sint","f":2,"solido":True,"sobre":"interiores/claudia_agua"},
+  "š":{"t":"sint","f":1,"sobre":"interiores/sandra_suelo_tablas"},
+  "ş":{"t":"sint","f":1,"sobre":"interiores/sandra_suelo_musgo"},
+  "ī":{"t":"sint","f":5,"sobre":"interiores/irene_suelo_cielo"},
+  "ĩ":{"t":"sint","f":5,"sobre":"interiores/irene_suelo_nube"},
+  "č":{"t":"sint","f":8},
+})
+out["leyenda"]["_info"]+=" Fase 9: 'Ú' suelo de los túneles bajo los puentes de la Ruta Victòria (encuentros 'tunel', ocultos), 'Ŵ' pared de ladrillo, suelos de las salas de la Liga: 'ê' Erika, 'ŝ'/'ś' Sonia, 'ĉ' y 'ā' (agua) Claudia, 'š'/'ş' Sandra, 'ī'/'ĩ' Irene, 'č' Alex."
+
+# ---------- RUTA 8: Borja deja pasar a la Ruta Victòria con 8 medallas y el Micalet sonando ----------
+r8=out["mapas"]["ruta8"]
+r8["puertas"]=[p for p in r8["puertas"] if p.get("a")!="ciudad_artes"]+[
+  {"x":59,"y":6,"dir":"right","a":"ruta_victoria","ax":9,"ay":1,"dirLlegada":"down","medallas":8,"cerrada_hasta":"borjaPortero","flag":"javiMicalet","cartel_flag":"borjaMicalet"},
+  {"x":59,"y":7,"dir":"right","a":"ruta_victoria","ax":10,"ay":1,"dirLlegada":"down","medallas":8,"cerrada_hasta":"borjaPortero","flag":"javiMicalet","cartel_flag":"borjaMicalet"}]
+
+# ---------- RUTA VICTÒRIA 20x50: el cauce de noche, con farolas; encuentros solo en los túneles ----------
+W,H=20,50
+g=lienzo(W,H); borde(g,{(9,0),(10,0),(9,H-1),(10,H-1)})
+rect(g,9,1,10,H-2,'e')                                   # la pista de running
+rect(g,3,6,6,7,'R'); rect(g,13,20,16,21,'R'); rect(g,3,27,6,28,'R'); rect(g,13,40,16,41,'R')
+rect(g,4,13,15,16,'Ú'); rect(g,4,33,15,36,'Ú')           # los túneles bajo los dos puentes
+for (x,y) in [(3,3),(15,9),(4,23),(16,26),(3,46),(15,44)]: g[y][x]='M'
+rv=filas(g)
+farolas=[(7,4),(12,9),(7,19),(12,24),(7,30),(12,39),(7,43),(12,46)]
+out["mapas"]["ruta_victoria"]={"nombre":"ruta_victoria","exterior":True,"fondo":"ruta","filas":rv,"oscuro":"noche",
+  "luces":[[x,y-2] for x,y in farolas]+[[9,15],[10,15],[9,35],[10,35]],
+  "objetos":[X("exterior/farola",x,y) for x,y in farolas]+[
+    dict(X("exterior/puente_turia",5,16,solido=False),encima=True), dict(X("exterior/puente_turia",5,36,solido=False),encima=True),
+    X("exterior/palmera",3,11,1), X("exterior/palmera",15,18,1), X("exterior/palmera_alta",3,25,1), X("exterior/palmera",15,31,1),
+    X("exterior/palmera",3,39,1), X("exterior/palmera_alta",16,47,1,dx=-4),
+    X("exterior/banco_parque",13,5,1), X("exterior/banco_parque",4,21,1), X("exterior/banco_parque",14,29,1), X("exterior/banco_parque",4,45,1),
+    X("exterior/cartel",12,2,1,id="cartelVictoria")],
+  "puente":[[4,13,15,16],[4,33,15,36]],
+  "carteles":[{"x":12,"y":2,"texto":"cartelVictoria"}],
+  "suelo":[suelo("rv_paella",3,20,"paella"),suelo("rv_coca1",16,6,"coca_llanda"),suelo("rv_coca2",3,44,"coca_llanda"),
+           suelo("rv_llimona1",16,30,"llimona"),suelo("rv_llimona2",16,46,"llimona")],
+  "puertas":[{"x":9,"y":0,"dir":"up","a":"ruta8","ax":58,"ay":6,"dirLlegada":"left"},{"x":10,"y":0,"dir":"up","a":"ruta8","ax":58,"ay":7,"dirLlegada":"left"}]
+    +P2(9,H-1,"down","ciudad_artes",12,1),
+  "entrenadores":[{"id":"fallera_mayor_rv","x":5,"y":8,"dir":"right"},{"id":"pescador_veterano_rv","x":14,"y":11,"dir":"left"},
+                  {"id":"runner_medalla_rv","x":11,"y":22,"dir":"left"},{"id":"musico_banda_rv","x":5,"y":29,"dir":"right"},
+                  {"id":"recluta_reformado_rv","x":14,"y":42,"dir":"left"}],
+  "cruce":{"desde":[9,1],"hasta":[9,H-1]}}
+
+# ---------- CIUDAD DE LAS ARTES 26x24: el edificio de la Liga; Fredy espera en la puerta ----------
+W,H=26,24
+g=lienzo(W,H,'R'); borde(g,{(12,0),(13,0)})
+rect(g,2,1,W-3,2,','); rect(g,2,H-3,W-3,H-2,',')
+ca=filas(g)
+out["mapas"]["ciudad_artes"]={"nombre":"ciudad_artes","exterior":True,"fondo":"liga","filas":ca,"musica":"liga",
+  "objetos":[X("edificios/historia/liga",6,16,11),
+             X("exterior/palmera_alta",3,9,1), X("exterior/palmera_alta",21,9,1), X("exterior/palmera",3,17,1), X("exterior/palmera",21,17,1),
+             X("exterior/farola",5,19), X("exterior/farola",20,19), X("exterior/cartel",10,18,1,id="cartelLiga")],
+  "carteles":[{"x":10,"y":18,"texto":"cartelLiga"}],
+  "puertas":[{"x":12,"y":17,"dir":"up","a":"liga_recepcion","ax":5,"ay":7,"dirLlegada":"up","flag":"fredy6Ok","cartel_flag":"fredyPuerta"},
+             {"x":13,"y":17,"dir":"up","a":"liga_recepcion","ax":6,"ay":7,"dirLlegada":"up","flag":"fredy6Ok","cartel_flag":"fredyPuerta"}]
+    +P2(12,0,"up","ruta_victoria",9,48),
+  "npcs":[{"id":"fredyLiga","sprite":"fredy","retrato":"fredy","x":14,"y":18,"dir":"down","accion":"fredyLiga"},
+          {"id":"borjaLiga","sprite":"cameo_borja","retrato":"cameo_borja","color":"#2b2b2b","x":19,"y":20,"dir":"left","habla":"borjaLiga","escala":1.5,"si":"fredy6Ok"}],
+  "eventos":[{"x":x,"y":20,"accion":"fredyLiga","si_no":"fredy6Ok"} for x in range(2,W-2)],
+  "inicio":[12,2,"down"]}
+
+# ---------- LA LIGA: recepción (con Cis) y 6 salas seguidas ----------
+rec=interior("centro","liga_recepcion","ciudad_artes",12,18)
+f=[list(r) for r in rec["filas"]]; f[1][9]='k'; rec["filas"]=filas(f)
+rec["puertas"]+= [{"x":9,"y":1,"dir":"up","a":"liga_erika","ax":6,"ay":10,"dirLlegada":"up","liga":True}]
+rec["respawn"]=[5,4,"up"]; rec["musica"]="liga"
+rec["npcs"]=rec["npcs"]+[{"id":"recepcionista","sprite":"clase_azafata","x":8,"y":3,"dir":"down","accion":"recepcionLiga"}]
+out["mapas"]["liga_recepcion"]=rec
+
+SALAS=[("erika","ê","ê","alto_erika"),("sonia","ŝ","ś","alto_sonia"),("claudia","ĉ","ĉ","alto_claudia"),
+       ("sandra","š","ş","alto_sandra"),("irene","ī","ĩ","alto_irene"),("campeon","č","č","campeon_alex")]
+def sala(i):
+    nom,s1,s2,ent=SALAS[i]
+    W,H=13,12
+    g=[['Ŵ']*W for _ in range(H)]
+    for y in range(2,H-1):
+        for x in range(1,W-1): g[y][x]=s1 if (x+y)%5 else s2
+    for y in range(2,H-1): g[y][6]=s2
+    if i<5: g[1][6]=s1                                    # puerta a la siguiente sala
+    return g
+deco={
+ "erika":[O("erika_brasero",2,3,[2,3,3,3]),O("erika_brasero",9,3,[9,3,10,3]),O("erika_columna_antorcha",1,6,[1,6,1,6]),O("erika_columna_antorcha",11,6,[11,6,11,6]),
+          O("erika_falla_ardiendo",2,9,[2,9,3,9]),O("erika_cohetes",9,9,[9,9,10,9]),O("erika_brasas",3,6,[3,6,4,6]),O("erika_manguera",10,7,[10,7,10,7])],
+ "sonia":[O("sonia_bobina_tesla",2,3,[2,3,3,3]),O("sonia_bobina_tesla",9,3,[9,3,10,3]),O("sonia_generador",1,7,[1,7,3,7]),O("sonia_movil_gigante",9,7,[9,7,10,7]),
+          O("sonia_caja_petardos",2,9,[2,9,3,9]),O("sonia_traca",8,9,[8,9,10,9]),O("sonia_panel",1,4,[1,4,2,4]),O("sonia_cable",4,10,suelo=True)],
+ "claudia":[O("claudia_palmera",1,4,[1,4,2,4]),O("claudia_palmera",10,4,[10,4,11,4]),O("claudia_barra",2,7,[2,7,3,7]),O("claudia_fuente",9,7,[9,7,10,7]),
+          O("claudia_flamenco",2,9,[2,9,3,9]),O("claudia_cubitera",10,9,[10,9,10,9]),O("claudia_bola_disco",6,1)],
+ "sandra":[O("sandra_jaula_cobaya",1,4,[1,4,3,4]),O("sandra_terrario",9,4,[9,4,10,4]),O("sandra_colmena",2,7,[2,7,3,7]),O("sandra_maceta",9,7,[9,7,10,7]),
+          O("sandra_planta_colgante",1,9,[1,9,2,9]),O("sandra_saco_pienso",10,9,[10,9,10,9]),O("sandra_telarana",10,2,[10,2,11,2]),O("sandra_hoja",3,10,suelo=True)],
+ "irene":[O("irene_arco_boda",5,10,suelo=True),O("irene_globos",2,3,[2,3,2,3]),O("irene_globos",10,3,[10,3,10,3]),O("irene_silla_boda",2,7,[2,7,2,7]),
+          O("irene_silla_boda",3,7,[3,7,3,7]),O("irene_tarta",9,7,[9,7,10,7]),O("irene_palomas",9,9,[9,9,10,9]),O("irene_silla_boda",2,9,[2,9,2,9])],
+ "campeon":[O("campeon_trono",6,2),O("campeon_columna",1,4,[1,4,2,4]),O("campeon_columna",10,4,[10,4,11,4]),O("campeon_columna",1,8,[1,8,2,8]),
+          O("campeon_columna",10,8,[10,8,11,8]),O("campeon_estandarte",3,2),O("campeon_estandarte",8,2),O("campeon_trofeo",9,10,[9,10,10,10]),
+          O("campeon_alfombra",6,6,suelo=True),O("campeon_alfombra",6,8,suelo=True)],
+}
+for i,(nom,s1,s2,ent) in enumerate(SALAS):
+    mid="liga_"+nom
+    sig="liga_"+SALAS[i+1][0] if i<5 else None
+    quien="alto_"+nom if i<5 else "campeon_alex"
+    m={"nombre":mid,"filas":filas(sala(i)),"fondo":"liga_"+nom,"musica":"liga","sinSalida":True,
+       "objetos":([] if nom=="irene" else [O(nom+"_plataforma",5,4,suelo=True)])+deco[nom],
+       "npcs":[{"id":quien,"sprite":quien,"retrato":quien,"x":6,"y":3,"dir":"down","accion":"altoMando","quien":quien}],
+       "eventos":[{"x":x,"y":6,"accion":"altoMando","quien":quien,"si_no":quien} for x in range(5,8)],
+       "puertas":[],"inicio":[6,10,"up"]}
+    if sig: m["puertas"]=[{"x":6,"y":1,"dir":"up","a":sig,"ax":6,"ay":10,"dirLlegada":"up","liga":True,"vencido":quien,"cartel_flag":"ligaPuerta"}]
+    out["mapas"][mid]=m
+# <<< FASE 9
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))

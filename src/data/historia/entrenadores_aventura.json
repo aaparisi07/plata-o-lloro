@@ -1826,6 +1826,697 @@
       "ia": 0.3,
       "fondo": "micalet",
       "musica": "team_visto"
+    },
+    "fallera_mayor_rv": {
+      "nombre": "Amparo",
+      "clase": "Fallera mayor",
+      "sprite": "clase_fallera_mayor",
+      "equipo": [
+        [
+          "capgros",
+          40,
+          [
+            "placaje",
+            "sombra_vil",
+            "lenguetazo",
+            "gruñido"
+          ]
+        ],
+        [
+          "ninot_indultat",
+          40,
+          [
+            "placaje",
+            "sombra_vil",
+            "lenguetazo",
+            "gruñido"
+          ]
+        ],
+        [
+          "bunyolas",
+          41,
+          [
+            "rueda_fuego",
+            "ascuas",
+            "placaje",
+            "gruñido"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_fallera_mayor",
+      "plata": 1400,
+      "fondo": "ruta",
+      "ia": 0.3
+    },
+    "pescador_veterano_rv": {
+      "nombre": "Vicent",
+      "clase": "Pescador veterano",
+      "sprite": "clase_pescador_veterano",
+      "equipo": [
+        [
+          "polpas",
+          39,
+          [
+            "hidropulso",
+            "pistola_agua",
+            "burbuja"
+          ]
+        ],
+        [
+          "clotxina",
+          39,
+          [
+            "hidropulso",
+            "pedrada",
+            "placaje"
+          ]
+        ],
+        [
+          "sardinot",
+          40,
+          [
+            "hidropulso",
+            "pistola_agua",
+            "burbuja"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_pescador_veterano",
+      "plata": 1400,
+      "fondo": "ruta",
+      "ia": 0.3
+    },
+    "runner_medalla_rv": {
+      "nombre": "Nacho",
+      "clase": "Runner de la media de Benidorm",
+      "sprite": "clase_runner_medalla",
+      "equipo": [
+        [
+          "pilotas",
+          36,
+          [
+            "golpe_karate",
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "colom_de_placa",
+          36,
+          [
+            "ataque_ala",
+            "arañazo",
+            "descanso_n"
+          ]
+        ],
+        [
+          "tirantas",
+          37,
+          [
+            "golpe_karate",
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_runner_medalla",
+      "plata": 1450,
+      "fondo": "ruta",
+      "ia": 0.3
+    },
+    "musico_banda_rv": {
+      "nombre": "Toni",
+      "clase": "Músico de la banda",
+      "sprite": "clase_musico",
+      "equipo": [
+        [
+          "dolcainot",
+          39,
+          [
+            "eco_voz",
+            "placaje",
+            "canto"
+          ]
+        ],
+        [
+          "tabalas",
+          39,
+          [
+            "eco_voz",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "altaveuas",
+          40,
+          [
+            "eco_voz",
+            "chispazo",
+            "placaje",
+            "onda_trueno"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_musico",
+      "plata": 1450,
+      "fondo": "ruta",
+      "ia": 0.3
+    },
+    "recluta_reformado_rv": {
+      "nombre": "Kevin",
+      "clase": "Recluta reformado",
+      "sprite": "clase_recluta_reformado",
+      "equipo": [
+        [
+          "tirantas",
+          38,
+          [
+            "golpe_karate",
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "gatas",
+          38,
+          [
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "llaunas",
+          40,
+          [
+            "golpe_karate",
+            "chispazo",
+            "patada",
+            "corpulencia"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_reformado",
+      "plata": 1500,
+      "fondo": "ruta",
+      "color": "#f08a2a",
+      "ia": 0.3
+    },
+    "fredy6": {
+      "vs": "lider",
+      "color": "#f2c12e",
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": {
+        "anguileta": [
+          45,
+          [
+            "hidropulso",
+            "rueda_fuego",
+            "confusion",
+            "humo"
+          ]
+        ],
+        "xufeta": [
+          45,
+          [
+            "hoja_afilada",
+            "hidropulso",
+            "pedrada",
+            "somnifero"
+          ]
+        ],
+        "brasilla": [
+          45,
+          [
+            "rueda_fuego",
+            "sombra_vil",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ]
+      },
+      "formas": {
+        "brasilla": "cremadrac",
+        "anguileta": "allipebre",
+        "xufeta": "orxatot"
+      },
+      "equipo": [
+        [
+          "colom_de_placa",
+          42,
+          [
+            "ataque_ala",
+            "arañazo",
+            "descanso_n"
+          ]
+        ],
+        [
+          "gatas",
+          42,
+          [
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "capgros",
+          42,
+          [
+            "placaje",
+            "sombra_vil",
+            "lenguetazo",
+            "gruñido"
+          ]
+        ],
+        [
+          "bunyolas",
+          43,
+          [
+            "rueda_fuego",
+            "ascuas",
+            "placaje",
+            "gruñido"
+          ]
+        ],
+        [
+          "ninot_indultat",
+          43,
+          [
+            "golpe_cuerpo",
+            "placaje",
+            "sombra_vil",
+            "gruñido"
+          ]
+        ]
+      ],
+      "plata": 3000,
+      "ia": 0.3,
+      "fondo": "liga"
+    },
+    "alto_erika": {
+      "vs": "liga",
+      "color": "#e0582a",
+      "nombre": "Erika",
+      "clase": "Alto Mando",
+      "sprite": "alto_erika",
+      "retrato": "alto_erika",
+      "equipo": [
+        [
+          "bunyolas",
+          36,
+          [
+            "ascuas",
+            "placaje",
+            "gruñido"
+          ]
+        ],
+        [
+          "gambot",
+          36,
+          [
+            "pistola_agua",
+            "burbuja",
+            "ascuas",
+            "humo"
+          ]
+        ],
+        [
+          "sargantanot",
+          37,
+          [
+            "hoja_afilada",
+            "pedrada",
+            "placaje",
+            "somnifero"
+          ]
+        ],
+        [
+          "bengalas",
+          37,
+          [
+            "chispazo",
+            "ascuas",
+            "placaje",
+            "humo"
+          ]
+        ],
+        [
+          "fumarola",
+          45,
+          [
+            "rueda_fuego",
+            "sombra_vil",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ]
+      ],
+      "plata": 4000,
+      "ia": 0.2,
+      "fondo": "liga_erika",
+      "musica": "liga"
+    },
+    "alto_sonia": {
+      "vs": "liga",
+      "color": "#d8a020",
+      "nombre": "Sonia",
+      "clase": "Alto Mando",
+      "sprite": "alto_sonia",
+      "retrato": "alto_sonia",
+      "equipo": [
+        [
+          "llaunas",
+          37,
+          [
+            "golpe_karate",
+            "chispazo",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "altaveuas",
+          37,
+          [
+            "eco_voz",
+            "chispazo",
+            "placaje",
+            "onda_trueno"
+          ]
+        ],
+        [
+          "garsa_reial",
+          38,
+          [
+            "tornado",
+            "pistola_agua",
+            "placaje",
+            "respiro"
+          ]
+        ],
+        [
+          "medusot",
+          38,
+          [
+            "pistola_agua",
+            "burbuja",
+            "chispazo",
+            "onda_trueno"
+          ]
+        ],
+        [
+          "traca",
+          46,
+          [
+            "masclet",
+            "eco_voz",
+            "chispazo",
+            "canto"
+          ]
+        ]
+      ],
+      "plata": 4200,
+      "ia": 0.2,
+      "fondo": "liga_sonia",
+      "musica": "liga"
+    },
+    "alto_claudia": {
+      "vs": "liga",
+      "color": "#2a7ed8",
+      "nombre": "Claudia",
+      "clase": "Alto Mando",
+      "sprite": "alto_claudia",
+      "retrato": "alto_claudia",
+      "equipo": [
+        [
+          "polpas",
+          38,
+          [
+            "pistola_agua",
+            "burbuja",
+            "placaje"
+          ]
+        ],
+        [
+          "tortugas",
+          38,
+          [
+            "confusion",
+            "pistola_agua",
+            "burbuja",
+            "descanso"
+          ]
+        ],
+        [
+          "gambot",
+          39,
+          [
+            "pistola_agua",
+            "burbuja",
+            "ascuas",
+            "humo"
+          ]
+        ],
+        [
+          "clotxina",
+          39,
+          [
+            "pedrada",
+            "pistola_agua",
+            "placaje"
+          ]
+        ],
+        [
+          "sardinot",
+          47,
+          [
+            "hidropulso",
+            "pistola_agua",
+            "burbuja"
+          ]
+        ]
+      ],
+      "plata": 4400,
+      "ia": 0.2,
+      "fondo": "liga_claudia",
+      "musica": "liga"
+    },
+    "alto_sandra": {
+      "vs": "liga",
+      "color": "#6aa22a",
+      "nombre": "Sandra",
+      "clase": "Alto Mando",
+      "sprite": "alto_sandra",
+      "retrato": "alto_sandra",
+      "equipo": [
+        [
+          "mosquitigre",
+          38,
+          [
+            "golpe_karate",
+            "picadura",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "panerolassa",
+          38,
+          [
+            "pedrada",
+            "picadura",
+            "placaje",
+            "disparo_demora"
+          ]
+        ],
+        [
+          "clotxina",
+          39,
+          [
+            "pedrada",
+            "pistola_agua",
+            "placaje"
+          ]
+        ],
+        [
+          "caragolas",
+          39,
+          [
+            "pedrada",
+            "picadura",
+            "placaje",
+            "disparo_demora"
+          ]
+        ],
+        [
+          "abellot",
+          48,
+          [
+            "zumbido",
+            "ataque_ala",
+            "placaje",
+            "respiro"
+          ]
+        ]
+      ],
+      "plata": 4600,
+      "ia": 0.2,
+      "fondo": "liga_sandra",
+      "musica": "liga"
+    },
+    "alto_irene": {
+      "vs": "liga",
+      "color": "#8a6ad8",
+      "nombre": "Irene",
+      "clase": "Alto Mando",
+      "sprite": "alto_irene",
+      "retrato": "alto_irene",
+      "equipo": [
+        [
+          "colom_de_placa",
+          37,
+          [
+            "arañazo",
+            "placaje",
+            "tornado",
+            "descanso_n"
+          ]
+        ],
+        [
+          "sombrillot",
+          37,
+          [
+            "arañazo",
+            "placaje",
+            "tornado",
+            "descanso_n"
+          ]
+        ],
+        [
+          "rajolas",
+          38,
+          [
+            "pedrada",
+            "bucle_arena",
+            "bofeton_lodo"
+          ]
+        ],
+        [
+          "garsa_reial",
+          38,
+          [
+            "tornado",
+            "pistola_agua",
+            "placaje",
+            "respiro"
+          ]
+        ],
+        [
+          "penyal",
+          48,
+          [
+            "ataque_ala",
+            "pedrada",
+            "placaje",
+            "respiro"
+          ]
+        ]
+      ],
+      "plata": 4800,
+      "ia": 0.2,
+      "fondo": "liga_irene",
+      "musica": "liga"
+    },
+    "campeon_alex": {
+      "vs": "campeon",
+      "color": "#3a6ad8",
+      "nombre": "Alex",
+      "clase": "Campeón",
+      "sprite": "campeon_alex",
+      "retrato": "campeon_alex",
+      "equipo": [
+        [
+          "os_bru",
+          39,
+          [
+            "golpe_karate",
+            "pedrada",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "ratpenat_reial",
+          39,
+          [
+            "confusion",
+            "placaje",
+            "respiro",
+            "descanso"
+          ]
+        ],
+        [
+          "traca",
+          40,
+          [
+            "eco_voz",
+            "chispazo",
+            "placaje",
+            "chirrido"
+          ]
+        ],
+        [
+          "orxatot",
+          40,
+          [
+            "hidropulso",
+            "hoja_afilada",
+            "pedrada",
+            "placaje"
+          ]
+        ],
+        [
+          "cremadrac",
+          41,
+          [
+            "sombra_vil",
+            "masclet",
+            "ascuas",
+            "rayo_confuso"
+          ]
+        ],
+        [
+          "allipebre",
+          50,
+          [
+            "surf",
+            "confusion",
+            "placaje",
+            "humo"
+          ]
+        ]
+      ],
+      "plata": 8000,
+      "ia": 0.2,
+      "fondo": "liga_campeon",
+      "musica": "liga",
+      "menos_inicial": {
+        "xufeta": 6
+      }
     }
   }
 }

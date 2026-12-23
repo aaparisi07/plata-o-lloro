@@ -320,7 +320,18 @@
       "x": 228,
       "y": 108,
       "icono": "liga",
-      "mapas": []
+      "mapas": [
+        "ruta_victoria",
+        "ciudad_artes",
+        "liga_recepcion",
+        "liga_erika",
+        "liga_sonia",
+        "liga_claudia",
+        "liga_sandra",
+        "liga_irene",
+        "liga_campeon"
+      ],
+      "texto": "La Ciudad de las Artes: la Liga, el Alto Mando y el campeón."
     },
     "saler": {
       "nombre": "El Saler",

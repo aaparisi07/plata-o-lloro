@@ -683,6 +683,28 @@
         "IRENE",
         "En la Liga, tú mira para arriba. Y si llevas algo que dé chispazos, mejor para ti."
       ]
+    ],
+    "recepcionLiga": [
+      [
+        "RECEPCIONISTA",
+        "Bienvenido a la Liga de Bichos. Por esa puerta del fondo empiezan las cinco del Alto Mando y, al final, el campeón."
+      ],
+      [
+        "RECEPCIONISTA",
+        "Una vez dentro no se puede volver atrás. Solo con lo que lleves en la mochila."
+      ]
+    ],
+    "borjaLiga": [
+      [
+        "BORJA",
+        "Sin las ocho no pasas. Pero tú las tienes. Pasa, campeón... bueno, aún no."
+      ]
+    ],
+    "borjaOcho": [
+      [
+        "BORJA",
+        "Ocho medallas. Pues pasa. Pero si el Micalet no suena, aquí no pasa nadie."
+      ]
     ]
   },
   "carteles": {
@@ -748,7 +770,31 @@
     "cartelMeliana": "MELIANA. Huerta, abejas y silencio. Bueno, abejas.",
     "alvaritoCerrado": "Está todo lleno de cajas de petardos. «Cerrado por montaje de la mascletà. Volved con 7 medallas. Alvarito.»",
     "cartelAlvarito": "GIMNASIO DE MARXALENES. Líder: Alvarito. «Aquí se viene a sudar pólvora.»",
-    "cartelMicalet": "EL MICALET. Campanario de la Catedral. 207 escalones. Hoy: «cerrado por silencio»."
+    "cartelMicalet": "EL MICALET. Campanario de la Catedral. 207 escalones. Hoy: «cerrado por silencio».",
+    "borjaMicalet": [
+      [
+        "BORJA",
+        "Ocho medallas, vale. Pero el Micalet no suena."
+      ],
+      [
+        "BORJA",
+        "Sin campana no hay Liga. Normas de la casa."
+      ]
+    ],
+    "fredyPuerta": [
+      [
+        "FREDY",
+        "¡Eh, eh! Antes de entrar, pasas por mí."
+      ]
+    ],
+    "ligaPuerta": [
+      [
+        "",
+        "La puerta no se abre. Primero hay que ganar en esta sala."
+      ]
+    ],
+    "cartelVictoria": "RUTA VICTÒRIA. El cauce hasta la Ciudad de las Artes. De noche: ojo debajo de los puentes.",
+    "cartelLiga": "LIGA DE BICHOS. Alto Mando y campeón. Solo con las 8 medallas."
   },
   "eventos": {
     "sinBicho": [
@@ -1277,6 +1323,66 @@
       "reto": "Llevo meses sin contestar a nadie. No me vas a obligar ahora.",
       "gana": "Ya te contestaré.",
       "despues": "Vale, ya contesto a todos. Pero no me miréis así."
+    },
+    "fallera_mayor_rv": {
+      "reto": "¡Una fallera mayor no se aparta del cauce! Ni de noche ni de día.",
+      "gana": "Ay, que se me ha descolocado la peineta.",
+      "despues": "Al final del cauce está la Ciudad de las Artes. Ve guapa... o guapo. Ve como quieras."
+    },
+    "pescador_veterano_rv": {
+      "reto": "Cuarenta años pescando en este cauce. Bueno, cuando tenía agua.",
+      "gana": "Esta no la cuento en el bar.",
+      "despues": "Debajo de los puentes salen bichos de noche. Ve con cuidado."
+    },
+    "runner_medalla_rv": {
+      "reto": "¿Ves esta medalla? La media de Benidorm. Me la pongo hasta para dormir.",
+      "gana": "Vale, me has pillado sin calentar.",
+      "despues": "Este domingo, otra media. Y otra medalla."
+    },
+    "musico_banda_rv": {
+      "reto": "¡Vengo de tocar en una boda y aún tengo cuerda!",
+      "gana": "Me he quedado sin aire. Y sin bichos.",
+      "despues": "Si oyes un pasodoble por el cauce, soy yo volviendo a casa."
+    },
+    "recluta_reformado_rv": {
+      "reto": "¡Eh! Que ya no soy del Team Visto. Ahora contesto todo, mira. Pero combatir, combato.",
+      "gana": "Ahora contesto todo, mira: «Sí, me has ganado.»",
+      "despues": "El jefe ha contestado a todo el mundo. Hasta a su tía de Albacete."
+    },
+    "fredy6": {
+      "reto": "Tú y yo. El último combate antes de la Liga. ¡Por la falla!",
+      "gana": "Hazlo por la falla. Y si pierdes, no pasa nada… pero gana.",
+      "despues": "¡A por ellas! Yo me quedo aquí guardando la puerta. Y los bocadillos."
+    },
+    "alto_erika": {
+      "reto": "BLV: búscate la vida.",
+      "gana": "Vale, te la has buscado. Y la has encontrado.",
+      "despues": "Sigue, que detrás de esa puerta no se para."
+    },
+    "alto_sonia": {
+      "reto": "Pagadme por grupos, que se me bloquea el móvil.",
+      "gana": "Bueno... esto no me lo pagas, me lo has ganado.",
+      "despues": "Venga, que te quedan tres. Y no hagas ruido."
+    },
+    "alto_claudia": {
+      "reto": "Ningún vaso vacío en mi turno.",
+      "gana": "Me has dejado el vaso seco. Brindo por ti igual.",
+      "despues": "Pasa, pasa. Y bebe agua, que hace calor."
+    },
+    "alto_sandra": {
+      "reto": "¿Has visto la última foto de la cobaya? Pues ahora la vas a ver en combate.",
+      "gana": "La cobaya está bien. Es lo importante.",
+      "despues": "Irene te está esperando. Repásate la fecha de la boda."
+    },
+    "alto_irene": {
+      "reto": "¿Qué día era la boda? Si fallas, combate.",
+      "gana": "Pues ni la fecha ni el combate. Bueno, el combate sí: tuyo.",
+      "despues": "Alex está ahí detrás. Con su planning, claro."
+    },
+    "campeon_alex": {
+      "reto": "Tenía apuntado que llegarías. Más o menos a esta hora.",
+      "gana": "Lo tenía todo planeado… menos esto.",
+      "despues": "Ahora el campeón eres tú. Apúntatelo."
     }
   },
   "gimnasio": {
@@ -1785,7 +1891,8 @@
     "titulo_compartir": "Mi carnet de fallero",
     "texto_compartir": "Mira mi carnet de fallero de Plata o lloro: L'Aventura.",
     "descargado": "Hecho: imagen del carnet guardada.",
-    "compartido": "¡Carnet compartido!"
+    "compartido": "¡Carnet compartido!",
+    "ayudaFama": "A: compartir   ARRIBA: fama   B: volver"
   },
   "mapa": {
     "titulo": "MAPA",
@@ -2815,5 +2922,84 @@
         "...No, claro. Nunca contestamos."
       ]
     ]
+  },
+  "liga": {
+    "fredy": [
+      [
+        "FREDY",
+        "¡{p}! Sabía que vendrías por el cauce."
+      ],
+      [
+        "FREDY",
+        "Antes de entrar, un último combate. El sexto. Con todo lo que tengo."
+      ]
+    ],
+    "fredyVence": [
+      [
+        "FREDY",
+        "Ya está. Entra, cúrate con Cis y no mires atrás: dentro no se puede volver."
+      ]
+    ],
+    "fredyOtra": [
+      [
+        "FREDY",
+        "¡Venga, que te espera la Liga! Si sales, aquí estaré."
+      ]
+    ],
+    "recepcion": [
+      [
+        "RECEPCIONISTA",
+        "Bienvenido a la Liga de Bichos. Por esa puerta del fondo empiezan las cinco del Alto Mando y, al final, el campeón."
+      ],
+      [
+        "RECEPCIONISTA",
+        "Una vez dentro no se puede volver atrás. Solo con lo que lleves en la mochila."
+      ]
+    ],
+    "entrar": [
+      [
+        "",
+        "Una vez cruces esta puerta, no hay vuelta atrás hasta ganar o perder."
+      ]
+    ],
+    "alexPlanning": [
+      [
+        "ALEX",
+        "Mira mi planning. Lunes: medallas. Martes: Liga. Miércoles: tú llegas aquí."
+      ],
+      [
+        "ALEX",
+        "Hoy es miércoles."
+      ]
+    ],
+    "fama": [
+      [
+        "",
+        "El trofeo de la Liga brilla en su pedestal. Alex le pasa un trapo."
+      ],
+      [
+        "ALEX",
+        "Toma. La Taronja d'Or. Solo hay una, no la tires a cualquier bicho."
+      ],
+      [
+        "",
+        "¡Tu equipo entra en la Sala de la fama!"
+      ]
+    ],
+    "taronja": "¡Has recibido la Taronja d'Or!",
+    "trofeo": "Y el trofeo de la Liga va a tu mochila, a CLAVE.",
+    "otraVez": [
+      [
+        "ALEX",
+        "¿Otra vez campeón? Te lo apunto en el planning."
+      ]
+    ]
+  },
+  "fama": {
+    "titulo": "SALA DE LA FAMA",
+    "entrada": "Liga {n} de {t} · {f}",
+    "nivel": "Nv. {n}",
+    "vacia": "Todavía no hay nadie. Gana la Liga.",
+    "ayuda": "Flechas: otra Liga   A/B: volver"
   }
 }

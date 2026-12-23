@@ -37,14 +37,21 @@ export default class AvBattleScene extends Phaser.Scene {
       // equipo distinto si ya jugaste un capítulo del modo historia (el rapero de Villa y Asturias)
       if (this.E.equipo_si && capProgreso(this.E.equipo_si.capitulo)?.done) eq = this.E.equipo_si.equipo.slice();
       const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
+      let menosEq = 0;
+      if (this.E.menos_inicial) { // niveles de menos según tu inicial, para todos menos el as (Alex: al de Xufeta le pega más fuerte su equipo)
+        const V = AV.entrenadores.ventaja, suyo = av.flags.fredyEligio;
+        const mio = Object.keys(V).find((k) => V[k] === suyo) || av.equipo[0]?.id;
+        menosEq = this.E.menos_inicial[mio] || 0;
+      }
       if (this.E.segun_inicial) {
         const suyo = flag('fredyEligio') ? av.flags.fredyEligio : AV.entrenadores.ventaja[av.equipo[0]?.id] || 'brasilla';
         const S = this.E.segun_inicial; // un nivel, o uno por cada bicho de Fredy ({ xufeta: 31, ... }), o [nivel, ataques]
         const v = typeof S === 'object' ? S[suyo] ?? S.otro : S;
-        eq = [Array.isArray(v) ? [suyo, ...v] : [suyo, v], ...eq];
+        const id = this.E.formas?.[suyo] || suyo; // 'formas': Fredy 6 lleva ya la última evolución
+        eq = [Array.isArray(v) ? [id, ...v] : [id, v], ...eq];
       }
       this.eqDef = eq;
-      rival = eq.map((x) => bichoDeEntrenador(x, menos));
+      rival = eq.map((x, i) => bichoDeEntrenador(x, menos + (i < eq.length - 1 ? menosEq : 0)));
     }
     music(temaDeCombate(o.tipo, this.E));
     this.b = crearCombate({

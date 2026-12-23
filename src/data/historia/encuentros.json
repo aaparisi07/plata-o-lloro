@@ -750,5 +750,68 @@
         ]
       ]
     }
+  },
+  "ruta_victoria": {
+    "tunel": {
+      "prob": 0.12,
+      "niveles": [
+        44,
+        48
+      ],
+      "bichos": [
+        [
+          "ratassa",
+          10
+        ],
+        [
+          "gatas",
+          10
+        ],
+        [
+          "colom_de_placa",
+          10
+        ],
+        [
+          "sombrillot",
+          8
+        ],
+        [
+          "panerolassa",
+          8
+        ],
+        [
+          "granota",
+          8
+        ],
+        [
+          "polpas",
+          8
+        ],
+        [
+          "rajolas",
+          8
+        ],
+        [
+          "mantas",
+          8
+        ],
+        [
+          "hamacas",
+          6
+        ],
+        [
+          "ninot_indultat",
+          6
+        ],
+        [
+          "dolcainot",
+          5
+        ],
+        [
+          "tabalas",
+          5
+        ]
+      ]
+    }
   }
 }

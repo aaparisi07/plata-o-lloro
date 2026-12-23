@@ -277,7 +277,7 @@
     "mantenerA": 4
   },
   "clave": {
-    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag. 'usa': con A se usa desde la mochila (la Canya pesca y la Barca te sube a la barca si miras al agua). 'medallas': en vez de flag, se tiene a partir de esas medallas (la tarjeta de embarque y el billete del barco).",
+    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag. 'usa': con A se usa desde la mochila (la Canya pesca y la Barca te sube a la barca si miras al agua). 'medallas': en vez de flag, se tiene a partir de esas medallas (la tarjeta de embarque y el billete del barco). El trofeo de la Liga ('usa': 'fama') abre la Sala de la fama.",
     "bitxodex": {
       "flag": "bitxodex",
       "icono": "objetos/items/mobil"
@@ -327,7 +327,8 @@
     },
     "taronja_dor_trofeo": {
       "flag": "campeon",
-      "icono": "objetos/items/taronja_dor_trofeo"
+      "icono": "objetos/items/taronja_dor_trofeo",
+      "usa": "fama"
     }
   },
   "brillante": {

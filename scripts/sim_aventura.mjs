@@ -47,6 +47,8 @@ const CUEVA = Number(args.cueva ?? 15);
 // fase 3 y 4: pasos por la hierba de las Rutas 4, 5 y 6; fallos en las preguntas de Juan (cada uno, un combate con su vecino)
 const H4 = Number(args.h4 || 10), H5 = Number(args.h5 || 10), H6 = Number(args.h6 || 10);
 const H7 = Number(args.h7 || 10), H8 = Number(args.h8 || 10), H9 = Number(args.h9 || 6);
+const HV = Number(args.hv || 8); // pasos por cada túnel de la Ruta Victòria
+const LIGA = ['alto_erika', 'alto_sonia', 'alto_claudia', 'alto_sandra', 'alto_irene', 'campeon_alex'];
 const FALLOS = Number(args.fallos ?? 0.3); // probabilidad de fallar cada pregunta
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
@@ -154,9 +156,9 @@ const peor = (m) => m.ataques.map((a, i) => ({ i, p: ataque(a.id).potencia })).s
 function entrenador(p, id) {
   const E = ENT.entrenadores[id];
   let eq = E.equipo.slice();
-  if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; const v = typeof S === 'object' ? S[suyo] ?? S.otro : S; eq = [Array.isArray(v) ? [suyo, ...v] : [suyo, v], ...eq]; }
+  if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; const v = typeof S === 'object' ? S[suyo] ?? S.otro : S; const fid = E.formas?.[suyo] || suyo; eq = [Array.isArray(v) ? [fid, ...v] : [fid, v], ...eq]; }
   // el que va delante es el de más PS
-  const rival = eq.map((x) => bichoDeEntrenador(x, FACIL ? R.facil.nivelesMenos : 0));
+  const rival = eq.map((x, i) => bichoDeEntrenador(x, (FACIL ? R.facil.nivelesMenos : 0) + (i < eq.length - 1 ? E.menos_inicial?.[p.inicial] || 0 : 0)));
   p.premio = plataPremio(E, eq);
   const r = combate(p, rival, 'entrenador', E.ia);
   return r === 'victoria';
@@ -259,6 +261,7 @@ function partida(inicial) {
   if (FASE >= 6) fase6(p);
   if (FASE >= 7) fase7(p);
   if (FASE >= 8) fase8(p);
+  if (FASE >= 9) fase9(p);
   return p;
 }
 
@@ -359,6 +362,7 @@ for (const ini of R.inicio.iniciales) {
   if (FASE >= 6) fase6Linea(ps, gana, niv);
   if (FASE >= 7) fase7Linea(ps, gana, niv);
   if (FASE >= 8) fase8Linea(ps, gana, niv);
+  if (FASE >= 9) fase9Linea(ps, gana, niv, avg);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -480,4 +484,57 @@ function fase8(p) {
 function fase8Linea(ps, gana, niv) {
   console.log(`           FASE 8 · contra Javi (Micalet): ${gana('javi_micalet').padStart(4)} | inicial al llegar: ${niv('nivelesJaviM')}`);
   console.log(`           escalera ${['recluta_m1a', 'recluta_m1b', 'recluta_m2a', 'recluta_m2b'].map(gana).join('/')}`);
+}
+
+// Fase 9 (docs/aventura-fase9.md): la Ruta Victòria (túneles HV pasos, 5 entrenadores, objetos del suelo) → Fredy 6 en
+// la puerta (si el equipo va tocado, vuelve a curar en metro) → la Liga: Cis, compras y las 6 salas seguidas, solo con
+// objetos. Si pierde, vuelve a empezar desde Erika (como mucho 3 intentos). 'liga' = las 6 de un tirón a la primera.
+function tiendaLiga(p) {
+  const O = R.objetos, k = FACIL ? R.facil.precio : 1, pr = (o) => Math.max(1, Math.ceil(O[o].precio * k));
+  // antes de la Liga el jugador normal se carga la mochila con lo que le deja la plata: 15 Bunyols, 6 Cremaets y 4 Cocas
+  p.plataLiga ??= p.plata;
+  while ((p.bag.bunyol || 0) < 15 && p.plata >= pr('bunyol') + 200) { p.bag.bunyol = (p.bag.bunyol || 0) + 1; p.plata -= pr('bunyol'); }
+  while ((p.bag.cremaet || 0) < 6 && p.plata >= pr('cremaet') + 200) { p.bag.cremaet = (p.bag.cremaet || 0) + 1; p.plata -= pr('cremaet'); }
+  while ((p.bag.coca_llanda || 0) < 4 && p.plata >= pr('coca_llanda') + 200) { p.bag.coca_llanda = (p.bag.coca_llanda || 0) + 1; p.plata -= pr('coca_llanda'); }
+}
+// entre sala y sala de la Liga: reanima a los debilitados (Paella, Cremaet) y cura a los que van por debajo del 85 %
+function botiquinLiga(p) {
+  for (const m of p.equipo) {
+    if (!vivo(m)) for (const o of ['cremaet', 'paella']) if (p.bag[o] > 0 && !vivo(m)) { m.ps = Math.max(1, Math.floor(maxPs(m) * R.objetos[o].ps)); p.bag[o]--; }
+    for (const o of ['farto', 'kebab', 'bunyol', 'coca_llanda']) {
+      while (vivo(m) && m.ps < maxPs(m) * 0.85 && p.bag[o] > 0) { m.ps = Math.min(maxPs(m), m.ps + R.objetos[o].ps); p.bag[o]--; }
+    }
+  }
+}
+function fase9(p) {
+  centro(p); tienda(p); // Marxalenes (después del Micalet)
+  pasos(p, 'ruta_victoria', 'tunel', HV);
+  for (const id of ['fallera_mayor_rv', 'pescador_veterano_rv', 'runner_medalla_rv']) entrenadorHasta(p, id);
+  pasos(p, 'ruta_victoria', 'tunel', HV);
+  for (const id of ['musico_banda_rv', 'recluta_reformado_rv']) entrenadorHasta(p, id);
+  p.bag.paella = (p.bag.paella || 0) + 1; p.bag.coca_llanda = (p.bag.coca_llanda || 0) + 2;
+  curarSiTocado(p);
+  p.nivelesFredy6 = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.gana.fredy6 = p.equipo.some(vivo) && entrenador(p, 'fredy6');
+  if (!p.gana.fredy6) { p.blancos++; centro(p); entrenadorHasta(p, 'fredy6'); }
+  for (let intento = 0; intento < 3; intento++) {
+    centro(p); tienda(p); tiendaLiga(p);
+    if (intento === 0) p.nivelesLiga = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+    let ok = true;
+    for (const id of LIGA) {
+      botiquinLiga(p);
+      if (!p.nivelesAlex && id === 'campeon_alex') p.nivelesAlex = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+      const g = p.equipo.some(vivo) && entrenador(p, id);
+      if (!(id in p.gana)) p.gana[id] = g; // la primera vez que llega a cada una
+      if (!g) { ok = false; p.blancos++; break; }
+    }
+    if (intento === 0) p.gana.liga = ok;
+    if (ok) { p.campeon = intento + 1; break; }
+  }
+}
+function fase9Linea(ps, gana, niv, avg) {
+  console.log(`           FASE 9 · contra Fredy 6: ${gana('fredy6').padStart(4)} | inicial al llegar: ${niv('nivelesFredy6')}`);
+  console.log(`           ruta Victòria ${['fallera_mayor_rv', 'pescador_veterano_rv', 'runner_medalla_rv', 'musico_banda_rv', 'recluta_reformado_rv'].map(gana).join('/')} | Liga al entrar: ${niv('nivelesLiga')}`);
+  console.log(`           Alto Mando (la primera vez que llega a cada una) ${LIGA.slice(0, 5).map(gana).join('/')} | Alex ${gana('campeon_alex')} (llegan ${pct(avg((p) => (p.nivelesAlex ? 1 : 0)))}; inicial al llegar media ${(ps.filter((p) => p.nivelesAlex).reduce((t, p) => t + p.nivelesAlex[0], 0) / Math.max(1, ps.filter((p) => p.nivelesAlex).length)).toFixed(1)})`);
+  console.log(`           LIGA DE UN TIRÓN: ${gana('liga')} | campeón en ≤3 intentos: ${pct(avg((p) => (p.campeon ? 1 : 0)))} | plata al llegar ${avg((p) => p.plataLiga || 0).toFixed(0)}`);
 }

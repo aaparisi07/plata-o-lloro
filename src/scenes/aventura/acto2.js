@@ -253,4 +253,6 @@ export const acto2 = {
 
   // puertas que piden medallas (el aeropuerto de Manises)
   puertaBloqueada(p) { return p.medallas && av.medallas.length < p.medallas; },
+  // puertas que piden algo más (fase 9): un flag (Borja y el Micalet, Fredy en la Liga) o haber ganado a alguien (salas de la Liga)
+  puertaFalta(p) { return (p.flag && !flag(p.flag)) || (p.vencido && !vencido(p.vencido)); },
 };
