@@ -395,6 +395,7 @@ export default class TrucScene extends Phaser.Scene {
     const list = this.buttonList();
     this.buttons = list;
     if (this.btn >= list.length) this.btn = Math.max(0, list.length - 1);
+    if (this.bubbles.waitingA) return; // primero, el canto que está esperando la A (y ahí va el PULSA A)
     // si hay muchos (o varios OBLIGADO), la columna empieza más arriba para que no se corte por abajo
     const total = list.reduce((s, b) => s + (b.forced ? 19 : 11) + 3, 0);
     let y = Math.min(this.L.logY, H - 2 - total);
@@ -558,6 +559,7 @@ export default class TrucScene extends Phaser.Scene {
     this.bubbles.update(time);
 
     if (this.pausa.update()) { this.aiAt = time; return; }
+    if (this.esperaba !== !!this.bubbles.waitingA) { this.esperaba = !!this.bubbles.waitingA; this.redraw(); }
     this.pulsa.setVisible(this.bubbles.waitingA && !this.history && blink(time));
 
     // B: historial de la mano (arriba y abajo para moverse)
