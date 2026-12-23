@@ -69,3 +69,45 @@ Cada uno tiene su prueba automática en `scripts/pruebas/`. Las `.cjs` van en el
 | 8 | **La barra de exp iba hacia atrás al subir de nivel.** El motor sube todos los niveles de golpe, y la barra iba directa a la exp del nivel nuevo. | El suceso de exp lleva el nivel y la exp de antes y de después. La barra se llena hasta el final, se queda llena un momento, suena el jingle de subir de nivel, se vacía y se llena con lo que sobra, nivel a nivel. El "Nv" del panel también sube de uno en uno. | `barra_exp.cjs`: mira la barra cada 16 ms con un bicho que sube 3 niveles de golpe y con otro que sube 1. Nunca va hacia atrás, se vacía una vez por nivel y solo cuando está llena. |
 | 9 | **Ordenar ataques.** No se podía. | En la ficha del bicho, A entra en los ataques. A en uno lo marca y A en otro los cambia de sitio; B cancela o sale. Se guarda al momento, y es el orden del menú de combate. | `ordenar_ataques.cjs`: cambia el 1º por el 3º, cancela con B, mira la partida guardada y el menú de combate. |
 | 10 | **Nombres que no pegaban con el dibujo**, como la runner que se llamaba Sergi. | He mirado el dibujo de cada clase. Cambiados: las runners Sergi a **Sara** y Rubén a **Raquel**, la runner de la medalla Nacho a **Carla**, la socorrista Nacho a **Inma**, la benjamina Leo a **Noa**, los estudiantes Laura, Clara y Marina a **Lluís**, **Carles** y **Martí**, el músico Xelo a **Xavi** y el turista Lotte a **Lars**. Los NPCs ya cuadraban, porque se llaman por su oficio (VECINA, PESCADOR…) con el dibujo que toca. **La broma:** la runner de la Ruta 4 (antes "Álex", que además se confundía con el campeón) se llama **Sergio** y dice: "Me llamo Sergio, sí. Mi madre quería un Sergio y le dio igual todo lo demás." | `nombres_genero.mjs`: tabla de dibujo por clase y nombres de chico o chica. Solo puede haber un nombre que no pegue, el de Sergio, y la frase sale una sola vez en todos los json. |
+
+## Parte C: los gráficos nuevos
+
+En esta parte solo se usan los gráficos. La historia y el equilibrio no cambian. Las normas son las de siempre: 2 casillas de borde, felpudo y flecha, nada encima de nada y textos en castellano.
+
+### 1. Retratos con expresión (`public/assets/retratos/`)
+- **Datos.** En `reglas_aventura.json > caras` están las 6 expresiones, los 30 ids que tienen retrato y `quien`, que relaciona el nombre de la caja de diálogo con el id del retrato (FREDY → `fredy`, JAVI → `boss_javi`, ALEX → `campeon_alex`, CIS → `enfermero_cis`, MAMÁ → `madre`…).
+- **Campo nuevo.** Una línea de diálogo puede llevar un 3er elemento opcional, `{"cara":"enfadado"}`. Si una línea ya tenía un 3er elemento (las de `final.crema`, que llevan el retrato), la cara va en un 4º.
+- **Qué cara sale:**
+  - Si la línea no tiene cara, sale `_neutral`.
+  - Si el personaje no tiene retratos, sale el dibujo de `entrenadores/` de siempre.
+  - Si una línea con cara habla alguien que no tiene el retrato abierto, el retrato se abre solo y se cierra al acabar el diálogo.
+- **Combates.** Los entrenadores de la historia llevan `caras: {reto, pierde, gana}`: chulo al retar, la que pega a cada uno al perder (Fredy enfadado, Félix feliz, Juan triste…) y feliz o chula al ganar.
+- **Diálogos.** He repasado los diálogos de toda la Aventura y he puesto cara en 120 líneas importantes. Por ejemplo, Fredy enfadado al perder, Javi chulo, Javi sorprendido y luego triste con las notificaciones del Micalet, Alex chulo con su planning, y las caras del final.
+- **Prueba:** `caras.cjs` (Fredy enfadado, Javi con las notificaciones).
+
+### 2. Carnet por niveles (`ui/kit/carnet_*`)
+- **Niveles.** Azul al empezar, bronce con 4 medallas, plata con 8 y oro con la flag `campeon`. Los números están en `reglas_aventura.json > carnet`.
+- **Qué lleva.** El retrato neutral del prota va en el hueco de la izquierda (feliz en el oro). Las 3 líneas son el nombre, la Bitxodex y la plata, con la falla y el tiempo debajo. Las medallas van en los 8 círculos.
+- **Compartir.** La imagen que se comparte es la misma, con el nivel que toque.
+- **Para probar:** `?carnet=azul|bronce|plata|oro` en la URL fuerza el nivel.
+- **Prueba:** `carnet_diploma.cjs` saca los 4 niveles.
+
+### 3. Diploma (`ui/kit/diploma.png`)
+- **Quién lo da.** Te lo da la madre, porque ya cura en casa y es quien pidió que te portaras bien. El post-juego de Alex ya va lleno.
+- **Cuándo.** Al hablar con ella con la Bitxodex completa (todos los bichos capturados). Se apunta la flag `diploma` con la fecha.
+- **Cómo se ve.** A pantalla completa, con tu nombre, "con N bichos apuntados", "Marxalenes, fecha" y la firma. Se cierra con A o B.
+- **Volver a verlo.** Desde el carnet, con ABAJO.
+- **Prueba:** `carnet_diploma.cjs`.
+
+### 4. Iconos y piezas de exterior
+- **Iconos de objetos.** Ya se usaban los 7 iconos de `objetos/items/` (tupper, canya_vieja, llave_oxidada, canya_buena, tarjeta_embarque, billete_barco, taronja_dor_trofeo), en `reglas.clave`, y se precargan.
+- **Mapas.** En `scripts/mapas_aventura.py` hay un bloque nuevo, "PIEZAS NUEVAS", que cambia los mapas sin mover NPCs, puertas ni eventos:
+  - **Ciudad de las Artes.** Dos piscinas (agua_piscina con borde_piscina arriba y abajo) y la pasarela_blanca por encima de la de la derecha, que se puede pisar. También palmeras_maceta en las esquinas de arriba, banco_blanco, farola_moderna y el arco_blanco en la explanada de abajo, que se pasa por debajo. Las palmeras y farolas de antes ya no están.
+  - **Ruta Victòria.** Los puentes reutilizados (puente_turia) pasan a ser **tunel_puente**. Los encuentros quedan solo dentro del túnel, en las 4 columnas por donde pasa la pista (antes eran 12×4 de suelo de túnel a cielo abierto). También hay farola_antigua (con su luz más arriba, porque es más alta) y la escalinata_parque en la bajada al cauce. Dos objetos del suelo quedaban bajo las hojas de las palmeras y se han movido al lado.
+  - **El centro.** La plaza de la Catedral se alarga hacia la derecha (de 24 a 38 de ancho) hasta el **ayuntamiento**, con kiosco_flores, kiosco_prensa, naranjo_maceta, carrito_horchata, calesa, guitarra, bolardo_piedra y valla_hierro. Las dos fuentes de antes se cambian por la **fuente_turia**. No hay otro mapa del centro, y así la plaza donde planta tu falla (escena `plaza_falla`) se ve en el juego.
+  - **Huerto de palmeras.** Ya usaba las piezas de la tanda 5 (palmeras datileras, altar_iberico, columna_rota, acequia_piedra, pozo_piedra, luciérnagas y suelo_palmeral). Ahora también lleva **muro_seco** en dos sitios, y las **luciérnagas parpadean** (campo `parpadea` en el objeto, con un tween de transparencia).
+- **Prueba:** `mapas_piezas.cjs` abre los 4 mapas en el iPhone 13 sin errores y hace un BFS sobre la colisión real desde la entrada. Se llega a todos los NPCs, entrenadores, objetos del suelo, puertas y carteles. Además, `audit.py` comprueba que no hay nada encima de nada.
+
+### 5. Escenas y NPCs preparados
+- **Tirant y la Dama.** `tirant_castillo` y `dama_palmeral` ya salían antes del combate de Tirant y de la Dama d'Elx (fase 10, `final.js > LEG`).
+- **Viajes.** En `reglas_aventura.json > viajes_preparados` quedan listas, para cuando se abran los viajes, las escenas `llegada_breslavia` y `llegada_baleares` con su primera línea. También los NPCs `npc_vendedora_breslavia`, `npc_abuelo_breslavia`, `npc_pescador_mallorca` y `npc_ibicenca` (sprites/personajes32/), con su frase de `docs/aventura-viajes.md`. Todavía no los usa ninguna escena.
