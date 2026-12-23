@@ -16,3 +16,7 @@
 - plaza_falla: la falla plantada en la plaza del Ayuntamiento (final, antes de la cremà).
 - luz_senyora: la luz de la Senyora en el lago al atardecer (post-juego, al ir a buscarla con 8 medallas).
 Todas a 320×213 y _2x (640×426). Originales en assets_src/escenas/.
+- llegada_breslavia: llegada a Breslavia (al bajar del avión, cuando se abra ese viaje).
+- llegada_baleares: el barco llegando a Palma (al bajar del barco, cuando se abra ese viaje).
+- tirant_castillo: Tirant en el castillo de Riba-roja (post-juego, antes de su combate).
+- dama_palmeral: la Dama d'Elx en el huerto de palmeras (post-juego, antes de su combate).
