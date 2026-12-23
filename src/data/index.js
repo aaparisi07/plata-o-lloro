@@ -22,8 +22,9 @@ import audio from './audio.json';
 import graficos from './graficos.json';
 import carrera from './carrera.json';
 import ayuda from './ayuda.json';
+import rajarse from './rajarse.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra, audio, graficos, carrera, ayuda };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra, audio, graficos, carrera, ayuda, rajarse };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

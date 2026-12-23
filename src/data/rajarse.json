@@ -11,6 +11,7 @@
   },
   "textos": {
     "titulo": "¡{name} SE QUIERE RAJAR!",
+    "contra": "CONTRA {name}",
     "empezar": "EMPEZAR",
     "seguir": "A: seguir",
     "gana": "¡SE QUEDA!",
@@ -339,7 +340,7 @@
         "trompeta": {"valor": 4, "nombre": "Trompeta", "txt": "«Baja la música…»"},
         "movil": {"valor": 6, "nombre": "Móvil", "txt": "Le ha escrito alguien…"},
         "masclet": {"valor": 6, "nombre": "Masclet", "txt": "¡Ha pegado un bote!"},
-        "cubo_agua": {"valor": 7, "nombre": "Cubo de agua", "txt": "¡Empapado! Eso duele."}
+        "cubo_agua": {"valor": 7, "nombre": "Cubo", "txt": "¡Empapado! Eso duele."}
       },
       "ruidos": [["ruido_peque", 2], ["ruido_medio", 4], ["ruido_grande", 9]]
     },

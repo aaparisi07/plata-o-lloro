@@ -39,22 +39,25 @@ export default class MinisScene extends Phaser.Scene {
     this.games = T.juegos;
     this.cameras.main.setBackgroundColor('#22173f');
     addText(this, W / 2, 6, T.titulo, COLORS.acc).setOrigin(0.5, 0);
-    const cw = 100, ch = Math.min(82, Math.floor((H - 40) / 3)), gx = 8;
-    const top = 20 + Math.max(0, Math.floor((H - 34 - ch * 3) / 2));
+    const cw = 100, ch = Math.min(82, Math.floor((H - 68) / 3)), gx = 8, apretado = ch < 66;
+    const top = 20 + Math.max(0, Math.floor((H - 62 - ch * 3) / 2));
     this.sel = this.registry.get('miniSel') || 0;
     this.cells = this.games.map((g, i) => {
       const x = gx + (i % 3) * (cw + 4), y = top + Math.floor(i / 3) * ch;
       const frame = this.add.graphics();
       const icon = this.add.graphics();
-      drawIcon(icon, g.id, x + cw / 2, y + 6 + Math.max(0, ch - 66) / 2);
+      drawIcon(icon, g.id, x + cw / 2, y + (apretado ? 3 : 6) + Math.max(0, ch - 66) / 2);
       if (g.soon) icon.setAlpha(0.35);
-      const ny = y + ch - 30;
+      const ny = y + ch - (apretado ? 25 : 30);
       const name = addText(this, x + cw / 2, ny, g.name, g.soon ? '#6b5f8a' : COLORS.ink).setOrigin(0.5, 0);
-      const rec = addText(this, x + cw / 2, ny + 12, g.soon ? T.pronto : recordText(g), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
+      const rec = addText(this, x + cw / 2, ny + (apretado ? 10 : 12), g.soon ? T.pronto : recordText(g), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
       fitText(rec, cw - 10);
       fitText(name, cw - 10);
       return { g, x, y, w: cw, h: ch - 4, frame, name, rec };
     });
+    // los retos de "me piro", en su propio apartado
+    const ry = top + ch * 3, rf = this.add.graphics();
+    this.cells.push({ g: { id: 'rajarse' }, x: gx, y: ry, w: cw * 3 + 8, h: 24, frame: rf, name: fitText(addText(this, W / 2, ry + 8, T.rajarse.boton).setOrigin(0.5, 0), W - 32) });
     addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.refresh();
   }
@@ -69,17 +72,23 @@ export default class MinisScene extends Phaser.Scene {
   }
 
   update() {
-    const n = this.games.length, d = input.dir;
+    const n = this.games.length, d = input.dir, s = this.sel; // la última casilla (n) es la de Rajarse, a lo ancho
     if (d) {
-      if (d === 'left') this.sel = (this.sel + n - 1) % n;
-      if (d === 'right') this.sel = (this.sel + 1) % n;
-      if (d === 'up') this.sel = (this.sel + n - 3) % n;
-      if (d === 'down') this.sel = (this.sel + 3) % n;
+      if (d === 'left') this.sel = (s + n) % (n + 1);
+      if (d === 'right') this.sel = (s + 1) % (n + 1);
+      if (d === 'up') this.sel = s === n ? n - 2 : s < 3 ? n : s - 3;
+      if (d === 'down') this.sel = s === n ? 1 : Math.min(n, s + 3);
       sfx.cursor();
       this.refresh();
     }
     if (input.b) { this.scene.start('Mode'); return; }
     if (input.a) {
+      if (input.aTap) { // tocar una casilla es elegirla
+        const k = this.cells.findIndex((c) => input.tocado(c.x, c.y, c.w, c.h));
+        if (k < 0) { input.consume(); return; }
+        this.sel = k;
+      }
+      if (this.sel === n) { this.registry.set('miniSel', n); input.consume(); sfx.confirm(); this.scene.start('Rajarse'); return; }
       const g = this.games[this.sel];
       this.registry.set('miniSel', this.sel);
       const go = LAUNCHERS[g.id];

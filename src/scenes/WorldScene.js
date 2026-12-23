@@ -10,6 +10,7 @@ import { save } from '../systems/save.js';
 import { guardarNoche, borrarNoche } from '../systems/noche.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
+import { nuevoRajarse, nuevoTramo, pasoRajarse } from '../systems/rajarse.js';
 import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
 import { worldMusic } from '../systems/audio.js';
 import { openDialog } from './DialogScene.js';
@@ -91,6 +92,7 @@ export default class WorldScene extends Phaser.Scene {
     this.markDoor();
 
     if (this.params.after === 'zone') this.zoneBanner();
+    this.nuevoTramo();
     // los rótulos del suelo (el parque, la falla) salen un momento al entrar y se quitan, para no tapar a nadie
     if (world.labels.length) this.tweens.add({ targets: world.labels, alpha: 0, delay: 2600, duration: 500, onComplete: () => world.labels.forEach((l) => l.setVisible(false)) });
     this.handleArrival();
@@ -437,6 +439,7 @@ export default class WorldScene extends Phaser.Scene {
 
   dialog(pages, onEnd, choices, opciones) {
     this.busy = true;
+    if (!opciones?.tramo) this.nuevoTramo();
     this.stopAnims();
     openDialog(this, pages, (ci) => { this.busy = false; if (onEnd) onEnd(ci); }, choices, opciones);
   }
@@ -798,6 +801,7 @@ export default class WorldScene extends Phaser.Scene {
 
   startBattle(id, opts = {}) {
     this.busy = true;
+    this.nuevoTramo();
     if (state.moral) { opts.moral = true; state.moral = false; }
     // premio del bus fallero: moral alta en los 3 combates siguientes
     else if (state.moralFights > 0) { opts.moral = true; state.moralFights--; }
@@ -1073,6 +1077,63 @@ export default class WorldScene extends Phaser.Scene {
     if (door && door.x === state.x && door.y === state.y) { this.enterBar(); return; }
     this.checkJoseja();
     if (!this.busy) this.checkEvents();
+    if (!this.busy) this.checkRajarse();
+  }
+
+  // ---------- me piro: alguien que te sigue se raja a mitad de camino (docs/rajarse.md) ----------
+
+  // otro trayecto: has hablado, has peleado, has cambiado de zona...
+  nuevoTramo() { nuevoTramo(state.rajarse ||= nuevoRajarse()); }
+
+  // el sitio de alguien en el mapa
+  suSitio(id) {
+    const n = data.npcs.npcs.find((x) => x.id === id && x.kind === 'rival');
+    return n?.spots ? n.spots[state.joseja.spot] : n;
+  }
+
+  checkRajarse() {
+    if (state.mode !== 'noche' || state.final || this.carrying()) return;
+    const R = data.rajarse.reglas, st = (state.rajarse ||= nuevoRajarse());
+    const lejos = (o, d) => Math.max(Math.abs(o.x - state.x), Math.abs(o.y - state.y)) >= d;
+    // aquí no: con alguien al lado, pegado al borde de la zona o encima del sitio de uno de los que te siguen
+    const libre = state.x >= R.borde && state.x < this.world.map.width - R.borde && this.npcs.every((n) => lejos(n, R.lejos))
+      && state.rec.every((id) => { const s = this.suSitio(id); return !s || (s.zone || state.zone) !== state.zone || lejos(s, R.lejos); });
+    const id = pasoRajarse(st, state.rec, data.rajarse, libre);
+    if (id) this.seRaja(id);
+  }
+
+  seRaja(id) {
+    const F = data.rajarse.frases[id], uno = Phaser.Utils.Array.GetRandom, quien = charName(id);
+    this.busy = true;
+    this.stopAnims();
+    this.emote(this.spriteOf(id) || this.player, () => {
+      this.dialog([[quien, uno(F.aviso)]], () => {
+        if (!data.rajarse.juegos[id]) { guardarNoche(); return; } // Javi solo lo dice
+        this.busy = true;
+        const key = `Reto_${id}`;
+        this.scene.launch(key, { noche: true, me: state.me, onEnd: ({ win }) => {
+          this.busy = false;
+          if (!win) this.seBaja(id);
+          guardarNoche();
+          this.refreshHud();
+        } });
+        this.scene.bringToTop(key);
+      }, null, { tramo: true });
+    });
+  }
+
+  // se baja: vuelve a su sitio y se le puede volver a convencer
+  seBaja(id) {
+    const k = state.rec.indexOf(id);
+    if (k < 0) return;
+    state.rec.splice(k, 1);
+    state.trail.splice(k, 1);
+    state.team = state.team.filter((t) => t.id !== id);
+    state.done[id] = false;
+    const f = this.followers[k];
+    if (f) this.smoke(Math.round((f.x - footX(0)) / TILE), Math.round((f.y - footY(0)) / TILE));
+    this.buildFollowers();
+    this.buildNpcs();
   }
 
   update(time, delta) {

@@ -1,4 +1,5 @@
 // Estado de la partida, compartido entre escenas. En la Fase 5 save.js lo guardará en localStorage.
+import { nuevoRajarse } from './rajarse.js';
 import { data } from '../data/index.js';
 import { emit } from './events.js';
 import { newFallaState, newItems } from './falla.js';
@@ -40,6 +41,7 @@ export function resetState(mode = 'noche') {
     minis: {}, // truc y futbolín ya jugados esta noche: { 'truc:rioja': true, futbolin: true }
     moral: false, // moral alta para el siguiente combate
     banter: { steps: 0, used: [] }, // conversaciones al andar: casillas desde la última y las ya dichas
+    rajarse: nuevoRajarse(), // quién se ha rajado o se va a rajar esta noche (systems/rajarse.js)
     falla: newFallaState(), // misiones de la falla (paella y bus)
     items: newItems(), // objetos de combate: { paella, vaso }
     moralFights: 0, // combates que quedan con moral alta (premio del bus)

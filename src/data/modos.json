@@ -31,6 +31,7 @@
       { "id": "maraton", "name": "Media maratón", "record": "min", "unit": "{t}" },
       { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} {n|acierto|aciertos}" }
     ],
+    "rajarse": { "boton": "RAJARSE: 9 retos, uno por colega", "titulo": "RAJARSE", "veces": "{n} {n|ganada|ganadas}", "ninguna": "Sin ganar" },
     "elige": "¿Con quién juegas?",
     "jugar": "JUGAR",
     "ayudaPick": "A: marcar  B: quitar",
