@@ -93,6 +93,7 @@ prohibido = grandes(prohibido, 120)
 
 s = np.zeros((Hh, Ww), np.uint8)
 s[prohibido] = 5; s[grava] = 3; s[muro] = 4; s[acera] = 7; s[piano] = 2; s[box] = 6; s[pista] = 1
+m = s[762:800, 390:1120]; m[m == 5] = 7 # motas sueltas en el bordillo de los boxes: no son un muro
 s[:3] = s[-3:] = 5; s[:, :3] = s[:, -3:] = 5
 Image.fromarray(s * 30).save(P + 'superficies.png', optimize=True)
 

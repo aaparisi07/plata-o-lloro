@@ -34,7 +34,7 @@ export function createTrack(d, sup, w, h) {
   });
   T.curva = kk.map((_, i) => (kk[(i + n - 1) % n] + 2 * kk[i] + kk[(i + 1) % n]) / 4);
   T.control = d.pista.controles.map((c) => { const p = W(c); return { ...p, s: project(T, p.x, p.y).s }; });
-  T.boxes = { entrada: d.pista.boxes.entrada.map(W), cargador: W(d.pista.boxes.cargador), salida: d.pista.boxes.salida.map(W) };
+  T.boxes = { entrada: d.pista.boxes.entrada.map(W), cargador: W(d.pista.boxes.cargador), taller: W(d.pista.boxes.taller), salida: d.pista.boxes.salida.map(W) };
   T.entradaS = project(T, T.boxes.entrada[0].x, T.boxes.entrada[0].y).s;
   return T;
 }
@@ -98,7 +98,7 @@ function perfil(T, c, nivel) {
   for (let r = 0; r < 2; r++) {
     for (let i = n - 1; i >= 0; i--) {
       const ds = T.cum[i + 1] - T.cum[i];
-      v[i] = Math.min(v[i], Math.sqrt(v[(i + 1) % n] ** 2 + 2 * c.freno * 0.62 * ds));
+      v[i] = Math.min(v[i], Math.sqrt(v[(i + 1) % n] ** 2 + 2 * c.freno * T.d.ia.frenada * ds));
     }
   }
   return v;
@@ -110,7 +110,7 @@ function colocar(T, c, x, y, a) {
     x, y, a, dir: a, v: 0, kx: 0, ky: 0, steer: 0, idx: p.i, s: p.s, lat: p.lat, off: p.d, sup: ASFALTO,
     dist: p.s > T.L / 2 ? p.s - T.L : p.s, cp: 0, vuelta: 0, tVuelta: null, vueltas: [], mejor: null, fin: null, penal: 0,
     atasco: 0, fuera: 0, reves: 0, salto: 0, quieto: 0, bat: 1, carga: 0, pit: null, av: null, avs: [], reb: 0, ax: null, ay: 0,
-    latT: p.lat, latHold: 0, aparta: 0, errI: -1, errV: 1, errL: 0, freno_: 0, gas: 0, tope: null, choqueT: 0, frase: {},
+    latT: p.lat, latHold: 0, aparta: 0, emb: null, turbo: 0, flojo: 0, patina: 0, recto: 0, llamada: 0, errI: -1, errV: 1, errL: 0, freno_: 0, gas: 0, tope: null, choqueT: 0, frase: {},
   });
 }
 
@@ -141,7 +141,121 @@ export function startFase(R, fase, orden = R.cars.map((c) => c.id)) {
       c.fraseT = 14 + R.rng() * 60;
     }
   });
+  R.balon = null; R.ppt = null; R.pptT = d.sucesos.pique.desdeS;
+  if (fase === 'carrera') sorteo(R);
   R.sem = fase === 'carrera' ? { t: 0, n: 0, apaga: 1000 + M.luzMs * 5 + entre(R.rng, M.apagaMs), fuera: false } : null;
+}
+
+// ---------- los sucesos de cada uno (docs/karts.md, 4.1; números en carrera.json > sucesos) ----------
+
+// al salir se sortea qué le va a pasar a cada uno y cuándo
+function sorteo(R) {
+  const { rng } = R, S = R.d.sucesos;
+  R.vivos.forEach((c) => {
+    Object.assign(c, { emb: null, embT: 0, nahHecho: false, llamadaT: null, curvaT: null, balonV: 0, balonS: 0, taller: false });
+    if (S.embrague.quien.includes(c.id)) {
+      // o boxes o la grúa, nunca las dos en la misma carrera
+      if (rng() < S.embrague.prob) { c.emb = 'mal'; c.avs = []; }
+    }
+    if (c.id === 'alex') c.llamadaT = entre(rng, S.croacia.cuando);
+    if (c.id === 'juan') c.curvaT = entre(rng, S.porAqui.cuando);
+    if (c.id === 'ra') c.balonS = 0.1 + rng() * 0.6;
+  });
+}
+
+const suceso = (R, clave, c, con = null) => R.ev.push({ k: 'suceso', clave, id: c.id, con: con?.id });
+
+function sucesos(R, c, o, dt) {
+  const { T, rng } = R, S = R.d.sucesos;
+  // Alex: le llaman del curro y se para
+  if (c.llamada > 0) {
+    if (c.v > 2) { o.gas = 0; o.brake = 1; } else { c.v = 0; o.gas = o.brake = o.steer = 0; c.llamada -= dt; }
+  } else if (c.llamadaT !== null && R.t > c.llamadaT && c.sup === ASFALTO && c.v > 40 && !c.pit && !cercaBoxes(T, c)) {
+    c.llamadaT = null; c.llamada = S.croacia.parado; suceso(R, 'croacia', c);
+  }
+  // Juan: en una curva se abre de más
+  if (c.recto > 0) { c.recto -= dt; o.steer *= S.porAqui.volante; } else if (c.curvaT !== null && R.t > c.curvaT && T.curva[c.idx] > S.porAqui.curva && Math.abs(c.steer) > 0.3 && c.v > 40) {
+    c.curvaT = null; c.recto = S.porAqui.s; suceso(R, 'porAqui', c);
+  }
+  // el balonazo: el coche patina
+  if (c.patina > 0) { c.patina -= dt; o.steer = clamp(o.steer * 0.6 + Math.sin(R.t * 17) * S.balonazo.vaiven, -1, 1); }
+  c.turbo = Math.max(0, c.turbo - dt); c.flojo = Math.max(0, c.flojo - dt);
+  // Ra, de rival: una vez por vuelta, al que tenga más cerca
+  if (c.id === 'ra' && !c.player && puedeBalon(R, c) && c.dist > (c.vuelta + c.balonS) * T.L) balonazo(R, c);
+  // el embrague: si no has parado al acabar la primera vuelta, patina y el coche no tira
+  if (c.emb === 'mal' && c.vuelta >= 1 && c.sup !== BOXES) { c.emb = 'roto'; suceso(R, 'embragueRoto', c); }
+}
+
+// ¿a quién le daría Ra ahora? (el más cercano, si está a tiro)
+export function objetivoBalon(R, c) {
+  let q = null, m = R.d.sucesos.balonazo.alcance;
+  for (const b of R.vivos) { const x = Math.hypot(b.x - c.x, b.y - c.y); if (b !== c && b.fin === null && x < m) { m = x; q = b; } }
+  return q;
+}
+export const quedaBalon = (R, c) => R.fase === 'carrera' && c.fin === null && c.balonV <= c.vuelta && !!R.sem?.fuera;
+const puedeBalon = (R, c) => quedaBalon(R, c) && !R.balon && !c.pit && !c.av && c.carga <= 0;
+export function balonazo(R, c) {
+  if (!puedeBalon(R, c)) return false;
+  const b = objetivoBalon(R, c);
+  if (!b) return false;
+  c.balonV = c.vuelta + 1; c.balonS = 0.1 + R.rng() * 0.6;
+  R.balon = { x: c.x, y: c.y, x0: c.x, y0: c.y, t: 0, a: b.id };
+  suceso(R, 'balonazo', c, b);
+  return true;
+}
+function balonPaso(R, dt) {
+  const B = R.balon, b = R.cars.find((c) => c.id === B.a), S = R.d.sucesos.balonazo;
+  B.t += dt / S.vuelo;
+  const k = Math.min(1, B.t);
+  B.x = B.x0 + (b.x - B.x0) * k; B.y = B.y0 + (b.y - B.y0) * k; B.alto = Math.sin(k * Math.PI);
+  if (B.t < 1) return;
+  R.balon = null;
+  b.patina = S.patina; b.v *= S.frena;
+  R.ev.push({ k: 'balonDa', id: b.id });
+}
+
+// Félix: si acaba último la primera vuelta, aparece el primero
+function nah(R, c) {
+  const { T, d } = R, orden = ranking(R);
+  if (c.nahHecho || c.vuelta !== 1 || orden[orden.length - 1] !== c) return;
+  const lider = orden[0];
+  if (lider === c || lider.fin !== null) return;
+  c.nahHecho = true;
+  const dist = Math.min(lider.dist + d.sucesos.nah.ventaja, d.vueltas * T.L - 250), p = puntoEn(T, dist, 0), t = c.tVuelta;
+  const vuelta = Math.max(1, Math.floor(dist / T.L)), s = dist - vuelta * T.L;
+  Object.assign(c, { x: p.x, y: p.y, a: p.a, dir: p.a, v: Math.max(70, lider.v), kx: 0, ky: 0, steer: 0, idx: p.i, s, dist, lat: 0, latS: 0, latT: 0, latHold: 0, atasco: 0, salto: 0, reves: 0, ax: null, tVuelta: t });
+  c.vuelta = vuelta;
+  c.cp = T.control.filter((q) => q.s < s - 20).length;
+  suceso(R, 'nah', c);
+}
+
+// Villa, Cis y Juan: si chocan, piedra, papel o tijera (0, 1, 2). Con el jugador, la carrera se para hasta que elige
+const MANOS = 3;
+export const ganaA = (x, y) => (x === y ? 0 : (x + MANOS - y) % MANOS === 1 ? 1 : -1); // papel (1) gana a piedra (0)...
+function pique(R, A, B) {
+  const S = R.d.sucesos.pique;
+  if (R.fase !== 'carrera' || R.t < R.pptT || A.fin !== null || B.fin !== null || !S.quien.includes(A.id) || !S.quien.includes(B.id)) return;
+  R.pptT = R.t + S.cadaS;
+  if (A.player || B.player) { R.ppt = { yo: A.player ? A : B, el: A.player ? B : A }; R.ev.push({ k: 'ppt', id: R.ppt.yo.id, con: R.ppt.el.id }); return; }
+  let g = 0;
+  while (!g) g = ganaA(Math.floor(R.rng() * MANOS), Math.floor(R.rng() * MANOS));
+  suceso(R, 'pique', A, B);
+  resuelve(R, g > 0 ? A : B, g > 0 ? B : A);
+}
+function resuelve(R, gana, pierde) {
+  const S = R.d.sucesos.pique;
+  gana.turbo = S.turboS; pierde.flojo = S.flojoS;
+  suceso(R, 'piqueGana', gana, pierde);
+}
+// el jugador saca x: devuelve { suya, g } (g: 1 ganas, -1 pierdes, 0 empate y se repite)
+export function sacar(R, x) {
+  const suya = Math.floor(R.rng() * MANOS), g = ganaA(x, suya);
+  return { suya, g };
+}
+export function acabaPpt(R, g) {
+  const { yo, el } = R.ppt;
+  R.ppt = null;
+  resuelve(R, g > 0 ? yo : el, g > 0 ? el : yo);
 }
 
 const di = (R, c, clave, txt = null) => R.ev.push({ k: 'frase', id: c.id, clave, txt });
@@ -149,6 +263,7 @@ const di = (R, c, clave, txt = null) => R.ev.push({ k: 'frase', id: c.id, clave,
 // inp: { left, right, gas, brake } del jugador
 export function step(R, dt, inp = {}) {
   const { d } = R;
+  if (R.ppt) return; // piedra, papel o tijera: la carrera espera
   if (R.sem && !R.sem.fuera) {
     const s = R.sem;
     s.t += dt * 1000;
@@ -165,12 +280,15 @@ export function step(R, dt, inp = {}) {
     const o = c.av || c.carga > 0 ? { steer: 0, gas: 0, brake: 0 }
       : mio ? { steer: (inp.right ? 1 : 0) - (inp.left ? 1 : 0), gas: inp.gas && !inp.brake ? 1 : 0, brake: inp.brake ? 1 : 0 }
         : piloto(R, c, dt);
+    if (R.fase === 'carrera' && c.fin === null) sucesos(R, c, o, dt);
+    if (mio && inp.balon && c.id === 'ra') balonazo(R, c);
     manias(R, c, o, dt);
     mover(R, c, o, dt);
   });
   choques(R);
   R.vivos.forEach((c) => progreso(R, c, dt));
   if (R.grua) gruaPaso(R, dt);
+  if (R.balon) balonPaso(R, dt);
   // los que sueltan una frase al adelantar (Villa)
   if (R.fase === 'carrera') {
     ranking(R).forEach((c, i) => {
@@ -207,9 +325,12 @@ function mover(R, c, o, dt) {
   c.agarre = f;
   let max = c.velMax * f * (1 + c.reb);
   if (c.bat <= 0) max *= c.M.sinBateria;
+  if (c.emb === 'roto') max *= d.sucesos.embrague.roto;
+  if (c.turbo > 0) max *= d.sucesos.pique.turbo; else if (c.flojo > 0) max *= d.sucesos.pique.flojo;
   if (c.tope != null) max = Math.min(max, c.tope);
-  if (!c.player) max *= c.nivel * (c.goma || 1);
+  if (!c.player) max *= c.nivel * (c.goma || 1) * (R.fase === 'carrera' && c.M.despierta && c.vuelta < 1 ? c.M.despierta : 1); // Félix, a su ritmo hasta que se despierta
   let ac = c.acel;
+  if (c.turbo > 0) ac *= 2.2;
   if (c.M.salidaS && R.fase === 'carrera' && R.t < c.M.salidaS) ac *= c.M.salidaAcel;
   c.frenando = o.brake && c.v > 5;
   if (o.brake) c.v = c.v > 3 ? c.v - c.freno * o.brake * dt : Math.max(-F.marchaAtras, c.v - 60 * dt);
@@ -220,7 +341,7 @@ function mover(R, c, o, dt) {
   // volante: despacio lo limita el radio de giro; deprisa, el agarre
   c.steer += clamp(o.steer - c.steer, -dt * 7, dt * 7);
   const av = Math.abs(c.v);
-  const lat = c.lateral * (c.frenando ? c.M.lateralFrenando || 1 : 1) * (0.55 + 0.45 * f);
+  const lat = c.lateral * (c.frenando ? c.M.lateralFrenando || 1 : 1) * (0.55 + 0.45 * f) * (c.patina > 0 ? d.sucesos.balonazo.agarre : 1);
   const torcido = wrapA(T.dir[c.idx] - c.a), ayuda = c.player && !c.fin && c.v > 30 && f > 0.7;
   // ayudas del jugador: girando no se cruza el coche más de la cuenta
   const suave = ayuda && Math.abs(torcido) > F.cruzado && Math.sign(c.steer) !== Math.sign(torcido) ? 0.3 : 1;
@@ -277,6 +398,7 @@ function choques(R) {
     for (let j = i + 1; j < V.length; j++) {
       const A = V[i], B = V[j], h = solape(A, B);
       if (!h) continue;
+      const antes = Math.max(A.choqueT, B.choqueT);
       const fijo = (c) => c.av || c.carga > 0;
       const mA = fijo(A) ? 60 : A.masa, mB = fijo(B) ? 60 : B.masa;
       const kA = mB / (mA + mB), kB = 1 - kA;
@@ -295,6 +417,7 @@ function choques(R) {
       // el que da por detrás pierde velocidad y el de delante gana un poco
       A.v = Math.max(0, A.v - Math.abs(va) / Math.max(1, Math.abs(A.v)) * cierra * kA * 0.7);
       if (vb > 0) B.v += cierra * kB * 0.25; else B.v = Math.max(-20, B.v - cierra * kB * 0.4 * Math.sign(B.v));
+      if (cierra > d.sucesos.pique.golpe && antes <= 0) pique(R, A, B);
       if (cierra > 22 && A.choqueT <= 0 && B.choqueT <= 0) { A.choqueT = B.choqueT = 0.6; R.ev.push({ k: 'choque', id: A.id, con: B.id, f: cierra }); }
     }
   }
@@ -312,7 +435,8 @@ function progreso(R, c, dt) {
   c.dist += ds;
   // controles en orden: si te saltas uno, no cuenta
   const N = T.control.length, sig = T.control[c.cp];
-  if (c.dist > 0 && sig && (c.x - sig.x) ** 2 + (c.y - sig.y) ** 2 < (d.pista.radioControl * T.E) ** 2) c.cp++;
+  // (por la calle de boxes se pasa más lejos del control, y también vale)
+  if (c.dist > 0 && sig && (c.x - sig.x) ** 2 + (c.y - sig.y) ** 2 < (d.pista.radioControl * (c.sup === BOXES ? 1.8 : 1) * T.E) ** 2) c.cp++;
   const enVuelta = c.dist - c.vuelta * T.L;
   if (sig && c.dist > 0 && c.cp < N && enVuelta > T.control[c.cp].s + 90) {
     c.salto += dt;
@@ -326,9 +450,10 @@ function progreso(R, c, dt) {
     if (R.fase === 'carrera' && c.vuelta >= d.vueltas && c.fin === null) c.fin = R.t + c.penal;
     if (R.fase !== 'carrera' && c.fin === null && c.vuelta >= 1) c.fin = t;
     if (c.player) R.ev.push({ k: 'vuelta', n: c.vuelta, t });
+    if (R.fase === 'carrera' && c.id === 'felix' && c.fin === null) nah(R, c);
   }
   // atascado, perdido por el campo o al revés
-  if (c.av || c.carga > 0) { c.atasco = 0; return; }
+  if (c.av || c.carga > 0 || c.llamada > 0) { c.atasco = 0; return; }
   const quiere = c.player && !c.fin ? c.gas || c.v < -5 : true;
   if (c.ax == null || Math.hypot(c.x - c.ax, c.y - c.ay) > 22) { c.ax = c.x; c.ay = c.y; c.atasco = 0; } else if (quiere) c.atasco += dt;
   c.fuera = c.off > 75 * T.E && c.sup !== BOXES ? c.fuera + dt : 0;
@@ -363,6 +488,11 @@ function manias(R, c, o, dt) {
     }
   }
   c.reb += clamp(reb - c.reb, -dt * 0.12, dt * 0.12);
+  // para que sea fácil parar: el coche del jugador frena solo al llegar a su sitio en los boxes
+  if (c.player) {
+    const q = c.carga <= 0 && c.sup === BOXES && c.fin === null ? paradaDe(R, c) : null, ds = q ? c.x - q.x : 0; // la calle va hacia la izquierda
+    c.tope = q && ds > -10 && ds < 170 ? 28 + Math.max(0, ds) * 0.6 : null;
+  }
   // la batería de Cis: se carga parándose en el punto de carga
   if (M.vueltas) {
     if (c.carga > 0) {
@@ -376,6 +506,13 @@ function manias(R, c, o, dt) {
     }
   }
   if (R.fase !== 'carrera' || c.fin) return;
+  // Alvarito y Gregor: cambio de embrague en el taller del pit lane
+  if (c.taller) {
+    c.carga -= dt; c.v = 0;
+    if (c.carga <= 0) { c.taller = false; c.emb = null; suceso(R, 'embragueListo', c); }
+  } else if (c.emb && c.sup === BOXES && Math.hypot(c.x - T.boxes.taller.x, c.y - T.boxes.taller.y) < 34 && Math.abs(c.v) < 50) {
+    c.taller = true; c.carga = R.d.sucesos.embrague.parado; c.v = 0; suceso(R, 'embragueCambia', c);
+  }
   // Joseja: el crío
   if (M.frenaCada) {
     c.freno_ -= dt;
@@ -405,6 +542,9 @@ function manias(R, c, o, dt) {
   // la frase de los que no hacen nada raro
   if (R.t > c.fraseT) { c.fraseT = R.t + 45 + rng() * 40; if (['felix', 'juan', 'alex'].includes(c.id)) di(R, c, 'mania'); }
 }
+
+// dónde tiene que parar en los boxes, si le hace falta: el taller (embrague) o el cargador (batería)
+export const paradaDe = (R, c) => (R.fase !== 'carrera' ? null : c.emb && c.dist > 0 ? R.T.boxes.taller : c.M.paraIA && c.bat < c.M.paraIA ? R.T.boxes.cargador : null);
 
 const cercaBoxes = (T, c) => c.s > T.entradaS - 200 || c.s < 200;
 
@@ -449,6 +589,7 @@ function piloto(R, c, dt) {
   const { T, d, rng } = R, I = d.ia, F = d.fisica;
   if (R.fase === 'carrera' && R.t < c.reac) return { steer: 0, gas: 0, brake: 0 };
   if (c.pit) return boxes(R, c);
+  if (c.emb && !c.fin && c.s > T.entradaS - 260 && c.s < T.entradaS && c.dist > 0 && c.dist < (d.vueltas - 0.05) * T.L && (c.emb === 'mal' || c.vuelta < d.vueltas - 1)) { c.pit = { i: 0, fase: 'entrada' }; return boxes(R, c); }
   if (c.M.paraIA && R.fase === 'carrera' && !c.fin && c.bat < c.M.paraIA && c.s > T.entradaS - 260 && c.s < T.entradaS && c.dist < (d.vueltas - 1) * T.L) { c.pit = { i: 0, fase: 'entrada' }; return boxes(R, c); }
   const seg = T.L / T.n;
   const mira = I.mirar + I.mirarVel * Math.max(0, c.v);
@@ -502,18 +643,22 @@ function hacia(c, x, y, vT) {
   return { steer: clamp(err * 3.2, -1, 1), gas: c.v < vT ? 1 : 0, brake: c.v > vT + 7 ? clamp((c.v - vT) / 25, 0.3, 1) : 0 };
 }
 
-// Cis entra en boxes, para en el cargador y sale
+// Cis entra en boxes, para en el cargador y sale; Alvarito y Gregor, en el taller
 export function boxes(R, c) {
-  const { T } = R, B = T.boxes, P = c.pit;
-  const pts = P.fase === 'entrada' ? [...B.entrada, B.cargador] : B.salida;
+  const { T } = R, B = T.boxes, P = c.pit, V = R.d.ia.boxes;
+  P.que ||= c.emb ? 'taller' : 'cargador';
+  const pts = P.fase === 'entrada' ? [...B.entrada, B[P.que]] : B.salida;
   const q = pts[P.i], ds = Math.hypot(q.x - c.x, q.y - c.y);
   const ultimo = P.i === pts.length - 1;
+  // hay cola: se espera detrás del que está parado
+  const co = Math.cos(c.a), si = Math.sin(c.a), hueco = 64 + c.v ** 2 / 200;
+  if (c.sup === BOXES && R.vivos.some((b) => { const f = (b.x - c.x) * co + (b.y - c.y) * si; return b !== c && f > 0 && f < hueco && Math.abs(-(b.x - c.x) * si + (b.y - c.y) * co) < 20 && b.v < 8; })) { c.atasco = 0; c.ax = null; return { steer: 0, gas: 0, brake: c.v > 4 ? 1 : 0 }; }
   if (P.fase === 'entrada' && ultimo) {
-    if (c.bat > 0.97) { P.fase = 'salida'; P.i = 0; c.latS = c.lat; return { steer: 0, gas: 1, brake: 0 }; }
-    return hacia(c, q.x, q.y, Math.min(80, Math.sqrt(Math.max(0, 2 * 60 * (ds - 6)))) + 8);
+    if (P.que === 'taller' ? !c.emb : c.bat > 0.97) { P.fase = 'salida'; P.i = 0; c.latS = c.lat; return { steer: 0, gas: 1, brake: 0 }; }
+    return hacia(c, q.x, q.y, Math.min(V, Math.sqrt(Math.max(0, 2 * 60 * (ds - 6)))) + 8);
   }
   if (ds < 34) { if (ultimo) { c.pit = null; c.latS = c.lat; } else P.i++; }
-  return hacia(c, q.x, q.y, 80);
+  return hacia(c, q.x, q.y, V);
 }
 
 // ---------- resultados ----------
@@ -534,9 +679,10 @@ export function acabar(R, max = 150) {
 }
 
 // la parrilla: tu vuelta y la de cada rival, con un poco de suerte. Devuelve [{ id, t }] del primero al último
+// (sin clasificación —mio null—, sales el último)
 export function clasificar(R, mio) {
   const S = R.d.sesion;
-  return R.cars.map((c) => ({ id: c.id, t: c.player ? mio : vueltaSola(R.T, c.id, c.nivel, R.rng) * entre(R.rng, S.suerte) })).sort((a, b) => a.t - b.t);
+  return R.cars.map((c) => ({ id: c.id, t: c.player ? mio ?? Infinity : vueltaSola(R.T, c.id, c.nivel, R.rng) * entre(R.rng, S.suerte) })).sort((a, b) => a.t - b.t);
 }
 
 // el tiempo de clasificación de un rival: su propia IA dando una vuelta sola

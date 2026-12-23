@@ -1,10 +1,11 @@
 // Simulador del Gran Premi de Marxalenes: la misma lógica que el juego (src/systems/carrera.js), sin pintar nada.
 //   npm run sim:carrera -- [carreras]            un jugador torpe, uno normal y uno bueno contra 5 rivales al azar
 //   npm run sim:carrera -- 60 coches normal    lo mismo solo con el normal, y el puesto medio de cada coche
+//   npm run sim:carrera -- 60 salta normal     saltándose la clasificación (sale el 6º)
 //   npm run sim:carrera -- vueltas               vuelta rápida de cada coche con la IA, y si se atasca en algún sitio
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { createTrack, createSession, startFase, step, ranking, acabar, vueltaSola, clasificar, solidoEn, boxes } from '../src/systems/carrera.js';
+import { createTrack, createSession, startFase, step, ranking, acabar, vueltaSola, clasificar, solidoEn, boxes, sacar, acabaPpt } from '../src/systems/carrera.js';
 
 const d = JSON.parse(readFileSync(new URL('../src/data/carrera.json', import.meta.url)));
 const png = PNG.sync.read(readFileSync(new URL('../public/assets/minis/carrera/superficies.png', import.meta.url)));
@@ -22,6 +23,7 @@ const JUGADOR = {
   bueno: { reflejo: 0.1, error: 4, frena: 1.02, levanta: 0.01, despiste: 0.01, mira: 0.3, zona: 0.07 },
 };
 function mano(R, c, q, dt) {
+  if (R.ppt) { const { g } = sacar(R, Math.floor(Math.random() * 3)); if (g) acabaPpt(R, g); return {}; }
   const p = manoCis(R, q);
   if (p) return p;
   const m = c.mano || (c.mano = { t: 0, err: 0, inp: {}, cola: [], desp: 0 });
@@ -51,14 +53,15 @@ function mano(R, c, q, dt) {
     m.cola.push({ at: R.t + q.reflejo, inp: { left: e < -q.zona, right: e > q.zona, gas: c.v < v && Math.random() > q.levanta, brake: c.v > v + 14 } });
   }
   while (m.cola.length && m.cola[0].at <= R.t) m.inp = m.cola.shift().inp;
+  if (c.id === 'ra') m.inp.balon = Math.random() < 0.01;
   return m.desp > 0 ? { ...m.inp, brake: false } : m.inp;
 }
-const DT = 1 / 60;
+const DT = 1 / 60, SALTA = process.argv.includes('salta');
 // con el eléctrico, el normal y el bueno paran a cargar cuando toca
 function manoCis(R, q) {
   const c = R.player;
-  if (!c.M.paraIA || q === JUGADOR.torpe || R.fase !== 'carrera') return null;
-  if (!c.pit && c.bat < c.M.paraIA && c.s > T.entradaS - 260 && c.s < T.entradaS && c.dist < (d.vueltas - 1) * T.L) c.pit = { i: 0, fase: 'entrada' };
+  if (!(c.M.paraIA || c.emb || c.pit) || (q === JUGADOR.torpe && !c.emb && !c.pit) || R.fase !== 'carrera') return null;
+  if (!c.pit && (c.emb || c.bat < c.M.paraIA) && c.dist > 0 && c.s > T.entradaS - 260 && c.s < T.entradaS && c.dist < (d.vueltas - 1) * T.L) c.pit = { i: 0, fase: 'entrada' };
   if (!c.pit) return null;
   const o = boxes(R, c);
   return { left: o.steer < -0.4, right: o.steer > 0.4, gas: o.gas > 0, brake: o.brake > 0 };
@@ -71,15 +74,15 @@ const mezcla = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0
 function carrera(tipo, yo) {
   const q = JUGADOR[tipo], otros = mezcla(ids.filter((k) => k !== yo)).slice(0, d.rivales);
   const R = createSession(T, [yo, ...otros], { me: yo });
-  startFase(R, 'clasificacion'); fase(R, q);
-  const mio = R.player.fin;
+  if (!SALTA) { startFase(R, 'clasificacion'); fase(R, q); }
+  const mio = SALTA ? null : R.player.fin;
   const t = clasificar(R, mio);
   const sale = t.findIndex((x) => x.id === yo) + 1;
   R.cars.forEach((c) => { c.rescates = 0; c.mano = null; });
   startFase(R, 'carrera', t.map((x) => x.id)); R.player.mano = null;
   const ev = {};
   const st = step; // cuenta de paso lo que pasa
-  while (R.player.fin === null && R.t < 500) { st(R, DT, mano(R, R.player, q, DT)); R.ev.forEach((e) => { ev[e.k] = (ev[e.k] || 0) + 1; }); R.ev = []; }
+  while (R.player.fin === null && R.t < 500) { st(R, DT, mano(R, R.player, q, DT)); R.ev.forEach((e) => { const k = e.k === 'suceso' ? e.clave : e.k; ev[k] = (ev[k] || 0) + 1; }); R.ev = []; }
   const res = R.player.rescates, resIA = R.cars.reduce((s, c) => s + (c.player ? 0 : c.rescates), 0);
   const llega = acabar(R).findIndex((c) => c.player) + 1;
   return { quali: mio, sale, llega, t: R.player.fin, mejor: R.player.mejor, res, resIA, ev, orden: ranking(R).map((c) => c.id) };
@@ -98,6 +101,7 @@ if (arg === 'vueltas') {
     const r = Array.from({ length: N }, (_, i) => carrera(tipo, ids[i % ids.length]));
     const top = r.filter((x) => x.llega <= 3).length / N, gana = r.filter((x) => x.llega === 1).length / N;
     console.log(`${tipo.padEnd(7)} podio ${Math.round(top * 100)} %  gana ${Math.round(gana * 100)} %  puesto medio ${media(r.map((x) => x.llega)).toFixed(1)}  sale ${media(r.map((x) => x.sale)).toFixed(1)}  mejor vuelta ${media(r.map((x) => x.mejor)).toFixed(1)} s  carrera ${media(r.map((x) => x.t)).toFixed(0)} s  rescates ${media(r.map((x) => x.res)).toFixed(2)} (rivales ${media(r.map((x) => x.resIA)).toFixed(2)})  choques ${media(r.map((x) => x.ev.choque || 0)).toFixed(0)}`);
+    if (process.argv[3]) { const ks = [...new Set(r.flatMap((x) => Object.keys(x.ev)))].filter((k) => !['choque', 'frase', 'luz', 'ya', 'linea', 'vuelta'].includes(k)); console.log('   por carrera:', ks.map((k) => `${k} ${media(r.map((x) => x.ev[k] || 0)).toFixed(2)}`).join('  ')); }
     if (process.argv[3] === 'coches') for (const id of ids) { const m = r.filter((_, i) => ids[i % ids.length] === id); console.log('   tú con', id.padEnd(9), 'puesto', media(m.map((x) => x.llega)).toFixed(1), ' de rival', media(r.filter((x, i) => ids[i % ids.length] !== id && x.orden.includes(id)).map((x) => x.orden.indexOf(id) + 1)).toFixed(1)); }
   }
 }
