@@ -10,7 +10,9 @@ const SAVE = { v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalene
 
 async function open() {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices['iPhone 13'] });
+  // MOVIL=360: un Android de 360 × 740 en vez del iPhone 13 (para mirar los textos y las pantallas a 360 px)
+  const dev = process.env.MOVIL === '360' ? { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent } : devices['iPhone 13'];
+  const ctx = await b.newContext({ ...dev });
   const p = await ctx.newPage();
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
