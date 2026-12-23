@@ -1,0 +1,107 @@
+// Pruebas de los bloqueos de la noche en un iPhone 13 simulado: npm run prueba:bloqueos
+//   solo=5        solo las pruebas cuyo nombre empieza por "5"
+//   url=http://…  contra una versión ya servida (si no, compila la de ahora)
+import assert from 'node:assert/strict';
+import { abrir, cerrar, args } from './navegador.mjs';
+
+const { page, fin } = await abrir();
+const espera = (ms) => page.waitForTimeout(ms);
+const A = async (n = 1, ms = 480) => { for (let i = 0; i < n; i++) { await page.keyboard.press('Enter'); await espera(ms); } };
+const B = async (ms = 480) => { await page.keyboard.press('Escape'); await espera(ms); };
+const tecla = async (k, ms = 80) => { await page.keyboard.press(k, { delay: 40 }); await espera(ms); };
+// ejecuta algo con la escena: esc('Battle', 's => s.mode')
+const esc = (k, f, arg) => page.evaluate(`(${f})(__game.scene.getScene('${k}'), ${JSON.stringify(arg ?? null)})`);
+const activa = (k) => page.evaluate((x) => __game.scene.isActive(x), k);
+const hasta = (f, ms = 8000, arg) => page.waitForFunction(f, arg, { timeout: ms });
+const estado = () => page.evaluate(() => JSON.parse(JSON.stringify(__state)));
+const guardada = () => page.evaluate(() => JSON.parse(localStorage.getItem('plata-o-lloro:noche'))?.state || null);
+// tocar la pantalla en un punto del juego (320 de ancho)
+async function toca(x, y) {
+  const r = await page.evaluate(() => { const b = document.querySelector('#game canvas').getBoundingClientRect(); return { x: b.left, y: b.top, k: b.width / 320 }; });
+  await page.touchscreen.tap(r.x + x * r.k, r.y + y * r.k);
+  await espera(120);
+}
+// una escena suelta; lo que devuelve al acabar queda en __out, y si se sale a mitad, __salio
+async function escena(k, params) {
+  await page.evaluate(([key, p]) => {
+    const g = __game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key));
+    window.__out = null; window.__salio = false;
+    g.scene.start(key, { ...p, onEnd: (o) => { window.__out = o || true; }, onExit: () => { window.__salio = true; } });
+  }, [k, params]);
+  await hasta((x) => __game.scene.isActive(x), 15000, k);
+  await espera(600);
+}
+// una noche en el mapa, con lo que haga falta cambiado en el estado
+async function noche(me, cambios = {}, rec = []) {
+  await page.evaluate(([id, c, r]) => {
+    localStorage.removeItem('plata-o-lloro:noche');
+    const g = __game;
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key));
+    __reset('noche'); __startAs(id);
+    r.forEach((x) => { __state.rec.push(x); __state.team.push({ id: x, hp: 100 }); __state.done[x] = true; });
+    Object.assign(__state, c);
+    __state.trail = r.map(() => ({ x: __state.x, y: __state.y, dir: 'down' }));
+    g.scene.start('World', {});
+  }, [me, cambios, rec]);
+  await hasta(() => __game.scene.isActive('World') && !!__game.scene.getScene('World').player);
+  await espera(700);
+}
+const recarga = async () => { await page.reload(); await hasta(() => window.__game?.scene.isActive('Title'), 40000); };
+const cierraDialogos = async () => { for (let i = 0; i < 30 && await activa('Dialog'); i++) await A(1, 450); };
+
+const pruebas = {
+  // 5 ------------------------------------------------------------------
+  async '5 Rondas: mover la marca nunca deja la apuesta sin confirmar'() {
+    for (const me of ['ra', 'alex', 'gregor']) {
+      await escena('Rondas', { chars: [me, 'juan', 'villa'] });
+      let apuestas = 0;
+      for (let k = 0; k < 160 && apuestas < 3; k++) {
+        const s = await esc('Rondas', 's => ({ kind: s.phase === "play" && s.opts && s.opts.seat === 0 && s.betsVisible() ? s.opts.kind : s.phase === "summary" || s.phase === "play" && s.bubbles.blocking ? "a" : null, bid: s.g.deal.bids[0], no: s.g.dealNo })');
+        if (s.kind === 'bid') {
+          await espera(450);
+          await tecla('ArrowRight'); // la marca se mueve…
+          for (let j = 0; j < 3; j++) { await A(1, 450); if (await esc('Rondas', 's => s.g.deal.bids[0]') !== null) break; }
+          assert.notEqual(await esc('Rondas', 's => s.g.deal.bids[0]'), null, `${me}: la apuesta no se confirma`);
+          apuestas++;
+        } else if (s.kind) await A(1, 200); else await espera(150);
+        if (await esc('Rondas', 's => s.phase') === 'sim') break;
+      }
+      assert(apuestas > 0, `${me}: no le ha tocado apostar`);
+    }
+  },
+  async '5 Rondas: tocar un número apuesta ese número'() {
+    await escena('Rondas', { chars: ['gregor', 'juan', 'villa'] });
+    for (let k = 0; k < 60; k++) {
+      if (await esc('Rondas', 's => !!(s.opts && s.opts.seat === 0 && s.opts.kind === "bid" && s.betsVisible())')) break;
+      await espera(200);
+    }
+    await espera(500);
+    // la marca, en otro número; y se toca uno que se pueda decir
+    const q = await esc('Rondas', `s => {
+      const vals = s.opts.values, i = vals.findIndex((v, k) => v.enabled && k !== s.sel);
+      const x0 = 4 + Math.max(1, s.g.deal.cards[0].length) * 37 + 4, room = 316 - x0, bw = Math.min(18, Math.floor((room + 4) / vals.length) - 4);
+      return { n: vals[i].n, x: x0 + i * (bw + 4) + bw / 2, y: s.L.handY + 24 + 8, marca: vals[s.sel].n };
+    }`);
+    await toca(q.x, q.y);
+    await espera(200);
+    assert.equal(await esc('Rondas', 's => s.g.deal.bids[0]'), q.n, `se tocó el ${q.n} con la marca en el ${q.marca}`);
+  },
+};
+
+let mal = 0;
+for (const [n, f] of Object.entries(pruebas)) {
+  if (args.solo && !String(args.solo).split(',').some((x) => n.split(' ')[0] === x)) continue;
+  const antes = fin.errores.length;
+  try {
+    await f();
+    assert.equal(fin.errores.length, antes, `errores: ${fin.errores.slice(antes).join(' | ')}`);
+    console.log(`bien  ${n}`);
+  } catch (e) { mal++; console.log(`MAL   ${n}\n      ${String(e.message).split('\n')[0]}`); }
+  await page.evaluate(() => localStorage.clear());
+  await recarga();
+}
+await cerrar();
+console.log(mal ? `\n${mal} mal` : '\nTodo bien');
+process.exitCode = mal ? 1 : 0;
+void [B, estado, guardada, noche, cierraDialogos];

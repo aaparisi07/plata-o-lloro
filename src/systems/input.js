@@ -2,6 +2,7 @@
 // Teclado: flechas/WASD, Enter/Espacio/Z = A, Esc/X/Retroceso = B.
 // Las pulsaciones (a, b, dir) duran un fotograma: main.js llama a endFrame() tras cada paso del juego.
 import { initAudio } from './sfx.js';
+import { W, H } from './dialog.js';
 
 const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -17,6 +18,9 @@ let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
 let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
+let tapAt = null; // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho)
+let pressEsc = false; // Esc: además de B, abre la pausa en los minijuegos en los que B hace otra cosa
+
 let diag = false; // cruceta en 8 direcciones (Aparcar el i20: girar y dar marcha atrás a la vez)
 
 export const input = {
@@ -28,12 +32,17 @@ export const input = {
   get holdA() { return holdA; },
   get holdB() { return holdB; },
   get aTap() { return tapA; },
+  get esc() { return pressEsc; },
+  // el toque de este fotograma, { x, y }, o null
+  get tap() { return tapAt; },
+  // ¿se ha tocado dentro de este rectángulo?
+  tocado(x, y, w, h) { return !!tapAt && tapAt.x >= x && tapAt.x <= x + w && tapAt.y >= y && tapAt.y <= y + h; },
   get dragY() { return dragY; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
-  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; dragY = 0; },
+  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; dragY = 0; },
   // gasta la pulsación de este fotograma para que no la reciba otra escena
-  consume() { pressA = false; pressB = false; pressDir = null; tapA = false; },
+  consume() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; },
 };
 
 export function setupInput(gameEl) {
@@ -44,7 +53,7 @@ export function setupInput(gameEl) {
     const k = KEYS[e.code];
     if (k) { held[k] = true; if (!e.repeat) pressDir = k; e.preventDefault(); }
     if (A_KEYS.includes(e.code)) { if (!e.repeat) pressA = true; holdA = true; e.preventDefault(); }
-    if (B_KEYS.includes(e.code)) { if (!e.repeat) pressB = true; holdB = true; e.preventDefault(); }
+    if (B_KEYS.includes(e.code)) { if (!e.repeat) { pressB = true; if (e.code === 'Escape') pressEsc = true; } holdB = true; e.preventDefault(); }
     initAudio();
   });
   addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) held[k] = false; if (A_KEYS.includes(e.code)) holdA = false; if (B_KEYS.includes(e.code)) holdB = false; });
@@ -116,7 +125,11 @@ export function setupInput(gameEl) {
   const aBtn = document.querySelector('.ab [data-k=a]');
   // y arrastrar el dedo por la pantalla se apunta en dragY (fracción del alto de la pantalla)
   const lastY = new Map();
-  gameEl.addEventListener('pointerdown', (e) => { screenIds.add(e.pointerId); lastY.set(e.pointerId, e.clientY); pressA = true; holdA = true; tapA = true; initAudio(); });
+  const punto = (e) => {
+    const r = (gameEl.querySelector('canvas') || gameEl).getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * W) / (r.width || 1), y: ((e.clientY - r.top) * H) / (r.height || 1) };
+  };
+  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); lastY.set(e.pointerId, e.clientY); pressA = true; holdA = true; tapA = true; initAudio(); });
   addEventListener('pointermove', (e) => {
     if (!lastY.has(e.pointerId)) return;
     const h = gameEl.getBoundingClientRect().height || 1;

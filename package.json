@@ -13,6 +13,7 @@
     "sim": "node scripts/simulate.mjs",
     "sim:futbolin": "node scripts/sim_futbolin.mjs",
     "sim:carrera": "node scripts/sim_carrera.mjs",
+    "prueba:bloqueos": "node scripts/prueba_bloqueos.mjs",
     "prueba:truc": "node scripts/prueba_truc.mjs",
     "revisar:mapa": "node scripts/revisar_mapa.mjs",
     "revisar:sprites": "node scripts/revisar_sprites.mjs",

@@ -240,6 +240,7 @@ export default class RondasScene extends Phaser.Scene {
     const title = this.text(x0, L.handY, '', COLORS.soft).setWordWrapWidth(room, true);
     title.setText(title.getWrappedText(d.frente ? U.bidFrente : U.bidTitle).slice(0, 2).join('\n'));
     const y = L.handY + 24;
+    this.bidRects = vals.map((v, k) => ({ x: x0 + k * (bw + 4) - 2, y: y - 6, w: bw + 4, h: 30 }));
     vals.forEach((v, k) => {
       const x = x0 + k * (bw + 4);
       const on = k === this.sel;
@@ -396,6 +397,17 @@ export default class RondasScene extends Phaser.Scene {
     this.afterMove();
   }
 
+  // la marca solo pasa por lo que se puede elegir: con ella puesta, A siempre vale
+  mueve(list, paso) {
+    const n = list.length;
+    let k = this.sel;
+    do k = (k + paso + n) % n; while (!list[k].enabled && k !== this.sel);
+    if (k === this.sel) { sfx.bump(); return; }
+    this.sel = k;
+    sfx.cursor();
+    this.redraw();
+  }
+
   blocked(reason) {
     sfx.bump();
     this.mySay(reason || maniaOf(this.g, 0).line || this.U.noVale);
@@ -492,8 +504,14 @@ export default class RondasScene extends Phaser.Scene {
       if (!this.betsVisible()) return;
       if (this.turnAt !== this.shownAt) { this.shownAt = this.turnAt; this.redraw(); } // salen ahora (Gregor, o tras el globo del anterior)
       const vals = g.deal.frente ? [...o.values].reverse() : o.values;
-      if (d === 'left' || d === 'up') { this.sel = (this.sel + vals.length - 1) % vals.length; sfx.cursor(); this.redraw(); }
-      if (d === 'right' || d === 'down') { this.sel = (this.sel + 1) % vals.length; sfx.cursor(); this.redraw(); }
+      if (d) this.mueve(vals, d === 'left' || d === 'up' ? -1 : 1);
+      // tocar un número es decir ese número; tocar en otro sitio no confirma nada
+      if (input.aTap) {
+        const k = (this.bidRects || []).findIndex((r) => input.tocado(r.x, r.y, r.w, r.h));
+        if (k < 0) return;
+        if (!vals[k].enabled && !o.random) { this.blocked(vals[k].reason); return; }
+        this.sel = k;
+      }
       if (input.a) {
         if (o.random) { this.playerAct({ type: 'bid', random: true }); return; }
         const v = vals[this.sel];
@@ -504,8 +522,13 @@ export default class RondasScene extends Phaser.Scene {
     }
     const n = o.cards.length;
     if (!o.random) {
-      if (d === 'left') { this.sel = (this.sel + n - 1) % n; sfx.cursor(); this.redraw(); }
-      if (d === 'right') { this.sel = (this.sel + 1) % n; sfx.cursor(); this.redraw(); }
+      if (d === 'left' || d === 'right') this.mueve(o.cards, d === 'left' ? -1 : 1);
+    }
+    // tocar una carta es echar esa carta
+    if (input.aTap) {
+      const k = o.cards.findIndex((_, i) => input.tocado(3 + i * 37, this.L.handY - 6, 36, 54));
+      if (k < 0) return;
+      this.sel = k;
     }
     if (input.a) {
       if (o.random) { this.playerAct({ type: 'card', random: true }); return; }
