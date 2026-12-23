@@ -25,3 +25,13 @@ public/assets/: sprites/personajes32/, espaldas/, entrenadores/, ui/kit/, ui/emo
 - Un tema por escena: título/selección → titulo; mapa → marxalenes (bares, falla, cedro) o ruta (chalet); con Javi suelto en tu zona o yendo al bar del final → team_visto; combates → combate_entrenador, y combate_lider contra Alex, Javi y Alvarito; ganar → victoria hasta cerrar la caja; Las Rondas, truc, futbolín y estanco → centro; final bueno → crema; los otros finales → jingle_derrota.
 - Efectos de sfx/ en cursor, elegir, choque (como mucho uno cada 250 ms), golpe/golpe_eficaz, encuentro, exclamación, puerta…; fanfarria → jingle_medalla.
 - Volumen: en el móvil, el altavoz de la barra de estado (pestaña a la derecha de ÁLBUM): A para cambiar, ◀ ▶ el volumen. Se guarda en localStorage (`pol-volumen`). En iPhone suena tras el primer toque (Phaser desbloquea el audio y se vuelve a poner el tema).
+
+## Minijuegos (public/assets/minis/, data/graficos.json)
+- `systems/minigfx.js`: `loadMini(scene, grupos…)` carga los dibujos en el `preload` de cada escena, `hiRes(scene)` amplía el lienzo para que se vean nítidos, `pic`/`fitPic`/`fondo` los colocan y `Capa` hace los fondos que se repiten con parallax.
+- Tamaños, escalas, velocidades y posiciones, en `data/graficos.json` (una sección por minijuego). Los niveles del i20 (hueco, coches, obstáculos y salida) también están ahí.
+- Todo tiene que caber con la pantalla del móvil (320×378 en un iPhone 13) y con la del ordenador (320×240).
+- Los karts se siguen pudiendo abrir con la escena `Kart`, pero no salen en el menú MINIJUEGOS (fase5.md, 5.2).
+
+## Eficacias en los combates
+- El orden de los 3 ataques se baraja en cada combate (`b.order` en `systems/battle.js`).
+- Al pegar con un ataque, queda marcado ▲ = ▼ contra ese rival. Se guarda en `systems/save.js` (`eff`), también de una noche a otra.
