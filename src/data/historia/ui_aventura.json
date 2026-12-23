@@ -1153,6 +1153,16 @@
       "gana": "Medalla Metxa. Y ahora sí, ¿un piti y nos vamos?",
       "pierde": "Te ha pillado la traca, compañero. Vuelve cuando se te pase el pitido.",
       "despues": "Esto en Fallas es así: mucho ruido y luego buñuelos. ¿Un piti?"
+    },
+    "fallero_marx": {
+      "reto": "¡Eh, tú! Llevo desde las seis de la mañana montando la carpa. O me ganas o me ayudas a cargar mesas.",
+      "gana": "Hala, a las mesas no me ayudas, pero el combate me lo has ganado.",
+      "despues": "La mascletà es a las dos en punto. Si llegas tarde, te comes el humo."
+    },
+    "fallera_marx": {
+      "reto": "¡Que no se me arrugue el traje! Un combate rapidito antes de la ofrenda.",
+      "gana": "Mira, tú a la ofrenda no vienes, que me dejas sin flores.",
+      "despues": "Alvarito está en la explanada con los petardos. Ve tapándote los oídos."
     }
   },
   "gimnasio": {

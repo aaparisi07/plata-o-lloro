@@ -455,10 +455,11 @@ function fase7(p) {
   pasos(p, 'meliana', 'hierba', H9);
   pasos(p, 'ruta8', 'hierba', Math.round(H8 / 2));
   centro(p); tienda(p); // Marxalenes
+  for (const id of ['fallero_marx', 'fallera_marx']) entrenadorHasta(p, id); // la calle de la explanada (en Fallas)
   for (const id of ['fallero_alvarito', 'fallera_alvarito']) entrenadorHasta(p, id);
   lider(p, 'alvarito', 'nivelesAlvarito');
 }
 function fase7Linea(ps, gana, niv) {
   console.log(`           FASE 7 · contra Alvarito: ${gana('alvarito').padStart(4)} | inicial al llegar: ${niv('nivelesAlvarito')}`);
-  console.log(`           gimnasio Alvarito ${['fallero_alvarito', 'fallera_alvarito'].map(gana).join('/')}`);
+  console.log(`           calle ${['fallero_marx', 'fallera_marx'].map(gana).join('/')}, gimnasio Alvarito ${['fallero_alvarito', 'fallera_alvarito'].map(gana).join('/')}`);
 }

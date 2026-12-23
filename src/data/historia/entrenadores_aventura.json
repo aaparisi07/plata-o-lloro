@@ -1579,35 +1579,34 @@
       "equipo": [
         [
           "bunyolas",
-          39,
+          36,
           [
-            "golpe_cuerpo",
+            "placaje",
             "gruñido",
-            "placaje"
+            "humo"
           ]
         ],
         [
           "fumarola",
-          39,
+          36,
           [
             "sombra_vil",
-            "rayo_confuso",
             "humo",
             "placaje"
           ]
         ],
         [
           "bengalas",
-          40,
+          37,
           [
-            "rueda_fuego",
+            "ascuas",
             "humo",
-            "placaje"
+            "gruñido"
           ]
         ],
         [
           "gambot",
-          40,
+          37,
           [
             "hidropulso",
             "humo",
@@ -1616,7 +1615,7 @@
         ],
         [
           "llaunas",
-          41,
+          38,
           [
             "golpe_karate",
             "corpulencia",
@@ -1625,11 +1624,11 @@
         ],
         [
           "traca",
-          42,
+          40,
           [
             "eco_voz",
             "chirrido",
-            "placaje"
+            "gruñido"
           ]
         ]
       ],
@@ -1639,6 +1638,50 @@
       "plata": 3000,
       "fondo": "gym_alvarito",
       "musica": "mascleta"
+    },
+    "fallero_marx": {
+      "nombre": "Paco",
+      "clase": "Fallero de la directiva",
+      "sprite": "clase_fallero_directiva",
+      "equipo": [
+        [
+          "bunyolet",
+          34
+        ],
+        [
+          "bunyolas",
+          36
+        ],
+        [
+          "llaunas",
+          36
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallero_directiva",
+      "plata": 720
+    },
+    "fallera_marx": {
+      "nombre": "Lola",
+      "clase": "Fallera de la directiva",
+      "sprite": "clase_fallera",
+      "equipo": [
+        [
+          "fumet",
+          34
+        ],
+        [
+          "fumarola",
+          36
+        ],
+        [
+          "gambot",
+          37
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallera",
+      "plata": 740
     }
   }
 }

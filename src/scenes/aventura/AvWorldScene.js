@@ -62,7 +62,8 @@ export default class AvWorldScene extends Phaser.Scene {
     if (fallasOn(def)) {
       const F = def.fallas;
       def = { ...def, objetos: [...(def.objetos || []), ...F.objetos],
-        npcs: [...(def.npcs || []).map((n) => (F.habla[n.id] ? { ...n, habla: F.habla[n.id] } : n)), ...F.npcs] };
+        npcs: [...(def.npcs || []).map((n) => (F.habla[n.id] ? { ...n, habla: F.habla[n.id] } : n)), ...F.npcs],
+        entrenadores: [...(def.entrenadores || []), ...(F.entrenadores || [])] };
     }
     this.def = def;
     // el lugar del mapa del móvil queda visitado
