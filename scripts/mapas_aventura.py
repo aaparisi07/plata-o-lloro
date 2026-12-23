@@ -1222,7 +1222,7 @@ out["mapas"]["ruta8"]={"nombre":"ruta8","exterior":True,"fondo":"ruta","filas":r
     X("exterior/palmera",2,12,1), X("exterior/palmera_alta",27,12,1), X("exterior/palmera",55,11,1),
     X("exterior/banco",16,9,1), X("exterior/banco",49,9,1), X("exterior/farola",24,9,1),
     X("exterior/valla_metal",57,4,1), X("exterior/cartel",18,4,1,id="cartelCatedral"), X("exterior/cartel",8,9,1,id="cartelRuta8")],
-  "suelo":[suelo("r8_coca",12,11,"coca_llanda"),suelo("r8_cremaet1",36,3,"cremaet"),suelo("r8_cremaet2",57,11,"cremaet"),
+  "suelo":[suelo("r8_coca",12,11,"coca_llanda"),suelo("r8_cremaet1",36,3,"cremaet"),suelo("r8_cremaet2",56,9,"cremaet"),
            suelo("r8_llimona1",2,9,"llimona"),suelo("r8_llimona2",30,11,"llimona")],
   "puertas":P2(0,6,"left","marxalenes",31,14)+P2(52,H-1,"down","el_saler",16,0)+P2(42,0,"up","benimaclet",17,29)
     +P2(54,0,"up","alboraya",14,23)
