@@ -82,3 +82,5 @@ Wide landscape illustration in 3:2 ratio for a cutscene of a 2010 Nintendo DS st
 ```
 Wide landscape illustration in 3:2 ratio for a cutscene of a 2010 Nintendo DS style RPG, detailed pixel art, limited palette, no text, no letters, no logos, no people. Scene: the Albufera lake in Valencia at sunset, calm water like a mirror, purple and orange sky, reeds and a small wooden pier with a moored traditional sail boat, and in the middle of the lake a mysterious soft blue light glowing under the surface with small ripples around it. Calm and magical.
 ```
+
+# Segunda tanda (chats 17 a 27): ver el chat del 23/12. Referencias: c24_tirant, c25_dama_elx.
