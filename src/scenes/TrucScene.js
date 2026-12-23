@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink } from '../systems/dialog.js';
 import { drawCard, addSuit, cardBack } from '../systems/cards.js';
 import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -94,6 +94,10 @@ export default class TrucScene extends Phaser.Scene {
   protectedRects() {
     const r = [{ x: 0, y: 0, w: W, h: 61 }, { x: 72, y: this.L.handY - 5, w: 118, h: 52 }];
     for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - this.L.card[0] / 2 - 2, y: p.y - 2, w: this.L.card[0] + 4, h: this.L.card[1] + 4 }); }
+    if (this.g.hand.done) r.push({ x: 8, y: 62, w: W - 16, h: 136 }); // el resumen de la mano
+    r.push(...(this.nameRects || []));
+    const t = this.senyaT;
+    if (t) r.push({ x: t.x - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, senya: true });
     return r;
   }
 
@@ -121,8 +125,24 @@ export default class TrucScene extends Phaser.Scene {
     }
     const prot = this.protectedRects();
     const hit = (b) => prot.some((r) => b.x < r.x + r.w && b.x + w > r.x && b.y < r.y + r.h && b.y + h > r.y);
+    // lo que pisa un sitio: la seña de tu compañero cuenta mucho más (hay que poder leerla mientras cantan)
+    const cost = (b) => prot.reduce((a, r) => {
+      const ox = Math.min(b.x + w, r.x + r.w) - Math.max(b.x, r.x), oy = Math.min(b.y + h, r.y + r.h) - Math.max(b.y, r.y);
+      return a + (ox > 0 && oy > 0 ? ox * oy * (r.senya ? 50 : 1) : 0);
+    }, 0);
     const fit = (b) => ({ ...b, x: Math.max(2, Math.min(W - 2 - w, b.x)), y: Math.max(2, Math.min(H - 2 - h, b.y)) });
-    return cands.map(fit).find((b) => !hit(b)) || fit(cands[0]);
+    const fits = cands.map(fit);
+    const free = fits.find((b) => !hit(b));
+    if (free) return free;
+    // si no queda ningún sitio de los buenos: el hueco libre más cercano (o el que menos tape)
+    let best = null;
+    for (let y = 62; y <= H - 2 - h; y += 6) {
+      for (let x = 2; x <= W - 2 - w; x += 6) {
+        const k = cost({ x, y }) * 10 + Math.hypot(x + w / 2 - fits[0].tx, y + h / 2 - fits[0].ty);
+        if (!best || k < best.k) best = { x, y, tx: fits[0].tx, ty: fits[0].ty, k };
+      }
+    }
+    return best;
   }
 
   // globo grande para un canto: espera a A si va contigo, 2,5 s si es entre máquinas
@@ -219,6 +239,7 @@ export default class TrucScene extends Phaser.Scene {
 
   redraw() {
     this.layer.removeAll(true);
+    this.senyaT = null; // la seña de tu compañero, que los globos no pueden tapar
     const g = this.g, h = g.hand, U = this.U;
 
     // marcador: piedras y camas (palitos)
@@ -235,43 +256,42 @@ export default class TrucScene extends Phaser.Scene {
     }
 
     // pista del historial
-    if (!h.done) this.text(124, 4, U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
     this.drawBets();
 
     // los demás jugadores: nombre, cartas boca abajo y seña
-    for (let s = 1; s < g.n; s++) {
+    // (con el resumen de la mano delante no se pintan: las cartas de cada uno salen en él)
+    this.nameRects = [];
+    for (let s = 1; s < g.n && !h.done; s++) {
       const p = this.seatPos(s);
       const align = p.x > 200 ? 1 : p.x < 100 ? 0 : 0.5;
-      this.text(p.x, p.y, g.charNames[s], teamOf(s) === 0 ? COLORS.acc : COLORS.ink).setOrigin(align, 0).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
-      if (h.done) {
-        h.dealt[s].forEach((c, i) => {
-          const bx = align === 1 ? p.x - 24 * (3 - i) + 2 : align === 0 ? p.x + 24 * i : p.x - 36 + 24 * i;
-          this.card(bx, p.y + 10, c);
-        });
-      } else {
-        const [bw, bh] = this.L.back, st = bw - 2;
-        const all = st * (h.cards[s].length - 1) + bw;
-        h.cards[s].forEach((_, i) => {
-          const bx = align === 1 ? W - 4 - all + st * i : align === 0 ? p.x + st * i : p.x - all / 2 + st * i;
-          this.layer.add(cardBack(this, bx, p.y + 11, bw, bh));
-        });
-      }
+      const nt = this.text(p.x, p.y, g.charNames[s], teamOf(s) === 0 ? COLORS.acc : COLORS.ink).setOrigin(align, 0).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+      this.nameRects.push({ x: p.x - nt.width * align, y: p.y, w: nt.width, h: nt.height });
+      const [bw, bh] = this.L.back, st = bw - 2;
+      const all = st * (h.cards[s].length - 1) + bw;
+      h.cards[s].forEach((_, i) => {
+        const bx = align === 1 ? W - 4 - all + st * i : align === 0 ? p.x + st * i : p.x - all / 2 + st * i;
+        this.layer.add(cardBack(this, bx, p.y + 11, bw, bh));
+      });
       // señas: la de tu compañero, al lado de su nombre; las rivales que has pillado, encima de su nombre
       const sg = h.sent[s];
-      if (sg && !h.done && (s === 2 || h.spied[s])) {
+      if (sg && (s === 2 || h.spied[s])) {
         let str = this.truc.senyes[sg.card]?.text || '';
         if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
         if (s === 2) {
-          this.text(p.x + 30, p.y + 12, str, '#e9edef').setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1).setWordWrapWidth(110, true);
+          this.senyaT = this.text(p.x + 34, p.y + 11, str, COLORS.acc).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2).setWordWrapWidth(118, true);
         } else {
-          this.text(p.x, p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
+          // debajo de sus cartas si hay sitio (móvil); si no, encima de su nombre
+          const low = H >= 320;
+          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
+          this.nameRects.push({ x: p.x - sp.width * align, y: low ? sp.y : sp.y - sp.height, w: sp.width, h: sp.height });
         }
       }
     }
 
     // la baza en juego (o la última que se ha cerrado)
     const table = h.table.length ? h.table : (h.bazaLog[h.bazaLog.length - 1] || []);
-    table.forEach(({ seat, card }) => { const p = this.tablePos(seat); this.card(p.x - this.L.card[0] / 2, p.y, card, { size: this.L.card }); });
+    if (!h.done) table.forEach(({ seat, card }) => { const p = this.tablePos(seat); this.card(p.x - this.L.card[0] / 2, p.y, card, { size: this.L.card }); });
 
     // tu mano
     const o = this.opts;
@@ -369,16 +389,18 @@ export default class TrucScene extends Phaser.Scene {
     const list = this.buttonList();
     this.buttons = list;
     if (this.btn >= list.length) this.btn = Math.max(0, list.length - 1);
-    let y = this.L.logY;
-    const x = 222, w = 95;
+    // si hay muchos (o varios OBLIGADO), la columna empieza más arriba para que no se corte por abajo
+    const total = list.reduce((s, b) => s + (b.forced ? 19 : 11) + 3, 0);
+    let y = Math.min(this.L.logY, H - 2 - total);
+    const x = 220, w = 96;
     list.forEach((b, i) => {
       const h = b.forced ? 19 : 11;
       const on = this.zone === 'buttons' && i === this.btn;
       const g = this.add.graphics();
       g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(x - 1, y - 1, w + 2, h + 2);
-      g.fillStyle(!b.enabled ? 0x55505e : b.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, w, h);
+      g.fillStyle(!b.enabled ? OFF_BG : b.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, w, h);
       this.layer.add(g);
-      this.text(x + w / 2, y + 2, b.label, b.enabled ? COLORS.ink : '#8b8794').setOrigin(0.5, 0);
+      fitText(this.text(x + w / 2, y + 2, b.label, b.enabled ? COLORS.ink : COLORS.offInk).setOrigin(0.5, 0), w - 6);
       if (b.forced) this.text(x + w / 2, y + 11, this.U.forcedTag, '#ffcf3f').setOrigin(0.5, 0).setScale(0.75);
       y += h + 3;
     });
@@ -388,14 +410,15 @@ export default class TrucScene extends Phaser.Scene {
   drawEnd() {
     const g = this.g, h = g.hand, U = this.U;
     const name = (t) => U.teams[t];
-    this.box(8, 14, W - 16, 136);
+    const y0 = 62; // debajo de los marcadores, que siguen a la vista
+    this.box(8, y0, W - 16, 136);
     const tr = h.trucRes, en = h.envitRes;
     const st = (n) => `${n} ${U.stones[n === 1 ? 0 : 1]}`;
-    if (tr) this.text(16, 20, tr.jocFora ? fmt(U.sumTrucJocFora, { team: name(tr.team) }) : fmt(U.sumTruc, { team: name(tr.team), n: st(tr.n) }));
-    this.text(16, 30, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone);
+    if (tr) this.text(16, y0 + 6, tr.jocFora ? fmt(U.sumTrucJocFora, { team: name(tr.team) }) : fmt(U.sumTruc, { team: name(tr.team), n: st(tr.n) }));
+    this.text(16, y0 + 16, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone);
     // el envit de todos, enseñando las cartas
     for (let s = 0; s < g.n; s++) {
-      const y = 42 + s * 13;
+      const y = y0 + 28 + s * 13;
       this.text(16, y + 1, fmt(U.sumEnvitOf, { name: g.charNames[s], n: h.envitVal[s] }), teamOf(s) === 0 ? COLORS.acc : COLORS.ink);
       // cartitas: número del color del palo y el palo dibujado
       h.dealt[s].forEach((c, k) => {
@@ -408,7 +431,7 @@ export default class TrucScene extends Phaser.Scene {
         this.text(x + 2, y + 2, cardLabel(c), col).setShadow(0, 0, '#000', 0);
       });
     }
-    const y = 42 + g.n * 13 + 4;
+    const y = y0 + 32 + g.n * 13;
     if (this.phase === 'gameEnd') {
       const foot = this.modeGame === 'cis' ? this.truc.cisTruquet.texts[this.result()]
         : fmt(g.winner === 0 ? U.gameWin : U.gameLose, { a: g.camas[0], b: g.camas[1] });
@@ -420,14 +443,14 @@ export default class TrucScene extends Phaser.Scene {
       if (this.modeGame === 'game') opts.push(h.cheated ? U.cheatDone : U.cheatButton);
       opts.forEach((o, k) => {
         const on = k === this.endSel;
-        this.text(16, y + k * 10, `${on ? '▶' : ' '} ${o}`, k === 1 && h.cheated ? '#8b8794' : on ? COLORS.acc : COLORS.ink);
+        this.text(16, y + k * 10, `${on ? '▶' : ' '} ${o}`, k === 1 && h.cheated ? COLORS.offInk : on ? COLORS.acc : COLORS.ink);
       });
       if (this.cheatMsg) {
         const m = this.text(16, y + 22, '', this.cheatOk ? '#5ad45a' : '#ff6b6b').setWordWrapWidth(W - 40, true).setLineSpacing(2);
         m.setText(m.getWrappedText(this.cheatMsg).slice(0, 2).join('\n'));
       }
     }
-    if (blink(this.time.now) && !this.bubbles.waitingA) this.text(W - 22, 138, '▼', COLORS.acc);
+    if (blink(this.time.now) && !this.bubbles.waitingA) this.text(W - 22, y0 + 124, '▼', COLORS.acc);
   }
 
 
@@ -439,11 +462,12 @@ export default class TrucScene extends Phaser.Scene {
 
   drawSenyaPicker() {
     const keys = this.senyaKeys();
-    this.box(30, 20, 260, 20 + keys.length * 11);
-    this.text(38, 26, fmt(this.U.senyaTitle, { name: this.g.charNames[2] }), COLORS.acc);
+    const y0 = 62; // debajo de los marcadores
+    this.box(30, y0, 260, 20 + keys.length * 11);
+    this.text(38, y0 + 6, fmt(this.U.senyaTitle, { name: this.g.charNames[2] }), COLORS.acc);
     keys.forEach((k, i) => {
       const on = i === this.senyaSel;
-      this.text(38, 37 + i * 11, `${on ? '▶' : ' '} ${this.truc.senyes[k].text}`, on ? COLORS.acc : COLORS.ink);
+      this.text(38, y0 + 17 + i * 11, `${on ? '▶' : ' '} ${this.truc.senyes[k].text}`, on ? COLORS.acc : COLORS.ink);
     });
   }
 
