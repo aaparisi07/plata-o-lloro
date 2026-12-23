@@ -3,6 +3,7 @@
 // Las pulsaciones (a, b, dir) duran un fotograma: main.js llama a endFrame() tras cada paso del juego.
 import { initAudio } from './sfx.js';
 import { W, H } from './dialog.js';
+import { data } from '../data/index.js';
 
 const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -18,6 +19,7 @@ let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
 let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
+let sinA = 0; // hasta cuándo no cuenta la A
 let tapAt = null; // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho)
 let pressEsc = false; // Esc: además de B, abre la pausa en los minijuegos en los que B hace otra cosa
 
@@ -26,12 +28,14 @@ let diag = false; // cruceta en 8 direcciones (Aparcar el i20: girar y dar march
 export const input = {
   diagonales(v) { diag = v; },
   held,
-  get a() { return pressA; },
+  get a() { return pressA && performance.now() >= sinA; },
+  // al cambiar de pantalla o de menú, la A no cuenta un momento: machacándola no se elige lo que aún no has visto
+  quieta(ms = data.balance.sinAMs) { sinA = Math.max(sinA, performance.now() + ms); },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
   get holdB() { return holdB; },
-  get aTap() { return tapA; },
+  get aTap() { return tapA && performance.now() >= sinA; },
   get esc() { return pressEsc; },
   // el toque de este fotograma, { x, y }, o null
   get tap() { return tapAt; },

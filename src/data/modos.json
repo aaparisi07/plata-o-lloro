@@ -11,7 +11,8 @@
     "minisDesc": "Truc, futbolín, Gran Premi…",
     "ayuda": "A: elegir   B: atrás"
   },
-  "pausa": {"titulo": "PAUSA", "seguir": "Seguir jugando", "historial": "Historial", "salir": "Salir al menú", "seguro": "¿Seguro? Se pierde lo que llevas de partida.", "si": "Sí, me voy", "no": "No, sigo", "pista": "B: menú"},
+  "pausa": {"titulo": "PAUSA", "seguir": "Seguir jugando", "historial": "Historial", "salir": "Salir al menú", "seguro": "¿Seguro? Se pierde lo que llevas de partida.", "si": "Sí, me voy", "no": "No, sigo", "pista": "B: menú",
+    "salirNoche": "Dejarlo", "seguroNoche": "¿Seguro? Si lo dejas, cuenta como que has perdido.", "salirMapa": "Volver al mapa"},
   "minis": {
     "titulo": "MINIJUEGOS",
     "ayuda": "A: jugar   B: atrás",

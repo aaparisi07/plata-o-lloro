@@ -5,13 +5,14 @@ import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS, FONT } from '../systems/dialog.js';
 import { fitTo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
+import { Pausa } from '../systems/pausa.js';
 import { standFrame } from './BootScene.js';
 import { makeRosco, nextPending, isRight } from '../systems/pasapalabra.js';
 
 // Pasapalabra (docs/minijuegos.md, sección 5). Arriba el rosco con las 23 letras (azul pendiente, verde acierto,
 // rojo fallo, la actual resaltada) y en el centro el tiempo, los aciertos y los fallos. Debajo, "EMPIEZA POR X" /
 // "CONTIENE LA X" y la pista. Abajo, la caja de texto (un <input> HTML encima del canvas, para que salga el
-// teclado del móvil) y los botones RESPONDER y PASAPALABRA. Enter o A responden; Esc o B pasan palabra.
+// teclado del móvil) y los botones RESPONDER y PASAPALABRA. Enter o A responden; B, Esc o el botón de pausa abren el menú.
 // Las preguntas están en pasapalabra.json y los textos en minijuegos.json > pasapalabra.
 // init({ me, onEnd }) → onEnd({ kind: 'max', value: aciertos + segundos sobrantes / 1000, lines })
 
@@ -22,7 +23,8 @@ const BURBUJA = { pendiente: 'azul', acierto: 'verde', fallo: 'roja' };
 export default class PasapalabraScene extends Phaser.Scene {
   constructor() { super('Pasapalabra'); }
 
-  init({ me, onEnd }) {
+  init({ me, onEnd, onExit }) {
+    this.onExit = onExit;
     this.me = me;
     this.onEnd = onEnd;
   }
@@ -78,6 +80,11 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.onTap = (e) => this.tap(e);
     this.game.canvas.addEventListener('pointerdown', this.onTap);
     this.events.once('shutdown', () => this.cleanup());
+    // con la pausa abierta la caja de texto se quita (y con ella el teclado del móvil)
+    this.pausa = new Pausa(this, {
+      boton: { x: W - 26, y: 6 }, salir: () => { this.scene.stop(); this.onExit?.(); },
+      alCambiar: (abierta) => { this.el?.blur(); this.placeInput(); if (!abierta && this.phase === 'play' && !window.matchMedia('(pointer: coarse)').matches) this.el?.focus(); },
+    });
     // la intro
     this.card = [
       // debajo del rosco (que se ve entero), en el sitio de la pregunta y los botones
@@ -132,7 +139,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     });
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); this.answer(); }
-      if (e.key === 'Escape') { e.preventDefault(); this.pass(); }
+      if (e.key === 'Escape') { e.preventDefault(); if (this.phase !== 'end') this.pausa.open(); }
     });
     // tocar la caja no es "tocar la pantalla" (no responde)
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -155,7 +162,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     s.top = `${Math.round(c.offsetTop + this.boxY * k)}px`;
     s.width = `${Math.round((W - 12) * k)}px`;
     s.height = `${Math.max(30, Math.round(22 * k))}px`;
-    s.display = this.phase === 'play' || this.phase === 'reveal' ? 'block' : 'none';
+    s.display = (this.phase === 'play' || this.phase === 'reveal') && !this.pausa?.isOpen ? 'block' : 'none';
   }
 
   cleanup() {
@@ -166,7 +173,7 @@ export default class PasapalabraScene extends Phaser.Scene {
 
   // toques en el canvas: los botones RESPONDER y PASAPALABRA (cualquier otro toque no hace nada)
   tap(e) {
-    if (this.phase !== 'play') return;
+    if (this.phase !== 'play' || this.pausa.isOpen) return;
     const r = this.game.canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) * W) / r.width, y = ((e.clientY - r.top) * H) / r.height;
     const b = this.btns.find((o) => x >= o.x && x <= o.x + o.w && y >= o.y - 4 && y <= o.y + o.h + 4);
@@ -277,14 +284,16 @@ export default class PasapalabraScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = delta / 1000;
+    if (this.pausa.update()) return;
     this.placeInput();
+    if (input.b && this.phase !== 'end') { this.pausa.open(); return; }
     if (this.phase === 'intro') {
       if (input.a) { input.consume(); this.start(); }
     } else if (this.phase === 'play') {
       this.left -= dt;
       if (this.left <= 0) { this.left = 0; this.end(true); }
-      // A (botón o teclado, no un toque suelto en la pantalla) responde; B pasa palabra
-      else if (input.a && !input.aTap) { input.consume(); this.answer(); } else if (input.b) { input.consume(); this.pass(); }
+      // A (botón o teclado, no un toque suelto en la pantalla) responde
+      else if (input.a && !input.aTap) { input.consume(); this.answer(); }
     } else if (this.phase === 'reveal') {
       this.hold -= dt;
       if (this.hold <= 0) {

@@ -77,7 +77,11 @@ async function start() {
   });
   initGameAudio(game, state);
   // las pulsaciones duran un fotograma
-  game.events.once(Phaser.Core.Events.READY, () => document.getElementById('carga')?.remove());
+  game.events.once(Phaser.Core.Events.READY, () => {
+    document.getElementById('carga')?.remove();
+    // al abrirse o cerrarse cualquier pantalla, la A descansa un momento
+    game.scene.scenes.forEach((s) => { s.sys.events.on('create', () => input.quieta()); s.sys.events.on('shutdown', () => input.quieta()); });
+  });
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola
   window.__game = game;

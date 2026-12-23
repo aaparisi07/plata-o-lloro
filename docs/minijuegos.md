@@ -221,7 +221,7 @@ El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concu
 - **Debajo:** "EMPIEZA POR X" / "CONTIENE LA X" y la pista.
 - **Abajo:** la caja de texto y los botones **RESPONDER** y **PASAPALABRA**.
   - La caja es un `<input>` HTML colocado encima del canvas (sigue al canvas si cambia de tamaño), así que en el móvil sale el teclado del sistema al tocarla. Letra de 16 px para que el iPhone no haga zoom.
-  - **Enter** (en la caja) o **A** responde. **Esc** (en la caja) o **B** pasa palabra.
+  - **Enter** (en la caja) o **A** responde. **Esc**, **B** o el botón de pausa abren el menú (seguir o salir).
   - Mientras escribes en la caja, el teclado no mueve el juego (la Z, la X, WASD o el Retroceso son letras, no mandos).
   - Tocar la pantalla fuera de los botones no hace nada (en el resto del juego tocar es A; aquí respondería sin querer). Al tocar un botón con el teclado abierto, la caja no pierde el foco.
   - En el ordenador la caja coge el foco sola al empezar; en el móvil, al tocarla.

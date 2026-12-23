@@ -19,7 +19,7 @@
   "pasapalabra": {
     "_info": "Textos fijos del Pasapalabra (las preguntas están en pasapalabra.json). {x} letra, {respuesta} la buena, {n} número, {t} segundos.",
     "titulo": "PASAPALABRA",
-    "intro": "El rosco: una pregunta por letra y {t} segundos. Escribe la respuesta y pulsa RESPONDER (o Enter, o A). Si no la sabes, PASAPALABRA (o B) y vuelve en la siguiente vuelta.",
+    "intro": "El rosco: una pregunta por letra y {t} segundos. Escribe la respuesta y pulsa RESPONDER (o Enter, o A). Si no la sabes, PASAPALABRA y vuelve en la siguiente vuelta.",
     "empezar": "A: empezar",
     "empieza": "EMPIEZA POR {x}",
     "contiene": "CONTIENE LA {x}",

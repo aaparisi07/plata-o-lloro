@@ -81,7 +81,7 @@ export default class ModeScene extends Phaser.Scene {
         openDialog(this, [['', fmt(T.medias, this.saved)]], (ci) => {
           if (ci === 0 && continuarNoche()) this.scene.start('World', { after: 'continuar' });
           if (ci === 1) this.nueva();
-        }, T.opciones);
+        }, T.opciones, { cancelar: 2 });
       } else this.nueva();
     }
   }

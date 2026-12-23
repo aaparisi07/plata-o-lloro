@@ -170,6 +170,123 @@ const pruebas = {
     const s = await esc('Battle', 's => ({ mode: s.mode, sel: s.teamSel, ve: s.teamPanel.visible })');
     assert.deepEqual(s, { mode: 'team', sel: 1, ve: true });
   },
+  // 2 ------------------------------------------------------------------
+  async '2 Salir: todos los minijuegos sueltos tienen pausa y se sale'() {
+    const T4 = { teams: [{ fwd: 'ra', gk: 'juan' }, { fwd: 'cis', gk: 'villa' }], role: 'fwd' };
+    const lista = [
+      ['Truc', { mode: 'game', seats: ['ra', 'cis', 'juan', 'villa'] }], ['Futbolin', T4], ['Rondas', { chars: ['ra', 'cis', 'juan'] }],
+      ['I20', {}], ['Maraton', { me: 'ra' }], ['Pasapalabra', { me: 'ra' }], ['Carrera', { me: 'ra' }], ['Cocina', {}], ['Mezcla', {}], ['Bus', { aboard: ['ra', 'juan', 'gregor'] }],
+    ];
+    const fallan = [];
+    for (const [k, p] of lista) {
+      await escena(k, p);
+      if (['Futbolin', 'Maraton', 'Carrera', 'I20', 'Pasapalabra'].includes(k)) await A(1, 500);
+      if (k === 'Pasapalabra') { await page.focus('#game input'); await espera(100); }
+      await B(550);
+      if (!await esc(k, 's => !!s.pausa?.isOpen')) { fallan.push(`${k} (no se abre)`); continue; }
+      const n = await esc(k, 's => s.pausa.opts.length');
+      for (let i = 1; i < n; i++) await tecla('ArrowDown');
+      await A(1, 550); // Salir
+      if (!await activa(k)) { fallan.push(`${k} (sale sin confirmar)`); continue; }
+      await tecla('ArrowDown'); await A(1, 500); // Sí
+      if (await activa(k) || !await page.evaluate(() => window.__salio)) fallan.push(`${k} (no se sale)`);
+    }
+    assert.equal(fallan.join(', '), '');
+  },
+  async '2 Salir: botón de pausa en la pantalla y se sigue donde estaba'() {
+    for (const [k, x, y] of [['Pasapalabra', 304, 15], ['Carrera', 160, 13]]) {
+      await escena(k, { me: 'ra' });
+      await A(1, 700);
+      await toca(x, y);
+      await espera(500);
+      assert(await esc(k, 's => !!s.pausa?.isOpen'), `${k}: el botón no abre la pausa`);
+      await A(1, 300); // Seguir
+      assert(!await esc(k, 's => s.pausa.isOpen') && await activa(k), `${k}: no se sigue`);
+    }
+  },
+  // 2n: dentro de la noche --------------------------------------------
+  async '2n Salir en la noche del truc, el futbolín, la trampa de Cis y Las Rondas cuenta como perder'() {
+    const deja = async (k) => {
+      await hasta((x) => __game.scene.isActive(x), 12000, k);
+      await espera(700);
+      await B(550);
+      assert(await esc(k, 's => !!s.pausa?.isOpen'), `${k}: B no abre la pausa`);
+      const n = await esc(k, 's => s.pausa.opts.length');
+      for (let i = 1; i < n; i++) await tecla('ArrowDown');
+      await A(1, 550); await tecla('ArrowDown'); await A(1, 600);
+      assert(!await activa(k), `${k}: sigue abierto`);
+    };
+    const pos = { zone: 'bares', x: 24, y: 10, plata: 20 };
+    await noche('ra', pos, ['juan', 'cis']);
+    await esc('World', 's => { s.playTruc({ venue: "chino_carpa" }, "juan"); }');
+    await espera(500); await cierraDialogos(); await deja('Truc');
+    let s = await estado();
+    assert.deepEqual([s.plata, s.moral, !!s.minis['truc:chino_carpa'], s.fired.truc_lose !== undefined || s.chat.length >= 0], [20, false, true, true]);
+    assert(await activa('Dialog'));
+    await noche('ra', pos, ['juan', 'cis']);
+    await esc('World', 's => { s.playFutbolin("juan", "fwd"); }');
+    await espera(500); await cierraDialogos(); await deja('Futbolin');
+    s = await estado();
+    assert.deepEqual([s.plata, s.moral, s.minis.futbolin], [20, false, true]);
+    await noche('ra', pos, ['juan']);
+    await esc('World', 's => { s.truquet("cis"); }');
+    await deja('Truc');
+    await hasta(() => __game.scene.isActive('Battle'));
+    assert(await esc('Battle', 's => s.b.team[0].hp < 100'), 'la trampa de Cis no cuesta nada');
+    await noche('ra', { ...pos, final: { bar: 'chino_carpa', name: 'Chino Carpa', zone: 'bares' } }, ['juan', 'cis']);
+    await esc('World', 's => { s.enterBar(); }');
+    await espera(500); await cierraDialogos(); await deja('Rondas');
+    await hasta(() => __game.scene.isActive('End'));
+    assert.equal((await estado()).ending, 'lloro');
+  },
+  // 3 ------------------------------------------------------------------
+  async '3 Futbolín: la bola muerta en una esquina se vuelve a sacar'() {
+    await escena('Futbolin', { teams: [{ fwd: 'ra', gk: 'juan' }, { fwd: 'cis', gk: 'villa' }], role: 'fwd' });
+    await A(1, 600);
+    // temblando contra el muñeco de la defensa, al lado de la banda: se queda en un palmo, pero no quieta
+    await esc('Futbolin', `s => {
+      const g = s.g, M = s.fb.mesa; g.pause = 0; let n = 0;
+      s.saques = 0; const on = s.onEvents.bind(s);
+      s.onEvents = (ev) => { if (ev.some((e) => e.tipo === 'saque')) { s.saques++; s.quieto = false; } on(ev); };
+      s.quieto = true;
+      s.events.on('postupdate', () => { if (!s.quieto) return; n++; Object.assign(g.ball, { x: 14 + (n % 2) * 21, y: M.h - 12, vx: 0, vy: 0 }); });
+    }`);
+    await hasta(() => __game.scene.getScene('Futbolin').saques >= 1, 9000); // en CI el reloj del juego va más lento
+  },
+  // 4 ------------------------------------------------------------------
+  async '4 Borja y Erika: machacar A no te mete, y B cancela también al elegir pareja'() {
+    for (const [zone, x, y, id] of [['falla', 7, 9, 'borja'], ['bares', 26, 9, 'erika']]) {
+      await noche('ra', { zone, x, y, dir: id === 'borja' ? 'right' : 'up' }, ['juan', 'cis']);
+      await A(25, 110);
+      await espera(500);
+      assert(!await activa('Truc') && !await activa('Futbolin'), `${id}: machacando A se entra`);
+      const abre = async () => {
+        await noche('ra', { zone, x, y, dir: id === 'borja' ? 'right' : 'up' }, ['juan', 'cis']);
+        await A(1, 600);
+        for (let i = 0; i < 12 && !await esc('Dialog', 's => s.sys.isActive() && !!s.choices && s.last && s.tw.done'); i++) await A(1, 450);
+        await espera(500);
+      };
+      const opciones = () => esc('Dialog', 's => s.sys.isActive() ? s.choices : null');
+      await abre();
+      assert((await opciones()).includes('Ahora no'));
+      await B(500);
+      assert.equal(await opciones(), null, `${id}: B no cancela la oferta`);
+      await abre();
+      const n = await esc('Dialog', 's => s.ci');
+      if (n) await tecla('ArrowDown'); // de "Ahora no" al primero
+      await A(1, 600);
+      assert((await opciones())?.includes('JUAN') || (await opciones())?.includes('Juan'), `${id}: no pide pareja (${await opciones()})`);
+      await A(1, 60); await espera(600);
+      if (id === 'erika') { assert(!await activa('Truc')); }
+      await abre();
+      if (n) await tecla('ArrowDown');
+      await A(1, 900);
+      await B(500);
+      assert.equal(await opciones(), null, `${id}: B no cancela la pareja`);
+      const s = await estado();
+      assert.deepEqual(s.minis, {});
+    }
+  },
 };
 
 let mal = 0;

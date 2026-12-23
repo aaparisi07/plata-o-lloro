@@ -6,24 +6,28 @@ import { portraitOf } from './BootScene.js';
 import { fitCam } from '../systems/minigfx.js';
 
 // Caja de diálogo que se pinta encima de otra escena.
-// Abrir con openDialog(scene, pages, onEnd, choices). pages = [[nombre, texto], ...]
+// Abrir con openDialog(scene, pages, onEnd, choices, { cancelar, empieza }). pages = [[nombre, texto], ...]
+// cancelar: la opción que se elige con B ("Ahora no"); empieza: en cuál sale la marca.
 // Si hay choices, en la última página se elige con arriba/abajo y A; onEnd recibe el índice elegido.
 // Las opciones cortas van en una columna estrecha a la derecha; si alguna es larga (frases de Sandra,
 // Irene o Sonia), ocupan todo el ancho, una encima de otra y partidas en varias líneas.
-export function openDialog(scene, pages, onEnd, choices) {
-  scene.scene.launch('Dialog', { pages, onEnd, choices });
+export function openDialog(scene, pages, onEnd, choices, { cancelar = null, empieza = 0 } = {}) {
+  scene.scene.launch('Dialog', { pages, onEnd, choices, cancelar, empieza });
   scene.scene.bringToTop('Dialog');
 }
 
 export default class DialogScene extends Phaser.Scene {
   constructor() { super('Dialog'); }
 
-  init({ pages, onEnd, choices }) {
+  init({ pages, onEnd, choices, cancelar, empieza }) {
+    this.cancelar = cancelar ?? null;
     this.pages = pages;
     this.onEnd = onEnd;
     this.choices = choices || null;
     this.i = 0;
-    this.ci = 0;
+    this.ci = empieza || 0;
+    this.eligiendo = false;
+    this.rects = [];
   }
 
   create() {
@@ -83,6 +87,7 @@ export default class DialogScene extends Phaser.Scene {
       const cy = this.boxY - 16 - (this.choices.length - i) * 17;
       const cx = this.portrait.visible ? 4 : W - 134;
       drawBox(this.choiceGfx, cx, cy, 130, 18);
+      this.rects[i] = { x: cx, y: cy, w: 130, h: 17 };
       const on = this.ci === i;
       t.setPosition(cx + 7, cy + 5).setText((on ? '▶ ' : '  ') + this.choices[i]).setColor(on ? COLORS.acc : COLORS.ink);
     });
@@ -100,6 +105,7 @@ export default class DialogScene extends Phaser.Scene {
       const h = t.height + 10;
       y -= h;
       drawBox(this.choiceGfx, 4, y, W - 8, h);
+      this.rects[i] = { x: 4, y, w: W - 8, h };
       t.setPosition(24, y + 5);
       if (on) this.choiceGfx.fillStyle(0xffcf3f).fillTriangle(12, y + 5, 12, y + 13, 17, y + 9);
       y -= 1;
@@ -111,14 +117,21 @@ export default class DialogScene extends Phaser.Scene {
     const choosing = this.choices && this.last && this.tw.done;
     this.arrow.setVisible(this.tw.done && !choosing && blink(time));
     if (choosing) {
+      if (!this.eligiendo) { this.eligiendo = true; input.quieta(); } // que dé tiempo a ver las opciones
       if (input.dir === 'up') { this.ci = (this.ci + this.choices.length - 1) % this.choices.length; sfx.cursor(); }
       if (input.dir === 'down') { this.ci = (this.ci + 1) % this.choices.length; sfx.cursor(); }
       this.drawChoices(true);
     }
+    if (choosing && input.b && this.cancelar !== null) this.ci = this.cancelar;
+    else if (choosing && input.aTap) { // tocar una opción es elegirla; tocar en otro sitio, nada
+      const k = this.rects.findIndex((r) => input.tocado(r.x, r.y, r.w, r.h));
+      if (k < 0) return;
+      this.ci = k;
+    }
     if (!(input.a || input.b)) return;
     if (!this.tw.done) { this.tw.skip(); return; }
     if (!this.last) { this.i++; sfx.page(); this.showPage(); return; }
-    if (this.choices && !input.a) return; // para elegir hay que pulsar A
+    if (this.choices && !input.a && this.cancelar === null) return; // para elegir hay que pulsar A
     sfx.confirm();
     // Phaser actualiza primero la escena de arriba: sin esto, el mismo A volvería a abrir la conversación
     input.consume();

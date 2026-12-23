@@ -21,7 +21,8 @@ const SKIN = ['rojo', 'azul']; // los tuyos rojos, ellos azules
 export default class FutbolinScene extends Phaser.Scene {
   constructor() { super('Futbolin'); }
 
-  init({ teams, role, onEnd, onExit }) {
+  init({ teams, role, onEnd, onExit, noche }) {
+    this.noche = !!noche; // dentro de LA NOCHE, dejarlo es perder
     this.onExit = onExit;
     this.fb = data.futbolin;
     this.U = this.fb.ui;
@@ -68,8 +69,8 @@ export default class FutbolinScene extends Phaser.Scene {
     this.boxG = this.add.graphics().setDepth(60);
     this.lines = addText(this, W / 2, 0, '').setOrigin(0.5, 0).setDepth(61).setWordWrapWidth(W - 56, true).setLineSpacing(3).setAlign('center');
     this.arrow = addText(this, W / 2, 0, '', COLORS.acc).setOrigin(0.5, 0).setDepth(61).setVisible(false);
-    if (high && this.onExit) addText(this, W / 2, H - 14, data.modos.pausa.pista, COLORS.soft).setOrigin(0.5, 0).setDepth(8);
-    this.pausa = new Pausa(this, { salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
+    if (high) addText(this, W / 2, H - 14, data.modos.pausa.pista, COLORS.soft).setOrigin(0.5, 0).setDepth(8);
+    this.pausa = new Pausa(this, { noche: this.noche, salir: () => this.deja() });
 
     // los piques de gol, en globo pequeño encima de la caja, con la colita a la cabeza de quien habla
     this.bubbles = new Bubbles(this, {
@@ -231,6 +232,13 @@ export default class FutbolinScene extends Phaser.Scene {
     }
   }
 
+  // salir a mitad: al menú o, en la noche, con el partido perdido
+  deja() {
+    this.scene.stop();
+    if (!this.noche) { this.onExit?.(); return; }
+    this.onEnd?.({ win: false, score: [this.g.goals[0], this.fb.golesParaGanar] });
+  }
+
   finish() {
     const g = this.g;
     this.phase = 'end';
@@ -249,13 +257,13 @@ export default class FutbolinScene extends Phaser.Scene {
     const M_ = this.mine;
     M_.tips.forEach((t) => t.setVisible(time < M_.until && blink(time, 500, 320)));
 
+    if (input.b && (this.phase === 'intro' || this.phase === 'play')) { this.pausa.open(); return; }
     if (this.phase === 'intro') {
       if (input.a) { sfx.confirm(); input.consume(); this.phase = 'play'; this.hideBox(); this.mine.until = time + 6000; }
       this.draw();
       return;
     }
     if (this.phase === 'play') {
-      if (input.b && this.onExit) { this.pausa.open(); input.consume(); return; }
       const dt = Math.min(delta, 50);
       const v = this.fb.jugador.velocidad * dt / 1000;
       if (input.held.up) g.py[0] = Math.max(-1, g.py[0] - v);

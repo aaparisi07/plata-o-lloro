@@ -300,7 +300,7 @@ export default class WorldScene extends Phaser.Scene {
     this.dialog([['', T.pausa]], (ci) => {
       if (ci === 0) this.openPhone();
       if (ci === 1) this.scene.start('Minis');
-    }, [T.movil, T.salir, T.seguir]);
+    }, [T.movil, T.salir, T.seguir], { cancelar: 2 });
   }
 
   // final de los minijuegos del mapa: al resultado del MiniHost
@@ -427,10 +427,10 @@ export default class WorldScene extends Phaser.Scene {
     this.checkJavi();
   }
 
-  dialog(pages, onEnd, choices) {
+  dialog(pages, onEnd, choices, opciones) {
     this.busy = true;
     this.stopAnims();
-    openDialog(this, pages, (ci) => { this.busy = false; if (onEnd) onEnd(ci); }, choices);
+    openDialog(this, pages, (ci) => { this.busy = false; if (onEnd) onEnd(ci); }, choices, opciones);
   }
 
   nightOver() {
@@ -548,6 +548,7 @@ export default class WorldScene extends Phaser.Scene {
       this.cameras.main.fadeOut(300, 0, 0, 0);
       this.cameras.main.once('camerafadeoutcomplete', () => {
         this.scene.launch('Rondas', {
+          noche: true,
           chars: [state.me, ...state.rec],
           onEnd: ({ win, winner }) => this.endNight(win ? 'plata' : 'lloro', winner),
         });
@@ -661,6 +662,7 @@ export default class WorldScene extends Phaser.Scene {
     // una mano 1 contra 1 con el motor del truc; las reglas forced de tu personaje también cuentan
     const mine = (state.team.find((m) => m.hp > 0) || state.team[0])?.id || state.me;
     this.scene.launch('Truc', {
+      noche: true,
       mode: 'cis',
       seats: [mine, 'cis'],
       onEnd: ({ result: r }) => {
@@ -676,17 +678,19 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- truc y futbolín (Rioja, Tkedas y carpa) ----------
 
-  // elegir de una lista larga con el diálogo: de 3 en 3 con "Más…"
-  choose(page, items, labels, cb, from = 0) {
+  // elegir de una lista larga con el diálogo: de 3 en 3 con "Más…"; con `no`, se puede decir "Ahora no" (o B)
+  choose(page, items, labels, cb, { from = 0, no = false } = {}) {
     const T = data.texts.minis;
     const slice = items.slice(from, from + 3);
     const more = from + 3 < items.length;
     const opts = slice.map((x) => labels(x));
     if (more) opts.push(T.choices.more);
+    if (no) opts.push(T.choices.no);
     this.dialog([page], (ci) => {
-      if (more && ci === opts.length - 1) this.choose(page, items, labels, cb, from + 3);
+      if (no && ci === opts.length - 1) return;
+      if (more && ci === slice.length) this.choose(page, items, labels, cb, { from: from + 3, no });
       else cb(slice[ci]);
-    }, opts);
+    }, opts, no ? { cancelar: opts.length - 1 } : undefined);
   }
 
   minis(npc, fromMenu) {
@@ -705,9 +709,9 @@ export default class WorldScene extends Phaser.Scene {
       if (!game) return;
       this.choose(['', T.pickPartner], state.rec, (id) => charName(id), (partner) => {
         if (game === 'truc') this.playTruc(npc, partner);
-        else this.dialog([['', T.pickRole]], (r) => this.playFutbolin(partner, r === 1 ? 'gk' : 'fwd'), T.roles);
-      });
-    }, opts);
+        else this.dialog([['', T.pickRole]], (r) => { if (r < 2) this.playFutbolin(partner, r === 1 ? 'gk' : 'fwd'); }, [...T.roles, T.choices.no], { cancelar: 2 });
+      }, { no: true });
+    }, opts, { cancelar: opts.length - 1, empieza: opts.length - 1 }); // gasta reloj: machacando A no se acepta
   }
 
   // pareja rival: dos que aún no has reclutado, mejor de los que saben jugar al truc
@@ -752,6 +756,7 @@ export default class WorldScene extends Phaser.Scene {
     this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })]], () => {
       this.busy = true;
       this.scene.launch('Truc', {
+        noche: true,
         mode: 'game',
         seats: [state.me, r1, partner, r2],
         onEnd: (out) => {
@@ -770,6 +775,7 @@ export default class WorldScene extends Phaser.Scene {
     this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })]], () => {
       this.busy = true;
       this.scene.launch('Futbolin', {
+        noche: true,
         teams: [mine, { fwd: r1, gk: r2 }],
         role,
         onEnd: (out) => {

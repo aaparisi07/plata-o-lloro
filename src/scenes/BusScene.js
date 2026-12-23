@@ -9,6 +9,7 @@ import { openDialog } from './DialogScene.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { Capa, fitPic, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { tinyText } from '../systems/tinyfont.js';
+import { Pausa } from '../systems/pausa.js';
 
 // El bus fallero por dentro (docs/misiones-falla.md, 2.3). Tres tramos, cada uno:
 //   ride   -> todos sentados; comentarios en globo al azar, la promesa de Juan y (en el segundo) Irene
@@ -95,7 +96,8 @@ export function planStop(n, sitios, B, rnd = Math.random) {
 export default class BusScene extends Phaser.Scene {
   constructor() { super('Bus'); }
 
-  init({ aboard, onEnd }) {
+  init({ aboard, onEnd, onExit }) {
+    this.onExit = onExit;
     this.aboard = aboard;
     this.me = aboard[0];
     this.onEnd = onEnd;
@@ -122,6 +124,7 @@ export default class BusScene extends Phaser.Scene {
     this.hud2 = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(9500).setScrollFactor(0);
     this.big = addText(this, W / 2, H / 2, '', COLORS.acc, 16).setOrigin(0.5).setDepth(9600).setVisible(false).setScrollFactor(0);
     this.prompt = addText(this, W / 2, H - 22, '', COLORS.acc).setOrigin(0.5, 0).setDepth(9600).setVisible(false).setScrollFactor(0);
+    this.pausa = new Pausa(this, { boton: { x: W - 26, y: 16 }, salir: () => { this.scene.stop(); this.onExit?.(); } });
     this.buildBus();
     this.startRide();
   }
@@ -838,6 +841,11 @@ export default class BusScene extends Phaser.Scene {
   // ---------- bucle ----------
 
   update(time, delta) {
+    if (!this.dialogOpen()) {
+      if (this.pausa.update()) return;
+      // en la guerra, B es esconderse: ahí, Esc o el botón de pausa
+      if (input.b && (this.phase === 'ride' || this.phase === 'stop')) { this.pausa.open(); return; }
+    }
     this.bubbles.update(time);
     if ((this.phase === 'ride' && !this.dialogOpen()) || this.phase === 'arriving') this.updateStreet(delta);
     if (this.phase === 'ride') this.updateRide(delta);

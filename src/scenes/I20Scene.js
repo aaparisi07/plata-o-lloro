@@ -251,7 +251,7 @@ export default class I20Scene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
     if (this.pausa.update()) return;
-    if (input.b && !this.card && this.phase === 'drive') { input.consume(); this.pausa.open(); return; }
+    if (input.b) { input.consume(); this.pausa.open(); return; }
     if (this.card) {
       if (input.a) {
         input.consume();

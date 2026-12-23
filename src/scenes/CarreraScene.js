@@ -11,6 +11,7 @@ import { standFrame } from './BootScene.js';
 import { marca } from './MinisScene.js';
 import { pintaMano } from '../systems/manos.js';
 import * as C from '../systems/carrera.js';
+import { Pausa } from '../systems/pausa.js';
 
 // Gran Premi de Marxalenes (docs/karts.md), visto desde arriba con la cámara siguiendo a tu coche.
 // Aquí solo se pinta y se escucha: coches, manías, choques y vueltas están en systems/carrera.js, y los
@@ -25,7 +26,8 @@ const HUD = 60; // profundidad de los marcadores
 export default class CarreraScene extends Phaser.Scene {
   constructor() { super('Carrera'); }
 
-  init({ me, onEnd }) {
+  init({ me, onEnd, onExit }) {
+    this.onExit = onExit;
     this.me = me;
     this.onEnd = onEnd;
     this.D = data.carrera;
@@ -97,6 +99,8 @@ export default class CarreraScene extends Phaser.Scene {
     this.onTecla = (e) => { if (e.code === 'KeyC' && !e.repeat) this.chuta = true; };
     this.game.canvas.addEventListener('pointerdown', this.onTap); addEventListener('keydown', this.onTecla);
     this.events.once('shutdown', () => { this.game.canvas.removeEventListener('pointerdown', this.onTap); removeEventListener('keydown', this.onTecla); });
+    // B es el freno: la pausa, con Esc, con el botón de arriba o con B y el coche parado en carrera
+    this.pausa = new Pausa(this, { boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
     this.calentamiento();
   }
 
@@ -261,9 +265,18 @@ export default class CarreraScene extends Phaser.Scene {
   oculto(id) { return id !== this.me && !!this.D.manias[id]?.oculto && !(this.R.fase === 'carrera' && Math.max(...this.R.vivos.map((c) => c.vuelta)) >= this.D.vueltas - 1 && this.modo !== 'tarjeta'); }
   nombre(id) { return this.oculto(id) ? '???' : charName(id); }
 
+  // ¿B abre la pausa ahora? (no cuando es el freno, ni cuando salta una fase o pasa el podio)
+  puedePausar() {
+    if (this.modo === 'tarjeta') return !this.tj.onB;
+    if (this.modo === 'ppt') return true;
+    return this.modo === 'corre' && this.R.fase === 'carrera' && Math.abs(this.R.player.v) < 5;
+  }
+
   // ---------- cada fotograma ----------
 
   update(time, delta) {
+    if (this.modo !== 'podio' && this.modo !== 'fin' && this.pausa.update()) return;
+    if (input.b && this.puedePausar()) { this.pausa.open(); return; }
     if (this.modo === 'tarjeta') {
       motor.set(0, 0);
       const t = this.tj;

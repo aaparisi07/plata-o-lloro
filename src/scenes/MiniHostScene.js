@@ -47,7 +47,7 @@ export default class MiniHostScene extends Phaser.Scene {
       const N = (id) => charName(id);
       const quien = last.partner ? fmt(T.parejas, { a: N(last.me), b: N(last.partner), c: N(last.r1), d: N(last.r2) })
         : last.others ? fmt(T.mesa, { a: N(last.me), n: last.others.length }) : N(last.me);
-      const ci = await this.ask([['', fmt(T.mismos, { quien })]], T.mismosOpciones);
+      const ci = await this.ask([['', fmt(T.mismos, { quien })]], T.mismosOpciones, { cancelar: 2 });
       if (ci === 2) throw new Error('back');
       if (ci === 0) return last;
     }
@@ -57,8 +57,8 @@ export default class MiniHostScene extends Phaser.Scene {
     return l;
   }
 
-  ask(pages, choices) {
-    return new Promise((resolve) => openDialog(this, pages, resolve, choices));
+  ask(pages, choices, opciones) {
+    return new Promise((resolve) => openDialog(this, pages, resolve, choices, opciones));
   }
 
   play(key, params) {

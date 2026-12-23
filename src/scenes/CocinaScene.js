@@ -6,6 +6,7 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink } from '../systems/dialog.js';
 import { fitPic, fondo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { cookScore, cookTier } from '../systems/falla.js';
+import { Pausa } from '../systems/pausa.js';
 
 // Concurso de paellas, el minijuego de cocinar (docs/misiones-falla.md, 1.8), en la carpa.
 // - Fuego: la barra de calor baja sola (y se mueve un poco); A echa leña. Hay que tenerla en la zona verde.
@@ -22,7 +23,8 @@ const SOC_MS = 3600; // lo que tarda la barra del socarrat en llenarse
 export default class CocinaScene extends Phaser.Scene {
   constructor() { super('Cocina'); }
 
-  init({ onEnd }) {
+  init({ onEnd, onExit }) {
+    this.onExit = onExit;
     this.onEnd = onEnd;
     this.T = data.falla.juego.cocina;
     this.order = data.falla.paella.cocina.orden;
@@ -72,6 +74,7 @@ export default class CocinaScene extends Phaser.Scene {
     this.promptText = addText(this, W / 2, H - 55, '', COLORS.acc).setOrigin(0.5, 0);
     this.msgText = addText(this, W / 2, H - 38, '', COLORS.ink).setOrigin(0.5, 0);
     this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    this.pausa = new Pausa(this, { mapa: true, salir: () => { this.scene.stop(); this.onExit?.(); } });
     sfx.confirm();
   }
 
@@ -148,6 +151,8 @@ export default class CocinaScene extends Phaser.Scene {
 
   update(time, delta) {
     const T = this.T;
+    if (this.pausa.update()) return;
+    if (input.b && this.phase !== 'done') { this.pausa.open(); return; }
     if (this.msgT > 0) { this.msgT -= delta; if (this.msgT <= 0) this.msg = ''; }
     this.msgText.setText(this.msg);
     if (this.phase === 'done') {

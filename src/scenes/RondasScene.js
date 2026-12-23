@@ -19,14 +19,15 @@ import {
 // la flecha ▼ marca a quien le toca y la ficha amarilla al que abre la baza. Tu mano va abajo, en grande.
 // Las apuestas salen en globo grande; los piques y los rezos, en globo pequeño que no para el juego.
 // La caja de abajo cuenta solo la partida; B enseña el historial del reparto.
-// Si te eliminan, el resto se juega solo (B para acelerar). Al acabar llama a onEnd({ win, winner }).
+// Si te eliminan, el resto se juega solo (A para acelerar). Al acabar llama a onEnd({ win, winner }).
 
 const SAY_RE = /^[^\s:]+: /; // "NOMBRE: frase" va en globo, no en la caja de abajo
 
 export default class RondasScene extends Phaser.Scene {
   constructor() { super('Rondas'); }
 
-  init({ chars, onEnd, onExit }) {
+  init({ chars, onEnd, onExit, noche }) {
+    this.noche = !!noche; // dentro de LA NOCHE, dejarlo es perder
     this.onExit = onExit || null; // en MINIJUEGOS se puede salir a mitad
     this.rd = data.rondas;
     this.U = this.rd.ui;
@@ -57,7 +58,7 @@ export default class RondasScene extends Phaser.Scene {
     this.barY = Math.min(bg.at(0, G.barraY)[1], H - 94);
     this.layer = this.add.container(0, 0);
     this.bubbles = new Bubbles(this, { depth: 100, place: (it, w, h) => this.placeBubble(it, w, h) });
-    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, salir: this.onExit && (() => { this.scene.stop(); this.onExit(); }) });
+    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, noche: this.noche, salir: () => this.deja() });
     this.aiAt = this.time.now + 600;
     this.layout();
     this.redraw();
@@ -159,7 +160,7 @@ export default class RondasScene extends Phaser.Scene {
     const bar = this.add.graphics().fillStyle(0x14101e, 0.8).fillRect(0, 0, W, 12);
     this.layer.add(bar);
     this.text(4, 2, U.title, COLORS.acc);
-    this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : this.onExit ? data.modos.pausa.pista : U.historyHint, COLORS.soft).setOrigin(1, 0);
+    this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : data.modos.pausa.pista, COLORS.soft).setOrigin(1, 0);
 
     // la fila, sobre una franja oscura para que se lea encima del bar
     this.drawDrinks();
@@ -413,6 +414,14 @@ export default class RondasScene extends Phaser.Scene {
     this.mySay(reason || maniaOf(this.g, 0).line || this.U.noVale);
   }
 
+  // salir a mitad: al menú o, en la noche, gana otro
+  deja() {
+    this.scene.stop();
+    if (!this.noche) { this.onExit?.(); return; }
+    const g = this.g, vivos = g.chars.map((_, s) => s).filter((s) => s !== 0 && isAlive(g, s));
+    this.onEnd?.({ win: false, winner: g.chars[this.pick(vivos)] || g.chars[1] });
+  }
+
   finish() {
     const g = this.g;
     input.consume();
@@ -440,10 +449,10 @@ export default class RondasScene extends Phaser.Scene {
       return;
     }
 
-    // B: historial del reparto (en la partida sola, B acelera)
-    if (input.b && this.phase !== 'sim') {
+    // B: pausa, con el historial del reparto (en la partida sola, A acelera)
+    if (input.b) {
       input.consume();
-      if (this.onExit) this.pausa.open(); else { this.history = {}; sfx.cursor(); this.redraw(); }
+      this.pausa.open();
       return;
     }
 
@@ -470,7 +479,7 @@ export default class RondasScene extends Phaser.Scene {
     }
 
     if (this.phase === 'sim') {
-      if (input.b) { this.fast = !this.fast; sfx.cursor(); }
+      if (input.a) { this.fast = !this.fast; sfx.cursor(); }
       if (time - this.aiAt < (this.fast ? 40 : 320)) return;
       this.aiAt = time;
       step(g);

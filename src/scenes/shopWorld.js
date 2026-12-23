@@ -49,7 +49,7 @@ export const ShopWorld = {
       addMinutes(data.balance.estanco.bonobusMinutes);
       sfx.page();
       this.dialog([['', M.bonobusViaje]], () => this.travelTo(z));
-    });
+    }, { no: true });
   },
 
   // aparecer en la acera de abajo de la calle de otra zona (cruza todas), lo más al centro posible

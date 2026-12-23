@@ -28,7 +28,8 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export default class TrucScene extends Phaser.Scene {
   constructor() { super('Truc'); }
 
-  init({ mode, seats, onEnd, onExit }) {
+  init({ mode, seats, onEnd, onExit, noche }) {
+    this.noche = !!noche; // dentro de LA NOCHE, dejarlo es perder
     this.onExit = onExit || null; // en MINIJUEGOS se puede salir a mitad
     this.truc = data.truc;
     this.U = this.truc.ui;
@@ -68,7 +69,7 @@ export default class TrucScene extends Phaser.Scene {
     fondo(this, 'truc/mesa_fondo_2x', { x: 0, y: 0, w: W, h: H }, G.foco, [W / 2, this.L.c]).img.setDepth(-2);
     const mz = pic(this, G.mazo.x, Math.min(this.L.c + G.mazo.dy, this.L.logY - 14), 'truc/mazo').setDepth(-1);
     mz.setScale(G.mazo.ancho / mz.width);
-    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, salir: this.onExit && (() => { this.scene.stop(); this.onExit(); }) });
+    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, noche: this.noche, salir: () => this.deja() });
     // con un canto esperándote, se dice que hay que pulsar A
     this.pulsa = addText(this, W - 8, H - 14, `▶ ${this.U.pulsaA}`, COLORS.acc).setOrigin(1, 0).setDepth(200).setBackgroundColor('#14101e').setPadding(4, 3, 4, 3).setVisible(false);
     this.bubbles = new Bubbles(this, { depth: 100, place: (item, w, h) => this.placeBubble(item, w, h) });
@@ -261,7 +262,7 @@ export default class TrucScene extends Phaser.Scene {
     }
 
     // pista del historial
-    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, this.onExit ? data.modos.pausa.pista : U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, data.modos.pausa.pista, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
     this.drawBets();
 
     // los demás jugadores: nombre, cartas boca abajo y seña
@@ -548,6 +549,14 @@ export default class TrucScene extends Phaser.Scene {
     this.afterMove(0, action.type === 'card');
   }
 
+  // salir a mitad: al menú o, en la noche, con el reto perdido
+  deja() {
+    this.scene.stop();
+    if (!this.noche) { this.onExit?.(); return; }
+    const cs = this.g.camas;
+    this.onEnd?.({ win: false, jocFora: false, result: 'lose', score: [cs[0], Math.max(cs[1], this.truc.rules.camasParaGanar)], seats: this.g.chars, cheatsOk: this.cheatsOk || 0 });
+  }
+
   blocked(reason) {
     sfx.bump();
     this.say = `${this.g.charNames[0]}: ${reason || this.U.blockedDefault}`;
@@ -571,7 +580,7 @@ export default class TrucScene extends Phaser.Scene {
     }
     if (input.b && this.phase !== 'senya') {
       input.consume();
-      if (this.onExit) this.pausa.open(); else { this.history = {}; sfx.cursor(); this.redraw(); }
+      this.pausa.open();
       return;
     }
     // un canto en pantalla: se quita con A (o solo, si es entre máquinas); mientras, no se mueve nada

@@ -135,7 +135,7 @@ export const FallaWorld = {
     this.dialog([['', J.grupo]], (ci) => {
       const id = who[ci];
       if (id) this.groupTalkTo(id);
-    }, [...who.map((id) => charName(id)), J.nada]);
+    }, [...who.map((id) => charName(id)), J.nada], { cancelar: who.length });
     return true;
   },
 
@@ -181,6 +181,7 @@ export const FallaWorld = {
     this.cameras.main.fadeOut(220, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
       this.scene.launch('Cocina', {
+        onExit: () => { this.cameras.main.fadeIn(220, 0, 0, 0); this.busy = false; },
         onEnd: (out) => {
           const B = data.balance.falla;
           const p = P();
@@ -473,6 +474,7 @@ export const FallaWorld = {
       this.busy = true;
       this.stopAnims();
       this.scene.launch('Mezcla', {
+        onExit: () => { this.busy = false; },
         onEnd: (out) => {
           bu.vasos = out.vasos;
           bu.garrafas = out.results;
@@ -519,7 +521,7 @@ export const FallaWorld = {
     sfx.page();
     this.cameras.main.fadeOut(300, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => {
-      this.scene.launch('Bus', { aboard, onEnd: (res) => this.busEnd(res, bu) });
+      this.scene.launch('Bus', { aboard, onEnd: (res) => this.busEnd(res, bu), onExit: () => this.scene.start('Minis') });
       this.scene.bringToTop('Bus');
     });
   },

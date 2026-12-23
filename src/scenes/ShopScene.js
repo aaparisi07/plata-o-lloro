@@ -58,8 +58,8 @@ export default class ShopScene extends Phaser.Scene {
     this.desc.setText(this.desc.getWrappedText(it.info).join('\n'));
   }
 
-  dialog(pages, cb, choices) {
-    openDialog(this, pages, cb, choices);
+  dialog(pages, cb, choices, opciones) {
+    openDialog(this, pages, cb, choices, opciones);
   }
 
   ask() {
@@ -67,9 +67,9 @@ export default class ShopScene extends Phaser.Scene {
     const it = this.items[this.sel];
     const who = E.npc;
     this.dialog([[who, fmt(T.pregunta, { item: it.name, p: it.price })]], (ci) => {
-      if (ci === 0) this.dialog([[who, it.say]], (c2) => { if (c2 === 0) this.purchase(); }, T.comprar);
+      if (ci === 0) this.dialog([[who, it.say]], (c2) => { if (c2 === 0) this.purchase(); }, T.comprar, { cancelar: 1 });
       if (ci === 1) this.purchase();
-    }, T.opciones);
+    }, T.opciones, { cancelar: 2 });
   }
 
   purchase() {

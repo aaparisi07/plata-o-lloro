@@ -5,6 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS } from '../systems/dialog.js';
 import { MIX_MARKS, MIX_TOL, mixResult } from '../systems/falla.js';
+import { Pausa } from '../systems/pausa.js';
 
 // Agua de Valencia (docs/misiones-falla.md, 2.1): 3 garrafas; en cada una, mantén A para llenar hasta la marca
 // de cada ingrediente (zumo de naranja, cava, vodka y ginebra). Al soltar, pasa al siguiente.
@@ -16,7 +17,8 @@ const FILL_PER_S = 0.42;
 export default class MezclaScene extends Phaser.Scene {
   constructor() { super('Mezcla'); }
 
-  init({ onEnd }) {
+  init({ onEnd, onExit }) {
+    this.onExit = onExit;
     this.onEnd = onEnd;
     this.g = 0; // garrafa
     this.k = 0; // ingrediente
@@ -38,6 +40,7 @@ export default class MezclaScene extends Phaser.Scene {
     addText(this, W / 2, H - 14, J.mezclaAyuda, COLORS.soft).setOrigin(0.5, 0);
     this.gfx = this.add.graphics();
     this.M = M;
+    this.pausa = new Pausa(this, { mapa: true, salir: () => { this.scene.stop(); this.onExit?.(); } });
     this.refresh();
   }
 
@@ -67,6 +70,8 @@ export default class MezclaScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    if (this.pausa.update()) return;
+    if (input.b && !this.done) { this.pausa.open(); return; }
     if (this.done) { if (input.a) this.finish(); return; }
     if (this.wait > 0) { this.wait -= delta; if (this.wait <= 0) this.nextGarrafa(); return; }
     if (input.a && !this.pouring) this.pouring = true;

@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { Pausa } from '../systems/pausa.js';
 import { marca } from './MinisScene.js';
 import { Capa, fitPic, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
@@ -30,7 +31,8 @@ const PULL_GRACE = 2; // segundos que puedes soltar A sin que se quede atrás
 export default class MaratonScene extends Phaser.Scene {
   constructor() { super('Maraton'); }
 
-  init({ me, onEnd }) {
+  init({ me, onEnd, onExit }) {
+    this.onExit = onExit;
     this.me = me;
     this.mate = me === 'ra' ? 'alex' : 'ra';
     this.onEnd = onEnd;
@@ -64,6 +66,7 @@ export default class MaratonScene extends Phaser.Scene {
       t: 0, km: 0, v: 0.8, energy: 100, bn: 0, bt: 1.2, hit: -1, lit: { left: 0, right: 0 },
       agua: AGUA.map(() => false), pull: null, pulled: false, dropped: false, phase: 'intro', mateOff: 0,
     });
+    this.pausa = new Pausa(this, { boton: { x: W - 26, y: H - 40 }, salir: () => { this.scene.stop(); this.onExit?.(); } });
     this.card([T.intro], () => { this.phase = 'run'; });
   }
 
@@ -133,6 +136,8 @@ export default class MaratonScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    if (this.pausa.update()) return;
+    if (input.b && this.phase !== 'end') { this.pausa.open(); return; }
     if (this.cardOn) {
       if (input.a) { input.consume(); sfx.confirm(); this.cardOn.items.forEach((o) => o.destroy()); const cb = this.cardOn.cb; this.cardOn = null; cb(); }
       this.draw(time);
