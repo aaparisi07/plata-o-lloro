@@ -4453,7 +4453,9 @@
             "cara": "chulo"
           }
         ]
-      ]
+      ],
+      "salaResuelta": "¡SALA RESUELTA!",
+      "salaResueltaLinea": "Las piedras se quedan donde las has dejado."
     },
     "piso": {
       "saraPiso": [

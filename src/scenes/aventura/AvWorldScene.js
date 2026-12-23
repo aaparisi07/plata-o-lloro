@@ -563,7 +563,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // se guarda solo al entrar en un edificio
     if (!dest.exterior) guardar();
     this.cameras.main.fadeOut(180, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({}));
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ porPuerta: true }));
   }
 
   // después de cada paso (y al llegar al mapa)
@@ -1261,6 +1261,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.grupoT > 400) { this.grupoT = 0; this.revisarGrupo(); }
     // B: tocarlo (soltar sin haber dado un paso con él pulsado) abre el móvil; mantenerlo mientras andas es correr.
     // Se apunta aunque estés acabando un paso, para que no se pierda el toque (antes solo duraba un fotograma).
+    if (this.pausaSala?.update()) return; // la pausa del talaiot
     if (this.busy) { this.bDown = null; this.menuPend = false; return; }
     if (input.b && !this.bDown) this.bDown = { t: time, movio: false };
     if (this.bDown && !input.holdB) { if (!this.bDown.movio) this.menuPend = true; this.bDown = null; }
@@ -1289,7 +1290,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (dir) { this.tryStep(dir); if (this.bDown) this.bDown.movio = true; } // con B y una dirección (aunque sea contra la pared) no abre el móvil
   }
 
-  abrirMenuB() { this.menuPend = false; this.bDown = null; input.consume(); this.overlay('AvPause', {}); }
+  abrirMenuB() { this.menuPend = false; this.bDown = null; input.consume(); if (this.pausaTalaiot()) return; this.overlay('AvPause', {}); }
 
   // ¿corre? (B mantenido; en los sitios con 'sinCorrer', como el gimnasio de Joseja, no se puede)
   corriendo() { return input.holdB && !this.def.sinCorrer && !!this.bDown?.movio; }

@@ -5,6 +5,8 @@ import { U, say, say1, tx, jingle } from './avui.js';
 import { escena } from './escenas.js';
 import { AV } from '../../data/aventura.js';
 import { W, H } from '../../systems/dialog.js';
+import { AvPausa, finalAv } from './avPausa.js';
+import { KC } from './kit.js';
 
 // Los viajes del post-medallas (docs/aventura-viajes.md), como métodos de AvWorldScene. Fase 11: Breslavia (avión,
 // tras la 5ª medalla) y Baleares (barco, tras la 6ª). Los dos son opcionales: se va y se vuelve cuando quieras.
@@ -83,12 +85,35 @@ export const viajes = {
   // ¿en qué tramo de la noche estás?
   tramo() { return flag('nocheAmanecer') ? 'amanecer' : flag('nocheNoche') ? 'noche' : flag('nocheTarde') ? 'tarde' : 'manana'; },
 
-  // antes de montar el mapa: el talaiot vuelve a empezar si no lo has resuelto
+  // antes de montar el mapa: el talaiot vuelve a empezar si llegas por una puerta y no lo has resuelto. Al cargar la
+  // partida (o tras un combate) las piedras siguen donde las dejaste.
   prepararViaje() {
-    const d = AV.mapas.mapas[av.mapa];
-    if (!d?.rocasReinicio || flag(`resuelto_${av.mapa}`) || this.params.tras) return;
+    if (this.params.porPuerta) this.reiniciarSala(av.mapa);
+    // B en una sala del talaiot sin resolver: la pausa, con reiniciar la sala (por si una piedra se queda atascada)
+    this.pausaSala = AV.mapas.mapas[av.mapa]?.rocasReinicio ? new AvPausa(this, { opciones: [
+      [U.pausa.reiniciar, () => this.reiniciarYVolver(), U.pausa.seguroReiniciar],
+      [U.pausa.movil, () => this.time.delayedCall(10, () => this.overlay('AvPause', {}))],
+    ], alCambiar: (on) => { this.busyPausa = on; } }) : null;
+  },
+  reiniciarSala(mapa) {
+    const d = AV.mapas.mapas[mapa];
+    if (!d?.rocasReinicio || flag(`resuelto_${mapa}`)) return;
     for (const r of d.rocas || []) delete av.flags[`roca_${r.id}`];
-    (d.hoyos || []).forEach((_, i) => delete av.flags[`hoyo_${av.mapa}_${i}`]);
+    (d.hoyos || []).forEach((_, i) => delete av.flags[`hoyo_${mapa}_${i}`]);
+  },
+  // "Reiniciar la sala": las piedras a su sitio y tú en la entrada
+  reiniciarYVolver() {
+    this.reiniciarSala(av.mapa);
+    const [x, y, dir] = this.def.inicio;
+    Object.assign(av, { x, y, dir });
+    guardar();
+    this.scene.restart({ sinBanner: true });
+  },
+  // B en el talaiot: la pausa en vez del móvil (mientras no esté resuelto)
+  pausaTalaiot() {
+    if (!this.pausaSala || flag(`resuelto_${av.mapa}`)) return false;
+    this.pausaSala.open();
+    return true;
   },
   hoyoAbierto(x, y) {
     const i = (this.def.hoyos || []).findIndex(([hx, hy]) => hx === x && hy === y);
@@ -112,9 +137,12 @@ export const viajes = {
     avSfx('choque');
     this.tweens.add({ targets: r.sprite, x: tx * T + 8, y: (ty + 1) * T, scale: 0.7, alpha: 0.4, duration: 300, onComplete: async () => {
       r.sprite.destroy(); this.pintaHoyos();
-      if (this.def.hoyos.every((_, k) => flag(`hoyo_${av.mapa}_${k}`))) setFlag(`resuelto_${av.mapa}`);
+      const resuelta = this.def.hoyos.every((_, k) => flag(`hoyo_${av.mapa}_${k}`));
+      if (resuelta) setFlag(`resuelto_${av.mapa}`);
       guardar();
       await say1(this, V().baleares.hoyo);
+      // la sala resuelta: pantalla del final, que ignora la A durante 1 s
+      if (resuelta) { jingle(this, 'jingle_objeto'); await finalAv(this, V().baleares.salaResuelta, [V().baleares.salaResueltaLinea], KC.green); }
       this.busy = false;
     } });
   },
