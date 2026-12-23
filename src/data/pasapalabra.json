@@ -1,5 +1,6 @@
 {
  "_info": "Rosco del Pasapalabra. 23 letras (sin K, X ni Y). En cada partida sale una pregunta al azar por letra. 'tipo': 'empieza' (Empieza por X) o 'contiene' (Contiene la X). 'respuestas': todas las válidas; se comparan sin tildes, sin mayúsculas, sin espacios ni apóstrofos.",
+ "segundos": 150,
  "letras": [
   {
    "letra": "A",

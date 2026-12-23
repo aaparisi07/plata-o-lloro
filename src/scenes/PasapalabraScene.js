@@ -15,7 +15,7 @@ import { makeRosco, nextPending, isRight } from '../systems/pasapalabra.js';
 // Las preguntas están en pasapalabra.json y los textos en minijuegos.json > pasapalabra.
 // init({ me, onEnd }) → onEnd({ kind: 'max', value: aciertos + segundos sobrantes / 1000, lines })
 
-const TOTAL = 150; // segundos
+const TOTAL = data.pasapalabra.segundos;
 const REVEAL = 1.5; // segundos con el reloj parado enseñando la buena tras un fallo
 const BURBUJA = { pendiente: 'azul', acierto: 'verde', fallo: 'roja' };
 
@@ -80,13 +80,13 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.cleanup());
     // la intro
     this.card = [
-      addBox(this, 12, this.cy - 70, W - 24, 140).setDepth(60),
-      addText(this, W / 2, this.cy - 60, this.T.titulo, COLORS.acc, 16).setOrigin(0.5, 0).setDepth(61),
-      addText(this, W / 2, this.cy - 34, this.T.intro, COLORS.ink).setOrigin(0.5, 0).setDepth(61).setAlign('center').setWordWrapWidth(W - 44, true),
-      addText(this, W / 2, this.cy + 54, this.T.empezar, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
+      // debajo del rosco (que se ve entero), en el sitio de la pregunta y los botones
+      addBox(this, 4, this.qY - 12, W - 8, H - this.qY + 8).setDepth(60),
+      addText(this, W / 2, this.qY - 4, this.T.titulo, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
+      addText(this, W / 2, this.qY + 10, fmt(this.T.intro, { t: TOTAL }), COLORS.ink).setOrigin(0.5, 0).setDepth(61).setAlign('center').setWordWrapWidth(W - 28, true).setLineSpacing(2),
+      addText(this, W / 2, H - 18, this.T.empezar, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
     ];
-    this.showQuestion();
-    this.draw();
+    this.draw(); // la primera pista no sale hasta que empieza
   }
 
   // el plató: el círculo de la pantalla queda dentro del rosco, apagado para que se lea lo de encima
@@ -183,6 +183,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.card.forEach((o) => o.destroy());
     this.card = null;
     this.phase = 'play';
+    this.showQuestion();
     this.placeInput();
     // en el ordenador se escribe directamente; en el móvil, el teclado sale al tocar la caja
     if (!window.matchMedia('(pointer: coarse)').matches) this.el.focus();
@@ -343,8 +344,8 @@ export default class PasapalabraScene extends Phaser.Scene {
       g.fillStyle(0x14101e).fillRoundedRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 4);
       g.fillStyle(live ? b.color : 0x4a4458).fillRoundedRect(b.x, b.y, b.w, b.h, 3);
       g.fillStyle(0xffffff, 0.18).fillRect(b.x + 3, b.y + 2, b.w - 6, 3);
-      b.label.setVisible(this.phase !== 'end');
+      b.label.setVisible(live || this.phase === 'reveal');
     });
-    this.push.setVisible(this.phase !== 'end');
+    this.push.setVisible(this.phase === 'play' || this.phase === 'reveal');
   }
 }
