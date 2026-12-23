@@ -15,15 +15,20 @@ let pressA = false, pressB = false, pressDir = null;
 let holdA = false; // A mantenido (llenar las garrafas, acelerar en el kart)
 let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
+let sinA = 0; // hasta cuándo no cuenta la A (como en la rama de la Noche: las pantallas finales la ignoran un segundo)
 
 export const input = {
   held,
-  get a() { return pressA; },
+  get a() { return pressA && performance.now() >= sinA; },
+  // la A no cuenta durante ms: machacándola no se salta lo que aún no has visto
+  quieta(ms = 300) { sinA = Math.max(sinA, performance.now() + ms); },
+  // en las pantallas finales de los minijuegos, un segundo entero
+  final() { this.quieta(1000); },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
   get holdB() { return holdB; },
-  get aTap() { return tapA; },
+  get aTap() { return tapA && performance.now() >= sinA; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
   endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; },

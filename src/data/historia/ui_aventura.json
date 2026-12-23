@@ -4313,7 +4313,6 @@
         ]
       ],
       "ayuda": "Cruceta: mover · A: meter · B: girar",
-      "ayudaBolsa": "Toca la bolsa (o ARRIBA del todo) para encoger la pieza",
       "bolsa": "BOLSA DE VACÍO ×{n}",
       "tiempo": "{n} s",
       "pieza": "Ahora: {x}",
@@ -4345,7 +4344,8 @@
           }
         ]
       ],
-      "premio": "Te han dado 2 Chocolates calientes para el avión."
+      "premio": "Te han dado 2 Chocolates calientes para el avión.",
+      "ayudaBolsa": "Toca la bolsa (o ARRIBA del todo) para encoger la pieza"
     },
     "chat": {},
     "baleares": {
@@ -4715,5 +4715,18 @@
         "¿Otra ronda mañana?"
       ]
     ]
+  },
+  "pausa": {
+    "_info": "Pausa de los minijuegos de la Aventura (la mochila del avión y el talaiot), con B, como en la Noche.",
+    "titulo": "PAUSA",
+    "seguir": "Seguir",
+    "si": "Sí",
+    "no": "No",
+    "rendirse": "Rendirse",
+    "seguroMochila": "¿Seguro? Te cobran la maleta.",
+    "reiniciar": "Reiniciar la sala",
+    "seguroReiniciar": "¿Vuelven las piedras a su sitio?",
+    "movil": "Abrir el móvil",
+    "finalA": "A: seguir"
   }
 }
