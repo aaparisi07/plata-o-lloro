@@ -1236,6 +1236,8 @@ export default class AvWorldScene extends Phaser.Scene {
     }
     // los del equipo se van encariñando (Nerea lo nota)
     if (tras.resultado === 'victoria' || tras.resultado === 'captura') av.equipo.forEach((m) => { m.amistad = Math.min(255, (m.amistad ?? 70) + (tras.tipo === 'entrenador' ? 4 : 1)); });
+    // si ya viene otro combate seguido (Ra y luego Cis...) o te vas a otro mapa, te quedas quieto hasta entonces
+    if (this.enCombate || this.cameras.main.fadeEffect.isRunning) return;
     this.quitarRetrato();
     this.busy = false;
   }
