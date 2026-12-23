@@ -134,7 +134,7 @@ function substep(g, dt, ev) {
         g.kicked.add(key);
         const owner = ownerOf(g, rod.team, rod.rol);
         const st = statOf(fb, owner);
-        const pot = fb.golpe.velocidad * (1 + (st.chute - 50) / 100 * fb.golpe.efectoChute) * (rod.rol === 'gk' ? fb.golpe.factorPortero : 1);
+        const pot = fb.golpe.velocidad * (1 + (st.chute - 50) / 100 * fb.golpe.efectoChute) * (rod.rol === 'gk' ? fb.golpe.factorPortero : 1) * (rod.team === 1 ? fb.ia.factorChute ?? 1 : 1);
         const desvio = (st.desvio ?? fb.golpe.desvio) * Math.PI / 180;
         // el ángulo sale de dónde le da (arriba o abajo del muñeco) más un poco de azar
         const ang = clamp(dy / (hh + r), -1, 1) * fb.golpe.angulo * Math.PI / 180 + (g.rng() - 0.5) * 2 * desvio;
@@ -142,6 +142,7 @@ function substep(g, dt, ev) {
         b.vy = pot * Math.sin(ang);
         b.x = rod.x + dir * (hw + r + 1);
         g.last = { team: rod.team, rol: rod.rol };
+        g.tocada = { t: g.t };
         ev.push({ tipo: 'golpe', team: rod.team, rol: rod.rol, quien: owner });
         continue;
       }
@@ -168,6 +169,7 @@ function goal(g, team, ev) {
   // quién la ha metido: el último de ese equipo en tocarla; si fue en propia, su delantero
   const rol = g.last && g.last.team === team ? g.last.rol : 'fwd';
   const res = { goal: true, team, shooter: ownerOf(g, team, rol), rol, propia: !!(g.last && g.last.team !== team) };
+  if (team === 1) { g.vuelo ||= []; g.vuelo.push(g.t - (g.tocada?.t ?? g.t)); } // lo que has tenido para reaccionar (simulador)
   ev.push({ tipo: 'gol', ...res });
   if (g.goals[team] >= g.fb.golesParaGanar) { g.over = true; g.winner = team; return; }
   serve(g, 1 - team);

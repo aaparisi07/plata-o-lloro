@@ -7,6 +7,7 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { Bubbles } from '../systems/bubbles.js';
+import { Pausa } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalBanter } from '../systems/futbolin.js';
 
@@ -16,12 +17,12 @@ import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalB
 // Al acabar llama a onEnd({ win, score: [a, b] }).
 
 const SKIN = ['rojo', 'azul']; // los tuyos rojos, ellos azules
-const BOX_H = 50;
 
 export default class FutbolinScene extends Phaser.Scene {
   constructor() { super('Futbolin'); }
 
-  init({ teams, role, onEnd }) {
+  init({ teams, role, onEnd, onExit }) {
+    this.onExit = onExit;
     this.fb = data.futbolin;
     this.U = this.fb.ui;
     this.onEnd = onEnd;
@@ -37,33 +38,38 @@ export default class FutbolinScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#2a1d3a');
     hiRes(this);
     this.G = data.graficos.futbolin;
-    // la mesa centrada en el hueco entre el marcador y la caja de abajo (el alto de la pantalla cambia)
+    // la mesa a todo el ancho y estirada a lo alto; con pantalla baja (ordenador) ocupa todo menos la línea del marcador
+    const sy = this.sy = M.h / this.G.campoAlto, rim = this.rim = this.G.campo[1] * sy; // rim: el canto de madera
+    const high = H >= 320;
     this.TX = Math.floor((W - M.w) / 2);
-    this.TY = Math.max(44, Math.floor((H - BOX_H - M.h) / 2) + 6);
+    this.TY = high ? Math.floor((H - M.h) / 2) + 14 : Math.floor(H - M.h - rim) - 1;
     const { TX, TY } = this;
-    pic(this, TX - this.G.campo[0], TY - this.G.campo[1], 'futbolin/mesa').setOrigin(0, 0);
+    pic(this, TX - this.G.campo[0], TY - rim, 'futbolin/mesa').setOrigin(0, 0).setScale(1, sy);
     this.buildRods();
     // cabezas: la cara del que lleva la barra (su muñeco del mapa, recortado a la cabeza)
     this.heads = g.rods.map((rod) => Array.from({ length: rod.n }, () => this.head(ownerOf(g, rod.team, rod.rol), rod.team)));
-    this.ballShadow = this.add.ellipse(0, 0, 8, 5, 0x000000, 0.35).setDepth(4.4);
-    this.ballImg = pic(this, 0, 0, 'futbolin/pelota', 1.15).setDepth(5);
+    this.ballShadow = this.add.ellipse(0, 0, 11, 7, 0x000000, 0.35).setDepth(4.4);
+    this.ballImg = pic(this, 0, 0, 'futbolin/pelota', 1.55).setDepth(5);
 
     // el marcador de bolitas, con el equipo y los goles a cada lado; debajo, quién juega (si hay sitio)
     const S = this.G.marcador.escala;
-    const high = TY >= 90;
-    this.scoreY = high ? TY - 74 : 2;
-    this.buildScore(S);
+    this.scoreY = high ? Math.max(4, TY - rim - 62) : 2;
+    this.beads = [];
+    if (high) this.buildScore(S);
     const [mine, theirs] = g.teams;
     const nm = (t) => `${charName(t.fwd)} y ${charName(t.gk)}`;
-    this.scoreT = [0, 1].map((t) => addText(this, t ? W - 6 : 6, this.scoreY + 4, '', t ? '#9bb8ff' : '#ff8a8a').setOrigin(t, 0).setDepth(8));
+    this.scoreT = [0, 1].map((t) => addText(this, t ? W - 6 : 6, this.scoreY + (high ? 4 : 5), '', t ? '#9bb8ff' : '#ff8a8a').setOrigin(t, 0).setDepth(8));
     if (high) {
       addText(this, 6, this.scoreY + 40, nm(mine), '#ff8a8a', 8).setDepth(8);
       addText(this, W - 6, this.scoreY + 40, nm(theirs), '#9bb8ff', 8).setOrigin(1, 0).setDepth(8);
     }
 
-    this.box = drawBox(this.add.graphics().setDepth(9), 2, H - BOX_H, W - 4, BOX_H - 2);
-    this.lines = addText(this, 10, H - BOX_H + 8, '').setDepth(9).setWordWrapWidth(W - 20, true).setLineSpacing(1);
-    this.arrow = addText(this, W - 20, H - 14, '▼', COLORS.acc).setDepth(9).setVisible(false);
+    // los avisos salen en una caja que se quita sola (o con A, al empezar y al acabar): la mesa no se queda tapada
+    this.boxG = this.add.graphics().setDepth(60);
+    this.lines = addText(this, W / 2, 0, '').setOrigin(0.5, 0).setDepth(61).setWordWrapWidth(W - 56, true).setLineSpacing(3).setAlign('center');
+    this.arrow = addText(this, W / 2, 0, '', COLORS.acc).setOrigin(0.5, 0).setDepth(61).setVisible(false);
+    if (high && this.onExit) addText(this, W / 2, H - 14, data.modos.pausa.pista, COLORS.soft).setOrigin(0.5, 0).setDepth(8);
+    this.pausa = new Pausa(this, { salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
 
     // los piques de gol, en globo pequeño encima de la caja, con la colita a la cabeza de quien habla
     this.bubbles = new Bubbles(this, {
@@ -79,7 +85,8 @@ export default class FutbolinScene extends Phaser.Scene {
 
     this.refresh();
     this.draw();
-    this.show([fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }) + ' ' + fmt(this.U.to, { n: fb.golesParaGanar }), this.U.help]);
+    this.mine = this.markMine();
+    this.card([fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }), fmt(this.U.to, { n: fb.golesParaGanar }), this.U.tuyas, this.U.help], this.U.start);
   }
 
   // barras (varilla y mango de barra.png) y muñecos: por cada barra, sus imágenes
@@ -89,7 +96,7 @@ export default class FutbolinScene extends Phaser.Scene {
     ['mango', 'varilla'].forEach((k) => { if (!tex.has(k)) tex.add(k, 0, ...B[k]); });
     this.rodG = g.rods.map((rod) => {
       const x = this.TX + rod.x;
-      const len = M.h + 2 * G.campo[1] + 4;
+      const len = M.h + 2 * this.rim + 4;
       this.add.rectangle(x + 3, this.TY + M.h / 2, 3, M.h, 0x000000, 0.18).setDepth(1); // sombra en el césped
       const bar = this.add.image(x, this.TY + M.h / 2, mk('futbolin/barra'), 'varilla').setDisplaySize(B.varilla[2] * B.escala, len).setDepth(2);
       // el mango, fuera de la madera y del lado de cada equipo
@@ -143,11 +150,44 @@ export default class FutbolinScene extends Phaser.Scene {
 
   refresh() {
     const g = this.g;
-    this.scoreT.forEach((t, i) => t.setText(`${this.U.teams[i]}\n${g.goals[i]}`).setAlign(i ? 'right' : 'left'));
+    this.scoreT.forEach((t, i) => t.setText(H >= 320 ? `${this.U.teams[i]}\n${g.goals[i]}` : i ? `${g.goals[i]} ${this.U.teams[i]}` : `${this.U.teams[i]} ${g.goals[i]}`).setAlign(i ? 'right' : 'left'));
     this.beads.forEach((row, t) => row.forEach((b, i) => b.setVisible(i < g.goals[t])));
   }
 
-  show(lines) { this.lines.setText(lines.join('\n')); }
+  // tus barras: varilla amarilla, un halo en el césped y ▲▼ parpadeando hasta que las mueves
+  markMine() {
+    const M = this.fb.mesa, tips = [];
+    this.g.rods.forEach((rod, r) => {
+      if (rod.team !== 0) return;
+      const x = this.TX + rod.x;
+      this.add.rectangle(x, this.TY + M.h / 2, 20, M.h, 0xffcf3f, 0.2).setDepth(0.9);
+      this.rodG[r].bar.setTint(0xffcf3f);
+      tips.push(addText(this, x, this.TY + 3, '▲', COLORS.acc).setOrigin(0.5, 0).setDepth(6), addText(this, x, this.TY + M.h - 11, '▼', COLORS.acc).setOrigin(0.5, 0).setDepth(6));
+    });
+    return { tips, until: Infinity };
+  }
+
+  // caja en el centro que espera a A
+  card(lines, foot) {
+    this.lines.setText(lines.join('\n\n'));
+    const h = this.lines.height + 34, y = Math.round((H - h) / 2);
+    drawBox(this.boxG.clear(), 16, y, W - 32, h);
+    this.lines.setY(y + 10);
+    this.arrow.setText(`▶ ${foot}`).setY(y + h - 16);
+    this.hideAt = Infinity;
+  }
+
+  // aviso corto debajo de la mesa (o encima, si no hay sitio); se va solo
+  show(lines) {
+    this.lines.setText(lines.join('\n'));
+    const h = this.lines.height + 14, under = this.TY + this.fb.mesa.h + this.rim + 6;
+    const y = under + h < H - 16 ? under : this.TY + 6;
+    drawBox(this.boxG.clear(), 20, y, W - 40, h);
+    this.lines.setY(y + 7);
+    this.hideAt = this.time.now + 1800;
+  }
+
+  hideBox() { this.boxG.clear(); this.lines.setText(''); this.arrow.setText(''); this.hideAt = Infinity; }
 
   draw() {
     const g = this.g, M = this.fb.mesa, { TX, TY, G } = this;
@@ -155,7 +195,7 @@ export default class FutbolinScene extends Phaser.Scene {
       const R = this.rodG[r];
       // el mango entra y sale un poco al mover las barras
       const off = Math.round(g.py[rod.team] * rod.travel * G.barra.vaiven);
-      R.grip.setY(rod.team === 0 ? TY + M.h + G.campo[1] + off : TY - G.campo[1] + off);
+      R.grip.setY(rod.team === 0 ? TY + M.h + this.rim + off : TY - this.rim + off);
       const skin = mk(`futbolin/${SKIN[rod.team]}${kicking(g, rod.team) ? '_chuta' : ''}`);
       menY(g, rod, g.py[rod.team]).forEach((y, i) => {
         const x = TX + rod.x, yy = TY + y;
@@ -197,20 +237,25 @@ export default class FutbolinScene extends Phaser.Scene {
     const [a, b] = g.goals;
     const L = this.fb.lines;
     if (g.winner === 0) sfx.fanfare(); else jingle('jingle_derrota');
-    this.show([g.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b }), this.U.end]);
+    this.card([g.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b })], this.U.end);
   }
 
   update(time, delta) {
     const g = this.g;
     this.bubbles.update(time);
+    if (this.pausa.update()) return;
     this.arrow.setVisible(this.phase !== 'play' && blink(time));
+    if (time > this.hideAt) this.hideBox();
+    const M_ = this.mine;
+    M_.tips.forEach((t) => t.setVisible(time < M_.until && blink(time, 500, 320)));
 
     if (this.phase === 'intro') {
-      if (input.a) { sfx.confirm(); input.consume(); this.phase = 'play'; this.show([this.U.help]); }
+      if (input.a) { sfx.confirm(); input.consume(); this.phase = 'play'; this.hideBox(); this.mine.until = time + 6000; }
       this.draw();
       return;
     }
     if (this.phase === 'play') {
+      if (input.b && this.onExit) { this.pausa.open(); input.consume(); return; }
       const dt = Math.min(delta, 50);
       const v = this.fb.jugador.velocidad * dt / 1000;
       if (input.held.up) g.py[0] = Math.max(-1, g.py[0] - v);

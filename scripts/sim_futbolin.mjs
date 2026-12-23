@@ -13,14 +13,14 @@ const JUG = {
 };
 const RIV = [['felix', 'villa'], ['alex', 'ra'], ['cis', 'gregor'], ['juan', 'joseja']];
 const yo = { fwd: 'alvarito', gk: 'alex' };
-console.log(`futbolín a ${fb.golesParaGanar}, ${N} partidos por casilla: % de victorias del jugador (duración media)`);
-console.log('rivales'.padEnd(18) + Object.keys(JUG).map((k) => k.padStart(16)).join(''));
+console.log(`futbolín a ${fb.golesParaGanar}, ${N} partidos por casilla: % de victorias del jugador (duración media, goles, %r = de los que encajas, los que te dan menos de 0,4 s)`);
+console.log('rivales'.padEnd(18) + Object.keys(JUG).map((k) => k.padStart(20)).join(''));
 for (const [f, k] of RIV) {
   let row = `${f}+${k}`.padEnd(18);
   for (const P of Object.values(JUG)) {
-    let w = 0, t = 0, goles = 0;
-    for (let i = 0; i < N; i++) { const g = playSim(fb, [yo, { fwd: f, gk: k }], P); w += g.winner === 0; t += g.t; goles += g.goals[0] + g.goals[1]; }
-    row += `${Math.round(100 * w / N)}% (${Math.round(t / N / 1000)}s,${(goles / N).toFixed(1)}g)`.padStart(16);
+    let w = 0, t = 0, goles = 0, enc = 0, rap = 0;
+    for (let i = 0; i < N; i++) { const g = playSim(fb, [yo, { fwd: f, gk: k }], P); w += g.winner === 0; t += g.t; goles += g.goals[0] + g.goals[1]; enc += (g.vuelo || []).length; rap += (g.vuelo || []).filter((v) => v < 400).length; }
+    row += `${Math.round(100 * w / N)}% (${Math.round(t / N / 1000)}s,${(goles / N).toFixed(1)}g,${Math.round(100 * rap / Math.max(1, enc))}%r)`.padStart(20);
   }
   console.log(row);
 }

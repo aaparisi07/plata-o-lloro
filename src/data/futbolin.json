@@ -2,10 +2,10 @@
   "_info": "Futbolín 2 contra 2 en tiempo real en la carpa, con Borja (docs/minijuegos.md). Mesa vista desde arriba; tú mueves todas tus barras a la vez arriba/abajo y A golpea. Todo en píxeles de la mesa y milisegundos. Lo usan src/systems/futbolin.js y npm run sim:futbolin.",
   "golesParaGanar": 4,
   "mesa": {
-    "_info": "w x h del campo verde de minis/futbolin/mesa.png; porteria = alto de la boca de gol (el hueco negro)",
+    "_info": "w x h del campo verde en pantalla (el dibujo mesa.png se estira a lo alto para que se vea grande); porteria = alto de la boca de gol (el hueco negro)",
     "w": 274,
-    "h": 125,
-    "porteria": 38
+    "h": 176,
+    "porteria": 54
   },
   "barras": [
     {
@@ -19,21 +19,21 @@
       "rol": "def",
       "x": 0.19,
       "munecos": 2,
-      "separacion": 50
+      "separacion": 70
     },
     {
       "rol": "fwd",
       "x": 0.63,
       "munecos": 3,
-      "separacion": 39
+      "separacion": 55
     }
   ],
   "muneco": {
-    "ancho": 6,
-    "alto": 11
+    "ancho": 8,
+    "alto": 16
   },
   "pelota": {
-    "radio": 3
+    "radio": 4
   },
   "fisica": {
     "_info": "velocidades en px/s; rozamiento por segundo (exponencial); azarRebote = px/s de ruido en vertical en cada rebote; atasco: si la pelota no sale de un cuadrado de atascoPx en atascoMs, saque desde el centro",
@@ -47,7 +47,7 @@
     "saque": 90,
     "saqueAngulo": 35,
     "pausaSaqueMs": 900,
-    "atascoPx": 14,
+    "atascoPx": 18,
     "atascoMs": 3500,
     "subpasoPx": 2
   },
@@ -68,15 +68,16 @@
     "arrastre": 2.2
   },
   "ia": {
-    "_info": "El rival: ve la pelota con reaccionMs de retraso, apunta con un error de hasta errorPx (cambia cada cambioErrorMs), mueve las barras a velocidad (py/s) y golpea con golpeProb cuando la tiene a tiro. efectoDefensa: cuánto mejora un portero con mucha defensa.",
+    "_info": "El rival: ve la pelota con reaccionMs de retraso, apunta con un error de hasta errorPx (cambia cada cambioErrorMs), mueve las barras a velocidad (py/s) y golpea con golpeProb cuando la tiene a tiro. factorChute: sus tiros van más flojos que los tuyos, para que dé tiempo a pararlos. efectoDefensa: cuánto mejora un portero con mucha defensa.",
     "reaccionMs": 170,
-    "errorPx": 9,
+    "errorPx": 7,
     "cambioErrorMs": 700,
-    "velocidad": 2.0,
+    "velocidad": 2.1,
     "anticipaS": 0.6,
-    "golpeProb": 0.7,
+    "golpeProb": 0.75,
+    "factorChute": 0.72,
     "golpeAntes": 3,
-    "efectoDefensa": 0.6
+    "efectoDefensa": 0.4
   },
   "stats": {
     "juan": {
@@ -160,6 +161,8 @@
     "help": "Arriba/abajo o arrastra el dedo: mueves tus barras. A: golpe.",
     "start": "A para sacar",
     "end": "A para salir",
-    "to": "A {n} goles"
+    "to": "A {n} goles",
+    "tuyas": "LAS TUYAS: ROJAS",
+    "pausa": "B: pausa"
   }
 }

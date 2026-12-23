@@ -20,9 +20,9 @@
     "figuras": { "10": "truc/sota", "11": "truc/caballo", "12": "truc/rey" }
   },
   "futbolin": {
-    "_info": "campo: esquina del campo verde dentro de mesa.png. muneco: escala del dibujo y desplazamiento de la cara sobre él. barra: trozos de barra.png (mango y varilla), escala del mango y cuánto entra y sale al moverla. bola: recortes del marcador.png ([x, y, ancho, alto])",
-    "campo": [21, 16],
-    "muneco": { "escala": 0.85, "cara": -7, "anchoCara": 11 },
+    "_info": "campo: esquina del campo verde dentro de mesa.png y campoAlto, su alto en el dibujo. muneco: escala del dibujo y desplazamiento de la cara sobre él. barra: trozos de barra.png (mango y varilla), escala del mango y cuánto entra y sale al moverla. bola: recortes del marcador.png ([x, y, ancho, alto])",
+    "campo": [21, 16], "campoAlto": 125,
+    "muneco": { "escala": 1.2, "cara": -10, "anchoCara": 15 },
     "barra": { "mango": [2, 0, 12, 30], "varilla": [2, 34, 12, 100], "escala": 0.55, "vaiven": 0.08 },
     "marcador": { "escala": 1.4, "rojo": [13, 6, 7, 11], "azul": [60, 6, 7, 11], "rail": [36, 5, 6, 13], "hueco": [12, 5, 56, 13] }
   },
