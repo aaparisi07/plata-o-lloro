@@ -1,0 +1,67 @@
+{
+  "_info": "Parámetros de los puzles de los gimnasios del acto 3 (docs/aventura-gimnasios.md §6–§8): nada escrito a fuego en las escenas. Casillas en coordenadas del mapa del gimnasio (mapas_aventura.json).",
+  "pesca": {
+    "_info": "La pesca (la Canya y la caña vieja del gimnasio de Gregor): lanzas, esperas entre esperaMin y esperaMax ms, pica y tienes 'ventana' ms para pulsar A ('ventanaFacil' en el modo fácil).",
+    "esperaMin": 1200,
+    "esperaMax": 3200,
+    "ventana": 700,
+    "ventanaFacil": 1100
+  },
+  "gregor": {
+    "_info": "Pesca la llave: 3 puntos con burbujas (en el orden en que los pruebes salen 'hallazgos': la llave siempre en el tercero). probBicho = probabilidad de que en un punto pique antes un bicho de agua (encuentros.json > gimnasio_gregor > pesca). Pasarelas de 3 casillas que giran 90° con su palanca (estado par = horizontal, impar = vertical); 'inicio' = estado de cada una al entrar. Comprobado con scratchpad/gregor.py: palancas 3, 2 y 1 (58 pasos) y sin bloqueos.",
+    "puntos": [
+      [
+        2,
+        15
+      ],
+      [
+        14,
+        18
+      ],
+      [
+        11,
+        13
+      ]
+    ],
+    "hallazgos": [
+      "bota",
+      "lata",
+      "llave"
+    ],
+    "probBicho": 0.3,
+    "pasarelas": [
+      [
+        8,
+        11
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        8,
+        5
+      ]
+    ],
+    "palancas": [
+      [
+        4,
+        11
+      ],
+      [
+        11,
+        10
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "inicio": [
+      0,
+      0,
+      0
+    ],
+    "msGiro": 380
+  }
+}

@@ -138,7 +138,16 @@
     "estanco_torrent": "Estanco de Torrent",
     "kebab_sam": "Kebab de Sam",
     "torre_joseja": "La torre de Joseja",
-    "aeropuerto": "Aeropuerto de Manises"
+    "aeropuerto": "Aeropuerto de Manises",
+    "ruta7": "Ruta 7",
+    "albufera": "L'Albufera",
+    "el_saler": "El Saler",
+    "centro_saler": "Centro de El Saler",
+    "estanco_saler": "Estanco de El Saler",
+    "casa_saler": "Casa",
+    "gimnasio_gregor": "Gimnasio de Gregor",
+    "puerto": "Puerto de València",
+    "cullera": "Cullera"
   },
   "npcs": {
     "mare": [
@@ -385,6 +394,66 @@
         "",
         "El carrito de Joseja. El crío duerme como un tronco. Mejor no tocar nada."
       ]
+    ],
+    "senyora": [
+      [
+        "",
+        "La Senyora de l'Albufera. Brilla como el agua al atardecer."
+      ]
+    ],
+    "reclutaLago": [
+      [
+        "RECLUTA",
+        "No molestes. Estamos trabajando. Bueno, Javi está trabajando."
+      ]
+    ],
+    "javiLago": [
+      [
+        "JAVI",
+        "..."
+      ]
+    ],
+    "gregorLago": [
+      [
+        "GREGOR",
+        "Tres horas y ni una picada. Ah, y hay unos de naranja molestando en el lago."
+      ]
+    ],
+    "pescadorLago": [
+      [
+        "PESCADOR",
+        "Con una caña aquí pica de todo: Musclets, Sardinetas... Yo llevo desde las seis y solo he sacado una lata."
+      ]
+    ],
+    "vecinaSaler": [
+      [
+        "VECINA",
+        "Gregor abre el gimnasio cuando vuelve de pescar. O sea, casi nunca."
+      ]
+    ],
+    "socorristaSaler": [
+      [
+        "SOCORRISTA",
+        "Bandera verde. Con la barca se puede ir por el agua, pero sin alejarse, ¿eh?"
+      ]
+    ],
+    "pescadorSaler": [
+      [
+        "PESCADOR",
+        "En el mar pican Polpets y Meduseta. Ojo con las Medusetas, que pican de verdad."
+      ]
+    ],
+    "iaiaSaler": [
+      [
+        "IAIA",
+        "Mi nieto se fue a Cullera en barca y volvió moreno como una gamba. Una Gambeta, mejor dicho."
+      ]
+    ],
+    "turistaGuiri": [
+      [
+        "TURISTA",
+        "Hello! Paella, sangría y bichos. ¡Me encanta Cullera!"
+      ]
     ]
   },
   "carteles": {
@@ -423,7 +492,17 @@
     "cartelTorrent": "TORRENT. La torre, el parque y el mejor kebab de l'Horta Sud (según Sam).",
     "cartelKebab": "KEBAB SAM · Kebab mixto, dürüm y lo que haga falta.",
     "notaJoseja": "Una nota en la mesa: «Vuelvo en 5 min». No pone de cuándo es.",
-    "cartelVuelos": "CONTROL DE SEGURIDAD · Solo pasajeros con billete. Habla con la azafata del mostrador."
+    "cartelVuelos": "CONTROL DE SEGURIDAD · Solo pasajeros con billete. Habla con la azafata del mostrador.",
+    "cartelRuta7": "RUTA 7 — de Torrent a El Saler. Arrozales de l'Albufera. No pisar el arroz (bueno, un poco sí).",
+    "barracaCerrada": "La barraca está cerrada. Por la ventana se ve un capazo con naranjas.",
+    "cartelAlbufera": "PARC NATURAL DE L'ALBUFERA. Prohibido molestar a los patos. Y a lo que haya en el fondo.",
+    "luzSenyora": "Una luz tiembla bajo el agua, justo donde se ha hundido la Senyora. Quizá al atardecer, con las 8 medallas...",
+    "cartelSaler": "EL SALER. Pinar, playa y gimnasio de Gregor (abierto cuando Gregor se acuerda).",
+    "cartelPlaya": "Playa de El Saler. Al este, siguiendo la arena, Cullera.",
+    "cartelBarcos": "SALIDAS: Baleares ... PRÓXIMAMENTE.",
+    "cartelCullera": "CULLERA. Castillo, faro y paella los domingos.",
+    "castilloCullera": "El castillo de Cullera. Desde arriba se ve toda la bahía.",
+    "puertoCerrado": "El puerto está cerrado. Un cartel: «Barcos a Baleares a partir de la 6ª medalla»."
   },
   "eventos": {
     "sinBicho": [
@@ -772,6 +851,84 @@
       "gana": "Medalla Cotxet. Y baja la voz, que se ha dormido el crío.",
       "pierde": "Shhh... has perdido. Vuelve cuando quieras, pero sin hacer ruido.",
       "despues": "Si vas al aeropuerto de Manises, tráeme algo. Unos pañales, por ejemplo."
+    },
+    "labrador_r7": {
+      "reto": "¡Fuera de mi arrozal! Bueno, primero un combate.",
+      "gana": "Ni el arroz me sale bien hoy.",
+      "despues": "En el arrozal salen Barraquetas. Viven en las barracas, como yo."
+    },
+    "pescador_r7a": {
+      "reto": "Tres horas y ni una picada… como Gregor.",
+      "gana": "Ni pesco ni gano.",
+      "despues": "Dicen que en el lago hay algo enorme. Yo solo he visto patos."
+    },
+    "pescador_r7b": {
+      "reto": "¡Shhh, que espantas a los peces! Ahora te lo pago en combate.",
+      "gana": "Se han ido todos los peces. Gracias.",
+      "despues": "Con una barca llegas a las islas. Hay cosas tiradas por ahí."
+    },
+    "pescadora_r7": {
+      "reto": "¡A ver si picas tú!",
+      "gana": "Has picado... pero al revés.",
+      "despues": "Las Tortuguetas duermen en el arrozal. Si las despiertas, muerden."
+    },
+    "recluta_r7a": {
+      "reto": "¡Alto! El lago está ocupado por el Team Visto.",
+      "gana": "Bueno, pues no está tan ocupado.",
+      "despues": "Javi está en el lago. No te va a contestar, pero ahí está."
+    },
+    "recluta_r7b": {
+      "reto": "Leído y no contestado. ¡Combate!",
+      "gana": "Te dejo en visto... pero has ganado.",
+      "despues": "La Senyora es para el jefe. Para el Micalet, dice."
+    },
+    "javi_albufera": {
+      "reto": "No tengo tiempo de contestarte, pero sí de ganarte.",
+      "gana": "Ya te contestaré.",
+      "pierde": "Te he contestado. Con un combate. No te acostumbres.",
+      "despues": "..."
+    },
+    "fredy5": {
+      "reto": "Este año sí. Lo noto. Aunque yo todavía no tengo ninguna medalla.",
+      "gana": "Cinco. Cinco veces. Pero el año que viene...",
+      "pierde": "¡Toma! ¿Ves? Este año sí.",
+      "despues": "Ve al gimnasio de Gregor. Si está, claro."
+    },
+    "pescador_gregor": {
+      "reto": "En este muelle mando yo. Bueno, Gregor. Pero después yo.",
+      "gana": "Vale, mandas tú.",
+      "despues": "Las burbujas marcan dónde pica. La llave siempre sale la última, no falla."
+    },
+    "pescador_bota": {
+      "reto": "¿Has pescado una bota? Yo, dos. ¡Combate!",
+      "gana": "Tres botas... y una derrota.",
+      "despues": "Las palancas giran las pasarelas. Hay que pensar un poco el orden."
+    },
+    "pescadora_gregor": {
+      "reto": "Has llegado hasta aquí por las pasarelas. Pues ahora, a nadar. Es broma: combate.",
+      "gana": "Buena pesca.",
+      "despues": "Gregor está al fondo. Si no se ha ido a pescar."
+    },
+    "gregor": {
+      "reto": "Has pescado la llave. Yo en veinte años, ni una dorada. Venga, a ver si picas.",
+      "gana": "Medalla Ham. Y la caña, que yo no pesco nada igual. Y la barca de la Albufera, por si acaso.",
+      "pierde": "¡Ha picado! Por fin pesco algo.",
+      "despues": "Con la caña pescas mirando al agua. Con la barca vas por el lago. Y si ves al Team Visto, avisa."
+    },
+    "turista_cullera_a": {
+      "reto": "Holiday! Combate! ¿Se dice así?",
+      "gana": "Ach, so... Muy bien.",
+      "despues": "Cullera es mi segunda casa. Bueno, primera en agosto."
+    },
+    "turista_cullera_b": {
+      "reto": "¡Mi Gambeta está roja del sol! ¡Combate!",
+      "gana": "Mañana, más crema.",
+      "despues": "En el mar, con barca, salen Gambetas. ¡Rojas como yo!"
+    },
+    "socorrista_cullera": {
+      "reto": "¡Pitido! Antes de bañarte, un combate.",
+      "gana": "Bandera roja para mí.",
+      "despues": "Mira el mar: Polpets, Medusetas... Con caña o con barca."
     }
   },
   "gimnasio": {
@@ -1085,6 +1242,14 @@
       "cremaet_felix": [
         "Cremaet para Félix",
         "Un cremaet del bar de Paterna. Para el líder dormilón."
+      ],
+      "canya": [
+        "Canya de Gregor",
+        "La caña de Gregor. Mirando al agua, A para pescar (o úsala desde aquí). Él no pescaba nada con ella."
+      ],
+      "barca": [
+        "Barca de l'Albufera",
+        "Una barca de remos. Mirando al agua desde la orilla, A para subir (o úsala desde aquí). Tocando tierra, te bajas."
       ]
     },
     "activado": "ACTIVADO",
@@ -1812,5 +1977,210 @@
     "si": "Sí, embarco",
     "no": "Mejor no",
     "vuelta": "¡Bienvenido de vuelta a Manises! ¿Qué tal el viaje?"
+  },
+  "albufera": {
+    "llegas": [
+      [
+        "",
+        "En el lago hay barcas con gente de tirantes naranjas... Rodean algo que brilla en el agua."
+      ]
+    ],
+    "gregor": [
+      [
+        "GREGOR",
+        "Tres horas y ni una picada. Ah, y hay unos de naranja molestando en el lago."
+      ],
+      [
+        "GREGOR",
+        "Yo no me meto, que estoy pescando. Tú sí, ¿no?"
+      ]
+    ],
+    "senyora": [
+      [
+        "",
+        "En el agua, rodeada de barcas: ¡la Senyora de l'Albufera!"
+      ],
+      [
+        "RECLUTA",
+        "¡Jefe! ¡Que viene alguien!"
+      ]
+    ],
+    "javi": [
+      [
+        "JAVI",
+        "..."
+      ],
+      [
+        "JAVI",
+        "Os he dicho que no me escribáis mientras trabajo."
+      ]
+    ],
+    "vete": [
+      [
+        "JAVI",
+        "Ya te contestaré."
+      ],
+      [
+        "",
+        "Javi salta a la barca y se va remando sin mirar atrás. Los reclutas, detrás."
+      ]
+    ],
+    "sumerge": [
+      [
+        "",
+        "La Senyora te mira... y se hunde despacio en el lago. Donde estaba, queda una luz temblando bajo el agua."
+      ]
+    ],
+    "bota": [
+      [
+        "GREGOR",
+        "¡Mira! ¡He pescado algo!"
+      ],
+      [
+        "",
+        "Es una bota."
+      ],
+      [
+        "GREGOR",
+        "Bueno, cuenta."
+      ]
+    ],
+    "seVa": [
+      [
+        "GREGOR",
+        "Me voy al gimnasio, que hoy toca abrir. Está en El Saler, aquí al lado."
+      ]
+    ]
+  },
+  "fredy5": {
+    "llega": [
+      [
+        "FREDY",
+        "¡{p}! ¡Por fin! Te he visto desde el pinar."
+      ],
+      [
+        "FREDY",
+        "Este año sí. Lo noto. Aunque yo todavía no tengo ninguna medalla."
+      ]
+    ],
+    "despues": [
+      [
+        "FREDY",
+        "Me voy al puerto. A ver si hay barco a Baleares. Bueno, a ver si hay barco."
+      ]
+    ]
+  },
+  "gregor": {
+    "cana": [
+      [
+        "PESCADOR",
+        "¿Vienes a por Gregor? Primero hay que pescar la llave de la caseta. Toma, mi caña vieja."
+      ]
+    ],
+    "canaObj": "¡Te dejan la CAÑA VIEJA! Mira a las burbujas del agua y pulsa A para pescar.",
+    "canaYa": [
+      [
+        "PESCADOR",
+        "La llave sale siempre en el último sitio que pruebas. Ley de vida."
+      ]
+    ],
+    "sinCana": [
+      [
+        "",
+        "Aquí pica algo. Si tuvieras una caña... El pescador de la entrada presta una."
+      ]
+    ],
+    "bota": "¡Has pescado una BOTA! Gregor tiene una igual en el lago.",
+    "lata": "¡Has pescado una LATA! Por lo menos es de horchata.",
+    "llave": "¡Has pescado la LLAVE de la caseta!",
+    "yaPescado": "Ya no salen burbujas.",
+    "caseta": [
+      [
+        "",
+        "La caseta de las palancas está cerrada con un candado oxidado."
+      ]
+    ],
+    "abres": [
+      [
+        "",
+        "Abres el candado con la llave. La cuerda cae y se abre el paso a las palancas."
+      ]
+    ],
+    "palanca": [
+      [
+        "",
+        "¡Clac! La pasarela gira."
+      ]
+    ],
+    "palancaCerrada": [
+      [
+        "",
+        "La palanca no se mueve. Está atada a la caseta."
+      ]
+    ],
+    "noGira": [
+      [
+        "",
+        "No puedes girar la pasarela si estás encima."
+      ]
+    ],
+    "lider": [
+      [
+        "GREGOR",
+        "¿Ya? Si yo tardo más en desenredar el sedal."
+      ]
+    ],
+    "medalla": "¡Has recibido la MEDALLA HAM!",
+    "premio": "Y Gregor te da la CANYA DE GREGOR y la BARCA DE L'ALBUFERA. «Yo total no pesco nada.»"
+  },
+  "pesca": {
+    "lanzas": "Lanzas la caña...",
+    "pica": "¡Ha picado!",
+    "escapa": "Se ha escapado...",
+    "pronto": "Has tirado demasiado pronto. Se ha escapado...",
+    "nada": "Aquí no pica nada.",
+    "noAgua": "Aquí no hay agua para pescar.",
+    "titulo": "PESCA",
+    "pulsa": "¡A!"
+  },
+  "barca": {
+    "pregunta": "¿Subir a la barca?",
+    "si": "Sí",
+    "no": "No",
+    "pescar": "Pescar",
+    "subir": "Barca",
+    "nada": "Nada",
+    "queHaces": "Hay agua. ¿Qué haces?",
+    "noAqui": "Aquí no se puede ir en barca.",
+    "noAgua": "Para usar la barca, mira al agua desde la orilla."
+  },
+  "bichoQuieto": {
+    "tortugas": [
+      [
+        "",
+        "Un Tortugàs enorme toma el sol en la isla. Se despierta de mal humor."
+      ]
+    ]
+  },
+  "puerto": {
+    "hola": [
+      [
+        "TAQUILLERA",
+        "Bienvenido al puerto de València. ¿A dónde vas hoy?"
+      ]
+    ],
+    "destinos": {
+      "baleares": {
+        "nombre": "Baleares"
+      }
+    },
+    "nada": "Ninguno",
+    "adios": [
+      [
+        "TAQUILLERA",
+        "Cuando quieras. El barco no se va a ningún sitio. Literalmente."
+      ]
+    ],
+    "pronto": "Barcos a {x}... próximamente. De momento, ni uno. Lo siento."
   }
 }

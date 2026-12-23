@@ -1,5 +1,5 @@
 {
-  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent.",
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent. Acto 3: 'arrozal' = el arrozal (zona albufera); 'playa' = la arena de Cullera (zona costa). 'pesca' = lo que pica con la Canya mirando al agua (sin prob: siempre pica algo, si aciertas); 'barca' = lo que sale al navegar con la Barca (prob por casilla de agua).",
   "ruta1": {
     "hierba": {
       "prob": 0.1,
@@ -267,6 +267,39 @@
           50
         ]
       ]
+    },
+    "pesca": {
+      "niveles": [
+        17,
+        21
+      ],
+      "bichos": [
+        [
+          "granoteta",
+          70
+        ],
+        [
+          "musclet",
+          30
+        ]
+      ]
+    },
+    "barca": {
+      "prob": 0.08,
+      "niveles": [
+        18,
+        21
+      ],
+      "bichos": [
+        [
+          "granoteta",
+          60
+        ],
+        [
+          "garseta",
+          40
+        ]
+      ]
     }
   },
   "ruta5": {
@@ -374,6 +407,277 @@
         [
           "gatas",
           50
+        ]
+      ]
+    }
+  },
+  "ruta7": {
+    "arrozal": {
+      "prob": 0.1,
+      "niveles": [
+        28,
+        31
+      ],
+      "bichos": [
+        [
+          "granoteta",
+          30
+        ],
+        [
+          "tortugueta",
+          25
+        ],
+        [
+          "garseta",
+          25
+        ],
+        [
+          "barraqueta",
+          20
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        28,
+        31
+      ],
+      "bichos": [
+        [
+          "musclet",
+          40
+        ],
+        [
+          "sardineta",
+          35
+        ],
+        [
+          "granota",
+          25
+        ]
+      ]
+    },
+    "barca": {
+      "prob": 0.08,
+      "niveles": [
+        29,
+        32
+      ],
+      "bichos": [
+        [
+          "tortugueta",
+          40
+        ],
+        [
+          "granoteta",
+          35
+        ],
+        [
+          "garseta",
+          25
+        ]
+      ]
+    }
+  },
+  "albufera": {
+    "arrozal": {
+      "prob": 0.1,
+      "niveles": [
+        29,
+        32
+      ],
+      "bichos": [
+        [
+          "granoteta",
+          30
+        ],
+        [
+          "tortugueta",
+          25
+        ],
+        [
+          "garseta",
+          25
+        ],
+        [
+          "barraqueta",
+          20
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        29,
+        33
+      ],
+      "bichos": [
+        [
+          "musclet",
+          50
+        ],
+        [
+          "sardineta",
+          30
+        ],
+        [
+          "granota",
+          20
+        ]
+      ]
+    },
+    "barca": {
+      "prob": 0.08,
+      "niveles": [
+        30,
+        33
+      ],
+      "bichos": [
+        [
+          "tortugueta",
+          40
+        ],
+        [
+          "garseta",
+          35
+        ],
+        [
+          "granoteta",
+          25
+        ]
+      ]
+    }
+  },
+  "el_saler": {
+    "pesca": {
+      "niveles": [
+        30,
+        33
+      ],
+      "bichos": [
+        [
+          "sardineta",
+          40
+        ],
+        [
+          "polpet",
+          30
+        ],
+        [
+          "meduseta",
+          30
+        ]
+      ]
+    },
+    "barca": {
+      "prob": 0.08,
+      "niveles": [
+        30,
+        34
+      ],
+      "bichos": [
+        [
+          "gavinot",
+          50
+        ],
+        [
+          "meduseta",
+          50
+        ]
+      ]
+    }
+  },
+  "gimnasio_gregor": {
+    "pesca": {
+      "niveles": [
+        29,
+        31
+      ],
+      "bichos": [
+        [
+          "sardineta",
+          40
+        ],
+        [
+          "musclet",
+          35
+        ],
+        [
+          "polpet",
+          25
+        ]
+      ]
+    }
+  },
+  "cullera": {
+    "playa": {
+      "prob": 0.1,
+      "niveles": [
+        30,
+        34
+      ],
+      "bichos": [
+        [
+          "sombrilleta",
+          55
+        ],
+        [
+          "gavinot",
+          45
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        31,
+        36
+      ],
+      "bichos": [
+        [
+          "meduseta",
+          35
+        ],
+        [
+          "polpet",
+          35
+        ],
+        [
+          "gambeta",
+          30
+        ]
+      ]
+    },
+    "barca": {
+      "prob": 0.08,
+      "niveles": [
+        32,
+        36
+      ],
+      "bichos": [
+        [
+          "meduseta",
+          40
+        ],
+        [
+          "polpet",
+          30
+        ],
+        [
+          "gambeta",
+          30
+        ]
+      ]
+    }
+  },
+  "ribaroja": {
+    "pesca": {
+      "niveles": [
+        20,
+        22
+      ],
+      "bichos": [
+        [
+          "granoteta",
+          100
         ]
       ]
     }

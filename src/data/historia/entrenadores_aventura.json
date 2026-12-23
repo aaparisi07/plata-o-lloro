@@ -982,6 +982,336 @@
       "retrato": "lider_joseja",
       "plata": 2200,
       "fondo": "gym_joseja"
+    },
+    "labrador_r7": {
+      "nombre": "Vicent",
+      "clase": "Labrador del arrozal",
+      "sprite": "clase_labrador",
+      "equipo": [
+        [
+          "barraqueta",
+          30
+        ],
+        [
+          "garrofo",
+          30
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_labrador",
+      "plata": 600
+    },
+    "pescador_r7a": {
+      "nombre": "Quique",
+      "clase": "Pescador",
+      "sprite": "ruta_pescador",
+      "equipo": [
+        [
+          "sardineta",
+          29
+        ],
+        [
+          "musclet",
+          29
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescador",
+      "plata": 580
+    },
+    "pescador_r7b": {
+      "nombre": "Batiste",
+      "clase": "Pescador",
+      "sprite": "ruta_pescador",
+      "equipo": [
+        [
+          "granota",
+          30
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescador",
+      "plata": 600
+    },
+    "pescadora_r7": {
+      "nombre": "Amparo",
+      "clase": "Pescadora",
+      "sprite": "ruta_pescadora",
+      "equipo": [
+        [
+          "tortugueta",
+          31
+        ],
+        [
+          "garseta",
+          31
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescadora",
+      "plata": 620
+    },
+    "recluta_r7a": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantas",
+          31
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 620,
+      "fondo": "albufera",
+      "color": "#f08a2a",
+      "musica": "team_visto"
+    },
+    "recluta_r7b": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "llaunas",
+          32
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 640,
+      "fondo": "albufera",
+      "color": "#f08a2a",
+      "musica": "team_visto"
+    },
+    "javi_albufera": {
+      "vs": "visto",
+      "color": "#2e9e4f",
+      "nombre": "Javi",
+      "clase": "Jefe del Team Visto",
+      "sprite": "boss_javi",
+      "retrato": "boss_javi",
+      "equipo": [
+        [
+          "tirantas",
+          37
+        ]
+      ],
+      "plata": 2000,
+      "ia": 0.75,
+      "fondo": "albufera",
+      "musica": "team_visto"
+    },
+    "fredy5": {
+      "vs": "lider",
+      "color": "#f2c12e",
+      "nombre": "Fredy",
+      "clase": "Presi de la falla",
+      "sprite": "fredy",
+      "retrato": "fredy",
+      "segun_inicial": {
+        "anguileta": 39,
+        "xufeta": [
+          38,
+          [
+            "tormenta_hojas",
+            "hoja_afilada",
+            "somnifero",
+            "placaje"
+          ]
+        ],
+        "brasilla": [
+          34,
+          [
+            "rueda_fuego",
+            "humo",
+            "placaje",
+            "golpe_cuerpo"
+          ]
+        ]
+      },
+      "equipo": [
+        [
+          "colom_de_placa",
+          33,
+          [
+            "picotazo",
+            "golpe_cuerpo",
+            "gruñido"
+          ]
+        ],
+        [
+          "gatas",
+          33
+        ]
+      ],
+      "plata": 1500,
+      "ia": 0.45,
+      "fondo": "playa"
+    },
+    "pescador_gregor": {
+      "nombre": "Toni",
+      "clase": "Pescador",
+      "sprite": "ruta_pescador",
+      "equipo": [
+        [
+          "sardineta",
+          30
+        ],
+        [
+          "musclet",
+          30
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescador",
+      "plata": 600,
+      "fondo": "gym_gregor"
+    },
+    "pescador_bota": {
+      "nombre": "Paco",
+      "clase": "Pescador de bota",
+      "sprite": "ruta_pescador_bota",
+      "equipo": [
+        [
+          "polpet",
+          31
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescador_bota",
+      "plata": 620,
+      "fondo": "gym_gregor"
+    },
+    "pescadora_gregor": {
+      "nombre": "Rosa",
+      "clase": "Pescadora",
+      "sprite": "ruta_pescadora",
+      "equipo": [
+        [
+          "meduseta",
+          31
+        ],
+        [
+          "granota",
+          31
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_pescadora",
+      "plata": 620,
+      "fondo": "gym_gregor"
+    },
+    "gregor": {
+      "vs": "lider",
+      "color": "#c77a12",
+      "clase": "Líder",
+      "ia": 0.25,
+      "premio": {
+        "medalla": "ham",
+        "objetos": {}
+      },
+      "equipo": [
+        [
+          "clotxina",
+          30,
+          [
+            "burbuja",
+            "bucle_arena",
+            "placaje"
+          ]
+        ],
+        [
+          "polpas",
+          31,
+          [
+            "burbuja",
+            "tijera_x",
+            "placaje"
+          ]
+        ],
+        [
+          "medusot",
+          31,
+          [
+            "picadura",
+            "burbuja",
+            "placaje"
+          ]
+        ],
+        [
+          "sardinot",
+          35,
+          [
+            "hidropulso",
+            "burbuja",
+            "placaje"
+          ]
+        ]
+      ],
+      "nombre": "Gregor",
+      "sprite": "lider_gregor",
+      "retrato": "lider_gregor",
+      "plata": 2400,
+      "fondo": "gym_gregor"
+    },
+    "turista_cullera_a": {
+      "nombre": "Hans",
+      "clase": "Turista",
+      "sprite": "ruta_turista",
+      "equipo": [
+        [
+          "sombrilleta",
+          33
+        ],
+        [
+          "gavinot",
+          33
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_turista",
+      "plata": 640,
+      "fondo": "playa"
+    },
+    "turista_cullera_b": {
+      "nombre": "Lotte",
+      "clase": "Turista",
+      "sprite": "ruta_turista",
+      "equipo": [
+        [
+          "gambeta",
+          34
+        ],
+        [
+          "sombrilleta",
+          34
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_turista",
+      "plata": 660,
+      "fondo": "playa"
+    },
+    "socorrista_cullera": {
+      "nombre": "Nacho",
+      "clase": "Socorrista",
+      "sprite": "ruta_socorrista",
+      "equipo": [
+        [
+          "polpet",
+          34
+        ],
+        [
+          "meduseta",
+          35
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_socorrista",
+      "plata": 700,
+      "fondo": "playa"
     }
   }
 }

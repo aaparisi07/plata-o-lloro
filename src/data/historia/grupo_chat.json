@@ -193,6 +193,27 @@
       ]
     },
     {
+      "id": "albufera",
+      "cond": {
+        "flag": "javiAlbufera",
+        "sin_flag": "medalla_ham"
+      },
+      "mensajes": [
+        [
+          "Gregor",
+          "Que conste que la bota la he pescado yo. Cuenta."
+        ],
+        [
+          "Sonia",
+          "No cuenta."
+        ],
+        [
+          "Javi",
+          "Visto."
+        ]
+      ]
+    },
+    {
       "id": "medalla6",
       "cond": {
         "medallas": 6

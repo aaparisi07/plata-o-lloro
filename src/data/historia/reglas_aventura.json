@@ -277,7 +277,7 @@
     "mantenerA": 4
   },
   "clave": {
-    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag.",
+    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag. 'usa': con A se usa desde la mochila (la Canya pesca y la Barca te sube a la barca si miras al agua).",
     "bitxodex": {
       "flag": "bitxodex",
       "icono": "objetos/items/mobil"
@@ -296,6 +296,16 @@
       "flag": "cremaetFelix",
       "hasta": "felixDespierto",
       "icono": "objetos/items/cremaet"
+    },
+    "canya": {
+      "flag": "canya",
+      "icono": "objetos/items/canya",
+      "usa": "pescar"
+    },
+    "barca": {
+      "flag": "barca",
+      "icono": "objetos/items/barca",
+      "usa": "barca"
     }
   },
   "brillante": {
