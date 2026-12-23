@@ -47,7 +47,8 @@ const comun = require('./recorrido_comun.cjs');
   // 4. el parque del río: la hierba nevada sin repelente
   await T.ev(() => { window.__av.flags.repelente = 0; });
   const c0 = J.combates;
-  await J.anda(31, 4); await J.anda(31, 16);
+  // arriba y abajo por la hierba hasta que salga algo (los encuentros son al azar)
+  for (let i = 0; i < 6 && J.combates === c0; i++) { await J.anda(31 + (i % 2), 4); await J.anda(31 + (i % 2), 16); }
   ok('en el parque salen bichos y se pelea', J.combates > c0, `${J.combates - c0} combates`);
   await T.ev(() => { window.__av.flags.repelente = 99999; });
   // 5. los enanitos; a los 6, el Nanet de la guía; guardar y recargar a mitad
