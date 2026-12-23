@@ -53,7 +53,7 @@ export default class AvBattleScene extends Phaser.Scene {
       this.eqDef = eq;
       rival = eq.map((x, i) => bichoDeEntrenador(x, menos + (i < eq.length - 1 ? menosEq : 0)));
     }
-    music(temaDeCombate(o.tipo, this.E));
+    music(o.musica || temaDeCombate(o.tipo, this.E)); // los legendarios traen su música
     this.b = crearCombate({
       equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia,
       expMult: av.facil ? AV.reglas.facil.exp : 1, // modo fácil

@@ -1079,8 +1079,8 @@
     "TT~~ww\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"T",
     "XX~~ww\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"X",
     "TT~~,,,,,,,,,,..,,,,,T",
-    "XX~~,*,,,,,,,,..,,,,,X",
-    "TT~~,,,.........,,,,,T",
+    "XX~~,*,,,,,,,,..,,,,,,",
+    "TT~~,,,.........,,,,,,",
     "XX~~||||||.||||||||||X",
     "TT~~,,,..,,,,,,,,\"\"\",T",
     "XX~~ww\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"X",
@@ -1178,6 +1178,12 @@
       17,
       25
      ]
+    },
+    {
+     "img": "exterior/arbusto_seco",
+     "col": 20,
+     "fila": 26,
+     "suelo": true
     }
    ],
    "puertas": [
@@ -1216,6 +1222,28 @@
      "ax": 14,
      "ay": 25,
      "dirLlegada": "up"
+    },
+    {
+     "x": 21,
+     "y": 25,
+     "dir": "right",
+     "a": "palmeral",
+     "ax": 1,
+     "ay": 7,
+     "dirLlegada": "right",
+     "flag": "campeon",
+     "cartel_flag": "palmeralCerrado"
+    },
+    {
+     "x": 21,
+     "y": 26,
+     "dir": "right",
+     "a": "palmeral",
+     "ax": 1,
+     "ay": 8,
+     "dirLlegada": "right",
+     "flag": "campeon",
+     "cartel_flag": "palmeralCerrado"
     }
    ],
    "carteles": [
@@ -7193,6 +7221,17 @@
      "y": 7,
      "dir": "left",
      "habla": "iaiaRiba"
+    },
+    {
+     "id": "leg_tirant",
+     "sprite": "legendario_tirant",
+     "x": 13,
+     "y": 6,
+     "dir": "down",
+     "hoja": 32,
+     "accion": "legendario",
+     "legendario": "tirant",
+     "si": "campeon"
     }
    ]
   },
@@ -12661,13 +12700,15 @@
      "x": 14,
      "y": 3,
      "texto": "luzSenyora",
-     "si": "javiAlbufera"
+     "si": "javiAlbufera",
+     "si_no": "campeon"
     },
     {
      "x": 15,
      "y": 3,
      "texto": "luzSenyora",
-     "si": "javiAlbufera"
+     "si": "javiAlbufera",
+     "si_no": "campeon"
     }
    ],
    "npcs": [
@@ -12815,7 +12856,11 @@
      14,
      2
     ]
-   }
+   },
+   "luzSenyora": [
+    14,
+    2
+   ]
   },
   "el_saler": {
    "nombre": "el_saler",
@@ -18374,6 +18419,17 @@
      "dir": "down",
      "si_no": "javiMicalet",
      "habla": "reclutaM3"
+    },
+    {
+     "id": "leg_micalet",
+     "sprite": "legendario_micalet",
+     "x": 7,
+     "y": 5,
+     "dir": "down",
+     "hoja": 32,
+     "accion": "legendario",
+     "legendario": "micalet",
+     "si": "campeon"
     }
    ],
    "eventos": [
@@ -18405,7 +18461,7 @@
   "ruta_victoria": {
    "nombre": "ruta_victoria",
    "exterior": true,
-   "fondo": "ruta",
+   "fondo": "ruta_victoria",
    "filas": [
     "TXTXTXTXT,,XTXTXTXTX",
     "X,,,,,,,,ee,,,,,,,,X",
@@ -20378,6 +20434,490 @@
     6,
     10,
     "up"
+   ]
+  },
+  "palmeral": {
+   "nombre": "palmeral",
+   "exterior": true,
+   "fondo": "huerta",
+   "filas": [
+    "TXTXTXTXTXTXTXTXTXTX",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    ",......,,,,,,,,,,,,X",
+    ",......,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    "X,,,,,,,,,,,,,,,,,,X",
+    "T,,,,,,,,,,,,,,,,,,T",
+    "TXTXTXTXTXTXTXTXTXTX"
+   ],
+   "musica": "albufera",
+   "objetos": [
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 2,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 4,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 6,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 8,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 10,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 12,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 14,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 3,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 5,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 7,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 9,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/suelo_palmeral",
+     "col": 16,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/altar_iberico",
+     "col": 8,
+     "fila": 4,
+     "s": [
+      8,
+      3,
+      10,
+      4
+     ]
+    },
+    {
+     "img": "exterior/palmera_datilera",
+     "col": 2,
+     "fila": 5,
+     "s": [
+      2,
+      5,
+      4,
+      5
+     ]
+    },
+    {
+     "img": "exterior/palmera_datilera",
+     "col": 15,
+     "fila": 5,
+     "s": [
+      15,
+      5,
+      17,
+      5
+     ]
+    },
+    {
+     "img": "exterior/palmera_datilera",
+     "col": 3,
+     "fila": 13,
+     "s": [
+      3,
+      13,
+      5,
+      13
+     ]
+    },
+    {
+     "img": "exterior/palmera_datilera",
+     "col": 15,
+     "fila": 13,
+     "s": [
+      15,
+      13,
+      17,
+      13
+     ]
+    },
+    {
+     "img": "exterior/palmera_datilera_peq",
+     "col": 12,
+     "fila": 11,
+     "s": [
+      12,
+      11,
+      14,
+      11
+     ]
+    },
+    {
+     "img": "exterior/palmeras_jovenes",
+     "col": 5,
+     "fila": 11,
+     "s": [
+      5,
+      11,
+      7,
+      11
+     ]
+    },
+    {
+     "img": "exterior/columna_rota",
+     "col": 6,
+     "fila": 4,
+     "s": [
+      6,
+      4,
+      7,
+      4
+     ]
+    },
+    {
+     "img": "exterior/columna_rota",
+     "col": 12,
+     "fila": 4,
+     "s": [
+      12,
+      4,
+      13,
+      4
+     ]
+    },
+    {
+     "img": "exterior/pozo_piedra",
+     "col": 16,
+     "fila": 9,
+     "s": [
+      16,
+      9,
+      17,
+      9
+     ]
+    },
+    {
+     "img": "exterior/acequia_piedra",
+     "col": 8,
+     "fila": 13,
+     "suelo": true
+    },
+    {
+     "img": "exterior/luciernagas",
+     "col": 4,
+     "fila": 3
+    },
+    {
+     "img": "exterior/luciernagas",
+     "col": 14,
+     "fila": 3
+    },
+    {
+     "img": "exterior/luciernagas",
+     "col": 10,
+     "fila": 10
+    }
+   ],
+   "puertas": [
+    {
+     "x": 0,
+     "y": 7,
+     "dir": "left",
+     "a": "ruta1",
+     "ax": 20,
+     "ay": 25,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 8,
+     "dir": "left",
+     "a": "ruta1",
+     "ax": 20,
+     "ay": 26,
+     "dirLlegada": "left"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "leg_dama_elx",
+     "sprite": "legendario_dama_elx",
+     "x": 9,
+     "y": 6,
+     "dir": "down",
+     "hoja": 32,
+     "accion": "legendario",
+     "legendario": "dama_elx",
+     "si": "campeon"
+    }
+   ],
+   "carteles": [],
+   "inicio": [
+    2,
+    7,
+    "right"
    ]
   }
  },

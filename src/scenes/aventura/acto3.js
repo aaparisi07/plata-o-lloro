@@ -137,6 +137,7 @@ export const acto3 = {
   async pescar({ punto }) {
     const P = G.pesca;
     if (!this.tieneCana()) { await this.talk(U.gregor.sinCana); return; }
+    if (punto == null && (await this.pescaLuz())) return; // post-juego: la Senyora, en la luz del lago
     const tabla = AV.encuentros[av.mapa]?.pesca;
     if (punto == null && !tabla) { await this.talk([['', U.pesca.nada]]); return; }
     this.busy = true;

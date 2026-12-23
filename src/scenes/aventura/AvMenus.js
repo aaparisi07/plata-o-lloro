@@ -251,11 +251,11 @@ export class AvFamaScene extends AvList {
     e.equipo.forEach((m, i) => {
       const cx = x0 + 50 + (i % 3) * 100, cy = 44 + Math.floor(i / 3) * 96;
       this.cont.add(kbox(this, cx - 46, cy, 92, 88));
-      const im = this.add.image(cx, cy + 58, frenteBicho({ id: m.id })).setOrigin(0.5, 1);
-      im.setScale(Math.min(1, 56 / Math.max(im.width, im.height)));
+      const im = this.add.image(cx, cy + 52, frenteBicho({ id: m.id })).setOrigin(0.5, 1);
+      im.setScale(Math.min(1, 42 / Math.max(im.width, im.height)));
       this.cont.add(im);
-      this.cont.add(kt(this, cx, cy + 62, m.mote || especie(m.id).nombre, KC.acc).setOrigin(0.5, 0));
-      this.cont.add(kt(this, cx, cy + 74, tx(F.nivel, { n: m.nivel }), KC.ink).setOrigin(0.5, 0));
+      this.cont.add(kt(this, cx, cy + 54, m.mote || especie(m.id).nombre, KC.acc).setOrigin(0.5, 0));
+      this.cont.add(kt(this, cx, cy + 64, tx(F.nivel, { n: m.nivel }), KC.ink).setOrigin(0.5, 0));
     });
   }
   update() {

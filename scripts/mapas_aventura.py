@@ -1564,7 +1564,7 @@ rect(g,4,13,15,16,'Ú'); rect(g,4,33,15,36,'Ú')           # los túneles bajo l
 for (x,y) in [(3,3),(15,9),(4,23),(16,26),(3,46),(15,44)]: g[y][x]='M'
 rv=filas(g)
 farolas=[(7,4),(12,9),(7,19),(12,24),(7,30),(12,39),(7,43),(12,46)]
-out["mapas"]["ruta_victoria"]={"nombre":"ruta_victoria","exterior":True,"fondo":"ruta","filas":rv,"oscuro":"noche",
+out["mapas"]["ruta_victoria"]={"nombre":"ruta_victoria","exterior":True,"fondo":"ruta_victoria","filas":rv,"oscuro":"noche",
   "luces":[[x,y-2] for x,y in farolas]+[[9,15],[10,15],[9,35],[10,35]],
   "objetos":[X("exterior/farola",x,y) for x,y in farolas]+[
     dict(X("exterior/puente_turia",5,16,solido=False),encima=True), dict(X("exterior/puente_turia",5,36,solido=False),encima=True),
@@ -1647,6 +1647,49 @@ for i,(nom,s1,s2,ent) in enumerate(SALAS):
     if sig: m["puertas"]=[{"x":6,"y":1,"dir":"up","a":sig,"ax":6,"ay":10,"dirLlegada":"up","liga":True,"vencido":quien,"cartel_flag":"ligaPuerta"}]
     out["mapas"][mid]=m
 # <<< FASE 9
+# >>> FASE 10
+# =====================================================================================================
+# FASE 10 (docs/aventura-fase10.md): el post-juego. Los 4 legendarios (Micalet en lo alto del campanario, la Senyora en
+# la luz del lago de la Albufera, Tirant en el castillo de Riba-roja y la Dama d'Elx en un huerto de palmeras secreto
+# que sale de la Ruta 1) y las revanchas de los líderes (en sus gimnasios, ver final.js). Mismas normas que siempre.
+# =====================================================================================================
+LEG=lambda b,x,y,**k: dict({"id":"leg_"+b,"sprite":"legendario_"+b,"x":x,"y":y,"dir":"down","hoja":32,"accion":"legendario","legendario":b,"si":"campeon"},**k)
+# el Micalet vuelve a lo alto del campanario, donde estaba Javi
+out["mapas"]["micalet3"]["npcs"].append(LEG("micalet",7,5))
+# Tirant, delante del castillo de Riba-roja
+out["mapas"]["ribaroja"]["npcs"].append(LEG("tirant",13,6))
+# la Senyora: pescando en la luz que dejó en el lago (final.js, pescaLuz)
+out["mapas"]["albufera"]["luzSenyora"]=[14,2]
+for c in out["mapas"]["albufera"]["carteles"]:
+    if c.get("texto")=="luzSenyora": c["si_no"]="campeon"   # de campeón, con la Canya se pesca ahí
+
+# ---------- RUTA 1: un hueco entre los árboles de la derecha lleva al huerto de palmeras (abierto al ser campeón) ----------
+r1=out["mapas"]["ruta1"]; g=[list(r) for r in r1["filas"]]
+g[25][21]=','; g[26][21]=','
+r1["filas"]=filas(g)
+r1["puertas"]+=P2(21,25,"right","palmeral",1,7,flag="campeon",cartel_flag="palmeralCerrado")
+r1.setdefault("objetos",[]).append(X("exterior/arbusto_seco",20,26,solido=False,suelo=True))
+
+# ---------- HUERTO DE PALMERAS secreto 20x16 (la Dama d'Elx) ----------
+W,H=20,16
+g=lienzo(W,H,','); borde(g,{(0,7),(0,8)})
+rect(g,1,7,6,8,'.')            # el camino de entrada
+pm=filas(g)
+suelos=[dict(img="exterior/suelo_palmeral",col=x,fila=y,suelo=True) for x in range(2,18,2) for y in range(3,14,2)]
+out["mapas"]["palmeral"]={"nombre":"palmeral","exterior":True,"fondo":"huerta","filas":pm,"musica":"albufera",
+  "objetos":suelos+[
+    X("exterior/altar_iberico",8,4,2),
+    X("exterior/palmera_datilera",2,5,1), X("exterior/palmera_datilera",15,5,1), X("exterior/palmera_datilera",3,13,1),
+    X("exterior/palmera_datilera",15,13,1), X("exterior/palmera_datilera_peq",12,11,1), X("exterior/palmeras_jovenes",5,11,1),
+    X("exterior/columna_rota",6,4,1), X("exterior/columna_rota",12,4,1),
+    X("exterior/pozo_piedra",16,9,1), X("exterior/acequia_piedra",8,13,1,solido=False,suelo=True),
+    X("exterior/luciernagas",4,3,solido=False), X("exterior/luciernagas",14,3,solido=False), X("exterior/luciernagas",10,10,solido=False)],
+  "puertas":P2(0,7,"left","ruta1",20,25),
+  "npcs":[LEG("dama_elx",9,6)],
+  "carteles":[],
+  "inicio":[2,7,"right"]}
+# <<< FASE 10
+
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))

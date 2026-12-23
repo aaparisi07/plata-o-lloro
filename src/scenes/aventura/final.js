@@ -1,7 +1,11 @@
-import { av, guardar, flag, setFlag, vencido, addObjeto } from '../../systems/aventura.js';
+import { av, guardar, flag, setFlag, vencido, addObjeto, nombreBicho } from '../../systems/aventura.js';
+import { crearBicho, especie } from '../../systems/bichos.js';
+import { music, temaDeMapa } from '../../systems/avaudio.js';
 import { U, say, say1 } from './avui.js';
 import { avSfx } from '../../systems/avaudio.js';
-import { escena } from './escenas.js';
+import { escena, cargarEscena } from './escenas.js';
+import { cover, kt } from './kit.js';
+import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { W, H } from '../../systems/dialog.js';
 import { jingle } from './avui.js';
@@ -12,6 +16,22 @@ import { jingle } from './avui.js';
 // salas del Alto Mando, Alex y la Sala de la fama.
 const M = () => U.micalet;
 const L = () => U.liga;
+// post-juego (fase 10): los legendarios. Se capturan una vez; si lo debilitas, vuelve a salir al ganar otra vez la Liga
+const LEG = {
+  micalet: { nivel: 55, fondo: 'micalet' },
+  senyora_albufera: { nivel: 55, fondo: 'albufera', escena: 'luz_senyora', texto: 'senyoraEscena' },
+  tirant: { nivel: 55, fondo: 'huerta', escena: 'tirant_castillo', texto: 'tirantEscena' },
+  dama_elx: { nivel: 55, fondo: 'huerta', escena: 'dama_palmeral', texto: 'damaEscena' },
+};
+export function legVisible(id) {
+  const s = av.flags[`leg_${id}`];
+  if (s === 'capturado') return false;
+  if (typeof s === 'number') return (av.ligas || 0) > s;
+  return true;
+}
+// los líderes y su revancha (en su gimnasio, una vez por día de calendario)
+const REV = { felixLider: 'felix', juanLider: 'juan', raLider: 'ra', josejaLider: 'joseja', gregorLider: 'gregor', villaLider: 'villa', alvaritoLider: 'alvarito' };
+const hoy = () => new Date().toDateString();
 export const LIGA = ['alto_erika', 'alto_sonia', 'alto_claudia', 'alto_sandra', 'alto_irene', 'campeon_alex'];
 const espera = (s, ms) => new Promise((r) => s.time.delayedCall(ms, r));
 const nombreDe = (id) => (AV.entrenadores.entrenadores[id]?.nombre || '').toUpperCase();
@@ -21,6 +41,19 @@ export const final = {
   setupFinal() {
     // en la recepción de la Liga se empieza de cero: las cinco y Alex vuelven a estar (si perdiste o para repetirla)
     if (av.mapa === 'liga_recepcion') av.vencidos = av.vencidos.filter((id) => !LIGA.includes(id));
+    // después de los créditos: en casa, mamá te espera y se abre el post-juego
+    if (av.mapa === 'casa' && av.flags.casaFinal) {
+      this.busy = true;
+      this.time.delayedCall(700, async () => {
+        av.flags.casaFinal = false;
+        this.retrato('madre');
+        await say(this, U.final.casa);
+        this.quitarRetrato();
+        jingle(this, 'jingle_medalla');
+        await this.talk([['', U.final.postjuego]]);
+        guardar();
+      });
+    }
   },
 
   updateFinal() {
@@ -59,6 +92,8 @@ export const final = {
       await this.fredyLiga(true);
       return true;
     }
+    if (n.accion === 'legendario') { await this.legendario(a); return true; }
+    if (flag('campeon') && REV[n.id] && (await this.revancha(REV[n.id]))) return true;
     if (n.accion === 'recepcionLiga') {
       await say(this, L().recepcion);
       this.quitarRetrato();
@@ -84,6 +119,12 @@ export const final = {
   async afterFinal(tras) {
     if (tras.id === 'javi_micalet' && tras.resultado === 'victoria') { await this.javiPierde(); return true; }
     if (tras.id === 'fredy6' && tras.resultado === 'victoria') { await this.fredyVence(); return true; }
+    if (av.flags.legPend && tras.tipo === 'salvaje') { await this.trasLegendario(tras); return true; }
+    if (tras.id?.startsWith('rev_')) {
+      av.vencidos = av.vencidos.filter((v) => v !== tras.id); // se puede repetir otro día
+      if (tras.resultado === 'victoria') { setFlag(tras.id, hoy()); guardar(); }
+      return false;
+    }
     if (tras.id === 'campeon_alex' && tras.resultado === 'victoria') { await this.campeon(); return true; }
     if (LIGA.includes(tras.id) && tras.resultado === 'victoria') {
       // la puerta de la sala se abre
@@ -226,5 +267,153 @@ export const final = {
     guardar();
     if (this.finalJuego) { await this.finalJuego(primera); return; }
     this.scene.restart({});
+  },
+
+  // ---------- fase 10: post-juego ----------
+
+  async legendario(a) {
+    const id = a.def.legendario, L = LEG[id], T = U.legendarios;
+    this.busy = true;
+    if (L.escena) await escena(this, L.escena, T[L.texto]);
+    await say(this, T[id].slice(0, 1));
+    this.exclaim(a.sprite);
+    this.cameras.main.shake(400, 0.008);
+    if (id === 'micalet') avSfx('campana');
+    await espera(this, 600);
+    await say(this, T[id].slice(1));
+    av.flags.legPend = id;
+    this.battle({ tipo: 'salvaje', rival: [crearBicho(id, L.nivel)], fondo: L.fondo, musica: 'combate_lider' });
+  },
+
+  // A con la Canya mirando a la luz del lago (post-juego): sale la Senyora
+  async pescaLuz() {
+    const L = this.def.luzSenyora;
+    if (!L || !flag('campeon') || !flag('javiAlbufera') || !legVisible('senyora_albufera')) return false;
+    const [x, y] = this.celdaDelante();
+    if (Math.abs(x - L[0]) + Math.abs(y - L[1]) > 1) return false;
+    await this.legendario({ def: { legendario: 'senyora_albufera' }, sprite: this.player });
+    return true;
+  },
+
+  async trasLegendario(tras) {
+    const id = av.flags.legPend;
+    av.flags.legPend = null;
+    const b = especie(id).nombre;
+    if (tras.resultado === 'captura') { setFlag(`leg_${id}`, 'capturado'); await this.talk([['', U.legendarios.capturado.replace('{b}', b)]]); }
+    else if (tras.resultado === 'victoria') { setFlag(`leg_${id}`, av.ligas || 0); await this.talk([['', U.legendarios.escapa.replace('{b}', b)]]); }
+    guardar();
+    this.scene.restart({});
+  },
+
+  // revancha de un líder (true si se ha encargado de la conversación)
+  async revancha(lider) {
+    if (!flag('campeon')) return false;
+    const R = U.revancha, id = `rev_${lider}`, E = AV.entrenadores.entrenadores[id];
+    if (!E) return false;
+    this.busy = true;
+    this.retrato(E.retrato);
+    const nom = E.nombre.toUpperCase();
+    if (av.flags[id] === hoy()) { await this.talk([[nom, R.hoy]]); this.quitarRetrato(); return true; }
+    const r = await say1(this, R.pregunta.replace('{n}: ', ''), {}, [R.si, R.no], nom);
+    if (r !== 0) { await this.talk([[nom, R.nada]]); this.quitarRetrato(); return true; }
+    this.retrato(E.retrato, true);
+    await say(this, [[nom, U.entrenadores[id].reto]]);
+    this.battle({ tipo: 'entrenador', id });
+    return true;
+  },
+
+  // ---------- fase 10: el final ----------
+
+  // tras ganar a Alex la primera vez: la falla en la plaza, la cremà, los créditos y a casa
+  async finalJuego(primera) {
+    if (!primera) { this.scene.restart({}); return; }
+    this.busy = true;
+    const F = U.final, vars = { p: av.prota.nombre, b: av.equipo[0] ? nombreBicho(av.equipo[0]) : '' };
+    await escena(this, 'plaza_falla', F.plaza, { vars });
+    // la cremà: la escena se queda y van pasando todos, cada uno con su frase
+    music('crema');
+    const c = await escena(this, 'crema', F.noche, { queda: true, antes: async () => { await espera(this, 700); } });
+    const chispas = this.chispas();
+    for (const [nom, txt, ret] of F.crema) {
+      this.retrato(ret);
+      if (this.ret) this.ret.setDepth(9860);
+      await say(this, [[nom, txt]], vars);
+    }
+    this.quitarRetrato();
+    this.retrato('boss_javi'); if (this.ret) this.ret.setDepth(9860);
+    await say(this, F.javi.slice(0, 2));
+    this.retrato('fredy'); if (this.ret) this.ret.setDepth(9860);
+    await say(this, F.javi.slice(2));
+    await say(this, F.fuego.slice(0, 1));
+    this.quitarRetrato();
+    this.cameras.main.flash(500, 255, 170, 60);
+    await say(this, F.fuego.slice(1));
+    await c.fuera();
+    chispas.destroy();
+    await this.creditos();
+    // vuelta a casa con la partida guardada y el post-juego abierto
+    setFlag('finalVisto');
+    const casa = AV.mapas.mapas.casa;
+    Object.assign(av, { mapa: 'casa', x: casa.inicio[0], y: casa.inicio[1], dir: casa.inicio[2] });
+    av.flags.casaFinal = true;
+    guardar();
+    this.cameras.main.fadeOut(400, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({}));
+  },
+
+  // chispas que suben por encima de la escena de la cremà
+  chispas() {
+    const cont = this.add.container(0, 0).setScrollFactor(0).setDepth(9855);
+    const cols = [0xffb347, 0xffe08a, 0xff6a2a, 0xfff6e0];
+    const una = () => {
+      if (!cont.active) return;
+      const x = Phaser.Math.Between(20, W - 20), y0 = H - 80;
+      const d = this.add.rectangle(x, y0, 2, 2, Phaser.Utils.Array.GetRandom(cols));
+      cont.add(d);
+      this.tweens.add({ targets: d, y: y0 - Phaser.Math.Between(80, 200), x: x + Phaser.Math.Between(-30, 30), alpha: 0, duration: Phaser.Math.Between(1200, 2400), onComplete: () => d.destroy() });
+    };
+    const ev = this.time.addEvent({ delay: 60, loop: true, callback: una });
+    cont.once('destroy', () => ev.remove());
+    return cont;
+  },
+
+  // los créditos suben sobre creditos.png, con las fotos del grupo (public/assets/fotos/), y "Gracias por jugar"
+  async creditos() {
+    const C = U.final.creditos;
+    await cargarEscena(this, 'creditos');
+    const fotos = Object.keys(C.nombres);
+    const faltan = fotos.filter((k) => !this.textures.exists(`foto_cred_${k}`));
+    if (faltan.length) {
+      this.load.setPath(`${import.meta.env.BASE_URL}assets/`);
+      faltan.forEach((k) => this.load.image(`foto_cred_${k}`, `fotos/${k}.jpeg`));
+      await new Promise((r) => { this.load.once('complete', r); this.load.start(); });
+    }
+    const neg = this.add.rectangle(0, 0, W, H, 0x000000).setOrigin(0).setScrollFactor(0).setDepth(9870);
+    const fondo = cover(this, 'esc_creditos', { y: 0, h: H }, 'cover').setScrollFactor(0).setDepth(9871).setAlpha(0);
+    const velo = this.add.rectangle(0, 0, W, H, 0x000000, 0.45).setOrigin(0).setScrollFactor(0).setDepth(9872).setAlpha(0);
+    this.tweens.add({ targets: [fondo, velo], alpha: 1, duration: 800 });
+    const cont = this.add.container(0, H + 10).setScrollFactor(0).setDepth(9873);
+    let y = 0;
+    const linea = (t, col = '#fff6e0', size = 8) => { if (t) cont.add(kt(this, W / 2, y, t, col, size).setOrigin(0.5, 0)); y += 14; };
+    linea(C.titulo, '#ffb347'); y += 10;
+    for (const t of C.lineas) linea(t, t && C.lineas.indexOf(t) % 3 === 2 ? '#ffe08a' : '#fff6e0');
+    y += 12; linea(C.fotos, '#ffb347'); y += 4;
+    // las fotos, de dos en dos
+    fotos.forEach((k, i) => {
+      const fx = W / 2 + (i % 2 ? 46 : -46), fy = y + Math.floor(i / 2) * 92;
+      const im = this.add.image(fx, fy, `foto_cred_${k}`).setOrigin(0.5, 0);
+      im.setScale(64 / Math.max(im.width, im.height));
+      cont.add(this.add.rectangle(fx, fy - 2, im.displayWidth + 4, im.displayHeight + 4, 0xfff6e0).setOrigin(0.5, 0));
+      cont.add(im);
+      cont.add(kt(this, fx, fy + im.displayHeight + 4, C.nombres[k], '#fff6e0').setOrigin(0.5, 0));
+    });
+    y += Math.ceil(fotos.length / 2) * 92 + 30;
+    const gracias = kt(this, W / 2, H / 2 - 6, C.gracias, '#ffb347', 8).setOrigin(0.5).setScrollFactor(0).setDepth(9874).setAlpha(0);
+    const dur = (y + H) * 28;
+    await new Promise((r) => this.tweens.add({ targets: cont, y: -y, duration: dur, ease: 'Linear', onComplete: r }));
+    await new Promise((r) => this.tweens.add({ targets: gracias, alpha: 1, duration: 800, onComplete: r }));
+    await espera(this, 2600);
+    await new Promise((r) => this.tweens.add({ targets: [fondo, velo, gracias, neg], alpha: 0, duration: 800, onComplete: r }));
+    [cont, fondo, velo, gracias, neg].forEach((o) => o.destroy());
   },
 };

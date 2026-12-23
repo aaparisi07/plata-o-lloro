@@ -18,7 +18,7 @@ import { acto2b } from './acto2b.js';
 import { acto3 } from './acto3.js';
 import { acto3b } from './acto3b.js';
 import { acto3c } from './acto3c.js';
-import { final } from './final.js';
+import { final, legVisible } from './final.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -271,6 +271,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (n.si && !flag(n.si)) continue;
       if (n.si_no && flag(n.si_no)) continue;
       if (n.medallas && av.medallas.length < n.medallas) continue;
+      if (n.legendario && !legVisible(n.legendario)) continue; // post-juego: capturado, o debilitado hasta la próxima Liga
       let { x, y } = n;
       if (n.aparta && tieneMedalla(n.aparta.medalla)) ({ x, y } = n.aparta);
       if (n.invisible) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, invisible: true }); continue; }
@@ -610,7 +611,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if ((this.M.cell(x, y)?.atraves || this.M.over[y * this.M.W + x]) && !this.actorAt(x, y)) { x += dx; y += dy; }
     const a = this.actorAt(x, y);
     if (a) { await this.talkTo(a); return; }
-    const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy && (!s.si || flag(s.si)));
+    const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy && (!s.si || flag(s.si)) && !(s.si_no && flag(s.si_no)));
     if (c) { this.talk([['', U.carteles[c.texto]]]); return; }
     if (await this.interactActo3b()) return;
     if (await this.interactActo3()) return;
@@ -661,7 +662,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   async hablarCon(a) {
     this.busy = true;
-    if (a.kind === 'marz') { await this.talkMarz(); return; }
+    if (a.kind === 'marz') { if (await this.revancha('marz')) return; await this.talkMarz(); return; }
     if (a.kind === 'item') { await this.coger(a); return; }
     this.face(a);
     if (a.kind === 'trainer') {

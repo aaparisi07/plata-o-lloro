@@ -794,7 +794,17 @@
       ]
     ],
     "cartelVictoria": "RUTA VICTÒRIA. El cauce hasta la Ciudad de las Artes. De noche: ojo debajo de los puentes.",
-    "cartelLiga": "LIGA DE BICHOS. Alto Mando y campeón. Solo con las 8 medallas."
+    "cartelLiga": "LIGA DE BICHOS. Alto Mando y campeón. Solo con las 8 medallas.",
+    "palmeralCerrado": [
+      [
+        "",
+        "Entre los árboles se ve un camino, pero unos matorrales tapan el paso."
+      ],
+      [
+        "",
+        "Al otro lado se oyen hojas de palmera. Quizá cuando seas campeón."
+      ]
+    ]
   },
   "eventos": {
     "sinBicho": [
@@ -1383,6 +1393,46 @@
       "reto": "Tenía apuntado que llegarías. Más o menos a esta hora.",
       "gana": "Lo tenía todo planeado… menos esto.",
       "despues": "Ahora el campeón eres tú. Apúntatelo."
+    },
+    "rev_marz": {
+      "reto": "¿Revancha? Ahora llevo los ninots buenos, los del museo.",
+      "gana": "Vale, vale. Pero que conste que el primero te lo dejé ganar.",
+      "despues": "Vuelve mañana y te enseño otro ninot."
+    },
+    "rev_felix": {
+      "reto": "Me he despertado solo para esto. Que sea rápido, que me espera el sofá.",
+      "gana": "Bueno… me vuelvo a dormir. Ha estado bien.",
+      "despues": "Zzz… mañana más… zzz."
+    },
+    "rev_juan": {
+      "reto": "¿Qué hora es? Da igual: hora de perder.",
+      "gana": "Llegas tarde a perder. Como yo a todo.",
+      "despues": "Mañana a la misma hora. O un poco más tarde."
+    },
+    "rev_ra": {
+      "reto": "Esto lo subo a LinkedIn pase lo que pase. Vamos.",
+      "gana": "\"Hoy he aprendido mucho de la derrota\". Publicado.",
+      "despues": "Ya tengo 300 reacciones. Vuelve mañana."
+    },
+    "rev_joseja": {
+      "reto": "Desde lo alto de la torre te he visto venir. Sube, que hay revancha.",
+      "gana": "Vale, bajo yo a por las cervezas.",
+      "despues": "Mañana, más alto y más fuerte."
+    },
+    "rev_gregor": {
+      "reto": "Hoy no pica nada. Así que pico yo.",
+      "gana": "Ni los bichos ni tú. Hoy no es mi día de pesca.",
+      "despues": "Mañana vuelvo con la caña buena."
+    },
+    "rev_villa": {
+      "reto": "¡Sube el volumen! Esta revancha va con ritmo.",
+      "gana": "Se me ha ido el compás. Pero el tema era bueno.",
+      "despues": "Mañana ensayo y vuelves."
+    },
+    "rev_alvarito": {
+      "reto": "Mi mascletà de revancha suena el doble. Tápate las orejas.",
+      "gana": "Vale, la tuya ha sonado más. Por esta vez.",
+      "despues": "Mañana otra mascletà. A las dos en punto."
     }
   },
   "gimnasio": {
@@ -3001,5 +3051,301 @@
     "nivel": "Nv. {n}",
     "vacia": "Todavía no hay nadie. Gana la Liga.",
     "ayuda": "Flechas: otra Liga   A/B: volver"
+  },
+  "revancha": {
+    "pregunta": "{n}: ¿Una revancha? Equipo nuevo, nivel 55 a 60.",
+    "si": "Venga",
+    "no": "Otro día",
+    "hoy": "Por hoy ya está, que me tengo que recuperar. Vuelve mañana.",
+    "nada": "Pues nada, cuando quieras."
+  },
+  "legendarios": {
+    "micalet": [
+      [
+        "",
+        "El Micalet ha vuelto a su campanario. La campana tiembla un poco."
+      ],
+      [
+        "",
+        "¡El Micalet te mira desde arriba!"
+      ]
+    ],
+    "tirant": [
+      [
+        "",
+        "Delante del castillo hay un caballero con armadura. No se mueve."
+      ],
+      [
+        "",
+        "¡Tirant levanta la espada!"
+      ]
+    ],
+    "dama_elx": [
+      [
+        "",
+        "Junto al altar, alguien te está esperando."
+      ],
+      [
+        "",
+        "¡La Dama d'Elx abre los ojos!"
+      ]
+    ],
+    "senyora_albufera": [
+      [
+        "",
+        "La luz del lago brilla más fuerte. Algo ha picado."
+      ],
+      [
+        "",
+        "¡La Senyora de l'Albufera sale del agua!"
+      ]
+    ],
+    "escapa": "{b} se ha ido. Quizá vuelva cuando ganes otra vez la Liga.",
+    "capturado": "¡{b} se queda contigo! Cuídalo bien.",
+    "tirantEscena": [
+      [
+        "",
+        "Al amanecer, el castillo de Riba-roja brilla como si fuera nuevo."
+      ]
+    ],
+    "damaEscena": [
+      [
+        "",
+        "Un huerto de palmeras escondido. Huele a dátiles y a tierra mojada."
+      ]
+    ],
+    "senyoraEscena": [
+      [
+        "",
+        "El sol se esconde en el lago. La luz de la Senyora sube a la superficie."
+      ]
+    ]
+  },
+  "final": {
+    "plaza": [
+      [
+        "",
+        "Unos días después, tu falla planta en la plaza del Ayuntamiento."
+      ],
+      [
+        "FREDY",
+        "Primer premio. Bueno… plantar en la plaza. Que es casi lo mismo."
+      ],
+      [
+        "FREDY",
+        "Esta noche, la cremà. Va a venir todo el mundo, {p}."
+      ]
+    ],
+    "noche": [
+      [
+        "",
+        "Por la noche, la plaza está llena. Huele a pólvora y a buñuelos."
+      ]
+    ],
+    "crema": [
+      [
+        "MARZ",
+        "Que conste que en el gimnasio te dejé ganar.",
+        "lider_marz"
+      ],
+      [
+        "FÉLIX",
+        "Me he despertado solo para esto. Luego sigo durmiendo.",
+        "lider_felix"
+      ],
+      [
+        "JUAN",
+        "¿Qué hora es? Da igual, de aquí no se va nadie.",
+        "lider_juan"
+      ],
+      [
+        "RA",
+        "Esto va a LinkedIn: \"Orgulloso de mi falla\".",
+        "lider_ra"
+      ],
+      [
+        "JOSEJA",
+        "Desde mi torre se veía mejor. Pero vale.",
+        "lider_joseja"
+      ],
+      [
+        "GREGOR",
+        "Hoy no he pescado nada y me da igual.",
+        "lider_gregor"
+      ],
+      [
+        "VILLA",
+        "¡Que alguien le ponga ritmo a esto!",
+        "lider_villa"
+      ],
+      [
+        "ALVARITO",
+        "Mi mascletà sonaba más. Pero esto también está bien.",
+        "lider_alvarito"
+      ],
+      [
+        "ERIKA",
+        "BLV: búscate la vida… y un sitio en primera fila.",
+        "alto_erika"
+      ],
+      [
+        "SONIA",
+        "El bizum de la falla, por grupos, ¿eh?",
+        "alto_sonia"
+      ],
+      [
+        "CLAUDIA",
+        "Ningún vaso vacío en mi turno. Tampoco esta noche.",
+        "alto_claudia"
+      ],
+      [
+        "SANDRA",
+        "La cobaya también ha venido. Mírala qué contenta.",
+        "alto_sandra"
+      ],
+      [
+        "IRENE",
+        "¿Qué día era la boda? Da igual, hoy toca fiesta.",
+        "alto_irene"
+      ],
+      [
+        "ALEX",
+        "Esto no estaba en el planning. Lo apunto para el año que viene.",
+        "campeon_alex"
+      ],
+      [
+        "CIS",
+        "Cuidado con las chispas, que luego me toca curar a vuestros bichos.",
+        "enfermero_cis"
+      ],
+      [
+        "RECLUTA",
+        "Ya hemos contestado todos los mensajes. Hasta los audios de tres minutos.",
+        "clase_recluta_reformado"
+      ],
+      [
+        "FU",
+        "¿Lo de siempre? Después de la cremà, en el Mini Rioja.",
+        "cameo_fu"
+      ],
+      [
+        "SANTI",
+        "Pasa, pasa, que esto es tu casa. Bueno, es la plaza.",
+        "cameo_santi"
+      ],
+      [
+        "CAMARERA",
+        "Hola, mi amol. Agua de Valencia para todos.",
+        "cameo_camarera"
+      ],
+      [
+        "SARA",
+        "¿Nos pedimos cuatro copas más?",
+        "cameo_sara"
+      ],
+      [
+        "FRAN",
+        "Venga, que solo llevamos siete.",
+        "cameo_fran"
+      ],
+      [
+        "SAM",
+        "Kebab para después. Con todo, ¿no?",
+        "cameo_sam"
+      ],
+      [
+        "NEREA",
+        "Tu {b} está muy a gusto contigo. Esta vez del todo.",
+        "cameo_nerea"
+      ],
+      [
+        "ISA",
+        "Juan dice que son las once. Son las doce, fijo.",
+        "cameo_isa"
+      ],
+      [
+        "MARTA",
+        "Ra ya lo ha subido. Lo sabía.",
+        "cameo_marta"
+      ],
+      [
+        "BORJA",
+        "Esta noche pasa todo el mundo. Normas de la casa.",
+        "cameo_borja"
+      ],
+      [
+        "MAMÁ",
+        "¡{p}, que no te acerques tanto al fuego!",
+        "madre"
+      ]
+    ],
+    "javiHora": "23:30",
+    "javi": [
+      [
+        "",
+        "A las 23:30, sin avisar, aparece alguien."
+      ],
+      [
+        "JAVI",
+        "Hola. ¿Qué me he perdido?"
+      ],
+      [
+        "FREDY",
+        "Nada, lo de siempre: que llegas tarde."
+      ]
+    ],
+    "fuego": [
+      [
+        "FREDY",
+        "¡Venga, que se queme!"
+      ],
+      [
+        "",
+        "La falla arde. Las chispas suben hasta el cielo de Valencia."
+      ]
+    ],
+    "casa": [
+      [
+        "MAMÁ",
+        "¿Ya estás aquí? Te he guardado buñuelos."
+      ],
+      [
+        "MAMÁ",
+        "Y no te creas que se ha acabado: dicen que han visto al Micalet volver a su campanario…"
+      ]
+    ],
+    "postjuego": "¡Has terminado la Aventura! Ahora hay legendarios por ahí y los líderes quieren revancha.",
+    "creditos": {
+      "titulo": "PLATA O LLORO · L'AVENTURA",
+      "lineas": [
+        "Una historia de Marxalenes",
+        "",
+        "Guion y diseño",
+        "El grupo",
+        "",
+        "Bichos, mapas y diálogos",
+        "Hechos para el grupo",
+        "",
+        "Música",
+        "Chiptune original del juego",
+        "",
+        "Gracias a la falla",
+        "y a todos los que salen"
+      ],
+      "fotos": "Con:",
+      "gracias": "Gracias por jugar",
+      "nombres": {
+        "alex": "Alex",
+        "alvarito": "Alvarito",
+        "cis": "Cis",
+        "felix": "Félix",
+        "gregor": "Gregor",
+        "javi": "Javi",
+        "joseja": "Joseja",
+        "juan": "Juan",
+        "ra": "Ra",
+        "villa": "Villa"
+      }
+    }
   }
 }

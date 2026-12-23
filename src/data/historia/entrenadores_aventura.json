@@ -1825,7 +1825,10 @@
       "plata": 5000,
       "ia": 0.3,
       "fondo": "micalet",
-      "musica": "team_visto"
+      "musica": "team_visto",
+      "menos_inicial": {
+        "brasilla": -8
+      }
     },
     "fallera_mayor_rv": {
       "nombre": "Amparo",
@@ -2517,6 +2520,556 @@
       "menos_inicial": {
         "xufeta": 6
       }
+    },
+    "rev_marz": {
+      "nombre": "Marz",
+      "retrato": "lider_marz",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "capgros",
+          55,
+          [
+            "bola_sombra",
+            "golpe_cuerpo",
+            "descanso_n"
+          ]
+        ],
+        [
+          "rajolas",
+          55,
+          [
+            "excavar",
+            "placaje"
+          ]
+        ],
+        [
+          "gargola",
+          56,
+          [
+            "bola_sombra",
+            "excavar",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ],
+        [
+          "nan_de_bronze",
+          57,
+          [
+            "bola_sombra",
+            "excavar",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ],
+        [
+          "fumarola",
+          58,
+          [
+            "bola_sombra",
+            "rueda_fuego",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ],
+        [
+          "ninot_indultat",
+          60,
+          [
+            "bola_sombra",
+            "golpe_cuerpo",
+            "descanso_n"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_marz"
+    },
+    "rev_felix": {
+      "nombre": "Félix",
+      "retrato": "lider_felix",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "sombrillot",
+          55,
+          [
+            "golpe_cuerpo",
+            "ataque_ala",
+            "respiro"
+          ]
+        ],
+        [
+          "tortugas",
+          55,
+          [
+            "hidropulso",
+            "confusion",
+            "placaje",
+            "descanso"
+          ]
+        ],
+        [
+          "gatas",
+          56,
+          [
+            "golpe_cuerpo",
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "mantas",
+          57,
+          [
+            "golpe_cuerpo",
+            "confusion",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "ratpenat_reial",
+          58,
+          [
+            "ataque_ala",
+            "confusion",
+            "placaje",
+            "descanso"
+          ]
+        ],
+        [
+          "hamacas",
+          60,
+          [
+            "psiquico",
+            "confusion",
+            "placaje",
+            "descanso"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_felix"
+    },
+    "rev_juan": {
+      "nombre": "Juan",
+      "retrato": "lider_juan",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "barraqueta",
+          55,
+          [
+            "excavar",
+            "hoja_afilada",
+            "placaje",
+            "somnifero"
+          ]
+        ],
+        [
+          "garrofo",
+          56,
+          [
+            "hoja_afilada",
+            "latigo_cepa",
+            "absorber",
+            "somnifero"
+          ]
+        ],
+        [
+          "sargantanot",
+          56,
+          [
+            "excavar",
+            "hoja_afilada",
+            "placaje",
+            "somnifero"
+          ]
+        ],
+        [
+          "granota",
+          57,
+          [
+            "hidropulso",
+            "hoja_afilada",
+            "placaje",
+            "somnifero"
+          ]
+        ],
+        [
+          "carxofa",
+          58,
+          [
+            "hoja_afilada",
+            "latigo_cepa",
+            "absorber",
+            "somnifero"
+          ]
+        ],
+        [
+          "taronger",
+          60,
+          [
+            "excavar",
+            "hoja_afilada",
+            "placaje",
+            "somnifero"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_juan"
+    },
+    "rev_ra": {
+      "nombre": "Ra",
+      "retrato": "lider_ra",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "tirantas",
+          55,
+          [
+            "demolicion",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "os_bru",
+          56,
+          [
+            "excavar",
+            "demolicion",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "tabalas",
+          56,
+          [
+            "estruendo",
+            "demolicion",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "pilotari",
+          57,
+          [
+            "demolicion",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "mosquitigre",
+          58,
+          [
+            "tijera_x",
+            "demolicion",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "pilotas",
+          60,
+          [
+            "demolicion",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_ra"
+    },
+    "rev_joseja": {
+      "nombre": "Joseja",
+      "retrato": "lider_joseja",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "ratassa",
+          55,
+          [
+            "golpe_cuerpo",
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "farto",
+          56,
+          [
+            "golpe_cuerpo",
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ],
+        [
+          "colom_de_placa",
+          56,
+          [
+            "golpe_cuerpo",
+            "ataque_ala",
+            "respiro"
+          ]
+        ],
+        [
+          "sombrillot",
+          57,
+          [
+            "golpe_cuerpo",
+            "ataque_ala",
+            "respiro"
+          ]
+        ],
+        [
+          "ninot_indultat",
+          58,
+          [
+            "bola_sombra",
+            "golpe_cuerpo",
+            "descanso_n"
+          ]
+        ],
+        [
+          "gatas",
+          60,
+          [
+            "golpe_cuerpo",
+            "arañazo",
+            "placaje",
+            "descanso_n"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_joseja"
+    },
+    "rev_gregor": {
+      "nombre": "Gregor",
+      "retrato": "lider_gregor",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "tortugas",
+          55,
+          [
+            "hidropulso",
+            "confusion",
+            "placaje",
+            "descanso"
+          ]
+        ],
+        [
+          "clotxina",
+          56,
+          [
+            "excavar",
+            "hidropulso",
+            "placaje"
+          ]
+        ],
+        [
+          "medusot",
+          56,
+          [
+            "masclet",
+            "hidropulso",
+            "placaje",
+            "onda_trueno"
+          ]
+        ],
+        [
+          "garsa_reial",
+          57,
+          [
+            "ataque_ala",
+            "hidropulso",
+            "placaje",
+            "respiro"
+          ]
+        ],
+        [
+          "polpas",
+          58,
+          [
+            "hidropulso",
+            "pistola_agua",
+            "burbuja"
+          ]
+        ],
+        [
+          "sardinot",
+          60,
+          [
+            "surf",
+            "placaje"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_gregor"
+    },
+    "rev_villa": {
+      "nombre": "Villa",
+      "retrato": "lider_villa",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "dolcainot",
+          55,
+          [
+            "estruendo",
+            "eco_voz",
+            "placaje",
+            "canto"
+          ]
+        ],
+        [
+          "tabalas",
+          56,
+          [
+            "estruendo",
+            "demolicion",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "medusot",
+          56,
+          [
+            "masclet",
+            "hidropulso",
+            "placaje",
+            "onda_trueno"
+          ]
+        ],
+        [
+          "llaunas",
+          57,
+          [
+            "demolicion",
+            "masclet",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "traca",
+          58,
+          [
+            "estruendo",
+            "masclet",
+            "placaje",
+            "canto"
+          ]
+        ],
+        [
+          "altaveuas",
+          60,
+          [
+            "mascleta",
+            "estruendo",
+            "placaje",
+            "onda_trueno"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_villa",
+      "musica": "villa_ritmo"
+    },
+    "rev_alvarito": {
+      "nombre": "Alvarito",
+      "retrato": "lider_alvarito",
+      "vs": "lider",
+      "clase": "Líder",
+      "equipo": [
+        [
+          "bunyolas",
+          55,
+          [
+            "golpe_cuerpo",
+            "rueda_fuego",
+            "ascuas",
+            "descanso_n"
+          ]
+        ],
+        [
+          "gambot",
+          56,
+          [
+            "hidropulso",
+            "rueda_fuego",
+            "placaje",
+            "humo"
+          ]
+        ],
+        [
+          "fumarola",
+          56,
+          [
+            "bola_sombra",
+            "rueda_fuego",
+            "placaje",
+            "rayo_confuso"
+          ]
+        ],
+        [
+          "bengalas",
+          57,
+          [
+            "masclet",
+            "rueda_fuego",
+            "placaje",
+            "humo"
+          ]
+        ],
+        [
+          "llaunas",
+          58,
+          [
+            "demolicion",
+            "masclet",
+            "placaje",
+            "corpulencia"
+          ]
+        ],
+        [
+          "traca",
+          60,
+          [
+            "mascleta",
+            "estruendo",
+            "placaje",
+            "canto"
+          ]
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "gym_alvarito",
+      "musica": "mascleta"
     }
   }
 }
