@@ -1,137 +1,242 @@
-// Futbolín 2 contra 2 (docs/fase3.md, sección 5; números en src/data/futbolin.json). Lógica pura: la usan
-// FutbolinScene y el simulador. Equipo 0 = el tuyo, 1 = el rival; cada uno con delantero (fwd) y portero (gk).
+// Futbolín 2 contra 2 en tiempo real (números en src/data/futbolin.json). Lógica pura, sin Phaser: la usan
+// FutbolinScene y scripts/sim_futbolin.mjs.
 //
-// Flujo de cada bola (igual para los dos equipos):
-//   - saca el portero (al azar en la primera bola; luego, el del equipo que ha encajado): chuta o pasa.
-//   - el delantero chuta: si marca, +1; si falla, la bola es del portero rival, que solo puede chutar.
-//   - el portero chuta (con la mitad de su chute): si marca, +2; si falla, la bola es del portero rival, que solo puede chutar.
-//   - el portero pasa: llega el 75% y chuta su delantero; si no, la bola es del delantero rival, que chuta.
-// Cada bola acaba con un gol. 7 bolas y gana quien llegue a 4 (siempre hay ganador).
-// gol% = chute + timing - (defensa del portero - 40) * 0,5 - parada, entre min y max.
+// Mesa vista desde arriba, en coordenadas de la mesa (0..w, 0..h). El equipo 0 (el tuyo) defiende la portería
+// de la izquierda y ataca hacia la derecha; el 1, al revés. Cada equipo tiene sus barras (portero, defensa,
+// delantero) y TODAS se mueven a la vez con un solo valor, py[equipo], de -1 (arriba) a 1 (abajo): como
+// cuando agarras dos barras. Golpear (kick) hace girar todas las barras del equipo un momento: si la pelota
+// toca un muñeco que está girando, sale disparada hacia la portería rival; si no, rebota sin fuerza.
+// Las barras del portero y la defensa son del portero del equipo; la del delantero, del delantero.
 
-const pickW = (weights, rng) => {
-  let r = rng() * Object.values(weights).reduce((a, b) => a + b, 0);
-  for (const [k, w] of Object.entries(weights)) { r -= w; if (r <= 0) return k; }
-  return Object.keys(weights)[0];
-};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// qué timing sale al parar la barra en la posición p (0..1, el centro es 0,5)
-export function timingAt(fb, p) {
-  const d = Math.abs(p - 0.5) * 2;
-  return d <= fb.barra.perfecto ? 'perfecto' : d <= fb.barra.bien ? 'bien' : 'mal';
+// barras de un equipo, con la x ya en la mesa (las del equipo 1 en espejo)
+function buildRods(fb, team) {
+  const M = fb.mesa;
+  return fb.barras.map((b) => {
+    const x = Math.round((team === 0 ? b.x : 1 - b.x) * M.w);
+    const span = (b.munecos - 1) * b.separacion;
+    // recorrido: lo que se puede mover el centro de la barra sin que un muñeco se salga de la mesa
+    const travel = Math.max(0, (M.h - span) / 2 - fb.muneco.alto / 2 - 2);
+    return { team, rol: b.rol, x, n: b.munecos, sep: b.separacion, travel };
+  });
 }
 
-export const aiTiming = (fb, rng = Math.random) => pickW(fb.barra.aiTiming, rng);
-
-// role: 'fwd' o 'gk' del que chuta
-export function goalChance(fb, shooter, role, keeper, timing, parada) {
-  const s = fb.stats[shooter], k = fb.stats[keeper], F = fb.formula;
-  if (s.fijo) return role === 'gk' ? fb.portero.juanFijo : s.chute;
-  const chute = role === 'gk' ? s.chute * fb.portero.factor : s.chute;
-  const p = chute + F.timing[timing] - (k.defensa - 40) * 0.5 - F.paradaJugador[parada];
-  return Math.max(F.min, Math.min(F.max, Math.round(p)));
+// y de cada muñeco de una barra con el mando en py
+export function menY(g, rod, py) {
+  const c = g.fb.mesa.h / 2 + py * rod.travel;
+  return Array.from({ length: rod.n }, (_, i) => c + (i - (rod.n - 1) / 2) * rod.sep);
 }
 
-// teams: [{ fwd, gk }, { fwd, gk }]; playerRole: 'fwd' | 'gk' (a quién llevas tú en el equipo 0)
-export function newMatch(fb, teams, playerRole = 'fwd', rng = Math.random) {
-  const m = {
+// quién juega cada barra: portero y defensa, el portero; delantero, el delantero
+export const ownerOf = (g, team, rol) => (rol === 'fwd' ? g.teams[team].fwd : g.teams[team].gk);
+
+const statOf = (fb, id) => fb.stats[id] || fb.stats._default;
+
+// teams: [{ fwd, gk }, { fwd, gk }]; playerRole: a quién llevas tú en el equipo 0 (solo para las caras y el texto)
+export function newGame(fb, teams, playerRole = 'fwd', rng = Math.random) {
+  const g = {
     fb, teams, playerRole, rng,
-    goals: [0, 0], ball: 1,
-    poss: null, // { team, role, canPass }
-    over: false, winner: null, free: false,
+    goals: [0, 0], over: false, winner: null,
+    rods: [...buildRods(fb, 0), ...buildRods(fb, 1)],
+    py: [0, 0],
+    kickT: [-1e9, -1e9], // cuándo empezó el último golpe de cada equipo (ms de partido)
+    kicked: new Set(), // muñecos que ya han disparado en este golpe (para no disparar dos veces)
+    t: 0,
+    ball: { x: 0, y: 0, vx: 0, vy: 0 },
+    pause: 0, // ms parados (antes de un saque)
+    last: null, // { team, rol } último en tocarla
+    stuck: { x: 0, y: 0, t: 0 },
+    ai: [aiState(), aiState()],
   };
-  m.poss = { team: rng() < 0.5 ? 0 : 1, role: 'gk', canPass: true };
-  return m;
+  serve(g, rng() < 0.5 ? 0 : 1);
+  return g;
 }
 
-export const holderOf = (m) => m.teams[m.poss.team][m.poss.role];
-export const keeperOf = (m) => m.teams[1 - m.poss.team].gk;
-const isPlayer = (m, team, role) => team === 0 && role === m.playerRole;
-
-// ¿Qué tiene que hacer el jugador ahora? 'choose' (eres portero y puedes chutar o pasar), 'shoot' (chutas tú),
-// 'save' (te chutan y eres el portero) o null (lo hace la máquina)
-export function playerInput(m) {
-  if (m.over) return null;
-  const { team, role, canPass } = m.poss;
-  if (isPlayer(m, team, role)) return role === 'gk' && canPass ? 'choose' : 'shoot';
-  // al rival con la bola en su portero primero le toca decidir si pasa (eso lo hace la máquina)
-  if (team === 1 && m.playerRole === 'gk' && !m.free && !(role === 'gk' && canPass)) return 'save';
-  return null;
+// saque desde el centro hacia el equipo `to` (el que ha encajado)
+export function serve(g, to) {
+  const F = g.fb.fisica, M = g.fb.mesa;
+  const a = (g.rng() - 0.5) * 2 * F.saqueAngulo * Math.PI / 180;
+  const dir = to === 0 ? -1 : 1;
+  g.ball = { x: M.w / 2, y: M.h / 2 + (g.rng() - 0.5) * 20, vx: dir * F.saque * Math.cos(a), vy: F.saque * Math.sin(a) };
+  g.pause = F.pausaSaqueMs;
+  g.last = null;
+  g.stuck = { x: g.ball.x, y: g.ball.y, t: 0 };
 }
 
-// La máquina con la bola en su portero: ¿pasa?
-export function aiPasses(m) {
-  return m.poss.role === 'gk' && m.poss.canPass && m.rng() < m.fb.pase.aiPasa;
+export const kicking = (g, team) => g.t - g.kickT[team] < g.fb.golpe.duracionMs;
+
+// el equipo golpea (A): si ya está girando, no hace nada
+export function kick(g, team) {
+  if (g.over || kicking(g, team) || g.t - g.kickT[team] < g.fb.golpe.recargaMs) return false;
+  g.kickT[team] = g.t;
+  for (const k of [...g.kicked]) if (k.startsWith(`${team}:`)) g.kicked.delete(k);
+  return true;
 }
 
-function nextBall(m, scoredTeam) {
-  const lim = m.fb.golesParaGanar;
-  const [a, b] = m.goals;
-  if (a >= lim || b >= lim || m.ball >= m.fb.bolas) { m.over = true; m.winner = a > b ? 0 : 1; return; }
-  m.ball++;
-  m.free = false;
-  m.poss = { team: 1 - scoredTeam, role: 'gk', canPass: true }; // saca el portero del que ha encajado
+// Un paso de física. dt en ms. Devuelve los eventos: { tipo: 'golpe' | 'rebote' | 'banda' | 'gol' | 'saque', ... }
+export function step(g, dt) {
+  const ev = [];
+  if (g.over) return ev;
+  g.t += dt;
+  if (g.pause > 0) { g.pause -= dt; return ev; }
+  // subpasos para que la pelota no atraviese los muñecos
+  const F = g.fb.fisica;
+  const sub = Math.max(1, Math.ceil((Math.hypot(g.ball.vx, g.ball.vy) * dt / 1000) / F.subpasoPx));
+  for (let i = 0; i < sub && !g.over && g.pause <= 0; i++) substep(g, dt / sub / 1000, ev);
+  // atasco: si la pelota no sale de un cuadradito en un rato, saque desde el centro
+  const s = g.stuck, b = g.ball;
+  if (Math.abs(b.x - s.x) > F.atascoPx || Math.abs(b.y - s.y) > F.atascoPx) g.stuck = { x: b.x, y: b.y, t: 0 };
+  else if ((s.t += dt) > F.atascoMs) { serve(g, b.x < g.fb.mesa.w / 2 ? 0 : 1); ev.push({ tipo: 'saque', atasco: true }); }
+  return ev;
 }
 
-// El portero pasa a su delantero. Devuelve { ok, from, to } (ids).
-export function pass(m) {
-  const fb = m.fb;
-  const { team } = m.poss;
-  const from = m.teams[team].gk;
-  const ok = m.rng() < fb.pase.prob;
-  const nt = ok ? team : 1 - team;
-  const to = m.teams[nt].fwd;
-  m.poss = { team: nt, role: 'fwd', canPass: false };
-  return { ok, from, to };
-}
+function substep(g, dt, ev) {
+  const fb = g.fb, F = fb.fisica, M = fb.mesa, b = g.ball, r = fb.pelota.radio;
+  // rozamiento y velocidad mínima (nunca se para del todo, y siempre avanza algo hacia una portería)
+  const k = Math.exp(-F.rozamiento * dt);
+  b.vx *= k; b.vy *= k;
+  if (Math.abs(b.vx) < F.vxMin) b.vx = (b.vx < 0 ? -1 : b.vx > 0 ? 1 : g.rng() < 0.5 ? -1 : 1) * F.vxMin;
+  const sp = Math.hypot(b.vx, b.vy);
+  if (sp < F.vMin) { b.vx *= F.vMin / sp; b.vy *= F.vMin / sp; }
+  if (sp > F.vMax) { b.vx *= F.vMax / sp; b.vy *= F.vMax / sp; }
+  b.x += b.vx * dt; b.y += b.vy * dt;
 
-// Un chute del que tiene la bola. timing y parada: 'perfecto' | 'bien' | 'mal' (si no se dan, los pone la máquina).
-export function shoot(m, opt = {}) {
-  const fb = m.fb, L = fb.lines, rng = m.rng;
-  const { team, role } = m.poss;
-  const shooter = holderOf(m), keeper = keeperOf(m);
-  const timing = opt.timing || aiTiming(fb, rng);
-  const parada = m.free ? 'mal' : opt.parada || aiTiming(fb, rng);
-  const chance = goalChance(fb, shooter, role, keeper, timing, parada);
-  const goal = rng() * 100 < chance;
-  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
-  m.free = false;
-  let line;
-  if (goal) {
-    const n = role === 'gk' ? fb.portero.golPortero : 1;
-    line = role === 'gk' ? fb.ui.doubleGoal : shooter === 'juan' ? pick(L.golJuan) : pick(L.gol);
-    m.goals[team] += n;
-    nextBall(m, team);
-    return { goal, n, chance, shooter, role, keeper, timing, parada, team, line };
+  // bandas de arriba y abajo
+  if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy) * F.reboteBanda; ev.push({ tipo: 'banda' }); }
+  if (b.y > M.h - r) { b.y = M.h - r; b.vy = -Math.abs(b.vy) * F.reboteBanda; ev.push({ tipo: 'banda' }); }
+  // fondos: portería o rebote
+  const boca = Math.abs(b.y - M.h / 2) < M.porteria / 2;
+  if (b.x < r || b.x > M.w - r) {
+    if (boca) {
+      if (b.x < -r || b.x > M.w + r) { goal(g, b.x < 0 ? 1 : 0, ev); return; }
+    } else {
+      b.x = clamp(b.x, r, M.w - r);
+      b.vx = -b.vx * F.reboteBanda;
+      b.vy += (g.rng() - 0.5) * F.azarRebote;
+      ev.push({ tipo: 'banda' });
+    }
   }
-  if (shooter === 'javi') line = L.javiFallo;
-  else if (shooter === 'felix') line = L.felixFallo;
-  else line = parada === 'perfecto' || rng() < 0.5 ? pick(L.parada) : pick(L.fallo);
-  // si falla, la bola es del portero rival, que solo puede chutar
-  m.poss = { team: 1 - team, role: 'gk', canPass: false };
-  return { goal, chance, shooter, role, keeper, timing, parada, team, line };
-}
 
-// Molinillo del jugador: falta. Si chutabas tú, la bola es del portero rival (que puede chutar o pasar);
-// si parabas, el rival chuta sin parada.
-export function molinillo(m) {
-  if (m.poss.team === 0) m.poss = { team: 1, role: 'gk', canPass: true };
-  else m.free = true;
-  return { line: m.fb.molinillo.line };
-}
-
-// Partido entero con la máquina en todo (para el simulador).
-export function playAIMatch(fb, teams, rng = Math.random) {
-  const m = newMatch(fb, teams, 'fwd', rng);
-  for (let i = 0; i < 2000 && !m.over; i++) {
-    if (aiPasses(m)) pass(m);
-    else shoot(m, { timing: aiTiming(fb, rng), parada: aiTiming(fb, rng) });
+  // muñecos
+  const hw = fb.muneco.ancho / 2, hh = fb.muneco.alto / 2;
+  for (const rod of g.rods) {
+    if (Math.abs(b.x - rod.x) > hw + fb.golpe.alcance + r) continue;
+    const giro = kicking(g, rod.team);
+    const dir = rod.team === 0 ? 1 : -1;
+    const ys = menY(g, rod, g.py[rod.team]);
+    for (let i = 0; i < ys.length; i++) {
+      const my = ys[i], dy = b.y - my;
+      if (Math.abs(dy) > hh + r) continue;
+      const key = `${rod.team}:${rod.rol}:${i}`;
+      // golpe: el pie barre más ancho mientras gira
+      if (giro && Math.abs(b.x - rod.x) <= hw + fb.golpe.alcance + r && !g.kicked.has(key)) {
+        g.kicked.add(key);
+        const owner = ownerOf(g, rod.team, rod.rol);
+        const st = statOf(fb, owner);
+        const pot = fb.golpe.velocidad * (1 + (st.chute - 50) / 100 * fb.golpe.efectoChute) * (rod.rol === 'gk' ? fb.golpe.factorPortero : 1);
+        const desvio = (st.desvio ?? fb.golpe.desvio) * Math.PI / 180;
+        // el ángulo sale de dónde le da (arriba o abajo del muñeco) más un poco de azar
+        const ang = clamp(dy / (hh + r), -1, 1) * fb.golpe.angulo * Math.PI / 180 + (g.rng() - 0.5) * 2 * desvio;
+        b.vx = dir * pot * Math.cos(ang);
+        b.vy = pot * Math.sin(ang);
+        b.x = rod.x + dir * (hw + r + 1);
+        g.last = { team: rod.team, rol: rod.rol };
+        ev.push({ tipo: 'golpe', team: rod.team, rol: rod.rol, quien: owner });
+        continue;
+      }
+      // rebote sin fuerza contra el muñeco quieto
+      if (Math.abs(b.x - rod.x) > hw + r) continue;
+      const side = b.x < rod.x ? -1 : 1;
+      if (Math.abs(dy) > hh) {
+        // le da en la cabeza o los pies: rebota en vertical
+        b.vy = Math.sign(dy) * Math.abs(b.vy) * F.reboteMuneco + Math.sign(dy) * 20;
+        b.y = my + Math.sign(dy) * (hh + r);
+      } else {
+        b.vx = side * Math.abs(b.vx) * F.reboteMuneco;
+        b.x = rod.x + side * (hw + r);
+      }
+      b.vy += (g.rng() - 0.5) * F.azarRebote;
+      g.last = { team: rod.team, rol: rod.rol };
+      ev.push({ tipo: 'rebote', team: rod.team });
+    }
   }
-  return m;
 }
 
-// Comentario de gol (docs/fase4.md, sección 4; frases en banter.json → futbolin). res es lo que devuelve shoot.
-// Devuelve { who, to, text } o null. Si encajan varias, una al azar.
+function goal(g, team, ev) {
+  g.goals[team]++;
+  // quién la ha metido: el último de ese equipo en tocarla; si fue en propia, su delantero
+  const rol = g.last && g.last.team === team ? g.last.rol : 'fwd';
+  const res = { goal: true, team, shooter: ownerOf(g, team, rol), rol, propia: !!(g.last && g.last.team !== team) };
+  ev.push({ tipo: 'gol', ...res });
+  if (g.goals[team] >= g.fb.golesParaGanar) { g.over = true; g.winner = team; return; }
+  serve(g, 1 - team);
+}
+
+// ---------- IA ----------
+function aiState() { return { hist: [], err: 0, errT: 0, kickRoll: 0 }; }
+
+// Parámetros de la IA de un equipo: la base de futbolin.json ajustada por los dos que juegan
+// (la defensa del portero hace que siga mejor la pelota; el chute del delantero, que golpee antes).
+export function aiParams(fb, teams, team, base = fb.ia) {
+  const t = teams[team];
+  const d = statOf(fb, t.gk).defensa, c = statOf(fb, t.fwd).chute;
+  const f = 1 - (d - 50) / 100 * fb.ia.efectoDefensa;
+  return { ...base, errorPx: base.errorPx * f, reaccionMs: base.reaccionMs * f, golpeProb: clamp(base.golpeProb * (1 + (c - 50) / 100), 0, 1) };
+}
+
+// La IA mueve las barras del equipo `team` (cambia g.py[team]) y golpea cuando la tiene cerca.
+// P = aiParams(...). dt en ms.
+export function aiControl(g, team, dt, P) {
+  const A = g.ai[team], b = g.ball, M = g.fb.mesa, rng = g.rng;
+  A.hist.push({ t: g.t, x: b.x, y: b.y, vx: b.vx, vy: b.vy });
+  while (A.hist.length > 2 && A.hist[1].t <= g.t - P.reaccionMs) A.hist.shift();
+  const seen = A.hist[0]; // lo que "ve": la pelota de hace reaccionMs
+  if ((A.errT -= dt) <= 0) { A.err = (rng() - 0.5) * 2 * P.errorPx; A.errT = P.cambioErrorMs; }
+  const dir = team === 0 ? 1 : -1;
+  const mine = g.rods.filter((r) => r.team === team);
+  // la barra que tiene que cubrir: la siguiente por delante de la pelota según hacia dónde va
+  const ahead = mine.filter((r) => (seen.vx > 0 ? r.x >= seen.x - 4 : r.x <= seen.x + 4));
+  const pool = ahead.length ? ahead : mine;
+  const rod = pool.reduce((a, r) => (Math.abs(r.x - seen.x) < Math.abs(a.x - seen.x) ? r : a));
+  // dónde estará la pelota al llegar a esa barra (con los rebotes en las bandas)
+  let ty = seen.y;
+  if (Math.abs(seen.vx) > 1 && Math.sign(rod.x - seen.x) === Math.sign(seen.vx)) {
+    const tt = Math.min((rod.x - seen.x) / seen.vx, P.anticipaS);
+    ty = fold(seen.y + seen.vy * tt, M.h);
+  }
+  ty += A.err;
+  // el muñeco de esa barra que llega mejor
+  let best = null;
+  for (let i = 0; i < rod.n; i++) {
+    const rel = (i - (rod.n - 1) / 2) * rod.sep;
+    const py = rod.travel ? clamp((ty - M.h / 2 - rel) / rod.travel, -1, 1) : 0;
+    const miss = Math.abs(M.h / 2 + py * rod.travel + rel - ty);
+    const cost = miss * 4 + Math.abs(py - g.py[team]);
+    if (!best || cost < best.cost) best = { py, cost };
+  }
+  const maxd = P.velocidad * dt / 1000;
+  g.py[team] = clamp(g.py[team] + clamp(best.py - g.py[team], -maxd, maxd), -1, 1);
+
+  // golpear: si la pelota (la de verdad: la tiene delante de los ojos) está al alcance de un muñeco suyo
+  const reach = g.fb.muneco.ancho / 2 + g.fb.golpe.alcance + g.fb.pelota.radio + P.golpeAntes;
+  const near = mine.some((r) => Math.abs(b.x - r.x) <= reach && (b.x - r.x) * dir > -reach &&
+    menY(g, r, g.py[team]).some((y) => Math.abs(y - b.y) <= g.fb.muneco.alto / 2 + g.fb.pelota.radio));
+  if (near) {
+    if (A.kickRoll === 0) A.kickRoll = rng() < P.golpeProb ? 1 : -1;
+    if (A.kickRoll === 1) kick(g, team);
+  } else A.kickRoll = 0;
+}
+
+// rebote en las bandas para predecir la y
+function fold(y, h) {
+  const p = 2 * h;
+  let m = ((y % p) + p) % p;
+  return m > h ? p - m : m;
+}
+
+// Comentario de gol (docs/fase4.md, sección 4; frases en banter.json → futbolin). res: el evento 'gol'
+// ({ goal, team, shooter }). Devuelve { who, to, text } o null. Si encajan varias, una al azar.
 export function goalBanter(m, res, B, rng = Math.random) {
   if (!res.goal || !B) return null;
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
@@ -152,4 +257,18 @@ export function goalBanter(m, res, B, rng = Math.random) {
   }
   if (!opts.length) return null;
   return { ...pick(opts), to: res.shooter };
+}
+
+// Partido entero sin pantalla (simulador): el equipo 0 con la IA `P0` (un jugador de mentira) y el 1 con la
+// suya. Devuelve la partida al acabar (o al pasar maxMs).
+export function playSim(fb, teams, P0, rng = Math.random, maxMs = 15 * 60 * 1000) {
+  const g = newGame(fb, teams, 'fwd', rng);
+  const P1 = aiParams(fb, teams, 1);
+  const dt = 1000 / 60;
+  while (!g.over && g.t < maxMs) {
+    aiControl(g, 0, dt, P0);
+    aiControl(g, 1, dt, P1);
+    step(g, dt);
+  }
+  return g;
 }

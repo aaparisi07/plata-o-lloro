@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "placeholders": "node scripts/placeholder-sprites.mjs",
     "mapas": "node scripts/mapas.mjs",
-    "sim": "node scripts/simulate.mjs"
+    "sim": "node scripts/simulate.mjs",
+    "sim:futbolin": "node scripts/sim_futbolin.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",

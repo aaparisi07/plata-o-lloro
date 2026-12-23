@@ -1,82 +1,165 @@
 {
-  "_info": "Futbolín 2 contra 2 en la carpa de la falla, con Borja (docs/fase3.md, sección 5). 7 bolas; cada bola acaba con un gol (el del portero vale doble). Gana quien llegue a 4. 'chute' = % de gol base del que chuta (el portero chuta con la mitad); 'defensa' = lo que resta el portero rival. Juan: 75% fijo de delantero y 40% fijo de portero. Todo editable.",
+  "_info": "Futbolín 2 contra 2 en tiempo real en la carpa, con Borja (docs/minijuegos.md). Mesa vista desde arriba; tú mueves todas tus barras a la vez arriba/abajo y A golpea. Todo en píxeles de la mesa y milisegundos. Lo usan src/systems/futbolin.js y npm run sim:futbolin.",
   "golesParaGanar": 4,
-  "bolas": 7,
+  "mesa": {
+    "_info": "w x h de la mesa; porteria = alto de la boca de gol",
+    "w": 288,
+    "h": 140,
+    "porteria": 46
+  },
+  "barras": [
+    {
+      "_info": "x = fracción del ancho para el equipo 0 (el 1, en espejo). separacion = px entre muñecos de la barra",
+      "rol": "gk",
+      "x": 0.05,
+      "munecos": 1,
+      "separacion": 0
+    },
+    {
+      "rol": "def",
+      "x": 0.19,
+      "munecos": 2,
+      "separacion": 56
+    },
+    {
+      "rol": "fwd",
+      "x": 0.63,
+      "munecos": 3,
+      "separacion": 44
+    }
+  ],
+  "muneco": {
+    "ancho": 6,
+    "alto": 12
+  },
+  "pelota": {
+    "radio": 3
+  },
+  "fisica": {
+    "_info": "velocidades en px/s; rozamiento por segundo (exponencial); azarRebote = px/s de ruido en vertical en cada rebote; atasco: si la pelota no sale de un cuadrado de atascoPx en atascoMs, saque desde el centro",
+    "vMin": 45,
+    "vxMin": 28,
+    "vMax": 420,
+    "rozamiento": 0.35,
+    "reboteBanda": 0.85,
+    "reboteMuneco": 0.6,
+    "azarRebote": 50,
+    "saque": 90,
+    "saqueAngulo": 35,
+    "pausaSaqueMs": 900,
+    "atascoPx": 14,
+    "atascoMs": 3500,
+    "subpasoPx": 2
+  },
+  "golpe": {
+    "_info": "velocidad = px/s del disparo (se ajusta con el chute de quien lleva la barra: efectoChute); angulo = grados máximos según dónde le da; desvio = azar en grados; alcance = px que barre el pie al girar",
+    "velocidad": 300,
+    "efectoChute": 0.5,
+    "factorPortero": 0.85,
+    "angulo": 28,
+    "desvio": 8,
+    "alcance": 5,
+    "duracionMs": 150,
+    "recargaMs": 260
+  },
+  "jugador": {
+    "_info": "tu mando: velocidad = recorrido entero de arriba a abajo es 2 (py de -1 a 1) por segundo; arrastre = cuánto mueve un dedo que recorre todo el alto de la mesa",
+    "velocidad": 2.6,
+    "arrastre": 2.2
+  },
+  "ia": {
+    "_info": "El rival: ve la pelota con reaccionMs de retraso, apunta con un error de hasta errorPx (cambia cada cambioErrorMs), mueve las barras a velocidad (py/s) y golpea con golpeProb cuando la tiene a tiro. efectoDefensa: cuánto mejora un portero con mucha defensa.",
+    "reaccionMs": 170,
+    "errorPx": 9,
+    "cambioErrorMs": 700,
+    "velocidad": 2.0,
+    "anticipaS": 0.6,
+    "golpeProb": 0.7,
+    "golpeAntes": 3,
+    "efectoDefensa": 0.6
+  },
   "stats": {
-    "juan": {"chute": 75, "defensa": 60, "fijo": true},
-    "cis": {"chute": 55, "defensa": 50},
-    "alvarito": {"chute": 55, "defensa": 45},
-    "villa": {"chute": 50, "defensa": 40},
-    "ra": {"chute": 50, "defensa": 50},
-    "alex": {"chute": 45, "defensa": 50},
-    "javi": {"chute": 45, "defensa": 40, "nota": "chuta como un cañón, sin puntería"},
-    "gregor": {"chute": 40, "defensa": 60},
-    "joseja": {"chute": 40, "defensa": 55},
-    "felix": {"chute": 30, "defensa": 35}
+    "juan": {
+      "chute": 75,
+      "defensa": 60,
+      "nota": "el que más pega"
+    },
+    "cis": {
+      "chute": 55,
+      "defensa": 50
+    },
+    "alvarito": {
+      "chute": 55,
+      "defensa": 45
+    },
+    "villa": {
+      "chute": 50,
+      "defensa": 40
+    },
+    "ra": {
+      "chute": 50,
+      "defensa": 50
+    },
+    "alex": {
+      "chute": 45,
+      "defensa": 50
+    },
+    "javi": {
+      "chute": 70,
+      "defensa": 40,
+      "desvio": 22,
+      "nota": "chuta como un cañón, sin puntería (desvio en grados)"
+    },
+    "gregor": {
+      "chute": 40,
+      "defensa": 60
+    },
+    "joseja": {
+      "chute": 40,
+      "defensa": 55
+    },
+    "felix": {
+      "chute": 30,
+      "defensa": 35
+    },
+    "_default": {
+      "chute": 50,
+      "defensa": 50
+    }
   },
-  "formula": {
-    "_info": "gol% = chute + timing - (defensaPortero - 40) * 0.5 - paradaJugador, limitado a [10, 90]. Juan siempre 75.",
-    "timing": {"perfecto": 15, "bien": 0, "mal": -20},
-    "paradaJugador": {"perfecto": 20, "bien": 8, "mal": 0},
-    "min": 10,
-    "max": 90
-  },
-  "molinillo": {
-    "_info": "Si el jugador aporrea A (3+ pulsaciones en 0,5 s) es molinillo: falta. Si chutabas, la bola es del portero rival; si parabas, tiro libre para ellos.",
-    "pulsaciones": 3,
-    "ventanaMs": 500,
-    "line": "¡MOLINILLO! Eso no vale."
-  },
-  "barra": {
-    "_info": "La barra de timing: un marcador va y viene. 'perfecto' y 'bien' son lo lejos del centro que cuenta como tal (0 = centro, 1 = borde). periodoMs = ida y vuelta.",
-    "periodoMs": 1100,
-    "perfecto": 0.12,
-    "bien": 0.4,
-    "aiTiming": {"perfecto": 0.25, "bien": 0.5, "mal": 0.25}
+  "lines": {
+    "victoria": "¡Ganáis {a}-{b}!",
+    "derrota": "Perdéis {a}-{b}. A pagar la ronda.",
+    "gol": [
+      "¡GOOOOL!",
+      "¡Dentro!",
+      "A la red."
+    ],
+    "golJuan": [
+      "Juan: \"¿Otra? ¿Jugamos otra?\"",
+      "Juan: \"¿Has visto eso? ¿Lo has visto?\""
+    ],
+    "encajas": [
+      "Uf.",
+      "Esa no la has visto.",
+      "Despierta, que nos la clavan."
+    ],
+    "atasco": "Se ha quedado muerta. Saque de centro."
   },
   "ui": {
     "title": "FUTBOLÍN EN LA CARPA",
-    "teams": ["VOSOTROS", "ELLOS"],
-    "roles": {"fwd": "DELANTERO", "gk": "PORTERO"},
-    "ball": "BOLA {n}/{t}",
-    "shoots": "Chuta {name}…",
-    "pressShoot": "¡A para chutar!",
-    "pressSave": "¡A para parar!",
-    "timing": {"perfecto": "¡PERFECTO!", "bien": "BIEN", "mal": "MAL"},
-    "chance": "{p}% de gol",
-    "freeKick": "Falta: tiro libre para ellos, sin parada que valga.",
+    "teams": [
+      "VOSOTROS",
+      "ELLOS"
+    ],
+    "roles": {
+      "fwd": "DELANTERO",
+      "gk": "PORTERO"
+    },
+    "matchup": "{a} y {b} contra {c} y {d}.",
+    "help": "Arriba/abajo o arrastra el dedo: mueves tus barras. A: golpe.",
     "start": "A para sacar",
     "end": "A para salir",
-    "pickRole": "¿Dónde te pones?",
-    "matchup": "{a} y {b} contra {c} y {d}.",
-    "serve": "Saca {name}.",
-    "onlyShoot": "{name} recoge el rechace: solo puede chutar.",
-    "choose": "¿Qué hace {name}?",
-    "shootOpt": "CHUTAR",
-    "passOpt": "PASAR",
-    "passOk": "{name} pasa a {to}. Llega.",
-    "passCut": "{name} pasa… y la corta {to}.",
-    "doubleGoal": "¡GOL DE PORTERÍA! Vale doble."
-  },
-  "lines": {
-    "golJuan": ["Juan: \"¿Otra? ¿Jugamos otra?\"", "Juan: \"¿Has visto eso? ¿Lo has visto?\""],
-    "gol": ["¡GOOOOL!", "¡Dentro!", "A la red."],
-    "parada": ["¡Parada!", "Ni de broma."],
-    "fallo": ["Fuera.", "Al palo… y fuera."],
-    "javiFallo": "Javi la revienta… y sale de la carpa.",
-    "felixFallo": "Félix: \"Ñah, ya está bien por hoy.\"",
-    "victoria": "¡Ganáis {a}-{b}!",
-    "derrota": "Perdéis {a}-{b}. A pagar la ronda."
-  },
-  "portero": {
-    "_info": "El portero chuta con chute x factor; su gol vale golPortero. Juan de portero: juanFijo.",
-    "factor": 0.5,
-    "golPortero": 2,
-    "juanFijo": 40
-  },
-  "pase": {
-    "_info": "El portero puede pasar a su delantero: llega con prob; si no, la bola es del delantero rival, que chuta. La máquina pasa con aiPasa.",
-    "prob": 0.75,
-    "aiPasa": 0.6
+    "to": "A {n} goles"
   }
 }
