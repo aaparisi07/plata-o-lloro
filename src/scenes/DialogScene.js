@@ -3,6 +3,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 import { portraitOf } from './BootScene.js';
+import { fitCam } from '../systems/minigfx.js';
 
 // Caja de diálogo que se pinta encima de otra escena.
 // Abrir con openDialog(scene, pages, onEnd, choices). pages = [[nombre, texto], ...]
@@ -26,6 +27,7 @@ export default class DialogScene extends Phaser.Scene {
   }
 
   create() {
+    fitCam(this); // encima de un minijuego el lienzo va ampliado
     const y = H - 52;
     this.boxY = y;
     // retrato: el sprite de frente del que habla, a la derecha y por detrás de la caja (como en la Aventura)

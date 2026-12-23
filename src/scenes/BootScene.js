@@ -41,7 +41,7 @@ export default class BootScene extends Phaser.Scene {
 
   preload() {
     const bar = this.add.graphics();
-    addText(this, W / 2, H / 2 - 16, 'CARGANDO...', COLORS.acc).setOrigin(0.5);
+    addText(this, W / 2, H / 2 - 16, data.texts.cargando, COLORS.acc).setOrigin(0.5);
     this.load.on('progress', (p) => {
       bar.clear().fillStyle(0x3d2c66).fillRect(60, H / 2, 200, 6).fillStyle(0xffcf3f).fillRect(60, H / 2, 200 * p, 6);
     });

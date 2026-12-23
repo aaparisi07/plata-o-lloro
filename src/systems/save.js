@@ -1,5 +1,5 @@
-// Lo que se guarda entre partidas en localStorage (docs/fase5.md): el álbum de cromos y los récords
-// de los minijuegos. La plata y la mochila NO se guardan: cada noche empieza de cero.
+// Lo que se guarda entre partidas en localStorage (docs/fase5.md): el álbum de cromos, los récords de los
+// minijuegos y las eficacias ya vistas. La plata y la mochila NO se guardan: cada noche empieza de cero.
 const KEY = 'plata-o-lloro:v1';
 
 let cache = null;
@@ -8,6 +8,7 @@ function load() {
   try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { cache = {}; }
   cache.album ||= {}; // { id: veces que lo tienes }
   cache.records ||= {}; // { juego: valor }
+  cache.eff ||= {}; // eficacias ya vistas en los combates: { 'alex>juan>Nombre del ataque': 2 }
   return cache;
 }
 function write() {
@@ -17,6 +18,8 @@ function write() {
 export const save = {
   get album() { return load().album; },
   get records() { return load().records; },
+  get eff() { return load().eff; },
+  addEff(key, e) { const f = load().eff; if (f[key] !== e) { f[key] = e; write(); } },
   addCromo(id) { const a = load().album; a[id] = (a[id] || 0) + 1; write(); return a[id] === 1; },
   // kind: 'max' (más es mejor), 'min' (menos es mejor), 'count' (suma 1)
   // devuelve true si es récord nuevo
@@ -33,5 +36,5 @@ export const save = {
     return better;
   },
   set(game, obj) { load().records[game] = obj; write(); },
-  reset() { cache = { album: {}, records: {} }; write(); },
+  reset() { cache = { album: {}, records: {}, eff: {} }; write(); },
 };

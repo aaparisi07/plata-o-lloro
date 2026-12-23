@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
+import { save } from '../systems/save.js';
 import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import {
@@ -9,6 +10,7 @@ import {
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
+import { hiRes } from '../systems/minigfx.js';
 import { newArtFoot, EFECTOS } from './BootScene.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
@@ -34,18 +36,6 @@ export default class BattleScene extends Phaser.Scene {
     this.shownHp = { foe: this.b.foe.hp, me: activeMember(this.b).hp };
   }
 
-  // Las fotos se ven nítidas: mientras dura el combate el lienzo va a la resolución de la pantalla
-  // (320×H por el zoom) y la cámara amplía; lo pixelado (sprites, textos) se sigue viendo igual.
-  hiRes() {
-    const r = this.game.canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const Z = Phaser.Math.Clamp(Math.round((r.width * dpr) / W), 2, 4);
-    this.Z = Z;
-    this.scale.setGameSize(W * Z, H * Z);
-    this.cameras.main.setSize(W * Z, H * Z).setOrigin(0, 0).setZoom(Z);
-    this.events.once('shutdown', () => this.scale.setGameSize(W, H));
-  }
-
   // el que pelea: su foto si la hay (marco o recortada) y si no su sprite; (0, 0) es el pie, en el centro
   fighter(id, kind, spriteKey) {
     if (hasPhoto(this, id)) return photoFighter(this, id, this.Z);
@@ -62,7 +52,7 @@ export default class BattleScene extends Phaser.Scene {
 
   create() {
     const TB = data.texts.battle;
-    this.hiRes();
+    hiRes(this); // las fotos se ven nítidas: el lienzo va a la resolución de la pantalla
     // fondo
     this.add.graphics().fillStyle(0xffe7b8).fillRect(0, 0, W, H);
     const g = this.add.graphics();
@@ -201,9 +191,8 @@ export default class BattleScene extends Phaser.Scene {
     const g = this.effMarks.clear();
     if (!moves) return;
     const who = activeMember(this.b).id;
-    state.effSeen ||= {};
     moves.forEach((mv, i) => {
-      const e = state.effSeen[this.effKey(who, mv)];
+      const e = save.eff[this.effKey(who, mv)];
       if (e == null) return;
       const t = this.moveTexts[i];
       const x = t.x + t.width + 5, y = t.y + 4;
@@ -398,9 +387,9 @@ export default class BattleScene extends Phaser.Scene {
           const mv = movesOf(this.b, data)[this.moveSel];
           const who = activeMember(this.b).id;
           const r = playerTurn(this.b, this.moveSel, data);
-          // si ha pegado, ya sabes cómo le entra a este rival (para el resto de la noche)
+          // si ha pegado, ya sabes cómo le entra a este rival (se recuerda siempre, en save.js)
           const e = moveEff(this.b, mv);
-          if (r.hit === 'foe' && e != null) (state.effSeen ||= {})[this.effKey(who, mv)] = e;
+          if (r.hit === 'foe' && e != null) save.addEff(this.effKey(who, mv), e);
           this.myFx(mv, r, e);
           this.apply(r);
         }

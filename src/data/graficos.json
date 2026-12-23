@@ -1,0 +1,140 @@
+{
+  "_info": "Gráficos de los minijuegos (public/assets/minis/, ver su README): qué ficheros baja cada escena y dónde y a qué tamaño va cada pieza. Medidas en píxeles del juego (pantalla de 320 de ancho). Lo usan systems/minigfx.js y las escenas.",
+  "cargar": {
+    "cartas": ["truc/dorso", "truc/frente", "truc/oros", "truc/copas", "truc/espadas", "truc/bastos", "truc/sota", "truc/caballo", "truc/rey"],
+    "truc": ["truc/mesa_fondo_2x", "truc/mazo"],
+    "futbolin": ["futbolin/mesa", "futbolin/barra", "futbolin/rojo", "futbolin/rojo_chuta", "futbolin/azul", "futbolin/azul_chuta", "futbolin/pelota", "futbolin/marcador"],
+    "kart": ["kart/recta", "kart/curva", "kart/meta", "kart/rojo", "kart/azul", "kart/verde", "kart/amarillo", "kart/platano", "kart/vaso", "kart/confeti", "kart/caja", "kart/mesa", "kart/altavoces"],
+    "maraton": ["maraton/fondo_lejano", "maraton/publico", "maraton/asfalto", "maraton/huella_izq", "maraton/huella_der", "maraton/vaso_agua", "maraton/mesa_agua", "maraton/arco_meta"],
+    "paella": ["paella/fondo_2x", "paella/vacia", "paella/dorando", "paella/hecha", "paella/quemada", "paella/socarrat", "paella/lena", "paella/aceite", "paella/pollo", "paella/conejo", "paella/judias", "paella/garrofo", "paella/tomate", "paella/agua", "paella/azafran", "paella/arroz"],
+    "rondas": ["rondas/bar_fondo_2x", "rondas/cubata", "rondas/cerveza", "rondas/chupito", "rondas/vino", "rondas/horchata", "rondas/vaso_vacio", "rondas/vasos_pila"],
+    "bus": ["bus/bus_fondo_lejano", "bus/bus_fachadas", "bus/bus_calle", "bus/parada_gente", "bus/semaforo_verde", "bus/semaforo_rojo", "rondas/bus_lado", "rondas/bus_detras", "rondas/barra", "rondas/vaso_plastico"],
+    "i20": ["i20/calle", "i20/plaza", "i20/coche_blanco", "i20/coche_gris", "i20/coche_rojo", "i20/coche_azul", "i20/moto", "i20/cono", "i20/bolardo", "i20/contenedor", "i20/alcorque", "i20/farola_base"],
+    "pasapalabra": ["pasapalabra/estudio", "pasapalabra/burbuja_azul", "pasapalabra/burbuja_verde", "pasapalabra/burbuja_roja", "pasapalabra/burbuja_amarilla", "pasapalabra/atril", "pasapalabra/reloj", "pasapalabra/pulsador"],
+    "menu": ["menu_fondo_2x"],
+    "final": ["final_noche_2x", "menu_fondo_2x"]
+  },
+  "cartas": {
+    "_info": "figuras: qué dibujo lleva cada número de la baraja española",
+    "figuras": { "10": "truc/sota", "11": "truc/caballo", "12": "truc/rey" }
+  },
+  "futbolin": {
+    "_info": "campo: esquina del campo verde dentro de mesa.png. muneco: escala del dibujo y desplazamiento de la cara sobre él. barra: trozos de barra.png (mango y varilla), escala del mango y cuánto entra y sale al moverla. bola: recortes del marcador.png ([x, y, ancho, alto])",
+    "campo": [21, 16],
+    "muneco": { "escala": 0.85, "cara": -7, "anchoCara": 11 },
+    "barra": { "mango": [2, 0, 12, 30], "varilla": [2, 34, 12, 100], "escala": 0.55, "vaiven": 0.08 },
+    "marcador": { "escala": 1.4, "rojo": [13, 6, 7, 11], "azul": [60, 6, 7, 11], "rail": [36, 5, 6, 13], "hueco": [12, 5, 56, 13] }
+  },
+  "truc": {
+    "_info": "foco: centro del tapete dentro de mesa_fondo.png (320x213). mesa y dorso: tamaño de las cartas de la mesa y de las boca abajo; con pantalla baja (menos de alto px) se usan los pequeños",
+    "foco": [160.5, 110],
+    "alto": 320,
+    "mesa": { "grande": [30, 43], "pequena": [22, 30] },
+    "dorso": { "grande": [17, 24], "pequena": [12, 17] },
+    "mazo": { "x": 238, "dy": 52, "ancho": 38 }
+  },
+  "rondas": {
+    "_info": "foco: punto de bar_fondo.png que se centra en horizontal; barraY: a qué altura del dibujo está el tablero de la barra. bebidas: se reparten entre los jugadores, en orden; vacio: la del eliminado",
+    "foco": [170, 106],
+    "barraY": 152,
+    "bebidas": ["cubata", "cerveza", "vino", "horchata", "chupito"],
+    "vacio": "vaso_vacio",
+    "pila": "vasos_pila"
+  },
+  "paella": {
+    "_info": "foco: el centro del fuego dentro de fondo.png. iconos: dibujos de cada paso de falla.json > paella.cocina.orden. dorandoDesde: con cuántos pasos echados pasa de vacía a dorando",
+    "foco": [161, 163],
+    "pie": 62,
+    "escalaPaella": 1.35,
+    "iconos": [["aceite"], ["pollo", "conejo"], ["judias", "garrofo"], ["tomate"], ["agua"], ["azafran"], ["arroz"]],
+    "dorandoDesde": 2
+  },
+  "maraton": {
+    "_info": "escalas de cada capa y velocidad respecto al suelo (parallax). arco: escala del arco de meta",
+    "lejano": { "escala": 1.35, "vel": 0.12 },
+    "publico": { "escala": 0.9, "vel": 0.6 },
+    "asfalto": { "escala": 2.3, "vel": 1 },
+    "mesa": 1,
+    "arco": 1.9,
+    "huella": 1.1
+  },
+  "bus": {
+    "_info": "La calle que pasa mientras vais en el bus. y: dónde empieza cada capa, en px del dibujo; alto: lo que ocupan las tres. Si no cabe encima del interior (pantalla baja, escala menor que escalaMin), va de fondo detrás. vel = px/s de cada capa. rueda: dónde pisa el bus. llegadaMs: lo que tarda en frenar. calle: franja de asfalto de debajo de la plaza de la parada",
+    "alto": 246,
+    "y": { "lejano": 0, "fachadas": 50, "calle": 160 },
+    "escalaMin": 0.42,
+    "escalaMax": 0.68,
+    "vel": { "lejano": 5, "fachadas": 32, "calle": 70 },
+    "rueda": 234,
+    "bus": 1.05,
+    "semaforos": [90, 520],
+    "llegadaMs": 1500,
+    "calle": 46,
+    "puerta": 40,
+    "ventanillas": { "y": 20, "escala": 0.62 }
+  },
+  "i20": {
+    "_info": "coche: medio ancho y medio largo de todos los coches (el i20 incluido) y batalla (distancia entre ejes: cuánto gira). tinte: el celeste del i20 sobre el coche visto desde arriba (objetos/i20.png está dibujado en 3/4 y no se puede girar: sale en las tarjetas de nivel). niveles: y siempre desde el bordillo; hueco = donde hay que aparcar; inicio = salida (rumbo en grados); recto = rumbo bueno. coches: [x, y, dibujo] (en batería, de pie). calle: recortes de calle.png",
+    "coche": { "hw": 8.75, "hl": 16.25, "batalla": 25, "alto": 53 },
+    "tinte": "0x9fdcff",
+    "carril": 42,
+    "calle": { "acera": [2, 2, 76, 13], "bordillo": [2, 15, 76, 7], "asfalto": [2, 24, 76, 36] },
+    "plaza": [8, 8, 38, 60],
+    "niveles": [
+      {
+        "hueco": { "x": 98, "y": 1, "w": 88, "h": 35 }, "recto": 0, "inicio": { "x": 40, "y": 72, "a": 0 },
+        "coches": [[22, 9, "gris"], [62, 9, "azul"], [189, 9, "rojo"], [230, 9, "blanco"]],
+        "cosas": [
+          { "g": "moto", "x": 276, "y": 8, "w": 14, "h": 24 },
+          { "g": "cono", "x": 138, "y": -14, "w": 10, "h": 10 },
+          { "g": "contenedor", "x": 222, "y": -28, "w": 28, "h": 22 }
+        ],
+        "plazas": []
+      },
+      {
+        "bateria": true,
+        "hueco": { "x": 141, "y": -22, "w": 38, "h": 55 }, "recto": 90, "inicio": { "x": 40, "y": 76, "a": 0 },
+        "coches": [[36, -8, "blanco"], [74, -10, "gris"], [119, -9, "rojo"], [177, -12, "azul"], [226, -9, "gris"], [264, -8, "rojo"]],
+        "cosas": [{ "g": "contenedor", "x": 288, "y": 94, "w": 28, "h": 22 }],
+        "plazas": [-11, 27, 65, 103, 141, 179, 217, 255, 293]
+      },
+      {
+        "hueco": { "x": 92, "y": 1, "w": 60, "h": 35 }, "recto": 0, "inicio": { "x": 270, "y": 72, "a": 180 },
+        "coches": [[14, 9, "rojo"], [57, 9, "azul"], [155, 9, "blanco"]],
+        "cosas": [
+          { "g": "contenedor", "x": 189, "y": 9, "w": 25, "h": 20 },
+          { "g": "cono", "x": 66, "y": -16, "w": 10, "h": 10 }
+        ],
+        "carpa": 215,
+        "plazas": []
+      }
+    ],
+    "arboles": [30, 110, 190, 270],
+    "farolas": [70, 150, 230]
+  },
+  "pasapalabra": {
+    "_info": "pantalla: centro y radio del círculo blanco dentro de estudio.png",
+    "pantalla": [160, 66.5, 49],
+    "radioRico": 90,
+    "burbuja": 23,
+    "burbujaActual": 29
+  },
+  "kart": {
+    "_info": "curva: tamaño con el que se pinta y distancia del borde de fuera al centro de la pista; radio: el de la línea central. ancho: medio ancho útil de la pista. recta: ancho y largo de recta.png y meta.png. obstaculos: en fracción del hueco, no se pueden atravesar",
+    "curva": [120, 107.6],
+    "centro": 30.6,
+    "radio": 39,
+    "ancho": 22,
+    "recta": [61, 103],
+    "corredor": 27,
+    "colores": [["rojo", null], ["azul", null], ["verde", null], ["amarillo", null], ["azul", "0xffa8ff"], ["amarillo", "0xa8ffd0"]],
+    "objetos": { "platano": 15, "vaso": 20, "chupito": 20, "caja": 14 },
+    "obstaculos": [
+      { "g": "altavoces", "x": 0.5, "y": 0.5, "w": 52, "r": 20 },
+      { "g": "mesa", "x": 0.36, "y": 0.36, "w": 38, "r": 14 },
+      { "g": "mesa", "x": 0.64, "y": 0.36, "w": 38, "r": 14 },
+      { "g": "mesa", "x": 0.36, "y": 0.64, "w": 38, "r": 14 },
+      { "g": "mesa", "x": 0.64, "y": 0.64, "w": 38, "r": 14 }
+    ]
+  }
+}

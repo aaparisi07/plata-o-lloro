@@ -39,7 +39,6 @@ export function resetState(mode = 'noche') {
     endChatFrom: 0, // desde qué mensaje del chat se enseña en el final
     minis: {}, // truc y futbolín ya jugados esta noche: { 'truc:rioja': true, futbolin: true }
     moral: false, // moral alta para el siguiente combate
-    effSeen: {}, // eficacias ya vistas esta noche: { 'alex>juan>Nombre del ataque': 2 }
     banter: { steps: 0, used: [] }, // conversaciones al andar: casillas desde la última y las ya dichas
     falla: newFallaState(), // misiones de la falla (paella y bus)
     items: newItems(), // objetos de combate: { paella, vaso }
