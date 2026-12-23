@@ -7,6 +7,7 @@ import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
 import { Bubbles } from '../systems/bubbles.js';
+import { Capa, fitPic, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { tinyText } from '../systems/tinyfont.js';
 
 // El bus fallero por dentro (docs/misiones-falla.md, 2.3). Tres tramos, cada uno:
@@ -109,7 +110,11 @@ export default class BusScene extends Phaser.Scene {
     this.J = data.falla.juego.bus;
   }
 
+  preload() { loadMini(this, 'bus'); }
+
   create() {
+    hiRes(this);
+    this.G = data.graficos.bus;
     this.add.rectangle(0, 0, W, H, 0x101020).setOrigin(0);
     this.layers = { bus: this.add.container(0, 0), guerra: this.add.container(0, 0).setDepth(100), stop: this.add.container(0, 0) };
     this.bubbles = new Bubbles(this, { depth: 9000, place: (it, w, h) => this.placeBubble(it, w, h) });
@@ -153,15 +158,22 @@ export default class BusScene extends Phaser.Scene {
     const bw = 4 * SEAT_W + 30, bx = (W - bw) / 2;
     this.busBox = { bx, bw };
     const rows = Math.ceil(this.passengers.length / 4);
-    const top = Math.max(40, Math.round((H - rows * ROW_H) / 2) - 10);
+    const inside = rows * ROW_H + 52; // lo que ocupa el interior
+    const s = Math.min(this.G.escalaMax, (H - 18 - inside - 6) / this.G.alto);
+    const strip = s >= this.G.escalaMin;
+    this.buildStreet(L, strip ? 16 : 0, strip ? s : H / this.G.alto, strip);
+    const room = strip ? 16 + this.G.alto * s : 14;
+    const top = Math.round(room + (H - room - inside) / 2) + 22;
+    this.inside = this.add.container(0, 0);
+    L.add(this.inside);
     const g = this.add.graphics();
     g.fillStyle(0x14101e).fillRoundedRect(bx - 4, top - 24, bw + 8, rows * ROW_H + 52, 10);
     g.fillStyle(0x5d6b8a).fillRoundedRect(bx, top - 20, bw, rows * ROW_H + 44, 8);
     g.fillStyle(0x3a3f55).fillRect(bx + 2 * SEAT_W + 4, top, 22, rows * ROW_H + 18);
-    L.add(g);
+    this.inside.add(g);
     // el conductor delante
     this.driver = this.add.sprite(bx + 22, top - 2, 'conductor_mapa', standFrame('up')).setOrigin(0.5, 1);
-    L.add(this.driver);
+    this.inside.add(this.driver);
     // asientos: tú en la última fila (para tener a alguien delante en la guerra)
     const order = [...this.passengers.filter((id) => id !== this.me)];
     const slots = [];
@@ -173,7 +185,7 @@ export default class BusScene extends Phaser.Scene {
     shuffle(order).forEach((id, i) => { this.slot[id] = free[i]; });
     this.slot[this.me] = mySlot;
     this.seatG = this.add.graphics();
-    L.add(this.seatG);
+    this.inside.add(this.seatG);
     slots.forEach(({ r, c }) => {
       const x = this.seatX(c), y = top + r * ROW_H + 24;
       this.seatG.fillStyle(0x8a2a2a).fillRect(x - 14, y - 6, 28, 10);
@@ -182,9 +194,53 @@ export default class BusScene extends Phaser.Scene {
     Object.entries(this.slot).forEach(([id, { r, c }]) => {
       const spr = this.add.sprite(this.seatX(c), top + r * ROW_H + 20, `${id}_mapa`, standFrame('up')).setOrigin(0.5, 1);
       this.seats[id] = spr;
-      L.add(spr);
+      this.inside.add(spr);
     });
     this.topY = top;
+  }
+
+  // la calle por fuera: cielo con fuegos, fachadas y falleros con parallax, el bus de lado y los semáforos.
+  // strip: en una tira encima del interior; si no, de fondo (y al llegar a la parada se ve el bus)
+  buildStreet(L, y0, s, strip) {
+    const G = this.G;
+    const y = (py) => y0 + py * s;
+    const st = this.street = { off: 0, s, strip, go: 1, bump: 0 };
+    ['lejano', 'fachadas', 'calle'].forEach((k) => { st[k] = new Capa(this, `bus/bus_${k === 'lejano' ? 'fondo_lejano' : k}`, y(G.y[k]), s, L); });
+    st.lights = G.semaforos.map((x) => ({ x: x * s, img: pic(this, 0, y(G.y.calle + 44), 'bus/semaforo_verde', s).setOrigin(0.5, 1) }));
+    st.stop = pic(this, -500, y(G.y.calle + 44), 'bus/parada_gente', s * 1.15).setOrigin(0.5, 1).setVisible(false);
+    st.busY = y(G.rueda);
+    // mira hacia la derecha (el dibujo va hacia la izquierda)
+    st.bus = pic(this, W * (strip ? 0.42 : 0.4), st.busY, 'rondas/bus_lado', s * G.bus).setOrigin(0.5, 1).setFlipX(true).setVisible(strip);
+    L.add([...st.lights.map((l) => l.img), st.stop, st.bus]);
+    if (strip) { const e = this.add.graphics(); e.fillStyle(0x14101e).fillRect(0, y(G.alto) - 1, W, 3); L.add(e); }
+  }
+
+  updateStreet(delta) {
+    const st = this.street, G = this.G;
+    const dt = delta / 1000;
+    if (this.braking) { this.brakeT = Math.min(G.llegadaMs, this.brakeT + delta); st.go = 1 - this.brakeT / G.llegadaMs; }
+    st.off += st.go * dt;
+    ['lejano', 'fachadas', 'calle'].forEach((k) => st[k].scroll(st.off * G.vel[k] * st.s / 0.62));
+    const road = st.off * G.vel.calle * st.s / 0.62;
+    const span = st.calle.w;
+    st.lights.forEach((l) => l.img.setX((((l.x - road) % span) + span) % span - 20));
+    st.bus.setY(Math.round((st.busY - (st.go > 0.1 && Math.floor(this.time.now / 130) % 5 === 0 ? 1 : 0)) * 2) / 2);
+    // la parada llega por la derecha y se queda junto al morro
+    if (this.braking) {
+      const left = (st.go * st.go * G.llegadaMs * G.vel.calle * st.s) / (2 * 1000 * 0.62);
+      st.stop.setX(W * 0.8 + left);
+    }
+  }
+
+  // en marcha (semáforos en verde) o frenando en la parada (en rojo)
+  setBraking(on) {
+    const st = this.street;
+    this.braking = on;
+    this.brakeT = 0;
+    if (!on) st.go = 1;
+    st.lights.forEach((l) => l.img.setTexture(mk(`bus/semaforo_${on ? 'rojo' : 'verde'}`)));
+    st.stop.setVisible(on);
+    if (!st.strip) { st.bus.setVisible(on); this.inside.setVisible(!on); }
   }
 
   seatX(c) {
@@ -200,6 +256,7 @@ export default class BusScene extends Phaser.Scene {
 
   startRide() {
     this.phase = 'ride';
+    this.setBraking(false);
     this.show('bus');
     this.t = 0;
     this.nextAmbient = 600;
@@ -360,8 +417,15 @@ export default class BusScene extends Phaser.Scene {
     const g = this.add.graphics();
     g.fillStyle(0x14101e, 0.92).fillRect(0, 0, W, H);
     g.fillStyle(0x3a3f55).fillRect(0, 0, W, H);
-    g.fillStyle(0x5d6b8a).fillRect(0, H * 0.18, W, H * 0.04);
     L.add(g);
+    // por las ventanillas se ve pasar la calle
+    const V = this.G.ventanillas;
+    this.winCapa = new Capa(this, 'bus/bus_fachadas', V.y, V.escala, L);
+    const win = this.add.graphics();
+    const wb = V.y + this.winCapa.h;
+    win.fillStyle(0x5d6b8a).fillRect(0, V.y - 4, W, 5).fillRect(0, wb - 1, W, 6);
+    for (let x = -4; x < W; x += 106) win.fillStyle(0x3a3f55).fillRect(x, V.y, 14, wb - V.y).fillStyle(0x5d6b8a).fillRect(x + 12, V.y, 2, wb - V.y);
+    L.add(win);
     // la víctima de espaldas en el asiento de delante, grande
     this.vy = Math.round(H * 0.62);
     this.victimSpr = this.add.sprite(W / 2, this.vy, `${this.victim}_mapa`, standFrame('up')).setOrigin(0.5, 1).setScale(4);
@@ -392,6 +456,7 @@ export default class BusScene extends Phaser.Scene {
 
   updateGuerra(delta) {
     this.t += delta;
+    this.winCapa.scroll((this.t / 1000) * this.G.vel.calle);
     const G = this.F.guerra;
     // tú: arriba o escondido
     if (input.b) { this.hidden = 1100; sfx.cursor(); }
@@ -423,7 +488,8 @@ export default class BusScene extends Phaser.Scene {
   throwAt() {
     const G = this.F.guerra;
     const obj = pick(G.objetos);
-    const o = this.add.circle(this.meSpr.x - 10, H - 70, 3, 0xf4ead5).setDepth(5);
+    const o = fitPic(this, this.meSpr.x - 10, H - 70, 'rondas/vaso_plastico', 14, 16).setDepth(5);
+    this.tweens.add({ targets: o, angle: 360, duration: 330 });
     this.layers.guerra.add(o);
     sfx.type();
     this.tweens.add({
@@ -458,7 +524,7 @@ export default class BusScene extends Phaser.Scene {
     this.say(this.victim, G.pillado, { big: true, wait: 1200 });
     sfx.hitMe();
     // te lo devuelve
-    const o = this.add.circle(W / 2, this.vy - 90, 4, 0xffcf3f).setDepth(5);
+    const o = fitPic(this, W / 2, this.vy - 90, 'rondas/vaso_plastico', 18, 20).setDepth(5);
     this.layers.guerra.add(o);
     this.tweens.add({ targets: o, x: this.meSpr.x, y: H - 60, duration: 300, onComplete: () => { o.destroy(); this.cameras.main.shake(140, 0.006); } });
     if (this.caughtTotal >= 3) {
@@ -480,6 +546,7 @@ export default class BusScene extends Phaser.Scene {
 
   arrive() {
     this.phase = 'arriving';
+    this.setBraking(true);
     this.show('bus');
     this.bubbles.clear();
     this.hud2.setText('');
@@ -520,15 +587,21 @@ export default class BusScene extends Phaser.Scene {
     g.lineStyle(1, 0xd8d2a8).strokeRect(PLAZA.box.x0 - 6, PLAZA.box.y0 - 6, PLAZA.box.x1 - PLAZA.box.x0 + 12, PLAZA.box.y1 - PLAZA.box.y0 + 12);
     this.fallaBox = PLAZA.box;
     this.drawProps(g);
-    // el bus abajo, con la puerta
+    // abajo, la calle con el bus (la puerta, a la altura del morro), la parada y un semáforo
     const by = PH - 40;
-    g.fillStyle(0x14101e).fillRoundedRect(60, by - 4, PW - 120, 40, 6);
-    g.fillStyle(0xe8e0c8).fillRoundedRect(62, by - 2, PW - 124, 36, 5);
-    for (let x = 76; x < PW - 80; x += 28) g.fillStyle(0x3a4a6a).fillRect(x, by + 4, 20, 12);
-    g.fillStyle(0xd93b3b).fillRect(62, by + 22, PW - 124, 3);
     this.door = { ...PLAZA.door };
-    g.fillStyle(0x2a1a10).fillRect(this.door.x - 10, by - 2, 20, 36);
-    g.fillStyle(0xffcf3f).fillTriangle(this.door.x - 6, by - 16, this.door.x + 6, by - 16, this.door.x, by - 9);
+    const road = this.G.calle;
+    g.fillStyle(0xb9a98f).fillRect(0, by + 2, PW, 8).fillStyle(0x4c4558).fillRect(0, by + 10, PW, road + 40);
+    for (let x = 6; x < PW; x += 34) g.fillStyle(0xc9b7c8).fillRect(x, PH + road - 7, 18, 2);
+    g.fillStyle(0x000000, 0.3).fillEllipse(this.door.x + 80 - this.G.puerta, PH + road - 10, 156, 10);
+    const stop = pic(this, this.door.x - 130, by + 6, 'bus/parada_gente').setOrigin(0.5, 1);
+    const light = pic(this, this.door.x + 150, by + 8, 'bus/semaforo_rojo').setOrigin(0.5, 1);
+    this.stopBus = pic(this, this.door.x - this.G.puerta, PH + road - 8, 'rondas/bus_lado').setOrigin(0, 1);
+    L.add([stop, light, this.stopBus]);
+    const mark = this.add.graphics();
+    mark.fillStyle(0x14101e).fillTriangle(this.door.x - 8, by - 18, this.door.x + 8, by - 18, this.door.x, by - 7);
+    mark.fillStyle(0xffcf3f).fillTriangle(this.door.x - 6, by - 17, this.door.x + 6, by - 17, this.door.x, by - 9);
+    L.add(mark);
     // Sara en la puerta, con la lista
     this.stopSprites = {};
     this.stopSprites.sara = this.add.sprite(this.door.x + 24, by - 2, 'sara_mapa', standFrame('down')).setOrigin(0.5, 1).setDepth(by);
@@ -556,8 +629,7 @@ export default class BusScene extends Phaser.Scene {
     // flechas en el borde hacia los que faltan (y hacia el bus)
     this.arrows = this.add.graphics().setScrollFactor(0).setDepth(9400);
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, PW, PH);
-    cam.startFollow(this.stopMe, true, 0.2, 0.2);
+    cam.setScroll(this.camX(), this.camY());
     this.remaining = plan.secs * 1000;
     this.honked = false;
     this.t = 0;
@@ -582,9 +654,7 @@ export default class BusScene extends Phaser.Scene {
     for (let i = 0; i < 5; i++) g.fillStyle(0xd93b3b).fillRect(p.x - 22 + i * 10, p.y - 14, 4, 12);
     // la barra del casal
     const b = P.barra;
-    g.fillStyle(0x14101e).fillRect(b.x - 48, b.y - 26, 96, 30);
-    g.fillStyle(0x8a5a2a).fillRect(b.x - 46, b.y - 24, 92, 26);
-    for (let i = 0; i < 6; i++) g.fillStyle(0xf4ead5).fillRect(b.x - 40 + i * 15, b.y - 32, 5, 8);
+    this.layers.stop.add(pic(this, b.x, b.y + 4, 'rondas/barra', 0.88).setOrigin(0.5, 1));
     // ninots sueltos al lado de la falla
     P.ninots.forEach(([x, y], i) => {
       g.fillStyle(0x14101e).fillRect(x - 6, y - 22, 12, 22);
@@ -600,6 +670,11 @@ export default class BusScene extends Phaser.Scene {
       g.fillStyle(0xffcf3f).fillRect(x + 4, y - 16, 8, 3).fillCircle(x + 13, y - 15, 3 + (i % 2));
     });
   }
+
+  // la cámara te sigue a mano (con el lienzo ampliado, el seguimiento de Phaser no centra bien). Por debajo
+  // de la plaza se ve la calle con el bus
+  camX() { return Phaser.Math.Clamp(this.pos.x - W / 2, 0, PLAZA.w - W); }
+  camY() { return Phaser.Math.Clamp(this.pos.y - 16 - H / 2, 0, PLAZA.h + this.G.calle - H); }
 
   near(p, d = 18) { return p && Math.abs(this.pos.x - p.x) < d && Math.abs(this.pos.y - p.y) < d; }
 
@@ -638,6 +713,8 @@ export default class BusScene extends Phaser.Scene {
     }
     this.stopMe.setPosition(Math.round(this.pos.x), Math.round(this.pos.y));
     this.stopMe.setDepth(this.pos.y);
+    const cam = this.cameras.main;
+    cam.setScroll(Phaser.Math.Linear(cam.scrollX, this.camX(), 0.2), Phaser.Math.Linear(cam.scrollY, this.camY(), 0.2));
     // tocar a uno: a la fila
     this.outs.forEach((o) => {
       if (o.got || !this.near({ x: o.spr.x, y: o.spr.y }, 14)) return;
@@ -711,8 +788,6 @@ export default class BusScene extends Phaser.Scene {
   // vuelta a la cámara fija del bus
   leaveStop() {
     const cam = this.cameras.main;
-    cam.stopFollow();
-    cam.removeBounds();
     cam.setScroll(0, 0);
     this.arrows?.clear();
   }
@@ -724,6 +799,25 @@ export default class BusScene extends Phaser.Scene {
     this.res.leftIdx = this.leg;
     this.stopMe.stop();
     sfx.bump();
+    // el bus se va sin vosotros: se le ve por detrás, alejándose
+    this.show('bus');
+    this.cameras.main.setScroll(0, 0);
+    const L = this.layers.bus;
+    L.removeAll(true);
+    const hor = Math.round(H * 0.36); // el horizonte
+    L.add(this.add.rectangle(0, 0, W, hor + 2, 0x3c1754).setOrigin(0, 0));
+    const far = new Capa(this, 'bus/bus_fondo_lejano', 0, 0.9, L);
+    far.each((im) => im.setY(hor - far.h + 2));
+    const g = this.add.graphics();
+    g.fillStyle(0xb9a98f).fillRect(0, hor, W, H - hor);
+    g.fillStyle(0x4c4558).fillPoints([{ x: W / 2 - 14, y: hor }, { x: W / 2 + 14, y: hor }, { x: W + 60, y: H }, { x: -60, y: H }], true);
+    for (let i = 0; i < 6; i++) {
+      const a = hor + (H - hor) * (i / 6) ** 2 + 2, b = a + 3 + i * 5, w = 0.6 + i * 0.7;
+      g.fillStyle(0xf4ead5).fillPoints([{ x: W / 2 - w, y: a }, { x: W / 2 + w, y: a }, { x: W / 2 + w * 1.4, y: b }, { x: W / 2 - w * 1.4, y: b }], true);
+    }
+    const back = pic(this, W / 2, H * 0.72, 'rondas/bus_detras', 1.6).setOrigin(0.5, 1);
+    L.add([g, back]);
+    this.tweens.add({ targets: back, scale: 0.16, y: hor + 8, duration: 4200, ease: 'Cubic.out' });
     openDialog(this, this.J.andando, () => this.finish());
   }
 
@@ -745,6 +839,7 @@ export default class BusScene extends Phaser.Scene {
 
   update(time, delta) {
     this.bubbles.update(time);
+    if ((this.phase === 'ride' && !this.dialogOpen()) || this.phase === 'arriving') this.updateStreet(delta);
     if (this.phase === 'ride') this.updateRide(delta);
     else if (this.phase === 'guerra') this.updateGuerra(delta);
     else if (this.phase === 'stop') this.updateStop(delta);
