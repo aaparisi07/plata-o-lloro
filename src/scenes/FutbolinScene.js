@@ -2,22 +2,21 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
+import { playSfx, jingle } from '../systems/audio.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { Bubbles } from '../systems/bubbles.js';
-import {
-  newMatch, playerInput, shoot, pass, aiPasses, molinillo, timingAt, holderOf, goalBanter,
-} from '../systems/futbolin.js';
+import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalBanter } from '../systems/futbolin.js';
 
-// Futbolín 2 contra 2 en la carpa de la falla, con Borja (docs/fase3.md, sección 5; números en futbolin.json).
-// teams = [{ fwd, gk }, { fwd, gk }], el 0 es el tuyo; role = a quién llevas tú ('fwd' | 'gk').
-// Con la bola en tu portero eliges CHUTAR o PASAR. Cuando chutas tú o paras tú sale la barra: A en el centro.
-// Aporrear A es molinillo.
+// Futbolín 2 contra 2 en tiempo real, en la carpa con Borja (lógica en systems/futbolin.js, números en
+// futbolin.json). teams = [{ fwd, gk }, { fwd, gk }], el 0 es el tuyo; role = a quién llevas tú ('fwd' | 'gk').
+// Cruceta arriba/abajo o arrastrar el dedo por la pantalla (input.dragY): todas tus barras a la vez. A (o tocar): golpe.
 // Al acabar llama a onEnd({ win, score: [a, b] }).
 
-const ROD = { fwd0: 206, gk0: 62, fwd1: 114, gk1: 258 }; // x de cada barra (tú atacas hacia la derecha)
-const TABLE = { x: 40, y: 26, w: 240, h: 76 };
+const COL = [0xd94b4b, 0x3d6fd6]; // camisetas: los tuyos rojos, ellos azules
+const COL_DARK = [0x7a2020, 0x1d3a80];
+const BOX_H = 50;
 
 export default class FutbolinScene extends Phaser.Scene {
   constructor() { super('Futbolin'); }
@@ -26,248 +25,183 @@ export default class FutbolinScene extends Phaser.Scene {
     this.fb = data.futbolin;
     this.U = this.fb.ui;
     this.onEnd = onEnd;
-    this.m = newMatch(this.fb, teams, role || 'fwd');
-    this.phase = 'intro'; // intro | ai | choose | bar | presses | result | end
-    this.msg = [];
-    this.presses = [];
+    this.g = newGame(this.fb, teams, role || 'fwd');
+    this.ai = aiParams(this.fb, teams, 1);
+    this.phase = 'intro'; // intro | play | end
   }
 
   create() {
+    const fb = this.fb, M = fb.mesa, g = this.g;
     this.cameras.main.setBackgroundColor('#2a1d3a');
-    // la mesa, centrada en el hueco que deja la caja de abajo (el alto de la pantalla cambia)
-    TABLE.y = Math.max(26, Math.floor((H - 68 - TABLE.h) / 2));
-    const g = this.add.graphics();
-    // mesa
-    g.fillStyle(0x14101e).fillRect(TABLE.x - 4, TABLE.y - 4, TABLE.w + 8, TABLE.h + 8);
-    g.fillStyle(0x2f7d3a).fillRect(TABLE.x, TABLE.y, TABLE.w, TABLE.h);
-    g.fillStyle(0xf4ead5).fillRect(TABLE.x + TABLE.w / 2, TABLE.y, 1, TABLE.h);
-    g.lineStyle(1, 0xf4ead5).strokeCircle(TABLE.x + TABLE.w / 2, TABLE.y + TABLE.h / 2, 12);
-    // porterías
-    g.fillStyle(0xf4ead5).fillRect(TABLE.x - 4, TABLE.y + 26, 4, 24).fillRect(TABLE.x + TABLE.w, TABLE.y + 26, 4, 24);
-    // barras
-    Object.values(ROD).forEach((x) => g.fillStyle(0x9aa0a6).fillRect(x, TABLE.y - 4, 2, TABLE.h + 8));
+    // la mesa centrada en el hueco entre el marcador y la caja de abajo (el alto de la pantalla cambia)
+    this.TX = Math.floor((W - M.w) / 2);
+    this.TY = Math.max(20, Math.floor((H - BOX_H - M.h) / 2));
+    const { TX, TY } = this;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x5a3a22).fillRect(TX - 8, TY - 8, M.w + 16, M.h + 16); // madera
+    bg.fillStyle(0x14101e).fillRect(TX - 2, TY - 2, M.w + 4, M.h + 4);
+    bg.fillStyle(0x2f7d3a).fillRect(TX, TY, M.w, M.h);
+    for (let i = 0; i < 8; i += 2) bg.fillStyle(0x2a7034).fillRect(TX + (i * M.w) / 8, TY, M.w / 8, M.h); // franjas
+    bg.fillStyle(0xf4ead5).fillRect(TX + M.w / 2, TY, 1, M.h);
+    bg.lineStyle(1, 0xf4ead5).strokeCircle(TX + M.w / 2, TY + M.h / 2, 16);
+    bg.strokeRect(TX, TY + M.h / 2 - M.porteria / 2 - 10, 18, M.porteria + 20).strokeRect(TX + M.w - 18, TY + M.h / 2 - M.porteria / 2 - 10, 18, M.porteria + 20);
+    // porterías: el hueco oscuro detrás de la línea
+    bg.fillStyle(0x14101e).fillRect(TX - 8, TY + M.h / 2 - M.porteria / 2, 8, M.porteria).fillRect(TX + M.w, TY + M.h / 2 - M.porteria / 2, 8, M.porteria);
+    bg.fillStyle(0xf4ead5).fillRect(TX - 8, TY + M.h / 2 - M.porteria / 2 - 1, 8, 1).fillRect(TX - 8, TY + M.h / 2 + M.porteria / 2, 8, 1)
+      .fillRect(TX + M.w, TY + M.h / 2 - M.porteria / 2 - 1, 8, 1).fillRect(TX + M.w, TY + M.h / 2 + M.porteria / 2, 8, 1);
 
-    const [mine, theirs] = this.m.teams;
-    this.heads = {};
-    const player = (id, x, dir, mineTeam) => {
-      this.heads[id] = { x: x + 1, y: TABLE.y + TABLE.h / 2 - 20 };
-      this.add.sprite(x + 1, TABLE.y + TABLE.h / 2 + 12, `${id}_mapa`, standFrame(dir)).setOrigin(0.5, 1);
-      // los tuyos con el nombre arriba y los rivales abajo, para que no se pisen
-      const y = mineTeam ? TABLE.y + TABLE.h / 2 - 32 : TABLE.y + TABLE.h / 2 + 14;
-      addText(this, x + 1, y, charName(id), mineTeam ? COLORS.acc : COLORS.ink).setOrigin(0.5, 0);
-    };
-    player(mine.fwd, ROD.fwd0, 'right', true);
-    player(mine.gk, ROD.gk0, 'right', true);
-    player(theirs.fwd, ROD.fwd1, 'left', false);
-    player(theirs.gk, ROD.gk1, 'left', false);
+    this.gfx = this.add.graphics(); // barras, muñecos y pelota, cada fotograma
+    // cabezas: la cara del que lleva la barra (su muñeco del mapa, recortado a la cabeza)
+    this.heads = g.rods.map((rod) => Array.from({ length: rod.n }, () => this.head(ownerOf(g, rod.team, rod.rol), rod.team)));
+    this.ballG = this.add.graphics().setDepth(5);
 
-    this.ball = this.add.circle(TABLE.x + TABLE.w / 2, TABLE.y + TABLE.h / 2 - 8, 3, 0xffffff).setStrokeStyle(1, 0x14101e);
-    this.score = addText(this, W / 2, 4, '', COLORS.acc).setOrigin(0.5, 0);
-    this.ballText = addText(this, W - 4, 15, '', COLORS.soft).setOrigin(1, 0);
-    const roleTag = this.U.roles[this.m.playerRole];
-    addText(this, 4, 15, roleTag, COLORS.soft);
+    // marcador arriba, pegado a la mesa si hay sitio
+    this.score = addText(this, W / 2, Math.max(4, TY - 34), '', COLORS.acc).setOrigin(0.5, 0);
+    const [mine, theirs] = g.teams;
+    const nm = (t) => `${charName(t.fwd)} y ${charName(t.gk)}`;
+    addText(this, TX - 6, TY - 20, nm(mine), '#ff8a8a', 8).setOrigin(0, 0).setVisible(TY >= 30);
+    addText(this, TX + M.w + 6, TY - 20, nm(theirs), '#9bb8ff', 8).setOrigin(1, 0).setVisible(TY >= 30);
 
-    this.box = drawBox(this.add.graphics(), 2, H - 68, W - 4, 66);
-    this.lines = addText(this, 10, H - 60, '').setWordWrapWidth(W - 20, true);
-    this.barG = this.add.graphics();
-    this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
+    this.box = drawBox(this.add.graphics(), 2, H - BOX_H, W - 4, BOX_H - 2);
+    this.lines = addText(this, 10, H - BOX_H + 8, '').setWordWrapWidth(W - 20, true);
+    this.arrow = addText(this, W - 20, H - 14, '▼', COLORS.acc).setVisible(false);
 
-    // los comentarios de gol, en globo pequeño encima (o debajo) de la mesa, con la colita a quien habla
+    // los piques de gol, en globo pequeño encima de la caja, con la colita a la cabeza de quien habla
     this.bubbles = new Bubbles(this, {
       depth: 50,
       place: (it, w, h) => {
-        const p = this.heads[it.who] || { x: W / 2, y: TABLE.y };
+        const p = this.headOf(it.who);
         const x = Math.max(2, Math.min(W - 2 - w, p.x - w / 2));
-        const above = TABLE.y - 6 - h;
-        if (above >= 16) return { x, y: above, tx: p.x, ty: TABLE.y - 1 };
-        return { x, y: TABLE.y + TABLE.h + 6, tx: p.x, ty: TABLE.y + TABLE.h + 1 };
+        const below = TY + M.h + 10;
+        if (p.y < TY + M.h / 2 || below + h > H - 2) return { x, y: Math.max(14, p.y + 10), tx: p.x, ty: p.y + 6 };
+        return { x, y: Math.max(14, p.y - 12 - h), tx: p.x, ty: p.y - 7 };
       },
     });
 
     this.refresh();
-    this.show([this.U.title, fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }), this.U.start]);
+    this.draw();
+    this.show([fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }) + ' ' + fmt(this.U.to, { n: fb.golesParaGanar }), this.U.help]);
+  }
+
+  // cabeza de un personaje vista desde arriba: su muñeco del mapa de frente, recortado
+  head(id, team) {
+    const key = `${id}_mapa`;
+    if (!this.textures.exists(key)) return null;
+    const s = this.add.sprite(0, 0, key, standFrame('down')).setDepth(4);
+    const fr = s.frame;
+    s.setCrop(0, 0, fr.width, Math.round(fr.height * (fr.height > 32 ? 0.32 : 0.55)));
+    s.setScale(10 / Math.max(10, fr.width * 0.55));
+    s.setOrigin(0.5, 0.3);
+    s.team = team;
+    return s;
+  }
+
+  headOf(id) {
+    const g = this.g;
+    for (let r = 0; r < g.rods.length; r++) {
+      const rod = g.rods[r];
+      if (ownerOf(g, rod.team, rod.rol) !== id) continue;
+      const ys = menY(g, rod, g.py[rod.team]);
+      return { x: this.TX + rod.x, y: this.TY + ys[Math.floor(ys.length / 2)] };
+    }
+    return { x: W / 2, y: this.TY };
   }
 
   refresh() {
-    const m = this.m;
-    this.score.setText(`${this.U.teams[0]} ${m.goals[0]} - ${m.goals[1]} ${this.U.teams[1]}`);
-    this.ballText.setText(fmt(this.U.ball, { n: Math.min(m.ball, this.fb.bolas), t: this.fb.bolas }));
+    const g = this.g;
+    this.score.setText(`${this.U.teams[0]} ${g.goals[0]} - ${g.goals[1]} ${this.U.teams[1]}`);
   }
 
-  show(lines) {
-    this.msg = lines;
-    this.lines.setText(lines.join('\n'));
+  show(lines) { this.lines.setText(lines.join('\n')); }
+
+  draw() {
+    const g = this.g, fb = this.fb, M = fb.mesa, { TX, TY } = this;
+    const gf = this.gfx.clear();
+    const hw = fb.muneco.ancho / 2, hh = fb.muneco.alto / 2;
+    g.rods.forEach((rod, r) => {
+      const x = TX + rod.x;
+      // la barra, con el mango en la madera (del lado de cada equipo) que sube y baja un poco
+      const off = g.py[rod.team] * rod.travel;
+      gf.fillStyle(0x9aa0a6).fillRect(x - 1, TY - 8, 2, M.h + 16);
+      gf.fillStyle(0x14101e).fillRect(x - 2, (rod.team === 0 ? TY + M.h + 1 : TY - 7) + Math.round(off * 0.04), 4, 6);
+      const spin = kicking(g, rod.team);
+      const dir = rod.team === 0 ? 1 : -1;
+      menY(g, rod, g.py[rod.team]).forEach((y, i) => {
+        const yy = TY + y;
+        // el pie: hacia atrás quieto, barre hacia delante al golpear
+        gf.fillStyle(COL_DARK[rod.team]);
+        if (spin) gf.fillRect(dir > 0 ? x : x - hw - fb.golpe.alcance - 2, yy - 2, hw + fb.golpe.alcance + 2, 4);
+        else gf.fillRect(dir > 0 ? x - hw - 2 : x, yy - 2, hw + 2, 4);
+        gf.fillStyle(COL[rod.team]).fillRect(x - hw, yy - hh, hw * 2, hh * 2);
+        gf.fillStyle(0x14101e).fillRect(x - hw, yy - hh, hw * 2, 1).fillRect(x - hw, yy + hh - 1, hw * 2, 1);
+        const h = this.heads[r][i];
+        if (h) h.setPosition(x, yy - 2);
+        else gf.fillStyle(0xf2c28b).fillCircle(x, yy, 3);
+      });
+    });
+    const b = g.ball;
+    this.ballG.clear().fillStyle(0x000000, 0.3).fillCircle(TX + b.x + 1, TY + b.y + 2, fb.pelota.radio)
+      .fillStyle(0xffffff).fillCircle(TX + b.x, TY + b.y, fb.pelota.radio)
+      .lineStyle(1, 0x14101e).strokeCircle(TX + b.x, TY + b.y, fb.pelota.radio);
   }
 
-  // la bola delante del que la tiene
-  placeBall() {
-    const { team, role } = this.m.poss;
-    this.tweens.killTweensOf(this.ball);
-    const x = { '0fwd': ROD.fwd0 + 10, '0gk': ROD.gk0 + 10, '1fwd': ROD.fwd1 - 10, '1gk': ROD.gk1 - 10 }[`${team}${role}`];
-    this.ball.setPosition(x, TABLE.y + TABLE.h / 2 - 8);
-  }
-
-  // siguiente jugada: decide la máquina, o eliges tú (chutar o pasar), o sale la barra
-  next(pre = []) {
-    const m = this.m;
-    this.refresh();
-    if (m.over) { this.finish(); return; }
-    this.placeBall();
-    const who = playerInput(m);
-    const name = charName(holderOf(m));
-    const msg = [...pre];
-    if (m.free) msg.push(this.U.freeKick);
-    if (m.poss.role === 'gk') msg.push(fmt(m.poss.canPass ? this.U.serve : this.U.onlyShoot, { name }));
-    if (who === 'choose') {
-      this.phase = 'choose';
-      this.choice = 0;
-      this.pre = [...msg, fmt(this.U.choose, { name })];
-      this.showChoice();
-    } else if (who) {
-      this.startBar(who, [...msg, fmt(this.U.shoots, { name })]);
-    } else {
-      this.phase = 'ai';
-      this.aiAt = this.time.now + 900;
-      this.show(msg);
+  onEvents(ev) {
+    const g = this.g;
+    for (const e of ev) {
+      if (e.tipo === 'golpe') playSfx('golpe', 0.6) || sfx.hitMe();
+      else if (e.tipo === 'rebote' || e.tipo === 'banda') sfx.bump();
+      else if (e.tipo === 'saque' && e.atasco) this.show([this.fb.lines.atasco]);
+      else if (e.tipo === 'gol') {
+        this.refresh();
+        sfx.exclamacion();
+        this.cameras.main.shake(180, 0.006);
+        const L = this.fb.lines;
+        const pick = (a) => a[Math.floor(Math.random() * a.length)];
+        this.show([e.team === 0 ? (e.shooter === 'juan' ? pick(L.golJuan) : `${pick(L.gol)} ${charName(e.shooter)}.`) : pick(L.encajas)]);
+        const bt = goalBanter(g, e, data.banter?.futbolin);
+        if (bt) this.bubbles.say(bt.who, bt.text, { name: charName(bt.who), wait: 2600 });
+      }
     }
-  }
-
-  showChoice() {
-    const opts = [this.U.shootOpt, this.U.passOpt].map((o, k) => `${k === this.choice ? '▶' : '\u00a0\u00a0'} ${o}`);
-    this.show([...this.pre.slice(-2), ...opts]);
-  }
-
-  startBar(who, msg) {
-    this.phase = 'bar';
-    this.barT0 = this.time.now;
-    this.who = who;
-    this.show([...msg.slice(-2), who === 'shoot' ? this.U.pressShoot : this.U.pressSave]);
-  }
-
-  doPass() {
-    const r = pass(this.m);
-    const line = fmt(r.ok ? this.U.passOk : this.U.passCut, { name: charName(r.from), to: charName(r.to) });
-    if (r.ok) sfx.cursor(); else sfx.bump();
-    this.placeBall();
-    this.next([line]);
-  }
-
-  barPos(time) {
-    const per = this.fb.barra.periodoMs;
-    const t = ((time - this.barT0) % per) / per;
-    return t < 0.5 ? t * 2 : 2 - t * 2;
-  }
-
-  drawBar(time) {
-    const g = this.barG.clear();
-    if (this.phase !== 'bar' && this.phase !== 'presses') return;
-    const x = 60, y = H - 22, w = 200, h = 10;
-    const B = this.fb.barra;
-    g.fillStyle(0x14101e).fillRect(x - 2, y - 2, w + 4, h + 4);
-    g.fillStyle(0xd94b4b).fillRect(x, y, w, h);
-    g.fillStyle(0xffcf3f).fillRect(x + w * (0.5 - B.bien / 2), y, w * B.bien, h);
-    g.fillStyle(0x5ad45a).fillRect(x + w * (0.5 - B.perfecto / 2), y, w * B.perfecto, h);
-    const p = this.phase === 'bar' ? this.barPos(time) : this.stopAt;
-    g.fillStyle(0xffffff).fillRect(x + w * p - 1, y - 4, 3, h + 8);
-  }
-
-  resolve(res, pre = []) {
-    const m = this.m;
-    const out = [...pre];
-    if (res.timing && (this.who === 'shoot' || this.who === 'save')) {
-      const t = this.who === 'shoot' ? res.timing : res.parada;
-      out.push(`${this.U.timing[t]}  ${fmt(this.U.chance, { p: res.chance })}`);
-    } else if (res.chance !== undefined) out.push(fmt(this.U.chance, { p: res.chance }));
-    out.push(res.line);
-    // animación de la bola
-    if (res.goal) {
-      const bt = goalBanter(m, res, data.banter?.futbolin);
-      if (bt) this.bubbles.say(bt.who, bt.text, { name: charName(bt.who), wait: 2600 });
-      const gx = res.team === 0 ? TABLE.x + TABLE.w + 2 : TABLE.x - 2;
-      this.tweens.add({ targets: this.ball, x: gx, y: TABLE.y + TABLE.h / 2, duration: 250 });
-      this.cameras.main.shake(150, 0.006);
-      if (res.team === 0) sfx.fanfare(); else sfx.hitMe();
-    } else {
-      sfx.bump();
-      this.tweens.add({ targets: this.ball, x: this.ball.x + (res.team === 0 ? 30 : -30), y: this.ball.y + 14, duration: 200, yoyo: true });
-    }
-    this.who = null;
-    this.phase = 'result';
-    this.refresh();
-    this.show(out.slice(-4));
   }
 
   finish() {
-    const m = this.m;
+    const g = this.g;
     this.phase = 'end';
-    const [a, b] = m.goals;
+    const [a, b] = g.goals;
     const L = this.fb.lines;
-    this.show([m.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b }), this.U.end]);
+    if (g.winner === 0) sfx.fanfare(); else jingle('jingle_derrota');
+    this.show([g.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b }), this.U.end]);
   }
 
-  update(time) {
-    const m = this.m;
-    this.drawBar(time);
+  update(time, delta) {
+    const g = this.g;
     this.bubbles.update(time);
-    this.arrow.setVisible(['intro', 'result', 'end'].includes(this.phase) && blink(time));
+    this.arrow.setVisible(this.phase !== 'play' && blink(time));
 
     if (this.phase === 'intro') {
-      if (input.a) { sfx.confirm(); this.next(); }
+      if (input.a) { sfx.confirm(); input.consume(); this.phase = 'play'; this.show([this.U.help]); }
+      this.draw();
       return;
     }
-    if (this.phase === 'ai') {
-      if (time < this.aiAt) return;
-      if (aiPasses(m)) this.doPass();
-      else if (m.poss.team === 1 && m.playerRole === 'gk' && !m.free) this.startBar('save', [fmt(this.U.shoots, { name: charName(holderOf(m)) })]);
-      else this.resolve(shoot(m));
-      return;
-    }
-    if (this.phase === 'choose') {
-      if (['left', 'right', 'up', 'down'].includes(input.dir)) { this.choice = 1 - this.choice; sfx.cursor(); this.showChoice(); }
-      if (input.a) {
-        sfx.confirm();
-        if (this.choice === 1) this.doPass();
-        else this.startBar('shoot', [fmt(this.U.shoots, { name: charName(holderOf(m)) })]);
-      }
-      return;
-    }
-    if (this.phase === 'bar') {
-      if (input.a) {
-        // primera pulsación: se para la barra y se cuentan las que vengan detrás (molinillo)
-        this.stopAt = this.barPos(time);
-        this.presses = [time];
-        this.phase = 'presses';
-        sfx.cursor();
-      }
-      return;
-    }
-    if (this.phase === 'presses') {
-      if (input.a) this.presses.push(time);
-      const M = this.fb.molinillo;
-      if (this.presses.length >= M.pulsaciones) {
-        const r = molinillo(m);
-        sfx.bump();
-        this.cameras.main.shake(120, 0.004);
-        this.who = null;
-        this.phase = 'result';
-        this.show([r.line]);
-        return;
-      }
-      if (time - this.presses[0] >= M.ventanaMs) {
-        const t = timingAt(this.fb, this.stopAt);
-        this.resolve(shoot(m, this.who === 'shoot' ? { timing: t } : { parada: t }));
-      }
-      return;
-    }
-    if (this.phase === 'result') {
-      if (input.a) { sfx.confirm(); this.next(); }
+    if (this.phase === 'play') {
+      const dt = Math.min(delta, 50);
+      const v = this.fb.jugador.velocidad * dt / 1000;
+      if (input.held.up) g.py[0] = Math.max(-1, g.py[0] - v);
+      if (input.held.down) g.py[0] = Math.min(1, g.py[0] + v);
+      // arrastrar el dedo: relativo, donde lo pongas da igual
+      if (input.dragY) g.py[0] = Phaser.Math.Clamp(g.py[0] + input.dragY * (H / this.fb.mesa.h) * this.fb.jugador.arrastre, -1, 1);
+      if (input.a) kick(g, 0);
+      aiControl(g, 1, dt, this.ai);
+      this.onEvents(step(g, dt));
+      this.draw();
+      if (g.over) { this.refresh(); this.time.delayedCall(700, () => this.finish()); this.phase = 'wait'; }
       return;
     }
     if (this.phase === 'end' && input.a) {
       sfx.confirm();
       input.consume();
       const cb = this.onEnd;
-      const out = { win: m.winner === 0, score: [...m.goals] };
+      const out = { win: g.winner === 0, score: [...g.goals] };
       this.scene.stop();
       if (cb) cb(out);
     }
