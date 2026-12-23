@@ -92,6 +92,10 @@
      "lanzallamas"
     ],
     [
+     30,
+     "masclet"
+    ],
+    [
      38,
      "fuego_falla"
     ]
@@ -148,6 +152,10 @@
     [
      26,
      "lanzallamas"
+    ],
+    [
+     30,
+     "masclet"
     ],
     [
      31,
@@ -252,8 +260,16 @@
      "hidropulso"
     ],
     [
+     24,
+     "chispazo"
+    ],
+    [
      26,
      "surf"
+    ],
+    [
+     30,
+     "masclet"
     ],
     [
      38,
@@ -310,8 +326,16 @@
      "humo"
     ],
     [
+     24,
+     "chispazo"
+    ],
+    [
      26,
      "surf"
+    ],
+    [
+     30,
+     "masclet"
     ],
     [
      31,
@@ -432,6 +456,10 @@
      "tormenta_hojas"
     ],
     [
+     30,
+     "excavar"
+    ],
+    [
      38,
      "rayo_solar"
     ]
@@ -488,6 +516,10 @@
     [
      26,
      "hoja_afilada"
+    ],
+    [
+     30,
+     "excavar"
     ],
     [
      31,

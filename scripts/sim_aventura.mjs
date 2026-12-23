@@ -46,6 +46,7 @@ const H3 = Number(args.h3 || 10);
 const CUEVA = Number(args.cueva ?? 15);
 // fase 3 y 4: pasos por la hierba de las Rutas 4, 5 y 6; fallos en las preguntas de Juan (cada uno, un combate con su vecino)
 const H4 = Number(args.h4 || 10), H5 = Number(args.h5 || 10), H6 = Number(args.h6 || 10);
+const H7 = Number(args.h7 || 10), H8 = Number(args.h8 || 10);
 const FALLOS = Number(args.fallos ?? 0.3); // probabilidad de fallar cada pregunta
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
@@ -153,7 +154,7 @@ const peor = (m) => m.ataques.map((a, i) => ({ i, p: ataque(a.id).potencia })).s
 function entrenador(p, id) {
   const E = ENT.entrenadores[id];
   let eq = E.equipo.slice();
-  if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; eq = [[suyo, typeof S === 'object' ? S[suyo] ?? S.otro : S], ...eq]; }
+  if (E.segun_inicial) { const S = E.segun_inicial, suyo = ENT.ventaja[p.inicial]; const v = typeof S === 'object' ? S[suyo] ?? S.otro : S; eq = [Array.isArray(v) ? [suyo, ...v] : [suyo, v], ...eq]; }
   // el que va delante es el de más PS
   const rival = eq.map((x) => bichoDeEntrenador(x, FACIL ? R.facil.nivelesMenos : 0));
   p.premio = plataPremio(E, eq);
@@ -254,6 +255,7 @@ function partida(inicial) {
   if (FASE >= 2) fase2(p);
   if (FASE >= 3) fase3(p);
   if (FASE >= 4) fase4(p);
+  if (FASE >= 5) fase5(p);
   return p;
 }
 
@@ -350,6 +352,7 @@ for (const ini of R.inicio.iniciales) {
     console.log(`           Fredy 4 ${gana('fredy4')} (nivel ${avg((p) => p.nivelesFredy4).toFixed(1)}) | ruta 4 ${['runner_r4a', 'runner_r4b', 'labrador_r4', 'pescador_r4', 'labradora_r4'].map(gana).join('/')}, gimnasio Juan ${['labrador_juan', 'labradora_juan', 'futbolin_juan'].map(gana).join('/')}, ruta 5 ${['abuela_r5', 'labrador_r5', 'estudiante_r5', 'futbolista_r5a', 'futbolista_r5b'].map(gana).join('/')}, benjamines ${['benjamin_delantero', 'benjamin_defensa', 'benjamin_portero'].map(gana).join('/')}`);
   }
   if (FASE >= 4) fase4Linea(ps, gana, niv);
+  if (FASE >= 5) fase5Linea(ps, gana, niv, avg);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -391,4 +394,32 @@ function fase4(p) {
 function fase4Linea(ps, gana, niv) {
   console.log(`           FASE 4 · contra Joseja: ${gana('joseja').padStart(4)} | inicial al llegar: ${niv('nivelesJoseja')}`);
   console.log(`           ruta 6 ${['padre_r6', 'labrador_r6'].map(gana).join('/')}, nave ${['recluta_n1', 'recluta_n2', 'recluta_n3', 'recluta_n4'].map(gana).join('/')}, torre ${['padre_torre', 'madre_torre'].map(gana).join('/')}`);
+}
+
+// Fase 5 (acto 3; docs/aventura-fase5.md): Ruta 7 (arrozales; el pescador del pantalán es opcional) → la Albufera:
+// Javi sin pasar por un centro → El Saler (el jugador cura si va tocado y Fredy 5 le sale después del centro) →
+// gimnasio de Gregor (3 entrenadores y, pescando, de vez en cuando un bicho de agua) → Gregor.
+function fase5(p) {
+  centro(p); tienda(p); // Torrent
+  pasos(p, 'ruta7', 'arrozal', H7);
+  for (const id of ['labrador_r7', 'pescador_r7b', 'pescadora_r7']) entrenadorHasta(p, id);
+  pasos(p, 'ruta7', 'arrozal', Math.round(H7 / 2));
+  for (const id of ['recluta_r7a', 'recluta_r7b']) entrenadorHasta(p, id);
+  botiquin(p);
+  p.nivelesJavi = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.gana.javi_albufera = p.equipo.some(vivo) && entrenador(p, 'javi_albufera');
+  if (!p.gana.javi_albufera) { p.blancos++; centro(p); entrenadorHasta(p, 'javi_albufera'); }
+  curarSiTocado(p); tienda(p); // El Saler
+  p.nivelesFredy5 = p.equipo[0].nivel;
+  p.gana.fredy5 = entrenador(p, 'fredy5');
+  if (!p.gana.fredy5) { p.blancos++; centro(p); entrenadorHasta(p, 'fredy5'); }
+  centro(p);
+  for (const id of ['pescador_gregor', 'pescador_bota', 'pescadora_gregor']) entrenadorHasta(p, id);
+  pasos(p, 'gimnasio_gregor', 'pesca', 1);
+  lider(p, 'gregor', 'nivelesGregor');
+}
+function fase5Linea(ps, gana, niv) {
+  console.log(`           FASE 5 · contra Javi (Albufera): ${gana('javi_albufera').padStart(4)} | inicial al llegar: ${niv('nivelesJavi')}`);
+  console.log(`                    contra Gregor: ${gana('gregor').padStart(4)} | inicial al llegar: ${niv('nivelesGregor')}`);
+  console.log(`           Fredy 5 ${gana('fredy5')} (nivel ${(ps.reduce((s, p) => s + p.nivelesFredy5, 0) / ps.length).toFixed(1)}) | ruta 7 ${['labrador_r7', 'pescador_r7b', 'pescadora_r7', 'recluta_r7a', 'recluta_r7b'].map(gana).join('/')}, gimnasio Gregor ${['pescador_gregor', 'pescador_bota', 'pescadora_gregor'].map(gana).join('/')}`);
 }
