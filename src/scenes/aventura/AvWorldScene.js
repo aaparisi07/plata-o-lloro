@@ -162,6 +162,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (o.encima) (this.encima ||= []).push(img); // puentes: se pasa por debajo
       if (o.id === 'mesaIniciales') this.mesaIniciales(img);
       if (o.on) (this.enciende ||= []).push([img, o.on]); // candelabros: se encienden con las luces del gimnasio
+      if (o.parpadea) this.tweens.add({ targets: img, alpha: 0.25, duration: 700 + (o.col * 97) % 500, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: (o.fila * 131) % 600 }); // luciérnagas
     }
     // animaciones del mapa (anim/): flores en bucle y la máquina de curar del mostrador de Cis
     for (const a of this.def.animados || []) {

@@ -17608,29 +17608,29 @@
    "exterior": true,
    "fondo": "ciudad",
    "filas": [
-    "TXTXTXTXTXTXTXTXTXTXTXTX",
-    "X,,,,,,,,,,,,,,,,,,,,,,X",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TQQQQQQQQQQQQQQQQQQQQQQT",
-    "XQQQQQQQQQQQQQQQQQQQQQQX",
-    "TXTXTXTXTXTQQXTXTXTXTXTX"
+    "TXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTX",
+    "X,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,X",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQT",
+    "XQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQX",
+    "TXTXTXTXTXTQQXTXTXTXTXTXTXTXTXTXTXTXTX"
    ],
    "objetos": [
     {
@@ -17642,28 +17642,6 @@
       8,
       14,
       13
-     ]
-    },
-    {
-     "img": "exterior/fuente",
-     "col": 3,
-     "fila": 18,
-     "s": [
-      3,
-      17,
-      5,
-      18
-     ]
-    },
-    {
-     "img": "exterior/fuente",
-     "col": 18,
-     "fila": 18,
-     "s": [
-      18,
-      17,
-      20,
-      18
      ]
     },
     {
@@ -17765,6 +17743,171 @@
       15
      ],
      "id": "cartelCatedral2"
+    },
+    {
+     "img": "exterior/fuente_turia",
+     "col": 17,
+     "fila": 20,
+     "s": [
+      17,
+      19,
+      22,
+      20
+     ]
+    },
+    {
+     "img": "exterior/naranjo_maceta",
+     "col": 3,
+     "fila": 19,
+     "s": [
+      3,
+      19,
+      5,
+      19
+     ]
+    },
+    {
+     "img": "exterior/ayuntamiento",
+     "col": 25,
+     "fila": 8,
+     "s": [
+      25,
+      6,
+      34,
+      8
+     ]
+    },
+    {
+     "img": "exterior/kiosco_flores",
+     "col": 24,
+     "fila": 12,
+     "s": [
+      24,
+      12,
+      27,
+      12
+     ]
+    },
+    {
+     "img": "exterior/kiosco_prensa",
+     "col": 32,
+     "fila": 12,
+     "s": [
+      32,
+      12,
+      35,
+      12
+     ]
+    },
+    {
+     "img": "exterior/naranjo_maceta",
+     "col": 29,
+     "fila": 13,
+     "s": [
+      29,
+      13,
+      31,
+      13
+     ]
+    },
+    {
+     "img": "exterior/carrito_horchata",
+     "col": 24,
+     "fila": 17,
+     "s": [
+      24,
+      17,
+      26,
+      17
+     ]
+    },
+    {
+     "img": "exterior/calesa",
+     "col": 28,
+     "fila": 18,
+     "s": [
+      28,
+      18,
+      32,
+      18
+     ]
+    },
+    {
+     "img": "exterior/guitarra",
+     "col": 33,
+     "fila": 17,
+     "s": [
+      33,
+      17,
+      35,
+      17
+     ]
+    },
+    {
+     "img": "exterior/bolardo_piedra",
+     "col": 24,
+     "fila": 20,
+     "s": [
+      24,
+      20,
+      24,
+      20
+     ]
+    },
+    {
+     "img": "exterior/bolardo_piedra",
+     "col": 26,
+     "fila": 20,
+     "s": [
+      26,
+      20,
+      26,
+      20
+     ]
+    },
+    {
+     "img": "exterior/bolardo_piedra",
+     "col": 33,
+     "fila": 20,
+     "s": [
+      33,
+      20,
+      33,
+      20
+     ]
+    },
+    {
+     "img": "exterior/bolardo_piedra",
+     "col": 35,
+     "fila": 20,
+     "s": [
+      35,
+      20,
+      35,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_hierro",
+     "col": 27,
+     "fila": 20,
+     "s": [
+      27,
+      20,
+      29,
+      20
+     ]
+    },
+    {
+     "img": "exterior/valla_hierro",
+     "col": 30,
+     "fila": 20,
+     "s": [
+      30,
+      20,
+      32,
+      20
+     ]
     }
    ],
    "carteles": [
@@ -18476,10 +18619,10 @@
     "T,,,,,,,,ee,,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
     "T,,,,,,,,ee,,,,,,,,T",
-    "X,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,X",
-    "T,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,T",
-    "X,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,X",
-    "T,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,T",
+    "X,,,,,,,ÚÚÚÚ,,,,,,,X",
+    "T,,,,,,,ÚÚÚÚ,,,,,,,T",
+    "X,,,,,,,ÚÚÚÚ,,,,,,,X",
+    "T,,,,,,,ÚÚÚÚ,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
     "T,,,,,,,,ee,,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
@@ -18496,10 +18639,10 @@
     "T,,,,,,,,ee,,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
     "T,,,,,,,,ee,,,,,,,,T",
-    "X,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,X",
-    "T,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,T",
-    "X,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,X",
-    "T,,,ÚÚÚÚÚÚÚÚÚÚÚÚ,,,T",
+    "X,,,,,,,ÚÚÚÚ,,,,,,,X",
+    "T,,,,,,,ÚÚÚÚ,,,,,,,T",
+    "X,,,,,,,ÚÚÚÚ,,,,,,,X",
+    "T,,,,,,,ÚÚÚÚ,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
     "T,,,,,,,,ee,,,,,,,,T",
     "X,,,,,,,,ee,,,,,,,,X",
@@ -18517,36 +18660,36 @@
    "oscuro": "noche",
    "luces": [
     [
-     7,
-     2
+     6,
+     0
     ],
     [
      12,
-     7
+     5
     ],
     [
-     7,
-     17
-    ],
-    [
-     12,
-     22
-    ],
-    [
-     7,
-     28
+     6,
+     15
     ],
     [
      12,
-     37
+     20
     ],
     [
-     7,
-     41
+     6,
+     26
     ],
     [
      12,
-     44
+     35
+    ],
+    [
+     6,
+     39
+    ],
+    [
+     12,
+     42
     ],
     [
      9,
@@ -18566,106 +18709,6 @@
     ]
    ],
    "objetos": [
-    {
-     "img": "exterior/farola",
-     "col": 7,
-     "fila": 4,
-     "s": [
-      7,
-      4,
-      7,
-      4
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 12,
-     "fila": 9,
-     "s": [
-      12,
-      9,
-      12,
-      9
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 7,
-     "fila": 19,
-     "s": [
-      7,
-      19,
-      7,
-      19
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 12,
-     "fila": 24,
-     "s": [
-      12,
-      24,
-      12,
-      24
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 7,
-     "fila": 30,
-     "s": [
-      7,
-      30,
-      7,
-      30
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 12,
-     "fila": 39,
-     "s": [
-      12,
-      39,
-      12,
-      39
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 7,
-     "fila": 43,
-     "s": [
-      7,
-      43,
-      7,
-      43
-     ]
-    },
-    {
-     "img": "exterior/farola",
-     "col": 12,
-     "fila": 46,
-     "s": [
-      12,
-      46,
-      12,
-      46
-     ]
-    },
-    {
-     "img": "exterior/puente_turia",
-     "col": 5,
-     "fila": 16,
-     "encima": true
-    },
-    {
-     "img": "exterior/puente_turia",
-     "col": 5,
-     "fila": 36,
-     "encima": true
-    },
     {
      "img": "exterior/palmera",
      "col": 3,
@@ -18788,19 +18831,125 @@
       2
      ],
      "id": "cartelVictoria"
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 6,
+     "fila": 4,
+     "s": [
+      6,
+      4,
+      7,
+      4
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 12,
+     "fila": 9,
+     "s": [
+      12,
+      9,
+      13,
+      9
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 6,
+     "fila": 19,
+     "s": [
+      6,
+      19,
+      7,
+      19
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 12,
+     "fila": 24,
+     "s": [
+      12,
+      24,
+      13,
+      24
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 6,
+     "fila": 30,
+     "s": [
+      6,
+      30,
+      7,
+      30
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 12,
+     "fila": 39,
+     "s": [
+      12,
+      39,
+      13,
+      39
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 6,
+     "fila": 43,
+     "s": [
+      6,
+      43,
+      7,
+      43
+     ]
+    },
+    {
+     "img": "exterior/farola_antigua",
+     "col": 12,
+     "fila": 46,
+     "s": [
+      12,
+      46,
+      13,
+      46
+     ]
+    },
+    {
+     "img": "exterior/tunel_puente",
+     "col": 8,
+     "fila": 16,
+     "encima": true
+    },
+    {
+     "img": "exterior/tunel_puente",
+     "col": 8,
+     "fila": 36,
+     "encima": true
+    },
+    {
+     "img": "exterior/escalinata_parque",
+     "col": 8,
+     "fila": 3,
+     "suelo": true
     }
    ],
    "puente": [
     [
-     4,
+     8,
      13,
-     15,
+     11,
      16
     ],
     [
-     4,
+     8,
      33,
-     15,
+     11,
      36
     ]
    ],
@@ -18835,15 +18984,15 @@
     },
     {
      "id": "rv_llimona1",
-     "x": 16,
-     "y": 30,
+     "x": 17,
+     "y": 27,
      "objeto": "llimona",
      "n": 1
     },
     {
      "id": "rv_llimona2",
-     "x": 16,
-     "y": 46,
+     "x": 14,
+     "y": 45,
      "objeto": "llimona",
      "n": 1
     }
@@ -18973,68 +19122,812 @@
      ]
     },
     {
-     "img": "exterior/palmera_alta",
+     "img": "exterior/arco_blanco",
+     "col": 6,
+     "fila": 21,
+     "encima": true
+    },
+    {
+     "img": "exterior/palmeras_maceta",
+     "col": 2,
+     "fila": 5,
+     "s": [
+      2,
+      5,
+      5,
+      5
+     ]
+    },
+    {
+     "img": "exterior/palmeras_maceta",
+     "col": 20,
+     "fila": 5,
+     "s": [
+      20,
+      5,
+      23,
+      5
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 2,
+     "fila": 7,
+     "s": [
+      2,
+      7,
+      3,
+      7
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 4,
+     "fila": 7,
+     "s": [
+      4,
+      7,
+      5,
+      7
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 8,
+     "s": [
+      2,
+      8,
+      2,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 9,
+     "s": [
+      2,
+      9,
+      2,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 10,
+     "s": [
+      2,
+      10,
+      2,
+      10
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 11,
+     "s": [
+      2,
+      11,
+      2,
+      11
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 12,
+     "s": [
+      2,
+      12,
+      2,
+      12
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 13,
+     "s": [
+      2,
+      13,
+      2,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 2,
+     "fila": 14,
+     "s": [
+      2,
+      14,
+      2,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 3,
+     "fila": 8,
+     "s": [
+      3,
+      8,
+      3,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
      "col": 3,
      "fila": 9,
      "s": [
       3,
       9,
-      5,
+      3,
       9
      ]
     },
     {
-     "img": "exterior/palmera_alta",
-     "col": 21,
-     "fila": 9,
-     "s": [
-      21,
-      9,
-      23,
-      9
-     ]
-    },
-    {
-     "img": "exterior/palmera",
+     "img": "exterior/agua_piscina",
      "col": 3,
-     "fila": 17,
+     "fila": 10,
      "s": [
       3,
-      17,
-      5,
-      17
+      10,
+      3,
+      10
      ]
     },
     {
-     "img": "exterior/palmera",
-     "col": 21,
-     "fila": 17,
+     "img": "exterior/agua_piscina",
+     "col": 3,
+     "fila": 11,
      "s": [
-      21,
-      17,
-      23,
-      17
+      3,
+      11,
+      3,
+      11
      ]
     },
     {
-     "img": "exterior/farola",
+     "img": "exterior/agua_piscina",
+     "col": 3,
+     "fila": 12,
+     "s": [
+      3,
+      12,
+      3,
+      12
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 3,
+     "fila": 13,
+     "s": [
+      3,
+      13,
+      3,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 3,
+     "fila": 14,
+     "s": [
+      3,
+      14,
+      3,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 8,
+     "s": [
+      4,
+      8,
+      4,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 9,
+     "s": [
+      4,
+      9,
+      4,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 10,
+     "s": [
+      4,
+      10,
+      4,
+      10
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 11,
+     "s": [
+      4,
+      11,
+      4,
+      11
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 12,
+     "s": [
+      4,
+      12,
+      4,
+      12
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 13,
+     "s": [
+      4,
+      13,
+      4,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 4,
+     "fila": 14,
+     "s": [
+      4,
+      14,
+      4,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
      "col": 5,
+     "fila": 8,
+     "s": [
+      5,
+      8,
+      5,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 9,
+     "s": [
+      5,
+      9,
+      5,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 10,
+     "s": [
+      5,
+      10,
+      5,
+      10
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 11,
+     "s": [
+      5,
+      11,
+      5,
+      11
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 12,
+     "s": [
+      5,
+      12,
+      5,
+      12
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 13,
+     "s": [
+      5,
+      13,
+      5,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 5,
+     "fila": 14,
+     "s": [
+      5,
+      14,
+      5,
+      14
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 2,
+     "fila": 15,
+     "s": [
+      2,
+      15,
+      3,
+      15
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 4,
+     "fila": 15,
+     "s": [
+      4,
+      15,
+      5,
+      15
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 19,
+     "fila": 6,
+     "s": [
+      19,
+      6,
+      20,
+      6
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 21,
+     "fila": 6,
+     "s": [
+      21,
+      6,
+      22,
+      6
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 7,
+     "s": [
+      19,
+      7,
+      19,
+      7
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 8,
+     "s": [
+      19,
+      8,
+      19,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 9,
+     "s": [
+      19,
+      9,
+      19,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 13,
+     "s": [
+      19,
+      13,
+      19,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 14,
+     "s": [
+      19,
+      14,
+      19,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 15,
+     "s": [
+      19,
+      15,
+      19,
+      15
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 7,
+     "s": [
+      20,
+      7,
+      20,
+      7
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 8,
+     "s": [
+      20,
+      8,
+      20,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 9,
+     "s": [
+      20,
+      9,
+      20,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 13,
+     "s": [
+      20,
+      13,
+      20,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 14,
+     "s": [
+      20,
+      14,
+      20,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 15,
+     "s": [
+      20,
+      15,
+      20,
+      15
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 7,
+     "s": [
+      21,
+      7,
+      21,
+      7
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 8,
+     "s": [
+      21,
+      8,
+      21,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 9,
+     "s": [
+      21,
+      9,
+      21,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 13,
+     "s": [
+      21,
+      13,
+      21,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 14,
+     "s": [
+      21,
+      14,
+      21,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 15,
+     "s": [
+      21,
+      15,
+      21,
+      15
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 7,
+     "s": [
+      22,
+      7,
+      22,
+      7
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 8,
+     "s": [
+      22,
+      8,
+      22,
+      8
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 9,
+     "s": [
+      22,
+      9,
+      22,
+      9
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 13,
+     "s": [
+      22,
+      13,
+      22,
+      13
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 14,
+     "s": [
+      22,
+      14,
+      22,
+      14
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 15,
+     "s": [
+      22,
+      15,
+      22,
+      15
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 19,
+     "fila": 16,
+     "s": [
+      19,
+      16,
+      20,
+      16
+     ]
+    },
+    {
+     "img": "exterior/borde_piscina",
+     "col": 21,
+     "fila": 16,
+     "s": [
+      21,
+      16,
+      22,
+      16
+     ]
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 10,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 19,
+     "fila": 12,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 10,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 20,
+     "fila": 12,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 10,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 21,
+     "fila": 12,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 10,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 11,
+     "suelo": true
+    },
+    {
+     "img": "exterior/agua_piscina",
+     "col": 22,
+     "fila": 12,
+     "suelo": true
+    },
+    {
+     "img": "exterior/pasarela_blanca",
+     "col": 19,
+     "fila": 12,
+     "suelo": true
+    },
+    {
+     "img": "exterior/banco_blanco",
+     "col": 2,
+     "fila": 18,
+     "s": [
+      2,
+      18,
+      3,
+      18
+     ]
+    },
+    {
+     "img": "exterior/banco_blanco",
+     "col": 22,
+     "fila": 18,
+     "s": [
+      22,
+      18,
+      23,
+      18
+     ]
+    },
+    {
+     "img": "exterior/farola_moderna",
+     "col": 4,
      "fila": 19,
      "s": [
-      5,
+      4,
       19,
       5,
       19
      ]
     },
     {
-     "img": "exterior/farola",
+     "img": "exterior/farola_moderna",
      "col": 20,
      "fila": 19,
      "s": [
       20,
       19,
-      20,
+      21,
       19
      ]
     },
@@ -20867,17 +21760,42 @@
     {
      "img": "exterior/luciernagas",
      "col": 4,
-     "fila": 3
+     "fila": 3,
+     "parpadea": true
     },
     {
      "img": "exterior/luciernagas",
      "col": 14,
-     "fila": 3
+     "fila": 3,
+     "parpadea": true
     },
     {
      "img": "exterior/luciernagas",
      "col": 10,
-     "fila": 10
+     "fila": 10,
+     "parpadea": true
+    },
+    {
+     "img": "exterior/muro_seco",
+     "col": 11,
+     "fila": 13,
+     "s": [
+      11,
+      13,
+      13,
+      13
+     ]
+    },
+    {
+     "img": "exterior/muro_seco",
+     "col": 6,
+     "fila": 9,
+     "s": [
+      6,
+      9,
+      8,
+      9
+     ]
     }
    ],
    "puertas": [

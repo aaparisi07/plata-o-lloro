@@ -1691,6 +1691,65 @@ out["mapas"]["palmeral"]={"nombre":"palmeral","exterior":True,"fondo":"huerta","
   "inicio":[2,7,"right"]}
 # <<< FASE 10
 
+# >>> PIEZAS NUEVAS (docs/aventura-pulido.md, parte C)
+# =====================================================================================================
+# Las piezas de exterior/ de las tandas 4 y 5 (README) donde antes había otras reutilizadas. Solo gráficos: la historia,
+# los NPCs, las puertas y los eventos siguen en sus casillas. Mismas normas: nada a menos de 2 casillas del borde.
+# =====================================================================================================
+# ---------- CIUDAD DE LAS ARTES: piscinas con borde y pasarela blanca, arco, bancos y farolas modernas ----------
+ca=out["mapas"]["ciudad_artes"]
+agua=lambda x,y: X("exterior/agua_piscina",x,y)
+ca["objetos"]=[X("edificios/historia/liga",6,16,11),
+  dict(X("exterior/arco_blanco",6,21,solido=False),encima=True),            # la costilla blanca, en la explanada de abajo: se pasa por debajo
+  X("exterior/palmeras_maceta",2,5), X("exterior/palmeras_maceta",20,5),
+  # piscina de la izquierda (4×7) con su borde arriba y abajo
+  *[X("exterior/borde_piscina",x,7) for x in (2,4)], *[agua(x,y) for x in range(2,6) for y in range(8,15)], *[X("exterior/borde_piscina",x,15) for x in (2,4)],
+  # piscina de la derecha (4×9) con la pasarela blanca por el medio (filas 10 a 12, pisable)
+  *[X("exterior/borde_piscina",x,6) for x in (19,21)], *[agua(x,y) for x in range(19,23) for y in (7,8,9,13,14,15)], *[X("exterior/borde_piscina",x,16) for x in (19,21)],
+  *[X("exterior/agua_piscina",x,y,suelo=True) for x in range(19,23) for y in (10,11,12)],   # el agua de debajo de la pasarela (se pinta antes)
+  X("exterior/pasarela_blanca",19,12,suelo=True),
+  X("exterior/banco_blanco",2,18), X("exterior/banco_blanco",22,18),
+  X("exterior/farola_moderna",4,19), X("exterior/farola_moderna",20,19), X("exterior/cartel",10,18,1,id="cartelLiga")]
+
+# ---------- RUTA VICTÒRIA: farolas antiguas, túneles bajo los puentes y la escalinata de bajada al cauce ----------
+rv=out["mapas"]["ruta_victoria"]; g=[list(r) for r in rv["filas"]]
+for y0 in (13,33):                       # los encuentros, solo dentro del túnel (por donde pasa la pista)
+    for y in range(y0,y0+4):
+        for x in range(4,16): g[y][x]='e' if x in (9,10) else ','
+    for y in range(y0,y0+4):
+        for x in range(8,12): g[y][x]='Ú'
+rv["filas"]=filas(g)
+farolas=[(6,4),(12,9),(6,19),(12,24),(6,30),(12,39),(6,43),(12,46)]   # la de la izquierda, una casilla más allá: no toca el túnel ni la escalinata
+rv["objetos"]=[o for o in rv["objetos"] if o["img"] not in ("exterior/farola","exterior/puente_turia")]
+rv["objetos"]+=[X("exterior/farola_antigua",x,y) for x,y in farolas]+[
+  dict(X("exterior/tunel_puente",8,16,solido=False),encima=True), dict(X("exterior/tunel_puente",8,36,solido=False),encima=True),
+  X("exterior/escalinata_parque",8,3,suelo=True)]
+rv["luces"]=[[x,y-4] for x,y in farolas]+[[9,15],[10,15],[9,35],[10,35]]
+rv["puente"]=[[8,13,11,16],[8,33,11,36]]
+
+# ---------- EL CENTRO: la plaza de la Catedral (fuente del Turia) se alarga hasta el Ayuntamiento ----------
+pcm=out["mapas"]["plaza_catedral"]
+W,H=38,23
+g=lienzo(W,H,'Q'); borde(g,{(11,H-1),(12,H-1)})
+rect(g,1,1,W-2,1,',')
+pcm["filas"]=filas(g)
+pcm["objetos"]=[o for o in pcm["objetos"] if o["img"]!="exterior/fuente"]+[
+  X("exterior/fuente_turia",17,20,2), X("exterior/naranjo_maceta",3,19),
+  X("exterior/ayuntamiento",25,8,3),
+  X("exterior/kiosco_flores",24,12), X("exterior/kiosco_prensa",32,12), X("exterior/naranjo_maceta",29,13),
+  X("exterior/carrito_horchata",24,17), X("exterior/calesa",28,18), X("exterior/guitarra",33,17),
+  *[X("exterior/bolardo_piedra",x,20) for x in (24,26,33,35)], X("exterior/valla_hierro",27,20), X("exterior/valla_hierro",30,20)]
+
+# ---------- HUERTO DE PALMERAS: muro de piedra seca y luciérnagas que parpadean ----------
+pm=out["mapas"]["palmeral"]
+pm["objetos"]=[dict(o,parpadea=True) if o["img"]=="exterior/luciernagas" else o for o in pm["objetos"]]
+pm["objetos"]+=[X("exterior/muro_seco",11,13), X("exterior/muro_seco",6,9)]
+# dos objetos del suelo que quedaban debajo de las hojas de las palmeras: al lado
+for o in rv["suelo"]:
+    if o["id"]=="rv_llimona1": o["x"],o["y"]=17,27
+    if o["id"]=="rv_llimona2": o["x"],o["y"]=14,45
+# <<< PIEZAS NUEVAS
+
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))
