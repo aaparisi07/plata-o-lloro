@@ -4,8 +4,14 @@ html, body { height: 100%; }
 body {
   margin: 0; background: radial-gradient(ellipse at top, #3a2766 0%, var(--bg) 60%); color: var(--ink);
   font: 13px/1.5 "Press Start 2P", monospace; display: flex; flex-direction: column; align-items: center;
-  overflow-x: clip; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  overflow-x: clip;
 }
+/* sin zoom ni mover la página (src/systems/sinZoom.js); las cajas de texto sí aceptan toques */
+html, body, canvas {
+  touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+input, textarea { font-size: 16px; touch-action: manipulation; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 header { width: min(100%, 980px); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: clamp(18px, 4vw, 30px); line-height: 1.05; color: var(--acc); text-shadow: 3px 3px 0 #000; }
 header p { margin: 0; font-size: 10px; opacity: .75; }
