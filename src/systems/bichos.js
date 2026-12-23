@@ -364,12 +364,25 @@ export function usarObjeto(b, id, en, ev) {
     const antes = m.ps;
     m.ps = Math.min(maxPs(m), m.ps + O.ps);
     ev.push({ t: 'cura', m, lado: m === b.f.yo.m ? 'yo' : null, n: m.ps - antes, objeto: id });
+    // el Pierogi de Breslavia: además, sube una etapa de una estadística si el que se lo come está luchando
+    if (O.sube && m === b.f.yo.m) {
+      const f = b.f.yo, st = O.sube, cur = f.etapas[st] || 0;
+      if (cur < R().etapas.max) { f.etapas[st] = cur + 1; ev.push({ t: 'msg', k: 'sube', v: { x: nombreDe(m), s: st }, lado: 'yo' }); }
+    }
   } else if (O.tipo === 'estado') {
     m.estado = null; m.sueno = 0;
     if (m === b.f.yo.m) b.f.yo.confuso = 0;
     ev.push({ t: 'limpia', m, objeto: id });
+  } else if (O.tipo === 'pp') {
+    // la Orxata: todos los PP de todos sus ataques
+    recargarPP(m);
+    ev.push({ t: 'msg', k: 'ppLlenos', v: { x: nombreDe(m) }, lado: null, objeto: id });
   }
 }
+
+// PP: ¿le falta alguno? y llenarlos todos (la Orxata)
+export const faltanPP = (m) => m.ataques.some((a) => a.pp < ataque(a.id).pp);
+export function recargarPP(m) { m.ataques.forEach((a) => { a.pp = ataque(a.id).pp; }); }
 
 export function probCaptura(b, bola) {
   const O = R().objetos[bola];
