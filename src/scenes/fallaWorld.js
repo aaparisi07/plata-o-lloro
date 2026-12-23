@@ -36,6 +36,26 @@ export const FallaWorld = {
     return st === 'mezcla' ? at('garrafas', T.garrafas) : st === 'ready' ? at('bus', T.bus) : [];
   },
 
+  // en las paellas, a quién hay que ir a ver por cada cosa que falta (y a Erika cuando ya está todo)
+  paellaTargets() {
+    const T = data.modos.minis, p = P(), out = [];
+    if (p.stage !== 'listed') return out;
+    const quien = (id, falta) => {
+      const n = data.npcs.npcs.find((x) => x.id === id && (!x.modes || x.modes.includes('paella')));
+      if (n) out.push({ id, name: n.name || charName(id), zone: n.zone, x: n.x, y: n.y, falta });
+    };
+    const falta = (k) => fmt(T.paellaFalta, { item: data.falla.juego.ingredientes[k] });
+    if (!p.got.garrofo) quien('sandra', falta('garrofo'));
+    if (!p.got.azafran) quien('irene', falta('azafran'));
+    if (!p.got.bajoqueta) quien('sonia', falta('bajoqueta'));
+    if (!p.got.pollo) {
+      if (p.claudiaAsked && !p.tofu) { const v = PROPS.find((x) => x.id === 'nevera'); out.push({ id: 'nevera', name: T.paellaNevera, zone: v.zone, x: v.x, y: v.y, falta: T.paellaTofu }); } else quien('claudia', falta('pollo'));
+    }
+    if (!p.got.conejo) quien(p.franAsked && !p.canas ? 'fu' : 'fran', falta('conejo'));
+    if (!out.length) quien('erika', T.paellaTodo);
+    return out;
+  },
+
   // cartelito con flecha encima de lo que hay que coger
   markProp() {
     this.propTag?.destroy();
