@@ -83,6 +83,7 @@ await page.evaluate(() => {
     return out;
   };
   // atajos para llegar a cada pantalla. El juego avanza a mano y sin pintar (mucho más rápido que en tiempo real)
+  window.__data.balance.sinAMs = 0; // aquí el tiempo es simulado: la A cuenta siempre
   let ahora = g.loop.time || performance.now();
   g.loop.sleep();
   window.paso = (n = 1) => { for (let i = 0; i < n; i++) { ahora += 16.667; g.headlessStep(ahora, 16.667); } };

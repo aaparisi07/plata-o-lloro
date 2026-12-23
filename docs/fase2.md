@@ -77,9 +77,9 @@ Hay que meter a Ra, Villa, Cis, Gregor, Félix, Javi, Joseja y Alex con sus ataq
   - **22:00:** Cis llega al Teu Lloc (sale del turno), Gregor aparca el i20 y Félix se asoma al Szaciro. Antes de esa hora sus sitios están vacíos o tienen un cartel ("Cis está de turno").
   - **23:30** o con 5 reclutados: aparece Javi.
 - **El reloj avanza:**
-  - +5 minutos por cada 20 casillas andadas;
-  - +30 minutos por combate ganado;
-  - +30 minutos por combate perdido, además de volver al punto de inicio.
+  - andar no gasta reloj; +5 minutos la primera charla de la noche con cada uno;
+  - +20 minutos por combate ganado;
+  - +15 minutos por combate perdido, además de volver al punto de inicio.
 - **A las 02:00** la noche se acaba con el grupo que tengas y sale el final según cuántos hayáis bajado:
 
 | Reclutados | Final | Texto |
