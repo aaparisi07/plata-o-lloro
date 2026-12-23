@@ -30,7 +30,7 @@ public/assets/: sprites/personajes32/, espaldas/, entrenadores/, ui/kit/, ui/emo
 - `systems/minigfx.js`: `loadMini(scene, grupos…)` carga los dibujos en el `preload` de cada escena, `hiRes(scene)` amplía el lienzo para que se vean nítidos, `pic`/`fitPic`/`fondo` los colocan y `Capa` hace los fondos que se repiten con parallax.
 - Tamaños, escalas, velocidades y posiciones, en `data/graficos.json` (una sección por minijuego). Los niveles del i20 (hueco, coches, obstáculos y salida) también están ahí.
 - Todo tiene que caber con la pantalla del móvil (320×378 en un iPhone 13) y con la del ordenador (320×240).
-- Los karts se siguen pudiendo abrir con la escena `Kart`, pero no salen en el menú MINIJUEGOS (fase5.md, 5.2).
+- Los karts vuelven a salir en el menú MINIJUEGOS (fase5.md, 5.2).
 
 ## Eficacias en los combates
 - El orden de los 3 ataques se baraja en cada combate (`b.order` en `systems/battle.js`).

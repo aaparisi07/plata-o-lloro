@@ -5,7 +5,7 @@
     "noche": "LA NOCHE",
     "nocheDesc": "Todo el grupo antes de las 02:00",
     "minis": "MINIJUEGOS",
-    "minisDesc": "Truc, futbolín, i20, maratón…",
+    "minisDesc": "Truc, futbolín, kart, i20…",
     "ayuda": "A: elegir   B: atrás"
   },
   "minis": {
@@ -21,6 +21,7 @@
       { "id": "rondas", "name": "Las Rondas", "record": "ganadas", "unit": "{n} ganadas" },
       { "id": "paella", "name": "Paellas", "record": "max", "unit": "{n} puntos" },
       { "id": "bus", "name": "Bus fallero", "record": "max", "unit": "{n} puntos" },
+      { "id": "kart", "name": "Mario Kart", "record": "kart", "unit": "{t} · {p}º" },
       { "id": "i20", "name": "Aparcar i20", "record": "max", "unit": "{n} puntos" },
       { "id": "maraton", "name": "Media maratón", "record": "min", "unit": "{t}" },
       { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} aciertos" }

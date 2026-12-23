@@ -195,7 +195,7 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 
 El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 media maratón y Pasapalabra. El detalle de cada uno está en `docs/fase5.md`.
 
-- **Carrera de karts: quitada** del menú y de los récords porque era muy difícil esquivar los obstáculos. La escena (`KartScene`) se queda solo para el karting de Asturias del modo HISTORIA. Si había un récord de karts guardado, se ignora.
+- **Carrera de karts:** se quitó del menú porque era muy difícil esquivar los obstáculos y ha vuelto con los gráficos nuevos. Récord: mejor tiempo y mejor puesto.
 - **Media maratón:** dura unos 60-70 s jugando bien (antes 2-3 minutos).
 
 ---
