@@ -15,6 +15,7 @@ let pressA = false, pressB = false, pressDir = null;
 let holdA = false; // A mantenido (llenar las garrafas, acelerar en el kart)
 let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
+let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
 export const input = {
   held,
@@ -24,9 +25,10 @@ export const input = {
   get holdA() { return holdA; },
   get holdB() { return holdB; },
   get aTap() { return tapA; },
+  get dragY() { return dragY; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
-  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; },
+  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; dragY = 0; },
   // gasta la pulsación de este fotograma para que no la reciba otra escena
   consume() { pressA = false; pressB = false; pressDir = null; tapA = false; },
 };
@@ -105,8 +107,17 @@ export function setupInput(gameEl) {
   // (solo el dedo que tocó la pantalla suelta la A: levantar el dedo de la cruceta no la suelta)
   const screenIds = new Set();
   const aBtn = document.querySelector('.ab [data-k=a]');
-  gameEl.addEventListener('pointerdown', (e) => { screenIds.add(e.pointerId); pressA = true; holdA = true; tapA = true; initAudio(); });
+  // y arrastrar el dedo por la pantalla se apunta en dragY (fracción del alto de la pantalla)
+  const lastY = new Map();
+  gameEl.addEventListener('pointerdown', (e) => { screenIds.add(e.pointerId); lastY.set(e.pointerId, e.clientY); pressA = true; holdA = true; tapA = true; initAudio(); });
+  addEventListener('pointermove', (e) => {
+    if (!lastY.has(e.pointerId)) return;
+    const h = gameEl.getBoundingClientRect().height || 1;
+    dragY += (e.clientY - lastY.get(e.pointerId)) / h;
+    lastY.set(e.pointerId, e.clientY);
+  });
   const screenUp = (e) => {
+    lastY.delete(e.pointerId);
     if (!screenIds.delete(e.pointerId)) return;
     if (!aBtn?.classList.contains('on')) holdA = false;
   };
