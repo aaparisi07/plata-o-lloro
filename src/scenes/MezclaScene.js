@@ -116,6 +116,7 @@ export default class MezclaScene extends Phaser.Scene {
     addText(this, W / 2, H / 2 - 8, fmt(J.vasos, { n: vasos }), COLORS.acc).setOrigin(0.5, 0);
     this.done = true;
     input.consume();
+    input.final();
   }
 
   finish() {

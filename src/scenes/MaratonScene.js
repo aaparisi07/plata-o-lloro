@@ -189,6 +189,7 @@ export default class MaratonScene extends Phaser.Scene {
 
   finish() {
     this.phase = 'end';
+    input.final();
     const T = this.T, M = data.minijuegos.maraton;
     const pen = this.dropped ? 180 : 0;
     const secs = Math.round(this.t * T.factorMarca + pen);

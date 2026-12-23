@@ -238,6 +238,7 @@ export default class I20Scene extends Phaser.Scene {
       sfx.fanfare();
     } else sfx.bump();
     this.scores.push(pts);
+    input.final();
     this.showCard([ok ? `GREGOR: ${I.perfecto}` : why, fmt(T.puntosNivel, { n: this.level + 1, p: pts })], () => {
       this.level++;
       if (this.level < 3) { this.startLevel(); return; }

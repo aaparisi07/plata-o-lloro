@@ -380,9 +380,10 @@ export default class RondasScene extends Phaser.Scene {
         emit('rondas_out', { ids: { out: g.chars[s], ...(mocker ? { mocker } : {}) } });
       });
       if (this.phase === 'sim') {
-        if (g.over) { this.phase = 'end'; sfx.fanfare(); }
+        if (g.over) { this.phase = 'end'; input.final(); sfx.fanfare(); }
       } else {
         this.phase = 'summary';
+        input.quieta();
         sfx.page();
       }
     }
@@ -467,7 +468,7 @@ export default class RondasScene extends Phaser.Scene {
       if (!input.a) return;
       sfx.confirm();
       this.bubbles.clear();
-      if (g.over) { this.phase = 'end'; sfx.fanfare(); this.redraw(); return; }
+      if (g.over) { this.phase = 'end'; input.final(); sfx.fanfare(); this.redraw(); return; }
       nextDeal(g);
       // si te han eliminado, el resto de la partida se juega solo
       this.phase = isAlive(g, 0) ? 'play' : 'sim';

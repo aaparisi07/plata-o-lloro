@@ -146,6 +146,7 @@ export default class MiniHostScene extends Phaser.Scene {
   }
 
   showResult() {
+    input.final();
     const T = data.modos.minis;
     const r = this.result;
     const g = this.def();

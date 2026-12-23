@@ -242,6 +242,7 @@ export default class FutbolinScene extends Phaser.Scene {
   finish() {
     const g = this.g;
     this.phase = 'end';
+    input.final();
     const [a, b] = g.goals;
     const L = this.fb.lines;
     if (g.winner === 0) sfx.fanfare(); else jingle('jingle_derrota');

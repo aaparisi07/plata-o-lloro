@@ -250,6 +250,7 @@ export default class PasapalabraScene extends Phaser.Scene {
 
   end(timeUp) {
     this.phase = 'end';
+    input.final();
     this.placeInput();
     this.el.blur();
     const n = this.rosco.filter((q) => q.estado === 'acierto').length;

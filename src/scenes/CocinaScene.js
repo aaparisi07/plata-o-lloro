@@ -232,6 +232,7 @@ export default class CocinaScene extends Phaser.Scene {
     if (this.socResult === 'ok') fitPic(this, W - 44, Math.round(H / 2) + 24, 'paella/socarrat', 40, 30).setDepth(12);
     if (this.tier === 'concurso') sfx.fanfare(); else sfx.page();
     input.consume();
+    input.final();
   }
 
   // un leño que cae al fuego

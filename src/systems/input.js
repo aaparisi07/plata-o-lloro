@@ -31,6 +31,8 @@ export const input = {
   get a() { return pressA && performance.now() >= sinA; },
   // al cambiar de pantalla o de menú, la A no cuenta un momento: machacándola no se elige lo que aún no has visto
   quieta(ms = data.balance.sinAMs) { sinA = Math.max(sinA, performance.now() + ms); },
+  // en las pantallas finales, un segundo entero
+  final() { this.quieta(data.balance.finalAMs); },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },

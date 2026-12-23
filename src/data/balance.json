@@ -26,6 +26,8 @@
   "andar": {"casillaMs": 114, "primerPaso": 1.35, "girarMs": 90, "fronteraMs": 450},
   "_sinAMs": "lo que se ignora la A al cambiar de pantalla o de menú",
   "sinAMs": 400,
+  "_finalAMs": "lo que se ignora la A al salir una pantalla final (resultado, resumen): el que venía machacándola la ve",
+  "finalAMs": 1000,
   "_final": "el resumen del final sale poco a poco: ms entre línea y línea, y lo que se espera al acabar antes de poder cerrarlo",
   "final": {"lineaMs": 450, "leerMs": 1500},
   "_reloj": "Andar no gasta reloj. hablarMinutos: la primera charla de la noche con cada uno. winMinutes/loseMinutes: cada combate. Ajustado con npm run sim para que un jugador normal baje a los 9 antes de las 02:00, pero justo.",
@@ -55,7 +57,7 @@
     "trayectoSegundos": 14,
     "promesaMs": 1500,
     "canasStepMs": 170,
-    "espuma": {"correrDesde": 4, "correr": 12, "giro": 22, "choque": 35, "calma": 4, "quieto": 5}
+    "espuma": {"correrDesde": 6, "correr": 6, "giro": 18, "choque": 20, "calma": 5, "quieto": 12}
   },
   "estanco": {
     "_info": "Efectos de los productos del estanco (docs/fase5.md, sección 4.1). Curas en fracción de la Paciencia máxima. tabacoCerca/mecheroCerca: casillas de distancia.",
