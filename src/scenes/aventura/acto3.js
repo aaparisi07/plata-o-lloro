@@ -37,7 +37,11 @@ export const acto3 = {
     // objetos que se quitan con un flag (la cuerda de la caseta de Gregor)
     this.children.list.forEach((im) => {
       const o = (d.objetos || []).find((q) => q.cerrojo && im.texture?.key === q.img && Math.abs(im.y - (q.fila + 1) * T) < 1);
-      if (o) { im.cerrojoFlag = o.cerrojo; im.setVisible(!flag(o.cerrojo)); }
+      if (o) {
+        im.cerrojoFlag = o.cerrojo;
+        im.onTex = o.on || null; // con 'on' cambia de dibujo (las puertas del club de Villa); si no, desaparece (la cuerda)
+        if (flag(o.cerrojo)) { if (o.on) im.setTexture(o.on); else im.setVisible(false); }
+      }
     });
     // las barcas de los reclutas del lago
     for (const a of this.actors) {

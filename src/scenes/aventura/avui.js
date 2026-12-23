@@ -62,7 +62,7 @@ export function preloadAventura(scene) {
   for (const id of [...BARCAS, ...HOJAS2]) once(`av2_${id}`, () => L.spritesheet(`av2_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const id of PESCA) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const c of Object.values(AV.reglas.clave)) if (c.icono && !c.icono.startsWith('av_')) once(c.icono, () => L.image(c.icono, `${c.icono}.png`));
-  for (const k of ['gregor_pasarela_h', 'gregor_palanca_arriba', 'gregor_palanca_abajo', 'gregor_burbujas', 'gregor_bota', 'gregor_lata', 'gregor_llave', 'gregor_cruce']) once(`interiores/${k}`, () => L.image(`interiores/${k}`, `interiores/${k}.png`));
+  for (const k of ['gregor_pasarela_h', 'gregor_palanca_arriba', 'gregor_palanca_abajo', 'gregor_burbujas', 'gregor_bota', 'gregor_lata', 'gregor_llave', 'gregor_cruce', 'villa_suelo_cian', 'villa_suelo_morado', 'villa_puerta_abierta']) once(`interiores/${k}`, () => L.image(`interiores/${k}`, `interiores/${k}.png`));
   once('exterior/barca_remos', () => L.image('exterior/barca_remos', 'exterior/barca_remos.png'));
   // lo que se pinta encima de algunas casillas (alfombras del gimnasio de Félix...)
   for (const c of Object.values(AV.mapas.leyenda)) if (c.sobre) once(c.sobre, () => L.image(c.sobre, `${c.sobre}.png`));

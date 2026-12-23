@@ -86,6 +86,26 @@ export function stopMusic(olvidar = true) {
 
 export const musicKey = () => cur?.key || wanted || null;
 
+// posición del tema que suena, en ms del tema (para el ritmo de Villa): con Web Audio, del reloj del audio, menos
+// el retraso de salida (lo que tarda en oírse). null si no suena nada (el juego usa entonces su propio reloj).
+export function musicPos() {
+  const s = cur?.snd;
+  if (!s || !s.isPlaying || jingleOn || typeof s.getCurrentTime !== 'function') return null;
+  const ctx = game.sound.context;
+  const lat = (ctx?.outputLatency || ctx?.baseLatency || 0) * 1000 * (s.totalRate || 1);
+  const dur = (s.duration || 0) * 1000;
+  let ms = s.seek * 1000 - lat;
+  if (dur > 0) ms = ((ms % dur) + dur) % dur;
+  return ms;
+}
+// velocidad del tema (las puertas del club van cada vez más rápidas)
+export function musicRate(r) {
+  const s = cur?.snd;
+  if (r == null) return s ? s.rate || 1 : 1;
+  if (s) s.setRate(r);
+  return r;
+}
+
 // un jingle: para el tema, suena una vez y el tema vuelve donde estaba
 export function avJingle(key) {
   if (!has(key)) return false;

@@ -1,3 +1,4 @@
+import { capProgreso } from '../../systems/historia.js';
 import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
@@ -33,6 +34,8 @@ export default class AvBattleScene extends Phaser.Scene {
     let rival = o.rival;
     if (this.E) {
       let eq = this.E.equipo.slice();
+      // equipo distinto si ya jugaste un capítulo del modo historia (el rapero de Villa y Asturias)
+      if (this.E.equipo_si && capProgreso(this.E.equipo_si.capitulo)?.done) eq = this.E.equipo_si.equipo.slice();
       const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
       if (this.E.segun_inicial) {
         const suyo = flag('fredyEligio') ? av.flags.fredyEligio : AV.entrenadores.ventaja[av.equipo[0]?.id] || 'brasilla';

@@ -256,7 +256,7 @@ export class AvOpcionesScene extends Phaser.Scene {
     const O = U.opciones;
     this.add.rectangle(0, 0, W, H, 0x1a1230).setOrigin(0);
     addText(this, 8, 6, O.titulo, '#ffcf3f');
-    this.filas = ['facil', 'texto', 'musica', 'efectos', 'exportar', 'importar', 'volver'];
+    this.filas = ['facil', 'texto', 'ritmo', 'musica', 'efectos', 'exportar', 'importar', 'volver'];
     this.objs = [];
     this.g = this.add.graphics();
     this.ayuda = kbox(this, 4, H - 70, W - 8, 48);
@@ -268,6 +268,7 @@ export class AvOpcionesScene extends Phaser.Scene {
     const O = U.opciones;
     if (k === 'facil') return av.facil ? O.si : O.no;
     if (k === 'texto') return O.velocidades[av.opciones?.texto || 'rapida'];
+    if (k === 'ritmo') return av.opciones?.ritmoAmplio ? O.si : O.no;
     return null;
   }
   draw() {
@@ -293,7 +294,7 @@ export class AvOpcionesScene extends Phaser.Scene {
       }
     });
     const k = this.filas[this.sel];
-    const ay = { facil: O.ayudaFacil, texto: O.ayudaTexto, musica: O.ayudaVolumen, efectos: O.ayudaVolumen, exportar: O.ayudaPartida, importar: O.ayudaPartida }[k] || '';
+    const ay = { facil: O.ayudaFacil, texto: O.ayudaTexto, ritmo: O.ayudaRitmo, musica: O.ayudaVolumen, efectos: O.ayudaVolumen, exportar: O.ayudaPartida, importar: O.ayudaPartida }[k] || '';
     this.ayudaT.setText(ay);
   }
   cambia(dir) {
@@ -305,7 +306,8 @@ export class AvOpcionesScene extends Phaser.Scene {
       av.opciones ||= {};
       av.opciones.texto = v[(i + dir + 3) % 3];
       guardar();
-    } else if (k === 'musica' || k === 'efectos') setVolume(k, vol[k] + dir * 0.1);
+    } else if (k === 'ritmo') { av.opciones ||= {}; av.opciones.ritmoAmplio = !av.opciones.ritmoAmplio; guardar(); }
+    else if (k === 'musica' || k === 'efectos') setVolume(k, vol[k] + dir * 0.1);
     else return;
     sfx.cursor();
     this.draw();
