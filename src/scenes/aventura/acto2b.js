@@ -191,7 +191,6 @@ export const acto2b = {
   // el mostrador del aeropuerto: Asturias lleva al capítulo de los viajes; los demás, próximamente
   async mostrador() {
     const A = U.aero, D = A.destinos;
-    this.retrato('madre');
     const ids = Object.keys(D);
     const r = await say(this, A.hola, {}, [...ids.map((k) => D[k].nombre), A.nada]);
     const id = ids[r];

@@ -38,7 +38,7 @@
     "xiquet": {
       "nombre": "Pau",
       "clase": "Chaval del parque",
-      "sprite": "ruta_xiquet",
+      "sprite": "clase_chaval",
       "equipo": [
         [
           "colomet",
@@ -51,7 +51,7 @@
     "iaia": {
       "nombre": "Amparo",
       "clase": "Abuela de la plaza",
-      "sprite": "ruta_iaia",
+      "sprite": "clase_abuela",
       "equipo": [
         [
           "gatet",
@@ -198,7 +198,7 @@
     "xiquet_r2": {
       "nombre": "Jaume",
       "clase": "Chaval del parque",
-      "sprite": "ruta_xiquet",
+      "sprite": "clase_chaval",
       "equipo": [
         [
           "colomet",
@@ -441,7 +441,7 @@
     "pescador_r4": {
       "nombre": "Ximo",
       "clase": "Pescador",
-      "sprite": "ruta_pescador",
+      "sprite": "clase_pescador",
       "equipo": [
         [
           "granoteta",
@@ -459,7 +459,7 @@
     "labradora_r4": {
       "nombre": "Pepa",
       "clase": "Labradora",
-      "sprite": "ruta_labradora",
+      "sprite": "clase_labradora",
       "equipo": [
         [
           "taronjeta",
@@ -495,7 +495,7 @@
     "labradora_juan": {
       "nombre": "Amparo",
       "clase": "Labradora",
-      "sprite": "ruta_labradora",
+      "sprite": "clase_labradora",
       "equipo": [
         [
           "carxofeta",
@@ -581,7 +581,7 @@
     "abuela_r5": {
       "nombre": "Pepica",
       "clase": "Abuela de la plaza",
-      "sprite": "ruta_iaia",
+      "sprite": "clase_abuela",
       "equipo": [
         [
           "fartonet",
@@ -613,7 +613,7 @@
     "futbolista_r5a": {
       "nombre": "Iker",
       "clase": "Futbolista",
-      "sprite": "ruta_futbolista",
+      "sprite": "clase_futbolista",
       "equipo": [
         [
           "pilotet",
@@ -627,7 +627,7 @@
     "futbolista_r5b": {
       "nombre": "Rubén",
       "clase": "Futbolista",
-      "sprite": "ruta_futbolista",
+      "sprite": "clase_futbolista",
       "equipo": [
         [
           "pilotet",
@@ -689,7 +689,7 @@
     "benjamin_delantero": {
       "nombre": "Hugo",
       "clase": "Benjamín delantero",
-      "sprite": "ruta_benjamin_delantero",
+      "sprite": "clase_benjamin_delantero",
       "equipo": [
         [
           "pilotet",
@@ -704,7 +704,7 @@
     "benjamin_defensa": {
       "nombre": "Leo",
       "clase": "Benjamín defensa",
-      "sprite": "ruta_benjamin_defensa",
+      "sprite": "clase_benjamin_defensa",
       "equipo": [
         [
           "pilotet",
@@ -723,7 +723,7 @@
     "benjamin_portero": {
       "nombre": "Dani",
       "clase": "Benjamín portero",
-      "sprite": "ruta_benjamin_portero",
+      "sprite": "clase_benjamin_portero",
       "equipo": [
         [
           "panerolassa",
@@ -785,7 +785,7 @@
     "padre_r6": {
       "nombre": "Jordi",
       "clase": "Padre con carrito",
-      "sprite": "ruta_padre_carrito",
+      "sprite": "clase_padre_carrito",
       "equipo": [
         [
           "rateta",
@@ -895,7 +895,7 @@
     "padre_torre": {
       "nombre": "Marc",
       "clase": "Padre con carrito",
-      "sprite": "ruta_padre_carrito",
+      "sprite": "clase_padre_carrito",
       "equipo": [
         [
           "rateta",
@@ -914,7 +914,7 @@
     "madre_torre": {
       "nombre": "Lucía",
       "clase": "Madre del parque",
-      "sprite": "ruta_madre_parque",
+      "sprite": "clase_madre_parque",
       "equipo": [
         [
           "fartonet",
@@ -1004,7 +1004,7 @@
     "pescador_r7a": {
       "nombre": "Quique",
       "clase": "Pescador",
-      "sprite": "ruta_pescador",
+      "sprite": "clase_pescador",
       "equipo": [
         [
           "sardineta",
@@ -1022,7 +1022,7 @@
     "pescador_r7b": {
       "nombre": "Batiste",
       "clase": "Pescador",
-      "sprite": "ruta_pescador",
+      "sprite": "clase_pescador",
       "equipo": [
         [
           "granota",
@@ -1036,7 +1036,7 @@
     "pescadora_r7": {
       "nombre": "Amparo",
       "clase": "Pescadora",
-      "sprite": "ruta_pescadora",
+      "sprite": "clase_pescadora",
       "equipo": [
         [
           "tortugueta",
@@ -1153,7 +1153,7 @@
     "pescador_gregor": {
       "nombre": "Toni",
       "clase": "Pescador",
-      "sprite": "ruta_pescador",
+      "sprite": "clase_pescador",
       "equipo": [
         [
           "sardineta",
@@ -1172,7 +1172,7 @@
     "pescador_bota": {
       "nombre": "Paco",
       "clase": "Pescador de bota",
-      "sprite": "ruta_pescador_bota",
+      "sprite": "clase_pescador_bota",
       "equipo": [
         [
           "polpet",
@@ -1187,7 +1187,7 @@
     "pescadora_gregor": {
       "nombre": "Rosa",
       "clase": "Pescadora",
-      "sprite": "ruta_pescadora",
+      "sprite": "clase_pescadora",
       "equipo": [
         [
           "meduseta",
@@ -1259,7 +1259,7 @@
     "turista_cullera_a": {
       "nombre": "Hans",
       "clase": "Turista",
-      "sprite": "ruta_turista",
+      "sprite": "clase_turista",
       "equipo": [
         [
           "sombrilleta",
@@ -1278,7 +1278,7 @@
     "turista_cullera_b": {
       "nombre": "Lotte",
       "clase": "Turista",
-      "sprite": "ruta_turista",
+      "sprite": "clase_turista",
       "equipo": [
         [
           "gambeta",
@@ -1297,7 +1297,7 @@
     "socorrista_cullera": {
       "nombre": "Nacho",
       "clase": "Socorrista",
-      "sprite": "ruta_socorrista",
+      "sprite": "clase_socorrista",
       "equipo": [
         [
           "polpet",
@@ -1316,7 +1316,7 @@
     "runner_r8a": {
       "nombre": "Rubén",
       "clase": "Runner",
-      "sprite": "ruta_runner",
+      "sprite": "clase_runner",
       "equipo": [
         [
           "pilotas",
@@ -1330,7 +1330,7 @@
     "runner_r8b": {
       "nombre": "Lucía",
       "clase": "Runner",
-      "sprite": "ruta_runner",
+      "sprite": "clase_runner",
       "equipo": [
         [
           "mosquitigre",
@@ -1348,7 +1348,7 @@
     "musico_r8a": {
       "nombre": "Pep",
       "clase": "Músico de banda",
-      "sprite": "ruta_musico",
+      "sprite": "clase_musico",
       "equipo": [
         [
           "xirimiteta",
@@ -1366,7 +1366,7 @@
     "musico_r8b": {
       "nombre": "Xelo",
       "clase": "Músico de banda",
-      "sprite": "ruta_musico",
+      "sprite": "clase_musico",
       "equipo": [
         [
           "dolcainot",
@@ -1380,7 +1380,7 @@
     "estudiante_r8": {
       "nombre": "Marina",
       "clase": "Estudiante",
-      "sprite": "ruta_estudiant",
+      "sprite": "clase_estudiante",
       "equipo": [
         [
           "altaveuet",
@@ -1398,7 +1398,7 @@
     "turista_r8": {
       "nombre": "Jean",
       "clase": "Turista",
-      "sprite": "ruta_turista",
+      "sprite": "clase_turista",
       "equipo": [
         [
           "sombrilleta",
@@ -1435,7 +1435,7 @@
     "dj_villa": {
       "nombre": "DJ Nando",
       "clase": "DJ",
-      "sprite": "ruta_dj",
+      "sprite": "clase_dj",
       "equipo": [
         [
           "altaveuet",
@@ -1450,7 +1450,7 @@
     "rapero_villa": {
       "nombre": "MC Quique",
       "clase": "Rapero",
-      "sprite": "ruta_rapero",
+      "sprite": "clase_rapero",
       "equipo": [
         [
           "tabalet",
@@ -1534,7 +1534,7 @@
     "fallero_alvarito": {
       "nombre": "Vicent",
       "clase": "Fallero de la directiva",
-      "sprite": "ruta_fallero_directiva",
+      "sprite": "clase_fallero_directiva",
       "equipo": [
         [
           "bunyolas",
@@ -1553,7 +1553,7 @@
     "fallera_alvarito": {
       "nombre": "Amparo",
       "clase": "Fallera mayor",
-      "sprite": "ruta_fallera_mayor",
+      "sprite": "clase_fallera_mayor",
       "equipo": [
         [
           "fumarola",
