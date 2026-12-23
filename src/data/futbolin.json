@@ -2,10 +2,10 @@
   "_info": "Futbolín 2 contra 2 en tiempo real en la carpa, con Borja (docs/minijuegos.md). Mesa vista desde arriba; tú mueves todas tus barras a la vez arriba/abajo y A golpea. Todo en píxeles de la mesa y milisegundos. Lo usan src/systems/futbolin.js y npm run sim:futbolin.",
   "golesParaGanar": 4,
   "mesa": {
-    "_info": "w x h de la mesa; porteria = alto de la boca de gol",
-    "w": 288,
-    "h": 140,
-    "porteria": 46
+    "_info": "w x h del campo verde de minis/futbolin/mesa.png; porteria = alto de la boca de gol (el hueco negro)",
+    "w": 274,
+    "h": 125,
+    "porteria": 38
   },
   "barras": [
     {
@@ -19,18 +19,18 @@
       "rol": "def",
       "x": 0.19,
       "munecos": 2,
-      "separacion": 56
+      "separacion": 50
     },
     {
       "rol": "fwd",
       "x": 0.63,
       "munecos": 3,
-      "separacion": 44
+      "separacion": 39
     }
   ],
   "muneco": {
     "ancho": 6,
-    "alto": 12
+    "alto": 11
   },
   "pelota": {
     "radio": 3

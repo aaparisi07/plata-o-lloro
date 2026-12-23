@@ -7,6 +7,7 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { Bubbles } from '../systems/bubbles.js';
+import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalBanter } from '../systems/futbolin.js';
 
 // Futbolín 2 contra 2 en tiempo real, en la carpa con Borja (lógica en systems/futbolin.js, números en
@@ -14,8 +15,7 @@ import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalB
 // Cruceta arriba/abajo o arrastrar el dedo por la pantalla (input.dragY): todas tus barras a la vez. A (o tocar): golpe.
 // Al acabar llama a onEnd({ win, score: [a, b] }).
 
-const COL = [0xd94b4b, 0x3d6fd6]; // camisetas: los tuyos rojos, ellos azules
-const COL_DARK = [0x7a2020, 0x1d3a80];
+const SKIN = ['rojo', 'azul']; // los tuyos rojos, ellos azules
 const BOX_H = 50;
 
 export default class FutbolinScene extends Phaser.Scene {
@@ -30,41 +30,40 @@ export default class FutbolinScene extends Phaser.Scene {
     this.phase = 'intro'; // intro | play | end
   }
 
+  preload() { loadMini(this, 'futbolin'); }
+
   create() {
     const fb = this.fb, M = fb.mesa, g = this.g;
     this.cameras.main.setBackgroundColor('#2a1d3a');
+    hiRes(this);
+    this.G = data.graficos.futbolin;
     // la mesa centrada en el hueco entre el marcador y la caja de abajo (el alto de la pantalla cambia)
     this.TX = Math.floor((W - M.w) / 2);
-    this.TY = Math.max(20, Math.floor((H - BOX_H - M.h) / 2));
+    this.TY = Math.max(44, Math.floor((H - BOX_H - M.h) / 2) + 6);
     const { TX, TY } = this;
-    const bg = this.add.graphics();
-    bg.fillStyle(0x5a3a22).fillRect(TX - 8, TY - 8, M.w + 16, M.h + 16); // madera
-    bg.fillStyle(0x14101e).fillRect(TX - 2, TY - 2, M.w + 4, M.h + 4);
-    bg.fillStyle(0x2f7d3a).fillRect(TX, TY, M.w, M.h);
-    for (let i = 0; i < 8; i += 2) bg.fillStyle(0x2a7034).fillRect(TX + (i * M.w) / 8, TY, M.w / 8, M.h); // franjas
-    bg.fillStyle(0xf4ead5).fillRect(TX + M.w / 2, TY, 1, M.h);
-    bg.lineStyle(1, 0xf4ead5).strokeCircle(TX + M.w / 2, TY + M.h / 2, 16);
-    bg.strokeRect(TX, TY + M.h / 2 - M.porteria / 2 - 10, 18, M.porteria + 20).strokeRect(TX + M.w - 18, TY + M.h / 2 - M.porteria / 2 - 10, 18, M.porteria + 20);
-    // porterías: el hueco oscuro detrás de la línea
-    bg.fillStyle(0x14101e).fillRect(TX - 8, TY + M.h / 2 - M.porteria / 2, 8, M.porteria).fillRect(TX + M.w, TY + M.h / 2 - M.porteria / 2, 8, M.porteria);
-    bg.fillStyle(0xf4ead5).fillRect(TX - 8, TY + M.h / 2 - M.porteria / 2 - 1, 8, 1).fillRect(TX - 8, TY + M.h / 2 + M.porteria / 2, 8, 1)
-      .fillRect(TX + M.w, TY + M.h / 2 - M.porteria / 2 - 1, 8, 1).fillRect(TX + M.w, TY + M.h / 2 + M.porteria / 2, 8, 1);
-
-    this.gfx = this.add.graphics(); // barras, muñecos y pelota, cada fotograma
+    pic(this, TX - this.G.campo[0], TY - this.G.campo[1], 'futbolin/mesa').setOrigin(0, 0);
+    this.buildRods();
     // cabezas: la cara del que lleva la barra (su muñeco del mapa, recortado a la cabeza)
     this.heads = g.rods.map((rod) => Array.from({ length: rod.n }, () => this.head(ownerOf(g, rod.team, rod.rol), rod.team)));
-    this.ballG = this.add.graphics().setDepth(5);
+    this.ballShadow = this.add.ellipse(0, 0, 8, 5, 0x000000, 0.35).setDepth(4.4);
+    this.ballImg = pic(this, 0, 0, 'futbolin/pelota', 1.15).setDepth(5);
 
-    // marcador arriba, pegado a la mesa si hay sitio
-    this.score = addText(this, W / 2, Math.max(4, TY - 34), '', COLORS.acc).setOrigin(0.5, 0);
+    // el marcador de bolitas, con el equipo y los goles a cada lado; debajo, quién juega (si hay sitio)
+    const S = this.G.marcador.escala;
+    const high = TY >= 90;
+    this.scoreY = high ? TY - 74 : 2;
+    this.buildScore(S);
     const [mine, theirs] = g.teams;
     const nm = (t) => `${charName(t.fwd)} y ${charName(t.gk)}`;
-    addText(this, TX - 6, TY - 20, nm(mine), '#ff8a8a', 8).setOrigin(0, 0).setVisible(TY >= 30);
-    addText(this, TX + M.w + 6, TY - 20, nm(theirs), '#9bb8ff', 8).setOrigin(1, 0).setVisible(TY >= 30);
+    this.scoreT = [0, 1].map((t) => addText(this, t ? W - 6 : 6, this.scoreY + 4, '', t ? '#9bb8ff' : '#ff8a8a').setOrigin(t, 0).setDepth(8));
+    if (high) {
+      addText(this, 6, this.scoreY + 40, nm(mine), '#ff8a8a', 8).setDepth(8);
+      addText(this, W - 6, this.scoreY + 40, nm(theirs), '#9bb8ff', 8).setOrigin(1, 0).setDepth(8);
+    }
 
-    this.box = drawBox(this.add.graphics(), 2, H - BOX_H, W - 4, BOX_H - 2);
-    this.lines = addText(this, 10, H - BOX_H + 8, '').setWordWrapWidth(W - 20, true);
-    this.arrow = addText(this, W - 20, H - 14, '▼', COLORS.acc).setVisible(false);
+    this.box = drawBox(this.add.graphics().setDepth(9), 2, H - BOX_H, W - 4, BOX_H - 2);
+    this.lines = addText(this, 10, H - BOX_H + 8, '').setDepth(9).setWordWrapWidth(W - 20, true);
+    this.arrow = addText(this, W - 20, H - 14, '▼', COLORS.acc).setDepth(9).setVisible(false);
 
     // los piques de gol, en globo pequeño encima de la caja, con la colita a la cabeza de quien habla
     this.bubbles = new Bubbles(this, {
@@ -83,6 +82,41 @@ export default class FutbolinScene extends Phaser.Scene {
     this.show([fmt(this.U.matchup, { a: charName(mine.fwd), b: charName(mine.gk), c: charName(theirs.fwd), d: charName(theirs.gk) }) + ' ' + fmt(this.U.to, { n: fb.golesParaGanar }), this.U.help]);
   }
 
+  // barras (varilla y mango de barra.png) y muñecos: por cada barra, sus imágenes
+  buildRods() {
+    const { G, g } = this, B = G.barra, M = this.fb.mesa;
+    const tex = this.textures.get(mk('futbolin/barra'));
+    ['mango', 'varilla'].forEach((k) => { if (!tex.has(k)) tex.add(k, 0, ...B[k]); });
+    this.rodG = g.rods.map((rod) => {
+      const x = this.TX + rod.x;
+      const len = M.h + 2 * G.campo[1] + 4;
+      this.add.rectangle(x + 3, this.TY + M.h / 2, 3, M.h, 0x000000, 0.18).setDepth(1); // sombra en el césped
+      const bar = this.add.image(x, this.TY + M.h / 2, mk('futbolin/barra'), 'varilla').setDisplaySize(B.varilla[2] * B.escala, len).setDepth(2);
+      // el mango, fuera de la madera y del lado de cada equipo
+      const grip = this.add.image(x, 0, mk('futbolin/barra'), 'mango').setScale(B.escala).setOrigin(0.5, 1).setFlipY(rod.team === 0).setDepth(2);
+      if (rod.team === 0) grip.setOrigin(0.5, 0);
+      const men = Array.from({ length: rod.n }, () => pic(this, x, 0, `futbolin/${SKIN[rod.team]}`, G.muneco.escala).setFlipX(rod.team === 1).setDepth(3));
+      return { bar, grip, men };
+    });
+  }
+
+  // marcador.png sin sus bolitas de muestra: se tapan con la varilla y se ponen las de los goles
+  buildScore(S) {
+    const m = this.G.marcador;
+    const tex = this.textures.get(mk('futbolin/marcador'));
+    ['rojo', 'azul', 'rail'].forEach((k) => { if (!tex.has(k)) tex.add(k, 0, ...m[k]); });
+    const w = tex.getSourceImage().width * S;
+    const x0 = Math.round((W - w) / 2), y0 = this.scoreY;
+    pic(this, x0, y0, 'futbolin/marcador', S).setOrigin(0, 0).setDepth(7);
+    const [hx, hy, hw, hh] = m.hueco;
+    this.add.image(x0 + hx * S, y0 + hy * S, mk('futbolin/marcador'), 'rail').setOrigin(0, 0).setDisplaySize(hw * S, hh * S).setDepth(7);
+    this.beads = [0, 1].map((t) => Array.from({ length: this.fb.golesParaGanar }, (_, i) => {
+      const bw = m.rojo[2];
+      const bx = t === 0 ? hx + i * bw : hx + hw - (i + 1) * bw;
+      return this.add.image(x0 + bx * S, y0 + m.rojo[1] * S, mk('futbolin/marcador'), t ? 'azul' : 'rojo').setOrigin(0, 0).setScale(S).setDepth(8).setVisible(false);
+    }));
+  }
+
   // cabeza de un personaje vista desde arriba: su muñeco del mapa de frente, recortado
   head(id, team) {
     const key = `${id}_mapa`;
@@ -90,7 +124,7 @@ export default class FutbolinScene extends Phaser.Scene {
     const s = this.add.sprite(0, 0, key, standFrame('down')).setDepth(4);
     const fr = s.frame;
     s.setCrop(0, 0, fr.width, Math.round(fr.height * (fr.height > 32 ? 0.32 : 0.55)));
-    s.setScale(10 / Math.max(10, fr.width * 0.55));
+    s.setScale(this.G.muneco.anchoCara / Math.max(10, fr.width * 0.55));
     s.setOrigin(0.5, 0.3);
     s.team = team;
     return s;
@@ -109,40 +143,33 @@ export default class FutbolinScene extends Phaser.Scene {
 
   refresh() {
     const g = this.g;
-    this.score.setText(`${this.U.teams[0]} ${g.goals[0]} - ${g.goals[1]} ${this.U.teams[1]}`);
+    this.scoreT.forEach((t, i) => t.setText(`${this.U.teams[i]}\n${g.goals[i]}`).setAlign(i ? 'right' : 'left'));
+    this.beads.forEach((row, t) => row.forEach((b, i) => b.setVisible(i < g.goals[t])));
   }
 
   show(lines) { this.lines.setText(lines.join('\n')); }
 
   draw() {
-    const g = this.g, fb = this.fb, M = fb.mesa, { TX, TY } = this;
-    const gf = this.gfx.clear();
-    const hw = fb.muneco.ancho / 2, hh = fb.muneco.alto / 2;
+    const g = this.g, M = this.fb.mesa, { TX, TY, G } = this;
     g.rods.forEach((rod, r) => {
-      const x = TX + rod.x;
-      // la barra, con el mango en la madera (del lado de cada equipo) que sube y baja un poco
-      const off = g.py[rod.team] * rod.travel;
-      gf.fillStyle(0x9aa0a6).fillRect(x - 1, TY - 8, 2, M.h + 16);
-      gf.fillStyle(0x14101e).fillRect(x - 2, (rod.team === 0 ? TY + M.h + 1 : TY - 7) + Math.round(off * 0.04), 4, 6);
-      const spin = kicking(g, rod.team);
-      const dir = rod.team === 0 ? 1 : -1;
+      const R = this.rodG[r];
+      // el mango entra y sale un poco al mover las barras
+      const off = Math.round(g.py[rod.team] * rod.travel * G.barra.vaiven);
+      R.grip.setY(rod.team === 0 ? TY + M.h + G.campo[1] + off : TY - G.campo[1] + off);
+      const skin = mk(`futbolin/${SKIN[rod.team]}${kicking(g, rod.team) ? '_chuta' : ''}`);
       menY(g, rod, g.py[rod.team]).forEach((y, i) => {
-        const yy = TY + y;
-        // el pie: hacia atrás quieto, barre hacia delante al golpear
-        gf.fillStyle(COL_DARK[rod.team]);
-        if (spin) gf.fillRect(dir > 0 ? x : x - hw - fb.golpe.alcance - 2, yy - 2, hw + fb.golpe.alcance + 2, 4);
-        else gf.fillRect(dir > 0 ? x - hw - 2 : x, yy - 2, hw + 2, 4);
-        gf.fillStyle(COL[rod.team]).fillRect(x - hw, yy - hh, hw * 2, hh * 2);
-        gf.fillStyle(0x14101e).fillRect(x - hw, yy - hh, hw * 2, 1).fillRect(x - hw, yy + hh - 1, hw * 2, 1);
+        const x = TX + rod.x, yy = TY + y;
+        const m = R.men[i];
+        if (m.texture.key !== skin) m.setTexture(skin);
+        // al chutar el dibujo es más ancho (el pie delante): el cuerpo se queda en la barra
+        m.setPosition(x + (m.width > 16 ? (rod.team ? -1 : 1) * 2 : 0), yy);
         const h = this.heads[r][i];
-        if (h) h.setPosition(x, yy - 2);
-        else gf.fillStyle(0xf2c28b).fillCircle(x, yy, 3);
+        if (h) h.setPosition(x, yy + G.muneco.cara);
       });
     });
     const b = g.ball;
-    this.ballG.clear().fillStyle(0x000000, 0.3).fillCircle(TX + b.x + 1, TY + b.y + 2, fb.pelota.radio)
-      .fillStyle(0xffffff).fillCircle(TX + b.x, TY + b.y, fb.pelota.radio)
-      .lineStyle(1, 0x14101e).strokeCircle(TX + b.x, TY + b.y, fb.pelota.radio);
+    this.ballShadow.setPosition(TX + b.x + 1, TY + b.y + 3);
+    this.ballImg.setPosition(TX + b.x, TY + b.y);
   }
 
   onEvents(ev) {
