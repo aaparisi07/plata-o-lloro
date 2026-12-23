@@ -28,6 +28,7 @@ export default class DialogScene extends Phaser.Scene {
     this.choices = choices || null;
     this.i = 0;
     this.ci = 0;
+    this.ciVisto = null;
   }
 
   create() {
@@ -159,6 +160,8 @@ export default class DialogScene extends Phaser.Scene {
     if (choosing) {
       if (input.dir === 'up') { this.ci = (this.ci + this.choices.length - 1) % this.choices.length; sfx.cursor(); }
       if (input.dir === 'down') { this.ci = (this.ci + 1) % this.choices.length; sfx.cursor(); }
+      // choices.alMover(ci): quien pregunta puede enseñar algo según la opción marcada (la ficha del ataque, por ejemplo)
+      if (this.choices.alMover && this.ciVisto !== this.ci) { this.ciVisto = this.ci; this.choices.alMover(this.ci); }
       this.drawChoices(true);
     }
     if (!(input.a || input.b)) return;

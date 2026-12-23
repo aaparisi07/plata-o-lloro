@@ -2185,7 +2185,15 @@
     },
     "infoAtaque": "{t}  POT {p}  PREC {a}  PP {n}/{m}",
     "brillante": "¡Anda! ¡Este brilla!",
-    "ppLlenos": "¡{x} tiene todos los PP llenos!"
+    "ppLlenos": "¡{x} tiene todos los PP llenos!",
+    "fichaAtaque": {
+      "nuevo": "NUEVO",
+      "marcado": "EL QUE OLVIDA",
+      "potencia": "Potencia {n}",
+      "precision": "Precisión {n}",
+      "pp": "PP {n}/{m}",
+      "nada": "-"
+    }
   },
   "estados": {
     "quemado": "QUE",

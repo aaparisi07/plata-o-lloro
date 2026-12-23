@@ -718,20 +718,25 @@ export default class AvBattleScene extends Phaser.Scene {
     const nom = ataque(a).nombre;
     if (m.ataques.length < 4) { aprender(m, a); sfx.confirm(); await this.msg(tx(c.aprende, { x: nombreDe(m), a: nom }), 1100); return; }
     const v = { x: nombreDe(m), a: nom };
-    const pregunta = (t, ops) => { const ch = [...ops]; ch.conB = true; return say1(this, t, {}, ch); };
+    const pregunta = (t, ops, alMover) => { const ch = [...ops]; ch.conB = true; ch.alMover = alMover; return say1(this, t, {}, ch); };
     let paso = 'quiere', antes = 'quiere', k = -1;
     for (let vueltas = 0; vueltas < 50; vueltas++) {
       if (paso === 'quiere') {
+        this.fichasAtaque(m, a);
         const r = await pregunta(tx(c.aprendeLleno, v), [c.aprendeSi, c.aprendeNo]);
         antes = 'quiere'; paso = r === 0 ? 'cual' : 'seguroNo';
       } else if (paso === 'cual') {
-        k = await pregunta(c.olvidaCual, [...m.ataques.map((x) => ataque(x.id).nombre), c.aprendeNo]);
+        // arriba la ficha del nuevo y debajo la del que tengas marcado, para comparar
+        this.fichasAtaque(m, a, 0);
+        k = await pregunta(c.olvidaCual, [...m.ataques.map((x) => ataque(x.id).nombre), c.aprendeNo], (ci) => this.fichasAtaque(m, a, ci));
         if (k === -1) paso = 'quiere';
         else if (k >= m.ataques.length) { antes = 'cual'; paso = 'seguroNo'; } else paso = 'confirma';
       } else if (paso === 'confirma') {
         const b = ataque(m.ataques[k].id).nombre;
+        this.fichasAtaque(m, a, k);
         const r = await pregunta(tx(c.seguroOlvida, { ...v, b }), [c.si, c.no]);
         if (r === 0) {
+          this.fichasAtaque();
           aprender(m, a, k);
           sfx.confirm();
           await this.msg(tx(c.olvida, { ...v, b }), 1400);
@@ -739,12 +744,38 @@ export default class AvBattleScene extends Phaser.Scene {
         }
         paso = 'cual';
       } else if (paso === 'seguroNo') {
+        this.fichasAtaque(m, a);
         const r = await pregunta(tx(c.seguroNoAprende, v), [c.si, c.no]);
         if (r === 0) break;
         paso = r === -1 ? antes : 'cual'; // "No": vuelve a la pregunta de qué ataque olvidar
       }
     }
+    this.fichasAtaque();
     await this.msg(tx(c.noAprende, v), 1000);
+  }
+
+  // fichas para decidir qué ataque olvidar: la del nuevo (a) arriba y, si k es uno de los que sabe, la suya debajo.
+  // Sin argumentos, las quita. Van encima del combate y por encima de las opciones del diálogo.
+  fichasAtaque(m, a, k) {
+    (this.fichaObjs || []).forEach((o) => o.destroy());
+    this.fichaObjs = [];
+    if (!m) return;
+    const F = C().fichaAtaque;
+    const keep = (o) => { this.fichaObjs.push(o.setDepth(950)); return o; };
+    const una = (y, id, pp, etiqueta, color) => {
+      const at = ataque(id);
+      const n = (x) => (x ? x : F.nada);
+      keep(kbox(this, 6, y, W - 12, 96));
+      keep(kt(this, 18, y + 15, etiqueta, color));
+      const tt = keep(kt(this, W - 18, y + 15, at.tipo.toUpperCase(), KC.ink)).setOrigin(1, 0);
+      keep(this.add.image(tt.x - tt.width - 4, y + 11, tipoKey(at.tipo)).setOrigin(1, 0));
+      keep(kt(this, 18, y + 29, at.nombre, KC.acc));
+      keep(kt(this, W - 18, y + 29, tx(F.pp, { n: pp, m: at.pp }), KC.ink)).setOrigin(1, 0);
+      keep(kt(this, 18, y + 43, `${tx(F.potencia, { n: n(at.potencia) })}   ${tx(F.precision, { n: n(at.precision) })}`, KC.soft));
+      keep(kt(this, 18, y + 57, at.texto || '', KC.ink).setWordWrapWidth(W - 36, true).setLineSpacing(2));
+    };
+    una(4, a, ataque(a).pp, F.nuevo, KC.green);
+    if (k != null && k >= 0 && k < m.ataques.length) una(102, m.ataques[k].id, m.ataques[k].pp, F.marcado, KC.red);
   }
 
 
