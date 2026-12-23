@@ -42,6 +42,13 @@ export class TypeWriter {
     this.full = '';
     this.shown = 0;
   }
+  // parte un texto en páginas que caben en la caja (maxLines líneas, partiendo por palabras)
+  trozos(str) {
+    const lines = this.text.getWrappedText(String(str ?? '')).map((l) => l.replace(/\s+$/, ''));
+    const out = [];
+    for (let i = 0; i < lines.length; i += this.maxLines) out.push(lines.slice(i, i + this.maxLines).join('\n'));
+    return out.length ? out : [''];
+  }
   set(str) {
     this.full = this.text.getWrappedText(str).slice(0, this.maxLines).join('\n');
     this.shown = 0;

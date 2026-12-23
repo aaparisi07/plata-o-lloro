@@ -57,7 +57,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   create() {
     window.__av = av; // para depurar desde la consola, como __state
-    window.__avCrear = crearBicho;
+    window.__avCrear = crearBicho; window.__AV = AV; // para las pruebas
     let def = AV.mapas.mapas[av.mapa];
     // Marxalenes en Fallas (fase 7): se añaden la falla, las luces, los falleros y cambia lo que dicen los vecinos
     if (fallasOn(def)) {
@@ -1182,7 +1182,11 @@ export default class AvWorldScene extends Phaser.Scene {
     this.aplicarCamExtra();
     this.grupoT += delta;
     if (this.grupoT > 400) { this.grupoT = 0; this.revisarGrupo(); }
-    if (this.busy) return;
+    // B: tocarlo (soltar sin haber dado un paso con él pulsado) abre el móvil; mantenerlo mientras andas es correr.
+    // Se apunta aunque estés acabando un paso, para que no se pierda el toque (antes solo duraba un fotograma).
+    if (this.busy) { this.bDown = null; this.menuPend = false; return; }
+    if (input.b && !this.bDown) this.bDown = { t: time, movio: false };
+    if (this.bDown && !input.holdB) { if (!this.bDown.movio) this.menuPend = true; this.bDown = null; }
     if (this.walk) {
       const w = this.walk;
       w.t = Math.min(1, w.t + delta / this.msPaso());
@@ -1195,21 +1199,23 @@ export default class AvWorldScene extends Phaser.Scene {
       this.after();
       this.walked = false;
       if (this.busy) { this.player.stop().setFrame(standFrame(av.dir)); return; }
+      if (this.menuPend) { this.player.stop().setFrame(standFrame(av.dir)); this.abrirMenuB(); return; }
       const dir = input.heldDir();
-      if (dir) { this.tryStep(dir); if (this.walk) return; }
+      if (dir) { this.tryStep(dir); if (this.walk) { if (this.bDown) this.bDown.movio = true; return; } }
       this.player.stop().setFrame(standFrame(av.dir));
       return;
     }
+    if (this.menuPend) { this.abrirMenuB(); return; }
     if (input.a) { input.consume(); this.interact(); return; }
-    // B: si lo sueltas sin haber andado, abre el móvil; si lo mantienes mientras andas, corres
-    if (input.b) { input.consume(); this.bPend = true; }
-    if (this.bPend && !input.holdB) { this.bPend = false; this.overlay('AvPause', {}); return; }
+    if (input.b) input.consume();
     const dir = input.heldDir() || input.dir;
-    if (dir) { if (input.holdB) this.bPend = false; this.tryStep(dir); }
+    if (dir) { this.tryStep(dir); if (this.bDown) this.bDown.movio = true; } // con B y una dirección (aunque sea contra la pared) no abre el móvil
   }
 
+  abrirMenuB() { this.menuPend = false; this.bDown = null; input.consume(); this.overlay('AvPause', {}); }
+
   // ¿corre? (B mantenido; en los sitios con 'sinCorrer', como el gimnasio de Joseja, no se puede)
-  corriendo() { return input.holdB && !this.def.sinCorrer && !this.bPend; }
+  corriendo() { return input.holdB && !this.def.sinCorrer && !!this.bDown?.movio; }
 
   // ms por casilla: andando, corriendo (×2) o en Valenbisi (más rápido que corriendo)
   msPaso() {

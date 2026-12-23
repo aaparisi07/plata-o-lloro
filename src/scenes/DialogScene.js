@@ -37,6 +37,7 @@ export default class DialogScene extends Phaser.Scene {
     this.nameBox = this.add.graphics();
     this.nameText = addText(this, 13, y - 9, '', COLORS.acc);
     this.tw = new TypeWriter(this, 14, y + 11, W - 28, 3);
+    this.paginar();
     this.arrow = addText(this, W - 20, y + 36, '▼', COLORS.acc).setVisible(false);
     this.choiceGfx = this.add.graphics();
     this.wide = (this.choices || []).some((c) => c.length > 13);
@@ -53,6 +54,7 @@ export default class DialogScene extends Phaser.Scene {
     this.nameTag = nameTag(this, 20, y - 19);
     this.tw = new TypeWriter(this, 34, y + 14, W - 68, 3);
     this.tw.text.setColor('#3a2414').setShadow(0, 0, '#000', 0, false, false);
+    this.paginar();
     this.arrow = this.add.image(W - 42, y + 41, 'kit_siguiente').setOrigin(0.5, 0).setVisible(false);
     this.choiceBg = this.add.nineslice(0, 0, 'kit_caja_menu', null, 40, 40, 8, 8, 8, 8).setOrigin(0).setVisible(false);
     this.cur = this.add.image(0, 0, 'kit_cursor').setOrigin(0).setVisible(false);
@@ -60,6 +62,11 @@ export default class DialogScene extends Phaser.Scene {
     this.choiceTexts = (this.choices || []).map(() => this.kt(0, 0, '').setWordWrapWidth(W - 48, true));
     this.showPage();
     sfx.page();
+  }
+
+  // los textos que no caben en la caja se parten en varias páginas (A pasa de una a otra)
+  paginar() {
+    this.pages = this.pages.flatMap(([n, t]) => this.tw.trozos(t).map((c) => [n, c]));
   }
 
   kt(x, y, s, color = '#3a2414') {

@@ -444,8 +444,8 @@ export class AvFichaScene extends AvList {
       T(18 + (j % 2) * 146, 137 + Math.floor(j / 2) * 14, `${U.equipo.stats[j]} ${st[k]}`);
     });
     const hab = AV.habilidades.habilidades[habilidad(m)];
-    T(18, 167, tx(U.equipo.habilidad, { x: hab.nombre }), KC.blue);
-    T(18, 179, hab.texto, KC.soft).setWordWrapWidth(W - 36, true);
+    T(18, 164, tx(U.equipo.habilidad, { x: hab.nombre }), KC.blue);
+    T(18, 176, hab.texto, KC.soft).setWordWrapWidth(W - 36, true).setLineSpacing(2); // hasta 3 líneas dentro de la caja
     // 3: ataques, con el icono de su tipo
     keep(kbox(this, 4, 214, W - 8, Math.min(H - 232, 94)));
     T(18, 226, U.equipo.ataques, KC.acc);
@@ -520,7 +520,14 @@ export class AvBagScene extends AvList {
       return;
     }
     const list = this.items;
-    const descY = H - 66, rows = Math.max(1, Math.floor((descY - y0 - 4) / 24));
+    // la caja de la descripción crece con el texto (los objetos clave explican más), para que no se salga
+    const selId = list[Math.min(this.sel, list.length - 1)];
+    const descTxt = selId ? (M.clave[selId]?.[1] || U.objetos[selId]?.texto || '') : '';
+    const descL = descTxt ? kt(this, 0, 0, descTxt).setWordWrapWidth(W - 44, true) : null;
+    const nL = descL ? descL.getWrappedText(descTxt).length : 2;
+    descL?.destroy();
+    const descH = Math.max(52, 28 + nL * 12);
+    const descY = H - 14 - descH, rows = Math.max(1, Math.floor((descY - y0 - 4) / 24));
     if (!list.length) {
       keep(kbox(this, 4, y0, W - 8, 40));
       keep(kt(this, 18, y0 + 16, k === 'clave' ? '' : M.vacia, KC.soft));
@@ -548,7 +555,7 @@ export class AvBagScene extends AvList {
       keep(kt(this, W - 18, y + 8, `×${av.bolsa[id]}`).setOrigin(1, 0));
     });
     const id = list[this.sel];
-    keep(kbox(this, 8, descY, W - 16, 52));
+    keep(kbox(this, 8, descY, W - 16, descH));
     const txt = M.clave[id]?.[1] || U.objetos[id].texto;
     keep(kt(this, 22, descY + 15, txt, KC.ink).setWordWrapWidth(W - 44, true));
   }

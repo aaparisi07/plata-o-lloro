@@ -1,0 +1,45 @@
+// Ayudas para las pruebas de navegador de la Aventura (Playwright con el iPhone 13).
+// Antes: npm run build && npx vite preview --port 5181 --strictPort
+// Las capturas van a $CAPTURAS (por defecto /tmp/pruebas-aventura/).
+const { chromium, devices } = require('playwright');
+const fs = require('fs');
+const DIR = (process.env.CAPTURAS || '/tmp/pruebas-aventura') + '/';
+fs.mkdirSync(DIR, { recursive: true });
+const URL = process.env.URL || 'http://localhost:5181/plata-o-lloro/historia/';
+const SAVE = { v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalenes', x: 23, y: 12, dir: 'down', equipo: [], trastero: [], bolsa: { taronja: 5, horchata: 3 }, plata: 300, medallas: [], flags: { inicial: true, fredyPorta: false, fredyEligio: 'anguileta', fredy1: true, bitxodex: true }, vencidos: [], vistos: ['brasilla', 'anguileta'], capturados: ['brasilla'], centro: { mapa: 'centro' }, gimnasio: 0, segundos: 20 };
+
+async function open() {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ ...devices['iPhone 13'] });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
+  await p.goto(URL);
+  await p.waitForTimeout(2000);
+  const k = async (key, n = 1, wait = 140) => { for (let i = 0; i < n; i++) { await p.keyboard.down(key); await p.waitForTimeout(50); await p.keyboard.up(key); await p.waitForTimeout(wait); } };
+  const scenes = () => p.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key).join(','));
+  const ev = (fn, a) => p.evaluate(fn, a);
+  const skipDialog = async (max = 40) => { for (let i = 0; i < max; i++) { const s = await scenes(); if (!s.includes('Dialog')) return; await k('Enter', 1, 250); } };
+  return { b, p, errs, k, scenes, ev, skipDialog };
+}
+
+// partida guardada con lo que haga falta (medallas, flags...) y un equipo de nivel n
+async function partida(extra = {}, nivel = 20) {
+  const T = await open();
+  const s = { ...SAVE, medallas: ['careta', 'coixi'], plata: 3000, bolsa: { taronja: 10, horchata: 5, farto: 3 },
+    flags: { inicial: true, fredyPorta: false, fredyEligio: 'anguileta', fredy1: true, bitxodex: true, tupper: true, tupperOn: true, valenbisi: true, fredy3: true, visto_burjassot: true, felixDespierto: true, repelente: 99999 },
+    vencidos: ['iaia', 'marz', 'felix', 'fredy2', 'fredy3'], gimnasio: 3, mapa: 'paterna', x: 5, y: 23, dir: 'down', ...extra };
+  await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-consejo', '1'); }, JSON.stringify(s));
+  await T.p.reload(); await T.p.waitForTimeout(1500);
+  await T.k('Enter'); await T.p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+  for (let i = 0; i < 40; i++) { const sc = await T.scenes(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await T.p.waitForTimeout(300); }
+  await T.skipDialog(); await T.p.waitForTimeout(800); await T.skipDialog();
+  await T.ev((n) => { const crear = window.__avCrear; window.__av.equipo = [['brasilla', n], ['petardet', n - 2], ['colomet', n - 3]].map(([id, l]) => crear(id, l)); }, nivel);
+  T.ir = async (mapa, x, y, dir = 'down') => {
+    await T.ev(([mapa, x, y, dir]) => { Object.assign(window.__av, { mapa, x, y, dir }); window.__game.scene.getScene('AvWorld').scene.restart({}); }, [mapa, x, y, dir]);
+    await T.p.waitForTimeout(900); await T.skipDialog();
+  };
+  return T;
+}
+module.exports = { open, partida, DIR };

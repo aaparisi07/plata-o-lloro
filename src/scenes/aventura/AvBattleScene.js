@@ -187,7 +187,9 @@ export default class AvBattleScene extends Phaser.Scene {
       const m = /^([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ .]+): ([\s\S]*)$/.exec(text);
       if (m) { this.nameTag.poner(m[1], this.E?.color); text = m[2]; } else this.nameTag.setVisible(false);
       this.tw.text.setWordWrapWidth(W - 68, true);
-      this.tw.set(text);
+      // si no cabe, se parte en páginas: la promesa acaba con la última
+      this.msgCola = this.tw.trozos(text);
+      this.tw.set(this.msgCola.shift());
       this.msgDone = res;
       this.msgT = 0;
       this.msgWait = wait;
@@ -870,6 +872,7 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       else if (!(this.tw.done && this.msgT > this.msgWait)) return;
       if (!this.tw.done) return;
+      if (this.msgCola?.length) { this.tw.set(this.msgCola.shift()); this.msgT = 0; return; }
       const r = this.msgDone;
       this.msgDone = null;
       this.arrow.setVisible(false);

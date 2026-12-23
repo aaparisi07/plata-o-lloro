@@ -99,6 +99,11 @@ export function setupInput(gameEl) {
     };
     btn.addEventListener('pointerdown', down);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => btn.addEventListener(t, up));
+    // en iOS, si el dedo se mueve, a veces el pointerup no llega al botón: también lo miramos en la ventana,
+    // y cuando ya no queda ningún dedo en la pantalla se suelta seguro (si no, B se quedaba pulsada para siempre)
+    ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, (e) => { if (ids.has(e.pointerId)) up(e); }));
+    const suelta = (e) => { if (e.touches && e.touches.length) return; ids.clear(); btn.classList.remove('on'); if (k === 'a') holdA = false; else holdB = false; };
+    ['touchend', 'touchcancel'].forEach((t) => addEventListener(t, suelta, { passive: true }));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
   }
   // tocar la pantalla = A
