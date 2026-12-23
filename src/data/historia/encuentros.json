@@ -1,5 +1,5 @@
 {
-  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent. Acto 3: 'arrozal' = el arrozal (zona albufera); 'playa' = la arena de Cullera (zona costa). 'pesca' = lo que pica con la Canya mirando al agua (sin prob: siempre pica algo, si aciertas); 'barca' = lo que sale al navegar con la Barca (prob por casilla de agua).",
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent. Acto 3: 'arrozal' = el arrozal (zona albufera); 'playa' = la arena de Cullera (zona costa). 'pesca' = lo que pica con la Canya mirando al agua (sin prob: siempre pica algo, si aciertas); 'barca' = lo que sale al navegar con la Barca (prob por casilla de agua). Fase 11: 'breslavia' = el parque nevado junto al río (zona breslavia, 32-38).",
   "ruta1": {
     "hierba": {
       "prob": 0.1,
@@ -810,6 +810,49 @@
         [
           "tabalas",
           5
+        ]
+      ]
+    }
+  },
+  "breslavia": {
+    "hierba": {
+      "prob": 0.12,
+      "niveles": [
+        32,
+        38
+      ],
+      "bichos": [
+        [
+          "nanet",
+          35
+        ],
+        [
+          "pierogi",
+          35
+        ],
+        [
+          "colom_de_placa",
+          20
+        ],
+        [
+          "gatas",
+          10
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        33,
+        37
+      ],
+      "bichos": [
+        [
+          "sardinot",
+          60
+        ],
+        [
+          "polpas",
+          40
         ]
       ]
     }

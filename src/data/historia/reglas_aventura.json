@@ -194,6 +194,36 @@
       "ps": 80,
       "precio": 100,
       "icono": "objetos/items/kebab"
+    },
+    "chocolate_caliente": {
+      "tipo": "cura",
+      "ps": 120,
+      "precio": 150,
+      "icono": "objetos/items/fase11/chocolate_caliente"
+    },
+    "pierogi_plato": {
+      "tipo": "cura",
+      "ps": 60,
+      "sube": "defensa",
+      "precio": 120,
+      "icono": "objetos/items/fase11/pierogi_plato"
+    },
+    "paczki": {
+      "tipo": "estado",
+      "precio": 40,
+      "icono": "objetos/items/fase11/paczki"
+    },
+    "ensaimada_viaje": {
+      "tipo": "cura",
+      "ps": 200,
+      "precio": 400,
+      "icono": "objetos/items/fase11/ensaimada_viaje"
+    },
+    "orxata": {
+      "tipo": "pp",
+      "precio": 600,
+      "desde": 7,
+      "icono": "objetos/items/fase11/orxata"
     }
   },
   "tienda": {
@@ -205,12 +235,32 @@
       "farto",
       "bunyol",
       "coca_llanda",
+      "orxata",
       "agua_valencia",
       "cremaet",
       "antimosquits",
       "bitllet_metro"
     ],
-    "_info": "Lo que vende el estanco. Cada objeto sale cuando tienes las medallas de su 'desde' (aventura-mundo.md §6)."
+    "_info": "Lo que vende el estanco. Cada objeto sale cuando tienes las medallas de su 'desde' (aventura-mundo.md §6). Las tiendas de los viajes llevan su lista: 'mercadillo' (Breslavia) y 'palma' (Baleares). La Orxata sale a partir de la 7ª medalla.",
+    "mercadillo": [
+      "chocolate_caliente",
+      "pierogi_plato",
+      "paczki",
+      "taronja",
+      "mandarina",
+      "llimona"
+    ],
+    "palma": [
+      "ensaimada_viaje",
+      "taronja",
+      "mandarina",
+      "llimona",
+      "farto",
+      "bunyol",
+      "agua_valencia",
+      "cremaet",
+      "orxata"
+    ]
   },
   "inicio": {
     "nivelInicial": 5,
@@ -329,13 +379,35 @@
       "flag": "campeon",
       "icono": "objetos/items/taronja_dor_trofeo",
       "usa": "fama"
+    },
+    "guantes": {
+      "flag": "guantes",
+      "icono": "objetos/items/fase11/guantes"
+    },
+    "bolsas_vacio": {
+      "flag": "bolsasVacio",
+      "icono": "objetos/items/fase11/bolsas_vacio"
+    },
+    "pulsera_oblit": {
+      "flag": "pulseraOblit",
+      "icono": "objetos/items/fase11/pulsera_oblit"
+    },
+    "caja_ensaimadas": {
+      "flag": "cajaEnsaimadas",
+      "hasta": "ensaimadasMadre",
+      "icono": "objetos/items/fase11/caja_ensaimadas"
+    },
+    "sudadera": {
+      "flag": "sudadera",
+      "icono": "objetos/items/fase11/sudadera_rinoseronte",
+      "activable": true
     }
   },
   "brillante": {
     "_info": "Probabilidad de que un bicho salvaje salga brillante (otros colores, destello al salir y una estrellita junto al nombre). Para probar: ?brillante=1 en la dirección.",
     "prob": 0.005
   },
-  "_info_objetos": "cura (ps), estado, bola, revive (ps = fracción de los PS máximos: 0,5 el Cremaet, 1 la Paella), repelente (pasos sin bichos salvajes), metro. desde = medallas que hacen falta para que lo venda el estanco.",
+  "_info_objetos": "cura (ps), estado, bola, revive (ps = fracción de los PS máximos: 0,5 el Cremaet, 1 la Paella), repelente (pasos sin bichos salvajes), metro. desde = medallas que hacen falta para que lo venda el estanco. Fase 11: 'sube' = además de curar, sube una etapa de esa estadística si se usa en combate con el que está luchando (el Pierogi de Breslavia). tipo 'pp' = recupera todos los PP de todos los ataques de un bicho (la Orxata).",
   "caras": {
     "_info": "Retratos con expresión (public/assets/retratos/<id>_<cara>.png). En los diálogos, una línea puede llevar un tercer elemento {\"cara\":\"enfadado\"}; sin cara, _neutral (o _chulo si el retrato se abrió para retar). 'quien' dice de quién es la cara según el nombre que sale en la caja; 'alias', según el retrato de entrenadores/.",
     "expresiones": [
@@ -492,5 +564,152 @@
         }
       ]
     }
+  },
+  "viajes": {
+    "_info": "Fase 11 (docs/aventura-viajes.md): a dónde te lleva cada viaje. escena = la ilustración de llegada (escenas/); centro = el centro del viaje (si pierdes allí, apareces en él; al volver, otra vez el de Valencia).",
+    "breslavia": {
+      "transporte": "avion",
+      "medallas": 5,
+      "escena": "llegada_breslavia",
+      "mapa": "breslavia",
+      "x": 19,
+      "y": 29,
+      "dir": "up",
+      "centro": "centro_breslavia"
+    },
+    "baleares": {
+      "transporte": "barco",
+      "medallas": 6,
+      "escena": "llegada_baleares",
+      "mapa": "palma",
+      "x": 15,
+      "y": 20,
+      "dir": "up",
+      "centro": "piso_fran_sara"
+    }
+  },
+  "mochila": {
+    "_info": "La mochila del avión al volver de Breslavia (AvMochilaScene, docs/aventura-viajes.md): rejilla ancho × alto, las piezas en el orden en que salen (cells = casillas [x, y]), color en número (0xRRGGBB) y el tiempo. Sin bolsas de vacío cabe justo (20 casillas en 20); con ellas sobra sitio. scripts/pruebas/mochila.cjs comprueba que siempre se puede.",
+    "ancho": 5,
+    "alto": 4,
+    "segundos": 50,
+    "piezas": [
+      {
+        "id": "abrigo",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "color": 8014378
+      },
+      {
+        "id": "botas",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "color": 5913114
+      },
+      {
+        "id": "bufanda",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "color": 12595258
+      },
+      {
+        "id": "cargador",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "color": 2763306
+      },
+      {
+        "id": "pierogi",
+        "cells": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "color": 15257760
+      },
+      {
+        "id": "enanito",
+        "cells": [
+          [
+            0,
+            0
+          ]
+        ],
+        "color": 11565610
+      }
+    ]
   }
 }

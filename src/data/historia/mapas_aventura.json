@@ -1,7 +1,7 @@
 {
  "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar); 'color' (opcional) = franja de su etiqueta de nombre. puertas con 'a' = entrables (felpudo si llevan de fuera a un interior, y flecha al acercarte); con 'cerrada' (true o id de cartel) o 'proximament' = no entrables, sin felpudo ni flecha. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda": {
-  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json). Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección). Fase 5: tileset 'sext' = tiles/suelos_exterior.png. 'A' arrozal (hierba de la zona albufera), 'n' arena, 'N' arena mojada, 'd' arena de la playa con encuentros (sin animación), 'Z' agua poco profunda, 'Y' agua profunda, 'j' tablones (pantalanes y muelles), 'Q' adoquín, 'R' losas. Con la Barca se navega por las casillas de agua de los mapas con 'barca': true. 'pesca' en encuentros.json = lo que sale con la Canya mirando al agua; 'barca' = lo que sale navegando. Fase 6: 'G' césped alto del cauce y de la huerta (tabla 'hierba' del mapa), 'e' pista de running (roja), 'M' césped con flores, 'y' suelo del club de Villa. Fase 7: 'ç' losas con valla (no se pisa), en la mascletà de Alvarito. Fase 8: 'ï' suelo de piedra del Micalet, 'Ï' muro de piedra. Fase 9: 'Ú' suelo de los túneles bajo los puentes de la Ruta Victòria (encuentros 'tunel', ocultos), 'Ŵ' pared de ladrillo, suelos de las salas de la Liga: 'ê' Erika, 'ŝ'/'ś' Sonia, 'ĉ' y 'ā' (agua) Claudia, 'š'/'ş' Sandra, 'ī'/'ĩ' Irene, 'č' Alex.",
+  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json). Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección). Fase 5: tileset 'sext' = tiles/suelos_exterior.png. 'A' arrozal (hierba de la zona albufera), 'n' arena, 'N' arena mojada, 'd' arena de la playa con encuentros (sin animación), 'Z' agua poco profunda, 'Y' agua profunda, 'j' tablones (pantalanes y muelles), 'Q' adoquín, 'R' losas. Con la Barca se navega por las casillas de agua de los mapas con 'barca': true. 'pesca' en encuentros.json = lo que sale con la Canya mirando al agua; 'barca' = lo que sale navegando. Fase 6: 'G' césped alto del cauce y de la huerta (tabla 'hierba' del mapa), 'e' pista de running (roja), 'M' césped con flores, 'y' suelo del club de Villa. Fase 7: 'ç' losas con valla (no se pisa), en la mascletà de Alvarito. Fase 8: 'ï' suelo de piedra del Micalet, 'Ï' muro de piedra. Fase 9: 'Ú' suelo de los túneles bajo los puentes de la Ruta Victòria (encuentros 'tunel', ocultos), 'Ŵ' pared de ladrillo, suelos de las salas de la Liga: 'ê' Erika, 'ŝ'/'ś' Sonia, 'ĉ' y 'ā' (agua) Claudia, 'š'/'ş' Sandra, 'ī'/'ĩ' Irene, 'č' Alex. Fase 11: 'ñ' nieve, 'Ñ' hierba alta del parque de Breslavia, 'ä' vía del tranvía (sólida).",
   ",": {
    "t": "ruta",
    "f": 0
@@ -379,6 +379,20 @@
   "č": {
    "t": "sint",
    "f": 8
+  },
+  "ñ": {
+   "t": "sext",
+   "f": 19
+  },
+  "Ñ": {
+   "t": "sext",
+   "f": 2,
+   "hierba": "hierba"
+  },
+  "ä": {
+   "t": "calle",
+   "f": 0,
+   "solido": true
   }
  },
  "mapas": {
@@ -21837,6 +21851,897 @@
     7,
     "right"
    ]
+  },
+  "breslavia": {
+   "nombre": "breslavia",
+   "exterior": true,
+   "fondo": "breslavia",
+   "filas": [
+    "TXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTX",
+    "XñññññññññññññññññññññññññññññññññZYYYñX",
+    "TñññññññññññññññññññññññññññññññññZYYYñT",
+    "XñññññññññññññññññññññññññññññÑÑÑÑZYYYñX",
+    "TñññññññññññññññññññññññññññññÑÑÑÑZYYYñT",
+    "XñññññññññññññññññññññññññññññÑÑÑÑZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñññññZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñññññZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñÑÑÑÑZYYYñT",
+    "XñQQQQQQQQQQQQQQQQQQQQQQQQQQQñññññZYYYñX",
+    "TñQQQQQQQQQQQQQQQQQQQQQQQQQQQñññññZYYYñT",
+    "XsssssssssssssssssssssssssssssssssZYYYñX",
+    "TäääääääääääääccääääääääääääääccääZYYYñT",
+    "XäääääääääääääccääääääääääääääccääZYYYñX",
+    "TssssssssssssssssssQQsssssssssssssZYYYñT",
+    "XññññññññññññññññññQQñññññññññññññZYYYñX",
+    "TññññññññññññññññññQQñññññññññññññZYYYñT",
+    "XññññññññññññññññññQQñññññññññññññZYYYñX",
+    "TññññññññññññññññññQQñññññññññññññZYYYñT",
+    "XññññññññññññññññññQQñññññññññññññZYYYñX",
+    "TññññññññññññññññññQQñññññññññññññZYYYñT",
+    "XññQQQQQQQñññññññññQQñññññññññññññZYYYñX",
+    "TññññññññññññññññññQQñññññññññññññZYYYñT",
+    "TXTXTXTXTXTXTXTXTXTQQXTXTXTXTXTXTXTXTXTX"
+   ],
+   "musica": "pueblo",
+   "nieve": true,
+   "viaje": "breslavia",
+   "centroViaje": "centro_breslavia",
+   "tranvia": {
+    "y": 21,
+    "x0": -6,
+    "x1": 36,
+    "cruces": [
+     14,
+     15,
+     30,
+     31
+    ],
+    "cada": 11000
+   },
+   "objetos": [
+    {
+     "img": "exterior/kamienica_rosa",
+     "col": 3,
+     "fila": 5,
+     "s": [
+      3,
+      4,
+      5,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_verde",
+     "col": 6,
+     "fila": 5,
+     "s": [
+      6,
+      4,
+      8,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_amarilla",
+     "col": 9,
+     "fila": 5,
+     "s": [
+      9,
+      4,
+      11,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_rosa",
+     "col": 12,
+     "fila": 5,
+     "s": [
+      12,
+      4,
+      14,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_verde",
+     "col": 15,
+     "fila": 5,
+     "s": [
+      15,
+      4,
+      17,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_amarilla",
+     "col": 18,
+     "fila": 5,
+     "s": [
+      18,
+      4,
+      20,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_rosa",
+     "col": 21,
+     "fila": 5,
+     "s": [
+      21,
+      4,
+      23,
+      5
+     ]
+    },
+    {
+     "img": "exterior/kamienica_verde",
+     "col": 24,
+     "fila": 5,
+     "s": [
+      24,
+      4,
+      26,
+      5
+     ]
+    },
+    {
+     "img": "exterior/ayuntamiento_breslavia",
+     "col": 11,
+     "fila": 13,
+     "s": [
+      11,
+      10,
+      18,
+      13
+     ]
+    },
+    {
+     "img": "exterior/puesto_navidad",
+     "col": 3,
+     "fila": 9,
+     "s": [
+      3,
+      8,
+      6,
+      9
+     ]
+    },
+    {
+     "img": "exterior/puesto_navidad",
+     "col": 3,
+     "fila": 14,
+     "s": [
+      3,
+      13,
+      6,
+      14
+     ]
+    },
+    {
+     "img": "exterior/puesto_comida",
+     "col": 23,
+     "fila": 9,
+     "s": [
+      23,
+      8,
+      26,
+      9
+     ]
+    },
+    {
+     "img": "exterior/puesto_comida",
+     "col": 23,
+     "fila": 14,
+     "s": [
+      23,
+      13,
+      26,
+      14
+     ]
+    },
+    {
+     "img": "exterior/abeto_nevado",
+     "col": 8,
+     "fila": 17,
+     "s": [
+      8,
+      16,
+      9,
+      17
+     ]
+    },
+    {
+     "img": "exterior/abeto_nevado",
+     "col": 20,
+     "fila": 8,
+     "s": [
+      20,
+      7,
+      21,
+      8
+     ]
+    },
+    {
+     "img": "exterior/farola_breslavia",
+     "col": 10,
+     "fila": 9,
+     "s": [
+      10,
+      9,
+      10,
+      9
+     ]
+    },
+    {
+     "img": "exterior/farola_breslavia",
+     "col": 20,
+     "fila": 17,
+     "s": [
+      20,
+      17,
+      20,
+      17
+     ]
+    },
+    {
+     "img": "exterior/farola_breslavia",
+     "col": 28,
+     "fila": 10,
+     "s": [
+      28,
+      10,
+      28,
+      10
+     ]
+    },
+    {
+     "img": "exterior/farola_breslavia",
+     "col": 13,
+     "fila": 24,
+     "s": [
+      13,
+      24,
+      13,
+      24
+     ]
+    },
+    {
+     "img": "edificios/historia/centro_curacion",
+     "col": 3,
+     "fila": 28,
+     "s": [
+      3,
+      24,
+      9,
+      28
+     ]
+    },
+    {
+     "img": "exterior/kamienica_verde",
+     "col": 23,
+     "fila": 28,
+     "s": [
+      23,
+      27,
+      25,
+      28
+     ]
+    },
+    {
+     "img": "exterior/kamienica_rosa",
+     "col": 26,
+     "fila": 28,
+     "s": [
+      26,
+      27,
+      28,
+      28
+     ]
+    },
+    {
+     "img": "exterior/abeto_nevado",
+     "col": 32,
+     "fila": 25,
+     "s": [
+      32,
+      24,
+      33,
+      25
+     ]
+    },
+    {
+     "img": "exterior/banco_parque",
+     "col": 30,
+     "fila": 18,
+     "s": [
+      30,
+      18,
+      31,
+      18
+     ]
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 33,
+     "fila": 18,
+     "s": [
+      33,
+      18,
+      34,
+      18
+     ],
+     "id": "cartelJardin"
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 17,
+     "fila": 23,
+     "s": [
+      17,
+      23,
+      18,
+      23
+     ],
+     "id": "cartelBreslavia"
+    },
+    {
+     "img": "exterior/cartel",
+     "col": 31,
+     "fila": 9,
+     "s": [
+      31,
+      9,
+      32,
+      9
+     ],
+     "id": "cartelParque"
+    }
+   ],
+   "puertas": [
+    {
+     "x": 6,
+     "y": 29,
+     "dir": "up",
+     "a": "centro_breslavia",
+     "ax": 5,
+     "ay": 7,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 24,
+     "y": 29,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 27,
+     "y": 29,
+     "dir": "up",
+     "cerrada": true
+    },
+    {
+     "x": 19,
+     "y": 31,
+     "dir": "down",
+     "a": "aeropuerto",
+     "ax": 7,
+     "ay": 10,
+     "dirLlegada": "up",
+     "viaje": "breslavia"
+    },
+    {
+     "x": 20,
+     "y": 31,
+     "dir": "down",
+     "a": "aeropuerto",
+     "ax": 8,
+     "ay": 10,
+     "dirLlegada": "up",
+     "viaje": "breslavia"
+    }
+   ],
+   "carteles": [
+    {
+     "x": 17,
+     "y": 23,
+     "texto": "cartelBreslavia"
+    },
+    {
+     "x": 31,
+     "y": 9,
+     "texto": "cartelParque"
+    },
+    {
+     "x": 33,
+     "y": 18,
+     "texto": "jardinJapones"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "alexBres",
+     "sprite": "campeon_alex",
+     "retrato": "campeon_alex",
+     "x": 10,
+     "y": 16,
+     "dir": "down",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "ireneBres",
+     "sprite": "alto_irene",
+     "retrato": "alto_irene",
+     "x": 12,
+     "y": 17,
+     "dir": "right",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "raBres",
+     "sprite": "lider_ra",
+     "retrato": "lider_ra",
+     "x": 17,
+     "y": 17,
+     "dir": "left",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "martaBres",
+     "sprite": "cameo_marta",
+     "retrato": "cameo_marta",
+     "x": 19,
+     "y": 15,
+     "dir": "down",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "erikaBres",
+     "sprite": "alto_erika",
+     "retrato": "alto_erika",
+     "x": 22,
+     "y": 12,
+     "dir": "left",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "alvaritoBres",
+     "sprite": "lider_alvarito",
+     "retrato": "lider_alvarito",
+     "x": 8,
+     "y": 12,
+     "dir": "down",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "juanBres",
+     "sprite": "lider_juan",
+     "retrato": "lider_juan",
+     "x": 7,
+     "y": 15,
+     "dir": "left",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "isaBres",
+     "sprite": "cameo_isa",
+     "retrato": "cameo_isa",
+     "x": 26,
+     "y": 17,
+     "dir": "up",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "villaBres",
+     "sprite": "lider_villa",
+     "retrato": "lider_villa",
+     "x": 27,
+     "y": 8,
+     "dir": "down",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "gregorBres",
+     "sprite": "lider_gregor",
+     "retrato": "lider_gregor",
+     "x": 33,
+     "y": 10,
+     "dir": "right",
+     "accion": "grupoViaje"
+    },
+    {
+     "id": "guiaBres",
+     "sprite": "clase_guia_breslavia",
+     "retrato": "clase_guia_breslavia",
+     "x": 15,
+     "y": 14,
+     "dir": "down",
+     "accion": "guiaBreslavia"
+    },
+    {
+     "id": "vendedoraBres",
+     "sprite": "npc_vendedora_breslavia",
+     "retrato": null,
+     "x": 25,
+     "y": 10,
+     "dir": "down",
+     "accion": "tienda",
+     "lista": "mercadillo",
+     "hola": "breslavia.tienda",
+     "adios": "breslavia.tiendaAdios"
+    },
+    {
+     "id": "abueloBres",
+     "sprite": "npc_abuelo_breslavia",
+     "retrato": null,
+     "x": 11,
+     "y": 26,
+     "dir": "down",
+     "accion": "abueloBreslavia"
+    },
+    {
+     "id": "vecinaBres",
+     "sprite": "clase_madre_parque",
+     "retrato": "clase_madre_parque",
+     "x": 22,
+     "y": 25,
+     "dir": "left",
+     "habla": "vecina",
+     "accion": "viajeHabla"
+    },
+    {
+     "id": "periodicoBres",
+     "sprite": "clase_turista",
+     "retrato": "clase_turista",
+     "x": 26,
+     "y": 12,
+     "dir": "left",
+     "habla": "periodico",
+     "accion": "viajeHabla"
+    },
+    {
+     "id": "vinoBres",
+     "x": 4,
+     "y": 13,
+     "accion": "viajeHabla",
+     "habla": "vino",
+     "invisible": true
+    },
+    {
+     "id": "vinoBres2",
+     "x": 5,
+     "y": 13,
+     "accion": "viajeHabla",
+     "habla": "vino",
+     "invisible": true
+    },
+    {
+     "id": "nanBronze",
+     "bicho": "nan_de_bronze",
+     "nivel": 38,
+     "x": 32,
+     "y": 2,
+     "dir": "down",
+     "accion": "bichoQuieto",
+     "si": "guiaSecreto"
+    },
+    {
+     "id": "enano_1",
+     "img": "exterior/enano",
+     "x": 2,
+     "y": 7,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 1
+    },
+    {
+     "id": "enano_2",
+     "img": "exterior/enano_paraguas",
+     "x": 7,
+     "y": 9,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 2
+    },
+    {
+     "id": "enano_3",
+     "img": "exterior/enano",
+     "x": 27,
+     "y": 6,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 3
+    },
+    {
+     "id": "enano_4",
+     "img": "exterior/enano",
+     "x": 22,
+     "y": 9,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 4
+    },
+    {
+     "id": "enano_5",
+     "img": "exterior/enano_paraguas",
+     "x": 10,
+     "y": 13,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 5
+    },
+    {
+     "id": "enano_6",
+     "img": "exterior/enano",
+     "x": 19,
+     "y": 12,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 6
+    },
+    {
+     "id": "enano_7",
+     "img": "exterior/enano",
+     "x": 2,
+     "y": 17,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 7
+    },
+    {
+     "id": "enano_8",
+     "img": "exterior/enano_paraguas",
+     "x": 28,
+     "y": 17,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 8
+    },
+    {
+     "id": "enano_9",
+     "img": "exterior/enano",
+     "x": 2,
+     "y": 25,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 9
+    },
+    {
+     "id": "enano_10",
+     "img": "exterior/enano",
+     "x": 16,
+     "y": 27,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 10
+    },
+    {
+     "id": "enano_11",
+     "img": "exterior/enano_paraguas",
+     "x": 30,
+     "y": 2,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 11
+    },
+    {
+     "id": "enano_12",
+     "img": "exterior/enano",
+     "x": 32,
+     "y": 17,
+     "dir": "down",
+     "accion": "enanito",
+     "n": 12
+    }
+   ],
+   "entrenadores": [],
+   "inicio": [
+    19,
+    29,
+    "up"
+   ]
+  },
+  "centro_breslavia": {
+   "nombre": "centro",
+   "filas": [
+    "CCCCCCCCCCCC",
+    "CCCCCCCCCCCC",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkkkkkkkk",
+    "kkkkkEEkkkkk"
+   ],
+   "animados": [
+    {
+     "anim": "centro_curar",
+     "id": "maquinaCis",
+     "px": 60,
+     "py": 56
+    }
+   ],
+   "objetos": [
+    {
+     "img": "interiores/reloj",
+     "col": 2,
+     "fila": 1
+    },
+    {
+     "img": "interiores/puerta_cristal",
+     "col": 9,
+     "fila": 1
+    },
+    {
+     "img": "interiores/dispensador_horchata",
+     "col": 3,
+     "fila": 2,
+     "s": [
+      3,
+      2,
+      3,
+      2
+     ]
+    },
+    {
+     "img": "interiores/ordenador_trastero",
+     "col": 10,
+     "fila": 2,
+     "s": [
+      10,
+      2,
+      11,
+      2
+     ]
+    },
+    {
+     "img": "interiores/mostrador_centro",
+     "col": 3,
+     "fila": 3,
+     "s": [
+      3,
+      3,
+      7,
+      3
+     ],
+     "atraves": true
+    },
+    {
+     "img": "interiores/palmera_maceta",
+     "col": 0,
+     "fila": 3,
+     "s": [
+      0,
+      3,
+      1,
+      3
+     ]
+    },
+    {
+     "img": "interiores/fuente_agua",
+     "col": 11,
+     "fila": 4,
+     "s": [
+      11,
+      4,
+      11,
+      4
+     ]
+    },
+    {
+     "img": "interiores/expositor_horchata",
+     "col": 0,
+     "fila": 5,
+     "s": [
+      0,
+      5,
+      1,
+      5
+     ]
+    },
+    {
+     "img": "interiores/banco_espera",
+     "col": 1,
+     "fila": 7,
+     "s": [
+      1,
+      7,
+      3,
+      7
+     ]
+    },
+    {
+     "img": "interiores/mesita_revistas",
+     "col": 9,
+     "fila": 6,
+     "s": [
+      9,
+      6,
+      10,
+      6
+     ]
+    },
+    {
+     "img": "interiores/banco_espera",
+     "col": 8,
+     "fila": 7,
+     "s": [
+      8,
+      7,
+      10,
+      7
+     ]
+    },
+    {
+     "img": "interiores/alfombra_centro",
+     "col": 5,
+     "fila": 8,
+     "suelo": true
+    }
+   ],
+   "puertas": [
+    {
+     "x": 5,
+     "y": 8,
+     "dir": "down",
+     "a": "breslavia",
+     "ax": 6,
+     "ay": 29,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "dir": "down",
+     "a": "breslavia",
+     "ax": 6,
+     "ay": 29,
+     "dirLlegada": "down"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "enfermeraBres",
+     "sprite": "clase_madre_parque",
+     "retrato": "clase_madre_parque",
+     "color": "#3a7ad0",
+     "x": 5,
+     "y": 2,
+     "dir": "down",
+     "accion": "curar"
+    },
+    {
+     "id": "pc",
+     "x": 10,
+     "y": 2,
+     "accion": "trastero",
+     "invisible": true
+    },
+    {
+     "id": "pc2",
+     "x": 11,
+     "y": 2,
+     "accion": "trastero",
+     "invisible": true
+    }
+   ],
+   "respawn": [
+    5,
+    4,
+    "up"
+   ],
+   "centroTextos": "enfermera"
   }
  },
  "sprites32": [

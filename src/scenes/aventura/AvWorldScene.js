@@ -20,6 +20,7 @@ import { acto3 } from './acto3.js';
 import { acto3b } from './acto3b.js';
 import { acto3c } from './acto3c.js';
 import { final, legVisible } from './final.js';
+import { viajes, textoViaje } from './viajes.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -93,6 +94,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.setupActo3b();
     this.setupActo3c();
     this.setupFinal();
+    this.setupViajes();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -118,7 +120,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const brillan = [...av.equipo, ...av.trastero].filter((m) => m.brillante).map((m) => m.id);
     if (brillan.length) cargarBrillantes(this, brillan);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
-    if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else this.after();
+    if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else if (!this.llegadaViaje()) this.after();
   }
 
   // ---------- el mapa ----------
@@ -524,6 +526,7 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   async useDoor(p) {
+    if (p.viaje) { this.salirViaje(p); return; } // la salida de un viaje (Breslavia: al aeropuerto, con la mochila)
     if (p.cerrada) { this.talk([['', U.carteles[p.cerrada] || U.eventos.cerrado]]); return; }
     // primero las medallas (la Catedral y la Ciudad de las Artes piden 8) y después, si aún no está hecho, 'próximamente'
     if (this.puertaBloqueada(p)) {
@@ -715,15 +718,17 @@ export default class AvWorldScene extends Phaser.Scene {
     if (n.accion === 'felixLider') { await this.felixLider(a); return; }
     if (n.accion === 'trastero') { this.overlay('AvTrastero', {}); return; }
     if (n.accion === 'tienda') {
-      await say(this, U.tienda.hola);
+      // las tiendas de los viajes llevan su lista y sus textos (mapas_aventura.json: lista, hola, adios)
+      await say(this, n.hola ? textoViaje(n.hola) : U.tienda.hola);
       this.quitarRetrato();
-      await new Promise((res) => this.overlay('AvShop', {}, res));
+      await new Promise((res) => this.overlay('AvShop', { lista: n.lista }, res));
       this.busy = true;
       this.retrato(this.retratoDe(a));
-      await this.talk(U.tienda.adios);
+      await this.talk(n.adios ? textoViaje(n.adios) : U.tienda.adios);
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarViajes(a)) return;
     if (await this.hablarFinal(a)) return;
     if (await this.hablarActo3c(a)) return;
     if (await this.hablarActo3b(a)) return;
@@ -786,9 +791,9 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   async cis() {
-    const C = U.centro;
+    const C = this.textosCentro();
     await say(this, C.hola);
-    const r = await say1(this, C.pregunta, {}, [C.si, C.no], 'CIS');
+    const r = await say1(this, C.pregunta, {}, [C.si || U.centro.si, C.no || U.centro.no], C.nombre || 'CIS');
     if (r === 0) {
       curarTodo();
       av.centro = { mapa: AV.mapas.mapas[av.mapa]?.respawn ? av.mapa : 'centro' };
@@ -1118,11 +1123,15 @@ export default class AvWorldScene extends Phaser.Scene {
     if (tras.blanco) {
       // como al perder en los juegos de DS: apareces delante de Cis, te dice lo suyo y la máquina te cura
       guardar();
-      this.retrato('enfermero_cis');
-      const [primera, ...resto] = U.centro.derrota;
+      // en los viajes, la enfermera de allí (Cis no viaja)
+      const enf = (this.def.npcs || []).find((n) => n.accion === 'curar');
+      this.retrato(enf?.retrato || 'enfermero_cis');
+      const [primera, ...resto] = this.textosCentro().derrota;
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterViajes(tras)) {
+      // los viajes: la guía de Breslavia, el DJ de L'Oblit... (viajes.js)
     } else if (await this.afterFinal(tras)) {
       // el final: Javi en el Micalet, la Liga... (final.js)
     } else if (await this.afterActo3c(tras)) {
@@ -1229,6 +1238,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.updateActo3b(time, delta);
     this.updateActo3c(time, delta);
     this.updateFinal(time, delta);
+    this.updateViajes(time, delta);
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
@@ -1280,4 +1290,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes);

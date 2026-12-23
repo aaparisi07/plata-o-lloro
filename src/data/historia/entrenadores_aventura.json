@@ -3332,6 +3332,34 @@
         "pierde": "enfadado",
         "gana": "feliz"
       }
+    },
+    "guia_breslavia": {
+      "nombre": "Agnieszka",
+      "clase": "Guía",
+      "sprite": "clase_guia_breslavia",
+      "retrato": "clase_guia_breslavia",
+      "vs": "entrenador",
+      "equipo": [
+        [
+          "sardinot",
+          36
+        ],
+        [
+          "ratpenat_reial",
+          37
+        ],
+        [
+          "pierogot",
+          38
+        ],
+        [
+          "nan_de_bronze",
+          40
+        ]
+      ],
+      "ia": 0.5,
+      "fondo": "breslavia",
+      "plata": 3000
     }
   }
 }

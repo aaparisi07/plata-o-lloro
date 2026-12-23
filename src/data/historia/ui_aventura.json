@@ -158,7 +158,9 @@
     "gimnasio_villa": "Club de Villa",
     "meliana": "Meliana",
     "casa_meliana": "Alquería",
-    "gimnasio_alvarito": "Gimnasio de Alvarito"
+    "gimnasio_alvarito": "Gimnasio de Alvarito",
+    "breslavia": "BRESLAVIA",
+    "centro_breslavia": "CENTRO DE BICHOS"
   },
   "npcs": {
     "mare": [
@@ -849,7 +851,10 @@
         "",
         "Al otro lado se oyen hojas de palmera. Quizá cuando seas campeón."
       ]
-    ]
+    ],
+    "cartelBreslavia": "Breslavia · Rynek. Al este, el parque del río. Al sur, el aeropuerto.",
+    "cartelParque": "Parque del río. Cuidado con la nieve: aquí también salen bichos.",
+    "jardinJapones": "Jardín japonés. Cerrado de octubre a abril."
   },
   "eventos": {
     "sinBicho": [
@@ -1502,6 +1507,12 @@
       "reto": "Mi mascletà de revancha suena el doble. Tápate las orejas.",
       "gana": "Vale, la tuya ha sonado más. Por esta vez.",
       "despues": "Mañana otra mascletà. A las dos en punto."
+    },
+    "guia_breslavia": {
+      "reto": "Aquí el frío se combate con pierogi y con combates. ¿Empezamos?",
+      "gana": "Vale, vale. Te has ganado un pierogi. Bueno, dos.",
+      "pierde": "En Breslavia ganan los que están acostumbrados al frío.",
+      "despues": "Vuelve cuando quieras. Los enanitos no se van a ninguna parte."
     }
   },
   "gimnasio": {
@@ -1653,7 +1664,11 @@
       ]
     ],
     "ayuda": "A: comprar   B: salir   ◀ ▶ cantidad",
-    "salir": "SALIR"
+    "salir": "SALIR",
+    "titulos": {
+      "mercadillo": "MERCADILLO",
+      "palma": "TIENDA DE PALMA"
+    }
   },
   "objetos": {
     "taronja": {
@@ -1711,6 +1726,26 @@
     "kebab": {
       "nombre": "Kebab mixto",
       "texto": "+80 PS. Con todo."
+    },
+    "chocolate_caliente": {
+      "nombre": "Chocolate caliente",
+      "texto": "+120 PS. Espeso, de los de mojar. Cura como un Bunyol."
+    },
+    "pierogi_plato": {
+      "nombre": "Pierogi",
+      "texto": "+60 PS. Si se lo come el que está luchando, además sube su defensa."
+    },
+    "paczki": {
+      "nombre": "Pączki",
+      "texto": "Un bollo relleno de mermelada. Quita el estado (veneno, quemadura, sueño...)."
+    },
+    "ensaimada_viaje": {
+      "nombre": "Ensaïmada de viaje",
+      "texto": "+200 PS. Recién hecha en Palma. Cara, pero cura un montón."
+    },
+    "orxata": {
+      "nombre": "Orxata",
+      "texto": "Orxata de Alboraya, de la buena. Recupera todos los PP de todos los ataques de un bicho."
     }
   },
   "menu": {
@@ -1869,6 +1904,26 @@
       "taronja_dor_trofeo": [
         "Trofeo de la Taronja d'Or",
         "El trofeo de campeón de la Lliga de Bitxos. Brilla más que la falla en la cremà."
+      ],
+      "guantes": [
+        "Guantes",
+        "Los guantes que te dio el abuelo de Breslavia. No calientan nada, pero el detalle es lo que cuenta."
+      ],
+      "bolsas_vacio": [
+        "Bolsas de vacío",
+        "Dos bolsas de vacío de Alvarito. En la mochila del avión, cada una encoge una cosa a la mitad."
+      ],
+      "pulsera_oblit": [
+        "Pulsera de L'Oblit",
+        "La pulsera de la discoteca de Ibiza. No te acuerdas de mucho más. Por algo se llama L'Oblit."
+      ],
+      "caja_ensaimadas": [
+        "Caja de ensaimadas",
+        "De parte de Sara. «Para la familia. Si llega entera.»"
+      ],
+      "sudadera": [
+        "Sudadera Rinoseronte",
+        "La sudadera verde del grupo, «Rinoseronte», con S. A: ponértela o quitártela."
       ]
     },
     "activado": "ACTIVADO",
@@ -2006,7 +2061,8 @@
       "precision": "la puntería"
     },
     "infoAtaque": "{t}  POT {p}  PREC {a}  PP {n}/{m}",
-    "brillante": "¡Anda! ¡Este brilla!"
+    "brillante": "¡Anda! ¡Este brilla!",
+    "ppLlenos": "¡{x} tiene todos los PP llenos!"
   },
   "estados": {
     "quemado": "QUE",
@@ -2669,10 +2725,12 @@
         "capitulo": "asturias"
       },
       "breslavia": {
-        "nombre": "Breslavia"
+        "nombre": "Breslavia",
+        "viaje": "breslavia"
       },
       "baleares": {
-        "nombre": "Baleares"
+        "nombre": "Baleares",
+        "barco": true
       }
     },
     "nada": "Ninguno",
@@ -2686,7 +2744,9 @@
     "confirma": "Vuelo a {x} con el grupo. Se guarda la partida y luego vuelves aquí. ¿Embarcas?",
     "si": "Sí, embarco",
     "no": "Mejor no",
-    "vuelta": "¡Bienvenido de vuelta a Manises! ¿Qué tal el viaje?"
+    "vuelta": "¡Bienvenido de vuelta a Manises! ¿Qué tal el viaje?",
+    "enBarco": "¿A Baleares? Eso es en barco, cariño. Desde el puerto de València, en El Saler.",
+    "confirmaViaje": "Vuelo a {x} con el grupo. Se guarda la partida. Cuando quieras volver, sales por el aeropuerto de allí. ¿Embarcas?"
   },
   "albufera": {
     "llegas": [
@@ -2894,6 +2954,12 @@
         "",
         "Un Tortugàs enorme toma el sol en la isla. Se despierta de mal humor."
       ]
+    ],
+    "nan_de_bronze": [
+      [
+        "",
+        "¡El enanito de bronce se ha movido! Es un Nan de Bronze de verdad."
+      ]
     ]
   },
   "puerto": {
@@ -2905,7 +2971,8 @@
     ],
     "destinos": {
       "baleares": {
-        "nombre": "Baleares"
+        "nombre": "Baleares",
+        "viaje": "baleares"
       }
     },
     "nada": "Ninguno",
@@ -2915,7 +2982,10 @@
         "Cuando quieras. El barco no se va a ningún sitio. Literalmente."
       ]
     ],
-    "pronto": "Barcos a {x}... próximamente. De momento, ni uno. Lo siento."
+    "pronto": "Barcos a {x}... próximamente. De momento, ni uno. Lo siento.",
+    "confirma": "Barco a {x} con el grupo. Se guarda la partida. Para volver, el mismo puerto de allí. ¿Embarcas?",
+    "si": "Sí, embarco",
+    "no": "Mejor no"
   },
   "horchatera": {
     "hola": [
@@ -3770,5 +3840,369 @@
     "fecha": "Marxalenes, {d}",
     "firma": "Firmado: tu madre",
     "ayuda": "B: volver"
+  },
+  "viajes": {
+    "_info": "Fase 11 (docs/aventura-viajes.md): Breslavia y Baleares. Las frases del grupo son las del doc.",
+    "enfermera": {
+      "hola": [
+        [
+          "ENFERMERA",
+          "Dzień dobry. Aquí curamos bichos de todas partes. Hasta de Valencia."
+        ]
+      ],
+      "pregunta": "¿Te curo los bichos? Es gratis, como en tu tierra.",
+      "fin": [
+        [
+          "ENFERMERA",
+          "Gotowe. Listos, y calentitos."
+        ]
+      ],
+      "adios": [
+        [
+          "ENFERMERA",
+          "Abrígate, que fuera hace un frío que pela."
+        ]
+      ],
+      "derrota": [
+        [
+          "ENFERMERA",
+          "Uy. Tus bichos han llegado congelados."
+        ],
+        [
+          "ENFERMERA",
+          "Ya están curados. Pero se te ha caído la mitad de la plata por la nieve..."
+        ]
+      ],
+      "nombre": "ENFERMERA"
+    },
+    "breslavia": {
+      "llegada": [
+        [
+          "AZAFATA",
+          "Bienvenidos a Breslavia. Temperatura exterior: dos grados. Sí, dos."
+        ]
+      ],
+      "llega": [
+        [
+          "",
+          "Breslavia. Nieva sobre el Rynek y huele a vino caliente."
+        ]
+      ],
+      "abuelo": [
+        [
+          "ABUELO",
+          "¿De Valencia? Se os nota en la cara. Tomad, unos guantes."
+        ]
+      ],
+      "guantes": "Has recibido los Guantes.",
+      "abueloDespues": [
+        [
+          "ABUELO",
+          "Con guantes y todo, sigues temblando. Valencianos..."
+        ]
+      ],
+      "vecina": [
+        [
+          "VECINA",
+          "¿Frío? Esto no es frío. El frío de verdad llega en febrero."
+        ]
+      ],
+      "periodico": [
+        [
+          "VECINO",
+          "«Diez españoles atrapados en Polonia por irse de senderismo sin equipo a cinco bajo cero». ¿Serán amigos vuestros?"
+        ]
+      ],
+      "jardin": "Jardín japonés. Cerrado de octubre a abril.",
+      "vino": [
+        [
+          "",
+          "Un puesto de vino caliente. Huele a canela."
+        ],
+        [
+          "ALEX",
+          "Vino caliente. A fuego.",
+          {
+            "cara": "feliz"
+          }
+        ]
+      ],
+      "cartel": "Breslavia · Rynek. Al este, el parque del río. Al sur, el aeropuerto.",
+      "cartelParque": "Parque del río. Cuidado con la nieve: aquí también salen bichos.",
+      "tienda": [
+        [
+          "VENDEDORA",
+          "¡Chocolate caliente, pierogi, pączki! Con este frío, se vende solo."
+        ]
+      ],
+      "tiendaAdios": [
+        [
+          "VENDEDORA",
+          "Dziękuję. ¡Que no se os congele el chocolate!"
+        ]
+      ],
+      "enano": "¡Un enanito! ({n}/12)",
+      "enanoYa": "Este enanito ya lo tienes. Te mira con cara de bronce.",
+      "guiaHola": [
+        [
+          "GUÍA",
+          "En esta ciudad hay más enanitos que vecinos. Encuéntrame doce y te cuento un secreto."
+        ]
+      ],
+      "guiaLleva": "Llevas {n} de 12. Hay en las esquinas, detrás de los puestos, en el parque... Mira bien.",
+      "guiaNanet": [
+        [
+          "GUÍA",
+          "¡Seis ya! Tienes buen ojo. Toma, uno de verdad, para que te haga compañía."
+        ]
+      ],
+      "guiaNanetYa": [
+        [
+          "GUÍA",
+          "¡Seis ya! Te iba a regalar un Nanet, pero veo que ya tienes uno. Pues nada, sigue buscando."
+        ]
+      ],
+      "nanetRecibe": "¡Te han dado un Nanet!",
+      "nanetTrastero": "El Nanet se va al Trastero: en el equipo ya no caben más.",
+      "guiaDoce": [
+        [
+          "GUÍA",
+          "¡Los doce! Eso no lo consigue ni mi jefe. Vale, el secreto... pero antes, un combate."
+        ]
+      ],
+      "guiaVence": [
+        [
+          "GUÍA",
+          "Toma, de recuerdo: dos Paellas. Aquí no las sabemos hacer, pero las vendemos."
+        ]
+      ],
+      "guiaSecreto": [
+        [
+          "GUÍA",
+          "Y el secreto: en el rincón del norte del parque hay un enanito que no es de bronce. Se mueve. Ve con cuidado."
+        ]
+      ],
+      "guiaDespues": [
+        [
+          "GUÍA",
+          "Vuelve cuando quieras. Los enanitos no se van a ninguna parte. Bueno, uno sí."
+        ]
+      ],
+      "regalo": "Has recibido 2 Paellas.",
+      "volver": "¿Vuelves a Valencia? Toca hacer la mochila.",
+      "volverSi": "Sí, a casa",
+      "volverNo": "Aún no",
+      "vuelta": [
+        [
+          "AZAFATA",
+          "Esperamos que haya disfrutado del frío."
+        ]
+      ],
+      "contador": "Enanitos: {n}/12"
+    },
+    "bichoQuieto": {
+      "nan_de_bronze": [
+        [
+          "",
+          "¡El enanito de bronce se ha movido! Es un Nan de Bronze de verdad."
+        ]
+      ]
+    },
+    "grupo": {
+      "alexBres": [
+        [
+          [
+            "ALEX",
+            "Dos pantalones, dos sudaderas, un chaquetón y térmicas. Y calcetines gordos, que con los normales se te pelan los pies.",
+            {
+              "cara": "chulo"
+            }
+          ]
+        ],
+        [
+          [
+            "ALEX",
+            "¿Me has hecho el Bizum?",
+            {
+              "cara": "enfadado"
+            }
+          ]
+        ]
+      ],
+      "ireneBres": [
+        [
+          [
+            "IRENE",
+            "Luego no hace tanto frío, andando y tal."
+          ]
+        ]
+      ],
+      "raBres": [
+        [
+          [
+            "RA",
+            "Espera, ¿esto no era Cracovia?",
+            {
+              "cara": "sorpresa"
+            }
+          ]
+        ],
+        [
+          [
+            "RA",
+            "Mañana salgo a correr. Si alguien se apunta, está invitado.",
+            {
+              "cara": "feliz"
+            }
+          ]
+        ]
+      ],
+      "martaBres": [
+        [
+          [
+            "MARTA",
+            "Llevo dos pares de calcetines y sigo con los pies helados.",
+            {
+              "cara": "triste"
+            }
+          ]
+        ]
+      ],
+      "erikaBres": [
+        [
+          [
+            "ERIKA",
+            "El frío de aquí es seco. Son mejores los menos cuatro de aquí que los once de Valencia."
+          ]
+        ],
+        [
+          [
+            "ERIKA",
+            "Los que salgan a correr, que vayan. Nosotros los esperamos con un chocolate calentito.",
+            {
+              "cara": "feliz"
+            }
+          ]
+        ]
+      ],
+      "alvaritoBres": [
+        [
+          [
+            "ALVARITO",
+            "Veinte bolsas de vacío, treinta y siete euros. Me lo agradecerás en el aeropuerto.",
+            {
+              "cara": "chulo"
+            }
+          ],
+          [
+            "ALVARITO",
+            "Toma, dos para ti. Para la mochila del avión."
+          ]
+        ],
+        [
+          [
+            "ALVARITO",
+            "Las bolsas de vacío, ¿eh? Que la mochila es de 40 × 30 × 20."
+          ]
+        ]
+      ],
+      "juanBres": [
+        [
+          [
+            "JUAN",
+            "¿Botas de nieve lleváis? ¿Y os caben en la bolsa de mano?"
+          ]
+        ],
+        [
+          [
+            "JUAN",
+            "¿Esto es el mercadito navideño? ¿Ya? ¿Este?",
+            {
+              "cara": "sorpresa"
+            }
+          ]
+        ]
+      ],
+      "isaBres": [
+        [
+          [
+            "ISA",
+            "Por ese dinero yo me facturo una maleta."
+          ]
+        ]
+      ],
+      "villaBres": [
+        [
+          [
+            "VILLA",
+            "Breslavia es como Valencia, colega, pero aquí la nieve te llega.",
+            {
+              "cara": "chulo"
+            }
+          ]
+        ]
+      ],
+      "gregorBres": [
+        [
+          [
+            "GREGOR",
+            "Aquí tampoco pican. Al menos los peces están fresquitos.",
+            {
+              "cara": "triste"
+            }
+          ]
+        ]
+      ]
+    },
+    "bolsas": "Has recibido las Bolsas de vacío.",
+    "mochila": {
+      "titulo": "QUE NO TE COBREN LA MALETA",
+      "medidas": "40 × 30 × 20",
+      "intro": [
+        [
+          "AZAFATA",
+          "Antes de embarcar: el equipaje de mano tiene que caber en el medidor. 40 × 30 × 20."
+        ],
+        [
+          "",
+          "Mete todo lo del viaje en la mochila antes de que se acabe el tiempo."
+        ]
+      ],
+      "ayuda": "Cruceta: mover · A: meter · B: girar",
+      "ayudaBolsa": "Toca la bolsa (o ARRIBA del todo) para encoger la pieza",
+      "bolsa": "BOLSA DE VACÍO ×{n}",
+      "tiempo": "{n} s",
+      "pieza": "Ahora: {x}",
+      "sinBolsas": "No tienes bolsas de vacío.",
+      "piezas": {
+        "abrigo": "Abrigo",
+        "botas": "Botas",
+        "bufanda": "Bufanda",
+        "pierogi": "Pierogi",
+        "cargador": "Cargador",
+        "enanito": "Enano"
+      },
+      "ok": [
+        [
+          "AZAFATA",
+          "Medidas reglamentarias. Puede pasar."
+        ]
+      ],
+      "mal": [
+        [
+          "AZAFATA",
+          "Son 30 euros por la maleta. Por vuelo."
+        ],
+        [
+          "ALEX",
+          "Eso son 60 euros, ¿eh?",
+          {
+            "cara": "enfadado"
+          }
+        ]
+      ],
+      "premio": "Te han dado 2 Chocolates calientes para el avión."
+    },
+    "chat": {}
   }
 }

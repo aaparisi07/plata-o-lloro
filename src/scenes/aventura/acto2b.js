@@ -195,6 +195,14 @@ export const acto2b = {
     const r = await say(this, A.hola, {}, [...ids.map((k) => D[k].nombre), A.nada]);
     const id = ids[r];
     if (!id) { await say(this, A.adios); this.quitarRetrato(); return; }
+    if (D[id].barco) { await say(this, [['AZAFATA', A.enBarco]]); this.quitarRetrato(); return; }
+    // los viajes de la Aventura (fase 11): Breslavia, con la 5ª medalla (viajes.js)
+    if (D[id].viaje) {
+      const ok = await say(this, [['AZAFATA', tx(A.confirmaViaje, { x: D[id].nombre })]], {}, [A.si, A.no]);
+      this.quitarRetrato();
+      if (ok === 0) await this.irDeViaje(D[id].viaje);
+      return;
+    }
     if (!D[id].capitulo) { await say(this, [['AZAFATA', tx(A.pronto, { x: D[id].nombre })]]); this.quitarRetrato(); return; }
     const ok = await say(this, [['AZAFATA', tx(A.confirma, { x: D[id].nombre })]], {}, [A.si, A.no]);
     this.quitarRetrato();
@@ -211,8 +219,11 @@ export const acto2b = {
   // al volver de un viaje, en el aeropuerto
   vueltaDeViaje() {
     if (!this.game.registry.get('vueltaViaje')) return;
-    this.game.registry.remove('vueltaViaje');
     this.busy = true;
-    this.time.delayedCall(450, () => this.talk([['AZAFATA', U.aero.vuelta]]));
+    // de un viaje de la Aventura, su frase (Breslavia: "Esperamos que haya disfrutado del frío.")
+    const v = this.game.registry.get('vueltaViaje');
+    const txt = typeof v === 'string' && U.viajes[v]?.vuelta ? U.viajes[v].vuelta : [['AZAFATA', U.aero.vuelta]];
+    this.game.registry.remove('vueltaViaje');
+    this.time.delayedCall(450, () => this.talk(txt));
   },
 };

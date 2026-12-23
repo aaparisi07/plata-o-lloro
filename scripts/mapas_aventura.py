@@ -1750,6 +1750,80 @@ for o in rv["suelo"]:
     if o["id"]=="rv_llimona2": o["x"],o["y"]=14,45
 # <<< PIEZAS NUEVAS
 
+# >>> FASE 11
+# =====================================================================================================
+# FASE 11 (docs/aventura-viajes.md y docs/aventura-jefe-secreto.md): los viajes a Breslavia y a Baleares y la terraza
+# del bar de Fu. Mismas normas: nada a menos de 2 casillas del borde, felpudo y flecha en las puertas.
+# =====================================================================================================
+out["leyenda"].update({
+  "ñ":{"t":"sext","f":19},                                   # nieve
+  "Ñ":{"t":"sext","f":2,"hierba":"hierba"},                  # hierba alta del parque (zona breslavia)
+  "ä":{"t":"calle","f":0,"solido":True},                     # la vía del tranvía (no se cruza fuera del paso)
+})
+out["leyenda"]["_info"]+=" Fase 11: 'ñ' nieve, 'Ñ' hierba alta del parque de Breslavia, 'ä' vía del tranvía (sólida)."
+G32=lambda id,sprite,x,y,d,**k: dict({"id":id,"sprite":sprite,"retrato":sprite,"x":x,"y":y,"dir":d},**k)
+# ---------- BRESLAVIA 40x32: el Rynek nevando, el mercadillo, el tranvía, el parque del río y el centro ----------
+W,H=40,32
+g=lienzo(W,H,'ñ'); borde(g,{(19,H-1),(20,H-1)})
+rect(g,2,6,28,18,'Q')                                     # el Rynek (adoquín)
+calle(g,19,1,33)                                          # la calle del tranvía
+rect(g,1,20,33,21,'ä')
+for x in (14,15,30,31): g[20][x]='c'; g[21][x]='c'        # los pasos
+rect(g,35,1,37,H-2,'Y'); rect(g,34,1,34,H-2,'Z')          # el río (Óder), por el este
+rect(g,30,3,33,8,'Ñ'); rect(g,30,11,33,16,'Ñ')            # el parque nevado
+rect(g,19,22,20,H-1,'Q')                                  # la salida al aeropuerto
+rect(g,3,29,9,29,'Q')
+bres=filas(g)
+kam=["kamienica_rosa","kamienica_verde","kamienica_amarilla"]
+EN=[(2,7,"enano"),(7,9,"enano_paraguas"),(27,6,"enano"),(22,9,"enano"),(10,13,"enano_paraguas"),(19,12,"enano"),
+    (2,17,"enano"),(28,17,"enano_paraguas"),(2,25,"enano"),(16,27,"enano"),(30,2,"enano_paraguas"),(32,17,"enano")]
+out["mapas"]["breslavia"]={"nombre":"breslavia","exterior":True,"fondo":"breslavia","filas":bres,"musica":"pueblo","nieve":True,
+  "viaje":"breslavia","centroViaje":"centro_breslavia",
+  "tranvia":{"y":21,"x0":-6,"x1":36,"cruces":[14,15,30,31],"cada":11000},
+  "objetos":[X("exterior/"+kam[i%3],3+3*i,5,2) for i in range(8)]+[
+    X("exterior/ayuntamiento_breslavia",11,13,4),
+    X("exterior/puesto_navidad",3,9,2), X("exterior/puesto_navidad",3,14,2), X("exterior/puesto_comida",23,9,2), X("exterior/puesto_comida",23,14,2),
+    X("exterior/abeto_nevado",8,17,2), X("exterior/abeto_nevado",20,8,2),
+    X("exterior/farola_breslavia",10,9), X("exterior/farola_breslavia",20,17), X("exterior/farola_breslavia",28,10), X("exterior/farola_breslavia",13,24),
+    X("edificios/historia/centro_curacion",3,28,5), X("exterior/kamienica_verde",23,28,2), X("exterior/kamienica_rosa",26,28,2),
+    X("exterior/abeto_nevado",32,25,2), X("exterior/banco_parque",30,18), X("exterior/cartel",33,18,1,id="cartelJardin"),
+    X("exterior/cartel",17,23,1,id="cartelBreslavia"), X("exterior/cartel",31,9,1,id="cartelParque")],
+  "puertas":[{"x":6,"y":29,"dir":"up","a":"centro_breslavia","ax":5,"ay":7,"dirLlegada":"up"},
+             {"x":24,"y":29,"dir":"up","cerrada":True},{"x":27,"y":29,"dir":"up","cerrada":True}]
+    +[dict(p,viaje="breslavia") for p in P2(19,H-1,"down","aeropuerto",7,10,"up")],
+  "carteles":[{"x":17,"y":23,"texto":"cartelBreslavia"},{"x":31,"y":9,"texto":"cartelParque"},{"x":33,"y":18,"texto":"jardinJapones"}],
+  "npcs":[
+    # el grupo de viaje
+    G32("alexBres","campeon_alex",10,16,"down",accion="grupoViaje"),
+    G32("ireneBres","alto_irene",12,17,"right",accion="grupoViaje"),
+    G32("raBres","lider_ra",17,17,"left",accion="grupoViaje"),
+    G32("martaBres","cameo_marta",19,15,"down",accion="grupoViaje"),
+    G32("erikaBres","alto_erika",22,12,"left",accion="grupoViaje"),
+    G32("alvaritoBres","lider_alvarito",8,12,"down",accion="grupoViaje"),
+    G32("juanBres","lider_juan",7,15,"left",accion="grupoViaje"),
+    G32("isaBres","cameo_isa",26,17,"up",accion="grupoViaje"),
+    G32("villaBres","lider_villa",27,8,"down",accion="grupoViaje"),
+    G32("gregorBres","lider_gregor",33,10,"right",accion="grupoViaje"),
+    # la gente de Breslavia
+    G32("guiaBres","clase_guia_breslavia",15,14,"down",accion="guiaBreslavia"),
+    dict(G32("vendedoraBres","npc_vendedora_breslavia",25,10,"down",accion="tienda",lista="mercadillo",hola="breslavia.tienda",adios="breslavia.tiendaAdios"),retrato=None),
+    dict(G32("abueloBres","npc_abuelo_breslavia",11,26,"down",accion="abueloBreslavia"),retrato=None),
+    dict(G32("vecinaBres","clase_madre_parque",22,25,"left",habla="vecina"),accion="viajeHabla"),
+    dict(G32("periodicoBres","clase_turista",26,12,"left",habla="periodico"),accion="viajeHabla"),
+    {"id":"vinoBres","x":4,"y":13,"accion":"viajeHabla","habla":"vino","invisible":True},
+    {"id":"vinoBres2","x":5,"y":13,"accion":"viajeHabla","habla":"vino","invisible":True},
+    # el Nan de Bronze de verdad: en el rincón del norte del parque, cuando la guía te lo cuenta
+    {"id":"nanBronze","bicho":"nan_de_bronze","nivel":38,"x":32,"y":2,"dir":"down","accion":"bichoQuieto","si":"guiaSecreto"}]
+   +[{"id":f"enano_{i+1}","img":"exterior/"+im,"x":x,"y":y,"dir":"down","accion":"enanito","n":i+1} for i,(x,y,im) in enumerate(EN)],
+  "entrenadores":[],
+  "inicio":[19,29,"up"]}
+cb=interior("centro","centro_breslavia","breslavia",6,29,"centro")
+for n in cb["npcs"]:
+    if n["id"]=="cis": n.update({"id":"enfermeraBres","sprite":"clase_madre_parque","retrato":"clase_madre_parque","color":"#3a7ad0"})
+cb["centroTextos"]="enfermera"
+out["mapas"]["centro_breslavia"]=cb
+# <<< FASE 11
+
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))

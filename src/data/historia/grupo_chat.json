@@ -362,6 +362,30 @@
           "Visto. Y contestado."
         ]
       ]
+    },
+    {
+      "id": "breslavia",
+      "cond": {
+        "flag": "viaje_breslavia"
+      },
+      "mensajes": [
+        [
+          "Alex",
+          "¿Habéis hecho el check-in? Que luego cobran."
+        ],
+        [
+          "Juan",
+          "¿Qué es el check-in?"
+        ],
+        [
+          "Alex",
+          "Lo que tendrías que haber hecho ayer, Juan."
+        ],
+        [
+          "Erika",
+          "Aquí hay chocolate caliente en cada esquina. Me quedo a vivir."
+        ]
+      ]
     }
   ],
   "personas": {

@@ -3,7 +3,8 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
-import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
+import { enanitos } from './viajes.js';
+import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad, faltanPP, recargarPP } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } from '../../systems/aventura.js';
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
 import { sinLeer } from '../../systems/grupo.js';
@@ -67,6 +68,8 @@ export class AvPauseScene extends AvList {
     g.fillStyle(0xc8b898).fillRect(sx + 6, sy + 100, 99, 1);
     this.listT = this.lista.map((k, j) => kt(this, sx + 24, sy + 110 + j * 18, M.lista[k]));
     this.cur = kcursor(this);
+    // en Breslavia, el contador de enanitos (docs/aventura-viajes.md)
+    if (AV.mapas.mapas[av.mapa]?.viaje === 'breslavia') kt(this, sx + 55, sy + 150, tx(U.viajes.breslavia.contador, { n: enanitos() }), KC.acc).setOrigin(0.5, 0);
     addText(this, 8, H - 13, M.ayuda, COLORS.ink);
     this.draw();
   }
@@ -619,12 +622,12 @@ export class AvBagScene extends AvList {
     this.busy = false;
     if (en == null) return;
     const m = av.equipo[en];
-    const sirve = O.tipo === 'revive' ? !vivo(m) : O.tipo === 'cura' ? vivo(m) && m.ps < maxPs(m) : !!m.estado;
+    const sirve = O.tipo === 'revive' ? !vivo(m) : O.tipo === 'cura' ? vivo(m) && m.ps < maxPs(m) : O.tipo === 'pp' ? faltanPP(m) : !!m.estado;
     if (!sirve) { this.busy = true; await say1(this, U.mochila.noHace); this.busy = false; return; }
     if (this.d.modo === 'combate') { this.close({ id: k, en }); return; }
     quitaObjeto(k);
     this.busy = true;
-    if (O.tipo === 'revive') { m.ps = Math.max(1, Math.ceil(maxPs(m) * O.ps)); m.estado = null; await say1(this, tx(U.mochila.revive, { x: nombreDe(m) })); } else if (O.tipo === 'cura') { const n = Math.min(O.ps, maxPs(m) - m.ps); m.ps += n; await say1(this, tx(U.mochila.curado, { x: nombreDe(m), n })); } else { m.estado = null; m.sueno = 0; await say1(this, tx(U.mochila.limpio, { x: nombreDe(m) })); }
+    if (O.tipo === 'revive') { m.ps = Math.max(1, Math.ceil(maxPs(m) * O.ps)); m.estado = null; await say1(this, tx(U.mochila.revive, { x: nombreDe(m) })); } else if (O.tipo === 'cura') { const n = Math.min(O.ps, maxPs(m) - m.ps); m.ps += n; await say1(this, tx(U.mochila.curado, { x: nombreDe(m), n })); } else if (O.tipo === 'pp') { recargarPP(m); await say1(this, tx(U.combate.ppLlenos, { x: nombreDe(m) })); } else { m.estado = null; m.sueno = 0; await say1(this, tx(U.mochila.limpio, { x: nombreDe(m) })); }
     this.busy = false;
     this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
     this.draw();
@@ -692,14 +695,16 @@ export class AvShopScene extends AvList {
   create() {
     const S = U.tienda;
     // lo que vende depende de las medallas ('desde' en reglas_aventura.json > objetos)
-    this.list = AV.reglas.tienda.estanco.filter((k) => (AV.reglas.objetos[k].desde || 0) <= av.medallas.length);
+    // las tiendas de los viajes (el mercadillo de Breslavia, la de Palma) llevan su lista: reglas > tienda > <lista>
+    const L = AV.reglas.tienda[this.data_.lista] || AV.reglas.tienda.estanco;
+    this.list = L.filter((k) => (AV.reglas.objetos[k].desde || 0) <= av.medallas.length);
     this.qty = 1;
     this.add.rectangle(0, 0, W, H, 0xfbeed0).setOrigin(0);
     // escenas/tienda_fondo.png: la lista va en la franja crema de la izquierda (105 px del dibujo)
     const s = Math.max(1, Math.min(2, (H - 64) / 213));
     this.add.image(0, 0, 'esc_tienda_fondo').setOrigin(0).setScale(s);
     this.stripW = Math.round(105 * s);
-    kt(this, 10, 8, S.titulo, KC.acc);
+    kt(this, 10, 8, S.titulos?.[this.data_.lista] || S.titulo, KC.acc);
     const pb = kbox(this, W - 116, 4, 112, 26);
     void pb;
     this.plataT = kt(this, W - 16, 13, '', KC.ink).setOrigin(1, 0);
