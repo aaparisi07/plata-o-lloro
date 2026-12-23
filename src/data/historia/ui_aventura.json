@@ -1707,7 +1707,9 @@
     "mote": "Mote: {x}",
     "habilidad": "HABILIDAD: {x}",
     "moviendo": "Elige dónde ponerlo",
-    "debilA": "Débil a:"
+    "debilA": "Débil a:",
+    "fichaAyuda": "▲▼ otro bicho · A ordenar ataques · B salir",
+    "fichaAyudaAt": "A elegir · A en su sitio · B volver"
   },
   "mochila": {
     "titulo": "MOCHILA",

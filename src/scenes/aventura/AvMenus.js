@@ -448,18 +448,33 @@ export class AvFichaScene extends AvList {
     T(18, 176, hab.texto, KC.soft).setWordWrapWidth(W - 36, true).setLineSpacing(2); // hasta 3 líneas dentro de la caja
     // 3: ataques, con el icono de su tipo
     keep(kbox(this, 4, 214, W - 8, Math.min(H - 232, 94)));
-    T(18, 226, U.equipo.ataques, KC.acc);
+    T(18, 222, U.equipo.ataques, KC.acc);
+    // ordenar ataques (como el orden del equipo): A en uno, A en su sitio nuevo; el orden es el del menú de combate
     m.ataques.forEach((x2, j) => {
-      const at = ataque(x2.id), y = 242 + j * 15;
-      keep(this.add.image(16, y - 4, tipoKey(at.tipo)).setOrigin(0));
-      T(36, y, at.nombre);
+      const at = ataque(x2.id), y = 237 + j * 14, on = this.atSel === j, mv = this.atMueve === j;
+      if (mv) keep(this.add.rectangle(10, y - 4, W - 20, 14, 0xffd0b0).setOrigin(0));
+      if (on) keep(kcursor(this, 8, y - 2));
+      keep(this.add.image(16 + (on ? 6 : 0), y - 4, tipoKey(at.tipo)).setOrigin(0));
+      T(36 + (on ? 6 : 0), y, at.nombre, on ? KC.acc : KC.ink);
       T(W - 18, y, tx(U.combate.pp, { n: x2.pp, m: at.pp }), KC.soft).setOrigin(1, 0);
     });
-    keep(addText(this, W / 2, H - 13, '▲▼   B', COLORS.soft).setOrigin(0.5, 0));
+    keep(addText(this, W / 2, H - 13, this.atSel == null ? U.equipo.fichaAyuda : U.equipo.fichaAyudaAt, COLORS.soft).setOrigin(0.5, 0));
   }
   update() {
-    const d = input.dir;
+    const d = input.dir, m = av.equipo[this.i];
+    if (this.atSel != null) {
+      if (d === 'up' || d === 'down') { this.atSel = (this.atSel + (d === 'up' ? -1 : 1) + m.ataques.length) % m.ataques.length; sfx.cursor(); this.draw(); return; }
+      if (input.a) {
+        input.consume(); sfx.confirm();
+        if (this.atMueve == null) this.atMueve = this.atSel;
+        else { const a = this.atMueve, b = this.atSel; [m.ataques[a], m.ataques[b]] = [m.ataques[b], m.ataques[a]]; this.atMueve = null; guardar(); }
+        this.draw(); return;
+      }
+      if (input.b) { input.consume(); sfx.cursor(); if (this.atMueve != null) this.atMueve = null; else this.atSel = null; this.draw(); }
+      return;
+    }
     if (d === 'up' || d === 'down') { this.i = (this.i + (d === 'up' ? -1 : 1) + av.equipo.length) % av.equipo.length; sfx.cursor(); this.draw(); }
+    if (input.a && m.ataques.length > 1) { input.consume(); sfx.confirm(); this.atSel = 0; this.atMueve = null; this.draw(); return; }
     if (input.a || input.b) this.close();
   }
 }
