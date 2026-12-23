@@ -17,8 +17,8 @@ Sustituye al karting de flotadores del menú de MINIJUEGOS (la KartScene de flot
 
 ## 3. La sesión
 1. **Vuelta de calentamiento:** una vuelta tranquila (sin tiempo) para aprender el circuito. Los rivales van despacio detrás de ti. Se puede saltar con B.
-2. **Clasificación:** una vuelta lanzada contra el reloj. Tu tiempo decide tu puesto en la **parrilla**; los de los rivales salen de su IA con algo de azar.
-3. **Carrera a 3 vueltas:** salida con el semáforo (5 luces que se encienden y se apagan de golpe; si sales antes, «¡Salida nula!» y +3 s). **Marcador en directo** con las posiciones y la diferencia con el de delante, vuelta X/3 y tu mejor vuelta.
+2. **Clasificación:** una vuelta lanzada contra el reloj. Tu tiempo decide tu puesto en la **parrilla**; los de los rivales salen de su IA con algo de azar. También se puede saltar (B en la tarjeta, o B con el coche parado): entonces sales el 6º.
+3. **Carrera a 2 vueltas:** salida con el semáforo (5 luces que se encienden y se apagan de golpe; si sales antes, «¡Salida nula!» y +3 s). **Marcador en directo** con las posiciones y la diferencia con el de delante, vuelta X/2 y tu mejor vuelta.
 4. **Podio** con los 3 primeros y frase de cada uno. Récord: mejor vuelta y mejor puesto.
 
 ## 4. Los coches (cada uno con su manía)
@@ -27,11 +27,11 @@ Tres números por coche (1-5): **velocidad punta**, **aceleración** y **agarre*
 | Quién | Coche | Vel. | Acel. | Agarre | Manía |
 |---|---|---|---|---|---|
 | Joseja | Monovolumen de padre (con la silla del bebé) | 2 | 2 | 4 | Pesado: en los choques empuja a todos y casi no se mueve. Si va dormido el crío, de vez en cuando frena solo: «¡Que se despierta!». |
-| Félix | El Toreto (pequeño) | 2 | 3 | 5 | Lento pero **nunca se sale**: la hierba y la grava casi no le frenan. «Ñah, yo voy a mi ritmo.» |
-| Cis | Eléctrico blanco | 5 | 5 | 3 | Rapidísimo, pero la **batería** baja mucho a tope. Si se queda sin batería va al 40 % hasta que entra a cargar en el **punto de carga** del box (parada de 3 s). |
+| Félix | El Toreto (pequeño) | 2 | 3 | 5 | Lento (de rival, la primera vuelta la hace a su ritmo) pero **nunca se sale**: la hierba y la grava casi no le frenan. «Ñah, yo voy a mi ritmo.» |
+| Cis | Eléctrico blanco | 5 | 5 | 3 | Rapidísimo, pero la **batería** baja mucho a tope. Le dura 1,6 vueltas: si se queda sin batería va al 40 % hasta que entra a cargar en el **punto de carga** del box (parada de 3 s). |
 | Juan | Civic blanco | 2 | 2 | 3 | Dice que tiene muchos caballos («¿Tú sabes cuántos CV tiene esto?»), pero va lento. Compensa: frena muy tarde sin salirse (buen agarre al frenar). |
 | Alvarito | Berlina negra (BMW) | 5 | 4 | 3 | Rápido. De vez en cuando **se para** (avería) y viene **la grúa roja de Mapfre**: 4 s parado. Lleva la pantalla puesta: «Espera, que estoy cambiando la canción». |
-| Gregor | El i20 azul | 4 | 4 | 4 | Equilibrado y con calma: nunca choca contra los rivales (la IA los esquiva). Pero también **se para** de vez en cuando y viene la grúa de Mapfre. «Mi i20…» |
+| Gregor | El i20 azul | 5 | 4 | 4 | Equilibrado y con calma: nunca choca contra los rivales (la IA los esquiva). Pero también **se para** de vez en cuando y viene la grúa de Mapfre. «Mi i20…» |
 | Alex | Coche de alquiler gris (de los viajes de curro) | 3 | 3 | 4 | El organizador: **la línea ideal** (unas marcas en el suelo, solo para él) le enseña por dónde ir y cuándo frenar. «Lo tengo todo planeado.» |
 | Ra | La furgoneta del equipo de benjamines | 3 | 4 | 2 | Buena salida (acelera como nadie en la parrilla) pero patina en curva. Grita a los de delante: el coche que tiene justo delante a veces se aparta («¡Aparta, que soy el míster!»). |
 | Villa | Coche tuneado morado, con altavoces | 4 | 3 | 3 | Si va cerca de otro coche, el reguetón le «rebufa»: +10 % de velocidad detrás de alguien (rebufo más fuerte que el normal). Rima al adelantar. |
@@ -40,11 +40,22 @@ Tres números por coche (1-5): **velocidad punta**, **aceleración** y **agarre*
 
 Los números y las manías van en `src/data/carrera.json` para poder ajustarlos.
 
+## 4.1 Sucesos de carrera
+Se anuncian arriba y con un globo sobre el coche. Números en `carrera.json > sucesos`; textos en `textos.sucesos` y `frases`.
+
+- **Félix:** si acaba último la primera vuelta, «Ñah, yo paso» y aparece el primero. Una vez por carrera; también si lo llevas tú.
+- **Villa, Cis y Juan:** si chocan dos de ellos, piedra, papel o tijera (la máquina, al azar). Si eres uno de los dos, la carrera se para y eliges tú (tocando, o ◀ ▶ y A); si empatáis, se repite. El que gana pega un acelerón y el otro se queda. Como mucho un pique cada 20 s, y ninguno en los primeros 8 s.
+- **Ra:** un balonazo por vuelta al coche más cercano, que patina un momento. Si lo llevas tú, con el botón BALÓN de la pantalla (tecla C), que brilla cuando hay alguien a tiro.
+- **Alvarito y Gregor:** 70 % de tener que cambiar el embrague en la primera vuelta: hay que parar 3 s en el TALLER del pit lane. Si los llevas tú, unas flechas en el suelo te llevan y el coche frena solo al llegar. Si no paras, la segunda vuelta va al 62 %. La grúa solo puede salir en las carreras en las que no les toca el embrague.
+- **Alex:** una vez por carrera, «Perdona, que es Croacia»: 2 s parado.
+- **Juan:** una vez por carrera, en una curva, «¿Era por aquí?» y se abre de más.
+
 ## 5. Gráficos (Copilot) y sonido
 - Copilot: los 10 coches vistos desde arriba, la imagen grande del circuito, la decoración (gradas, boxes, punto de carga, grúa, semáforo, bandera, podio) y la pantalla del podio. Prompts en el chat del 23/12.
 - Sonido: el pack chiptune que ya hay (motor = un tono que sube con la velocidad, frenazo, choque, semáforo, bandera a cuadros). Música original, nada con derechos.
 
 ## 6. Cómo está hecho
+- **Rivales:** siguen la línea ideal a la velocidad que aguanta su agarre (`ia.lateral`, la parte que usan; `ia.frenada`, lo tarde que frenan) y de vez en cuando fallan (`ia.error`). Con la segunda versión dan la vuelta unos 5 s más rápido.
 - **Lógica:** `src/systems/carrera.js`, sin Phaser. La usan igual la escena (`src/scenes/CarreraScene.js`) y el simulador (`npm run sim:carrera`). Números, frases y textos: `src/data/carrera.json`.
 - **Escala:** `circuito.png` a ×2 (3072×2048 unidades; la pantalla mide 320 de ancho) y los coches a 0,4: el más ancho queda en 26 unidades.
 - **Ancho de la pista:** el dibujo original tenía 28 px en la horquilla de abajo a la izquierda, 34 en la chicane y 30 en la calle del pueblo (un tejado se metía en el asfalto), y no cabían 3 coches. `assets_src/minis/carrera/ensanchar.py` abre esos tramos partiendo de `circuito_original.png`, que no se toca. Ahora el tramo más estrecho tiene 44 px (88 unidades): 3 coches de los anchos (78) y margen, más los pianos, que también se pisan. La media es de 58 px.
@@ -58,8 +69,11 @@ Los números y las manías van en `src/data/carrera.json` para poder ajustarlos.
 
 | Jugador | Podio | Gana | Puesto medio | Mejor vuelta |
 |---|---|---|---|---|
-| Torpe (45 carreras) | 0 % | 0 % | 5,8 | 1:29.8 |
-| Normal (108 carreras) | 52 % | 15 % | 3,4 | 1:20.5 |
-| Bueno (45 carreras) | 100 % | 69 % | 1,4 | 1:12.6 |
+| Torpe (90 carreras) | 1 % | 0 % | 5,6 | 1:22.4 |
+| Normal (288 carreras) | 49 % | 12 % | 3,5 | 1:15.7 |
+| Normal, sin clasificación (144) | 44 % | 8 % | 3,7 | 1:16.2 |
+| Bueno (90 carreras) | 88 % | 46 % | 2,0 | 1:10.8 |
+
+Una carrera dura unos 2:40 (con 3 vueltas eran 4:13). Por carrera, de media: 1,3 balonazos, 0,9 cambios de embrague, 0,7 llamadas a Alex, 0,65 despistes de Juan, 0,6 piques y 0,2 «Ñah, yo paso».
 
 Para hacerlo más fácil o más difícil: `ia.nivel` (lo rápido que van los rivales: bajar los dos números lo hace más fácil) e `ia.goma` (cuánto afloja el que va muy por delante de ti).

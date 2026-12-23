@@ -197,7 +197,7 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 
 El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 media maratón y Pasapalabra. El detalle de cada uno está en `docs/fase5.md`.
 
-- **Gran Premi de Marxalenes:** carrera de coches vista desde arriba (diseño, números y dificultad en `docs/karts.md`). Calentamiento, clasificación, 3 vueltas y podio; cada uno con su coche y su manía. Récord: mejor vuelta y mejor puesto.
+- **Gran Premi de Marxalenes:** carrera de coches vista desde arriba (diseño, números y dificultad en `docs/karts.md`). Calentamiento y clasificación (se pueden saltar), 2 vueltas y podio; cada uno con su coche, su manía y su suceso (el «Ñah, yo paso» de Félix, piedra, papel o tijera, el balonazo de Ra, el embrague…). Récord: mejor vuelta y mejor puesto.
 - **Carrera de karts (flotadores):** fuera del menú, la sustituye el Gran Premi. Su escena se queda para el karting de Asturias del modo HISTORIA.
 - **Media maratón:** dura unos 60-70 s jugando bien (antes 2-3 minutos).
 
