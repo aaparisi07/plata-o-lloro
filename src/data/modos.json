@@ -21,15 +21,15 @@
     "nuevoRecord": "¡NUEVO RÉCORD!",
     "record": "Récord: {r}",
     "juegos": [
-      { "id": "truc", "name": "Truc", "record": "ganadas", "unit": "{n} ganadas" },
-      { "id": "futbolin", "name": "Futbolín", "record": "ganadas", "unit": "{n} ganadas" },
-      { "id": "rondas", "name": "Las Rondas", "record": "ganadas", "unit": "{n} ganadas" },
-      { "id": "paella", "name": "Paellas", "record": "max", "unit": "{n} puntos" },
-      { "id": "bus", "name": "Bus fallero", "record": "max", "unit": "{n} puntos" },
+      { "id": "truc", "name": "Truc", "record": "ganadas", "unit": "{n} {n|ganada|ganadas}" },
+      { "id": "futbolin", "name": "Futbolín", "record": "ganadas", "unit": "{n} {n|ganada|ganadas}" },
+      { "id": "rondas", "name": "Las Rondas", "record": "ganadas", "unit": "{n} {n|ganada|ganadas}" },
+      { "id": "paella", "name": "Paellas", "record": "max", "unit": "{n} {n|punto|puntos}" },
+      { "id": "bus", "name": "Bus fallero", "record": "max", "unit": "{n} {n|punto|puntos}" },
       { "id": "carrera", "name": "Gran Premi", "record": "carrera", "unit": "{t} · {p}º" },
-      { "id": "i20", "name": "Aparcar i20", "record": "max", "unit": "{n} puntos" },
+      { "id": "i20", "name": "Aparcar i20", "record": "max", "unit": "{n} {n|punto|puntos}" },
       { "id": "maraton", "name": "Media maratón", "record": "min", "unit": "{t}" },
-      { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} aciertos" }
+      { "id": "pasapalabra", "name": "Pasapalabra", "record": "rosco", "unit": "{n} {n|acierto|aciertos}" }
     ],
     "elige": "¿Con quién juegas?",
     "jugar": "JUGAR",
@@ -55,15 +55,16 @@
     "paellaNevera": "NEVERA",
     "busIntro": [["GREGOR", "Prepara las 3 garrafas en la calle de Alvarito, junto al Chino Carpa, y a la falla. El bus sale en 3 minutos."]],
     "busHud": "BUS SALE {t}",
+    "busSubir": "A: SUBIR",
     "busGrupo": "VASOS {n}",
     "busSinGarrafas": [["SARA", "Sin agua de Valencia no sube nadie. Las garrafas, junto al Chino Carpa."]],
     "busYa": [["GREGOR", "¡A la falla, que el bus sale ya! Sara tiene la lista."]],
     "busPerdido": "El bus se ha ido sin vosotros.",
-    "paellaPuntos": "Paella: {n} puntos.",
+    "paellaPuntos": "Paella: {n} {n|punto|puntos}.",
     "camas": "{a}-{b} en camas.",
     "gana": "Gana {name}.",
     "movil": "Móvil",
-    "busPuntos": "Vasos {v} + impactos {i} − pillado {c} + amigos {a} + todos {b} = {n} puntos",
+    "busPuntos": "Vasos {v} + impactos {i} − pillado {c} + amigos {a} + todos {b} = {n} {n|punto|puntos}",
     "salir": "Salir al menú",
     "seguir": "Seguir",
     "pausa": "¿Qué haces?"
@@ -116,7 +117,6 @@
   },
   "objeto": {
     "boton": "OBJETO",
-    "tinderMove": "El amor de esta noche",
     "desc": "Usar algo de la mochila.",
     "descs": {
       "tabaco": "Cura 60% a Alvarito, 20% a otro.",
@@ -124,7 +124,8 @@
       "monster": "Gregor o Alvarito: cura 80%.",
       "pipas": "Cura 15% a todo el equipo.",
       "chicles": "2 ataques sin fallar. Sin turno.",
-      "tinder": "Villa: el amor, súper eficaz."
+      "tinder": "Un match para Villa: daño x2.",
+      "tinderNo": "Solo vale contra Villa."
     },
     "vacio": "No llevas nada para el combate.",
     "tabaco": ["{name} se fuma uno.", "Recupera {n} de Paciencia."],
@@ -134,8 +135,8 @@
     "monsterNo": ["{name} prueba el Monster de sardina ahumada.", "\"¿Esto qué es?\" Lo escupe."],
     "pipas": ["Pipas para todo el equipo.", "Todos recuperan {n} de Paciencia."],
     "chicles": ["{name} masca un chicle.", "Los 2 siguientes ataques no fallan."],
-    "tinder": ["Villa abre el Tinder.", "\"El amor de esta noche\" es súper eficaz en este combate."],
-    "tinderNo": ["Esto no es para ti."]
+    "tinder": ["{name} le enseña a Villa un match del Tinder.", "¡Es súper eficaz! Villa ya busca camisa para la cita."],
+    "tinderNo": ["El Pack del Tinder solo vale contra Villa. Con {rival}, guárdatelo."]
   },
   "album": {
     "tab": "ÁLBUM",
@@ -186,8 +187,8 @@
     "roces": "ROCES {n}/3",
     "tiempo": "Se acabó: las 22:00 y el i20 en medio de la calle.",
     "tresRoces": "Tres roces. Gregor se baja a llorar.",
-    "puntosNivel": "Nivel {n}: {p} puntos.",
-    "total": "Total: {n} puntos.",
+    "puntosNivel": "Nivel {n}: {p} {p|punto|puntos}.",
+    "total": "Total: {n} {n|punto|puntos}.",
     "rectoYa": "Recto y dentro. No te muevas…"
   },
   "maraton": {

@@ -34,9 +34,8 @@
       "alex": "Levante. Hazme caso.",
       "juan": "Valencia, ¿no? ¿O no? ¿Tú qué crees?" },
     { "id": "tinder", "name": "Pack del Tinder", "price": 15, "use": "combate",
-      "info": "Solo Villa: 'El amor de esta noche' pasa a súper eficaz este combate.",
-      "say": "¿Para quién es? Ya, ya…",
-      "noVilla": "Esto no es para ti." },
+      "info": "Solo contra Villa: le enseñas un match y es súper eficaz (daño x2). Un uso.",
+      "say": "¿Para quién es? Ya, ya…" },
     { "id": "cromos", "name": "Sobre de cromos", "price": 5, "use": "mapa",
       "info": "3 cromos al azar para el álbum. Complétalo y desbloqueas algo…",
       "say": "Me falta uno para completar la colección. Siempre falta uno." }

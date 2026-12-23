@@ -63,7 +63,7 @@ Precios y textos en `estanco.json`.
 | **Chicles** | 7 | Combate | Los 2 siguientes ataques no fallan. No gasta el turno. |
 | **Rasca y gana** | 5 | Mochila | Animación de rascar. 45%: nada. 35%: +10. 15%: +25. 5%: +50 ("¡Plata!"). |
 | **Quiniela** | 10 | Se compra y ya está | Eliges Valencia o Levante. Al comprar, Alex y Juan te aconsejan lo contrario el uno del otro. Al final de la noche, antes de Las Rondas, sale el resultado en el chat, 50/50. Si aciertas, +30 ("¡Plata!"). |
-| **Pack del Tinder** | 15 | Combate | Solo con Villa activo: su "El amor de esta noche" pasa a súper eficaz durante el combate. El estanquero: "¿Para quién es? Ya, ya…". Con otro personaje: "Esto no es para ti." |
+| **Pack del Tinder** | 15 | Combate | Solo contra Villa: le enseñas un match, súper eficaz (daño x2) y se gasta. El estanquero: "¿Para quién es? Ya, ya…". Contra otro rival avisa antes y no gasta ni el objeto ni el turno. |
 | **Sobre de cromos** | 5 | Mochila | Abre 3 cromos al azar (ver 4.2). |
 
 ### 4.2 Cromos

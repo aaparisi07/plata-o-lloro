@@ -8,8 +8,9 @@
 // next: 'foe' (le toca al rival), 'menu' (te toca a ti), 'faint' (el que está en pista se ha ido a casa
 //       y hay que elegir a otro), 'win' o 'lose' (todo el equipo se ha ido a casa).
 
+// {n} pone el valor, y {n|punto|puntos} el singular o el plural según el valor
 export function fmt(str, vars = {}) {
-  return str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+  return str.replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, uno, varios) => (Number(vars[k]) === 1 ? uno : varios)).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
 }
 
 // Datos del rival con aiOf / effectivenessOf resueltos.
@@ -88,8 +89,6 @@ function duelHit(b, m, side, data, rng) {
   const msg = [m.say];
   if (m.fx && m.fx.villaRhyme) msg.push(rhymeLine(b, other, data));
   const fail = (text) => { msg.push(text); return { msg, hit: null }; };
-  // Pack del Tinder: con Villa, "El amor de esta noche" pasa a súper eficaz en todo el combate
-  if (side === 'me' && b.tinder && m.n === data.modos.objeto.tinderMove) m = { ...m, eff: 2 };
 
   if (side === 'me') {
     const sure = b.sure > 0; // chicles: los 2 siguientes ataques no fallan
@@ -180,7 +179,6 @@ export function createBattle(rivalId, team, data, opts = {}) {
     // la mochila del estanco: { id: cuántos } (el mismo objeto de state.bag, se gasta ahí)
     bag: opts.bag || null,
     sure: 0, // ataques que quedan sin fallar (chicles)
-    tinder: false, // Pack del Tinder usado con Villa
     // al rival
     stun: false, weak: false, blind: false, confuse: false, away: false,
     foeShield: false, foeGuard: false, foeMiss: false, foeRage: false,
@@ -235,9 +233,12 @@ export function forceSwitch(b, i, data) {
 }
 
 // Objetos del estanco que se usan en combate (docs/fase5.md, sección 4.1). Gastan el turno salvo los chicles;
-// el Pack del Tinder solo vale con Villa (con otro no se gasta).
+// el Pack del Tinder solo vale contra Villa: un golpe súper eficaz (con otro rival avisa y no gasta nada).
 export const BATTLE_ITEMS = ['tabaco', 'vaper', 'monster', 'pipas', 'chicles', 'tinder'];
 export const bagBattleItems = (bag) => BATTLE_ITEMS.filter((id) => bag && bag[id] > 0);
+
+// el Pack del Tinder: Villa tiene que ser el rival
+export const valeTinder = (b) => b.rivalId === 'villa';
 
 function useItem(b, id, data, rng) {
   const T = data.modos.objeto;
@@ -248,7 +249,7 @@ function useItem(b, id, data, rng) {
   if (!b.bag || !(b.bag[id] > 0)) return { msg: [T.vacio], hit: null, next: 'menu' };
   const heal = (m, frac) => { const n = Math.min(max - m.hp, Math.round(max * frac)); m.hp += n; return n; };
   const say = (lines, n) => lines.map((x) => fmt(x, { name, n }));
-  if (id === 'tinder' && me.id !== 'villa') return { msg: T.tinderNo, hit: null, next: 'menu' };
+  if (id === 'tinder' && !valeTinder(b)) return { msg: T.tinderNo.map((x) => fmt(x, { rival: b.def.name })), hit: null, next: 'menu' };
   b.bag[id]--;
   if (id === 'tabaco') {
     const n = heal(me, me.id === 'alvarito' ? E.tabacoAlvarito : E.tabaco);
@@ -276,8 +277,11 @@ function useItem(b, id, data, rng) {
     b.sure = E.chicles;
     return { msg: say(T.chicles), hit: null, next: 'menu' }; // no gasta el turno
   }
-  b.tinder = true;
-  return { msg: say(T.tinder), hit: null, next: 'foe' };
+  // le enseñas un match: súper eficaz, y no falla
+  const [lo, hi] = data.balance.damageVariance;
+  b.foe.hp = Math.max(0, b.foe.hp - Math.round(data.balance.duelDmg * 2 * (lo + rng() * (hi - lo))));
+  const msg = say(T.tinder);
+  return { msg, hit: 'foe', next: nextAfterPlayer(b, msg, data) };
 }
 
 // action: 0-2 ataques, 3 respirar, { switch: i } cambiar de amigo (gasta el turno), { item: id del estanco }

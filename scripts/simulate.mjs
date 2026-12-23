@@ -78,7 +78,7 @@ const B = data.balance;
 
 // LA NOCHE con plata y objetos (docs/fase5.md): empiezas con 20 de plata, +10 por combate ganado y lo que saques
 // en los minijuegos del mapa. Antes de cada combate pasas por el estanco y compras "normal": un objeto de combate
-// al azar de los que te puedes permitir (el Monster solo si llevas a Gregor o a Alvarito, el Tinder solo con Villa)
+// al azar de los que te puedes permitir (el Monster solo si llevas a Gregor o a Alvarito, el Tinder solo contra Villa)
 // y el tabaco a Alvarito antes de su combate (-25% de Pereza). En combate, OBJETO es una opción más del menú.
 const P = data.modos.plata, E = B.estanco;
 const PRICE = Object.fromEntries(data.estanco.items.map((i) => [i.id, i.price]));
@@ -88,7 +88,7 @@ function shopNormal(plata, bag, team, rival, maxBuys = 1) {
   for (let n = 0; n < maxBuys; n++) {
     const ok = BUYABLE.filter((id) => PRICE[id] <= plata
       && (id !== 'monster' || ids.some((x) => E.monsterSi.includes(x)))
-      && (id !== 'tinder' || (ids.includes('villa') && !bag.tinder)));
+      && (id !== 'tinder' || (rival === 'villa' && !bag.tinder)));
     if (rival === 'alvarito' && !bag.tabaco && PRICE.tabaco <= plata) ok.push('tabaco', 'tabaco');
     if (!ok.length) break;
     const id = pick(ok);
@@ -98,14 +98,14 @@ function shopNormal(plata, bag, team, rival, maxBuys = 1) {
   return plata;
 }
 function itemRandom(b) {
-  const has = BUYABLE.filter((k) => b.bag && b.bag[k] > 0);
+  const has = BUYABLE.filter((k) => b.bag && b.bag[k] > 0 && (k !== 'tinder' || b.rivalId === 'villa'));
   const n = 4 + (switchTargets(b).length ? 1 : 0);
   if (has.length && Math.random() < 1 / (n + 1)) return { item: pick(has) };
   return randomAction(b);
 }
 function itemSmart(b) {
   const me = b.team[b.active], bag = b.bag || {};
-  if (me.id === 'villa' && bag.tinder > 0 && !b.tinder) return { item: 'tinder' };
+  if (b.rivalId === 'villa' && bag.tinder > 0) return { item: 'tinder' };
   if (me.hp <= 45) {
     if (bag.monster > 0 && E.monsterSi.includes(me.id)) return { item: 'monster' };
     if (bag.tabaco > 0 && me.id === 'alvarito') return { item: 'tabaco' };

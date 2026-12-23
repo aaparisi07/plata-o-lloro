@@ -7,7 +7,7 @@ import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import { guardarNoche } from '../systems/noche.js';
 import {
-  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, switchTargets, activeMember, movesOf, moveEff, fmt, bagBattleItems,
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, switchTargets, activeMember, movesOf, moveEff, fmt, bagBattleItems, valeTinder,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
@@ -178,7 +178,7 @@ export default class BattleScene extends Phaser.Scene {
       d = [TB.attackDesc, TB.teamDesc, fmt(TB.breatheDesc, { n: this.b.breath }), data.modos.objeto.desc][this.root];
     }
     if (m === 'moves') d = moves[this.moveSel].desc;
-    if (m === 'items' && bag[this.itemSel]) d = data.modos.objeto.descs[bag[this.itemSel]] || this.itemDef(bag[this.itemSel]).info;
+    if (m === 'items' && bag[this.itemSel]) d = data.modos.objeto.descs[bag[this.itemSel] === 'tinder' && !valeTinder(this.b) ? 'tinderNo' : bag[this.itemSel]] || this.itemDef(bag[this.itemSel]).info;
     if (m === 'team' || m === 'forced') {
       const t = this.b.team[this.teamSel];
       d = m === 'forced' ? charName(t.id) : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
