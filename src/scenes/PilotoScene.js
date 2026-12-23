@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, addBox, COLORS, fitText } from '../systems/dialog.js';
-import { hiRes, loadMini, pic, fitTo } from '../systems/minigfx.js';
+import { adelanta, hiRes, loadMini, pic, fitTo } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
 // Antes del Gran Premi: quién conduce (con la ficha de su coche: tres números y su manía) y la dificultad.
@@ -64,6 +64,7 @@ export default class PilotoScene extends Phaser.Scene {
     this.niv = Math.max(0, this.ids.indexOf(this.nivel));
     this.paso = 'piloto';
     this.refresh();
+    adelanta(this, 'carrera', 'carreraBalon'); // los gráficos de la carrera, mientras eliges
   }
 
   refresh() {

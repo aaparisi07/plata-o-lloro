@@ -16,11 +16,19 @@ export function loadMini(scene, ...groups) {
   scene.cameras.main.setBackgroundColor('#22173f');
   const t = addText(scene, W / 2, H / 2 - 14, data.texts.cargando, COLORS.acc).setOrigin(0.5, 0);
   const bar = scene.add.graphics();
-  const paint = (p) => bar.clear().fillStyle(0x3d2c66).fillRect(80, H / 2 + 4, 160, 8).fillStyle(0xffcf3f).fillRect(80, H / 2 + 4, 160 * p, 8);
+  const pct = addText(scene, W / 2, H / 2 + 18, '0%', COLORS.ink).setOrigin(0.5, 0);
+  const paint = (p) => pct.setText(`${Math.round(p * 100)}%`) && bar.clear().fillStyle(0x3d2c66).fillRect(80, H / 2 + 4, 160, 8).fillStyle(0xffcf3f).fillRect(80, H / 2 + 4, 160 * p, 8);
   paint(0);
   scene.load.on('progress', paint);
-  scene.load.once('complete', () => { scene.load.off('progress', paint); t.destroy(); bar.destroy(); });
+  scene.load.once('complete', () => { scene.load.off('progress', paint); t.destroy(); bar.destroy(); pct.destroy(); });
   files.forEach((p) => scene.load.image(mk(p), `${import.meta.env.BASE_URL}assets/minis/${p}.png`));
+}
+
+// en segundo plano, mientras se elige: así el juego entra ya cargado (llamar en create())
+export function adelanta(scene, ...groups) {
+  const files = groups.flatMap((g) => data.graficos.cargar[g]).filter((p) => !scene.textures.exists(mk(p)));
+  files.forEach((p) => scene.load.image(mk(p), `${import.meta.env.BASE_URL}assets/minis/${p}.png`));
+  if (files.length) scene.load.start();
 }
 
 export function hiRes(scene) {

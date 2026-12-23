@@ -108,6 +108,9 @@ export default class CarreraScene extends Phaser.Scene {
     this.events.once('shutdown', () => { this.game.canvas.removeEventListener('pointerdown', this.onTap); removeEventListener('keydown', this.onTecla); });
     // B es el freno: la pausa, con Esc, con el botón de arriba o con B y el coche parado en carrera
     this.pausa = new Pausa(this, { boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
+    // con un dedo en la diagonal de la cruceta, gas o freno y volante a la vez
+    input.diagonales(true);
+    this.events.once('shutdown', () => input.diagonales(false));
     this.calentamiento();
   }
 
@@ -165,7 +168,16 @@ export default class CarreraScene extends Phaser.Scene {
       this.balI.setScale(20 / this.balI.width);
       this.balT = this.texto(b.x, b.y + 11, this.T.balon, COLORS.ink, 0.5);
     }
+    // cómo se salta el calentamiento o la clasificación, y lo que llevas mantenido
+    this.salG = this.fijo(this.add.graphics());
+    this.salT = this.texto(W / 2, 34, this.T.saltarPista, COLORS.ink, 0.5);
     this.verHud(false);
+  }
+
+  pintaSaltar() {
+    const on = this.R.fase !== 'carrera' && this.modo === 'corre', g = this.salG.clear(), w = this.salT.width + 12;
+    this.salT.setVisible(on);
+    if (on) g.fillStyle(0x14101e, 0.8).fillRect(W / 2 - w / 2, 30, w, 16).fillStyle(0xffcf3f).fillRect(W / 2 - w / 2, 44, w * Math.min(1, (this.saltar || 0) / this.D.sesion.saltarS), 2);
   }
 
   // un aviso arriba, en cola
@@ -196,7 +208,7 @@ export default class CarreraScene extends Phaser.Scene {
     this.gloT.setPosition(x + 6, y + 6);
   }
 
-  verHud(on) { [this.miniF, this.miniG, this.fTabla, ...this.tabla, ...this.der, this.batG, this.batT, this.balG, this.balI, this.balT, this.notG, this.notT, this.gloG].forEach((o) => o?.setVisible(on)); }
+  verHud(on) { [this.miniF, this.miniG, this.fTabla, ...this.tabla, ...this.der, this.batG, this.batT, this.balG, this.balI, this.balT, this.notG, this.notT, this.gloG, this.salG, this.salT].forEach((o) => o?.setVisible(on)); }
 
   aviso(s, ms = 1400, col = COLORS.acc) {
     this.gordo.setText(s).setColor(col).setScale(1);
@@ -282,7 +294,9 @@ export default class CarreraScene extends Phaser.Scene {
   // ---------- cada fotograma ----------
 
   update(time, delta) {
-    if (this.modo !== 'podio' && this.modo !== 'fin' && this.pausa.update()) return;
+    // en las tarjetas que se saltan con B, Escape también es B
+    const salta = this.modo === 'tarjeta' && this.tj.onB && input.esc && !this.pausa.isOpen;
+    if (this.modo !== 'podio' && this.modo !== 'fin' && !salta && this.pausa.update()) return;
     if (input.b && this.puedePausar()) { this.pausa.open(); return; }
     if (this.modo === 'tarjeta') {
       motor.set(0, 0);
@@ -512,6 +526,7 @@ export default class CarreraScene extends Phaser.Scene {
     const Z = this.Z, r = (v) => Math.round(v * Z) / Z;
     this.cameras.main.setScroll(r(Phaser.Math.Clamp(this.cam.x - W / 2, 0, this.mundo.w - W)), r(Phaser.Math.Clamp(this.cam.y - H / 2, 0, this.mundo.h - H)));
     this.pintaHud();
+    this.pintaSaltar();
     this.pintaFrase();
     this.pintaAvisos();
     if (now > this.gordoHasta && this.gordo.text) this.gordo.setText('');
@@ -574,6 +589,7 @@ export default class CarreraScene extends Phaser.Scene {
     this.orden = C.acabar(R);
     motor.stop();
     this.modo = 'podio';
+    input.final();
     this.cameras.main.setScroll(0, 0);
     this.children.list.slice().forEach((o) => o.setVisible(false));
     const y0 = H > 330 ? 24 : 18, alto = Math.min(H - y0 - 58, 270);
