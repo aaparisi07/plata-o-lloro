@@ -1006,7 +1006,7 @@
       "despues": "Zzz... ¿otra vez tú? Ñah."
     },
     "runner_r4a": {
-      "reto": "¡Entreno para la media de Benidorm! ¡Aparta o pelea!",
+      "reto": "Me llamo Sergio, sí. Mi madre quería un Sergio y le dio igual todo lo demás. ¡Y ahora, aparta o pelea!",
       "gana": "Me has cortado el ritmo. Y el Strava.",
       "despues": "Kilómetro 9. Voy bien. Creo."
     },
@@ -1225,7 +1225,7 @@
     "turista_cullera_b": {
       "reto": "¡Mi Gambeta está roja del sol! ¡Combate!",
       "gana": "Mañana, más crema.",
-      "despues": "En el mar, con barca, salen Gambetas. ¡Rojas como yo!"
+      "despues": "En el mar, con barca, salen Gambetas. ¡Igual de rojas que yo!"
     },
     "socorrista_cullera": {
       "reto": "¡Pitido! Antes de bañarte, un combate.",

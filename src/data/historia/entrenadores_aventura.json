@@ -230,7 +230,7 @@
       "musica": "team_visto"
     },
     "estudiante1": {
-      "nombre": "Laura",
+      "nombre": "Lluís",
       "clase": "Estudiante",
       "sprite": "clase_estudiante",
       "equipo": [
@@ -283,7 +283,7 @@
       "ia": 0.3
     },
     "runner_r3": {
-      "nombre": "Sergi",
+      "nombre": "Sara",
       "clase": "Runner",
       "sprite": "clase_runner",
       "equipo": [
@@ -389,7 +389,7 @@
       }
     },
     "runner_r4a": {
-      "nombre": "Álex",
+      "nombre": "Sergio",
       "clase": "Runner",
       "sprite": "clase_runner",
       "equipo": [
@@ -643,7 +643,7 @@
       "plata": 400
     },
     "estudiante_r5": {
-      "nombre": "Clara",
+      "nombre": "Carles",
       "clase": "Estudiante",
       "sprite": "clase_estudiante",
       "equipo": [
@@ -702,7 +702,7 @@
       "fondo": "gym_ra"
     },
     "benjamin_defensa": {
-      "nombre": "Leo",
+      "nombre": "Noa",
       "clase": "Benjamín defensa",
       "sprite": "clase_benjamin_defensa",
       "equipo": [
@@ -1276,7 +1276,7 @@
       "fondo": "playa"
     },
     "turista_cullera_b": {
-      "nombre": "Lotte",
+      "nombre": "Lars",
       "clase": "Turista",
       "sprite": "clase_turista",
       "equipo": [
@@ -1295,7 +1295,7 @@
       "fondo": "playa"
     },
     "socorrista_cullera": {
-      "nombre": "Nacho",
+      "nombre": "Inma",
       "clase": "Socorrista",
       "sprite": "clase_socorrista",
       "equipo": [
@@ -1314,7 +1314,7 @@
       "fondo": "playa"
     },
     "runner_r8a": {
-      "nombre": "Rubén",
+      "nombre": "Raquel",
       "clase": "Runner",
       "sprite": "clase_runner",
       "equipo": [
@@ -1364,7 +1364,7 @@
       "plata": 680
     },
     "musico_r8b": {
-      "nombre": "Xelo",
+      "nombre": "Xavi",
       "clase": "Músico de banda",
       "sprite": "clase_musico",
       "equipo": [
@@ -1378,7 +1378,7 @@
       "plata": 700
     },
     "estudiante_r8": {
-      "nombre": "Marina",
+      "nombre": "Martí",
       "clase": "Estudiante",
       "sprite": "clase_estudiante",
       "equipo": [
@@ -1912,7 +1912,7 @@
       "ia": 0.3
     },
     "runner_medalla_rv": {
-      "nombre": "Nacho",
+      "nombre": "Carla",
       "clase": "Runner de la media de Benidorm",
       "sprite": "clase_runner_medalla",
       "equipo": [
