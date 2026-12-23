@@ -208,7 +208,7 @@ export default class PasapalabraScene extends Phaser.Scene {
     const txt = this.el.value.trim();
     if (!txt) { this.pass(); return; }
     this.el.value = '';
-    if (isRight(txt, q.respuestas)) {
+    if (isRight(txt, q.respuestas, q)) {
       q.estado = 'acierto';
       this.say(this.T.correcto, '#5ad45a');
       beep(784, 0.06); this.time.delayedCall(80, () => beep(1175, 0.1));

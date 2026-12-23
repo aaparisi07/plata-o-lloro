@@ -22,10 +22,27 @@ export function levenshtein(a, b) {
   return prev[n];
 }
 
+// Las palabras que cuentan de una respuesta de varias: ni artículos ni preposiciones ni las genéricas
+const VACIAS = new Set(['EL', 'LA', 'LOS', 'LAS', 'UN', 'UNA', 'DE', 'DEL', 'Y', 'EN', 'A', 'AL', 'LO', 'ELS', 'LES', 'I', 'L', 'D', 'MINI', 'BAR', 'BEACH']);
+const palabras = (s) => String(s).split(/[\s'’\-]+/).map(normalize).filter((w) => w && !VACIAS.has(w));
+
 // ¿Vale la respuesta? Cualquiera de la lista; con 6 letras o más se perdona 1 letra mal.
-export function isRight(answer, valid, tolerance = { from: 6, max: 1 }) {
+// Si la buena tiene varias palabras, vale decir solo la principal: la que cumple lo de la letra ("Agua" por
+// "Agua de Valencia"). También vale con el artículo delante ("el Rioja"). q = { letra, tipo } de la pregunta.
+export function isRight(answer, valid, q = null, tolerance = { from: 6, max: 1 }) {
+  if (!normalize(answer)) return false;
+  const casi = (a, b) => a === b || (b.length >= tolerance.from && levenshtein(a, b) <= tolerance.max);
+  const suyas = palabras(answer);
+  const L = q && normalize(q.letra);
+  if (suyas.length && valid.some((v) => {
+    const v2 = palabras(v);
+    if (casi(suyas.join(''), v2.join(''))) return true;
+    if (v2.length < 2 || !L) return false;
+    // todas las que dices son de la respuesta, y una de ellas es la de la letra
+    return suyas.every((w) => v2.some((x) => casi(w, x)))
+      && suyas.some((w) => (q.tipo === 'contiene' ? w.includes(L) : w.startsWith(L)));
+  })) return true;
   const a = normalize(answer);
-  if (!a) return false;
   return valid.some((v) => {
     const b = normalize(v);
     if (a === b) return true;
