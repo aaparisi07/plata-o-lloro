@@ -682,24 +682,41 @@ export default class AvBattleScene extends Phaser.Scene {
     });
   }
 
+  // aprender un ataque con 4 ya sabidos: se puede volver atrás en cada paso (con "No" o con B)
   async learn(m, a) {
     const c = C();
     const nom = ataque(a).nombre;
     if (m.ataques.length < 4) { aprender(m, a); sfx.confirm(); await this.msg(tx(c.aprende, { x: nombreDe(m), a: nom }), 1100); return; }
-    const r = await say1(this, tx(c.aprendeLleno, { x: nombreDe(m), a: nom }), {}, [c.aprendeSi, c.aprendeNo]);
-    if (r === 0) {
-      const opts = m.ataques.map((x) => ataque(x.id).nombre);
-      const k = await say1(this, c.olvidaCual, {}, [...opts, c.aprendeNo]);
-      if (k < 4) {
+    const v = { x: nombreDe(m), a: nom };
+    const pregunta = (t, ops) => { const ch = [...ops]; ch.conB = true; return say1(this, t, {}, ch); };
+    let paso = 'quiere', antes = 'quiere', k = -1;
+    for (let vueltas = 0; vueltas < 50; vueltas++) {
+      if (paso === 'quiere') {
+        const r = await pregunta(tx(c.aprendeLleno, v), [c.aprendeSi, c.aprendeNo]);
+        antes = 'quiere'; paso = r === 0 ? 'cual' : 'seguroNo';
+      } else if (paso === 'cual') {
+        k = await pregunta(c.olvidaCual, [...m.ataques.map((x) => ataque(x.id).nombre), c.aprendeNo]);
+        if (k === -1) paso = 'quiere';
+        else if (k >= m.ataques.length) { antes = 'cual'; paso = 'seguroNo'; } else paso = 'confirma';
+      } else if (paso === 'confirma') {
         const b = ataque(m.ataques[k].id).nombre;
-        aprender(m, a, k);
-        sfx.confirm();
-        await this.msg(tx(c.olvida, { x: nombreDe(m), a: nom, b }), 1400);
-        return;
+        const r = await pregunta(tx(c.seguroOlvida, { ...v, b }), [c.si, c.no]);
+        if (r === 0) {
+          aprender(m, a, k);
+          sfx.confirm();
+          await this.msg(tx(c.olvida, { ...v, b }), 1400);
+          return;
+        }
+        paso = 'cual';
+      } else if (paso === 'seguroNo') {
+        const r = await pregunta(tx(c.seguroNoAprende, v), [c.si, c.no]);
+        if (r === 0) break;
+        paso = r === -1 ? antes : 'cual'; // "No": vuelve a la pregunta de qué ataque olvidar
       }
     }
-    await this.msg(tx(c.noAprende, { x: nombreDe(m), a: nom }), 1000);
+    await this.msg(tx(c.noAprende, v), 1000);
   }
+
 
   // el prota de espaldas lanza (entrenadores/prota_*_lanza.png, 5 fotogramas; en el 4º sale la naranja).
   // Devuelve la Taronja girando (anim/taronja_vuelo) en la mano, ya en la escena.

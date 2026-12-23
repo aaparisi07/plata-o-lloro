@@ -165,7 +165,9 @@ export default class DialogScene extends Phaser.Scene {
       return;
     }
     if (!this.last) { this.i++; sfx.page(); this.showPage(); return; }
-    if (this.choices && !input.a) return; // para elegir hay que pulsar A
+    // con choices.conB, B en la pregunta devuelve -1 (volver un paso atrás); si no, para elegir hay que pulsar A
+    if (this.choices && !input.a && !(input.b && this.choices.conB)) return;
+    if (this.choices && input.b && !input.a) { sfx.page(); input.consume(); const cb = this.onEnd; this.scene.stop(); if (cb) cb(-1); return; }
     sfx.confirm();
     // Phaser actualiza primero la escena de arriba: sin esto, el mismo A volvería a abrir la conversación
     input.consume();
