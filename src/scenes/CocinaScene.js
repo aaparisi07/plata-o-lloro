@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink } from '../systems/dialog.js';
+import { fitPic, fondo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { cookScore, cookTier } from '../systems/falla.js';
 
 // Concurso de paellas, el minijuego de cocinar (docs/misiones-falla.md, 1.8), en la carpa.
@@ -37,25 +38,54 @@ export default class CocinaScene extends Phaser.Scene {
     this.msgT = 0;
   }
 
+  preload() { loadMini(this, 'paella'); }
+
   create() {
-    const T = this.T;
-    this.add.rectangle(0, 0, W, H, 0x1a1030).setOrigin(0);
-    // la carpa por dentro: rayas rojas y blancas arriba
-    const g = this.add.graphics();
-    for (let i = 0; i < 10; i++) g.fillStyle(i % 2 ? 0xd93b3b : 0xf4ead5).fillRect(i * 32, 0, 32, 18);
-    g.fillStyle(0x2a1d16).fillRect(0, H - 70, W, 70);
-    this.cx = W / 2 + 20;
-    this.cy = Math.round(H * 0.5);
-    addText(this, W / 2, 24, T.titulo, COLORS.acc).setOrigin(0.5, 0);
+    const T = this.T, G = data.graficos.paella;
+    hiRes(this);
+    this.G = G;
+    // el paellero de fondo, con la paella encima del fuego; abajo, una franja para los avisos
+    this.panS = Math.min(G.escalaPaella, (H - G.pie) / 190);
+    const area = { x: 0, y: 0, w: W, h: H - G.pie };
+    const bg = fondo(this, 'paella/fondo_2x', area, G.foco, [W / 2, area.h - 44 * this.panS]);
+    [this.cx, this.cy] = bg.at(...G.foco);
+    this.cy = Math.min(this.cy, area.h - 38 * this.panS);
+    this.add.rectangle(0, area.h, W, G.pie, 0x2a1d16).setOrigin(0);
+    this.add.rectangle(0, area.h, W, 2, 0x14101e).setOrigin(0);
     this.fire = this.add.graphics();
-    this.pan = this.add.graphics();
+    this.pan = pic(this, this.cx, this.cy, 'paella/vacia', this.panS);
+    // tira de arriba con el título, y paneles oscuros para la barra del fuego y los ingredientes
+    const ui = this.add.graphics();
+    ui.fillStyle(0x14101e, 0.8).fillRect(0, 0, W, 16);
+    addText(this, W / 2, 4, T.titulo, COLORS.acc).setOrigin(0.5, 0);
+    this.barBox = { x: 15, y: 40, h: H - G.pie - 52 };
+    ui.fillStyle(0x14101e, 0.75).fillRoundedRect(3, 20, 42, this.barBox.h + 28, 4);
+    addText(this, 24, 26, T.fuego, COLORS.soft).setOrigin(0.5, 0);
     this.bar = this.add.graphics();
-    addText(this, 22, 44, T.fuego, COLORS.soft).setOrigin(0.5, 0);
-    this.promptText = addText(this, W / 2, H - 62, '', COLORS.acc).setOrigin(0.5, 0);
-    this.msgText = addText(this, W / 2, H - 46, '', COLORS.ink).setOrigin(0.5, 0);
+    // ingredientes en orden, con su dibujo; el marco dice cómo ha ido cada uno
+    const n = this.order.length;
+    const sh = Math.min(34, (H - G.pie - 24) / n);
+    this.slots = this.order.map((_, i) => ({ x: W - 47, y: 20 + i * sh, w: 44, h: sh - 2 }));
+    this.slotG = this.add.graphics();
+    this.icons = this.slots.map((s, i) => this.icon(i, s.x + s.w / 2, s.y + s.h / 2, s.w - 6, s.h - 5));
+    this.now = null; // el ingrediente que toca, en grande encima de la paella
+    this.promptText = addText(this, W / 2, H - 55, '', COLORS.acc).setOrigin(0.5, 0);
+    this.msgText = addText(this, W / 2, H - 38, '', COLORS.ink).setOrigin(0.5, 0);
     this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
-    this.list = this.order.map((x, i) => addText(this, W - 8, 44 + i * 11, x, COLORS.soft).setOrigin(1, 0).setAlpha(0.5));
     sfx.confirm();
+  }
+
+  // el dibujo (o los dos) de un paso, en un contenedor centrado en (x, y)
+  icon(i, x, y, w, h) {
+    const ps = this.G.iconos[i] || [];
+    const cw = w / ps.length;
+    return this.add.container(x, y, ps.map((p, k) => fitPic(this, (k - (ps.length - 1) / 2) * cw, 0, `paella/${p}`, cw, h)));
+  }
+
+  // al echarlo, cae a la paella
+  drop(i) {
+    const c = this.icon(i, this.cx, this.cy - 70 * this.panS, 60, 34);
+    this.tweens.add({ targets: c, y: this.cy - 12 * this.panS, scale: 0.5, duration: 260, ease: 'Quad.in', onComplete: () => c.destroy() });
   }
 
   say(text) { this.msg = text; this.msgT = 1800; }
@@ -64,29 +94,24 @@ export default class CocinaScene extends Phaser.Scene {
 
   draw(time) {
     const { cx, cy } = this;
-    // fuego: llamas según el calor
+    // el resplandor y las llamas de debajo, según el calor
+    const k = this.panS;
     this.fire.clear();
-    const n = 3 + Math.round(this.heat * 6);
+    this.fire.fillStyle(0xff7a1a, 0.12 + this.heat * 0.3).fillEllipse(cx, cy + 20 * k, 128 * k, 46 * k);
+    const n = 5 + Math.round(this.heat * 6);
     for (let i = 0; i < n; i++) {
-      const fx = cx - 30 + (i * 60) / Math.max(1, n - 1);
-      const fh = 8 + this.heat * 22 * (0.7 + 0.3 * Math.sin(time / 90 + i * 1.7));
-      this.fire.fillStyle(0xff7a1a).fillTriangle(fx - 5, cy + 34, fx + 5, cy + 34, fx, cy + 34 - fh);
-      this.fire.fillStyle(0xffd23f).fillTriangle(fx - 2, cy + 34, fx + 2, cy + 34, fx, cy + 34 - fh * 0.55);
+      const fx = cx - 42 * k + (i * 84 * k) / (n - 1);
+      const base = cy + (34 - 14 * (Math.abs(fx - cx) / (42 * k)) ** 2) * k;
+      const fh = (4 + this.heat * 20 * (0.7 + 0.3 * Math.sin(time / 90 + i * 1.7))) * k;
+      this.fire.fillStyle(0xff7a1a).fillTriangle(fx - 7 * k, base, fx + 7 * k, base, fx + (fx - cx) * 0.08, base - fh);
+      this.fire.fillStyle(0xffd23f).fillTriangle(fx - 3 * k, base, fx + 3 * k, base, fx + (fx - cx) * 0.05, base - fh * 0.55);
     }
-    this.fire.fillStyle(0x6e4521).fillRect(cx - 40, cy + 34, 80, 5);
-    // trébede y paella
-    this.pan.clear();
-    this.pan.lineStyle(2, 0x3a3a44).lineBetween(cx - 34, cy + 40, cx - 22, cy + 14).lineBetween(cx + 34, cy + 40, cx + 22, cy + 14);
-    this.pan.fillStyle(0x2c2c34).fillEllipse(cx, cy + 12, 120, 34);
-    this.pan.fillStyle(0x4a4a55).fillRect(cx - 74, cy + 8, 16, 5).fillRect(cx + 58, cy + 8, 16, 5);
-    const done = this.results.length;
-    const rice = this.phase !== 'cook' ? (this.socResult === 'late' ? 0x6b3b12 : 0xf2b632) : done >= 5 ? 0xe8a13a : done >= 2 ? 0xb86a3a : 0xc9a24a;
-    this.pan.fillStyle(rice).fillEllipse(cx, cy + 10, 104, 26);
-    if (done >= 2) [[-24, 2], [10, -2], [28, 6], [-6, 8]].forEach(([dx, dy]) => this.pan.fillStyle(0xf0d2a0).fillCircle(cx + dx, cy + 10 + dy, 4));
-    if (done >= 3) [[-34, 6], [-12, -4], [18, 8], [36, 0]].forEach(([dx, dy]) => this.pan.fillStyle(0x4f9a3a).fillRect(cx + dx, cy + 8 + dy, 7, 2));
+    // la paella, según cómo va
+    const st = this.socResult === 'late' ? 'quemada' : this.phase !== 'cook' ? 'hecha' : this.results.length >= this.G.dorandoDesde ? 'dorando' : 'vacia';
+    if (this.pan.texture.key !== mk(`paella/${st}`)) this.pan.setTexture(mk(`paella/${st}`));
     // barra del fuego (vertical, a la izquierda) con la zona verde
     this.bar.clear();
-    const bx = 14, by = 56, bh = H - 140;
+    const { x: bx, y: by, h: bh } = this.barBox;
     this.bar.fillStyle(0x14101e).fillRect(bx - 2, by - 2, 20, bh + 4);
     this.bar.fillStyle(0x2b1f4a).fillRect(bx, by, 16, bh);
     this.bar.fillStyle(0x2f7a3a).fillRect(bx, by + bh * (1 - GREEN[1]), 16, bh * (GREEN[1] - GREEN[0]));
@@ -100,10 +125,20 @@ export default class CocinaScene extends Phaser.Scene {
       this.bar.fillStyle(0xc9952a).fillRect(sx + sw * GOLD[0], sy, sw * (GOLD[1] - GOLD[0]), 8);
       this.bar.fillStyle(0xf4ead5).fillRect(sx + sw * this.soc - 1, sy - 3, 3, 14);
     }
-    this.list.forEach((t, i) => {
-      const r = this.results[i];
-      t.setAlpha(r ? 1 : this.prompt?.i === i ? 1 : 0.5).setColor(r === 'ok' ? '#5fd068' : r === 'cold' ? COLORS.acc : r === 'late' ? '#ff6b6b' : COLORS.soft);
+    const sg = this.slotG.clear();
+    this.slots.forEach((s, i) => {
+      const r = this.results[i], on = this.prompt?.i === i;
+      const c = r === 'ok' ? 0x5fd068 : r === 'cold' ? 0xffcf3f : r === 'late' ? 0xff6b6b : on && blink(time, 400, 300) ? 0xffffff : 0x4a3a6a;
+      sg.fillStyle(c).fillRoundedRect(s.x, s.y, s.w, s.h, 3).fillStyle(r === 'late' ? 0x4a2030 : 0x2b1f4a, 1).fillRoundedRect(s.x + 1.5, s.y + 1.5, s.w - 3, s.h - 3, 2);
+      this.icons[i].setAlpha(r || on ? 1 : 0.55);
     });
+    // el que toca, en grande y botando
+    const want = this.prompt && this.prompt.i >= 0 ? this.prompt.i : null;
+    if (this.now?.i !== want) {
+      this.now?.c.destroy();
+      this.now = want === null ? null : { i: want, c: this.icon(want, cx, 0, 76, 38) };
+    }
+    if (this.now) this.now.c.setY(cy - 66 * k + Math.sin(time / 110) * 3);
     this.promptText.setVisible(!!this.prompt && blink(time, 400, 300));
   }
 
@@ -144,11 +179,13 @@ export default class CocinaScene extends Phaser.Scene {
         if (this.prompt) {
           const ok = this.green();
           this.results.push(ok ? 'ok' : 'cold');
+          this.drop(this.prompt.i);
           this.say(fmt(ok ? T.bien : T.frio, { x: this.order[this.prompt.i] }));
           if (ok) sfx.confirm(); else sfx.bump();
           this.prompt = null;
         } else {
           this.heat = Math.min(1, this.heat + 0.12); // leña
+          this.throwWood();
           sfx.type();
         }
       }
@@ -186,8 +223,16 @@ export default class CocinaScene extends Phaser.Scene {
     t.setColor(this.tier === 'concurso' ? COLORS.acc : COLORS.ink);
     this.help.setText('A').setDepth(11);
     void box;
+    // el socarrat, de premio
+    if (this.socResult === 'ok') fitPic(this, W - 44, Math.round(H / 2) + 24, 'paella/socarrat', 40, 30).setDepth(12);
     if (this.tier === 'concurso') sfx.fanfare(); else sfx.page();
     input.consume();
+  }
+
+  // un leño que cae al fuego
+  throwWood() {
+    const l = fitPic(this, this.cx - 100, this.cy + 6, 'paella/lena', 28, 24);
+    this.tweens.add({ targets: l, x: this.cx - 34 * this.panS, y: this.cy + 32 * this.panS, scale: l.scale * 0.6, duration: 200, onComplete: () => l.destroy() });
   }
 
   finish() {
