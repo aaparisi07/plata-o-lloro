@@ -109,7 +109,7 @@ function colocar(T, c, x, y, a) {
   Object.assign(c, {
     x, y, a, dir: a, v: 0, kx: 0, ky: 0, steer: 0, idx: p.i, s: p.s, lat: p.lat, off: p.d, sup: ASFALTO,
     dist: p.s > T.L / 2 ? p.s - T.L : p.s, cp: 0, vuelta: 0, tVuelta: null, vueltas: [], mejor: null, fin: null, penal: 0,
-    atasco: 0, fuera: 0, reves: 0, salto: 0, quieto: 0, bat: 1, carga: 0, pit: null, av: null, avs: [], reb: 0, ax: null, ay: 0,
+    salio: p.s > T.L / 2 ? p.s - T.L : p.s, marca: null, tFuera: 0, tQuieto: 0, seguidos: 0, ultimoR: null, saltado: null, atasco: 0, fuera: 0, reves: 0, salto: 0, quieto: 0, bat: 1, carga: 0, pit: null, av: null, avs: [], reb: 0, ax: null, ay: 0,
     latT: p.lat, latHold: 0, aparta: 0, emb: null, turbo: 0, flojo: 0, patina: 0, recto: 0, llamada: 0, errI: -1, errV: 1, errL: 0, freno_: 0, gas: 0, tope: null, choqueT: 0, frase: {},
   });
 }
@@ -440,7 +440,15 @@ function progreso(R, c, dt) {
   const enVuelta = c.dist - c.vuelta * T.L;
   if (sig && c.dist > 0 && c.cp < N && enVuelta > T.control[c.cp].s + 90) {
     c.salto += dt;
-    if (c.salto > 1.1) { if (c.player) R.ev.push({ k: 'saltado' }); rescatar(R, c, T.control[c.cp].s - 60 + c.vuelta * T.L); return; }
+    if (c.salto > 1.1) { 
+      if (c.player) R.ev.push({ k: 'saltado' });
+      // la primera vez, antes del trozo que te has saltado; si te lo vuelves a saltar, ya se da por bueno
+      const k = c.vuelta * N + c.cp, otra = c.saltado === k;
+      c.saltado = k;
+      if (otra) c.cp++;
+      rescatar(R, c, (otra ? sig.s + d.sesion.adelanto : sig.s - 60) + c.vuelta * T.L);
+      return;
+    }
   } else c.salto = 0;
   // la línea de meta
   if (c.tVuelta === null) { if (c.dist >= 0) { c.tVuelta = R.t; if (c.player) R.ev.push({ k: 'linea' }); } } else if (c.dist >= (c.vuelta + 1) * T.L && c.cp >= N) {
@@ -454,12 +462,26 @@ function progreso(R, c, dt) {
   }
   // atascado, perdido por el campo o al revés
   if (c.av || c.carga > 0 || c.llamada > 0) { c.atasco = 0; return; }
+  // salio: hasta dónde llegaste por la pista; marca: lo más lejos que has llegado
+  const S = d.sesion, enPista = [ASFALTO, PIANO, BOXES].includes(c.sup);
+  if (enPista && !c.reves) c.salio = c.marca === null ? c.dist : Math.max(c.salio, c.dist);
+  if (c.marca === null || c.dist > c.marca + 40) { c.marca = c.dist; c.tQuieto = 0; } else if (!c.pit && (c.gas || Math.abs(c.v) > 5)) c.tQuieto += dt;
+  c.tFuera = enPista || c.M.fuera ? Math.max(0, c.tFuera - 2 * dt) : c.tFuera + dt;
   const quiere = c.player && !c.fin ? c.gas || c.v < -5 : true;
   if (c.ax == null || Math.hypot(c.x - c.ax, c.y - c.ay) > 22) { c.ax = c.x; c.ay = c.y; c.atasco = 0; } else if (quiere) c.atasco += dt;
   c.fuera = c.off > 75 * T.E && c.sup !== BOXES ? c.fuera + dt : 0;
   c.reves = c.v > 25 && Math.cos(c.dir - T.dir[c.idx]) < -0.5 ? c.reves + dt : 0;
   if (c.player && c.reves > 1.2 && c.reves - dt <= 1.2) R.ev.push({ k: 'reves' });
-  if (c.atasco > d.sesion.rescateS || c.fuera > d.sesion.rescateS) { if (c.player) R.ev.push({ k: 'rescate' }); rescatar(R, c, c.dist); }
+  if (c.atasco > S.rescateS || c.fuera > S.rescateS || c.tFuera > S.fueraS || c.tQuieto > S.fueraS) {
+    if (c.player) R.ev.push({ k: 'rescate' });
+    // un poco más adelante de donde te saliste, y si te vuelves a salir enseguida, un poco más cada vez
+    c.seguidos = c.ultimoR != null && c.salio - c.ultimoR < S.adelanto * 3 ? Math.min(4, c.seguidos + 1) : 1;
+    const meta = (Math.floor(c.salio / T.L) + 1) * T.L - 40; // la línea la cruzas tú
+    const a = Math.min(meta, c.salio + S.adelanto * c.seguidos);
+    while (T.control[c.cp] && c.dist > 0 && T.control[c.cp].s + c.vuelta * T.L < a + 20) c.cp++;
+    rescatar(R, c, a);
+    c.ultimoR = a;
+  }
 }
 
 function rescatar(R, c, dist) {
@@ -469,7 +491,7 @@ function rescatar(R, c, dist) {
     p = puntoEn(T, s, 0);
     if (!R.vivos.some((o) => o !== c && Math.hypot(o.x - p.x, o.y - p.y) < 48)) break;
   }
-  Object.assign(c, { x: p.x, y: p.y, a: p.a, dir: p.a, v: 0, kx: 0, ky: 0, steer: 0, idx: p.i, s: ((s % T.L) + T.L) % T.L, dist: s, atasco: 0, fuera: 0, salto: 0, reves: 0, latT: 0, pit: null });
+  Object.assign(c, { x: p.x, y: p.y, a: p.a, dir: p.a, v: 0, kx: 0, ky: 0, steer: 0, idx: p.i, s: ((s % T.L) + T.L) % T.L, dist: s, atasco: 0, fuera: 0, salto: 0, reves: 0, latT: 0, pit: null, ax: null, salio: s, marca: s, tFuera: 0, tQuieto: 0 });
   c.rescates = (c.rescates || 0) + 1;
 }
 

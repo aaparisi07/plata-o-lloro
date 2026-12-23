@@ -2,6 +2,7 @@
 //   npm run sim:carrera -- [carreras]            un jugador torpe, uno normal y uno bueno contra 5 rivales al azar
 //   npm run sim:carrera -- 60 coches normal    lo mismo solo con el normal, y el puesto medio de cada coche
 //   npm run sim:carrera -- 60 salta normal     saltándose la clasificación (sale el 6º)
+//   npm run sim:carrera -- atascos               clasificaciones de un manazas que se sale en todas: cuánto tarda la peor
 //   npm run sim:carrera -- vueltas               vuelta rápida de cada coche con la IA, y si se atasca en algún sitio
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
@@ -90,6 +91,33 @@ function carrera(tipo, yo) {
 
 const media = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
 const arg = process.argv[2] || '60';
+if (arg === 'atascos') { // clasificaciones de quien no sabe jugar: ninguna se puede eternizar
+  const N = Number(process.argv[3] || 40), max = 900;
+  const PATOSO = {
+    'a tope sin frenar': (R, c) => { const e = mano(R, c, JUGADOR.torpe, DT); return { ...e, gas: true, brake: false }; },
+    'solo acelera': () => ({ gas: true }),
+    'gira al azar': (R, c) => { if (!(c.azT > R.t)) { c.azT = R.t + 0.2 + Math.random() * 0.8; c.az = { gas: Math.random() < 0.8, left: Math.random() < 0.35, right: Math.random() < 0.35 }; } return c.az; },
+  };
+  // siempre se sale en la misma curva, hacia el mismo lado (una prueba por curva)
+  for (const lado of ['left', 'right']) {
+    PATOSO[`siempre fuera ${lado === 'left' ? 'izq.' : 'der.'}`] = (R, c, i) => {
+      const e = mano(R, c, JUGADOR.normal, DT), s = T.control[i % T.control.length].s;
+      return Math.abs(c.s - s) < 170 ? { gas: true, [lado]: true } : e;
+    };
+  }
+  let mal = 0;
+  for (const [n, f] of Object.entries(PATOSO)) {
+    const v = Array.from({ length: N }, (_, i) => {
+      const id = ids[i % ids.length], R = createSession(T, [id], { me: id });
+      startFase(R, 'clasificacion');
+      while (R.player.fin === null && R.t < max) step(R, DT, f(R, R.player, i));
+      return { i, t: R.t, res: R.player.rescates || 0 };
+    }).sort((a, b) => a.t - b.t);
+    if (v[N - 1].t > 300) mal++;
+    console.log(`${n.padEnd(18)} media ${media(v.map((x) => x.t)).toFixed(0)} s, la peor ${v[N - 1].t.toFixed(0)} s, (${v[N - 1].i}), sin acabar en 15 min ${v.filter((x) => x.t >= max).length}/${N}, rescates ${media(v.map((x) => x.res)).toFixed(1)}`);
+  }
+  process.exit(mal ? 1 : 0);
+}
 if (arg === 'vueltas') {
   for (const id of ids.concat('marz')) {
     const t = Array.from({ length: 6 }, () => vueltaSola(T, id, 0.95));
