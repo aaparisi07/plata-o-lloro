@@ -79,7 +79,7 @@ export const MAP_IMAGES = [
   'edificios/casal_falla', 'edificios/escudo_falla', 'edificios/estanco', 'edificios/friends', 'edificios/club_birra',
   'edificios/chalet_casa',
   'objetos/arbol', 'objetos/banco', 'objetos/barbacoa', 'objetos/coche_blanco', 'objetos/coche_gris', 'objetos/coche_rojo',
-  'objetos/contenedor_azul', 'objetos/contenedor_verde', 'objetos/farola', 'objetos/futbolin', 'objetos/i20',
+  'objetos/contenedor_azul', 'objetos/contenedor_verde', 'objetos/farola', 'objetos/felpudo', 'objetos/futbolin', 'objetos/i20',
   'objetos/mesa_sombrilla', 'objetos/moto', 'objetos/palmera', 'objetos/papelera', 'objetos/seto', 'objetos/tumbonas',
 ];
 
@@ -103,7 +103,7 @@ export function createZone(scene, zone, offsetY = 0) {
 
   // edificios y objetos: imágenes apoyadas por abajo, ordenadas por la y de su base
   const images = (map.getObjectLayer('objetos')?.objects || []).map((o) =>
-    scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.y + offsetY));
+    scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.name === 'objetos/felpudo' ? -3 : o.y + offsetY)); // el felpudo se pisa
 
   // rótulos sueltos del mapa (los nombres de los bares ya salen en sus letreros)
   const labels = (map.getObjectLayer('rotulos')?.objects || []).map((o) =>

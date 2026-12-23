@@ -1,8 +1,8 @@
 {
-  "_info": "Gente en el mapa (x, y en casillas de 16 px). kind: 'rival' empieza combate, 'talk' solo habla. Los jugables no salen si son tú o ya están en el grupo. 'sprite' es el id del PNG en public/assets/sprites. 'requires': solo sale si ya has reclutado a ese. 'onlyFor': solo sale si juegas con ese personaje. 'from': hora a la que llega (HH:MM); antes, en su sitio sale la hora y 'beforeLines' si le hablas. Joseja usa 'spots' (escondite, ver docs/fase2.md) y Javi no está en el mapa: aparece a tu lado. 'signs' son los textos de los carteles del mapa (capa 'carteles' en Tiled).",
+  "_info": "Gente en el mapa (x, y en casillas de 16 px). kind: 'rival' empieza combate, 'talk' solo habla. Los jugables no salen si son tú o ya están en el grupo. 'sprite' es el id del PNG en public/assets/sprites. 'requires': solo sale si ya has reclutado a ese. 'onlyFor': solo sale si juegas con ese personaje. 'from': hora a la que llega (HH:MM); antes, en su sitio hay un cartelito con 'cartel' y sus 'beforeLines' si lo miras. Que no queden pegados ni tapen puertas: npm run revisar:mapa. Joseja usa 'spots' (escondite, ver docs/fase2.md) y Javi no está en el mapa: aparece a tu lado. 'signs' son los textos de los carteles del mapa (capa 'carteles' en Tiled).",
   "npcs": [
     {"id": "juan", "sprite": "juan", "zone": "chalet", "x": 5, "y": 12, "dir": "left", "kind": "rival"},
-    {"id": "alvarito", "sprite": "alvarito", "zone": "bares", "x": 25, "y": 8, "dir": "left", "kind": "rival", "sit": true},
+    {"id": "alvarito", "sprite": "alvarito", "zone": "bares", "x": 24, "y": 8, "dir": "right", "kind": "rival", "sit": true},
     {
       "id": "joseja",
       "sprite": "joseja",
@@ -87,9 +87,9 @@
       "id": "gregor",
       "sprite": "gregor",
       "zone": "bares",
-      "x": 16,
-      "y": 9,
-      "dir": "down",
+      "x": 18,
+      "y": 10,
+      "dir": "left",
       "kind": "rival",
       "from": "22:00",
       "beforeLines": [
@@ -160,7 +160,7 @@
     { "id": "irene", "sprite": "irene", "zone": "falla", "x": 17, "y": 19, "dir": "left", "kind": "talk", "falla": "irene",
       "lines": [["IRENE", "¿Has visto a Alex? Como esté otra vez con el Excel…"]],
       "noche": [["IRENE", "¿Has visto a Alex? Como esté otra vez con el Excel…"], ["IRENE", "¿Sabes que me caso con Alex? 16 de octubre, en El Puig. Apúntatelo."]] },
-    { "id": "fran", "sprite": "fran", "zone": "bares", "x": 46, "y": 8, "dir": "down", "kind": "talk", "falla": "franSara",
+    { "id": "fran", "sprite": "fran", "zone": "bares", "x": 45, "y": 8, "dir": "down", "kind": "talk", "falla": "franSara",
       "lines": [["FRAN", "¡Esto es la grada de animación!"]],
       "noche": [["FRAN", "¡Esto es la grada de animación!"]] },
     { "id": "sara", "sprite": "sara", "zone": "bares", "x": 47, "y": 8, "dir": "down", "kind": "talk", "falla": "franSara",
@@ -189,6 +189,7 @@
     "estanquero": {"hair": "#b8b8b8", "hs": "short", "beard": "short", "shirt": "#5a3a2a", "pants": "#2a2a3a", "glasses": true},
     "conductor": {"hair": "#8a8a8a", "hs": "buzz", "beard": "short", "shirt": "#5a7a9a", "pants": "#2a2a3a"}
   },
+  "cartel": "vuelvo a las {h}",
   "signs": {
     "carpa": [["", "La carpa de la falla Portugal-Fragata."], ["", "Dentro hay un futbolín. Lo vigila Borja."]],
     "banco_joseja": [["", "Un banco. Hay una nota:"], ["", "\"Aquí estuvo Joseja. Hace tres meses.\""]],

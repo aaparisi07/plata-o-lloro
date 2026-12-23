@@ -144,13 +144,15 @@ const ZONES = {};
   z.fill(0, 0, z.W - 1, c - 1, z.cesped);
   z.street();
   z.fill(0, c + 7, z.W - 1, z.H - 1, z.cesped);
-  // parcela: muro (cols 0-19, filas 0-16) con la entrada abajo (cols 10-11)
+  // parcela: muro (cols 0-19, filas 0-16) con la entrada abajo (cols 9-12)
   const X0 = 0, X1 = 19, Y0 = 0, Y1 = c - 1;
   z.fill(X0, Y0, X1, Y1, z.cesped);
   z.fill(X0, Y0, X1, Y0, G.muro); z.fill(X0, Y1, X1, Y1, G.muro);
   z.fill(X0, Y0, X0, Y1, G.muro); z.fill(X1, Y0, X1, Y1, G.muro);
-  z.fill(10, Y1, 11, Y1, G.baldosa); // la entrada
-  z.fill(10, 8, 11, Y1 - 1, G.baldosa); // caminito de terracota de la entrada a la casa
+  z.fill(9, Y1, 12, Y1, G.baldosa); // la entrada, ancha para no tener que ir alineado
+  z.fill(9, Y1 - 1, 12, Y1 - 1, G.baldosa);
+  z.put('objetos/felpudo', 10, Y1 + 1, { sw: 0, dx: -8 }); // el felpudo, en la acera
+  z.fill(10, 8, 11, Y1 - 2, G.baldosa); // caminito de terracota de la entrada a la casa
   // la casa arriba, en el centro (solo el exterior)
   z.building('chalet_casa', 7, { base: 8, door: 3, place: 'chalet', sign: false });
   z.put('objetos/arbol', 2, 3, { sw: 1 });
@@ -165,7 +167,8 @@ const ZONES = {};
   // tumbonas debajo de la casa
   z.put('objetos/tumbonas', 12, 10, { sh: 2 });
   // piscina en L abajo a la derecha: borde de piedra y agua (no se pisa); escalera encima
-  z.fill(12, 12, 18, 15, G.borde);
+  z.fill(12, 12, 18, 14, G.borde);
+  z.fill(13, 15, 18, 15, G.borde);
   z.fill(15, 9, 18, 11, G.borde);
   z.fill(13, 13, 17, 14, G.agua);
   z.fill(16, 10, 17, 12, G.agua);
