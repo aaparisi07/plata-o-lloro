@@ -26,6 +26,7 @@ import ShopScene from './scenes/ShopScene.js';
 import PickScene from './scenes/PickScene.js';
 import MiniHostScene from './scenes/MiniHostScene.js';
 import KartScene from './scenes/KartScene.js';
+import PilotoScene from './scenes/PilotoScene.js';
 import CarreraScene from './scenes/CarreraScene.js';
 import I20Scene from './scenes/I20Scene.js';
 import MaratonScene from './scenes/MaratonScene.js';
@@ -73,7 +74,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, CarreraScene, I20Scene, MaratonScene, PasapalabraScene, PhoneScene, ComoScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, PilotoScene, CarreraScene, I20Scene, MaratonScene, PasapalabraScene, PhoneScene, ComoScene, DialogScene, EndScene],
   });
   initGameAudio(game, state);
   // las pulsaciones duran un fotograma

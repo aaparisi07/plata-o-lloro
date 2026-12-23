@@ -38,6 +38,14 @@ export const save = {
     write();
     return better;
   },
+  // Gran Premi: la mejor vuelta y el mejor puesto, cada uno por su lado
+  recordCarrera(time, pos) {
+    const r = load().records, old = r.carrera || {};
+    const nuevo = old.time == null || old.pos == null || time < old.time || pos < old.pos;
+    r.carrera = { time: Math.min(time, old.time ?? Infinity), pos: Math.min(pos, old.pos ?? Infinity) };
+    write();
+    return nuevo;
+  },
   set(game, obj) { load().records[game] = obj; write(); },
   reset() { cache = { album: {}, records: {}, eff: {}, prefs: {} }; write(); },
 };

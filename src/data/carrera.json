@@ -63,17 +63,18 @@
     "empujon": 0.55
   },
   "ia": {
-    "_info": "nivel: lo rápido que van respecto a lo que da el coche (mín y máx al azar en cada carrera). lateral: la parte del agarre que usan en las curvas. error: cada cuánto se cuelan en una curva y cuánto. goma: los de delante aflojan y los de detrás aprietan hasta este tanto, según lo lejos que estén de ti",
-    "nivel": [0.84, 0.95],
+    "_info": "nivel: la dificultad que se elige antes de correr. rivales: lo rápido que van respecto a lo que da el coche (mín y máx al azar en cada carrera). error: cada cuánto se cuelan en una curva; errorVel y errorPx: cuánto. ayuda: con qué probabilidad te libras de lo malo que te toca (embrague, grúa, llamada, despiste, balonazo) y de perder al piedra, papel o tijera. lateral: la parte del agarre que usan en las curvas. goma: los de delante aflojan y los de detrás aprietan hasta este tanto, según lo lejos que estén de ti",
+    "nivel": {
+      "facil": { "rivales": [0.815, 0.915], "error": 0.2, "errorVel": 1.2, "errorPx": 17, "ayuda": 0.5 },
+      "normal": { "rivales": [0.835, 0.945], "error": 0.1, "errorVel": 1.14, "errorPx": 13, "ayuda": 0 },
+      "dificil": { "rivales": [0.885, 0.972], "error": 0.03, "errorVel": 1.1, "errorPx": 8, "ayuda": 0 }
+    },
     "lateral": 0.8,
     "frenada": 0.75,
     "boxes": 108,
     "calentamiento": 0.62,
     "mirar": 34,
     "mirarVel": 0.32,
-    "error": 0.1,
-    "errorVel": 1.14,
-    "errorPx": 13,
     "goma": 0.12,
     "gomaDist": 600
   },
@@ -100,16 +101,16 @@
     "porAqui": { "cuando": [15, 100], "curva": 0.006, "s": 0.8, "volante": 0.3 }
   },
   "coches": {
-    "joseja": { "coche": "Monovolumen", "vel": 2, "acel": 2, "agarre": 4, "color": "9a9aa8", "px": [64, 141] },
-    "felix": { "coche": "El Toreto", "vel": 2, "acel": 3, "agarre": 5, "color": "d93b3b", "px": [47, 76] },
-    "cis": { "coche": "Eléctrico", "vel": 5, "acel": 5, "agarre": 3, "color": "f4f4ff", "px": [60, 122] },
-    "juan": { "coche": "Civic", "vel": 2, "acel": 2, "agarre": 3, "color": "c8d8e8", "px": [58, 108] },
-    "alvarito": { "coche": "BMW", "vel": 5, "acel": 4, "agarre": 3, "color": "30304a", "px": [65, 143] },
-    "gregor": { "coche": "i20", "vel": 5, "acel": 4, "agarre": 4, "color": "3d8fe6", "px": [55, 100] },
-    "alex": { "coche": "De alquiler", "vel": 3, "acel": 3, "agarre": 4, "color": "7a7a88", "px": [58, 105] },
-    "ra": { "coche": "Furgoneta", "vel": 3, "acel": 4, "agarre": 2, "color": "f0f0e0", "px": [62, 128] },
-    "villa": { "coche": "Tuneado", "vel": 4, "acel": 3, "agarre": 3, "color": "9a4ad4", "px": [61, 113] },
-    "marz": { "coche": "Tintado", "vel": 4, "acel": 4, "agarre": 4, "color": "303030", "px": [59, 105] }
+    "joseja": { "coche": "Monovolumen", "mania": "Empuja a todos, pero frena él solo", "vel": 2, "acel": 2, "agarre": 4, "color": "9a9aa8", "px": [64, 141] },
+    "felix": { "coche": "El Toreto", "mania": "La hierba y la grava no le frenan", "vel": 2, "acel": 3, "agarre": 5, "color": "d93b3b", "px": [47, 76] },
+    "cis": { "coche": "Eléctrico", "mania": "Gasta batería: para a cargar en boxes", "vel": 5, "acel": 5, "agarre": 3, "color": "f4f4ff", "px": [60, 122] },
+    "juan": { "coche": "Civic", "mania": "Es lento, pero frena más tarde", "vel": 2, "acel": 2, "agarre": 3, "color": "c8d8e8", "px": [58, 108] },
+    "alvarito": { "coche": "BMW", "mania": "Se avería: embrague o grúa", "vel": 5, "acel": 4, "agarre": 3, "color": "30304a", "px": [65, 143] },
+    "gregor": { "coche": "i20", "mania": "El más completo, pero se avería", "vel": 5, "acel": 4, "agarre": 4, "color": "3d8fe6", "px": [55, 100] },
+    "alex": { "coche": "De alquiler", "mania": "Ve por dónde ir, pero le llaman", "vel": 3, "acel": 3, "agarre": 4, "color": "7a7a88", "px": [58, 105] },
+    "ra": { "coche": "Furgoneta", "mania": "Sale como un tiro y tira balonazos", "vel": 3, "acel": 4, "agarre": 2, "color": "f0f0e0", "px": [62, 128] },
+    "villa": { "coche": "Tuneado", "mania": "Corre más si va pegado a otro", "vel": 4, "acel": 3, "agarre": 3, "color": "9a4ad4", "px": [61, 113] },
+    "marz": { "coche": "Tintado", "mania": "Nadie lo ve en el marcador", "vel": 4, "acel": 4, "agarre": 4, "color": "303030", "px": [59, 105] }
   },
   "frases": {
     "joseja": {
@@ -211,6 +212,15 @@
     "titulo": "GRAN PREMI DE MARXALENES",
     "tu": "TÚ",
     "eligeCoche": "¿Quién conduce?",
+    "eligeNivel": "¿Cómo de difícil?",
+    "ayudaPiloto": "A: elegir   B: volver",
+    "ayudaNivel": "A: a la pista   B: otro piloto",
+    "numeros": { "vel": "VELOCIDAD", "acel": "ACELERA", "agarre": "AGARRE" },
+    "niveles": {
+      "facil": { "nombre": "FÁCIL", "txt": "Van de paseo y fallan bastante" },
+      "normal": { "nombre": "NORMAL", "txt": "Corren, pero también se cuelan" },
+      "dificil": { "nombre": "DIFÍCIL", "txt": "A tope y casi sin fallar" }
+    },
     "javiNo": "Javi no ha contestado.",
     "calentamiento": "CALENTAMIENTO",
     "calentamientoTxt": "Una vuelta tranquila para ver el circuito.\n\nA o ^: acelerar\nB o v: frenar y atrás\n< >: girar\n\nMantén B parado para saltarla.",

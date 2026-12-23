@@ -41,7 +41,7 @@ export default class MiniHostScene extends Phaser.Scene {
   // los de la última vez, sin volver a elegir a todos (o cambiarlos). choose() los elige y devuelve { me, ... }
   async lineup(choose) {
     const T = data.modos.minis, g = this.game_;
-    const P = save.prefs, solo = !['truc', 'futbolin', 'rondas', 'carrera'].includes(g);
+    const P = save.prefs, solo = !['truc', 'futbolin', 'rondas'].includes(g);
     const last = P.equipos?.[g] || (solo && P.miniMe ? { me: P.miniMe } : null);
     if (last) {
       const N = (id) => charName(id);
@@ -53,7 +53,7 @@ export default class MiniHostScene extends Phaser.Scene {
     }
     const l = await choose(P.miniMe);
     save.pref('equipos', { ...P.equipos, [g]: l });
-    if (g !== 'carrera') save.pref('miniMe', l.me);
+    save.pref('miniMe', l.me);
     return l;
   }
 
@@ -73,18 +73,14 @@ export default class MiniHostScene extends Phaser.Scene {
     const g = this.game_;
     if (g === 'i20') { this.finish(await this.play('I20', {})); return; }
     if (g === 'carrera') {
-      const X = data.carrera.textos;
-      const extra = albumComplete() ? ['marz'] : [];
-      if (save.prefs.equipos?.carrera?.me === 'marz' && !extra.length) save.pref('equipos', { ...save.prefs.equipos, carrera: undefined });
-      const { me } = await this.lineup(async () => {
-        let id = await this.pick(X.eligeCoche, [], null, extra, save.prefs.equipos?.carrera?.me);
-        while (!data.carrera.coches[id]) { // Javi no contesta
-          await this.ask([['', X.javiNo]]);
-          id = await this.pick(X.eligeCoche, [id], null, extra);
-        }
-        return { me: id };
+      // piloto (con su ficha) y dificultad, con lo último que elegiste ya marcado
+      const P = save.prefs, last = P.carrera || { me: P.equipos?.carrera?.me };
+      const out = await new Promise((onDone, no) => {
+        this.scene.launch('Piloto', { first: last.me, nivel: last.nivel || 'normal', extra: albumComplete() ? ['marz'] : [], onDone, onBack: () => no(new Error('back')) });
+        this.scene.bringToTop('Piloto');
       });
-      this.finish(await this.play('Carrera', { me }));
+      save.pref('carrera', out);
+      this.finish(await this.play('Carrera', out));
       return;
     }
     const L = await this.lineup(async (first) => {
@@ -155,11 +151,8 @@ export default class MiniHostScene extends Phaser.Scene {
     const g = this.def();
     let nuevo = false;
     if (r.kind === 'count') nuevo = save.record(g.id, r.value, 'count');
-    else if (r.kind === 'carrera') {
-      const old = save.records.carrera || {};
-      nuevo = old.time == null || r.time < old.time || r.pos < old.pos;
-      save.set('carrera', { time: Math.min(r.time, old.time ?? Infinity), pos: Math.min(r.pos, old.pos ?? Infinity) });
-    } else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
+    else if (r.kind === 'carrera') nuevo = r.nuevo; // ya guardado al llegar al podio
+    else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
     addBox(this, 8, 20, W - 16, H - 60);
     addText(this, W / 2, 32, g.name.toUpperCase(), COLORS.acc, 16).setOrigin(0.5, 0);
     let y = 62;

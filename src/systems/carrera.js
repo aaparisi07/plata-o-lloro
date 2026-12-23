@@ -116,13 +116,16 @@ function colocar(T, c, x, y, a) {
 
 // ---------- la sesión ----------
 
-export function createSession(T, ids, { me = null, rng = Math.random } = {}) {
-  const I = T.d.ia;
-  const R = { T, d: T.d, rng, me, t: 0, fase: null, ev: [], grua: null, sem: null };
-  R.cars = ids.map((id) => createCar(T, id, { nivel: id === me ? 1 : entre(rng, I.nivel), player: id === me }));
+export function createSession(T, ids, { me = null, nivel = 'normal', rng = Math.random } = {}) {
+  const N = T.d.ia.nivel[nivel];
+  const R = { T, d: T.d, N, rng, me, t: 0, fase: null, ev: [], grua: null, sem: null };
+  R.cars = ids.map((id) => createCar(T, id, { nivel: id === me ? 1 : entre(rng, N.rivales), player: id === me }));
   R.player = R.cars.find((c) => c.player) || null;
   return R;
 }
+
+// en FÁCIL, a veces te libras de lo malo que te iba a tocar
+const libra = (R, c) => c.player && R.rng() < R.N.ayuda;
 
 // orden: los ids en el orden de la parrilla
 export function startFase(R, fase, orden = R.cars.map((c) => c.id)) {
@@ -135,7 +138,7 @@ export function startFase(R, fase, orden = R.cars.map((c) => c.id)) {
     colocar(T, c, S[k][0] * T.E, S[k][1] * T.E, Math.PI);
     c.reac = 0.12 + R.rng() * 0.3;
     if (fase === 'carrera') {
-      (c.M.averias || []).forEach(([p, a, b]) => { if (R.rng() < p) c.avs.push(entre(R.rng, [a, b])); });
+      (c.M.averias || []).forEach(([p, a, b]) => { if (R.rng() < p && !libra(R, c)) c.avs.push(entre(R.rng, [a, b])); });
       if (c.M.frenaCada) c.freno_ = entre(R.rng, c.M.frenaCada);
       if (c.M.aparta) c.apartaT = entre(R.rng, c.M.aparta);
       c.fraseT = 14 + R.rng() * 60;
@@ -155,10 +158,10 @@ function sorteo(R) {
     Object.assign(c, { emb: null, embT: 0, nahHecho: false, llamadaT: null, curvaT: null, balonV: 0, balonS: 0, taller: false });
     if (S.embrague.quien.includes(c.id)) {
       // o boxes o la grúa, nunca las dos en la misma carrera
-      if (rng() < S.embrague.prob) { c.emb = 'mal'; c.avs = []; }
+      if (rng() < S.embrague.prob && !libra(R, c)) { c.emb = 'mal'; c.avs = []; }
     }
-    if (c.id === 'alex') c.llamadaT = entre(rng, S.croacia.cuando);
-    if (c.id === 'juan') c.curvaT = entre(rng, S.porAqui.cuando);
+    if (c.id === 'alex' && !libra(R, c)) c.llamadaT = entre(rng, S.croacia.cuando);
+    if (c.id === 'juan' && !libra(R, c)) c.curvaT = entre(rng, S.porAqui.cuando);
     if (c.id === 'ra') c.balonS = 0.1 + rng() * 0.6;
   });
 }
@@ -199,6 +202,7 @@ export function balonazo(R, c) {
   const b = objetivoBalon(R, c);
   if (!b) return false;
   c.balonV = c.vuelta + 1; c.balonS = 0.1 + R.rng() * 0.6;
+  if (libra(R, b)) return false; // esta vuelta se lo guarda
   R.balon = { x: c.x, y: c.y, x0: c.x, y0: c.y, t: 0, a: b.id };
   suceso(R, 'balonazo', c, b);
   return true;
@@ -249,8 +253,9 @@ function resuelve(R, gana, pierde) {
 }
 // el jugador saca x: devuelve { suya, g } (g: 1 ganas, -1 pierdes, 0 empate y se repite)
 export function sacar(R, x) {
-  const suya = Math.floor(R.rng() * MANOS), g = ganaA(x, suya);
-  return { suya, g };
+  let suya = Math.floor(R.rng() * MANOS);
+  if (ganaA(x, suya) < 0 && libra(R, R.player)) suya = (x + 2) % MANOS;
+  return { suya, g: ganaA(x, suya) };
 }
 export function acabaPpt(R, g) {
   const { yo, el } = R.ppt;
@@ -608,7 +613,7 @@ function gruaPaso(R, dt) {
 // ---------- los rivales ----------
 
 function piloto(R, c, dt) {
-  const { T, d, rng } = R, I = d.ia, F = d.fisica;
+  const { T, d, rng, N } = R, I = d.ia, F = d.fisica;
   if (R.fase === 'carrera' && R.t < c.reac) return { steer: 0, gas: 0, brake: 0 };
   if (c.pit) return boxes(R, c);
   if (c.emb && !c.fin && c.s > T.entradaS - 260 && c.s < T.entradaS && c.dist > 0 && c.dist < (d.vueltas - 0.05) * T.L && (c.emb === 'mal' || c.vuelta < d.vueltas - 1)) { c.pit = { i: 0, fase: 'entrada' }; return boxes(R, c); }
@@ -620,8 +625,8 @@ function piloto(R, c, dt) {
   const e = c.M.error || 1, tramo = Math.floor(c.idx / 15);
   if (tramo !== c.errI) {
     c.errI = tramo;
-    const falla = rng() < I.error * e;
-    c.errV = falla ? I.errorVel : 1; c.errL = (rng() * 2 - 1) * I.errorPx * e;
+    const falla = rng() < N.error * e;
+    c.errV = falla ? N.errorVel : 1; c.errL = (rng() * 2 - 1) * N.errorPx * e;
   }
   let quiere = T.latIdeal[j] + c.errL;
   let vT = c.perfil[(c.idx + 1) % T.n] * c.errV * (1 + c.reb) * (R.fase === 'calentamiento' ? I.calentamiento : 1) * (c.fin ? 0.6 : 1);
@@ -704,12 +709,13 @@ export function acabar(R, max = 150) {
 // (sin clasificación —mio null—, sales el último)
 export function clasificar(R, mio) {
   const S = R.d.sesion;
-  return R.cars.map((c) => ({ id: c.id, t: c.player ? mio ?? Infinity : vueltaSola(R.T, c.id, c.nivel, R.rng) * entre(R.rng, S.suerte) })).sort((a, b) => a.t - b.t);
+  return R.cars.map((c) => ({ id: c.id, t: c.player ? mio ?? Infinity : vueltaSola(R.T, c.id, c.nivel, R.rng, R.N) * entre(R.rng, S.suerte) })).sort((a, b) => a.t - b.t);
 }
 
 // el tiempo de clasificación de un rival: su propia IA dando una vuelta sola
-export function vueltaSola(T, id, nivel, rng = Math.random) {
+export function vueltaSola(T, id, nivel, rng = Math.random, N = null) {
   const R = createSession(T, [id], { rng });
+  if (N) R.N = N;
   R.cars[0].nivel = nivel; R.cars[0].perfil = perfil(T, R.cars[0], nivel);
   startFase(R, 'calentamiento');
   R.fase = 'clasificacion'; R.vivos = R.cars;

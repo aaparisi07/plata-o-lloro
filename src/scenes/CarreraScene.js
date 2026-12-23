@@ -8,6 +8,7 @@ import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { fondo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { standFrame } from './BootScene.js';
+import { save } from '../systems/save.js';
 import { marca } from './MinisScene.js';
 import { pintaMano } from '../systems/manos.js';
 import * as C from '../systems/carrera.js';
@@ -17,7 +18,7 @@ import { Pausa } from '../systems/pausa.js';
 // Aquí solo se pinta y se escucha: coches, manías, choques y vueltas están en systems/carrera.js, y los
 // números y los textos en data/carrera.json. Sesión: calentamiento → clasificación → parrilla → carrera → podio (el calentamiento
 // y la clasificación se pueden saltar).
-// init({ me, onEnd }) → onEnd({ kind: 'carrera', time (mejor vuelta), pos, win, lines })
+// init({ me, nivel ('facil' | 'normal' | 'dificil'), onEnd }) → onEnd({ kind: 'carrera', time (mejor vuelta), pos, win, nuevo, lines })
 
 const DT = 1 / 60;
 const G = (n) => `carrera/${n}`;
@@ -26,7 +27,8 @@ const HUD = 60; // profundidad de los marcadores
 export default class CarreraScene extends Phaser.Scene {
   constructor() { super('Carrera'); }
 
-  init({ me, onEnd, onExit }) {
+  init({ me, nivel = 'normal', onEnd, onExit }) {
+    this.nivel = nivel;
     this.onExit = onExit;
     this.me = me;
     this.onEnd = onEnd;
@@ -65,7 +67,7 @@ export default class CarreraScene extends Phaser.Scene {
     // corredores: tú y cinco al azar; Javi nunca viene, y Marz solo si está desbloqueado
     const pool = Object.keys(D.coches).filter((id) => id !== this.me && (id !== 'marz' || albumComplete()));
     this.ids = [this.me, ...Phaser.Utils.Array.Shuffle(pool).slice(0, D.rivales)];
-    this.R = C.createSession(this.K, this.ids, { me: this.me });
+    this.R = C.createSession(this.K, this.ids, { me: this.me, nivel: this.nivel });
     this.lineas = this.add.graphics().setDepth(5);
     this.sprites = {};
     this.R.cars.forEach((c) => {
@@ -595,7 +597,9 @@ export default class CarreraScene extends Phaser.Scene {
     this.guion = [2, 1, 0].map((i) => ({ id: this.orden[i].id, txt: F[this.orden[i].id][L[i]] }));
     if (Math.random() < D.sesion.javiProb) this.guion.push({ id: 'javi', txt: F.javi.podio });
     this.resto = this.orden.slice(3).map((c, i) => `${i + 4} ${charName(c.id)}`).join('   ');
-    this.resultado = { kind: 'carrera', time: p.mejor, pos, win: pos <= 3, lines: [fmt(T.fin, { p: pos, t: marca(p.fin, true) }), fmt(T.finVuelta, { t: marca(p.mejor, true) })] };
+    // el récord se guarda al llegar al podio, aunque luego no se pase de ahí
+    const nuevo = save.recordCarrera(p.mejor, pos);
+    this.resultado = { kind: 'carrera', nuevo, time: p.mejor, pos, win: pos <= 3, lines: [fmt(T.fin, { p: pos, t: marca(p.fin, true) }), fmt(T.finVuelta, { t: marca(p.mejor, true) })] };
     this.podioAt = { x: f.at(0, 0)[0], y: f.at(0, 205)[1], E };
     if (this.orden[0] === p) sfx.fanfare();
     this.siguiente();
