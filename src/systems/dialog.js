@@ -8,7 +8,9 @@ export const H_MIN = 240, H_MAX = 432;
 export let H = 240;
 export function setHeight(h) { H = Math.max(H_MIN, Math.min(H_MAX, Math.round(h / 2) * 2)); return H; }
 export const FONT = '"Press Start 2P", monospace';
-export const COLORS = { ink: '#f4ead5', acc: '#ffcf3f', soft: '#b9a9e6', dark: '#14101e', fill: '#2b1f4a' };
+// offBg / offInk: botones que no se pueden pulsar (en gris, pero que se lean)
+export const COLORS = { ink: '#f4ead5', acc: '#ffcf3f', soft: '#b9a9e6', dark: '#14101e', fill: '#2b1f4a', offInk: '#d2ccdf' };
+export const OFF_BG = 0x3b3646;
 
 // Caja al estilo del prototipo: borde oscuro, filete claro y fondo morado.
 export function drawBox(g, x, y, w, h) {
@@ -25,6 +27,44 @@ export function addBox(scene, x, y, w, h) {
 export function addText(scene, x, y, str, color = COLORS.ink, size = 8) {
   return scene.add.text(x, y, str, { fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 4 })
     .setShadow(1, 1, '#000000', 0, false, true);
+}
+
+// Encoge un texto si no cabe en w (los nombres largos en sus casillas). Se ve bien con el lienzo ampliado (hiRes).
+export function fitText(t, w) {
+  t.setScale(t.width > w ? w / t.width : 1);
+  return t;
+}
+
+// Parte un texto en trozos de n filas como mucho, para el ancho de letra que ya tiene puesto el objeto t.
+export function pagesOf(t, str, n) {
+  const rows = t.getWrappedText(str);
+  const out = [];
+  for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join('\n'));
+  return out.length ? out : [''];
+}
+
+// Texto de una sola línea que, si no cabe, va pasando por trozos cada `ms` (descripciones de los menús).
+export class LinePager {
+  constructor(t, chars, ms = 1900) { this.t = t; this.chars = chars; this.ms = ms; this.full = null; this.parts = ['']; }
+  set(str) {
+    if (str === this.full) return;
+    this.full = str;
+    this.parts = [];
+    let cur = '';
+    String(str).split(' ').forEach((w) => {
+      if (cur && cur.length + 1 + w.length > this.chars) { this.parts.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
+    });
+    this.parts.push(cur);
+    this.t0 = null;
+    this.k = 0;
+    this.t.setText(this.parts[0]);
+  }
+  update(time) {
+    if (this.parts.length < 2) return;
+    this.t0 ??= time;
+    const k = Math.floor((time - this.t0) / this.ms) % this.parts.length;
+    if (k !== this.k) { this.k = k; this.t.setText(this.parts[k]); }
+  }
 }
 
 // Texto que aparece letra a letra dentro de un ancho dado.

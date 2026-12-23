@@ -3,7 +3,8 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, resetState, startAs } from '../systems/state.js';
-import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { W, H, addText, addBox, COLORS, fitText } from '../systems/dialog.js';
+import { hiRes } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 import { albumComplete } from '../systems/album.js';
 
@@ -14,6 +15,7 @@ export default class SelectScene extends Phaser.Scene {
   constructor() { super('Select'); }
 
   create() {
+    hiRes(this); // los nombres largos se encogen: con el lienzo ampliado no pierden letras
     const T = data.texts.select;
     const order = roster();
     this.order = order;
@@ -28,6 +30,7 @@ export default class SelectScene extends Phaser.Scene {
       const frame = this.add.graphics();
       const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
       const name = addText(this, x + 28, y + 39, charName(id)).setOrigin(0.5, 0);
+      fitText(name, 50);
       return { id, x, y, frame, sprite, name };
     });
 

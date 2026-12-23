@@ -4,7 +4,8 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, COLORS } from '../systems/dialog.js';
+import { W, H, addText, COLORS, fitText } from '../systems/dialog.js';
+import { hiRes } from '../systems/minigfx.js';
 
 // Menú del modo MINIJUEGOS (docs/fase5.md, sección 5): cuadrícula con icono, nombre y récord.
 // Los minijuegos se arrancan desde minis/launch.js.
@@ -33,6 +34,7 @@ export default class MinisScene extends Phaser.Scene {
   constructor() { super('Minis'); }
 
   create() {
+    hiRes(this);
     const T = data.modos.minis;
     this.games = T.juegos;
     this.cameras.main.setBackgroundColor('#22173f');
@@ -49,8 +51,8 @@ export default class MinisScene extends Phaser.Scene {
       const ny = y + ch - 30;
       const name = addText(this, x + cw / 2, ny, g.name, g.soon ? '#6b5f8a' : COLORS.ink).setOrigin(0.5, 0);
       const rec = addText(this, x + cw / 2, ny + 12, g.soon ? T.pronto : recordText(g), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
-      if (rec.width > cw - 6) rec.setScale((cw - 6) / rec.width);
-      if (name.width > cw - 6) name.setScale((cw - 6) / name.width);
+      fitText(rec, cw - 10);
+      fitText(name, cw - 10);
       return { g, x, y, w: cw, h: ch - 4, frame, name, rec };
     });
     addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0);

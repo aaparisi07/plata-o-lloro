@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { W, H, addText, COLORS } from '../systems/dialog.js';
+import { W, H, addText, COLORS, fitText } from '../systems/dialog.js';
+import { hiRes } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
 // Elegir jugadores para los minijuegos (docs/fase5.md, sección 5).
@@ -22,6 +23,7 @@ export default class PickScene extends Phaser.Scene {
   }
 
   create() {
+    hiRes(this);
     const T = data.modos.minis;
     this.order = [...data.characters.order, ...this.extra];
     this.add.rectangle(0, 0, W, H, 0x22173f).setOrigin(0);
@@ -35,16 +37,17 @@ export default class PickScene extends Phaser.Scene {
       const id = this.order[i];
       if (!id) {
         const t = addText(this, x + 28, y + 22, T.jugar, COLORS.acc).setOrigin(0.5, 0);
-        if (t.width > 52) t.setScale(52 / t.width);
+        fitText(t, 48);
         return { id: null, x, y, frame, t };
       }
       const sprite = this.add.sprite(x + 28, y + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
       const name = addText(this, x + 28, y + 39, charName(id)).setOrigin(0.5, 0);
-      if (name.width > 54) name.setScale(54 / name.width);
+      fitText(name, 50);
       const mark = addText(this, x + 50, y + 4, '', COLORS.acc).setOrigin(1, 0);
       return { id, x, y, frame, sprite, name, mark };
     });
     this.help = addText(this, W / 2, H - 14, '', COLORS.soft).setOrigin(0.5, 0);
+    fitText(this.head, W - 24);
     this.sel = this.cards.findIndex((c) => c.id && !this.exclude.includes(c.id));
     this.refresh();
   }
