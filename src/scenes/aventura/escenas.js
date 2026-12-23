@@ -7,6 +7,7 @@ import { cover } from './kit.js';
 export async function cargarEscena(scene, key) {
   const ks = [key, `${key}_2x`].filter((k) => !scene.textures.exists(`esc_${k}`));
   if (!ks.length) return;
+  scene.load.setPath(`${import.meta.env.BASE_URL}assets/`);
   ks.forEach((k) => scene.load.image(`esc_${k}`, `escenas/${k}.png`));
   await new Promise((r) => { scene.load.once('complete', r); scene.load.start(); });
 }

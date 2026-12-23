@@ -1440,6 +1440,94 @@ out["mapas"]["gimnasio_alvarito"]={"nombre":"gimnasio_alvarito","filas":ga,"fond
   "entrenadores":[{"id":"fallero_alvarito","x":3,"y":31,"dir":"right"},{"id":"fallera_alvarito","x":13,"y":30,"dir":"left"}],
   "inicio":[8,34,"up"]}
 # <<< FASE 7
+# >>> FASE 8
+# =====================================================================================================
+# FASE 8 (docs/aventura-historia.md CLÍMAX): con 8 medallas se sube por la escalinata de la Ruta 8 a la plaza de la
+# Catedral (Fredy guarda la escalera), y se sube al Micalet en 3 tramos con reclutas del Team Visto. Arriba, Javi.
+# Mismas normas que las fases 1 a 7.
+# =====================================================================================================
+out["leyenda"].update({
+  "ï":{"t":"sint","f":6,"sobre":"interiores/micalet_suelo"},
+  "Ï":{"t":"sint","f":10,"solido":True,"pared":True},
+})
+out["leyenda"]["_info"]+=" Fase 8: 'ï' suelo de piedra del Micalet, 'Ï' muro de piedra."
+
+# ---------- RUTA 8: la escalinata lleva a la plaza de la Catedral (8 medallas) ----------
+r8=out["mapas"]["ruta8"]
+r8["puertas"]=[p for p in r8["puertas"] if p.get("a")!="catedral"]+P2(20,0,"up","plaza_catedral",11,20,medallas=8,cerrada_hasta="catedralCampana")
+
+# ---------- PLAZA DE LA CATEDRAL 24x23 ----------
+W,H=24,23
+g=lienzo(W,H,'Q'); borde(g,{(11,H-1),(12,H-1)})
+rect(g,1,1,W-2,1,',')
+pc=filas(g)
+out["mapas"]["plaza_catedral"]={"nombre":"plaza_catedral","exterior":True,"fondo":"ciudad","filas":pc,
+  "objetos":[X("exterior/catedral",6,13,6),
+             X("exterior/fuente",3,18,2), X("exterior/fuente",18,18,2),
+             X("exterior/farola",4,14), X("exterior/farola",19,14), X("exterior/farola",8,20), X("exterior/farola",15,20),
+             X("exterior/banco_parque",3,11), X("exterior/banco_parque",19,11),
+             X("exterior/palmera",3,7,1), X("exterior/palmera",18,7,1),
+             X("exterior/cartel",7,15,id="cartelCatedral2")],
+  "carteles":[{"x":7,"y":15,"texto":"cartelMicalet"}],
+  "puertas":[{"x":9,"y":14,"dir":"up","a":"micalet1","ax":6,"ay":12,"dirLlegada":"up"}]
+    +P2(11,H-1,"down","ruta8",20,1),
+  "npcs":[{"id":"fredyCatedral","sprite":"fredy","retrato":"fredy","x":13,"y":15,"dir":"down","si_no":"javiMicalet","accion":"fredyCatedral"},
+          {"id":"turistaCatedral","sprite":"clase_turista","retrato":"clase_turista","x":16,"y":16,"dir":"left","habla":"turistaCatedral"},
+          {"id":"iaiaCatedral","sprite":"clase_abuela","retrato":"clase_abuela","x":6,"y":16,"dir":"right","habla":"iaiaCatedral"}],
+  "eventos":[{"x":x,"y":19,"accion":"fredyCatedral","si_no":"fredyCatedral"} for x in (11,12)],
+  "inicio":[11,20,"up"]}
+
+# ---------- EL MICALET: 3 tramos de escalera ----------
+def torre(W,H):
+    r=[['Ï']*W for _ in range(H)]
+    for y in range(2,H-1):
+        for x in range(1,W-1): r[y][x]='ï'
+    return r
+# tramo 1 (13x14): entras por la puerta de abajo; dos reclutas; la escalera de caracol arriba a la derecha
+t=torre(13,14); t[13][6]='E'
+out["mapas"]["micalet1"]={"nombre":"micalet1","filas":filas(t),"fondo":"micalet","musica":"team_visto","musica_hasta":"javiMicalet",
+  "objetos":[O("micalet_ventana",2,1), O("micalet_ventana",7,1), O("micalet_escalera_caracol",9,3,[9,2,10,3]),
+             O("micalet_candelabro",1,4,[1,4,1,4]), O("micalet_candelabro",11,8,[11,8,11,8]),
+             O("micalet_banco_iglesia",2,7,[2,7,3,7]), O("micalet_banco_iglesia",4,7,[4,7,5,7]), O("micalet_banco_iglesia",6,7,[6,7,7,7]),
+             O("micalet_banco_piedra",8,10,[8,10,9,10]), O("micalet_cajas_visto",2,11,[2,11,3,11])],
+  "puertas":[{"x":6,"y":13,"dir":"down","a":"plaza_catedral","ax":9,"ay":15,"dirLlegada":"down"},
+             {"x":9,"y":4,"dir":"up","a":"micalet2","ax":3,"ay":9,"dirLlegada":"up"},{"x":10,"y":4,"dir":"up","a":"micalet2","ax":4,"ay":9,"dirLlegada":"up"}],
+  "entrenadores":[{"id":"recluta_m1a","x":10,"y":9,"dir":"left"},{"id":"recluta_m1b","x":3,"y":5,"dir":"right"}],
+  "inicio":[6,12,"up"]}
+# tramo 2 (13x14): la escalera de bajada abajo a la izquierda, la de subida arriba a la izquierda; las cajas del Team Visto
+t=torre(13,14)
+out["mapas"]["micalet2"]={"nombre":"micalet2","filas":filas(t),"fondo":"micalet","musica":"team_visto","musica_hasta":"javiMicalet",
+  "objetos":[O("micalet_ventana",5,1), O("micalet_ventana",9,1), O("micalet_escalera_caracol",3,12,[3,11,4,12]), O("micalet_escalera_caracol",2,3,[2,2,3,3]),
+             O("micalet_cajas_visto",6,5,[6,5,7,5]), O("micalet_cajas_visto",9,5,[9,5,10,5]), O("micalet_cajas_visto",9,9,[9,9,10,9]),
+             O("micalet_candelabro",11,11,[11,11,11,11]), O("micalet_banco_piedra",6,9,[6,9,7,9])],
+  "puertas":[{"x":3,"y":10,"dir":"down","a":"micalet1","ax":9,"ay":5,"dirLlegada":"down"},{"x":4,"y":10,"dir":"down","a":"micalet1","ax":10,"ay":5,"dirLlegada":"down"},
+             {"x":2,"y":4,"dir":"up","a":"micalet3","ax":7,"ay":8,"dirLlegada":"up"},{"x":3,"y":4,"dir":"up","a":"micalet3","ax":8,"ay":8,"dirLlegada":"up"}],
+  "entrenadores":[{"id":"recluta_m2a","x":8,"y":11,"dir":"left"},{"id":"recluta_m2b","x":8,"y":7,"dir":"left"}],
+  "eventos":[{"x":x,"y":8,"accion":"silencio","si_no":"silencioVisto"} for x in range(1,12)],
+  "inicio":[3,9,"up"]}
+# tramo 3 (15x12): lo alto del campanario, con la campana. Javi delante (hasta el combate); después, el Micalet (post-juego)
+t=torre(15,12)
+out["mapas"]["micalet3"]={"nombre":"micalet3","filas":filas(t),"fondo":"micalet","musica":"team_visto","musica_hasta":"javiMicalet",
+  "objetos":[O("micalet_balaustrada",1,3,[1,3,3,3]), O("micalet_balaustrada",11,3,[11,3,13,3]), O("micalet_campana_arco",6,3,[6,2,7,3]),
+             O("micalet_candelabro",4,3,[4,3,4,3]), O("micalet_candelabro",10,3,[10,3,10,3]),
+             O("micalet_cajas_visto",1,7,[1,7,2,7]), O("micalet_cajas_visto",12,7,[12,7,13,7]),
+             O("micalet_escalera_caracol",7,11,[7,10,8,11])],
+  "puertas":[{"x":7,"y":9,"dir":"down","a":"micalet2","ax":2,"ay":5,"dirLlegada":"down"},{"x":8,"y":9,"dir":"down","a":"micalet2","ax":3,"ay":5,"dirLlegada":"down"}],
+  "npcs":[{"id":"javiMicalet","sprite":"boss_javi","retrato":"boss_javi","color":"#2e9e4f","x":7,"y":5,"dir":"down","si_no":"javiMicalet","accion":"javiMicalet"},
+          {"id":"reclutaM3a","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","x":4,"y":6,"dir":"down","si_no":"javiMicalet","habla":"reclutaM3"},
+          {"id":"reclutaM3b","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","x":10,"y":6,"dir":"down","si_no":"javiMicalet","habla":"reclutaM3"},
+          ],
+  "eventos":[{"x":x,"y":7,"accion":"javiMicalet","si_no":"javiMicalet"} for x in (6,7,8)],
+  "inicio":[7,8,"up"]}
+# ---------- el Alto Mando, repartido antes de la Liga (docs/aventura-cameos.md): con 8 medallas y hasta ser campeón ----------
+AM=dict(medallas=8,si_no="campeon")
+out["mapas"]["marxalenes"]["npcs"].append(dict(id="erikaBus",sprite="alto_erika",retrato="alto_erika",color="#e0582a",x=16,y=17,dir="down",habla="erikaBus",**AM))
+out["mapas"]["burjassot"]["npcs"].append(dict(id="soniaBiblio",sprite="alto_sonia",retrato="alto_sonia",color="#d8a020",x=3,y=9,dir="down",habla="soniaBiblio",**AM))
+out["mapas"]["casal"]["npcs"].append(dict(id="claudiaFalla",sprite="alto_claudia",retrato="alto_claudia",color="#2a7ed8",x=4,y=6,dir="left",habla="claudiaFalla",**AM))
+out["mapas"]["torrent"]["npcs"]+= [dict(id="sandraParque",sprite="alto_sandra",retrato="alto_sandra",color="#6aa22a",x=27,y=22,dir="down",habla="sandraParque",**AM),
+                                    dict(id="cobaya",img="exterior/jaula",x=26,y=22,dir="down",habla="cobaya",**AM)]
+out["mapas"]["casa_meliana"]["npcs"].append(dict(id="ireneMeliana",sprite="alto_irene",retrato="alto_irene",color="#8a6ad8",x=5,y=5,dir="up",habla="ireneMeliana",**AM))
+# <<< FASE 8
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))

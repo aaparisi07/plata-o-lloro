@@ -7,7 +7,7 @@ import { AV } from '../data/aventura.js';
 import { setSampler } from './sfx.js';
 import { textoCfg } from './dialog.js';
 import { input } from './input.js';
-import { av, fallasOn } from './aventura.js';
+import { av, fallasOn, flag } from './aventura.js';
 
 const KEY = 'pol-historia-aventura-volumen';
 const A = () => AV.audio;
@@ -145,7 +145,7 @@ export function temaDeMapa(id) {
   if (pre) return P[pre];
   const def = AV.mapas.mapas[id];
   if (def?.fallas && fallasOn(def)) return def.fallas.musica; // Marxalenes en Fallas
-  if (def?.musica) return def.musica;
+  if (def?.musica && !(def.musica_hasta && flag(def.musica_hasta))) return def.musica; // musica_hasta: flag que la quita
   return /^ruta/.test(id) ? A().ruta : A().pueblo;
 }
 

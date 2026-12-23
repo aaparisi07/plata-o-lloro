@@ -595,6 +595,94 @@
         "PETARDERO",
         "La mascletà va por franjas: la que se pone roja, en un segundo explota y se queda el humo un rato. Corre por las que no echan humo y llega a la mesa de Alvarito antes de la traca. Y tápate las orejas."
       ]
+    ],
+    "turistaCatedral": [
+      [
+        "TURISTA",
+        "¿La campana no suena? En la guía pone que suena cada hora. Vaya estafa."
+      ]
+    ],
+    "iaiaCatedral": [
+      [
+        "IAIA",
+        "Setenta años viniendo a misa y nunca había oído este silencio. Ni cuando la riada de turistas."
+      ]
+    ],
+    "erikaBus": [
+      [
+        "ERIKA",
+        "¿Esperas el bus fallero? Yo también. Lleva media hora de retraso."
+      ],
+      [
+        "ERIKA",
+        "¿La Liga? BLV. Pero te digo que llevo fuego."
+      ],
+      [
+        "ERIKA",
+        "Bueno, ya te he dicho demasiado. Búscate la vida."
+      ]
+    ],
+    "soniaBiblio": [
+      [
+        "SONIA",
+        "Shhh. Que esto es la biblioteca. Bueno, la puerta."
+      ],
+      [
+        "SONIA",
+        "Aquí estudio en silencio. En la Liga ya hago ruido: del que retumba y te deja pitando los oídos."
+      ],
+      [
+        "SONIA",
+        "Si traes cosas que nadan o que vuelan, ya te aviso: con mecha, peor."
+      ]
+    ],
+    "claudiaFalla": [
+      [
+        "CLAUDIA",
+        "Ningún vaso vacío en mi turno. Ni aquí en el casal ni en la Liga."
+      ],
+      [
+        "CLAUDIA",
+        "Mis bichos son como yo: siempre con algo de beber al lado. Litros."
+      ],
+      [
+        "CLAUDIA",
+        "Si traes fuego, te lo apago. Y si traes huerta... pues bueno, eso ya me gusta menos."
+      ]
+    ],
+    "sandraParque": [
+      [
+        "SANDRA",
+        "¡Mira la cobaya! ¿A que es lo más bonito que has visto?"
+      ],
+      [
+        "SANDRA",
+        "Los míos son igual de pequeñitos: de los que se esconden entre las hojas y pican."
+      ],
+      [
+        "SANDRA",
+        "Lo único que no aguantan es el calor. Pero eso no te lo he dicho yo."
+      ]
+    ],
+    "cobaya": [
+      [
+        "",
+        "La cobaya de Sandra, en su jaula. Te mira masticando una hoja de lechuga."
+      ]
+    ],
+    "ireneMeliana": [
+      [
+        "IRENE",
+        "¿Qué día era la boda? Si fallas, combate."
+      ],
+      [
+        "IRENE",
+        "...Bueno, hoy no. Hoy he venido a ayudar con las mesas. Y a mirar las palomas del patio."
+      ],
+      [
+        "IRENE",
+        "En la Liga, tú mira para arriba. Y si llevas algo que dé chispazos, mejor para ti."
+      ]
     ]
   },
   "carteles": {
@@ -659,7 +747,8 @@
     "cartelClub": "Plaza de Benimaclet. Prohibido hacer botellón. Bueno, prohibido...",
     "cartelMeliana": "MELIANA. Huerta, abejas y silencio. Bueno, abejas.",
     "alvaritoCerrado": "Está todo lleno de cajas de petardos. «Cerrado por montaje de la mascletà. Volved con 7 medallas. Alvarito.»",
-    "cartelAlvarito": "GIMNASIO DE MARXALENES. Líder: Alvarito. «Aquí se viene a sudar pólvora.»"
+    "cartelAlvarito": "GIMNASIO DE MARXALENES. Líder: Alvarito. «Aquí se viene a sudar pólvora.»",
+    "cartelMicalet": "EL MICALET. Campanario de la Catedral. 207 escalones. Hoy: «cerrado por silencio»."
   },
   "eventos": {
     "sinBicho": [
@@ -1163,6 +1252,31 @@
       "reto": "¡Que no se me arrugue el traje! Un combate rapidito antes de la ofrenda.",
       "gana": "Mira, tú a la ofrenda no vienes, que me dejas sin flores.",
       "despues": "Alvarito está en la explanada con los petardos. Ve tapándote los oídos."
+    },
+    "recluta_m1a": {
+      "reto": "¡Alto! La escalera está cerrada. Por mantenimiento. Del silencio.",
+      "gana": "Vale, vale. Sube. Pero en silencio.",
+      "despues": "Arriba está el jefe. No te va a contestar, ya lo sabes."
+    },
+    "recluta_m1b": {
+      "reto": "Llevo tres horas aquí de pie sin mirar el móvil. Estoy de un humor...",
+      "gana": "Pues ahora sí que lo miro. Que me he aburrido.",
+      "despues": "Son 207 escalones. Tú sabrás."
+    },
+    "recluta_m2a": {
+      "reto": "¡Estas cajas son del Team Visto! Ni las mires.",
+      "gana": "Bueno, mirarlas sí. Pero no las abras.",
+      "despues": "Dentro solo hay móviles en silencio. Muchos."
+    },
+    "recluta_m2b": {
+      "reto": "¡De aquí no pasa nadie! Bueno, nadie sin combatir.",
+      "gana": "Pasa, pasa. Yo ya me estaba cansando de la Operación.",
+      "despues": "Si ves al jefe, dile que me debe dos turnos."
+    },
+    "javi_micalet": {
+      "reto": "Llevo meses sin contestar a nadie. No me vas a obligar ahora.",
+      "gana": "Ya te contestaré.",
+      "despues": "Vale, ya contesto a todos. Pero no me miréis así."
     }
   },
   "gimnasio": {
@@ -2583,6 +2697,122 @@
       [
         "",
         "Silencio. Ni una campanada."
+      ]
+    ]
+  },
+  "micalet": {
+    "fredy": [
+      [
+        "FREDY",
+        "¡{p}! ¿Lo oyes? Nada. La campana del Micalet lleva días callada."
+      ],
+      [
+        "FREDY",
+        "Han sido los del Team Visto. Están todos arriba, en el campanario."
+      ],
+      [
+        "FREDY",
+        "Si se quedan la campana, no habrá Liga. ¡Sube! Yo te guardo la escalera."
+      ]
+    ],
+    "fredyOtra": [
+      [
+        "FREDY",
+        "Yo me quedo aquí abajo. Que no suba nadie más... ni baje ningún naranja."
+      ]
+    ],
+    "fredyDespues": [
+      [
+        "FREDY",
+        "¡Ha sonado! ¡HA SONADO! Ahora sí: a la Liga, por el cauce."
+      ]
+    ],
+    "silencio": [
+      [
+        "",
+        "En la pared hay una pizarra llena de flechas y post-its."
+      ],
+      [
+        "",
+        "«OPERACIÓN SILENCIO: 1) Robar bichos. 2) Robar la campana del Micalet. 3) Sin campana no hay quedadas. 4) Nadie me pregunta por qué no contesto.»"
+      ],
+      [
+        "",
+        "Al lado, en pequeñito: «5) Contestar a Fredy (NO).»"
+      ]
+    ],
+    "javiLlega": [
+      [
+        "",
+        "Junto a la campana, atada con cinta naranja, alguien mira el móvil."
+      ],
+      [
+        "JAVI",
+        "..."
+      ],
+      [
+        "JAVI",
+        "Has subido hasta aquí. Qué pesadez."
+      ]
+    ],
+    "notificaciones": [
+      [
+        "",
+        "¡BZZZ! ¡BZZZ! ¡BZZZ! El móvil de Javi se vuelve loco: doscientas notificaciones a la vez."
+      ],
+      [
+        "JAVI",
+        "…Vale. «Sí, voy.» «Sí, voy.» «Perdón, no lo había visto.» «Sí, voy»…"
+      ],
+      [
+        "JAVI",
+        "Vale, ya contesto a todos. Pero no me miréis así."
+      ]
+    ],
+    "reclutasSeVan": [
+      [
+        "RECLUTA",
+        "Jefe... ¿entonces esto se acaba?"
+      ],
+      [
+        "JAVI",
+        "Se acaba. Id a casa. Y contestad a vuestras madres."
+      ]
+    ],
+    "campana": [
+      [
+        "",
+        "Los reclutas desatan la campana. Algo se mueve dentro del campanario..."
+      ]
+    ],
+    "vuela": [
+      [
+        "",
+        "¡El Micalet despierta! Hace sonar la campana con todas sus fuerzas..."
+      ],
+      [
+        "",
+        "...y sale volando por encima de Valencia."
+      ],
+      [
+        "JAVI",
+        "Ostras. Eso tampoco lo había visto."
+      ]
+    ],
+    "despues": [
+      [
+        "",
+        "El Micalet se ha ido volando. Dicen que vuelve al campanario de vez en cuando..."
+      ]
+    ],
+    "reclutaM3": [
+      [
+        "RECLUTA",
+        "Jefe, que viene alguien. ¿Le contestamos?"
+      ],
+      [
+        "RECLUTA",
+        "...No, claro. Nunca contestamos."
       ]
     ]
   }

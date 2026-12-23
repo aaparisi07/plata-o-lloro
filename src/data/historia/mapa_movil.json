@@ -297,7 +297,13 @@
       "x": 214,
       "y": 78,
       "icono": "ciudad",
-      "mapas": []
+      "mapas": [
+        "plaza_catedral",
+        "micalet1",
+        "micalet2",
+        "micalet3"
+      ],
+      "texto": "La Catedral y el Micalet, su campanario."
     },
     "puerto": {
       "nombre": "Puerto",

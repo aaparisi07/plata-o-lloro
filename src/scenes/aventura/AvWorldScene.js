@@ -18,6 +18,7 @@ import { acto2b } from './acto2b.js';
 import { acto3 } from './acto3.js';
 import { acto3b } from './acto3b.js';
 import { acto3c } from './acto3c.js';
+import { final } from './final.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -85,6 +86,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.setupActo3();
     this.setupActo3b();
     this.setupActo3c();
+    this.setupFinal();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -267,6 +269,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (n.sin_finde && finde) continue;
       if (n.si && !flag(n.si)) continue;
       if (n.si_no && flag(n.si_no)) continue;
+      if (n.medallas && av.medallas.length < n.medallas) continue;
       let { x, y } = n;
       if (n.aparta && tieneMedalla(n.aparta.medalla)) ({ x, y } = n.aparta);
       if (n.invisible) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, invisible: true }); continue; }
@@ -393,9 +396,10 @@ export default class AvWorldScene extends Phaser.Scene {
 
   setupDark() {
     this.dark = this.add.renderTexture(0, 0, W, H).setOrigin(0).setScrollFactor(0).setDepth(9000);
-    if (this.def.oscuro === 'cueva') {
-      // cuevas: medio a oscuras, con tu luz y la de los faroles
+    if (this.def.oscuro === 'cueva' || this.def.oscuro === 'noche') {
+      // cuevas: medio a oscuras, con tu luz y la de los faroles. 'noche': el cauce de noche, azulado, con farolas
       this.luces = this.def.luces || [];
+      if (this.def.oscuro === 'noche') return;
       if (!flag('cuevaVista')) { setFlag('cuevaVista'); this.time.delayedCall(300, () => this.talk(U.cueva.entrar)); }
       return;
     }
@@ -410,7 +414,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.luces) {
       const cam = this.cameras.main;
       const sx = (wx) => wx - cam.worldView.x, sy = (wy) => wy - cam.worldView.y;
-      this.dark.clear().fill(0x05030a, 0.82);
+      if (this.def.oscuro === 'noche') this.dark.clear().fill(0x0b1238, 0.6); else this.dark.clear().fill(0x05030a, 0.82);
       this.dark.erase('av_luz44', sx(this.player.x) - 44, sy(this.player.y - 10) - 44);
       for (const [x, y] of this.luces) this.dark.erase('av_luz44', sx(x * T + 8) - 44, sy(y * T - 4) - 44);
       return;
@@ -560,6 +564,7 @@ export default class AvWorldScene extends Phaser.Scene {
       const f = this.actors.find((a) => a.def?.id === 'fredyPorta');
       if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
     }
+    if (this.pasoFinal()) return;
     if (this.pasoActo2()) return;
     if (this.pasoActo3()) return;
     if (this.checkTrainers()) return;
@@ -677,6 +682,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarFinal(a)) return;
     if (await this.hablarActo3c(a)) return;
     if (await this.hablarActo3b(a)) return;
     if (await this.hablarActo3(a)) return;
@@ -1056,6 +1062,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterFinal(tras)) {
+      // el final: Javi en el Micalet, la Liga... (final.js)
     } else if (await this.afterActo3c(tras)) {
       // acto 3, fase 7: Alvarito y la campana del Micalet (acto3c.js)
     } else if (await this.afterActo3b(tras)) {
@@ -1159,6 +1167,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.updateActo3(time, delta);
     this.updateActo3b(time, delta);
     this.updateActo3c(time, delta);
+    this.updateFinal(time, delta);
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
@@ -1204,4 +1213,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final);

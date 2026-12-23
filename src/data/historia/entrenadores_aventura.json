@@ -1682,6 +1682,150 @@
       "vista": 3,
       "retrato": "clase_fallera",
       "plata": 740
+    },
+    "recluta_m1a": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantas",
+          38
+        ],
+        [
+          "fumarola",
+          39
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 900,
+      "fondo": "micalet",
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "ia": 0.4
+    },
+    "recluta_m1b": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "mosquit",
+          38
+        ],
+        [
+          "mosquitigre",
+          39
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 900,
+      "fondo": "micalet",
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "ia": 0.4
+    },
+    "recluta_m2a": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "llauneta",
+          38
+        ],
+        [
+          "llaunas",
+          39,
+          [
+            "masclet",
+            "placaje",
+            "corpulencia"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 950,
+      "fondo": "micalet",
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "ia": 0.4
+    },
+    "recluta_m2b": {
+      "nombre": "Recluta",
+      "clase": "Recluta del Team Visto",
+      "sprite": "clase_recluta_visto",
+      "equipo": [
+        [
+          "tirantas",
+          38,
+          [
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "ratpenat_reial",
+          39,
+          [
+            "ataque_ala",
+            "confusion",
+            "placaje"
+          ]
+        ]
+      ],
+      "vista": 4,
+      "retrato": "clase_recluta_visto",
+      "plata": 950,
+      "fondo": "micalet",
+      "color": "#f08a2a",
+      "musica": "team_visto",
+      "ia": 0.4
+    },
+    "javi_micalet": {
+      "vs": "visto",
+      "color": "#2e9e4f",
+      "nombre": "Javi",
+      "clase": "Jefe del Team Visto",
+      "sprite": "boss_javi",
+      "retrato": "boss_javi",
+      "equipo": [
+        [
+          "tirantas",
+          41,
+          [
+            "golpe_karate",
+            "excavar",
+            "corpulencia"
+          ]
+        ],
+        [
+          "llaunas",
+          42,
+          [
+            "masclet",
+            "golpe_karate",
+            "excavar"
+          ]
+        ],
+        [
+          "mosquitigre",
+          43,
+          [
+            "zumbido",
+            "golpe_karate",
+            "excavar"
+          ]
+        ]
+      ],
+      "plata": 5000,
+      "ia": 0.3,
+      "fondo": "micalet",
+      "musica": "team_visto"
     }
   }
 }

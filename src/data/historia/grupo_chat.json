@@ -262,9 +262,30 @@
       ]
     },
     {
+      "id": "micalet_subir",
+      "cond": {
+        "flag": "fredyCatedral",
+        "sin_flag": "javiMicalet"
+      },
+      "mensajes": [
+        [
+          "Fredy",
+          "Estoy en la puerta del Micalet. Si veis naranjas, me avisáis."
+        ],
+        [
+          "Claudia",
+          "¿Bajamos? Llevo bebida."
+        ],
+        [
+          "Fredy",
+          "NO. Bueno, sí, pero luego."
+        ]
+      ]
+    },
+    {
       "id": "javi_vencido",
       "cond": {
-        "flag": "javi_vencido"
+        "flag": "javiMicalet"
       },
       "mensajes": [
         [
@@ -278,6 +299,26 @@
         [
           "Irene",
           "¿Qué día era la boda? Si fallas, combate."
+        ]
+      ]
+    },
+    {
+      "id": "micalet_vuela",
+      "cond": {
+        "flag": "javiMicalet"
+      },
+      "mensajes": [
+        [
+          "Fredy",
+          "¿¿Habéis visto eso?? ¡Un bicho gigante saliendo del Micalet!"
+        ],
+        [
+          "Alex",
+          "Lo tenía apuntado para después de la Liga. Bueno, me adapto."
+        ],
+        [
+          "Sonia",
+          "Javi contestando mensajes. Lo próximo, que nieve en Valencia."
         ]
       ]
     },
