@@ -4,6 +4,8 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
+import { fitPic, hiRes, loadMini, pic } from '../systems/minigfx.js';
+import { tinyText } from '../systems/tinyfont.js';
 import { marca } from './MinisScene.js';
 
 // Carrera de karts en la explanada de la falla (docs/fase5.md, sección 5.2), vista desde arriba.
@@ -14,28 +16,6 @@ import { marca } from './MinisScene.js';
 // parado, da marcha atrás, y A usa el objeto. Fuera de la pista vas lento pero puedes volver; si pasas 2 s
 // atascado o fuera, Gregor te recoge con el i20 y te deja en la pista (perdiendo un segundo).
 // init({ me, onEnd }) → onEnd({ kind: 'kart', time, pos, win, lines })
-
-const HALF = 22; // medio ancho de la pista
-// el circuito, en proporción del hueco (rodea la carpa del centro, con curvas entre las mesas)
-// (curvas abiertas: las entradas hacia dentro son suaves para que se puedan tomar con el dedo)
-const WAY = [[0.5, 0.9], [0.76, 0.9], [0.89, 0.8], [0.9, 0.62], [0.87, 0.47], [0.9, 0.32], [0.86, 0.15], [0.68, 0.1],
-  [0.5, 0.14], [0.32, 0.1], [0.14, 0.15], [0.1, 0.32], [0.13, 0.47], [0.1, 0.62], [0.11, 0.8], [0.24, 0.9]];
-// colores de cada disfraz: gorra, cuerpo, extra (caparazón o corbata). Se pintan encima del sprite.
-const COSTUME = {
-  gregor: { cap: 0xd93b3b, body: 0x3d6fd6 }, alvarito: { cap: 0xffcf3f, body: 0x7a3e9a },
-  villa: { cap: 0x3fbf3f, body: 0x3fbf3f, shell: 0xd93b3b }, alex: { cap: 0xf4ead5, dots: 0xd93b3b, body: 0x3d6fd6 },
-  cis: { cap: 0xff8c1a, body: 0x3a9b3a, shell: 0x2e8b3e }, juan: { cap: 0x7a4a22, body: 0x7a4a22, tie: 0xd93b3b },
-  ra: { cap: 0xf4f4ff, body: 0xf4f4ff }, javi: { cap: 0xff8c1a, body: 0x3a9b3a, shell: 0x2e8b3e },
-  joseja: { cap: 0xd93b3b, body: 0xd93b3b }, felix: { cap: 0xffcf3f, body: 0x3a9b3a, shell: 0x3fbf3f },
-};
-const DIR_OF = (a) => {
-  const d = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  if (d < Math.PI / 4 || d >= (7 * Math.PI) / 4) return 'right';
-  if (d < (3 * Math.PI) / 4) return 'down';
-  if (d < (5 * Math.PI) / 4) return 'left';
-  return 'up';
-};
-const FRAME = { down: 0, left: 3, right: 6, up: 9 }; // quieto en cada dirección
 
 export default class KartScene extends Phaser.Scene {
   constructor() { super('Kart'); }
@@ -48,9 +28,13 @@ export default class KartScene extends Phaser.Scene {
     this.t = 0;
   }
 
+  preload() { loadMini(this, 'kart'); }
+
   create() {
     const T = this.T;
-    this.cameras.main.setBackgroundColor('#9c948a');
+    hiRes(this);
+    this.G = data.graficos.kart;
+    this.cameras.main.setBackgroundColor('#3a2a4a');
     this.area = { x: 8, y: 30, w: W - 16, h: H - 54 };
     this.buildTrack();
     this.drawTrack();
@@ -60,24 +44,33 @@ export default class KartScene extends Phaser.Scene {
     this.player = this.karts[0];
     this.hazards = [];
     this.spawnHazards();
-    this.hazGfx = this.add.graphics().setDepth(5);
     // HUD
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.hud2 = addText(this, 6, 15, '', COLORS.soft).setDepth(50);
-    this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.dark).setOrigin(0.5, 0).setDepth(50);
+    this.help = addText(this, W / 2, H - 14, T.ayuda, COLORS.ink).setOrigin(0.5, 0).setDepth(50);
     if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
-    this.blind = this.add.graphics().setDepth(40);
     this.startInflate();
   }
 
   // ---------- pista ----------
 
   buildTrack() {
-    const A = this.area;
-    const P = WAY.map(([x, y]) => new Phaser.Math.Vector2(A.x + x * A.w, A.y + y * A.h));
-    const spline = new Phaser.Curves.Spline([...P, P[0]]);
-    const pts = spline.getSpacedPoints(220);
+    // un rectángulo de esquinas redondas hecho con recta.png, curva.png y meta.png: aquí, su línea central.
+    // Empieza en la meta (centro de abajo) y va hacia la derecha. k: lo que se encoge en pantallas bajas
+    const A = this.area, G = this.G;
+    const k = this.k = Math.min(1, A.h / (G.curva[0] + G.curva[1]));
+    this.half = G.ancho * k;
+    const m = G.centro * k, r = G.radio * k;
+    const x0 = A.x + m, x1 = A.x + A.w - m, y0 = A.y + m, y1 = A.y + A.h - m;
+    const path = new Phaser.Curves.Path((x0 + x1) / 2, y1);
+    const arc = (cx, cy, from) => { for (let i = 0; i <= 12; i++) { const a = ((from - i * 7.5) * Math.PI) / 180; path.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } };
+    arc(x1 - r, y1 - r, 90);
+    arc(x1 - r, y0 + r, 0);
+    arc(x0 + r, y0 + r, 270);
+    arc(x0 + r, y1 - r, 180);
+    path.lineTo((x0 + x1) / 2, y1);
+    const pts = path.getSpacedPoints(220);
     pts.pop();
     this.pts = pts;
     this.cum = [0];
@@ -86,11 +79,9 @@ export default class KartScene extends Phaser.Scene {
       this.cum.push(this.cum[i - 1] + Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y));
     }
     this.L = this.cum[pts.length];
-    // la carpa en el centro y mesas con sillas entre las curvas (no se pueden atravesar)
-    this.carpa = new Phaser.Geom.Rectangle(A.x + 0.32 * A.w, A.y + 0.34 * A.h, 0.36 * A.w, 0.3 * A.h);
-    this.tables = [[0.76, 0.47], [0.24, 0.5], [0.5, 0.27], [0.62, 0.78], [0.38, 0.78], [0.97, 0.47], [0.02, 0.5], [0.5, 0.02]]
-      .map(([x, y]) => ({ x: A.x + x * A.w, y: A.y + y * A.h, r: 7 }))
-      .filter((t) => this.distTrack(t.x, t.y).d > HALF + 6);
+    // altavoces y mesas en el centro de la carpa (no se pueden atravesar)
+    this.tables = G.obstaculos.map((o) => ({ ...o, x: A.x + o.x * A.w, y: A.y + o.y * A.h, w: o.w * k, r: o.r * k }))
+      .filter((t) => this.distTrack(t.x, t.y).d > this.half + t.r);
   }
 
   // distancia a la línea central de la pista y el punto más cercano (con pista: busca cerca del último)
@@ -108,48 +99,41 @@ export default class KartScene extends Phaser.Scene {
 
   drawTrack() {
     const g = this.add.graphics();
-    const A = this.area;
-    // suelo de la explanada con baldosas
-    g.fillStyle(0x8a8278);
-    for (let x = 0; x < W; x += 16) for (let y = 0; y < H; y += 16) if ((x + y) % 32 === 0) g.fillRect(x, y, 16, 16);
-    // pista: borde blanco y asfalto
-    const loop = (w, c) => {
-      g.lineStyle(w, c, 1);
-      g.beginPath();
-      this.pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-      g.closePath();
-      g.strokePath();
-      this.pts.forEach((p) => g.fillStyle(c).fillCircle(p.x, p.y, w / 2));
-    };
-    loop(HALF * 2 + 4, 0xf4ead5);
-    loop(HALF * 2, 0x3a3a46);
-    // línea de meta (cuadros)
-    const s = this.pts[0], nx = this.pts[1];
-    const ang = Math.atan2(nx.y - s.y, nx.x - s.x) + Math.PI / 2;
-    for (let k = -HALF; k < HALF; k += 4) {
-      for (let j = 0; j < 2; j++) {
-        g.fillStyle((Math.round(k / 4) + j) % 2 ? 0xffffff : 0x14101e)
-          .fillRect(s.x + Math.cos(ang) * k + j * 4 - 2, s.y + Math.sin(ang) * k - 2, 4, 4);
+    const A = this.area, G = this.G, k = this.k;
+    // el suelo de la carpa, a cuadros, y las rayas de la lona alrededor
+    for (let x = 0; x < W; x += 16) for (let y = 0; y < H; y += 16) if ((x + y) % 32 === 0) g.fillStyle(0x46345a).fillRect(x, y, 16, 16);
+    for (let y = 16, i = 0; y < H; y += 12, i++) g.fillStyle(i % 2 ? 0xd93b3b : 0xf4ead5).fillRect(0, y, 5, 12).fillRect(W - 5, y, 5, 12);
+    // rectas: se repiten y se ajustan un pelín para que encajen entre las curvas
+    const [cw, ch] = G.curva.map((v) => v * k), m = G.centro * k, rw = G.recta[0] * k;
+    const X1 = A.x + A.w, Y1 = A.y + A.h;
+    const line = (x, y, len, ang, p) => {
+      const n = p === 'meta' ? 1 : Math.max(1, Math.round(len / (G.recta[1] * k)));
+      for (let i = 0; i < n; i++) {
+        // la madera no llega al borde del dibujo: cada tramo se solapa con el siguiente y con la curva
+        const step = (len + 6) / n, c = -(len + 6) / 2 + step * (i + 0.5);
+        pic(this, ang ? x + c : x, ang ? y : y + c, `kart/${p}`).setDisplaySize(rw, step + 9 * k).setAngle(ang);
       }
-    }
-    // la carpa
-    const c = this.carpa;
-    g.fillStyle(0x14101e).fillRect(c.x - 2, c.y - 2, c.width + 4, c.height + 4);
-    for (let x = 0; x < c.width; x += 10) g.fillStyle((x / 10) % 2 ? 0xd93b3b : 0xf4ead5).fillRect(c.x + x, c.y, Math.min(10, c.width - x), c.height);
-    addText(this, c.centerX, c.centerY, this.T.carpa, COLORS.dark).setOrigin(0.5).setShadow(0, 0);
-    // mesas y sillas
+    };
+    line(A.x + m, (A.y + ch + Y1 - cw) / 2, Y1 - cw - A.y - ch, 0, 'recta');
+    line(X1 - m, (A.y + cw + Y1 - ch) / 2, Y1 - ch - A.y - cw, 0, 'recta');
+    line((A.x + cw + X1 - ch) / 2, A.y + m, X1 - ch - A.x - cw, 90, 'recta');
+    line((A.x + ch + X1 - cw) / 2, Y1 - m, X1 - cw - A.x - ch, 90, 'meta');
+    // la curva une abajo con derecha (la esquina de arriba a la izquierda); las otras, girada
+    [[A.x + cw / 2, A.y + ch / 2, 0], [X1 - ch / 2, A.y + cw / 2, 90], [X1 - cw / 2, Y1 - ch / 2, 180], [A.x + ch / 2, Y1 - cw / 2, 270]]
+      .forEach(([x, y, a]) => pic(this, x, y, 'kart/curva').setDisplaySize(cw, ch).setAngle(a));
+    // mesas y altavoces
     this.tables.forEach((t) => {
-      g.fillStyle(0x6e4521).fillRect(t.x - 10, t.y - 3, 3, 6).fillRect(t.x + 7, t.y - 3, 3, 6);
-      g.fillStyle(0x14101e).fillRect(t.x - 7, t.y - 7, 14, 14);
-      g.fillStyle(0xe9e1cf).fillRect(t.x - 6, t.y - 6, 12, 12);
+      g.fillStyle(0x000000, 0.3).fillEllipse(t.x, t.y + t.w * 0.38, t.w, t.w * 0.3);
+      const im = pic(this, t.x, t.y, `kart/${t.g}`);
+      im.setScale(t.w / im.width);
     });
-    g.fillStyle(0x14101e, 0.85).fillRect(0, 0, W, 26);
-    g.fillStyle(0xf4ead5, 0.85).fillRect(0, H - 18, W, 18);
-    return A;
+    const ui = this.add.graphics().setDepth(48);
+    ui.fillStyle(0x14101e, 0.85).fillRect(0, 0, W, 26).fillRect(0, H - 18, W, 18);
   }
 
   spawnHazards() {
     const n = this.pts.length;
+    this.hazImgs = new Map();
     const put = (kind, i, off) => {
       const p = this.pts[i % n], q = this.pts[(i + 1) % n];
       const a = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2;
@@ -167,11 +151,15 @@ export default class KartScene extends Phaser.Scene {
     const side = i % 2 ? 7 : -7;
     const x = s.x + Math.cos(ang + Math.PI / 2) * side, y = s.y + Math.sin(ang + Math.PI / 2) * side;
     const ring = this.add.graphics();
-    const sprite = this.add.sprite(0, 4, `${id}_mapa`, FRAME.right).setOrigin(0.5, 1).setScale(0.75);
-    const cos = this.add.graphics();
-    const cont = this.add.container(x, y, [ring, sprite, cos]).setDepth(10 + i);
+    // el flotador con alguien dentro (rojo, azul, verde, amarillo y repetidos con otro tono) y el nombre encima
+    const [skin, tint] = this.G.colores[i % this.G.colores.length];
+    const sprite = pic(this, 0, 0, `kart/${skin}`);
+    this.size = this.G.corredor * Math.max(0.85, this.k);
+    if (tint) sprite.setTint(Number(tint));
+    const tag = this.add.image(0, -this.size * 0.55, tinyText(this, charName(id), i ? 0xffffff : 0xffcf3f)).setOrigin(0.5, 1);
+    const cont = this.add.container(x, y, [ring, sprite, tag]).setDepth(10 + i);
     const k = {
-      id, x, y, a: ang, v: 0, cont, sprite, ring, cos, idx: this.distTrack(x, y).i, lap: 0, dist: 0,
+      id, x, y, a: ang, v: 0, cont, sprite, ring, tint, idx: this.distTrack(x, y).i, lap: 0, dist: 0,
       inflate: 1, punct: false, spin: 0, slow: 0, turbo: 0, blind: 0, item: null, itemT: 0, done: false, time: 0,
       ai: i > 0, skill: 0.78 + Math.random() * 0.07, look: 10, stuck: 0, frozen: 0,
     };
@@ -184,24 +172,12 @@ export default class KartScene extends Phaser.Scene {
   }
 
   drawKart(k) {
-    const c = COSTUME[k.id] || { cap: 0xffffff };
-    const dir = DIR_OF(k.a);
-    k.sprite.setFrame(FRAME[dir]);
-    // el flotador a la cintura: más gordo cuanto más hinchado, gris y chafado si ha reventado
-    const r = k.ring.clear();
-    r.fillStyle(0x000000, 0.25).fillEllipse(0, 6, 22, 7);
-    const fat = k.punct ? 2 : 3 + Math.round(k.inflate * 2);
-    r.fillStyle(0x14101e).fillEllipse(0, -6, 22 + fat, 8 + fat);
-    r.fillStyle(k.punct ? 0x8a8a9a : 0xff5fa2).fillEllipse(0, -6, 20 + fat, 6 + fat);
-    r.fillStyle(0xffffff, 0.6).fillRect(-6, -9, 4, 1);
-    // disfraz: gorra, y caparazón o corbata
-    const g = k.cos.clear();
-    if (c.shell && dir !== 'down') g.fillStyle(0x14101e).fillEllipse(0, -11, 13, 8).fillStyle(c.shell).fillEllipse(0, -11, 11, 6);
-    g.fillStyle(0x14101e).fillRect(-6, -24, 12, 4);
-    g.fillStyle(c.cap).fillRect(-5, -24, 10, 3);
-    if (c.dots) g.fillStyle(c.dots).fillRect(-3, -24, 2, 2).fillRect(2, -23, 2, 2);
-    if (c.tie && dir !== 'up') g.fillStyle(c.tie).fillRect(-1, -15, 2, 5);
-    k.cont.setAngle(k.spin > 0 ? (k.spin * 900) % 360 : 0);
+    // más gordo cuanto más hinchado; gris y chafado si ha reventado. Mira hacia donde va
+    const s = (this.size / 48) * (k.punct ? 0.85 : 0.85 + 0.2 * k.inflate);
+    k.sprite.setScale(s, k.punct ? s * 0.85 : s).setFlipX(Math.cos(k.a) < -0.2);
+    if (k.punct) k.sprite.setTint(0x9a9aa8);
+    k.ring.clear().fillStyle(0x000000, 0.28).fillEllipse(0, this.size * 0.45, this.size * 0.9, this.size * 0.3);
+    k.sprite.setAngle(k.spin > 0 ? (k.spin * 900) % 360 : Math.sin(this.t * 9 + k.x * 0.1) * Math.min(6, Math.abs(k.v) * 0.08));
   }
 
   // ---------- hinchar ----------
@@ -269,7 +245,7 @@ export default class KartScene extends Phaser.Scene {
     k.turbo = Math.max(0, k.turbo - dt);
     k.slow = Math.max(0, k.slow - dt);
     k.blind = Math.max(0, k.blind - dt);
-    if (k.spin > 0) { k.spin -= dt; k.v *= 0.9; if (k.spin <= 0) k.cont.setAngle(0); }
+    if (k.spin > 0) { k.spin -= dt; k.v *= 0.9; if (k.spin <= 0) k.sprite.setAngle(0); }
     else {
       const steer = (ins.right ? 1 : 0) - (ins.left ? 1 : 0);
       const off = this.distTrack(k.x, k.y, k.idx);
@@ -286,12 +262,12 @@ export default class KartScene extends Phaser.Scene {
           const n = this.pts.length;
           const tgt = this.pts[(k.idx + 9) % n];
           const diff = Phaser.Math.Angle.Wrap(Math.atan2(tgt.y - k.y, tgt.x - k.x) - k.a);
-          const help = steer ? 0.15 : off.d > HALF * 0.5 ? 1.0 : 0.4;
+          const help = steer ? 0.15 : off.d > this.half * 0.5 ? 1.0 : 0.4;
           k.a += Phaser.Math.Clamp(diff, -1, 1) * help * dt;
         }
       }
       let max = this.topSpeed(k);
-      const fuera = off.d > HALF;
+      const fuera = off.d > this.half;
       if (fuera) max *= k.id === 'villa' && k.ai ? 0.8 : 0.5; // fuera de la pista se va lento (Villa ataja igual)
       if (k.turbo > 0) k.v = Math.max(k.v, max * 0.9);
       if (ins.brake) {
@@ -309,12 +285,10 @@ export default class KartScene extends Phaser.Scene {
       }
     }
     const nx = k.x + Math.cos(k.a) * k.v * dt, ny = k.y + Math.sin(k.a) * k.v * dt;
-    // la carpa, las mesas y los bordes no se pueden atravesar
-    const c = this.carpa;
-    const hitCarpa = nx > c.x - 5 && nx < c.right + 5 && ny > c.y - 5 && ny < c.bottom + 5;
+    // las mesas, los altavoces y los bordes no se pueden atravesar
     const hitTable = this.tables.find((t) => (t.x - nx) ** 2 + (t.y - ny) ** 2 < (t.r + 5) ** 2);
     const out = nx < 4 || nx > W - 4 || ny < 28 || ny > H - 20;
-    if (hitCarpa || hitTable || out) {
+    if (hitTable || out) {
       if (k.id === 'gregor' && k.ai) { k.a += Math.PI / 2; } // Gregor nunca choca: lo ve venir
       if (k.ai && k.v < 15) k.a += 0.4; // la IA no se queda clavada contra una mesa
       k.v *= 0.3;
@@ -426,13 +400,16 @@ export default class KartScene extends Phaser.Scene {
   }
 
   drawHazards() {
-    const g = this.hazGfx.clear();
     this.hazards.forEach((h) => {
-      if (!h.home) return;
-      if (h.kind === 'platano') { g.fillStyle(0x14101e).fillRect(h.x - 4, h.y - 2, 8, 4); g.fillStyle(0xffe14a).fillRect(h.x - 3, h.y - 1, 6, 2).fillRect(h.x + 2, h.y - 3, 2, 2); }
-      if (h.kind === 'vaso' || h.kind === 'chupito') { g.fillStyle(0x14101e).fillCircle(h.x, h.y, 4); g.fillStyle(h.kind === 'vaso' ? 0xdfe8ee : 0xffcf3f).fillCircle(h.x, h.y, 3); g.fillStyle(0x7a3e1a, 0.7).fillCircle(h.x + 3, h.y + 2, 3); }
-      if (h.kind === 'caja') { g.fillStyle(0x14101e).fillRect(h.x - 5, h.y - 5, 10, 10); g.fillStyle(0xd93b3b).fillRect(h.x - 4, h.y - 4, 8, 8); g.fillStyle(0xffcf3f).fillRect(h.x - 1, h.y - 4, 2, 8); }
+      if (!this.hazImgs.has(h)) {
+        const p = h.kind === 'chupito' ? 'vaso' : h.kind;
+        const w = this.G.objetos[h.kind] * Math.max(0.85, this.k);
+        this.hazImgs.set(h, fitPic(this, h.x, h.y, `kart/${p}`, w, w).setDepth(5));
+      }
+      this.hazImgs.get(h).setVisible(h.home);
     });
+    // los chupitos pisados desaparecen
+    for (const [h, im] of this.hazImgs) if (!this.hazards.includes(h)) { im.destroy(); this.hazImgs.delete(h); }
   }
 
   update(time, delta) {
@@ -458,9 +435,9 @@ export default class KartScene extends Phaser.Scene {
     this.hudR.setText(marca(this.t, true));
     this.hud2.setText(this.player.item ? fmt(T.objeto, { item: T.nombres[this.player.item] }) : '');
     // confeti en la cara
-    const bl = this.blind.clear();
     if (this.player.blind > 0) {
-      for (let i = 0; i < 70; i++) bl.fillStyle([0xff5fa2, 0xffcf3f, 0x3fbf3f, 0x3d6fd6][i % 4]).fillRect((i * 97 + time * 0.05) % W, (i * 53 + time * 0.08) % H, 5, 5);
-    }
+      this.confetti ||= Array.from({ length: 16 }, () => fitPic(this, 0, 0, 'kart/confeti', 34, 40).setDepth(40));
+      this.confetti.forEach((c, i) => c.setVisible(true).setAngle(i * 47 + time * 0.03).setPosition((i * 97 + time * 0.05) % (W + 30) - 15, (i * 53 + time * 0.08) % (H + 30) - 15));
+    } else this.confetti?.forEach((c) => c.setVisible(false));
   }
 }
