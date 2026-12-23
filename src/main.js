@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import '@fontsource/press-start-2p/400.css';
 import './style.css';
 import { setupInput, input } from './systems/input.js';
-import { state } from './systems/state.js';
+import { state, resetState, startAs } from './systems/state.js';
+import { data } from './data/index.js';
 import { W, H, FONT, setHeight } from './systems/dialog.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
@@ -79,6 +80,8 @@ async function start() {
   // útiles para depurar desde la consola
   window.__game = game;
   window.__state = state;
+  // para las pruebas (scripts/revisar_*.mjs)
+  Object.assign(window, { __data: data, __reset: resetState, __startAs: startAs });
 }
 
 start();

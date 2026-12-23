@@ -1,0 +1,335 @@
+// Prueba automática de los textos: recorre las pantallas principales del modo noche y de los minijuegos en tamaño
+// iPhone 13 y comprueba que ningún texto se sale del lienzo ni de su caja y que no hay dos textos pisándose.
+// Uso: npm run revisar:textos            (compila, levanta una vista previa y la recorre)
+//      npm run revisar:textos -- url=http://localhost:5199/plata-o-lloro/   (contra una ya levantada)
+//      ... solo=Truc   (solo las pantallas cuyo nombre contiene "Truc")     ... fotos=carpeta (guarda capturas)
+// Necesita Playwright con Chromium (npm i -g playwright && npx playwright install chromium).
+// Sale con código 1 si encuentra algo.
+import { abrir, cerrar, args } from './navegador.mjs';
+
+const { page, fin } = await abrir({ dispositivo: args.dispositivo || 'iPhone 13' });
+
+// ---------- dentro de la página: buscar textos que se salen ----------
+await page.evaluate(() => {
+  const g = window.__game;
+  const W = 320;
+  const T = 1.5; // margen en píxeles del juego
+  // órdenes de los Graphics de Phaser y cuántos números lleva detrás cada una
+  const FILL_RECT = 3, FILL_STYLE = 7;
+  const NARGS = { 0: 7, 1: 0, 2: 0, 3: 4, 4: 2, 5: 2, 6: 3, 7: 2, 8: 0, 9: 0, 10: 6, 11: 6, 14: 0, 15: 0, 16: 2, 17: 2, 18: 1, 21: 6, 22: 5 };
+  const inkOf = (t, m) => { // lo que ocupa de verdad la letra (la fuente deja 1 px vacío a la derecha y abajo)
+    const s = t.style, p = t.padding;
+    const w = t.width - p.left - p.right - 1, h = t.height - p.top - p.bottom - 1;
+    const x0 = -t.displayOriginX + p.left, y0 = -t.displayOriginY + p.top;
+    const a = m.transformPoint(x0, y0), b = m.transformPoint(x0 + w, y0 + h);
+    void s;
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+  };
+  window.revisar = () => {
+    const out = [];
+    const H = Math.round(g.scale.gameSize.height / (g.scale.gameSize.width / W));
+    for (const sc of g.scene.getScenes(true)) {
+      if (!sc.sys.isVisible()) continue;
+      const cam = sc.cameras.main;
+      const texts = [], rects = [];
+      let n = 0;
+      const walk = (list, alpha, masked) => list.forEach((o) => {
+        const al = alpha * (o.alpha ?? 1);
+        if (!o.visible || al < 0.15) return;
+        n++;
+        const mk = masked || !!o.mask;
+        if (o.type === 'Container') { walk(o.list, al, mk); return; }
+        const m = o.getWorldTransformMatrix?.();
+        const sx = cam.scrollX * (o.scrollFactorX ?? 1), sy = cam.scrollY * (o.scrollFactorY ?? 1);
+        if (o.type === 'Text' && String(o.text).trim()) {
+          const r = inkOf(o, m); r.x -= sx; r.y -= sy;
+          texts.push({ ...r, text: String(o.text), n, mk, fixed: o.scrollFactorX === 0 || !(cam.scrollX || cam.scrollY) });
+        }
+        if (o.type === 'Graphics') {
+          const c = o.commandBuffer;
+          let fa = 1;
+          for (let i = 0; i < c.length; i += 1 + (NARGS[c[i]] ?? 0)) {
+            if (c[i] === FILL_STYLE) fa = c[i + 2];
+            else if (c[i] === FILL_RECT) {
+              const [x, y, w, h] = c.slice(i + 1, i + 5);
+              if (fa * al < 0.5 || w < 18 || h < 6) continue;
+              const a = m.transformPoint(x, y);
+              rects.push({ x: a.x - sx, y: a.y - sy, w: w * o.scaleX, h: h * o.scaleY, n });
+            }
+          }
+        }
+      });
+      const list = [...sc.children.list].sort((a, b) => a.depth - b.depth); // estable: el orden en que se pinta
+      walk(list, 1, false);
+      const key = sc.sys.settings.key;
+      const has = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+      const live = texts.filter((t) => !rects.some((r) => r.n > t.n && has(r, t.x + t.w / 2, t.y + t.h / 2)));
+      for (const t of live) {
+        const id = `${key} · "${t.text.replace(/\n/g, ' / ').slice(0, 60)}"`;
+        if (t.fixed && (t.x < -T || t.x + t.w > W + T || (!t.mk && (t.y < -T || t.y + t.h > H + T)))) out.push(`${id} se sale del lienzo`);
+        // su caja: el rectángulo más pequeño pintado debajo que contiene su centro
+        const box = rects.filter((r) => r.n < t.n && has(r, t.x + t.w / 2, t.y + t.h / 2)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+        if (box && (t.x < box.x || t.x + t.w > box.x + box.w || t.y < box.y || t.y + t.h > box.y + box.h)) {
+          out.push(`${id} se sale de su caja (${Math.round(t.x - box.x)}, ${Math.round(t.y - box.y)}, ${Math.round(box.x + box.w - t.x - t.w)}, ${Math.round(box.y + box.h - t.y - t.h)})`);
+        }
+      }
+      for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+        const a = live[i], b = live[j];
+        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ox > 2 && oy > 2) out.push(`${key} · "${a.text.slice(0, 40)}" y "${b.text.slice(0, 40)}" se pisan`);
+      }
+    }
+    return out;
+  };
+  // atajos para llegar a cada pantalla. El juego avanza a mano y sin pintar (mucho más rápido que en tiempo real)
+  let ahora = g.loop.time || performance.now();
+  g.loop.sleep();
+  window.paso = (n = 1) => { for (let i = 0; i < n; i++) { ahora += 16.667; g.headlessStep(ahora, 16.667); } };
+  window.pintar = () => { ahora += 16.667; g.step(ahora, 16.667); };
+  window.tecla = (c, n = 3) => {
+    dispatchEvent(new KeyboardEvent('keydown', { code: c, bubbles: true }));
+    window.paso();
+    dispatchEvent(new KeyboardEvent('keyup', { code: c, bubbles: true }));
+    window.paso(n);
+  };
+  window.ir = async (key, params) => {
+    g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key));
+    window.fin = null;
+    g.scene.start(key, { onEnd: (o) => { window.fin = o; }, ...params });
+    for (let i = 0; i < 1500; i++) {
+      window.paso();
+      if (g.scene.isActive(key)) break;
+      await new Promise((ok) => setTimeout(ok, 5)); // cargando dibujos
+    }
+    window.paso(8);
+  };
+  window.esc = (key) => g.scene.getScene(key);
+});
+
+const vistos = new Map();
+let pantallas = 0;
+async function mirar(donde) {
+  pantallas++;
+  const r = await page.evaluate(() => window.revisar());
+  for (const x of r) if (!vistos.has(x)) vistos.set(x, donde);
+  if (args.fotos) { await page.evaluate(() => window.pintar()); await page.screenshot({ path: `${args.fotos}/${String(pantallas).padStart(3, '0')}-${donde.replace(/[^\w]+/g, '_')}.png` }); }
+}
+const espera = (ms) => page.evaluate((n) => window.paso(n), Math.ceil(ms / 16.667)); // ms de juego
+const tecla = (k, ms = 60) => page.evaluate(([c, n]) => window.tecla(c, n), [k, Math.ceil(ms / 16.667)]);
+const ir = (k, p) => page.evaluate(([a, b]) => window.ir(a, b), [k, p]);
+const dentro = (fn, arg) => page.evaluate(fn, arg);
+// una partida de noche a medias, con equipo y mochila
+const noche = (me = 'alvarito', rec = ['juan', 'joseja'], extra = {}) => dentro(([m, r, x]) => {
+  const st = window.__state, d = window.__data;
+  window.__reset('noche');
+  window.__startAs(m);
+  r.forEach((id) => { st.rec.push(id); st.done[id] = true; st.team.push({ id, hp: 60 }); });
+  d.estanco.items.forEach((i) => { if (i.id !== 'quiniela') st.bag[i.id] = 2; });
+  Object.assign(st, { plata: 60, ...x });
+}, [me, rec, extra]);
+
+const P = {
+  async Titulo() { await ir('Title'); await mirar('Título'); },
+  async Modo() { await ir('Mode'); await mirar('Modo'); },
+  async Seleccion() {
+    await ir('Select');
+    for (let i = 0; i < 10; i++) { await mirar(`Selección ${i + 1}`); await tecla('ArrowRight'); }
+  },
+  async Menu_minijuegos() { await ir('Minis'); await mirar('Menú de minijuegos'); },
+  async Elegir() {
+    await ir('Pick', { title: 'Segundo rival', exclude: ['alex'], extra: ['marz'] }); await mirar('Elegir uno');
+    await ir('Pick', { title: '¿Quién más juega?', exclude: ['alex'], multi: { min: 2, max: 9 } });
+    await tecla('Enter'); await mirar('Elegir varios');
+  },
+  async Mapa() {
+    for (const [zone, x, y] of [['bares', 28, 14], ['bares', 17, 11], ['bares', 40, 10], ['chalet', 10, 18], ['falla', 10, 16], ['falla', 18, 18], ['cedro', 30, 18]]) {
+      await noche('alex', ['juan'], { zone, x, y, time: 22 * 60 + 5 });
+      await ir('World', {});
+      await espera(300);
+      await mirar(`Mapa ${zone} ${x},${y}`);
+    }
+  },
+  async Dialogos() {
+    // todos los textos del juego que salen en la caja de diálogo: que se paginen y no se salgan
+    await noche('alex', ['juan'], { zone: 'bares', x: 28, y: 14 });
+    await ir('World', {});
+    const n = await dentro(async () => {
+      const d = window.__data, out = [];
+      const walk = (v) => {
+        if (Array.isArray(v) && v.length === 2 && v.every((s) => typeof s === 'string') && v[0] === v[0].toUpperCase()) { out.push(v); return; }
+        if (v && typeof v === 'object') Object.values(v).forEach(walk);
+      };
+      [d.npcs, d.missions, d.rivals, d.falla, d.modos].forEach(walk);
+      window.paginas = out;
+      return out.length;
+    });
+    for (let i = 0; i < n; i += 12) {
+      await dentro((k) => {
+        window.__game.scene.stop('Dialog');
+        window.__game.scene.start('Dialog', { pages: window.paginas.slice(k, k + 12), onEnd: () => {} });
+      }, i);
+      await espera(80);
+      const paginas = await dentro(() => window.esc('Dialog').pages.length);
+      for (let k = 0; k < paginas; k++) {
+        await dentro((j) => { const s = window.esc('Dialog'); s.i = j; s.showPage(); s.tw.skip(); }, k);
+        await mirar('Diálogos');
+      }
+    }
+    await dentro(() => window.__game.scene.stop('Dialog'));
+  },
+  async Movil() {
+    await noche('alvarito', ['juan', 'joseja', 'villa', 'ra'], { zone: 'bares', x: 28, y: 14, time: 21 * 60 + 20 });
+    await ir('World', { after: 'intro' });
+    await dentro(() => { const s = window.esc('World'); s.scene.stop('Dialog'); s.openPhone(); });
+    await espera(250);
+    const tabs = await dentro(() => window.esc('Phone').tabs.length);
+    for (let i = 0; i < tabs; i++) {
+      await dentro((k) => { const s = window.esc('Phone'); s.tab = k; s.scroll = 0; s.render(); }, i);
+      await mirar(`Móvil pestaña ${i + 1}`);
+      const bag = await dentro(() => { const s = window.esc('Phone'); return s.tabIds[s.tab] === 'bag' ? s.bagIds().length : 0; });
+      for (let k = 0; k < bag; k++) { await dentro((j) => { const s = window.esc('Phone'); s.bagSel = j; s.bagMsg = null; s.render(); }, k); await mirar(`Mochila ${k + 1}`); }
+    }
+  },
+  async Estanco() {
+    await noche('alex', ['juan'], { zone: 'falla', x: 18, y: 10 });
+    await ir('World', {});
+    await dentro(() => { window.__game.scene.start('Shop', { onClose: () => {} }); });
+    await espera(200);
+    const n = await dentro(() => window.esc('Shop').items.length);
+    for (let i = 0; i < n; i++) {
+      await mirar(`Estanco ${i + 1}`);
+      await tecla('Enter', 120); await tecla('Enter', 120); await mirar(`Estanco comprar ${i + 1}`);
+      await dentro(() => window.__game.scene.stop('Dialog')); await espera(60);
+      await tecla('ArrowDown');
+    }
+  },
+  async Combates() {
+    const ids = await dentro(() => window.__data.characters.order);
+    for (const me of ids) {
+      for (const riv of ids.filter((x) => x !== me)) {
+        await noche(me, ids.filter((x) => x !== me && x !== riv).slice(0, 4), { zone: 'bares', x: 28, y: 14 });
+        await ir('Battle', { rivalId: riv, opts: {} });
+        await mirar(`Combate ${me}-${riv}`);
+        const probar = (modo) => dentro((m) => { const s = window.esc('Battle'); s.tweens.killAll(); s.mode = m; s.showMenus(); }, modo);
+        await probar('moves');
+        for (let k = 0; k < 3; k++) {
+          await dentro((j) => { const s = window.esc('Battle'); s.moveSel = j; s.showMenus(); }, k);
+          await mirar(`Combate ${me}-${riv} ataque ${k + 1}`);
+        }
+        if (riv === ids[0] || riv === ids[1]) {
+          await probar('root'); await mirar('Combate menú'); await probar('team'); await mirar('Combate equipo');
+          await probar('items'); await mirar('Combate objetos');
+        }
+        // las frases que pueden salir: los tres ataques, unas cuantas veces
+        for (let k = 0; k < 3; k++) {
+          await dentro((j) => { const s = window.esc('Battle'); s.mode = 'moves'; s.moveSel = j; s.showMenus(); }, k);
+          await tecla('Enter', 30);
+          for (let q = 0; q < 14; q++) {
+            const m = await dentro(() => { const s = window.esc('Battle'); if (s.mode !== 'msg') return s.mode; s.tw.skip(); return 'msg'; });
+            if (m !== 'msg') break;
+            await mirar(`Combate ${me}-${riv} frase`);
+            await dentro(() => { const s = window.esc('Battle'); s.queue.shift(); if (s.queue.length) s.tw.set(s.queue[0]); else if (['win', 'lose'].includes(s.after)) { s.mode = 'fin'; } else s.next(); });
+          }
+          if (await dentro(() => window.esc('Battle').mode === 'fin' || window.esc('Battle').mode === 'forced')) break;
+        }
+      }
+    }
+  },
+  async Truc() {
+    for (const seats of [['alvarito', 'joseja', 'gregor', 'villa'], ['gregor', 'cis', 'ra', 'juan'], ['ra', 'alex', 'alvarito', 'javi'], ['felix', 'villa', 'joseja', 'cis'], ['villa', 'alvarito', 'alex', 'gregor']]) {
+      await ir('Truc', { mode: 'game', seats });
+      await jugarTruc(70, `Truc ${seats[0]}`);
+    }
+    await ir('Truc', { mode: 'cis', seats: ['alvarito', 'cis'] });
+    await jugarTruc(25, 'Truc Cis');
+  },
+  async Rondas() {
+    const ids = await dentro(() => window.__data.characters.order);
+    for (const n of [3, 5, 10]) {
+      await ir('Rondas', { chars: ids.slice(0, n) });
+      for (let k = 0; k < 90; k++) {
+        const f = await dentro(() => {
+          const s = window.esc('Rondas');
+          if (!s.sys.isActive()) return true;
+          s.bubbles.update(s.time.now);
+          if (Math.random() < 0.5) s.bubbles.clear();
+          return s.phase === 'end';
+        });
+        await mirar(`Rondas de ${n}`);
+        if (f) break;
+        await tecla(Math.random() < 0.3 ? 'ArrowRight' : 'Enter', 15);
+      }
+    }
+  },
+  async Futbolin() {
+    await ir('Futbolin', { teams: [{ fwd: 'alvarito', gk: 'joseja' }, { fwd: 'gregor', gk: 'villa' }], role: 'fwd' });
+    await espera(400); await mirar('Futbolín entrada'); await tecla('Enter', 300); await mirar('Futbolín jugando');
+    await dentro(() => { const s = window.esc('Futbolin'); s.g.goals = [3, 2]; s.g.winner = 0; s.refresh(); s.finish(); });
+    await espera(200); await mirar('Futbolín final');
+  },
+  async Pasapalabra() {
+    await ir('Pasapalabra', { me: 'alvarito' });
+    await mirar('Pasapalabra instrucciones');
+    await tecla('Enter', 200);
+    const total = await dentro(() => { window.pistas = window.__data.pasapalabra.letras.flatMap((l) => l.preguntas.map((q) => ({ ...q, letra: l.letra, estado: 'pendiente' }))); return window.pistas.length; });
+    for (let i = 0; i < total; i++) {
+      await dentro((k) => { const s = window.esc('Pasapalabra'); s.left = 150; s.rosco[s.cur] = window.pistas[k]; s.showQuestion(); s.msg.setText(''); }, i);
+      await mirar(`Pasapalabra pista ${i + 1}`);
+    }
+    await dentro(() => { const s = window.esc('Pasapalabra'); s.end(true); }); await mirar('Pasapalabra final');
+  },
+  async Otros_minijuegos() {
+    for (const [k, p] of [['Carrera', { me: 'alvarito' }], ['I20', {}], ['Maraton', { me: 'alvarito' }], ['Cocina', {}], ['Mezcla', {}]]) {
+      await noche('alex', ['juan'], { zone: 'falla', x: 10, y: 14 });
+      await ir(k, p);
+      await espera(500);
+      await mirar(`${k} entrada`);
+      for (let i = 0; i < 5; i++) { await tecla('Enter', 500); await mirar(`${k} ${i + 1}`); }
+    }
+    const ids = await dentro(() => window.__data.characters.order);
+    await noche('alex', ids.filter((x) => x !== 'alex'), { mode: 'bus' });
+    await ir('Bus', { aboard: ids });
+    for (let i = 0; i < 6; i++) { await espera(500); await mirar(`Bus ${i + 1}`); await tecla('Enter'); }
+  },
+  async Resultado() {
+    const juegos = await dentro(() => window.__data.modos.minis.juegos.map((x) => x.id));
+    for (const game of juegos) {
+      const result = game === 'carrera' ? { kind: 'carrera', time: 92.4, pos: 2, lines: ['Llegas 2º en 1:32.4.'] } : { kind: 'max', value: 0, noRecord: true, win: true, lines: ['La línea de un resultado de los largos, que tiene que caber en la caja sin salirse por ningún lado.'] };
+      await ir('MiniHost', { game, result }); await mirar(`Resultado ${game}`);
+    }
+  },
+  async Final() {
+    for (const ending of ['plata', 'lloro', 'solo']) {
+      await noche('alvarito', ['juan', 'joseja', 'villa'], { ending, winner: 'joseja', final: { bar: 'rioja', name: 'Mini Rioja', zone: 'bares' }, endChatFrom: 0 });
+      await ir('End', {}); await espera(300); await mirar(`Final ${ending}`);
+    }
+  },
+};
+
+// el truc jugado por la propia IA (también en tu sitio), mirando la mesa después de cada jugada
+async function jugarTruc(n, nombre) {
+  for (let k = 0; k < n; k++) {
+    const f = await dentro(() => {
+      const s = window.esc('Truc');
+      if (!s.sys.isActive()) return true;
+      s.bubbles.update(s.time.now);
+      return false;
+    });
+    if (f) return;
+    await mirar(nombre);
+    await tecla(['Enter', 'Enter', 'Enter', 'ArrowUp', 'ArrowDown'][Math.floor(Math.random() * 5)], 25);
+  }
+}
+
+const solo = (args.solo || '').toLowerCase();
+for (const [k, fn] of Object.entries(P)) {
+  if (solo && !k.toLowerCase().includes(solo)) continue;
+  const antes = vistos.size;
+  await fn();
+  console.log(`${k.replace(/_/g, ' ')}: ${vistos.size - antes ? `${vistos.size - antes} avisos` : 'bien'}`);
+}
+console.log(`\n${pantallas} pantallas revisadas.`);
+for (const [t, d] of vistos) console.log(`  [${d}] ${t}`);
+if (fin.errores.length) console.log('Errores de la página:', [...new Set(fin.errores)]);
+await cerrar();
+process.exit(vistos.size || fin.errores.length ? 1 : 0);

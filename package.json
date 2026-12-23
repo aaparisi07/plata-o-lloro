@@ -12,7 +12,8 @@
     "mapas": "node scripts/mapas.mjs",
     "sim": "node scripts/simulate.mjs",
     "sim:futbolin": "node scripts/sim_futbolin.mjs",
-    "sim:carrera": "node scripts/sim_carrera.mjs"
+    "sim:carrera": "node scripts/sim_carrera.mjs",
+    "revisar:textos": "node scripts/revisar_textos.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
