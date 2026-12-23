@@ -7,7 +7,7 @@ import { AV } from '../data/aventura.js';
 import { setSampler } from './sfx.js';
 import { textoCfg } from './dialog.js';
 import { input } from './input.js';
-import { av } from './aventura.js';
+import { av, fallasOn } from './aventura.js';
 
 const KEY = 'pol-historia-aventura-volumen';
 const A = () => AV.audio;
@@ -122,6 +122,14 @@ export function avJingle(key) {
   return true;
 }
 
+// un efecto que se corta de golpe a los 'ms' (la campana del Micalet con la 8ª medalla)
+export function avSfxCorto(k, ms, v = 1) {
+  if (!vol.efectos || !has(`avsfx_${k}`)) return;
+  const s = game.sound.add(`avsfx_${k}`, { volume: vol.efectos * v });
+  s.play();
+  setTimeout(() => { s.stop(); s.destroy(); }, ms);
+}
+
 export function avSfx(k, v = 1) {
   if (!vol.efectos || !has(`avsfx_${k}`)) return !vol.efectos && has(`avsfx_${k}`);
   game.sound.play(`avsfx_${k}`, { volume: vol.efectos * v });
@@ -136,6 +144,7 @@ export function temaDeMapa(id) {
   const pre = Object.keys(P).find((k) => id.startsWith(`${k}_`)); // centro_paterna → centro
   if (pre) return P[pre];
   const def = AV.mapas.mapas[id];
+  if (def?.fallas && fallasOn(def)) return def.fallas.musica; // Marxalenes en Fallas
   if (def?.musica) return def.musica;
   return /^ruta/.test(id) ? A().ruta : A().pueblo;
 }

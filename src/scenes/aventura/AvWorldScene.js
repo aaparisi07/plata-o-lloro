@@ -8,6 +8,7 @@ import { readMap } from '../../systems/avmapa.js';
 import { crearBicho, especie, nombreDe } from '../../systems/bichos.js';
 import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo, visto, capturado,
+  fallasOn,
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
@@ -16,6 +17,7 @@ import { acto2 } from './acto2.js';
 import { acto2b } from './acto2b.js';
 import { acto3 } from './acto3.js';
 import { acto3b } from './acto3b.js';
+import { acto3c } from './acto3c.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -55,7 +57,13 @@ export default class AvWorldScene extends Phaser.Scene {
   create() {
     window.__av = av; // para depurar desde la consola, como __state
     window.__avCrear = crearBicho;
-    const def = AV.mapas.mapas[av.mapa];
+    let def = AV.mapas.mapas[av.mapa];
+    // Marxalenes en Fallas (fase 7): se añaden la falla, las luces, los falleros y cambia lo que dicen los vecinos
+    if (fallasOn(def)) {
+      const F = def.fallas;
+      def = { ...def, objetos: [...(def.objetos || []), ...F.objetos],
+        npcs: [...(def.npcs || []).map((n) => (F.habla[n.id] ? { ...n, habla: F.habla[n.id] } : n)), ...F.npcs] };
+    }
     this.def = def;
     // el lugar del mapa del móvil queda visitado
     const lugar = Object.entries(AV.mapaMovil.lugares).find(([, l]) => l.mapas.includes(av.mapa))?.[0];
@@ -75,6 +83,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${this.protaKey()}`, standFrame(av.dir)).setOrigin(0.5, 1);
     this.setupActo3();
     this.setupActo3b();
+    this.setupActo3c();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -304,6 +313,7 @@ export default class AvWorldScene extends Phaser.Scene {
   solidAt(x, y) {
     const M = this.M;
     if (x < 0 || y < 0 || x >= M.W || y >= M.H) return true;
+    if (this.humoEn(x, y)) return true; // humo de la mascletà
     const p3 = this.pisableActo3(x, y);
     if (p3) return !!this.actorAt(x, y);
     if (p3 === false) return true;
@@ -666,6 +676,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarActo3c(a)) return;
     if (await this.hablarActo3b(a)) return;
     if (await this.hablarActo3(a)) return;
     if (await this.hablarActo2(a)) return;
@@ -1044,6 +1055,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterActo3c(tras)) {
+      // acto 3, fase 7: Alvarito y la campana del Micalet (acto3c.js)
     } else if (await this.afterActo3b(tras)) {
       // acto 3, fase 6: Villa (acto3b.js)
     } else if (await this.afterActo3(tras)) {
@@ -1144,6 +1157,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.updateActo2(time, delta);
     this.updateActo3(time, delta);
     this.updateActo3b(time, delta);
+    this.updateActo3c(time, delta);
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
@@ -1189,4 +1203,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c);

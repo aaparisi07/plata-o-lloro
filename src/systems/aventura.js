@@ -140,6 +140,8 @@ export const flag = (k) => !!av?.flags[k];
 export const setFlag = (k, v = true) => { av.flags[k] = v; };
 export const vencido = (id) => av.vencidos.includes(id);
 export const tieneMedalla = (id) => av.medallas.includes(id);
+// Marxalenes en Fallas: con 'medallas' medallas y hasta ganar la medalla 'hasta' (mapas_aventura.json > fallas)
+export const fallasOn = (def) => !!def?.fallas && av.medallas.length >= def.fallas.medallas && !tieneMedalla(def.fallas.hasta);
 
 export function addObjeto(id, n = 1) { av.bolsa[id] = (av.bolsa[id] || 0) + n; }
 export function quitaObjeto(id, n = 1) { av.bolsa[id] = Math.max(0, (av.bolsa[id] || 0) - n); if (!av.bolsa[id]) delete av.bolsa[id]; }

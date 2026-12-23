@@ -15,12 +15,14 @@ import { iconosApps } from './AvApps.js';
 import { sfx } from '../../systems/sfx.js';
 import { preloadAvAudio, avJingle } from '../../systems/avaudio.js';
 
+// NPC de un mapa, también los que solo salen en Fallas (Marxalenes, fase 7)
+const npcsDe = (m) => [...(m.npcs || []), ...(m.fallas?.npcs || [])];
 export const U = AV.ui;
 
 // personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
 // Además, todos los que salen en mapas_aventura.json (npcs) y entrenadores_aventura.json (sprite).
 export const SHEETS = [...new Set(['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant',
-  ...Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).filter((n) => !n.hoja).map((n) => n.sprite).filter(Boolean)),
+  ...Object.values(AV.mapas.mapas).flatMap((m) => npcsDe(m).filter((n) => !n.hoja).map((n) => n.sprite).filter(Boolean)),
   ...Object.values(AV.entrenadores.entrenadores).map((e) => e.sprite).filter(Boolean)])];
 // el prota en la Valenbisi (sprites/personajes/prota_*_bici.png, ya a 32×32)
 export const BICIS = ['prota_chico_bici', 'prota_chica_bici'];
@@ -28,7 +30,7 @@ export const BICIS = ['prota_chico_bici', 'prota_chica_bici'];
 // y las hojas de 32×32 de 2 columnas (la Senyora de l'Albufera), con 'hoja': 32 en el NPC
 export const BARCAS = ['prota_chico_barca', 'prota_chica_barca'];
 export const PESCA = ['prota_chico_pesca', 'prota_chica_pesca'];
-export const HOJAS2 = [...new Set(Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).filter((n) => n.hoja).map((n) => n.sprite)))];
+export const HOJAS2 = [...new Set(Object.values(AV.mapas.mapas).flatMap((m) => npcsDe(m).filter((n) => n.hoja).map((n) => n.sprite)))];
 export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis',
   'clase_chaval', 'clase_abuela', 'fallero_despistado', 'fallera_carton', 'madre'];
 const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles', ext: 'tiles/exterior_tiles', sext: 'tiles/suelos_exterior', sint: 'tiles/suelos_interior' };
@@ -62,7 +64,7 @@ export function preloadAventura(scene) {
   for (const id of [...BARCAS, ...HOJAS2]) once(`av2_${id}`, () => L.spritesheet(`av2_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const id of PESCA) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   for (const c of Object.values(AV.reglas.clave)) if (c.icono && !c.icono.startsWith('av_')) once(c.icono, () => L.image(c.icono, `${c.icono}.png`));
-  for (const k of ['gregor_pasarela_h', 'gregor_palanca_arriba', 'gregor_palanca_abajo', 'gregor_burbujas', 'gregor_bota', 'gregor_lata', 'gregor_llave', 'gregor_cruce', 'villa_suelo_cian', 'villa_suelo_morado', 'villa_puerta_abierta']) once(`interiores/${k}`, () => L.image(`interiores/${k}`, `interiores/${k}.png`));
+  for (const k of ['gregor_pasarela_h', 'gregor_palanca_arriba', 'gregor_palanca_abajo', 'gregor_burbujas', 'gregor_bota', 'gregor_lata', 'gregor_llave', 'gregor_cruce', 'villa_suelo_cian', 'villa_suelo_morado', 'villa_puerta_abierta', 'alvarito_aviso', 'alvarito_explosion', 'alvarito_humo', 'alvarito_humo_ancho']) once(`interiores/${k}`, () => L.image(`interiores/${k}`, `interiores/${k}.png`));
   once('exterior/barca_remos', () => L.image('exterior/barca_remos', 'exterior/barca_remos.png'));
   // lo que se pinta encima de algunas casillas (alfombras del gimnasio de Félix...)
   for (const c of Object.values(AV.mapas.leyenda)) if (c.sobre) once(c.sobre, () => L.image(c.sobre, `${c.sobre}.png`));
@@ -71,14 +73,14 @@ export function preloadAventura(scene) {
   for (const k of IMGS) once(k, () => L.image(k, `${k}.png`));
   for (const f of Object.values(AV.fondos.fondos)) once(f.png, () => L.image(f.png, f.png));
   // muebles y objetos que salen en los mapas
-  for (const m of Object.values(AV.mapas.mapas)) for (const o of m.objetos || []) {
+  for (const m of Object.values(AV.mapas.mapas)) for (const o of [...(m.objetos || []), ...(m.fallas?.objetos || [])]) {
     for (const k of [o.img, o.on]) if (k && !k.startsWith('av_')) once(k, () => L.image(k, `${k}.png`)); // av_* se dibujan en el juego
   }
-  for (const m of Object.values(AV.mapas.mapas)) for (const n of m.npcs || []) if (n.img) once(n.img, () => L.image(n.img, `${n.img}.png`));
+  for (const m of Object.values(AV.mapas.mapas)) for (const n of npcsDe(m)) if (n.img) once(n.img, () => L.image(n.img, `${n.img}.png`));
   // retratos: los fijos, los de los NPC con 'retrato' (mapas_aventura.json) y los de los entrenadores.
   // Los personajes de historia (líderes, Alto Mando, campeón, jefe, Fredy, Cis) tienen además la pose <retrato>_reto.
   const retratos = new Set(ENTRENADORES_IMG);
-  for (const m of Object.values(AV.mapas.mapas)) for (const n of m.npcs || []) if (n.retrato) retratos.add(n.retrato);
+  for (const m of Object.values(AV.mapas.mapas)) for (const n of npcsDe(m)) if (n.retrato) retratos.add(n.retrato);
   for (const e of Object.values(AV.entrenadores.entrenadores)) if (e.retrato) retratos.add(e.retrato);
   for (const r of [...retratos]) if (/^(lider_|alto_|boss_|campeon_|fredy$|enfermero_cis$)/.test(r) && !r.endsWith('_reto')) retratos.add(`${r}_reto`);
   for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
