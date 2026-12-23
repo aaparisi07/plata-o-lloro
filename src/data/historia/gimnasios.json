@@ -63,5 +63,21 @@
       0
     ],
     "msGiro": 380
+  },
+  "villa": {
+    "_info": "Pon el flow: villa_ritmo va a 'bpm' (el primer golpe del bombo, en 'desfaseMs' del principio del tema). En cada puerta hay que pulsar A 'golpes' veces seguidas, cada una a menos de 'margenMs' de un golpe del bombo (margenAmplioMs con la opción MARGEN DE RITMO). Cada puerta va un poco más rápida: el tema se acelera a 'velocidad'[i]. Si fallas, la puerta te empuja 'empuje' casillas hacia atrás.",
+    "bpm": 100,
+    "desfaseMs": 0,
+    "golpes": 4,
+    "margenMs": 120,
+    "margenAmplioMs": 250,
+    "velocidad": [
+      1.0,
+      1.06,
+      1.12,
+      1.22
+    ],
+    "empuje": 3,
+    "esperaMaxGolpes": 3
   }
 }

@@ -681,5 +681,74 @@
         ]
       ]
     }
+  },
+  "ruta8": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        32,
+        35
+      ],
+      "bichos": [
+        [
+          "xirimiteta",
+          25
+        ],
+        [
+          "tabalet",
+          25
+        ],
+        [
+          "altaveuet",
+          15
+        ],
+        [
+          "colom_de_placa",
+          20
+        ],
+        [
+          "gatas",
+          15
+        ]
+      ]
+    }
+  },
+  "alboraya": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        32,
+        34
+      ],
+      "bichos": [
+        [
+          "fartonet",
+          60
+        ],
+        [
+          "taronjeta",
+          40
+        ]
+      ]
+    }
+  },
+  "meliana": {
+    "hierba": {
+      "prob": 0.1,
+      "niveles": [
+        32,
+        35
+      ],
+      "bichos": [
+        [
+          "abelleta",
+          55
+        ],
+        [
+          "carxofeta",
+          45
+        ]
+      ]
+    }
   }
 }

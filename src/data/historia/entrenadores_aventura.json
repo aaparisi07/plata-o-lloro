@@ -1,5 +1,5 @@
 {
-  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). vs: franja de presentación antes del combate (ui/kit/vs_<vs>.png). color: franja de su etiqueta de nombre (por defecto naranja). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo, a ese nivel (o un objeto con un nivel por cada bicho suyo: { \"xufeta\": 31, \"brasilla\": 30, \"anguileta\": 30 }).",
+  "_info": "Entrenadores de la Aventura (docs/aventura-fase1.md). equipo: [id, nivel]. sprite: personaje del mapa (sprites/personajes). retrato: imagen de combate (entrenadores/<id>.png y <id>_reto.png); si no hay, sale el del mapa en grande. vista: casillas que ve delante (0 = solo si le hablas). vs: franja de presentación antes del combate (ui/kit/vs_<vs>.png). color: franja de su etiqueta de nombre (por defecto naranja). Las frases están en ui_aventura.json > entrenadores. 'segun_inicial': el rival coge el que tiene ventaja sobre el tuyo, a ese nivel (o un objeto con un nivel por cada bicho suyo: { \"xufeta\": 31, \"brasilla\": 30, \"anguileta\": 30 }). 'equipo_si': {capitulo, equipo} = equipo distinto si ya has jugado ese capítulo del modo historia (el rapero de Villa lleva la Gaiteta si fuiste a Asturias).",
   "ventaja": {
     "brasilla": "anguileta",
     "anguileta": "xufeta",
@@ -1312,6 +1312,224 @@
       "retrato": "clase_socorrista",
       "plata": 700,
       "fondo": "playa"
+    },
+    "runner_r8a": {
+      "nombre": "Rubén",
+      "clase": "Runner",
+      "sprite": "ruta_runner",
+      "equipo": [
+        [
+          "pilotas",
+          33
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_runner",
+      "plata": 660
+    },
+    "runner_r8b": {
+      "nombre": "Lucía",
+      "clase": "Runner",
+      "sprite": "ruta_runner",
+      "equipo": [
+        [
+          "mosquitigre",
+          33
+        ],
+        [
+          "colom_de_placa",
+          33
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_runner",
+      "plata": 660
+    },
+    "musico_r8a": {
+      "nombre": "Pep",
+      "clase": "Músico de banda",
+      "sprite": "ruta_musico",
+      "equipo": [
+        [
+          "xirimiteta",
+          34
+        ],
+        [
+          "tabalet",
+          34
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_musico",
+      "plata": 680
+    },
+    "musico_r8b": {
+      "nombre": "Xelo",
+      "clase": "Músico de banda",
+      "sprite": "ruta_musico",
+      "equipo": [
+        [
+          "dolcainot",
+          35
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_musico",
+      "plata": 700
+    },
+    "estudiante_r8": {
+      "nombre": "Marina",
+      "clase": "Estudiante",
+      "sprite": "ruta_estudiant",
+      "equipo": [
+        [
+          "altaveuet",
+          34
+        ],
+        [
+          "mantas",
+          34
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_estudiante",
+      "plata": 680
+    },
+    "turista_r8": {
+      "nombre": "Jean",
+      "clase": "Turista",
+      "sprite": "ruta_turista",
+      "equipo": [
+        [
+          "sombrilleta",
+          35
+        ],
+        [
+          "gavinot",
+          35
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_turista",
+      "plata": 700
+    },
+    "musico_villa": {
+      "nombre": "Toni",
+      "clase": "Músico de banda",
+      "sprite": "ruta_director_banda",
+      "equipo": [
+        [
+          "xirimiteta",
+          33
+        ],
+        [
+          "tabalet",
+          33
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_director_banda",
+      "plata": 660,
+      "fondo": "gym_villa"
+    },
+    "dj_villa": {
+      "nombre": "DJ Nando",
+      "clase": "DJ",
+      "sprite": "ruta_dj",
+      "equipo": [
+        [
+          "altaveuet",
+          34
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_dj",
+      "plata": 680,
+      "fondo": "gym_villa"
+    },
+    "rapero_villa": {
+      "nombre": "MC Quique",
+      "clase": "Rapero",
+      "sprite": "ruta_rapero",
+      "equipo": [
+        [
+          "tabalet",
+          34
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_rapero",
+      "plata": 680,
+      "fondo": "gym_villa",
+      "equipo_si": {
+        "capitulo": "asturias",
+        "equipo": [
+          [
+            "gaiteta",
+            34
+          ]
+        ]
+      }
+    },
+    "villa": {
+      "vs": "lider",
+      "color": "#8e3ad0",
+      "clase": "Líder",
+      "ia": 0.2,
+      "premio": {
+        "medalla": "micro",
+        "objetos": {
+          "llimona": 1
+        }
+      },
+      "equipo": [
+        [
+          "dolcainot",
+          34,
+          [
+            "eco_voz",
+            "canto",
+            "chirrido",
+            "placaje"
+          ]
+        ],
+        [
+          "tabalas",
+          35,
+          [
+            "eco_voz",
+            "placaje",
+            "corpulencia",
+            "chirrido"
+          ]
+        ],
+        [
+          "traca",
+          35,
+          [
+            "eco_voz",
+            "onda_trueno",
+            "chirrido",
+            "placaje"
+          ]
+        ],
+        [
+          "altaveuas",
+          37,
+          [
+            "eco_voz",
+            "canto",
+            "estruendo",
+            "chirrido"
+          ]
+        ]
+      ],
+      "nombre": "Villa",
+      "sprite": "lider_villa",
+      "retrato": "lider_villa",
+      "plata": 2600,
+      "fondo": "gym_villa",
+      "musica": "villa_ritmo"
     }
   }
 }

@@ -147,7 +147,17 @@
     "casa_saler": "Casa",
     "gimnasio_gregor": "Gimnasio de Gregor",
     "puerto": "Puerto de València",
-    "cullera": "Cullera"
+    "cullera": "Cullera",
+    "ruta8": "Ruta 8",
+    "alboraya": "Alboraya",
+    "horchateria": "Horchatería",
+    "benimaclet": "Benimaclet",
+    "centro_benimaclet": "Centro de Benimaclet",
+    "estanco_benimaclet": "Estanco de Benimaclet",
+    "casa_benimaclet": "Casa",
+    "gimnasio_villa": "Club de Villa",
+    "meliana": "Meliana",
+    "casa_meliana": "Alquería"
   },
   "npcs": {
     "mare": [
@@ -454,6 +464,94 @@
         "TURISTA",
         "Hello! Paella, sangría y bichos. ¡Me encanta Cullera!"
       ]
+    ],
+    "borja": [
+      [
+        "BORJA",
+        "Sin las 8 medallas no pasas, que me la cargo yo."
+      ]
+    ],
+    "borja8": [
+      [
+        "BORJA",
+        "Ocho medallas. Vale. Pero la Liga todavía no ha abierto. Vuelve luego."
+      ]
+    ],
+    "labradoraAlboraya": [
+      [
+        "LABRADORA",
+        "Esto es chufa. De aquí sale la horchata. Y entre la chufa salen Fartonets, que vienen a por la horchata."
+      ]
+    ],
+    "vecinoAlboraya": [
+      [
+        "VECINO",
+        "La horchata, con fartons. Si la tomas sin fartons, te miran raro."
+      ]
+    ],
+    "clienteHorchata": [
+      [
+        "IAIA",
+        "Yo vengo todos los días. Por los fartons. Bueno, y por cotillear."
+      ]
+    ],
+    "vecinoBenimaclet": [
+      [
+        "ESTUDIANTE",
+        "Villa rima hasta cuando pide la cuenta. «Ponme otra, que esta noche no se para.»"
+      ]
+    ],
+    "musicoBenimaclet": [
+      [
+        "MÚSICO",
+        "En el club hay que ir al ritmo. Escucha el bombo: pum, pum, pum, pum. Y pulsa con él."
+      ]
+    ],
+    "iaiaBenimaclet": [
+      [
+        "IAIA",
+        "Antes Benimaclet era un pueblo. Ahora es un pueblo con mucho ruido."
+      ]
+    ],
+    "rockeraBenimaclet": [
+      [
+        "VECINA",
+        "Vivo encima del club de Villa. Me sé todas sus rimas. Todas malas."
+      ]
+    ],
+    "porteroVilla": [
+      [
+        "PORTERO",
+        "Cuatro puertas. Pulsa A cuatro veces con el bombo, ni antes ni después. Si fallas, la puerta te echa."
+      ]
+    ],
+    "labradorMeliana": [
+      [
+        "LABRADOR",
+        "Alcachofas, lechugas y abejas. Las abejas no las planto, vienen solas."
+      ]
+    ],
+    "apicultora": [
+      [
+        "APICULTORA",
+        "Entre las flores salen Abelletas. Pican, pero poco. Como yo."
+      ]
+    ],
+    "novio": [
+      [
+        "NOVIO",
+        "Nos casamos en septiembre. O en octubre. Irene lo sabe seguro."
+      ],
+      [
+        "NOVIO",
+        "Irene es la única que se acuerda de la fecha. Y la pregunta."
+      ]
+    ],
+    "novia": [
+      [
+        "NOVIA",
+        "Ya tenemos el sitio, la paella y la música. Nos falta... la fecha exacta. Eso lo lleva Irene."
+      ]
     ]
   },
   "carteles": {
@@ -502,7 +600,21 @@
     "cartelBarcos": "SALIDAS: Baleares ... PRÓXIMAMENTE.",
     "cartelCullera": "CULLERA. Castillo, faro y paella los domingos.",
     "castilloCullera": "El castillo de Cullera. Desde arriba se ve toda la bahía.",
-    "puertoCerrado": "El puerto está cerrado. Un cartel: «Barcos a Baleares a partir de la 6ª medalla»."
+    "puertoCerrado": "El puerto está cerrado. Un cartel: «Barcos a Baleares a partir de la 6ª medalla».",
+    "cartelRuta8": "RUTA 8 — el jardín del Turia. A la izquierda, Marxalenes. Arriba, la Catedral, Benimaclet y Alboraya.",
+    "cartelCatedral": "Escaleras a la Catedral y al Micalet.",
+    "catedralCampana": "La campana del Micalet suena raro... Vuelve cuando tengas las 8 medallas.",
+    "borjaPortero": [
+      [
+        "BORJA",
+        "Sin las 8 medallas no pasas, que me la cargo yo."
+      ]
+    ],
+    "cartelHorchateria": "HORCHATERÍA. Horchata de chufa de Alboraya. Fartons recién hechos.",
+    "cartelAlboraya": "ALBORAYA. Chufa con denominación de origen. No pisar los campos (bueno, un poco sí).",
+    "cartelBenimaclet": "BENIMACLET. Club de Villa: abierto toda la noche. Y todo el día.",
+    "cartelClub": "Plaza de Benimaclet. Prohibido hacer botellón. Bueno, prohibido...",
+    "cartelMeliana": "MELIANA. Huerta, abejas y silencio. Bueno, abejas."
   },
   "eventos": {
     "sinBicho": [
@@ -929,6 +1041,57 @@
       "reto": "¡Pitido! Antes de bañarte, un combate.",
       "gana": "Bandera roja para mí.",
       "despues": "Mira el mar: Polpets, Medusetas... Con caña o con barca."
+    },
+    "runner_r8a": {
+      "reto": "¡Voy por el kilómetro siete! Un combate y sigo.",
+      "gana": "Me has cortado el ritmo.",
+      "despues": "Por el cauce se va corriendo a todas partes. Menos a la Catedral, que hay escaleras."
+    },
+    "runner_r8b": {
+      "reto": "¡Calentamiento! Tú eres el calentamiento.",
+      "gana": "Ahora sí que he sudado.",
+      "despues": "Al fondo está la Ciudad de las Artes. Hay un portero enorme."
+    },
+    "musico_r8a": {
+      "reto": "¡Tararí! Combate a ritmo de pasodoble.",
+      "gana": "Me he desafinado.",
+      "despues": "En Benimaclet, Villa tiene un club. Hay que entrar al compás."
+    },
+    "musico_r8b": {
+      "reto": "Mi Dolçainot suena más fuerte que la mascletà.",
+      "gana": "Bueno, igual que la mascletà no.",
+      "despues": "Si fallas el compás en el club, suena un acople horrible. Yo lo sé bien."
+    },
+    "estudiante_r8": {
+      "reto": "¡Tengo examen mañana! Mejor un combate.",
+      "gana": "Ahora a estudiar. O no.",
+      "despues": "En Alboraya hacen la mejor horchata. Lo dice todo el mundo de Alboraya."
+    },
+    "turista_r8": {
+      "reto": "¡El jardín más largo de Europa! Y yo, el turista más pesado.",
+      "gana": "Très bien.",
+      "despues": "La Catedral está cerrada. Dicen que la campana suena raro."
+    },
+    "musico_villa": {
+      "reto": "Aquí se viene a bailar. ¡Y a pelear!",
+      "gana": "Has llevado tú el compás.",
+      "despues": "Escucha el bombo, no la melodía. El bombo no miente."
+    },
+    "dj_villa": {
+      "reto": "¡Sube el volumen! Combate a 140 bpm.",
+      "gana": "Me has bajado el volumen.",
+      "despues": "Cada puerta va más rápida que la anterior. La última es la que separa a los buenos."
+    },
+    "rapero_villa": {
+      "reto": "Yo rimo peor que Villa, pero pego mejor.",
+      "gana": "Ni rimo ni pego. Bien.",
+      "despues": "Villa está arriba. Rima siempre. SIEMPRE."
+    },
+    "villa": {
+      "reto": "Si quieres ganar, pon el flow. Si no, vete por donde has venido, compañero, que esto es Benimaclet y no un velero.",
+      "gana": "Has ganado, lo reconozco, Medalla Micro y me voy al chosco.",
+      "pierde": "Te he ganado sin sudar, vuelve cuando sepas rimar.",
+      "despues": "Si vuelves a Benimaclet, aquí estoy en el chalet. Bueno, en el club, que chalet no tengo, pero rimaba."
     }
   },
   "gimnasio": {
@@ -1459,7 +1622,9 @@
     "ayudaFacil": "Más experiencia, el estanco a mitad de precio y los entrenadores 2 niveles más flojos.",
     "ayudaTexto": "Mantén A para que el texto vaya más rápido; con el texto completo, A pasa al siguiente.",
     "ayudaVolumen": "Se guarda en este navegador.",
-    "ayudaPartida": "Un código o un archivo para pasar la partida a otro móvil."
+    "ayudaPartida": "Un código o un archivo para pasar la partida a otro móvil.",
+    "ritmo": "MARGEN DE RITMO",
+    "ayudaRitmo": "Más margen para pulsar a tiempo en el club de Villa (si el móvil va con retraso o cuesta seguir el compás)."
   },
   "metro": {
     "soloCentro": "El metro solo se coge desde la entrada de un centro de curación.",
@@ -2182,5 +2347,98 @@
       ]
     ],
     "pronto": "Barcos a {x}... próximamente. De momento, ni uno. Lo siento."
+  },
+  "horchatera": {
+    "hola": [
+      [
+        "HORCHATERA",
+        "¡Bienvenido! Eres el de los bichos, ¿no? Mira, tengo un Fartonet que se ha quedado a vivir en el expositor."
+      ],
+      [
+        "HORCHATERA",
+        "Te lo doy, o si prefieres, una bolsa de fartons. Lo que quieras."
+      ]
+    ],
+    "opciones": [
+      "El Fartonet",
+      "Los fartons"
+    ],
+    "bicho": "¡Te llevas al FARTONET!",
+    "bichoTrastero": "¡Te llevas al FARTONET! (Va al Trastero, que llevas el equipo lleno.)",
+    "objetos": "¡Te llevas 3 FARTONS!",
+    "despues": [
+      [
+        "HORCHATERA",
+        "Horchata fresquita, fartons recién hechos. Esto es Alboraya."
+      ]
+    ]
+  },
+  "villa": {
+    "puerta": [
+      [
+        "",
+        "Una puerta con altavoces. Por el suelo, las baldosas se encienden al ritmo."
+      ]
+    ],
+    "empieza": "Pulsa A con el bombo: 4 veces seguidas.",
+    "golpe": "¡{n}!",
+    "abre": [
+      [
+        "",
+        "¡La puerta se abre al ritmo!"
+      ]
+    ],
+    "abierta": [
+      [
+        "",
+        "Esta puerta ya está abierta."
+      ]
+    ],
+    "fallos": [
+      [
+        [
+          "VILLA",
+          "Has fallado el compás, vuelve para atrás."
+        ]
+      ],
+      [
+        [
+          "VILLA",
+          "Ni flow ni compás, chaval, ¿qué te pasa? Vuelve a la entrada como quien vuelve a casa."
+        ]
+      ],
+      [
+        [
+          "VILLA",
+          "Eso no es ritmo, eso es un portazo. Vuelve atrás y escucha el bombazo."
+        ]
+      ],
+      [
+        [
+          "VILLA",
+          "Te has ido antes del bombo, ¿qué te pasa? Así no entras ni en tu propia casa."
+        ]
+      ],
+      [
+        [
+          "VILLA",
+          "Tarde y sin gracia, muy mal resultado. Tres pasos atrás, que te has despistado."
+        ]
+      ]
+    ],
+    "lento": [
+      [
+        "VILLA",
+        "Te has quedado parado, el ritmo se ha marchado. Vuelve a empezar, que esto no se ha acabado."
+      ]
+    ],
+    "lider": [
+      [
+        "VILLA",
+        "Has abierto las cuatro, me quito la gorra. Ahora un combate, a ver si te ahorra."
+      ]
+    ],
+    "medalla": "¡Has recibido la MEDALLA MICRO!",
+    "premio": "Y Villa te da 1 LLIMONA. «Para la garganta, que esto no se aguanta.»"
   }
 }
