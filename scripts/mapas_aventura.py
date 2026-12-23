@@ -526,17 +526,18 @@ gf=chk([
 "WWuuuuuuuuuuuWW",
 "WWuuuuuuuuuuuWW",
 "WWWWWWWEEWWWWWW"])
+# el pilar de la izquierda estaba en (2,18) y tapaba la única subida: ahora está en (2,20)
 out["mapas"]["gimnasio_felix"]={"nombre":"gimnasio_felix","fondo":"gym_felix","filas":gf,"dormir":{"entrada":[7,21,"up"],"segundos":3,"trampa":2},
   "objetos":[
     O("felix_sofa",4,20,[4,20,6,20]), O("felix_mesa_cremaet",9,20,[9,20,10,20]), O("felix_lampara_pie",11,21,[11,21,11,21]),
     O("felix_sillon",9,7,[9,7,10,7]), O("felix_sofa",5,7,[5,7,7,7]), O("felix_sillon",4,11),
     O("felix_hamaca",6,2,[6,2,8,2]), O("felix_cojines",3,3,[3,3,3,3]), O("felix_gato",11,3,[11,3,11,3]), O("felix_manta",2,22,suelo=True),
-    O("felix_pilar",2,18,[2,18,2,18]), O("felix_pilar",12,18,[12,18,12,18]), O("felix_mesita_lampara",12,2,[12,2,12,2])],
+    O("felix_pilar",2,20,[2,20,2,20]), O("felix_pilar",12,18,[12,18,12,18]), O("felix_mesita_lampara",12,2,[12,2,12,2])],
   "trampas":[[6,8],[7,8],[9,8],[10,8],[4,12],[5,12]],
   "puertas":[{"x":7,"y":23,"dir":"down","a":"paterna","ax":17,"ay":12,"dirLlegada":"down"},{"x":8,"y":23,"dir":"down","a":"paterna","ax":17,"ay":12,"dirLlegada":"down"}],
   "npcs":[{"id":"felixSofa","sprite":"lider_felix","retrato":"lider_felix","color":"#7a6ad8","x":7,"y":19,"dir":"down","si_no":"felixDespierto","accion":"felixSofa"},
           {"id":"felixLider","sprite":"lider_felix","retrato":"lider_felix","color":"#7a6ad8","x":7,"y":3,"dir":"down","si":"felixDespierto","accion":"felixLider"}],
-  "entrenadores":[{"id":"dormido_gym","x":12,"y":14,"dir":"left"},{"id":"pijama_gym","x":2,"y":8,"dir":"right"}],
+  "entrenadores":[{"id":"dormido_gym","x":2,"y":10,"dir":"right"},{"id":"pijama_gym","x":2,"y":8,"dir":"right"}],  # el dormido tapaba en (12,14) la única subida: ahora está en el hueco sin salida de la fila 10
   "inicio":[7,21,"up"]}
 
 # >>> FASE 3

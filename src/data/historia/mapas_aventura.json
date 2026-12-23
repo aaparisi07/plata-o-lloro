@@ -6292,12 +6292,12 @@
     {
      "img": "interiores/felix_pilar",
      "col": 2,
-     "fila": 18,
+     "fila": 20,
      "s": [
       2,
-      18,
+      20,
       2,
-      18
+      20
      ]
     },
     {
@@ -6396,9 +6396,9 @@
    "entrenadores": [
     {
      "id": "dormido_gym",
-     "x": 12,
-     "y": 14,
-     "dir": "left"
+     "x": 2,
+     "y": 10,
+     "dir": "right"
     },
     {
      "id": "pijama_gym",
