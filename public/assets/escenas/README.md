@@ -6,3 +6,13 @@
 - intro_casal.png / _2x: la Apuntà en el casal, primera imagen de la intro (antes de intro_plaza).
 - tienda_fondo.png: fondo del menú del estanco (la lista de objetos va en la franja crema de la izquierda).
 - evolucion_fondo.png: fondo de la pantalla de evolución (el bicho en el centro, sobre la plataforma).
+
+## Acto 3, clímax, Liga y final (23/12)
+- senyora_rodeada: el Team Visto rodea a la Senyora en la Albufera al atardecer (escena de la Albufera, antes del combate contra Javi).
+- javi_notificaciones: Javi en lo alto del campanario cuando le llegan las 200 notificaciones (tras perder el combate final; con el sfx notificaciones).
+- micalet_vuela: el Micalet despierta y se va volando (al final del clímax).
+- liga_fredy: Fredy en la puerta de la Liga antes del combate 6.
+- sala_fama: Alex junto a la Taronja d'Or en la sala de la fama (al ganarle).
+- plaza_falla: la falla plantada en la plaza del Ayuntamiento (final, antes de la cremà).
+- luz_senyora: la luz de la Senyora en el lago al atardecer (post-juego, al ir a buscarla con 8 medallas).
+Todas a 320×213 y _2x (640×426). Originales en assets_src/escenas/.
