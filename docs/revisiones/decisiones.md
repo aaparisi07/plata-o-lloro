@@ -10,3 +10,4 @@ Se juntarán las dos revisiones (la del amigo y la de Alex) en un solo prompt pa
   - Futbolín algo más fácil en las primeras partidas.
   - Aviso emergente de quién sale a las 22:00 y a las 23:30.
   - Karts: pausa y salir, marcador encima de tu coche y el comisario te deja más adelante si te atascas (va en el Gran Premi 2).
+- **Ataques:** manda el juego. Los ataques son "piques a medida" según el rival y no 3 fijos por personaje. Hay que corregir la guía del PDF y la ficha de personaje para que expliquen el sistema (con ejemplos), en el prompt de después de rajarse.
