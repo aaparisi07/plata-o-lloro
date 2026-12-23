@@ -1141,6 +1141,7 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+      if (tras.id?.startsWith('grupo_')) await say(this, U.grupoEntero.pierdes);
     } else if (await this.afterGrupo(tras)) {
       // el grupo entero, en la terraza de Fu (grupoEntero.js)
     } else if (await this.afterViajes(tras)) {

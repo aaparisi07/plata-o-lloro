@@ -14,6 +14,13 @@ const { partida, DIR } = require('./lib.cjs');
   const linea = () => T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return window.__game.scene.isActive('Dialog') ? (d.pages[d.i][0] + ': ' + d.pages[d.i][1]).replace(/\n/g, ' ').slice(0, 80) : ''; });
   const opciones = () => T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return window.__game.scene.isActive('Dialog') ? (d.choices || []) : []; });
   const hasta = async (fn, max = 40, wait = 300) => { for (let i = 0; i < max; i++) { if (await fn()) return true; await p.waitForTimeout(wait); } return false; };
+  // entre combate y combate vuelves a mandar tú: hablar con Fu y "Venga" para el siguiente
+  const sigueFu = async () => {
+    await T.skipDialog(); await p.waitForTimeout(300);
+    await T.ir('terraza_fu', 14, 7, 'up'); await T.k('Enter', 1, 600);
+    for (let i = 0; i < 6 && !(await opciones()).length; i++) await T.k('Enter', 1, 400);
+    await T.k('Enter', 1, 600); await T.skipDialog();
+  };
   const enCombate = () => hasta(async () => (await T.scenes()).includes('AvBattle'), 30, 300);
   const fin = async (id, resultado = 'victoria') => {
     await p.waitForTimeout(1500);
@@ -41,11 +48,17 @@ const { partida, DIR } = require('./lib.cjs');
   const ps0 = await T.ev(() => window.__av.equipo.map((m) => m.ps));
   await T.ev(() => { window.__av.equipo[0].ps = Math.max(1, window.__av.equipo[0].ps - 40); });
   const psMenos = await T.ev(() => window.__av.equipo[0].ps);
-  await fin('grupo_felix'); await T.skipDialog();
+  await fin('grupo_felix');
+  ok('entre combates: vuelves a mandar y no se cura', await T.ev(() => window.__av.flags.grupoTurno === 1) && (await T.ev(() => window.__av.equipo[0].ps)) === psMenos);
+  await sigueFu();
   ok('combate 2: Joseja, sin curar', await enCombate() && (await T.ev(() => window.__av.equipo[0].ps)) === psMenos, `${ps0[0]} → ${psMenos}`);
-  for (const k of ['joseja', 'juan', 'gregor', 'villa', 'ra', 'alvarito', 'cis']) { await fin('grupo_' + k); await T.skipDialog(); await enCombate(); }
+  for (const k of ['joseja', 'juan', 'gregor', 'villa', 'ra', 'alvarito', 'cis']) { await fin('grupo_' + k); await sigueFu(); await enCombate(); }
   ok('combate 9: Alex', await T.ev(() => window.__game.scene.getScene('AvBattle').opts?.id === 'grupo_alex'));
   await fin('grupo_alex');
+  await T.skipDialog(); await T.ir('terraza_fu', 14, 7, 'up'); await T.k('Enter', 1, 600);
+  for (let i = 0; i < 6 && !(await opciones()).length; i++) await T.k('Enter', 1, 400);
+  ok('Fu no dice quién falta', !/Javi/i.test(await linea()), await linea());
+  await T.k('Enter', 1, 600);
   // Javi, a las 23:30
   await hasta(async () => /23:30/.test(await linea()) || (await T.k('Enter', 1, 300), false), 20, 200);
   await p.waitForTimeout(400); await p.screenshot({ path: DIR + 'f11_javi_2330.png' });

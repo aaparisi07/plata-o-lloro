@@ -1,6 +1,6 @@
 // Fase 11: el grupo entero (docs/aventura-jefe-secreto.md). Post-juego: con el título y las 8 revanchas de los
 // líderes, Alex os cita en la terraza del bar de Fu. Diez combates seguidos, sin curar entre medias (los objetos
-// sí valen), uno con cada uno del grupo y su bicho favorito; Javi llega el último, a las 23:30. Al ganar: la cremà
+// sí valen: entre uno y otro vuelves a mandar tú, con la mochila y el guardar, y sigues hablando con Fu), uno con cada uno del grupo y su bicho favorito; Javi llega el último, a las 23:30. Al ganar: la cremà
 // con otro texto, la Sudadera Rinoseronte (la ropa del prota en verde) y una entrada "Del grupo" en la Sala de la fama.
 // Se puede repetir una vez al día. Textos: ui_aventura.json → grupoEntero y entrenadores.grupo_*; reglas: grupoEntero.
 import { av, guardar, flag, setFlag } from '../../systems/aventura.js';
@@ -15,6 +15,8 @@ const T = () => U.grupoEntero;
 const hoy = () => new Date().toDateString();
 const id = (k) => `grupo_${k}`;
 const E = (k) => AV.entrenadores.entrenadores[id(k)];
+// el nombre del siguiente (Javi llega sin avisar: no se dice)
+const quien = (k) => (k === 'javi' ? T().nadie : E(k).nombre);
 
 export default {
   // al entrar en un mapa: se abre la terraza (y suena el chat) cuando tienes el título y las 8 revanchas
@@ -22,9 +24,9 @@ export default {
     if (!flag('grupoReto') && R().requiere.every((k) => flag(k))) { setFlag('grupoReto'); guardar(); }
     // si ya lo has hecho hoy, el grupo se ha ido a casa (Fu se queda)
     if (av.flags.grupoEntero === hoy()) setFlag('grupoHoy'); else delete av.flags.grupoHoy;
-    // una tanda a medias (cerraste el juego en medio) no sigue: se empieza otra vez hablando con Fu
-    if (av.flags.grupoTurno != null && !this.params.tras) this.finGrupo();
-    if (this.def.nombre === 'terraza_fu' && av.flags.grupoTurno != null) {
+    // una tanda a medias sigue mientras estés en la terraza (también si guardas y cargas allí); si te vas, se corta
+    if (av.flags.grupoTurno != null && av.mapa !== 'terraza_fu') { this.finGrupo(); guardar(); }
+    if (av.mapa === 'terraza_fu' && av.flags.grupoTurno != null) {
       this.relojGrupo = this.add.text(W - 30, 30, T().reloj, { fontFamily: 'monospace', fontSize: '8px', color: '#ffef7a', backgroundColor: '#14101ecc', padding: { x: 3, y: 2 } })
         .setOrigin(1, 0).setScrollFactor(0).setDepth(9905).setVisible(av.flags.grupoTurno >= 9);
     }
@@ -44,6 +46,14 @@ export default {
       return true;
     }
     this.retrato('cameo_fu');
+    // a mitad de la tanda: Fu te pregunta si sigues con el siguiente
+    if (av.flags.grupoTurno != null) {
+      const sig = quien(R().orden[av.flags.grupoTurno]);
+      const r = await say1(this, T().seguimos.replace('{n}', sig), {}, [T().sigo, T().espera], T().nombre);
+      this.quitarRetrato();
+      if (r === 0) await this.retoGrupo(); else this.busy = false;
+      return true;
+    }
     await say(this, T().fu);
     const r = await say1(this, T().pregunta, {}, [T().si, T().no], T().nombre);
     if (r !== 0) { await say(this, T().no_); this.quitarRetrato(); this.busy = false; return true; }
@@ -80,7 +90,12 @@ export default {
     this.quitarRetrato();
     av.flags.grupoTurno += 1;
     guardar();
-    if (av.flags.grupoTurno < R().orden.length) { await this.retoGrupo(); return true; }
+    // entre combate y combate vuelves a mandar tú: la mochila, guardar... y hablar con Fu para el siguiente
+    if (av.flags.grupoTurno < R().orden.length) {
+      await say(this, [['', T().siguiente.replace('{n}', quien(R().orden[av.flags.grupoTurno]))], ['', T().entreMedias]]);
+      this.busy = false;
+      return true;
+    }
     await this.ganaGrupo();
     return true;
   },
@@ -96,6 +111,7 @@ export default {
     const primera = !flag('sudadera');
     this.finGrupo();
     av.flags.grupoEntero = hoy();
+    setFlag('grupoHoy'); // ya se van a casa (los NPCs con no: grupoHoy desaparecen al volver a montar el mapa)
     avSfx('traca');
     await escena(this, 'crema', T().crema);
     this.retrato('campeon_alex');

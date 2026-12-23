@@ -4686,7 +4686,7 @@
     "pierdes": [
       [
         "",
-        "Te has quedado sin bichos en pie. La terraza de Fu se cobra en plata... y vuelta a empezar otro día."
+        "Te has quedado sin bichos en pie. La tanda se corta: cuando quieras, vuelve a hablar con Fu y empezáis de cero."
       ]
     ],
     "crema": [
@@ -4720,7 +4720,12 @@
         "FU",
         "¿Otra ronda mañana?"
       ]
-    ]
+    ],
+    "entreMedias": "Sin curar, pero puedes usar la mochila. Cuando quieras, habla con Fu. Si te vas de la terraza, se corta la tanda.",
+    "seguimos": "¿Seguimos? Te toca con {n}.",
+    "sigo": "Venga",
+    "espera": "Un momento",
+    "nadie": "alguien que aún no ha llegado"
   },
   "pausa": {
     "_info": "Pausa de los minijuegos de la Aventura (la mochila del avión y el talaiot), con B, como en la Noche.",
