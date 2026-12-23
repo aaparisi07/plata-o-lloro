@@ -204,7 +204,8 @@ export const acto2b = {
     guardar();
     this.game.registry.set('hubDesde', 'aeropuerto');
     avSfx('puerta');
-    this.cameras.main.fadeOut(500, 0, 0, 0);
+    avSfx('avion'); // el despegue, mientras funde a negro
+    this.cameras.main.fadeOut(1400, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => { this.scene.stop(); this.scene.start('Hub', { directo: D[id].capitulo }); });
   },
 

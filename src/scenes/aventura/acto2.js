@@ -71,7 +71,7 @@ export const acto2 = {
         if (on !== m.on2) {
           m.on2 = on;
           m.img.setTexture(on ? 'interiores/juan_aspersor_on' : 'interiores/juan_aspersor');
-          if (on && Math.abs(m.fila - av.y) < 6) avSfx('agua');
+          if (on && Math.abs(m.fila - av.y) < 6) avSfx('manguera', 0.7);
         }
         const g = m.agua.clear();
         if (on) {

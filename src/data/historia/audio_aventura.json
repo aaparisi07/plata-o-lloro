@@ -16,7 +16,10 @@
     "evolucion",
     "team_visto",
     "liga",
-    "crema"
+    "crema",
+    "albufera",
+    "villa_ritmo",
+    "mascleta"
   ],
   "jingles": [
     "jingle_medalla",
@@ -52,7 +55,23 @@
     "bajar_stat",
     "exclamacion",
     "guardar",
-    "petardo"
+    "petardo",
+    "manguera",
+    "avion",
+    "acople",
+    "ritmo_ok",
+    "ritmo_fallo",
+    "metronomo",
+    "lanzar_cana",
+    "picada",
+    "chapoteo",
+    "palanca",
+    "pasarela",
+    "pum",
+    "traca",
+    "aviso_franja",
+    "campana",
+    "notificaciones"
   ],
   "titulo": "titulo",
   "pueblo": "marxalenes",
