@@ -217,6 +217,9 @@ export const viajes = {
     await say(this, B.zarpa);
     this.quitarRetrato();
     avSfx('puerta');
+    // si te vas de Ibiza a mitad de la noche, el centro deja de ser el Pingüino o L'Oblit (si no, al perder en otra
+    // isla aparecerías allí)
+    if (AV.mapas.mapas[av.centro?.mapa]?.centroTextos === 'tramo') av.centro = { mapa: R.centro };
     Object.assign(av, R.islas[id]);
     this.cameras.main.fadeOut(600, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({}));
