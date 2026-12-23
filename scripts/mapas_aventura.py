@@ -1220,7 +1220,9 @@ out["mapas"]["ruta8"]={"nombre":"ruta8","exterior":True,"fondo":"ruta","filas":r
     X("exterior/puente_turia",17,12,2), X("exterior/puente_piedra",47,12,1),
     X("exterior/palmera",14,4,1), X("exterior/palmera",23,4,1,dx=4), X("exterior/palmera",38,4,1), X("exterior/palmera_alta",44,4,1,dx=4),
     X("exterior/palmera",2,12,1), X("exterior/palmera_alta",27,12,1), X("exterior/palmera",55,11,1),
-    X("exterior/banco",16,9,1), X("exterior/banco",49,9,1), X("exterior/farola",24,9,1),
+    X("exterior/banco_parque",16,9,1), X("exterior/banco_parque",49,9,1), X("exterior/farola",24,9,1),
+    # piezas del cauce (tanda 3): la fuente, la glorieta y una curva de pista de atletismo (se pisa)
+    X("exterior/fuente",4,4,2), X("exterior/glorieta",30,4,2), X("exterior/pista_running",28,10,suelo=True),
     X("exterior/valla_metal",57,4,1), X("exterior/cartel",18,4,1,id="cartelCatedral"), X("exterior/cartel",8,9,1,id="cartelRuta8")],
   "suelo":[suelo("r8_coca",12,11,"coca_llanda"),suelo("r8_cremaet1",36,3,"cremaet"),suelo("r8_cremaet2",56,9,"cremaet"),
            suelo("r8_llimona1",2,9,"llimona"),suelo("r8_llimona2",30,11,"llimona")],
@@ -1231,7 +1233,7 @@ out["mapas"]["ruta8"]={"nombre":"ruta8","exterior":True,"fondo":"ruta","filas":r
   "carteles":[{"x":18,"y":4,"texto":"cartelCatedral"},{"x":19,"y":4,"texto":"cartelCatedral"},{"x":8,"y":9,"texto":"cartelRuta8"},{"x":9,"y":9,"texto":"cartelRuta8"}],
   "npcs":[{"id":"borja","sprite":"cameo_borja","retrato":"cameo_borja","color":"#2b2b2b","x":56,"y":5,"dir":"down","habla":"borja","escala":1.5}],
   "entrenadores":[{"id":"runner_r8a","x":8,"y":5,"dir":"down"},{"id":"runner_r8b","x":28,"y":8,"dir":"up"},
-                  {"id":"musico_r8a","x":24,"y":5,"dir":"down"},{"id":"musico_r8b","x":39,"y":5,"dir":"down"},
+                  {"id":"musico_r8a","x":26,"y":5,"dir":"down"},{"id":"musico_r8b","x":41,"y":5,"dir":"down"},
                   {"id":"estudiante_r8","x":47,"y":8,"dir":"up"},{"id":"turista_r8","x":50,"y":5,"dir":"down"}],
   "cruce":{"desde":[52,H-1],"hasta":[42,0]}}
 
@@ -1247,14 +1249,14 @@ alb6=filas(g)
 out["mapas"]["alboraya"]={"nombre":"alboraya","exterior":True,"fondo":"huerta","filas":alb6,
   "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(4,3),(27,4)]],
   "objetos":[
-    X("exterior/casa_blanca",12,8,4), X("exterior/alqueria",2,8,4,dx=8), X("exterior/casa_amarilla",21,8,4),
+    X("exterior/horchateria",13,8,4), X("exterior/alqueria",2,8,4,dx=8), X("exterior/casa_amarilla",21,8,4),
     X("exterior/puesto_comida",18,8,2), X("exterior/naranjo",9,4,1), X("exterior/naranjo",26,7,1),
-    X("exterior/cartel",16,8,1,id="cartelHorchateria"),
+    X("exterior/cartel",12,8,1,id="cartelHorchateria"),
     X("exterior/cartel",16,14,1,id="cartelAlboraya")],
   "puertas":[{"x":14,"y":9,"dir":"up","a":"horchateria","ax":5,"ay":7,"dirLlegada":"up"},
              {"x":5,"y":9,"dir":"up","cerrada":True},{"x":23,"y":9,"dir":"up","cerrada":True}]
     +P2(14,H-1,"down","ruta8",54,0),
-  "carteles":[{"x":16,"y":8,"texto":"cartelHorchateria"},{"x":16,"y":14,"texto":"cartelAlboraya"}],
+  "carteles":[{"x":12,"y":8,"texto":"cartelHorchateria"},{"x":16,"y":14,"texto":"cartelAlboraya"}],
   "npcs":[{"id":"labradoraAlboraya","sprite":"ruta_labradora","retrato":"clase_labradora","x":12,"y":17,"dir":"left","habla":"labradoraAlboraya"},
           {"id":"vecinoAlboraya","sprite":"ruta_llaurador","retrato":"clase_labrador","x":20,"y":12,"dir":"down","habla":"vecinoAlboraya"}]}
 ho=room(12,9,'S','r',(5,6),ventanas=(2,9))
@@ -1382,18 +1384,21 @@ mx["puertas"]=[p for p in mx["puertas"] if p.get("a")!="gimnasio_alvarito"]+[
 mx["carteles"]=[c for c in mx["carteles"] if c.get("texto")!="cartelAlvarito"]+[{"x":13,"y":42,"texto":"cartelAlvarito"}]
 # en Fallas (7 medallas, hasta ganar la Metxa): la falla, buñuelos, luces, falleros y lo que dicen los vecinos
 mx["fallas"]={"medallas":7,"hasta":"metxa","musica":"crema",
-  "objetos":[O("alvarito_monumento",4,37,[4,37,5,37]), O("alvarito_monumento",25,37,[25,37,26,37]),
-             O("alvarito_valla",3,39,[3,39,4,39]), O("alvarito_valla",25,39,[25,39,26,39]),
-             O("alvarito_sillas",8,37,[8,37,8,37]), O("alvarito_sillas",22,37,[22,37,22,37]),
-             O("alvarito_ristra",3,31,[3,31,4,31]), O("alvarito_ristra",26,31,[26,31,27,31]),
-             O("alvarito_caja_fuegos",21,40,[21,40,22,40]),
-             X("exterior/puesto_comida",13,21,1),
-             O("alvarito_luces",3,18), O("alvarito_luces",9,18), O("alvarito_luces",15,18), O("alvarito_luces",21,18), O("alvarito_luces",27,18,dx=-6),
-             O("alvarito_luces",5,29), O("alvarito_luces",13,29), O("alvarito_luces",21,29)],
-  "npcs":[{"id":"falleroMarx","sprite":"ruta_faller","retrato":"clase_fallero","x":7,"y":31,"dir":"down","habla":"falleroMarx"},
-          {"id":"falleraMarx","sprite":"ruta_fallera","retrato":"clase_fallera","x":23,"y":33,"dir":"left","habla":"falleraMarx"},
-          {"id":"bunyolera","sprite":"ruta_madre","retrato":"madre","x":14,"y":20,"dir":"down","habla":"bunyolera"},
-          {"id":"xiquetPetards","sprite":"ruta_xiquet","retrato":"clase_chaval","x":19,"y":31,"dir":"left","habla":"xiquetPetards"}],
+  # piezas de la tanda 3 (exterior/): la falla grande y la infantil, la carpa del casal, buñuelos, arcos y guirnaldas
+  # de luces (se pasa por debajo), vallas, sillas, la torre de sonido y las cajas de fuegos
+  "objetos":[X("exterior/falla_monumento",3,39,2), X("exterior/valla_gris",3,40), X("exterior/valla_gris",7,40),
+             X("exterior/carpa",21,36,2), X("exterior/torre_sonido",28,35), X("exterior/falla_infantil",25,40),
+             X("exterior/sillas_naranja",21,39), X("exterior/cajas_fuegos",20,41),
+             X("exterior/puesto_bunyols",13,21),
+             X("exterior/arco_luces",4,32,solido=False), X("exterior/arco_luces",23,32,solido=False),
+             X("exterior/guirnalda",2,19,solido=False), X("exterior/guirnalda",8,19,solido=False),
+             X("exterior/guirnalda",20,19,solido=False), X("exterior/guirnalda",26,19,solido=False)],
+  "npcs":[{"id":"falleroMarx","sprite":"ruta_faller","retrato":"clase_fallero","x":10,"y":36,"dir":"left","habla":"falleroMarx"},
+          {"id":"falleraMarx","sprite":"ruta_fallera","retrato":"clase_fallera","x":24,"y":38,"dir":"left","habla":"falleraMarx"},
+          {"id":"bunyolera","sprite":"ruta_madre","retrato":"madre","x":16,"y":21,"dir":"down","habla":"bunyolera"},
+          {"id":"xiquetPetards","sprite":"ruta_xiquet","retrato":"clase_chaval","x":20,"y":31,"dir":"left","habla":"xiquetPetards"}],
+  # dos de la directiva en la calle que baja a la explanada: experiencia justo antes del gimnasio
+  "entrenadores":[{"id":"fallero_marx","x":3,"y":31,"dir":"right"},{"id":"fallera_marx","x":28,"y":31,"dir":"left"}],
   "habla":{"vecina":"vecinaFallas","xiquet2":"xiquetFallas"}}
 
 # ---------- GIMNASIO DE ALVARITO 17x36: "Llega antes de la traca" (la mascletà) ----------
@@ -1438,4 +1443,14 @@ out["mapas"]["gimnasio_alvarito"]={"nombre":"gimnasio_alvarito","filas":ga,"fond
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))
+# NPC genéricos de una clase: si existe el muñeco de 32×32 con el nombre de su retrato (clase_*), se usa ese
+# en vez de la hoja de 16×32 de siempre (ruta_dj → clase_dj, ruta_iaia de una vecina → clase_abuela...).
+for m in out["mapas"].values():
+    for n in m.get("npcs",[])+m.get("fallas",{}).get("npcs",[]):
+        r=n.get("retrato") or ""
+        if r.startswith("clase_") and r in out["sprites32"] and n.get("sprite")!=r: n["sprite"]=r
+# las azafatas (aeropuerto y taquilla del puerto) tienen su muñeco; no luchan ni tienen retrato grande
+for mid,i in (("aeropuerto","azafata"),("puerto","taquillera")):
+    for n in out["mapas"].get(mid,{}).get("npcs",[]):
+        if n.get("id")==i: n["sprite"]="clase_azafata"; n.pop("retrato",None)
 json.dump(out,open('src/data/historia/mapas_aventura.json','w'),ensure_ascii=False,indent=1)

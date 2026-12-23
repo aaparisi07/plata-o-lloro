@@ -741,7 +741,7 @@
     },
     {
      "id": "vecina",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 27,
      "y": 15,
@@ -750,7 +750,7 @@
     },
     {
      "id": "xiquet2",
-     "sprite": "ruta_xiquet",
+     "sprite": "clase_chaval",
      "retrato": "clase_chaval",
      "x": 6,
      "y": 20,
@@ -778,173 +778,151 @@
     "musica": "crema",
     "objetos": [
      {
-      "img": "interiores/alvarito_monumento",
-      "col": 4,
-      "fila": 37,
-      "s": [
-       4,
-       37,
-       5,
-       37
-      ]
-     },
-     {
-      "img": "interiores/alvarito_monumento",
-      "col": 25,
-      "fila": 37,
-      "s": [
-       25,
-       37,
-       26,
-       37
-      ]
-     },
-     {
-      "img": "interiores/alvarito_valla",
+      "img": "exterior/falla_monumento",
       "col": 3,
       "fila": 39,
       "s": [
        3,
-       39,
-       4,
+       38,
+       8,
        39
       ]
      },
      {
-      "img": "interiores/alvarito_valla",
-      "col": 25,
-      "fila": 39,
-      "s": [
-       25,
-       39,
-       26,
-       39
-      ]
-     },
-     {
-      "img": "interiores/alvarito_sillas",
-      "col": 8,
-      "fila": 37,
-      "s": [
-       8,
-       37,
-       8,
-       37
-      ]
-     },
-     {
-      "img": "interiores/alvarito_sillas",
-      "col": 22,
-      "fila": 37,
-      "s": [
-       22,
-       37,
-       22,
-       37
-      ]
-     },
-     {
-      "img": "interiores/alvarito_ristra",
+      "img": "exterior/valla_gris",
       "col": 3,
-      "fila": 31,
-      "s": [
-       3,
-       31,
-       4,
-       31
-      ]
-     },
-     {
-      "img": "interiores/alvarito_ristra",
-      "col": 26,
-      "fila": 31,
-      "s": [
-       26,
-       31,
-       27,
-       31
-      ]
-     },
-     {
-      "img": "interiores/alvarito_caja_fuegos",
-      "col": 21,
       "fila": 40,
       "s": [
-       21,
+       3,
        40,
-       22,
+       4,
        40
       ]
      },
      {
-      "img": "exterior/puesto_comida",
+      "img": "exterior/valla_gris",
+      "col": 7,
+      "fila": 40,
+      "s": [
+       7,
+       40,
+       8,
+       40
+      ]
+     },
+     {
+      "img": "exterior/carpa",
+      "col": 21,
+      "fila": 36,
+      "s": [
+       21,
+       35,
+       26,
+       36
+      ]
+     },
+     {
+      "img": "exterior/torre_sonido",
+      "col": 28,
+      "fila": 35,
+      "s": [
+       28,
+       35,
+       29,
+       35
+      ]
+     },
+     {
+      "img": "exterior/falla_infantil",
+      "col": 25,
+      "fila": 40,
+      "s": [
+       25,
+       40,
+       27,
+       40
+      ]
+     },
+     {
+      "img": "exterior/sillas_naranja",
+      "col": 21,
+      "fila": 39,
+      "s": [
+       21,
+       39,
+       22,
+       39
+      ]
+     },
+     {
+      "img": "exterior/cajas_fuegos",
+      "col": 20,
+      "fila": 41,
+      "s": [
+       20,
+       41,
+       22,
+       41
+      ]
+     },
+     {
+      "img": "exterior/puesto_bunyols",
       "col": 13,
       "fila": 21,
       "s": [
        13,
        21,
-       16,
+       15,
        21
       ]
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 3,
-      "fila": 18
+      "img": "exterior/arco_luces",
+      "col": 4,
+      "fila": 32
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 9,
-      "fila": 18
+      "img": "exterior/arco_luces",
+      "col": 23,
+      "fila": 32
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 15,
-      "fila": 18
+      "img": "exterior/guirnalda",
+      "col": 2,
+      "fila": 19
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 21,
-      "fila": 18
+      "img": "exterior/guirnalda",
+      "col": 8,
+      "fila": 19
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 27,
-      "fila": 18,
-      "dx": -6
+      "img": "exterior/guirnalda",
+      "col": 20,
+      "fila": 19
      },
      {
-      "img": "interiores/alvarito_luces",
-      "col": 5,
-      "fila": 29
-     },
-     {
-      "img": "interiores/alvarito_luces",
-      "col": 13,
-      "fila": 29
-     },
-     {
-      "img": "interiores/alvarito_luces",
-      "col": 21,
-      "fila": 29
+      "img": "exterior/guirnalda",
+      "col": 26,
+      "fila": 19
      }
     ],
     "npcs": [
      {
       "id": "falleroMarx",
-      "sprite": "ruta_faller",
+      "sprite": "clase_fallero",
       "retrato": "clase_fallero",
-      "x": 7,
-      "y": 31,
-      "dir": "down",
+      "x": 10,
+      "y": 36,
+      "dir": "left",
       "habla": "falleroMarx"
      },
      {
       "id": "falleraMarx",
-      "sprite": "ruta_fallera",
+      "sprite": "clase_fallera",
       "retrato": "clase_fallera",
-      "x": 23,
-      "y": 33,
+      "x": 24,
+      "y": 38,
       "dir": "left",
       "habla": "falleraMarx"
      },
@@ -952,19 +930,33 @@
       "id": "bunyolera",
       "sprite": "ruta_madre",
       "retrato": "madre",
-      "x": 14,
-      "y": 20,
+      "x": 16,
+      "y": 21,
       "dir": "down",
       "habla": "bunyolera"
      },
      {
       "id": "xiquetPetards",
-      "sprite": "ruta_xiquet",
+      "sprite": "clase_chaval",
       "retrato": "clase_chaval",
-      "x": 19,
+      "x": 20,
       "y": 31,
       "dir": "left",
       "habla": "xiquetPetards"
+     }
+    ],
+    "entrenadores": [
+     {
+      "id": "fallero_marx",
+      "x": 3,
+      "y": 31,
+      "dir": "right"
+     },
+     {
+      "id": "fallera_marx",
+      "x": 28,
+      "y": 31,
+      "dir": "left"
      }
     ],
     "habla": {
@@ -2548,7 +2540,7 @@
    "npcs": [
     {
      "id": "vecinoBeni",
-     "sprite": "ruta_xiquet",
+     "sprite": "clase_chaval",
      "retrato": "clase_chaval",
      "x": 18,
      "y": 17,
@@ -2557,7 +2549,7 @@
     },
     {
      "id": "vecinaBeni",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 4,
      "y": 16,
@@ -4019,7 +4011,7 @@
     },
     {
      "id": "xiquetPetardet",
-     "sprite": "ruta_xiquet",
+     "sprite": "clase_chaval",
      "retrato": "clase_chaval",
      "x": 12,
      "y": 13,
@@ -4029,7 +4021,7 @@
     },
     {
      "id": "xiquetContento",
-     "sprite": "ruta_xiquet",
+     "sprite": "clase_chaval",
      "retrato": "clase_chaval",
      "x": 12,
      "y": 13,
@@ -5373,7 +5365,7 @@
    "npcs": [
     {
      "id": "vecinaPaterna",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 16,
      "y": 17,
@@ -6014,7 +6006,7 @@
    "npcs": [
     {
      "id": "abueloPaterna",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 7,
      "y": 3,
@@ -7087,7 +7079,7 @@
     },
     {
      "id": "iaiaRiba",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 21,
      "y": 7,
@@ -8554,7 +8546,7 @@
    "npcs": [
     {
      "id": "ceramista",
-     "sprite": "ruta_madre",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 5,
      "y": 4,
@@ -8877,7 +8869,7 @@
     },
     {
      "id": "vecinoMislata",
-     "sprite": "ruta_xiquet",
+     "sprite": "clase_chaval",
      "retrato": "clase_chaval",
      "x": 20,
      "y": 17,
@@ -11080,7 +11072,7 @@
     },
     {
      "id": "iaiaParque",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 30,
      "y": 24,
@@ -11968,8 +11960,7 @@
    "npcs": [
     {
      "id": "azafata",
-     "sprite": "ruta_madre",
-     "retrato": "madre",
+     "sprite": "clase_azafata",
      "color": "#3a7ad0",
      "x": 7,
      "y": 3,
@@ -12611,7 +12602,7 @@
     },
     {
      "id": "pescadorLago",
-     "sprite": "ruta_pescador_veterano",
+     "sprite": "clase_pescador_veterano",
      "retrato": "clase_pescador_veterano",
      "x": 25,
      "y": 12,
@@ -13182,7 +13173,7 @@
     },
     {
      "id": "socorristaSaler",
-     "sprite": "ruta_socorrista",
+     "sprite": "clase_socorrista",
      "retrato": "clase_socorrista",
      "x": 28,
      "y": 25,
@@ -13191,7 +13182,7 @@
     },
     {
      "id": "pescadorSaler",
-     "sprite": "ruta_pescador",
+     "sprite": "clase_pescador",
      "retrato": "clase_pescador",
      "x": 30,
      "y": 27,
@@ -13759,7 +13750,7 @@
    "npcs": [
     {
      "id": "iaiaSaler",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 7,
      "y": 3,
@@ -13933,7 +13924,7 @@
     },
     {
      "id": "pescadorCana",
-     "sprite": "ruta_pescador_veterano",
+     "sprite": "clase_pescador_veterano",
      "retrato": "clase_pescador_veterano",
      "x": 5,
      "y": 20,
@@ -14101,8 +14092,7 @@
    "npcs": [
     {
      "id": "taquillera",
-     "sprite": "ruta_madre",
-     "retrato": "madre",
+     "sprite": "clase_azafata",
      "color": "#3a7ad0",
      "x": 7,
      "y": 3,
@@ -14361,7 +14351,7 @@
    "npcs": [
     {
      "id": "turistaGuiri",
-     "sprite": "ruta_turista",
+     "sprite": "clase_turista",
      "retrato": "clase_turista",
      "x": 9,
      "y": 12,
@@ -14520,7 +14510,7 @@
      ]
     },
     {
-     "img": "exterior/banco",
+     "img": "exterior/banco_parque",
      "col": 16,
      "fila": 9,
      "s": [
@@ -14531,7 +14521,7 @@
      ]
     },
     {
-     "img": "exterior/banco",
+     "img": "exterior/banco_parque",
      "col": 49,
      "fila": 9,
      "s": [
@@ -14551,6 +14541,34 @@
       24,
       9
      ]
+    },
+    {
+     "img": "exterior/fuente",
+     "col": 4,
+     "fila": 4,
+     "s": [
+      4,
+      3,
+      6,
+      4
+     ]
+    },
+    {
+     "img": "exterior/glorieta",
+     "col": 30,
+     "fila": 4,
+     "s": [
+      30,
+      3,
+      33,
+      4
+     ]
+    },
+    {
+     "img": "exterior/pista_running",
+     "col": 28,
+     "fila": 10,
+     "suelo": true
     },
     {
      "img": "exterior/valla_metal",
@@ -14797,13 +14815,13 @@
     },
     {
      "id": "musico_r8a",
-     "x": 24,
+     "x": 26,
      "y": 5,
      "dir": "down"
     },
     {
      "id": "musico_r8b",
-     "x": 39,
+     "x": 41,
      "y": 5,
      "dir": "down"
     },
@@ -14875,13 +14893,13 @@
    ],
    "objetos": [
     {
-     "img": "exterior/casa_blanca",
-     "col": 12,
+     "img": "exterior/horchateria",
+     "col": 13,
      "fila": 8,
      "s": [
-      12,
+      13,
       5,
-      16,
+      17,
       8
      ]
     },
@@ -14943,12 +14961,12 @@
     },
     {
      "img": "exterior/cartel",
-     "col": 16,
+     "col": 12,
      "fila": 8,
      "s": [
-      16,
+      12,
       8,
-      17,
+      13,
       8
      ],
      "id": "cartelHorchateria"
@@ -15009,7 +15027,7 @@
    ],
    "carteles": [
     {
-     "x": 16,
+     "x": 12,
      "y": 8,
      "texto": "cartelHorchateria"
     },
@@ -15022,7 +15040,7 @@
    "npcs": [
     {
      "id": "labradoraAlboraya",
-     "sprite": "ruta_labradora",
+     "sprite": "clase_labradora",
      "retrato": "clase_labradora",
      "x": 12,
      "y": 17,
@@ -15031,7 +15049,7 @@
     },
     {
      "id": "vecinoAlboraya",
-     "sprite": "ruta_llaurador",
+     "sprite": "clase_labrador",
      "retrato": "clase_labrador",
      "x": 20,
      "y": 12,
@@ -15183,7 +15201,7 @@
     },
     {
      "id": "clienteHorchata",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 2,
      "y": 5,
@@ -15536,7 +15554,7 @@
    "npcs": [
     {
      "id": "vecinoBenimaclet",
-     "sprite": "ruta_estudiant",
+     "sprite": "clase_estudiante",
      "retrato": "clase_estudiante",
      "x": 11,
      "y": 23,
@@ -15545,7 +15563,7 @@
     },
     {
      "id": "musicoBenimaclet",
-     "sprite": "ruta_musico",
+     "sprite": "clase_musico",
      "retrato": "clase_musico",
      "x": 24,
      "y": 23,
@@ -15554,7 +15572,7 @@
     },
     {
      "id": "iaiaBenimaclet",
-     "sprite": "ruta_iaia",
+     "sprite": "clase_abuela",
      "retrato": "clase_abuela",
      "x": 32,
      "y": 12,
@@ -16442,7 +16460,7 @@
     },
     {
      "id": "porteroVilla",
-     "sprite": "ruta_dj",
+     "sprite": "clase_dj",
      "retrato": "clase_dj",
      "x": 10,
      "y": 23,
@@ -16626,7 +16644,7 @@
    "npcs": [
     {
      "id": "labradorMeliana",
-     "sprite": "ruta_llaurador",
+     "sprite": "clase_labrador",
      "retrato": "clase_labrador",
      "x": 24,
      "y": 8,
@@ -16635,7 +16653,7 @@
     },
     {
      "id": "apicultora",
-     "sprite": "ruta_labradora",
+     "sprite": "clase_labradora",
      "retrato": "clase_labradora",
      "x": 10,
      "y": 11,
@@ -16821,7 +16839,7 @@
    "npcs": [
     {
      "id": "novio",
-     "sprite": "ruta_faller",
+     "sprite": "clase_fallero",
      "retrato": "clase_fallero",
      "x": 6,
      "y": 3,
@@ -16830,7 +16848,7 @@
     },
     {
      "id": "novia",
-     "sprite": "ruta_fallera",
+     "sprite": "clase_fallera",
      "retrato": "clase_fallera",
      "x": 8,
      "y": 3,
@@ -17370,7 +17388,7 @@
     },
     {
      "id": "petardero",
-     "sprite": "ruta_faller",
+     "sprite": "clase_fallero",
      "retrato": "clase_fallero",
      "x": 10,
      "y": 32,
@@ -17418,16 +17436,38 @@
   "cameo_sara",
   "campeon_alex",
   "cis",
+  "clase_abuela",
+  "clase_azafata",
+  "clase_benjamin_defensa",
+  "clase_benjamin_delantero",
+  "clase_benjamin_portero",
   "clase_camarero",
+  "clase_chaval",
+  "clase_dj",
   "clase_estudiante",
   "clase_estudiante_dormido",
   "clase_estudiante_pijama",
   "clase_fallera",
+  "clase_fallera_mayor",
   "clase_fallero",
+  "clase_fallero_directiva",
+  "clase_futbolista",
   "clase_labrador",
+  "clase_labradora",
+  "clase_madre_parque",
   "clase_musico",
+  "clase_padre_carrito",
+  "clase_pescador",
+  "clase_pescador_bota",
+  "clase_pescador_veterano",
+  "clase_pescadora",
+  "clase_rapero",
+  "clase_recluta_reformado",
   "clase_recluta_visto",
   "clase_runner",
+  "clase_runner_medalla",
+  "clase_socorrista",
+  "clase_turista",
   "estanquero",
   "fredy",
   "lider_alvarito",
