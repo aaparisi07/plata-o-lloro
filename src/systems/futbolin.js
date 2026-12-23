@@ -46,7 +46,7 @@ export function newGame(fb, teams, playerRole = 'fwd', rng = Math.random) {
     ball: { x: 0, y: 0, vx: 0, vy: 0 },
     pause: 0, // ms parados (antes de un saque)
     last: null, // { team, rol } último en tocarla
-    stuck: { x: 0, y: 0, t: 0 },
+    rastro: [], // por dónde ha pasado la pelota en los últimos atascoMs
     ai: [aiState(), aiState()],
   };
   serve(g, rng() < 0.5 ? 0 : 1);
@@ -61,7 +61,7 @@ export function serve(g, to) {
   g.ball = { x: M.w / 2, y: M.h / 2 + (g.rng() - 0.5) * 20, vx: dir * F.saque * Math.cos(a), vy: F.saque * Math.sin(a) };
   g.pause = F.pausaSaqueMs;
   g.last = null;
-  g.stuck = { x: g.ball.x, y: g.ball.y, t: 0 };
+  g.rastro = [];
 }
 
 export const kicking = (g, team) => g.t - g.kickT[team] < g.fb.golpe.duracionMs;
@@ -85,9 +85,13 @@ export function step(g, dt) {
   const sub = Math.max(1, Math.ceil((Math.hypot(g.ball.vx, g.ball.vy) * dt / 1000) / F.subpasoPx));
   for (let i = 0; i < sub && !g.over && g.pause <= 0; i++) substep(g, dt / sub / 1000, ev);
   // atasco: si la pelota no sale de un cuadradito en un rato, saque desde el centro
-  const s = g.stuck, b = g.ball;
-  if (Math.abs(b.x - s.x) > F.atascoPx || Math.abs(b.y - s.y) > F.atascoPx) g.stuck = { x: b.x, y: b.y, t: 0 };
-  else if ((s.t += dt) > F.atascoMs) { serve(g, b.x < g.fb.mesa.w / 2 ? 0 : 1); ev.push({ tipo: 'saque', atasco: true }); }
+  const b = g.ball, R = g.rastro;
+  if (g.pause > 0) return ev;
+  R.push({ t: g.t, x: b.x, y: b.y });
+  if (g.t - R[0].t < F.atascoMs) return ev;
+  while (g.t - R[1].t >= F.atascoMs) R.shift();
+  const ancho = (k) => Math.max(...R.map((p) => p[k])) - Math.min(...R.map((p) => p[k]));
+  if (ancho('x') < F.atascoPx && ancho('y') < F.atascoPx) { serve(g, b.x < g.fb.mesa.w / 2 ? 0 : 1); ev.push({ tipo: 'saque', atasco: true }); }
   return ev;
 }
 

@@ -36,7 +36,7 @@
     "radio": 4
   },
   "fisica": {
-    "_info": "velocidades en px/s; rozamiento por segundo (exponencial); azarRebote = px/s de ruido en vertical en cada rebote; atasco: si la pelota no sale de un cuadrado de atascoPx en atascoMs, saque desde el centro",
+    "_info": "velocidades en px/s; rozamiento por segundo (exponencial); azarRebote = px/s de ruido en vertical en cada rebote; atasco: si en atascoMs la pelota no sale de un cuadrado de atascoPx (aunque tiemble rebotando contra un muñeco), saque desde el centro",
     "vMin": 45,
     "vxMin": 28,
     "vMax": 420,
@@ -47,8 +47,8 @@
     "saque": 90,
     "saqueAngulo": 35,
     "pausaSaqueMs": 900,
-    "atascoPx": 18,
-    "atascoMs": 3500,
+    "atascoPx": 45,
+    "atascoMs": 2000,
     "subpasoPx": 2
   },
   "golpe": {
