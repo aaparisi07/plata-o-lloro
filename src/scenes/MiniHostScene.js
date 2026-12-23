@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
+import { albumComplete } from '../systems/album.js';
 import { fmt } from '../systems/battle.js';
 import { state, resetState, startAs } from '../systems/state.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
@@ -11,7 +12,7 @@ import { LAUNCHERS, recordText } from './MinisScene.js';
 
 // Lleva un minijuego suelto del modo MINIJUEGOS (docs/fase5.md, sección 5): elegir jugadores, jugar,
 // guardar el récord y enseñar el resultado. init({ game }) para empezar o init({ game, result }) al acabar.
-// result = { lines: [textos], value, kind: 'max' | 'min' | 'count' | 'kart', win }
+// result = { lines: [textos], value, kind: 'max' | 'min' | 'count' | 'carrera', win }
 export default class MiniHostScene extends Phaser.Scene {
   constructor() { super('MiniHost'); }
 
@@ -30,9 +31,9 @@ export default class MiniHostScene extends Phaser.Scene {
 
   // ---------- elegir ----------
 
-  pick(title, exclude = [], multi = null) {
+  pick(title, exclude = [], multi = null, extra = []) {
     return new Promise((resolve, reject) => {
-      this.scene.launch('Pick', { title, exclude, multi, onDone: resolve, onBack: () => reject(new Error('back')) });
+      this.scene.launch('Pick', { title, exclude, multi, extra, onDone: resolve, onBack: () => reject(new Error('back')) });
       this.scene.bringToTop('Pick');
     });
   }
@@ -52,6 +53,17 @@ export default class MiniHostScene extends Phaser.Scene {
     const T = data.modos.minis;
     const g = this.game_;
     if (g === 'i20') { this.finish(await this.play('I20', {})); return; }
+    if (g === 'carrera') {
+      const X = data.carrera.textos;
+      const extra = albumComplete() ? ['marz'] : [];
+      let me = await this.pick(X.eligeCoche, [], null, extra);
+      while (!data.carrera.coches[me]) { // Javi no contesta
+        await this.ask([['', X.javiNo]]);
+        me = await this.pick(X.eligeCoche, [me], null, extra);
+      }
+      this.finish(await this.play('Carrera', { me }));
+      return;
+    }
     const me = await this.pick(T.elige);
     if (g === 'truc') {
       const partner = await this.pick(T.eligeCompa, [me]);
@@ -79,7 +91,6 @@ export default class MiniHostScene extends Phaser.Scene {
       return;
     }
     if (g === 'paella' || g === 'bus') { this.mapGame(g, me); return; }
-    if (g === 'kart') { this.finish(await this.play('Kart', { me })); return; }
     if (g === 'maraton') { this.finish(await this.play('Maraton', { me })); return; }
     if (g === 'pasapalabra') { this.finish(await this.play('Pasapalabra', { me })); }
   }
@@ -118,10 +129,10 @@ export default class MiniHostScene extends Phaser.Scene {
     const g = this.def();
     let nuevo = false;
     if (r.kind === 'count') nuevo = save.record(g.id, r.value, 'count');
-    else if (r.kind === 'kart') {
-      const old = save.records.kart || {};
+    else if (r.kind === 'carrera') {
+      const old = save.records.carrera || {};
       nuevo = old.time == null || r.time < old.time || r.pos < old.pos;
-      save.set('kart', { time: Math.min(r.time, old.time ?? Infinity), pos: Math.min(r.pos, old.pos ?? Infinity) });
+      save.set('carrera', { time: Math.min(r.time, old.time ?? Infinity), pos: Math.min(r.pos, old.pos ?? Infinity) });
     } else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
     addBox(this, 8, 20, W - 16, H - 60);
     addText(this, W / 2, 32, g.name.toUpperCase(), COLORS.acc, 16).setOrigin(0.5, 0);
@@ -144,6 +155,6 @@ export default class MiniHostScene extends Phaser.Scene {
 }
 
 // los minijuegos del menú arrancan aquí
-['truc', 'futbolin', 'rondas', 'paella', 'bus', 'kart', 'i20', 'maraton', 'pasapalabra'].forEach((id) => {
+['truc', 'futbolin', 'rondas', 'paella', 'bus', 'carrera', 'i20', 'maraton', 'pasapalabra'].forEach((id) => {
   LAUNCHERS[id] = (scene) => scene.scene.start('MiniHost', { game: id });
 });

@@ -11,9 +11,10 @@ import { standFrame } from './BootScene.js';
 export default class PickScene extends Phaser.Scene {
   constructor() { super('Pick'); }
 
-  init({ title, exclude, multi, onDone, onBack }) {
+  init({ title, exclude, extra, multi, onDone, onBack }) {
     this.title = title;
     this.exclude = exclude || [];
+    this.extra = extra || []; // los que no salen siempre (Marz en el Gran Premi)
     this.multi = multi || null;
     this.onDone = onDone;
     this.onBack = onBack;
@@ -22,7 +23,7 @@ export default class PickScene extends Phaser.Scene {
 
   create() {
     const T = data.modos.minis;
-    this.order = data.characters.order;
+    this.order = [...data.characters.order, ...this.extra];
     this.add.rectangle(0, 0, W, H, 0x22173f).setOrigin(0);
     this.head = addText(this, 12, 6, this.title, COLORS.acc);
     const n = this.order.length + (this.multi ? 1 : 0);
