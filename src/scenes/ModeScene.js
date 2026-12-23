@@ -3,19 +3,26 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
 // Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE o MINIJUEGOS.
 export default class ModeScene extends Phaser.Scene {
   constructor() { super('Mode'); }
 
+  preload() { loadMini(this, 'menu'); }
+
   create() {
     const T = data.modos.modo;
-    this.cameras.main.setBackgroundColor('#1a1230');
+    hiRes(this);
+    // la calle de noche, pegada abajo; hacia arriba sigue el mismo cielo
+    this.cameras.main.setBackgroundColor('#2e0f3c');
+    const bg = pic(this, W / 2, H, 'menu_fondo_2x').setOrigin(0.5, 1);
+    bg.setScale(Math.max(W / bg.width, (H * 0.68) / bg.height));
     addText(this, W / 2, 18, T.titulo, COLORS.acc, 8).setOrigin(0.5, 0);
     const opts = [[T.noche, T.nocheDesc], [T.minis, T.minisDesc]];
     const bh = 54, gap = 14;
-    const top = Math.round((H - (bh * 2 + gap)) / 2);
+    const top = Math.round((H - (bh * 2 + gap)) * (H >= 320 ? 0.34 : 0.5));
     this.sel = this.registry.get('modeSel') || 0;
     this.items = opts.map(([name, desc], i) => {
       const y = top + i * (bh + gap);
@@ -26,9 +33,9 @@ export default class ModeScene extends Phaser.Scene {
     });
     // los 10 en fila abajo, para decorar
     data.characters.order.forEach((id, i) => {
-      this.add.sprite(22 + i * 30, top + 2 * (bh + gap) + 36, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1).setAlpha(0.6);
+      this.add.sprite(22 + i * 30, H - 22, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1);
     });
-    addText(this, W / 2, H - 14, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    addText(this, W / 2, H - 14, T.ayuda, COLORS.ink).setBackgroundColor('#14101ecc').setPadding(4, 2, 4, 2).setOrigin(0.5, 0);
     this.refresh();
   }
 

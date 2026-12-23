@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS, FONT } from '../systems/dialog.js';
+import { fitTo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 import { makeRosco, nextPending, isRight } from '../systems/pasapalabra.js';
 
@@ -16,7 +17,7 @@ import { makeRosco, nextPending, isRight } from '../systems/pasapalabra.js';
 
 const TOTAL = 150; // segundos
 const REVEAL = 1.5; // segundos con el reloj parado enseñando la buena tras un fallo
-const COL = { pendiente: 0x3d6fd6, acierto: 0x3a9b3a, fallo: 0xd93b3b };
+const BURBUJA = { pendiente: 'azul', acierto: 'verde', fallo: 'roja' };
 
 export default class PasapalabraScene extends Phaser.Scene {
   constructor() { super('Pasapalabra'); }
@@ -26,7 +27,10 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.onEnd = onEnd;
   }
 
+  preload() { loadMini(this, 'pasapalabra'); }
+
   create() {
+    hiRes(this);
     this.T = data.minijuegos.pasapalabra;
     this.rosco = makeRosco(data.pasapalabra);
     this.cur = 0;
@@ -35,21 +39,30 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.phase = 'intro'; // intro | play | reveal | end
     this.cameras.main.setBackgroundColor('#1a1230');
     this.layout();
-    this.g = this.add.graphics();
+    this.buildStudio();
+    this.g = this.add.graphics().setDepth(3);
     this.fx = this.add.graphics().setDepth(50);
     // las letras del rosco
     this.letters = this.rosco.map((q, i) => {
       const a = -Math.PI / 2 + (i / this.rosco.length) * Math.PI * 2;
       const x = Math.round(this.cx + Math.cos(a) * this.R), y = Math.round(this.cy + Math.sin(a) * this.R);
+      const b = pic(this, x, y, 'pasapalabra/burbuja_azul').setDepth(4);
       const t = addText(this, x, y + 1, q.letra, '#ffffff').setOrigin(0.5).setDepth(5);
-      return { x, y, t };
+      return { x, y, t, b };
     });
     // el centro: quien concursa, el tiempo, aciertos y fallos
-    this.add.sprite(this.cx, this.cy - 10, `${this.me}_mapa`, standFrame('down')).setOrigin(0.5, 1).setDepth(5);
-    addText(this, this.cx, this.cy - 8, charName(this.me), COLORS.soft).setOrigin(0.5, 0).setDepth(5);
-    this.clock = addText(this, this.cx, this.cy + 4, '', COLORS.acc, 16).setOrigin(0.5, 0).setDepth(5);
-    this.okT = addText(this, this.cx - 6, this.cy + 24, '', '#5ad45a').setOrigin(1, 0).setDepth(5);
-    this.koT = addText(this, this.cx + 6, this.cy + 24, '', '#ff6b6b').setOrigin(0, 0).setDepth(5);
+    const up = this.rich ? 34 : 10;
+    this.add.sprite(this.cx, this.cy - up + (this.rich ? 4 : 0), `${this.me}_mapa`, standFrame('down')).setOrigin(0.5, 1).setScale(this.rich ? 1.6 : 1).setDepth(5);
+    if (this.rich) {
+      pic(this, this.cx, this.cy - 4, 'pasapalabra/atril', 1).setOrigin(0.5, 1).setDepth(5);
+      fitTo(pic(this, this.cx - 24, this.cy + 26, 'pasapalabra/reloj'), 26, 26).setDepth(5);
+    }
+    this.oy = this.rich ? 14 : 0; // lo que baja el resto con el atril
+    addText(this, this.cx, this.cy - (this.rich ? 0 : 8), charName(this.me), COLORS.soft).setOrigin(0.5, 0).setDepth(5);
+    this.clock = addText(this, this.cx + (this.rich ? 16 : 0), this.cy + 4 + this.oy, '', COLORS.acc, 16).setOrigin(0.5, 0).setDepth(5);
+    this.okT = addText(this, this.cx - 6, this.cy + 24 + this.oy * 1.6, '', '#5ad45a').setOrigin(1, 0).setDepth(5);
+    this.koT = addText(this, this.cx + 6, this.cy + 24 + this.oy * 1.6, '', '#ff6b6b').setOrigin(0, 0).setDepth(5);
+    if (!this.rich) this.oy = 0;
     // la pregunta
     this.kind = addText(this, W / 2, this.qY, '', COLORS.acc).setOrigin(0.5, 0);
     this.clue = addText(this, W / 2, this.qY + 11, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 16, true);
@@ -60,6 +73,8 @@ export default class PasapalabraScene extends Phaser.Scene {
       { id: 'responder', x: 6, w: W / 2 - 9, color: 0x3a9b3a },
       { id: 'pasapalabra', x: W / 2 + 3, w: W / 2 - 9, color: 0x3d6fd6 },
     ].map((b) => ({ ...b, y: this.btnY, h: 22, label: addText(this, b.x + (W / 2 - 9) / 2, this.btnY + 7, this.T[b.id], '#ffffff').setOrigin(0.5, 0).setDepth(6) }));
+    // el pulsador, en el botón de responder
+    this.push = fitTo(pic(this, 20, this.btnY + 10, 'pasapalabra/pulsador'), 22, 16).setDepth(6);
     this.onTap = (e) => this.tap(e);
     this.game.canvas.addEventListener('pointerdown', this.onTap);
     this.events.once('shutdown', () => this.cleanup());
@@ -72,6 +87,19 @@ export default class PasapalabraScene extends Phaser.Scene {
     ];
     this.showQuestion();
     this.draw();
+  }
+
+  // el plató: el círculo de la pantalla queda dentro del rosco, apagado para que se lea lo de encima
+  buildStudio() {
+    const G = this.G = data.graficos.pasapalabra;
+    const [px, py, pr] = G.pantalla;
+    const s = Math.max(1, (this.R - 13) / pr);
+    pic(this, this.cx - px * s, this.cy - py * s, 'pasapalabra/estudio', s).setOrigin(0, 0);
+    this.add.circle(this.cx, this.cy, pr * s + 4, 0x16245c, 0.93);
+    this.add.circle(this.cx, this.cy - pr * s * 0.25, pr * s * 0.62, 0x2a4aa8, 0.35);
+    this.rich = this.R >= G.radioRico; // sitio de sobra en el centro (móvil): atril y reloj
+    const y = this.qY - 14;
+    this.add.rectangle(0, y, W, H - y, 0x14101e, 0.88).setOrigin(0);
   }
 
   // dónde va cada cosa según el alto de la pantalla (el 70% de arriba en el móvil)
@@ -289,23 +317,23 @@ export default class PasapalabraScene extends Phaser.Scene {
   draw() {
     const g = this.g.clear();
     // el rosco
-    g.lineStyle(2, 0x2a1f4a).strokeCircle(this.cx, this.cy, this.R);
     const blink = this.phase === 'play' || this.phase === 'reveal' ? Math.floor(this.time.now / 300) % 2 : 0;
     this.rosco.forEach((q, i) => {
-      const { x, y } = this.letters[i];
+      const { x, y, b, t } = this.letters[i];
       const on = i === this.cur && this.phase !== 'end' && this.phase !== 'intro';
-      const r = on ? 11 : 9;
-      if (on) g.fillStyle(blink ? 0xffcf3f : 0xfff1a8).fillCircle(x, y, r + 2);
-      g.fillStyle(0x14101e).fillCircle(x, y, r + 1);
-      g.fillStyle(COL[q.estado]).fillCircle(x, y, r);
-      g.fillStyle(0xffffff, 0.25).fillCircle(x - 3, y - 3, 2);
+      const size = on ? this.G.burbujaActual : this.G.burbuja;
+      const key = mk(`pasapalabra/burbuja_${on ? 'amarilla' : BURBUJA[q.estado]}`);
+      if (b.texture.key !== key) b.setTexture(key);
+      fitTo(b, size, size).setDepth(on ? 4.5 : 4);
+      t.setColor(on ? '#14101e' : '#ffffff').setShadow(1, 1, on ? '#ffffff00' : '#000000', 0);
+      if (on && blink) g.fillStyle(0xfff1a8, 0.9).fillCircle(x, y, size / 2 + 2);
     });
     // el centro
     const ok = this.rosco.filter((q) => q.estado === 'acierto').length;
     const ko = this.rosco.filter((q) => q.estado === 'fallo').length;
     this.clock.setText(String(Math.ceil(this.left))).setColor(this.left <= 15 ? '#ff6b6b' : COLORS.acc);
-    g.fillStyle(0x3a9b3a).fillCircle(this.cx - 31, this.cy + 28, 4);
-    g.fillStyle(0xd93b3b).fillCircle(this.cx + 31, this.cy + 28, 4);
+    g.fillStyle(0x3a9b3a).fillCircle(this.cx - 31, this.cy + 28 + this.oy * 1.6, 4);
+    g.fillStyle(0xd93b3b).fillCircle(this.cx + 31, this.cy + 28 + this.oy * 1.6, 4);
     this.okT.setText(fmt(this.T.aciertosC, { n: ok }));
     this.koT.setText(fmt(this.T.fallosC, { n: ko }));
     // la caja (detrás del <input>) y los botones
@@ -317,5 +345,6 @@ export default class PasapalabraScene extends Phaser.Scene {
       g.fillStyle(0xffffff, 0.18).fillRect(b.x + 3, b.y + 2, b.w - 6, 3);
       b.label.setVisible(this.phase !== 'end');
     });
+    this.push.setVisible(this.phase !== 'end');
   }
 }

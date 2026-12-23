@@ -5,6 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { state, resetState, missionList } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
+import { hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { clearToasts } from '../systems/chat.js';
 
 // Los finales (docs/fase3.md, sección 3): PLATA si ganas Las Rondas, LLORO si gana otro
@@ -12,7 +13,10 @@ import { clearToasts } from '../systems/chat.js';
 export default class EndScene extends Phaser.Scene {
   constructor() { super('End'); }
 
+  preload() { loadMini(this, 'final'); }
+
   create() {
+    hiRes(this);
     this.t0 = this.time.now;
     clearToasts();
     const M = data.missions.main, F = M.final;
@@ -20,11 +24,19 @@ export default class EndScene extends Phaser.Scene {
     const ending = F.endings[key];
     const vars = { bar: state.final?.name || '', winner: state.winner ? charName(state.winner) : '' };
     this.cameras.main.setBackgroundColor(key === 'plata' ? '#1a2a1a' : '#1a1230');
-    addText(this, W / 2, 10, ending.title, key === 'plata' ? '#ffd84a' : key === 'lloro' ? '#7fb2ff' : COLORS.soft, 16).setOrigin(0.5, 0);
-    addText(this, 12, 32, fmt(ending.text, vars)).setWordWrapWidth(W - 24, true).setLineSpacing(3);
+    // el grupo brindando en la terraza (o la calle vacía si te vas solo). Con pantalla alta, el dibujo entero
+    // arriba y el texto debajo; con pantalla baja, de fondo y oscurecido
+    const tall = H >= 340;
+    const art = pic(this, W / 2, 0, key === 'solo' ? 'menu_fondo_2x' : 'final_noche_2x').setOrigin(0.5, 0);
+    art.setScale(Math.max(W / art.width, tall ? 0 : H / art.height));
+    const artH = tall ? art.displayHeight : 0;
+    if (!tall) this.add.rectangle(0, 0, W, H, 0x14101e, 0.72).setOrigin(0);
+    else this.add.rectangle(0, 0, W, 30, 0x14101e, 0.6).setOrigin(0);
+    addText(this, W / 2, 8, ending.title, key === 'plata' ? '#ffd84a' : key === 'lloro' ? '#7fb2ff' : COLORS.soft, 16).setOrigin(0.5, 0);
+    const story = addText(this, 12, tall ? artH + 6 : 32, fmt(ending.text, vars)).setWordWrapWidth(W - 24, true).setLineSpacing(3);
 
-    // el grupo: el que gana, saltando. Con pantalla alta, todo un poco más abajo
-    const oy = Math.max(0, Math.floor((H - 180) / 3));
+    // el grupo: el que gana, saltando, delante de la mesa
+    const oy = tall ? artH - 98 : Math.max(0, Math.floor((H - 180) / 3));
     const team = [state.me, ...state.rec];
     const gap = Math.min(30, (W - 40) / team.length);
     const x0 = W / 2 - ((team.length - 1) * gap) / 2;
@@ -33,11 +45,12 @@ export default class EndScene extends Phaser.Scene {
       if (id === state.winner) this.tweens.add({ targets: s, y: 90 + oy, yoyo: true, repeat: -1, duration: 260 });
     });
 
-    addText(this, 12, 102 + oy, fmt(F.endCount, { n: state.rec.length, total: missionList().length }), COLORS.soft);
+    const y0 = tall ? story.y + story.height + 5 : 102 + oy;
+    addText(this, 12, y0, fmt(F.endCount, { n: state.rec.length, total: missionList().length }), COLORS.soft);
 
     // lo que se dice en el grupo al acabar
     const msgs = state.chat.slice(state.endChatFrom).slice(-6);
-    let y = 116 + oy;
+    let y = y0 + 14;
     if (msgs.length) {
       addText(this, 12, y, F.endChat, '#25d366');
       y += 11;
