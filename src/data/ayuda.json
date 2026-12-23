@@ -21,7 +21,7 @@
     { "titulo": "CADA UNO CON SUS MANÍAS", "dibujo": "manias",
       "texto": "En el truc y Las Rondas tienes que cumplir la manía de tu personaje. Por eso hay botones en gris (no te dejan) y otros que ponen OBLIGADO (te toca sí o sí)." },
     { "titulo": "EL RELOJ CORRE", "dibujo": "reloj",
-      "texto": "Pasan {min} minutos cada {pasos} pasos, y más con cada pique o minijuego. A las 22:00 llegan Gregor, Cis y Félix. A Javi se le ve sobre las 23:30." },
+      "texto": "Andar no gasta tiempo. La hora pasa cuando hablas con alguien ({hablar} min), en cada pique ({pique} min) y en los minijuegos. A las 22:00 llegan Gregor, Cis y Félix. A Javi se le ve sobre las 23:30." },
     { "titulo": "Y A LAS 02:00...", "dibujo": "final",
       "texto": "Se acabó: con los que hayan bajado votáis bar y os jugáis Las Rondas. Si no baja nadie, a casa solo. Con B miras el móvil: ahí están las pistas de quién falta." }
   ]

@@ -27,7 +27,7 @@ export function resetState(mode = 'noche') {
     done: {}, // misiones ganadas
     team: [], // [{ id, hp }]: tú primero y luego los reclutados
     time: parseClock(M.start),
-    steps: 0, // casillas andadas desde el último aviso de reloj
+    hablados: [], // con quién has hablado ya esta noche (la primera charla gasta reloj)
     joseja: { spot: 0, seen: 0 },
     javi: { appeared: false, zone: null, x: null, y: null },
     chat: [], // mensajes del grupo recibidos

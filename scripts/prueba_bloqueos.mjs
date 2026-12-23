@@ -287,6 +287,115 @@ const pruebas = {
       assert.deepEqual(s.minis, {});
     }
   },
+  // 7 ------------------------------------------------------------------
+  async '7 Paellas: Sandra lanza el reto sin hablar antes con Erika, y se ve qué falta'() {
+    await page.evaluate(() => { localStorage.clear(); __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('MiniHost', { game: 'paella' }); });
+    await espera(900);
+    await page.evaluate(() => __game.scene.getScene('MiniHost').mapGame('paella', 'ra'));
+    await hasta(() => __game.scene.isActive('World'));
+    await espera(1200);
+    await cierraDialogos();
+    const hud = () => esc('World', 's => [s.hudClock.text, s.hudGroup.text]');
+    assert.match((await hud()).join(' '), /1\/6.*FALTA/);
+    await esc('World', 's => { __state.zone = "falla"; __state.x = 6; __state.y = 20; __state.dir = "up"; s.scene.restart({}); }');
+    await espera(1500);
+    const frases = ['Es la cosa', 'Mira qué carita', 'Tiene el pelo', 'Deberías hacerle', 'Si un día'];
+    await A(1, 500);
+    for (const f of frases) {
+      for (let i = 0; i < 14 && !await esc('Dialog', 's => s.sys.isActive() && !!s.choices && s.last && s.tw.done'); i++) await A(1, 300);
+      const k = await esc('Dialog', `s => s.choices ? s.choices.findIndex((c) => c.startsWith("${f}")) : -1`);
+      assert(k >= 0, `Sandra no lanza el reto (${f})`);
+      await espera(450);
+      for (let i = 0; i < 4 && await esc('Dialog', 's => s.ci') !== k; i++) await tecla('ArrowDown');
+      await A(1, 400);
+    }
+    await cierraDialogos();
+    assert.equal((await estado()).falla.paella.got.garrofo, true);
+    assert.match((await hud())[0], /2\/6/);
+  },
+  // 8 ------------------------------------------------------------------
+  async '8 Machacar A: no se elige nada en los 0,4 s de después, y el cursor vuelve a ATACAR'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 9 }, ['juan']);
+    await page.evaluate(() => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('Battle', { rivalId: 'gregor', opts: {} }); });
+    await hasta(() => __game.scene.isActive('Battle'));
+    // apunta cuánto pasa entre que sale cada menú y la primera A que hace algo en él
+    const r = await esc('Battle', `s => new Promise((fin) => {
+      s.root = 3; const cambios = []; let antes = s.mode, t = performance.now();
+      const pinta = s.showMenus.bind(s); // el momento justo en que cambia el menú
+      s.showMenus = () => { if (s.mode !== antes) { cambios.push([antes, s.mode, Math.round(performance.now() - t), s.root]); antes = s.mode; t = performance.now(); } pinta(); };
+      const id = setInterval(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', key: 'Enter', bubbles: true }));
+        if (cambios.length >= 7 || s.sys.settings.status !== 5) { clearInterval(id); fin(cambios); }
+      }, 40);
+    })`);
+    const menus = r.filter(([de]) => de !== 'msg');
+    assert(menus.length >= 2, JSON.stringify(r));
+    menus.forEach(([de, a, ms, root]) => { assert(ms >= 395, `${de} -> ${a} a los ${ms} ms`); assert.equal(root, 0, 'el cursor no vuelve a ATACAR'); });
+  },
+  async '8 Final: el resumen no se cierra hasta que se ve entero'() {
+    await noche('ra', { ending: 'plata', winner: 'ra', final: { bar: 'chino_carpa', name: 'Chino Carpa', zone: 'bares' } }, ['juan', 'cis']);
+    await page.evaluate(() => {
+      __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key));
+      __state.endChatFrom = 0; __state.chat = ['juan', 'cis', 'juan', 'cis'].map((from, i) => ({ from, text: `Mensaje ${i}`, t: 1300 }));
+      __game.scene.start('End');
+    });
+    await hasta(() => __game.scene.isActive('End'));
+    await A(18, 90);
+    assert(await activa('End'), 'machacando A se cierra antes de leerlo');
+    await hasta(() => __game.scene.getScene('End').entero, 15000);
+    await A(1, 900);
+    assert(!await activa('End'), 'no se cierra');
+  },
+  // 9 ------------------------------------------------------------------
+  async '9 Reloj: andar no gasta tiempo; hablar, sí'() {
+    await noche('ra', { zone: 'bares', x: 10, y: 11 }, ['juan']);
+    await page.evaluate(() => { const w = __game.scene.getScene('World'); w.checkBanter = () => {}; w.checkEvents = () => {}; w.checkJoseja = () => {}; });
+    for (let v = 0; v < 2; v++) for (const k of ['ArrowRight', 'ArrowLeft']) { await page.keyboard.down(k); await espera(2300); await page.keyboard.up(k); }
+    assert.equal((await estado()).time, 21 * 60, 'andar gasta reloj');
+    await noche('ra', { zone: 'bares', x: 30, y: 9, dir: 'up' }, ['juan']);
+    await A(1, 700); await cierraDialogos();
+    const t = (await estado()).time;
+    assert(t > 21 * 60, 'hablar no gasta reloj');
+    await A(1, 700); await cierraDialogos();
+    assert.equal((await estado()).time, t, 'la segunda charla con el mismo no cuesta');
+  },
+  // 10 -----------------------------------------------------------------
+  async '10 Seguidores: se atraviesan y no roban la A'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 12 }, ['juan', 'cis', 'villa']);
+    await esc('World', 's => { s.checkBanter = () => {}; s.checkEvents = () => {}; }');
+    for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowRight']) {
+      const x = (await estado()).x;
+      await page.keyboard.down(k); await espera(900); await page.keyboard.up(k); await espera(250);
+      const d = Math.abs((await estado()).x - x);
+      assert(d >= 4, `${k}: solo ${d} casillas dándose la vuelta contra la fila`);
+    }
+    // uno del grupo en medio, entre tú y Erika: la A es para Erika
+    await noche('ra', { zone: 'bares', x: 26, y: 10, dir: 'up' }, ['juan']);
+    await esc('World', 's => { __state.trail[0] = { x: 26, y: 9, dir: "up" }; s.interact(); }');
+    await espera(500);
+    assert.equal(await esc('Dialog', 's => s.sys.isActive() ? s.pages[0][0] : null'), 'ERIKA');
+  },
+  // 11 -----------------------------------------------------------------
+  async '11 Las personas ganan a las mesas, a los coches y a los de al lado'() {
+    const casos = [
+      ['chalet', 5, 13, 'left', 'juan'], ['chalet', 4, 14, 'up', null], ['bares', 17, 11, 'up', 'gregor'],
+      ['bares', 27, 9, 'up', 'ERIKA'], ['bares', 26, 9, 'up', 'ERIKA'], ['bares', 39, 9, 'up', 'villa'], ['bares', 40, 9, 'left', 'villa'],
+    ];
+    const mal = [];
+    for (const [zone, x, y, dir, quien] of casos) {
+      if (!quien) continue;
+      await noche('ra', { zone, x, y, dir, time: 22 * 60 + 5 }, []);
+      const r = await esc('World', 's => { let q = null; const e = s.encounter, d = s.dialog; s.encounter = (id) => { q = id; }; s.dialog = (p) => { q = p[0][0]; }; s.interact(); s.encounter = e; s.dialog = d; return q; }');
+      if (r !== quien) mal.push(`${zone} ${x},${y} ${dir}: ${r} y no ${quien}`);
+    }
+    assert.equal(mal.join(' | '), '');
+  },
+  async '11 Chalet: la casa está cerrada y lo dice'() {
+    await noche('ra', { zone: 'chalet', x: 8, y: 8, dir: 'up' }, []);
+    await A(1, 600);
+    assert.match(await esc('Dialog', 's => s.sys.isActive() ? s.pages[0][1] : ""'), /[Pp]ersiana/);
+  },
 };
 
 let mal = 0;

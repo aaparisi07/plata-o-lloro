@@ -26,6 +26,7 @@ export default class BattleScene extends Phaser.Scene {
   init({ rivalId, opts }) {
     this.rivalId = rivalId;
     this.b = createBattle(rivalId, state.team, data, opts || {});
+    this.modoAntes = null;
     this.mode = 'msg'; // msg | root | moves | team | forced | items
     this.itemSel = 0;
     this.root = 0;
@@ -144,6 +145,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   showMenus() {
+    if (this.mode !== this.modoAntes) { this.modoAntes = this.mode; if (this.mode !== 'msg') input.quieta(); }
     const TB = data.texts.battle;
     const m = this.mode;
     this.tw.text.setVisible(m === 'msg');

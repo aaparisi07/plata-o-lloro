@@ -240,7 +240,7 @@ export default class WorldScene extends Phaser.Scene {
     this.sortDepths();
   }
 
-  hudWidth() { return state.final ? 152 : state.mode === 'noche' ? 140 : 124; }
+  hudWidth() { return state.final ? 152 : state.mode === 'noche' || state.mode === 'paella' ? 140 : 124; }
 
   refreshHud() {
     const noche = state.mode === 'noche';
@@ -283,8 +283,10 @@ export default class WorldScene extends Phaser.Scene {
     this.hudPlata.setText('');
     if (state.mode === 'paella') {
       const got = Object.values(state.falla.paella.got).filter(Boolean).length;
-      this.hudClock.setText(T.paellaHud).setColor(COLORS.acc);
-      this.hudGroup.setText(fmt(T.paellaGrupo, { n: got })).setColor(COLORS.ink);
+      // lo que falta: el ingrediente que tienes más cerca (y la flecha lleva a quien lo tiene)
+      const t = this.nearest(this.paellaTargets());
+      this.hudClock.setText(fmt(T.paellaHud, { n: got })).setColor(COLORS.acc);
+      this.hudGroup.setText(t ? t.falta.toUpperCase() : '').setColor(COLORS.ink);
     } else {
       const left = state.busEndsAt ? Math.max(0, Math.ceil((state.busEndsAt - Date.now()) / 1000)) : 180;
       const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
@@ -402,7 +404,13 @@ export default class WorldScene extends Phaser.Scene {
       // la explicación, solo la primera vez que juegas a cada uno
       const vista = save.prefs[`${state.mode}Vista`];
       save.pref(`${state.mode}Vista`, true);
-      if (state.mode === 'paella') { if (!vista) this.dialog(T.paellaIntro); } else {
+      if (state.mode === 'paella') {
+        // se empieza ya con la lista y con la paella de Juan: hablar con cualquiera lanza su reto desde el principio
+        const p = state.falla.paella;
+        if (p.stage === 'none') { p.stage = 'listed'; p.got.paella = true; }
+        this.refreshHud();
+        if (!vista) this.dialog(T.paellaIntro);
+      } else {
         // Gregor solo da la orden de las garrafas y empieza la cuenta atrás de 3 minutos
         const bu = state.falla.bus;
         bu.stage = 'mezcla';
@@ -493,6 +501,7 @@ export default class WorldScene extends Phaser.Scene {
     const v = this.cameras.main.worldView;
     const t = this.busy || this.talk.busy ? null
       : state.mode === 'bus' ? this.nearest(this.busTargets())
+        : state.mode === 'paella' ? this.nearest(this.paellaTargets())
         : state.mode === 'noche' && !state.final && save.prefs.flecha !== false ? this.nearest(this.wanted()) : null;
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
@@ -900,14 +909,12 @@ export default class WorldScene extends Phaser.Scene {
     const [dx, dy] = DELTA[state.dir];
     const fx = state.x + dx, fy = state.y + dy;
     const front = this.npcAt(fx, fy);
+    // solo una cosa que coger (o alguien que aún no ha salido) justo delante va antes que la gente de al lado
     const blocked = this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
-    // sin nadie justo delante, vale el que esté en diagonal por delante o al lado
-    const near = front || blocked ? null : [[fx + dy, fy + dx], [fx - dy, fy - dx], [state.x + dy, state.y + dx], [state.x - dy, state.y - dx]]
-      .map(([x, y]) => this.npcAt(x, y)).find((n) => n && !n.cart);
-    const signHere = this.world.signs.some((s) => data.npcs.signs[s.id] && fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
-    const npc = front || (signHere ? null : near);
+    const npc = front || (blocked ? null : this.someoneNear(fx, fy, dx, dy));
     if (npc) {
       // se gira hacia ti (Joseja no: el carrito se te echaría encima)
+      this.hablado(npc);
       if (!npc.sit && !npc.cart) { npc.dir = OPPOSITE[state.dir]; npc.sprite.setFrame(standFrame(npc.dir)); }
       if (state.final && (npc.minis || (npc.kind === 'rival' && this.isActiveRival(npc.id)))) {
         this.dialog([[npc.kind === 'rival' ? charName(npc.id) : npc.lines[0][0], data.missions.main.final.tooLate]]);
@@ -929,6 +936,30 @@ export default class WorldScene extends Phaser.Scene {
     // nadie delante: hablar con alguien del grupo (misiones de la falla, solo en los minijuegos)
     if (state.mode !== 'noche') this.groupTalk();
     else this.nothing();
+  }
+
+  // la primera charla de la noche con cada uno gasta unos minutos (si es a las 22:00 cuando llega alguien, aparece)
+  hablado(npc) {
+    if (state.mode !== 'noche' || state.final || (state.hablados ||= []).includes(npc.id)) return;
+    state.hablados.push(npc.id);
+    addMinutes(data.balance.hablarMinutos);
+    this.refreshHud();
+    this.porLlegar = true; // al cerrar el diálogo
+  }
+
+  // Sin nadie justo delante: el que está detrás de una mesa, un cartel o uno que te sigue; si no, en diagonal por
+  // delante; si no, al lado. Entre dos parecidos gana el que aún tienes que bajar. Las personas siempre van antes
+  // que las mesas, los bancos y los coches.
+  someoneNear(fx, fy, dx, dy) {
+    const over = this.followerAt(fx, fy) || this.world.signs.some((s) => data.npcs.signs[s.id] && fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
+    const spots = [
+      ...(over ? [[fx + dx, fy + dy, 1]] : []),
+      [fx + dy, fy + dx, 2], [fx - dy, fy - dx, 2],
+      [state.x + dy, state.y + dx, 3], [state.x - dy, state.y - dx, 3],
+    ];
+    return spots.map(([x, y, r]) => ({ n: this.npcAt(x, y), r })).filter(({ n }) => n && !n.cart)
+      .map(({ n, r }) => ({ n, r: r - (n.kind === 'rival' && this.isActiveRival(n.id) ? 1.5 : 0) }))
+      .sort((a, b) => a.r - b.r)[0]?.n || null;
   }
 
   // A sin nada delante: unos puntos suspensivos, para que se vea que el botón va
@@ -1035,17 +1066,8 @@ export default class WorldScene extends Phaser.Scene {
   afterStep() {
     if (this.isGrass(state.x, state.y)) this.tileAnim('hierba_pisada', state.x, state.y, footY(state.y) - 1);
     this.checkBanter();
-    // el reloj: +5 minutos cada 20 casillas
-    const B = data.balance;
-    state.steps++;
-    if (state.steps >= B.stepsPerTick) {
-      state.steps = 0;
-      addMinutes(B.stepMinutes);
-      this.refreshHud();
-      // si a esta hora llega alguien, aparece en el mapa
-      if (this.npcList().map((n) => n.id).join() !== this.visibleKey) this.buildNpcs();
-      this.buildProps();
-    }
+    // andar no gasta reloj: la hora pasa al hablar, en los combates, en los minijuegos, con el bonobús y esperando
+    if (state.mode === 'paella') this.miniHud(); // lo que falta, según lo que tengas más cerca
     const door = this.finalDoor();
     if (door && door.x === state.x && door.y === state.y) { this.enterBar(); return; }
     this.checkJoseja();
@@ -1053,6 +1075,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    if (this.porLlegar && !this.busy) { this.porLlegar = false; this.timePassed(); }
     this.updateCarts();
     this.updateTags();
     this.drawShadows();

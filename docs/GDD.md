@@ -30,7 +30,9 @@ Zonas para más adelante: el Cedro (Club de la Birra; el Friends acabó en la zo
 Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas.
 
 ## Bucle principal: "¿Quién baja?"
-- Reloj en pantalla: empieza el viernes a las 21:00 y avanza con cada amigo que reclutas.
+- Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno (5 min), en los combates (20 min si ganas, 15 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
+- Los que te siguen se atraviesan: ni bloquean ni se quedan con la A. La A es siempre para la persona que tengas delante, antes que para mesas o coches.
+- Todos los minijuegos tienen pausa (B, Esc o el botón de pausa) con Seguir / Salir. En la noche, salir es perder el reto.
 - HUD con el reloj y el contador "Grupo X/10".
 - Los amigos reclutados te siguen en fila por el mapa, como en Pokémon.
 - Cuando ya no queda nadie o a las 02:00, votáis bar en el móvil, vais todos a la puerta y jugáis a Las Rondas (docs/fase3.md, sección 3).

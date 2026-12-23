@@ -40,7 +40,7 @@ export default class ComoScene extends Phaser.Scene {
   show() {
     const pages = this.A.paginas, p = pages[this.i], B = data.balance;
     this.title.setText(p.titulo);
-    this.body.setText(this.body.getWrappedText(fmt(p.texto, { min: B.stepMinutes, pasos: B.stepsPerTick })).join('\n'));
+    this.body.setText(this.body.getWrappedText(fmt(p.texto, { hablar: B.hablarMinutos, pique: B.winMinutes })).join('\n'));
     const textY = this.y0 + this.h - 26 - this.body.height;
     this.body.setY(textY);
     this.count.setText(`${this.i + 1}/${pages.length}`);

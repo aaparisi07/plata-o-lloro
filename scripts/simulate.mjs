@@ -4,7 +4,7 @@
 //      npm run sim -- truc    -> 1000 partidas de truc IA contra IA, con las reglas forced activas
 //      npm run sim -- rondas  -> 1000 partidas de Las Rondas con 3 a 10 jugadores al azar, con las manías activas
 import { readFileSync } from 'node:fs';
-import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets } from '../src/systems/battle.js';
+import { createBattle, playerTurn, foeTurn, forceSwitch, switchTargets, movesOf, moveEff } from '../src/systems/battle.js';
 import { playAI, newGame, options, decide, apply, actor } from '../src/systems/trucEngine.js';
 import { playAI as playRondas } from '../src/systems/rondas.js';
 
@@ -71,11 +71,10 @@ function duels() {
 
 // ---------- noche completa ----------
 // Reproduce las reglas del mapa: disponibilidad por horas, Javi a las 23:30 o con 5, Joseja escondiéndose,
-// el truquet de Cis, +30 min por combate, Paciencia que se arrastra, +30% al reclutar y volver a casa al perder.
+// el truquet de Cis, los minutos de cada charla y cada combate (andar no gasta reloj), Paciencia que se arrastra, +30% al reclutar y volver a casa al perder.
 const M = data.missions.main;
 const clockMin = (s) => { const [h, m] = s.split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; };
 const B = data.balance;
-const walk = () => 3 + Math.floor(Math.random() * 6); // minutos andando hasta el siguiente (≈ 12-35 casillas)
 
 // LA NOCHE con plata y objetos (docs/fase5.md): empiezas con 20 de plata, +10 por combate ganado y lo que saques
 // en los minijuegos del mapa. Antes de cada combate pasas por el estanco y compras "normal": un objeto de combate
@@ -118,16 +117,27 @@ function itemSmart(b) {
 let itemPolicy = itemRandom;
 let shopBuys = 1, miniPlata = 0;
 
-function night(me, policy = randomAction, beforeFight = null, shop = false) {
+// Jugador normal: la mitad de las veces elige el ataque que más duele de los que ya ha probado o se imagina, y la otra
+// mitad, al azar; Respira si va justo. Además de los 9, se para a hablar con 3 personas y echa una de futbolín.
+// Jugador bueno: acierta casi siempre y no se entretiene.
+const smart = (acierto) => (b) => {
+  const me = b.team[b.active];
+  if (me.hp <= 30 && b.breath > 0 && Math.random() < acierto) return 3;
+  if (Math.random() > acierto) return randomAction(b);
+  const mv = movesOf(b, data);
+  return [0, 1, 2].sort((i, j) => (mv[j].dmg || 0) * moveEff(b, mv[j]) - (mv[i].dmg || 0) * moveEff(b, mv[i]))[0];
+};
+
+function night(me, policy = randomAction, beforeFight = null, shop = false, extra = 0) {
   const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
   let rec = 0;
-  let time = clockMin(M.start);
+  let time = clockMin(M.start) + extra; // extra: charlas y minijuegos por el camino
+  const hablado = {};
   const end = clockMin(M.end);
   const fights = [];
   const fromOf = Object.fromEntries(data.npcs.npcs.filter((n) => n.from && data.rivals[n.id]).map((n) => [n.id, clockMin(n.from)]));
-  let josejaSeen = 0;
   const bag = {};
   let plata = P.inicio, spent = 0;
   while (time < end) {
@@ -138,10 +148,9 @@ function night(me, policy = randomAction, beforeFight = null, shop = false) {
     if (javiReady) rival = 'javi';
     else {
       const avail = pending.filter((id) => id !== 'javi' && !(fromOf[id] && time < fromOf[id]));
-      if (!avail.length) { time += walk(); continue; }
+      if (!avail.length) { time += B.esperarMinutos; continue; }
       rival = pick(avail);
-      time += walk();
-      if (rival === 'joseja') while (josejaSeen < 3) { josejaSeen++; time += walk(); }
+      if (!hablado[rival]) { hablado[rival] = true; time += B.hablarMinutos; }
     }
     const opts = {};
     if (shop) {
@@ -170,10 +179,9 @@ function night(me, policy = randomAction, beforeFight = null, shop = false) {
       team.forEach((m) => { m.hp = Math.min(MAX, m.hp + bonus); });
     } else {
       team.forEach((m) => { m.hp = Math.max(m.hp, B.loseRestore); });
-      time += walk(); // vuelta desde casa
     }
   }
-  return { rec, fights, ids: team.map((m) => m.id), spent, plata };
+  return { rec, fights, ids: team.map((m) => m.id), spent, plata, time, todos: rec === missions.length && time <= end };
 }
 
 function nights() {
@@ -205,6 +213,19 @@ function nights() {
   Object.entries(byMe).forEach(([k, [s, n]]) => console.log(`  ${k.padEnd(14)} ${(s / n).toFixed(1)}`));
   console.log(`\nFinales (media ${(recSum / (N * ORDER.length)).toFixed(1)} reclutados):`);
   ENDS.forEach((k) => console.log(`  ${M.final.endings[k].title.padEnd(20)} ${String(Math.round((100 * (ends[k] || 0)) / (N * ORDER.length))).padStart(3)}%`));
+  // el reloj: ¿da tiempo a bajar a los 9 antes de las 02:00?
+  const hhmm = (t) => `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t) % 60).padStart(2, '0')}`;
+  console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
+  const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
+  [['al azar', randomAction, 0], ['jugador normal', smart(0.5), normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
+    let all = 0, n = 0, rec = 0, tAll = 0; const fw = [0, 0];
+    for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
+      const r = night(me, pol, null, false, extra);
+      n++; rec += r.rec; if (r.todos) { all++; tAll += r.time; }
+      r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
+    }
+    console.log(`  ${name.padEnd(15)} ${pct([all, n])} de las noches   (gana ${pct(fw)} de los combates, baja a ${(rec / n).toFixed(1)} de media${all ? `, y si baja a los 9 acaba a las ${hhmm(tAll / all)}` : ''})`);
+  });
   // los de las 23:30 piden tirar del equipo: el mismo combate contra Javi, pero solo con el que sale primero
   const solo = [0, 0];
   for (const me of ORDER) for (let k = 0; k < N / 5; k++) {

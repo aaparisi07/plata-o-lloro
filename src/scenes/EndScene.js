@@ -17,7 +17,7 @@ export default class EndScene extends Phaser.Scene {
 
   create() {
     hiRes(this);
-    this.t0 = this.time.now;
+    const lineas = []; // lo que va saliendo, en orden
     clearToasts();
     const M = data.missions.main, F = M.final;
     const key = state.ending || 'solo';
@@ -46,13 +46,13 @@ export default class EndScene extends Phaser.Scene {
     });
 
     const y0 = tall ? story.y + story.height + 5 : 102 + oy;
-    addText(this, 12, y0, fmt(F.endCount, { n: state.rec.length, total: missionList().length }), COLORS.soft);
+    lineas.push([addText(this, 12, y0, fmt(F.endCount, { n: state.rec.length, total: missionList().length }), COLORS.soft)]);
 
     // lo que se dice en el grupo al acabar
     const msgs = state.chat.slice(state.endChatFrom).slice(-6);
     let y = y0 + 14;
     if (msgs.length) {
-      addText(this, 12, y, F.endChat, '#25d366');
+      const titulo = addText(this, 12, y, F.endChat, '#25d366');
       y += 11;
       msgs.forEach((m) => {
         const t = addText(this, 12, y, `${charName(m.from)}: ${m.text}`).setWordWrapWidth(W - 24, true);
@@ -61,14 +61,22 @@ export default class EndScene extends Phaser.Scene {
         if (fit < 1) { t.destroy(); return; }
         if (rows.length > fit) t.setText(`${rows.slice(0, fit).join('\n').replace(/\s*\S*$/, '')}…`);
         y += fit * 10 + 2;
+        lineas.push(lineas.length === 1 ? [titulo, t] : [t]);
       });
     }
-    this.restart = addText(this, 12, H - 12, M.endRestart, COLORS.soft);
+    this.restart = addText(this, 12, H - 12, M.endRestart, COLORS.soft).setVisible(false);
+    // sale línea a línea, y hasta que no se ve entero (y da tiempo a leer lo último) la A no lo cierra
+    const Fin = data.balance.final;
+    this.entero = false;
+    [story, ...lineas.flat()].forEach((t) => t.setAlpha(0));
+    this.tweens.add({ targets: story, alpha: 1, duration: 200 });
+    lineas.forEach((ts, i) => this.tweens.add({ targets: ts, alpha: 1, duration: 200, delay: Fin.lineaMs * (i + 1) }));
+    this.time.delayedCall(Fin.lineaMs * lineas.length + Fin.leerMs, () => { this.entero = true; });
   }
 
   update(time) {
-    this.restart.setVisible(blink(time, 830, 570));
-    if (input.a && time - this.t0 > 800) {
+    this.restart.setVisible(this.entero && blink(time, 830, 570));
+    if (input.a && this.entero) {
       sfx.confirm();
       resetState();
       this.scene.start('Select');
