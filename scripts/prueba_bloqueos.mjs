@@ -1,5 +1,5 @@
 // Pruebas de los bloqueos de la noche en un iPhone 13 simulado: npm run prueba:bloqueos
-//   solo=5        solo las pruebas cuyo nombre empieza por "5"
+//   solo=5        solo las pruebas cuyo nombre empieza por "5" (r1-r8: rajarse)
 //   url=http://…  contra una versión ya servida (si no, compila la de ahora)
 import assert from 'node:assert/strict';
 import { abrir, cerrar, args } from './navegador.mjs';
@@ -39,7 +39,7 @@ async function noche(me, cambios = {}, rec = []) {
     const g = __game;
     g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key));
     __reset('noche'); __startAs(id);
-    r.forEach((x) => { __state.rec.push(x); __state.team.push({ id: x, hp: 100 }); __state.done[x] = true; });
+    r.forEach((x) => { __state.rec.push(x); __state.team.push({ id: x, hp: 100 }); __state.done[x] = true;  __state.rajarse.tirado[x] = 'no'; }); // que nadie se raje a mitad de otra prueba
     Object.assign(__state, c);
     __state.trail = r.map(() => ({ x: __state.x, y: __state.y, dir: 'down' }));
     g.scene.start('World', {});
@@ -158,6 +158,43 @@ async function anda(pasos, suelto = false) {
   if (abajo) await page.keyboard.up(K[abajo]);
   await espera(350);
 }
+// ---- rajarse: abre el reto de alguien por su tarjeta y lo juega entero ----
+async function abreReto(id, mas = {}) {
+  await escena(`Reto_${id}`, { me: 'alvarito', ...mas });
+  await hasta((x) => __game.scene.getScene(x).fase === 'ficha', 15000, `Reto_${id}`);
+  await espera(450);
+}
+async function retoEntero(id, gana, juega, frase = null) {
+  const k = `Reto_${id}`, ganadas = () => page.evaluate((x) => JSON.parse(localStorage.getItem('plata-o-lloro:v1') || '{}').records?.[x] || 0, `rajarse_${id}`);
+  const antes = await ganadas();
+  await abreReto(id);
+  const h = await page.evaluate(() => __game.scene.getScenes(true)[0].tarjeta.list.find((o) => o.text === __data.rajarse.textos.empezar).y);
+  await toca(160, h); // EMPEZAR
+  await espera(500);
+  await juega();
+  await hasta((x) => __game.scene.getScene(x).fase === 'fin', 12000, k);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Enter'); // machacando la A no se salta el final
+  assert.equal(await activa(k), true, `${id}: el final se salta machacando A`);
+  const r = await esc(k, 's => ({ win: s.win, txt: s.children.list.at(-1).list.filter((o) => o.text).map((o) => o.text.replace(/\\n/g, " ")).join(" | ") })');
+  assert.equal(r.win, gana, `${id}: ${r.txt}`);
+  if (frase) assert(r.txt.includes(frase), r.txt);
+  await espera(800); await A(1, 500);
+  assert.equal(await activa('Rajarse'), true, `${id}: no vuelve a su menú`);
+  assert.equal(await ganadas(), antes + (gana ? 1 : 0), `${id}: el récord`);
+}
+// contesta todas las preguntas tocando los botones: bien, o mal
+const preguntasDe = (id, gana) => async () => {
+  const k = `Reto_${id}`;
+  for (let i = 0; i < 30 && await esc(k, 's => s.fase') === 'juego'; i++) {
+    const p = await esc(k, '(s, g) => { if (s.paso !== "pregunta") return null; const n = s.botones.length, b = s.botones[g ? s.q.ok : (s.q.ok + 1) % n]; return [b.x + b.w / 2, b.y + b.h / 2, s.i, s.bien]; }', gana);
+    if (!p) { await espera(560); await A(1, 60); continue; }
+    await espera(430);
+    await toca(p[0], p[1]);
+    const d = await esc(k, 's => [s.paso, s.bien]');
+    assert.equal(d[0], 'respuesta', `${id}: el toque no contesta`);
+    assert.equal(d[1], p[3] + (gana ? 1 : 0));
+  }
+};
 // ---- dedos de verdad sobre los mandos de la pantalla: 'a', 'b' o la cruceta ('u', 'l', 'ul'...) ----
 async function dedos() {
   const cdp = await page.context().newCDPSession(page);
@@ -827,6 +864,152 @@ const pruebas = {
     assert.deepEqual(no, [], 'sin bloquear');
     assert.deepEqual([r['caja: tecla'], r['caja: toque'], r.touchAction, r.canvas, r.overscroll, r.elige], [false, false, 'none', 'none', 'none', 'text']);
     assert.match(r.meta, /maximum-scale=1.*user-scalable=no.*viewport-fit=cover/);
+  },
+  // ---- rajarse (docs/rajarse.md): tocando la pantalla, como en el móvil ----
+  async 'r1 Rajarse: Ra, Alex, Villa y Cis se ganan acertando con el dedo y se pierden fallando'() { for (const id of ['ra', 'alex', 'villa', 'cis']) for (const gana of [true, false]) await retoEntero(id, gana, preguntasDe(id, gana)); },
+  async 'r2 Rajarse: Juan (la historia) y Félix (con sus tres cosas)'() {
+    for (const gana of [true, false]) {
+      await retoEntero('juan', gana, async () => {
+        const leer = await esc('Reto_juan', 's => [s.paso, s.h_.dichos.every((k) => s.perg.list.some((o) => o.text && o.text.replace(/\\s+/g, " ").toLowerCase().replace(/\\bal /g, "a el ").includes(s.h_.datos[k].toLowerCase())))]');
+        assert.deepEqual(leer, ['lee', true], 'la historia no enseña sus datos');
+        await espera(600); await toca(160, 200); await espera(300);
+        await preguntasDe('juan', gana)();
+      });
+      await retoEntero('felix', gana, async () => {
+        for (let k = 0; k < 3; k++) {
+          await hasta(() => { const s = __game.scene.getScene('Reto_felix'); return s.paso === 'elige'; }, 6000);
+          await espera(250);
+          const p = await esc('Reto_felix', '(s, g) => { const v = (b) => s.J.objetos[b.id].valor, b = s.botones.filter((x) => !s.usados.includes(x.id)).sort((a, c) => (g ? v(c) - v(a) : v(a) - v(c)))[0]; return [b.x + b.w / 2, b.y + b.h / 2]; }', gana);
+          await toca(...p);
+        }
+      });
+    }
+  },
+  async 'r3 Rajarse: la pesca y el bebé, con el dedo'() {
+    await retoEntero('gregor', true, async () => {
+      // pescar de verdad seis peces tocándolos y luego dejar que acabe el tiempo
+      let n = 0;
+      for (let i = 0; i < 120 && n < 5; i++) {
+        const p = await esc('Reto_gregor', 's => { const p = s.S.peces.find((q) => q.puntos > 0 && q.x > 30 && q.x < 290 && s.pezEn(q.x, q.y, 9) === q); return p ? [p.x + p.dir * p.v * 0.04, p.y, s.S.yo] : null; }');
+        if (!p) { await espera(150); continue; }
+        await toca(p[0], p[1]);
+        if (await esc('Reto_gregor', 's => s.S.yo') > p[2]) n++;
+      }
+      assert(n >= 5, `solo ha pescado ${n}`);
+      await esc('Reto_gregor', 's => { s.S.el = s.S.yo - 1; s.S.t = 29.6; }');
+    });
+    await retoEntero('gregor', false, async () => { await esc('Reto_gregor', 's => { s.S.el = s.S.yo = 2; s.S.sigRival = 99; s.S.t = 29.8; }'); }, 'Pa\' empatar no me quedo.');
+    await retoEntero('joseja', true, async () => {
+      for (let i = 0; i < 5; i++) {
+        await hasta(() => !!__game.scene.getScene('Reto_joseja').S.pide, 5000);
+        const p = await esc('Reto_joseja', 's => { const b = s.botones.find((x) => x.k === s.S.pide); return [b.x + b.w / 2, b.y + b.h / 2, s.S.hechos, s.bur.visible, s.S.trampa]; }');
+        await toca(p[0], p[1]);
+        assert.equal(await esc('Reto_joseja', 's => s.S.hechos'), p[2] + 1);
+        assert.equal(p[3], !p[4], 'la burbuja sale si pide algo, y no si es la del osito');
+      }
+      await esc('Reto_joseja', 's => { s.S.t = 34.8; }');
+    });
+    await retoEntero('joseja', false, async () => {
+      for (let i = 0; i < 3; i++) { await hasta(() => !!__game.scene.getScene('Reto_joseja').S?.pide, 5000); const p = await esc('Reto_joseja', 's => { const b = s.botones[5]; return [b.x + b.w / 2, b.y + b.h / 2]; }'); await toca(...p); }
+    });
+  },
+  async 'r4 Rajarse: el Monster, machacando A en la pantalla; sin ritmo se eructa'() {
+    for (const gana of [true, false]) {
+      await retoEntero('alvarito', gana, async () => {
+        const p = await esc('Reto_alvarito', 's => { const r = s.huecos[7]; return [r.x + r.w / 2, r.y + r.h / 2, s.J.latas[7]]; }');
+        await toca(p[0], p[1]);
+        assert.equal(await esc('Reto_alvarito', 's => s.lata'), p[2]);
+        await hasta(() => __game.scene.getScene('Reto_alvarito').paso === 'bebe', 6000);
+        if (gana) {
+          await esc('Reto_alvarito', 's => { s.S.tragos = 66; s.S.el.tragos = 20; }');
+          for (let i = 0; i < 40 && await esc('Reto_alvarito', 's => s.fase') === 'juego'; i++) { if (await esc('Reto_alvarito', 's => s.S.barra < 0.7')) await toca(160, 300); else await espera(40); }
+          assert.equal(await esc('Reto_alvarito', 's => s.S.eructos'), 0);
+        } else {
+          for (let i = 0; i < 40 && !await esc('Reto_alvarito', 's => s.S.eructos'); i++) await page.keyboard.press('Enter');
+          const t = await esc('Reto_alvarito', 's => [s.S.eructos, s.S.tragos]');
+          assert.equal(t[0], 1);
+          for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
+          assert.equal(await esc('Reto_alvarito', 's => s.S.tragos'), t[1], 'mientras eructa no se bebe');
+          await esc('Reto_alvarito', 's => { s.S.el.tragos = 79; }');
+        }
+      });
+    }
+  },
+  async 'r5 Rajarse: la pausa para el tiempo, y salir en la noche es que se baje'() {
+    for (const id of ['gregor', 'ra', 'joseja']) {
+      await abreReto(id, { noche: true });
+      await A(1, 700);
+      await B(300);
+      const t = `s => s.S ? s.S.t : s.t`, a = await esc(`Reto_${id}`, t);
+      await espera(900);
+      assert.equal(await esc(`Reto_${id}`, t), a, `${id}: el tiempo corre en la pausa`);
+      await B(300);
+      await espera(400);
+      assert.notEqual(await esc(`Reto_${id}`, t), a, `${id}: no sigue`);
+      await B(500); await tecla('ArrowDown', 200); await A(1, 500); await tecla('ArrowDown', 200); await A(1, 500);
+      assert.deepEqual(await page.evaluate(() => __out), { win: false }, id);
+      assert.equal(await activa(`Reto_${id}`), false);
+    }
+  },
+  async 'r6 Rajarse en la noche: salta andando a mitad de camino, el que gana sigue y el que pierde vuelve a su sitio'() {
+    for (const gana of [true, false]) {
+      await noche('alvarito', { zone: 'bares', x: 24, y: 14 }, ['gregor', 'villa']);
+      await page.evaluate(() => { __state.rajarse.tirado = { gregor: 'quiere', villa: 'no' }; });
+      let pasos = 0;
+      for (let i = 0; i < 6 && !await activa('Dialog'); i++) for (const d of ['right', 'left']) { if (await activa('Dialog') || await esc('World', 's => s.busy')) break; await anda(Array(6).fill(d)); pasos += 6; }
+      await hasta(() => __game.scene.isActive('Dialog'), 4000);
+      const st = await estado();
+      assert(st.rajarse.pasos >= 9 && st.rajarse.usado, `a los ${st.rajarse.pasos} pasos`);
+      assert.equal(st.rajarse.tirado.gregor, 'hecho');
+      await cierraDialogos();
+      await hasta(() => __game.scene.isActive('Reto_gregor') && __game.scene.getScene('Reto_gregor').fase === 'ficha', 15000);
+      await espera(500); await A(1, 600);
+      await esc('Reto_gregor', '(s, g) => { s.S.yo = g ? 9 : 0; s.S.el = 3; s.S.t = 29.9; }', gana);
+      await hasta(() => __game.scene.getScene('Reto_gregor').fase === 'fin', 3000);
+      await espera(1200); await A(1, 700);
+      const f = await estado(), w = await esc('World', 's => ({ busy: s.busy, f: s.followers.length, npc: s.npcs.some((n) => n.id === "gregor") })'), g = await guardada();
+      assert.equal(f.rec.includes('gregor'), gana); assert.equal(f.team.some((t) => t.id === 'gregor'), gana);
+      assert.equal(!!f.done.gregor, gana); assert.equal(w.busy, false); assert.equal(w.f, gana ? 2 : 1);
+      assert.deepEqual(g.rec, f.rec, 'no se ha guardado');
+      if (gana) continue;
+      // a las 22:00 vuelve a estar en su sitio, y se le puede volver a convencer
+      await page.evaluate(() => { __state.time = 23 * 60; __game.scene.getScene('World').buildNpcs(); });
+      assert.equal(await esc('World', 's => s.npcs.some((n) => n.id === "gregor" && s.isActiveRival("gregor"))'), true);
+      await esc('World', 's => s.encounter("gregor")');
+      await hasta(() => __game.scene.isActive('Dialog'), 4000);
+    }
+  },
+  async 'r7 Rajarse: Javi solo lo dice y no pasa nada; una noche guardada de antes también vale'() {
+    await noche('alex', { zone: 'bares', x: 24, y: 14 }, ['javi']);
+    await page.evaluate(() => { delete __state.rajarse; });
+    await anda(['right']);
+    assert.equal((await estado()).rajarse.pasos, 1);
+    await esc('World', 's => s.seRaja("javi")');
+    await hasta(() => __game.scene.isActive('Dialog'), 4000);
+    await cierraDialogos();
+    assert.deepEqual([(await estado()).rec, await esc('World', 's => s.busy')], [['javi'], false]);
+  },
+  async 'r8 Rajarse: el apartado de MINIJUEGOS, tocando, y sin zoom en ninguno'() {
+    await escena('Minis', {});
+    const c = await esc('Minis', 's => { const c = s.cells.at(-1); return [c.x + c.w / 2, c.y + c.h / 2]; }');
+    await toca(...c); await hasta(() => __game.scene.isActive('Rajarse')); await espera(600);
+    const cdp = await page.context().newCDPSession(page);
+    for (let i = 0; i < 9; i++) {
+      const k = await esc('Rajarse', '(s, i) => { const c = s.cells[i]; return [c.x + c.w / 2, c.y + c.h / 2, `Reto_${s.ids[i]}`]; }', i);
+      await toca(k[0], k[1]);
+      await hasta((x) => __game.scene.isActive(x) && __game.scene.getScene(x).fase === 'ficha', 15000, k[2]);
+      await espera(450); await A(1, 450);
+      const t = (d) => [{ x: 195 - d, y: 250, id: 1 }, { x: 195 + d, y: 250, id: 2 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: t(20) });
+      for (let d = 40; d <= 140; d += 25) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: t(d) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.touchscreen.tap(195, 90); await espera(60); await page.touchscreen.tap(195, 90); await espera(150);
+      assert.equal(await page.evaluate(() => [visualViewport.scale, scrollX, scrollY].join()), '1,0,0', k[2]);
+      await page.evaluate((x) => __game.scene.getScene(x).scene.start('Rajarse'), k[2]);
+      await hasta(() => __game.scene.isActive('Rajarse')); await espera(450);
+    }
+    await B(500);
+    assert.equal(await activa('Minis'), true);
   },
 };
 
