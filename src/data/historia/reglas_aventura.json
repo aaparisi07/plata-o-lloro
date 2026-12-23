@@ -419,5 +419,78 @@
     "bronce": 4,
     "plata": 8,
     "oro_flag": "campeon"
+  },
+  "viajes_preparados": {
+    "_info": "Preparado para cuando se abran los viajes (docs/aventura-viajes.md). Aún no lo usa ninguna escena: la escena de llegada (escenas/, con fundido como las de los legendarios) y los NPCs de 32×32 (sprites/personajes32/) que saldrán en cada viaje, con su primera frase.",
+    "breslavia": {
+      "escena": "llegada_breslavia",
+      "texto": [
+        [
+          "AZAFATA",
+          "Bienvenidos a Breslavia. Temperatura exterior: dos grados. Sí, dos."
+        ]
+      ],
+      "npcs": [
+        {
+          "id": "vendedoraBreslavia",
+          "sprite": "npc_vendedora_breslavia",
+          "hoja": 32,
+          "nombre": "VENDEDORA",
+          "habla": [
+            [
+              "VENDEDORA",
+              "¡Chocolate caliente, pierogi, pączki! Con este frío, se vende solo."
+            ]
+          ]
+        },
+        {
+          "id": "abueloBreslavia",
+          "sprite": "npc_abuelo_breslavia",
+          "hoja": 32,
+          "nombre": "ABUELO",
+          "habla": [
+            [
+              "ABUELO",
+              "¿De Valencia? Se os nota en la cara. Tomad, unos guantes."
+            ]
+          ]
+        }
+      ]
+    },
+    "baleares": {
+      "escena": "llegada_baleares",
+      "texto": [
+        [
+          "",
+          "Palma. El mar está igual de azul que en las fotos, pero hace más viento."
+        ]
+      ],
+      "npcs": [
+        {
+          "id": "pescadorMallorca",
+          "sprite": "npc_pescador_mallorca",
+          "hoja": 32,
+          "nombre": "PESCADOR",
+          "habla": [
+            [
+              "PESCADOR",
+              "¿A Ibiza o a Menorca? Yo voy a donde haya peces, o sea, a ningún sitio."
+            ]
+          ]
+        },
+        {
+          "id": "ibicenca",
+          "sprite": "npc_ibicenca",
+          "hoja": 32,
+          "nombre": "IBICENCA",
+          "habla": [
+            [
+              "IBICENCA",
+              "En Ibiza el atardecer es sagrado. Y vosotros os lo habéis perdido dentro del Pingüino."
+            ]
+          ]
+        }
+      ]
+    }
   }
 }
