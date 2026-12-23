@@ -74,20 +74,22 @@ export default class PhoneScene extends Phaser.Scene {
     // pestañas
     // LA NOCHE: CHAT EQUIPO HORA MOCHILA ÁLBUM; en los minijuegos del mapa, la pestaña de la falla
     const M = data.modos;
-    const label = { chat: ui.tabs[0], team: ui.tabs[1], hour: ui.tabs[2], bag: M.mochila.tab, album: M.album.tab, falla: data.falla.juego.movil.tab, sound: '' };
-    this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album', 'sound'] : ['chat', 'team', 'falla', 'sound'];
+    const label = { chat: ui.tabs[0], team: ui.tabs[1], hour: ui.tabs[2], bag: M.mochila.tab, album: M.album.tab, falla: data.falla.juego.movil.tab, sound: '', como: '' };
+    this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album', 'sound', 'como'] : ['chat', 'team', 'falla', 'sound', 'como'];
     this.soundRow = 0;
     this.soundEdit = false;
     this.tabs = this.tabIds.map((id) => label[id]);
     this.tabTexts = this.tabs.map((t) => addText(this, 0, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
     // cada pestaña ocupa lo que su texto más un hueco igual para todas
-    // (la de SONIDO es el altavoz de la barra de estado, junto a la cobertura: no ocupa sitio en la fila)
-    const nTxt = this.tabIds.filter((id) => id !== 'sound').length;
+    // (SONIDO es el altavoz de la barra de estado y CÓMO SE JUEGA el "?": no ocupan sitio en la fila)
+    const nTxt = this.tabIds.filter((id) => !['sound', 'como'].includes(id)).length;
     const gap = (PW - this.tabTexts.reduce((a, t) => a + t.width, 0)) / nTxt;
     let tx = PX;
-    this.speakerAt = PX + PW - 42;
+    this.speakerAt = PX + PW - 60;
+    this.comoT = addText(this, PX + PW - 38, 5, '?', WA.ink).setOrigin(0.5, 0);
     this.tabSlots = this.tabTexts.map((t, i) => {
       if (this.tabIds[i] === 'sound') return { x: this.speakerAt - 7, w: 14, y: 14 };
+      if (this.tabIds[i] === 'como') return { x: PX + PW - 45, w: 14, y: 14 };
       const sl = { x: tx, w: t.width + gap }; t.x = Math.round(tx + sl.w / 2); tx += sl.w; return sl;
     });
     this.speaker = this.add.graphics();
@@ -113,6 +115,7 @@ export default class PhoneScene extends Phaser.Scene {
     this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: 1 + missionList().length }));
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
     this.drawSpeaker(!priv && !this.vote);
+    this.comoT.setVisible(!priv && !this.vote).setColor(this.tabIds[this.tab] === 'como' ? WA.greenTxt : WA.ink);
     this.tabLine.clear();
     if (!priv) {
       const sl = this.tabSlots[this.tab];
@@ -130,6 +133,19 @@ export default class PhoneScene extends Phaser.Scene {
     if (id === 'bag') this.renderBag();
     if (id === 'album') this.renderAlbum();
     if (id === 'sound') this.renderSound();
+    if (id === 'como') this.renderComo();
+  }
+
+  // CÓMO SE JUEGA: A vuelve a abrir las páginas
+  renderComo() {
+    const C = data.ayuda.movil;
+    this.content.y = 0;
+    this.contentH = 0;
+    this.content.add(addText(this, W / 2, TOP + 24, C.titulo, WA.greenTxt).setOrigin(0.5, 0));
+    this.content.add(addText(this, W / 2, TOP + 44, C.texto, WA.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(PW - 24, true));
+    const g = this.add.graphics().fillStyle(WA.green).fillRoundedRect(PX + 30, TOP + 86, PW - 60, 20, 4);
+    this.content.add([g, addText(this, W / 2, TOP + 92, C.boton, WA.ink).setOrigin(0.5, 0)]);
+    this.help.setText(C.ayuda);
   }
 
   drawSpeaker(show) {
@@ -176,7 +192,16 @@ export default class PhoneScene extends Phaser.Scene {
       g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y + 11, 84, 10, 3);
       this.content.add(addText(this, x + 42, y + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
     });
-    this.help.setText(this.soundEdit ? U.ayudaEdit : this.soundRow === 2 ? U.ayudaCombates : U.ayuda);
+    // Flecha del mapa hacia los amigos: Sí / No
+    const y3 = y + 30, on3 = this.soundRow === 3, flecha = save.prefs.flecha !== false;
+    g.fillStyle(on3 ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y3 - 4, PW - 12, 26, 3);
+    this.content.add(addText(this, PX + 12, y3, (on3 ? '▶ ' : '  ') + U.flecha, on3 ? WA.greenTxt : WA.ink));
+    [[U.si, flecha], [U.no, !flecha]].forEach(([t, sel], j) => {
+      const x = PX + 20 + j * 92;
+      g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y3 + 11, 84, 10, 3);
+      this.content.add(addText(this, x + 42, y3 + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
+    });
+    this.help.setText(this.soundEdit ? U.ayudaEdit : this.soundRow >= 2 ? U.ayudaCombates : U.ayuda);
   }
 
   // true si se ha quedado con la tecla
@@ -195,7 +220,8 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return true;
     }
-    if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : 2)) % 3; sfx.cursor(); this.render(); return true; }
+    if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : 3)) % 4; sfx.cursor(); this.render(); return true; }
+    if (input.a && this.soundRow === 3) { save.pref('flecha', save.prefs.flecha === false); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a && this.soundRow === 2) { setModoCombates(modoCombates() === 'fotos' ? 'dibujos' : 'fotos'); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a) { this.soundEdit = true; sfx.confirm(); input.consume(); this.render(); return true; }
     return false;
@@ -579,6 +605,7 @@ export default class PhoneScene extends Phaser.Scene {
   }
 
   update() {
+    if (this.scene.isActive('Como')) return;
     this.clockText.setText(clock());
     this.plataText?.setText(String(state.plata));
     if (this.vote) { this.updateVote(); return; }
@@ -600,6 +627,7 @@ export default class PhoneScene extends Phaser.Scene {
       return;
     }
     const tabId = this.tabIds[this.tab];
+    if (tabId === 'como' && input.a) { sfx.confirm(); input.consume(); this.scene.launch('Como', {}); this.scene.bringToTop('Como'); return; }
     if (tabId === 'bag' || tabId === 'album') { this.updateExtra(tabId); return; }
     if (tabId === 'team') {
       if (input.dir === 'up' || input.dir === 'down') {

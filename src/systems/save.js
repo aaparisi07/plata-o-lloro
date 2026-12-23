@@ -8,6 +8,7 @@ function load() {
   try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { cache = {}; }
   cache.album ||= {}; // { id: veces que lo tienes }
   cache.records ||= {}; // { juego: valor }
+  cache.prefs ||= {}; // ajustes y cosas ya vistas: { comoVisto, flecha, ... }
   cache.eff ||= {}; // eficacias ya vistas en los combates: { 'alex>juan>Nombre del ataque': 2 }
   return cache;
 }
@@ -18,6 +19,8 @@ function write() {
 export const save = {
   get album() { return load().album; },
   get records() { return load().records; },
+  get prefs() { return load().prefs; },
+  pref(k, v) { load().prefs[k] = v; write(); },
   get eff() { return load().eff; },
   addEff(key, e) { const f = load().eff; if (f[key] !== e) { f[key] = e; write(); } },
   addCromo(id) { const a = load().album; a[id] = (a[id] || 0) + 1; write(); return a[id] === 1; },
@@ -36,5 +39,5 @@ export const save = {
     return better;
   },
   set(game, obj) { load().records[game] = obj; write(); },
-  reset() { cache = { album: {}, records: {}, eff: {} }; write(); },
+  reset() { cache = { album: {}, records: {}, eff: {}, prefs: {} }; write(); },
 };

@@ -4,9 +4,10 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { hiRes, loadMini, pic } from '../systems/minigfx.js';
+import { save } from '../systems/save.js';
 import { standFrame } from './BootScene.js';
 
-// Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE o MINIJUEGOS.
+// Pantalla de elegir modo (docs/fase5.md, sección 1): LA NOCHE, MINIJUEGOS o CÓMO SE JUEGA.
 export default class ModeScene extends Phaser.Scene {
   constructor() { super('Mode'); }
 
@@ -20,16 +21,16 @@ export default class ModeScene extends Phaser.Scene {
     const bg = pic(this, W / 2, H, 'menu_fondo_2x').setOrigin(0.5, 1);
     bg.setScale(Math.max(W / bg.width, (H * 0.68) / bg.height));
     addText(this, W / 2, 18, T.titulo, COLORS.acc, 8).setOrigin(0.5, 0);
-    const opts = [[T.noche, T.nocheDesc], [T.minis, T.minisDesc]];
-    const bh = 54, gap = 14;
-    const top = Math.round((H - (bh * 2 + gap)) * (H >= 320 ? 0.34 : 0.5));
+    const opts = [[T.noche, T.nocheDesc], [T.minis, T.minisDesc], [data.ayuda.menu, null]];
+    const bh = 54, gap = H >= 320 ? 14 : 8, small = 24; // la última, más pequeña
+    const top = Math.round((H - (bh * 2 + small + gap * 2)) * (H >= 320 ? 0.34 : 0.5));
     this.sel = this.registry.get('modeSel') || 0;
     this.items = opts.map(([name, desc], i) => {
       const y = top + i * (bh + gap);
       const frame = this.add.graphics();
-      const t = addText(this, W / 2, y + 12, name, COLORS.ink, 16).setOrigin(0.5, 0);
-      const d = addText(this, W / 2, y + 36, desc, COLORS.soft).setOrigin(0.5, 0);
-      return { y, frame, t, d };
+      const t = addText(this, W / 2, y + (desc ? 12 : 8), name, COLORS.ink, desc ? 16 : 8).setOrigin(0.5, 0);
+      if (desc) addText(this, W / 2, y + 36, desc, COLORS.soft).setOrigin(0.5, 0);
+      return { y, h: desc ? bh : small, frame, t };
     });
     // los 10 en fila abajo, para decorar
     data.characters.order.forEach((id, i) => {
@@ -43,19 +44,29 @@ export default class ModeScene extends Phaser.Scene {
     this.items.forEach((it, i) => {
       const on = i === this.sel;
       it.frame.clear();
-      addBoxTo(it.frame, 20, it.y, W - 40, 54, on);
+      addBoxTo(it.frame, 20, it.y, W - 40, it.h, on);
       it.t.setColor(on ? COLORS.acc : COLORS.ink);
     });
   }
 
+  // sale sola la primera vez que se empieza una noche
+  como(then) {
+    this.scene.launch('Como', { onEnd: then });
+    this.scene.bringToTop('Como');
+  }
+
   update() {
+    if (this.scene.isActive('Como')) return;
     const d = input.dir;
-    if (d === 'up' || d === 'down') { this.sel = 1 - this.sel; sfx.cursor(); this.refresh(); }
+    if (d === 'up' || d === 'down') { this.sel = (this.sel + (d === 'down' ? 1 : 2)) % 3; sfx.cursor(); this.refresh(); }
     if (input.b) { this.scene.start('Title'); return; }
     if (input.a) {
       sfx.confirm();
       this.registry.set('modeSel', this.sel);
-      this.scene.start(this.sel === 0 ? 'Select' : 'Minis');
+      if (this.sel === 2) this.como();
+      else if (this.sel === 1) this.scene.start('Minis');
+      else if (save.prefs.comoVisto) this.scene.start('Select');
+      else this.como(() => this.scene.start('Select'));
     }
   }
 }

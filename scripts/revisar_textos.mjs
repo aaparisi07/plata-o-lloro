@@ -76,6 +76,7 @@ await page.evaluate(() => {
       for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
         const a = live[i], b = live[j];
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (a.mk !== b.mk) continue; // el chat del móvil va recortado y pasa por debajo de la cabecera
         if (ox > 2 && oy > 2) out.push(`${key} · "${a.text.slice(0, 40)}" y "${b.text.slice(0, 40)}" se pisan`);
       }
     }
@@ -131,6 +132,11 @@ const noche = (me = 'alvarito', rec = ['juan', 'joseja'], extra = {}) => dentro(
 const P = {
   async Titulo() { await ir('Title'); await mirar('Título'); },
   async Modo() { await ir('Mode'); await mirar('Modo'); },
+  async Como_se_juega() {
+    await ir('Como');
+    const n = await dentro(() => window.__data.ayuda.paginas.length);
+    for (let i = 0; i < n; i++) { await mirar(`Cómo se juega ${i + 1}`); await tecla('ArrowRight'); }
+  },
   async Seleccion() {
     await ir('Select');
     for (let i = 0; i < 10; i++) { await mirar(`Selección ${i + 1}`); await tecla('ArrowRight'); }

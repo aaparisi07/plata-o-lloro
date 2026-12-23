@@ -1,0 +1,28 @@
+{
+  "_info": "CÓMO SE JUEGA (src/scenes/ComoScene.js): páginas cortas, con un dibujo cada una. {pasos} y {min} salen de balance.json. 'dibujo' elige la ilustración. Editable.",
+  "menu": "CÓMO SE JUEGA",
+  "menuDesc": "Lo básico, en un minuto",
+  "movil": {
+    "titulo": "¿CÓMO IBA ESTO?",
+    "texto": "Piques, plata, manías, horarios y qué pasa a las 02:00.",
+    "boton": "A: verlo otra vez",
+    "ayuda": "< > pestaña  A abrir  B salir"
+  },
+  "pie": "A: seguir   B: saltar",
+  "pieFin": "A: ¡vamos!",
+  "obligado": "OBLIGADO",
+  "paginas": [
+    { "titulo": "NADIE QUIERE BAJAR", "dibujo": "pique",
+      "texto": "Háblales y convénceles a piques: es un combate. Cada pique les baja la PEREZA. Cuando se les acaba, bajan contigo. Ojo, que ellos también pican y te gastan la PACIENCIA." },
+    { "titulo": "A CADA UNO, LO SUYO", "dibujo": "marcas",
+      "texto": "Lo que a uno le mata, a otro le da igual. Cuando pruebas un pique se queda la marca al lado: ▲ le duele mucho, = normal y ▼ casi nada. Y los de tu grupo también pueden salir a picar." },
+    { "titulo": "PLATA Y ESTANCO", "dibujo": "estanco",
+      "texto": "Convencer a la gente y ganar minijuegos da plata. En el estanco, en la zona de la falla, hay cosas para aguantar. Se usan en combate (OBJETO) o desde la MOCHILA del móvil." },
+    { "titulo": "CADA UNO CON SUS MANÍAS", "dibujo": "manias",
+      "texto": "En el truc y Las Rondas tienes que cumplir la manía de tu personaje. Por eso hay botones en gris (no te dejan) y otros que ponen OBLIGADO (te toca sí o sí)." },
+    { "titulo": "EL RELOJ CORRE", "dibujo": "reloj",
+      "texto": "Pasan {min} minutos cada {pasos} pasos, y más con cada pique o minijuego. A las 22:00 llegan Gregor, Cis y Félix. A Javi se le ve sobre las 23:30." },
+    { "titulo": "Y A LAS 02:00...", "dibujo": "final",
+      "texto": "Se acabó: con los que hayan bajado votáis bar y os jugáis Las Rondas. Si no baja nadie, a casa solo. Con B miras el móvil: ahí están las pistas de quién falta." }
+  ]
+}
