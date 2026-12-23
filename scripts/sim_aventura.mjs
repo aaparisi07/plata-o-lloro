@@ -257,6 +257,7 @@ function partida(inicial) {
   if (FASE >= 4) fase4(p);
   if (FASE >= 5) fase5(p);
   if (FASE >= 6) fase6(p);
+  if (FASE >= 7) fase7(p);
   return p;
 }
 
@@ -355,6 +356,7 @@ for (const ini of R.inicio.iniciales) {
   if (FASE >= 4) fase4Linea(ps, gana, niv);
   if (FASE >= 5) fase5Linea(ps, gana, niv, avg);
   if (FASE >= 6) fase6Linea(ps, gana, niv);
+  if (FASE >= 7) fase7Linea(ps, gana, niv);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -444,4 +446,19 @@ function fase6(p) {
 function fase6Linea(ps, gana, niv) {
   console.log(`           FASE 6 · contra Villa: ${gana('villa').padStart(4)} | inicial al llegar: ${niv('nivelesVilla')}`);
   console.log(`           ruta 8 ${['runner_r8a', 'musico_r8a', 'runner_r8b', 'musico_r8b', 'estudiante_r8', 'turista_r8'].map(gana).join('/')}, club ${['musico_villa', 'dj_villa', 'rapero_villa'].map(gana).join('/')}`);
+}
+
+// Fase 7 (docs/aventura-fase7.md): de Benimaclet a Meliana (desvío, H9 pasos) y vuelta por la Ruta 8 a Marxalenes
+// en Fallas → gimnasio de Alvarito (2 entrenadores al llegar) → Alvarito.
+function fase7(p) {
+  centro(p); tienda(p); // Benimaclet
+  pasos(p, 'meliana', 'hierba', H9);
+  pasos(p, 'ruta8', 'hierba', Math.round(H8 / 2));
+  centro(p); tienda(p); // Marxalenes
+  for (const id of ['fallero_alvarito', 'fallera_alvarito']) entrenadorHasta(p, id);
+  lider(p, 'alvarito', 'nivelesAlvarito');
+}
+function fase7Linea(ps, gana, niv) {
+  console.log(`           FASE 7 · contra Alvarito: ${gana('alvarito').padStart(4)} | inicial al llegar: ${niv('nivelesAlvarito')}`);
+  console.log(`           gimnasio Alvarito ${['fallero_alvarito', 'fallera_alvarito'].map(gana).join('/')}`);
 }
