@@ -908,8 +908,13 @@ export default class AvWorldScene extends Phaser.Scene {
     this.zzMostrar(true);
     await this.talk([['', U.felix.sentado]]);
     this.busy = true;
-    await new Promise((r) => this.time.delayedCall(AV.reglas.gimnasios?.felix?.trampa * 1000 || 2000, r));
-    this.quieto += (this.def.dormir?.trampa || 2) * 1000;
+    // los 2 s sentado son la penalización; mientras tanto no cuenta el sueño
+    this.sentado = true;
+    await new Promise((r) => this.time.delayedCall((this.def.dormir?.trampa || 2) * 1000, r));
+    this.sentado = false;
+    // al levantarte te quedan 2 s para moverte antes de quedarte frito
+    this.quieto = Math.max(0, ((this.def.dormir?.segundos || 3) - (this.def.dormir?.margenTrampa || 2)) * 1000);
+    this.zzMostrar(false);
     this.busy = false;
   }
 
@@ -931,7 +936,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (!this.busy) this.zzMostrar(false);
       return;
     }
-    if (this.busy && !this.zz) return;
+    if (this.sentado || (this.busy && !this.zz)) return;
     this.quieto += delta;
     if (this.quieto > D.segundos * 500) this.zzMostrar(true);
     if (this.quieto >= D.segundos * 1000) {
