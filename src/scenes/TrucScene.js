@@ -395,21 +395,25 @@ export default class TrucScene extends Phaser.Scene {
   drawButtons() {
     const list = this.buttonList();
     this.buttons = list;
+    this.btnRects = [];
     if (this.btn >= list.length) this.btn = Math.max(0, list.length - 1);
     if (this.bubbles.waitingA) return; // primero, el canto que está esperando la A (y ahí va el PULSA A)
     // si hay muchos (o varios OBLIGADO), la columna empieza más arriba para que no se corte por abajo
-    const total = list.reduce((s, b) => s + (b.forced ? 19 : 11) + 3, 0);
+    // y en el móvil, más altos: que se puedan tocar bien
+    const m = H >= 340 ? 3 : 0, alto = (b) => (b.forced ? 19 : 11) + m * 2;
+    const total = list.reduce((s, b) => s + alto(b) + 3, 0);
     let y = Math.min(this.L.logY, H - 2 - total);
     const x = 220, w = 96;
     list.forEach((b, i) => {
-      const h = b.forced ? 19 : 11;
+      const h = alto(b);
+      this.btnRects.push({ x: x - 4, y: y - 1.5, w: w + 8, h: h + 3 });
       const on = this.zone === 'buttons' && i === this.btn;
       const g = this.add.graphics();
       g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(x - 1, y - 1, w + 2, h + 2);
       g.fillStyle(!b.enabled ? OFF_BG : b.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, w, h);
       this.layer.add(g);
-      fitText(this.text(x + w / 2, y + 2, b.label, b.enabled ? COLORS.ink : COLORS.offInk).setOrigin(0.5, 0), w - 6);
-      if (b.forced) this.text(x + w / 2, y + 11, this.U.forcedTag, '#ffcf3f').setOrigin(0.5, 0).setScale(0.75);
+      fitText(this.text(x + w / 2, y + 2 + m, b.label, b.enabled ? COLORS.ink : COLORS.offInk).setOrigin(0.5, 0), w - 6);
+      if (b.forced) this.text(x + w / 2, y + 11 + m, this.U.forcedTag, '#ffcf3f').setOrigin(0.5, 0).setScale(0.75);
       y += h + 3;
     });
   }
@@ -448,9 +452,11 @@ export default class TrucScene extends Phaser.Scene {
     } else {
       // A: siguiente mano / Sumarme 3 piedras (solo en la partida 2 contra 2)
       const opts = [U.nextHand];
+      this.endRects = [];
       if (this.modeGame === 'game') opts.push(h.cheated ? U.cheatDone : U.cheatButton);
       opts.forEach((o, k) => {
         const on = k === this.endSel;
+        this.endRects[k] = { x: 8, y: y + k * 10 - 2, w: W - 16, h: 11 };
         this.text(16, y + k * 10, `${on ? '▶' : ' '} ${o}`, k === 1 && h.cheated ? COLORS.offInk : on ? COLORS.acc : COLORS.ink);
       });
       if (this.cheatMsg) {
@@ -533,6 +539,7 @@ export default class TrucScene extends Phaser.Scene {
     }
     if (g.hand.done) {
       this.phase = g.over ? 'gameEnd' : 'handEnd';
+      if (g.over) input.final(); else input.quieta();
       this.say = '';
       sfx.page();
     }
@@ -595,6 +602,10 @@ export default class TrucScene extends Phaser.Scene {
         this.endSel = 1 - this.endSel; sfx.cursor(); return;
       }
       if (!input.a) return;
+      if (input.aTap && this.phase === 'handEnd') { // tocar una de las dos opciones es elegirla; en otro sitio, seguir
+        const k = (this.endRects || []).findIndex((r) => input.tocado(r.x, r.y, r.w, r.h));
+        this.endSel = Math.max(0, k);
+      }
       if (this.phase === 'handEnd' && this.endSel === 1) {
         if (g.hand.cheated) { sfx.bump(); return; }
         const r = cheat(g);
@@ -602,7 +613,7 @@ export default class TrucScene extends Phaser.Scene {
         if (r.ok) this.cheatsOk = (this.cheatsOk || 0) + 1;
         this.cheatMsg = r.ok ? this.U.cheatOk : this.U.cheatCaught;
         if (r.ok) sfx.fanfare(); else { sfx.hitMe(); this.cameras.main.shake(150, 0.006); }
-        if (g.over) this.phase = 'gameEnd';
+        if (g.over) { this.phase = 'gameEnd'; input.final(); }
         this.endSel = 0;
         return;
       }
@@ -665,6 +676,15 @@ export default class TrucScene extends Phaser.Scene {
     const list = this.buttonList();
     let dirty = list.length !== this.buttons.length; // Gregor: cuando salen los botones
     const d = input.dir;
+    // tocar un botón es elegir ese botón, y tocar una carta, tirarla; tocar en otro sitio no contesta nada
+    if (input.aTap) {
+      const k = (this.btnRects || []).findIndex((r) => input.tocado(r.x, r.y, r.w, r.h));
+      const c = g.hand.cards[0].findIndex((_, i) => input.tocado(75 + i * 36, this.L.handY - 5, 36, 52));
+      if (k >= 0 && list[k]) {
+        if (!list[k].enabled) { this.blocked(list[k].reason); return; } // la marca se queda donde estaba
+        this.zone = 'buttons'; this.btn = k;
+      } else if (c >= 0) { this.zone = 'cards'; this.sel = c; } else return;
+    }
     if (this.zone === 'cards') {
       const n = g.hand.cards[0].length;
       if (d === 'left' && !o.randomCard) { this.sel = (this.sel + n - 1) % n; sfx.cursor(); dirty = true; }
@@ -676,9 +696,15 @@ export default class TrucScene extends Phaser.Scene {
         return;
       }
     } else {
-      const n = Math.max(1, list.length);
-      if (d === 'up') { this.btn = (this.btn + n - 1) % n; sfx.cursor(); dirty = true; }
-      if (d === 'down') { this.btn = (this.btn + 1) % n; sfx.cursor(); dirty = true; }
+      // la marca solo pasa por lo que se puede decir: con ella puesta, A siempre contesta
+      // (con NO QUIERO bloqueado por la manía de Alex, se quedaba en él y ya no respondía nada)
+      const n = Math.max(1, list.length), v = d === 'up' ? n - 1 : d === 'down' ? 1 : 0;
+      if (v || (list[this.btn] && !list[this.btn].enabled)) {
+        const paso = v || 1;
+        let k = this.btn;
+        for (let i = 0; i < n; i++) { k = (k + paso) % n; if (list[k]?.enabled) break; }
+        if (k !== this.btn && list[k]?.enabled) { this.btn = k; dirty = true; if (v) sfx.cursor(); } else if (v) this.blocked(list[(this.btn + v) % n]?.reason);
+      }
       if (d === 'left' && o.cardsEnabled) { this.zone = 'cards'; sfx.cursor(); dirty = true; }
       if (input.a && list[this.btn]) {
         const b = list[this.btn];
