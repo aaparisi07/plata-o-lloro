@@ -737,5 +737,31 @@
         "color": 11565610
       }
     ]
+  },
+  "grupoEntero": {
+    "_info": "El grupo entero (post-juego, docs/aventura-jefe-secreto.md): se abre con 'campeon' y las 8 revanchas de los líderes ganadas. Diez combates seguidos en la terraza de Fu, en este orden, sin curar. Una vez al día.",
+    "requiere": [
+      "campeon",
+      "rev_marz",
+      "rev_felix",
+      "rev_juan",
+      "rev_ra",
+      "rev_joseja",
+      "rev_gregor",
+      "rev_villa",
+      "rev_alvarito"
+    ],
+    "orden": [
+      "felix",
+      "joseja",
+      "juan",
+      "gregor",
+      "villa",
+      "ra",
+      "alvarito",
+      "cis",
+      "alex",
+      "javi"
+    ]
   }
 }

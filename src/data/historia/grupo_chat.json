@@ -410,6 +410,26 @@
           "De quien llegue antes."
         ]
       ]
+    },
+    {
+      "id": "grupoEntero",
+      "cond": {
+        "flag": "grupoReto"
+      },
+      "mensajes": [
+        [
+          "Alex",
+          "Esta noche, en el bar de Fu. Todos."
+        ],
+        [
+          "Alex",
+          "Sí, Javi, tú también."
+        ],
+        [
+          "Javi",
+          "(visto)"
+        ]
+      ]
     }
   ],
   "personas": {

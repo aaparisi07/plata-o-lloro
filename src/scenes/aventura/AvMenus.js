@@ -267,7 +267,7 @@ export class AvFamaScene extends AvList {
     const F = U.fama, e = this.lista[this.sel];
     if (!e) { this.cont.add(kt(this, W / 2, 60, F.vacia, '#f4ead5').setOrigin(0.5, 0)); return; }
     const n = this.lista.length - this.sel;
-    this.cont.add(kt(this, W / 2, 24, tx(F.entrada, { n, f: e.fecha, t: this.lista.length }), '#f4ead5').setOrigin(0.5, 0));
+    this.cont.add(kt(this, W / 2, 24, e.grupo ? `${F.grupo} · ${e.fecha}` : tx(F.entrada, { n, f: e.fecha, t: this.lista.length }), e.grupo ? '#7ad07a' : '#f4ead5').setOrigin(0.5, 0));
     const x0 = Math.round((W - 300) / 2);
     e.equipo.forEach((m, i) => {
       const cx = x0 + 50 + (i % 3) * 100, cy = 44 + Math.floor(i / 3) * 96;

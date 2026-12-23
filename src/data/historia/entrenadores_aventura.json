@@ -3456,6 +3456,226 @@
           42
         ]
       ]
+    },
+    "grupo_felix": {
+      "nombre": "Félix",
+      "clase": "Del grupo",
+      "sprite": "lider_felix",
+      "retrato": "lider_felix",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "hamacas",
+          65,
+          [
+            "psiquico",
+            "comesuenos",
+            "confusion",
+            "descanso"
+          ]
+        ]
+      ]
+    },
+    "grupo_joseja": {
+      "nombre": "Joseja",
+      "clase": "Del grupo",
+      "sprite": "lider_joseja",
+      "retrato": "lider_joseja",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "gatas",
+          65,
+          [
+            "hiper_rayo",
+            "golpe_cuerpo",
+            "descanso_n",
+            "gruñido"
+          ]
+        ]
+      ]
+    },
+    "grupo_juan": {
+      "nombre": "Juan",
+      "clase": "Del grupo",
+      "sprite": "lider_juan",
+      "retrato": "lider_juan",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "taronger",
+          66,
+          [
+            "rayo_solar",
+            "excavar",
+            "hoja_afilada",
+            "bucle_arena"
+          ]
+        ]
+      ]
+    },
+    "grupo_gregor": {
+      "nombre": "Gregor",
+      "clase": "Del grupo",
+      "sprite": "lider_gregor",
+      "retrato": "lider_gregor",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "sardinot",
+          66,
+          [
+            "hidrobomba",
+            "surf",
+            "hidropulso",
+            "descanso"
+          ]
+        ]
+      ]
+    },
+    "grupo_villa": {
+      "nombre": "Villa",
+      "clase": "Del grupo",
+      "sprite": "lider_villa",
+      "retrato": "lider_villa",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "altaveuas",
+          67,
+          [
+            "mascleta",
+            "vozarron",
+            "estruendo",
+            "masclet"
+          ]
+        ]
+      ]
+    },
+    "grupo_ra": {
+      "nombre": "Ra",
+      "clase": "Del grupo",
+      "sprite": "lider_ra",
+      "retrato": "lider_ra",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "pilotas",
+          67,
+          [
+            "a_bocajarro",
+            "demolicion",
+            "golpe_karate",
+            "corpulencia"
+          ]
+        ]
+      ]
+    },
+    "grupo_alvarito": {
+      "nombre": "Alvarito",
+      "clase": "Del grupo",
+      "sprite": "lider_alvarito",
+      "retrato": "lider_alvarito",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "traca",
+          68,
+          [
+            "traca_final",
+            "mascleta",
+            "estruendo",
+            "canto"
+          ]
+        ]
+      ]
+    },
+    "grupo_cis": {
+      "nombre": "Cis",
+      "clase": "Del grupo",
+      "sprite": "cis",
+      "retrato": "enfermero_cis",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "vacona",
+          68,
+          [
+            "hiper_rayo",
+            "excavar",
+            "descanso_n",
+            "bucle_arena"
+          ]
+        ]
+      ]
+    },
+    "grupo_alex": {
+      "nombre": "Alex",
+      "clase": "Del grupo",
+      "sprite": "campeon_alex",
+      "retrato": "campeon_alex",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 2500,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "allipebre",
+          69,
+          [
+            "hidrobomba",
+            "lanzallamas",
+            "confusion",
+            "surf"
+          ]
+        ]
+      ]
+    },
+    "grupo_javi": {
+      "nombre": "Javi",
+      "clase": "Del grupo",
+      "sprite": "boss_javi",
+      "retrato": "boss_javi",
+      "vs": "entrenador",
+      "fondo": "turia_noche",
+      "plata": 10000,
+      "ia": 0.6,
+      "equipo": [
+        [
+          "tirantas",
+          70,
+          [
+            "a_bocajarro",
+            "demolicion",
+            "golpe_karate",
+            "corpulencia"
+          ]
+        ]
+      ]
     }
   }
 }

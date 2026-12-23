@@ -25121,7 +25121,7 @@
     {
      "id": "grupo_cis",
      "sprite": "cis",
-     "retrato": "cis",
+     "retrato": "enfermero_cis",
      "x": 11,
      "y": 10,
      "dir": "up",
@@ -25226,7 +25226,9 @@
   "npc_pescador_mallorca",
   "npc_vendedora_breslavia",
   "prota_chica",
+  "prota_chica_sudadera",
   "prota_chico",
+  "prota_chico_sudadera",
   "ruta_faller",
   "ruta_fallera",
   "ruta_iaia",

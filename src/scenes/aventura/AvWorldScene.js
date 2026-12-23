@@ -21,6 +21,7 @@ import { acto3b } from './acto3b.js';
 import { acto3c } from './acto3c.js';
 import { final, legVisible } from './final.js';
 import { viajes, textoViaje } from './viajes.js';
+import grupoEntero from './grupoEntero.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -96,6 +97,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.setupActo3c();
     this.setupFinal();
     this.setupViajes();
+    this.setupGrupo();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -498,7 +500,8 @@ export default class AvWorldScene extends Phaser.Scene {
   // hoja del prota: andando o en la Valenbisi (solo fuera)
   protaKey() {
     if (flag('barcaOn')) return `${prota()}_barca`;
-    return flag('valenbisiOn') && this.def.exterior ? `${prota()}_bici` : prota();
+    if (flag('valenbisiOn') && this.def.exterior) return `${prota()}_bici`;
+    return flag('sudaderaOn') ? `${prota()}_sudadera` : prota(); // la Sudadera Rinoseronte (el grupo entero)
   }
 
   ponerBici() {
@@ -732,6 +735,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarGrupo(a)) return;
     if (await this.hablarViajes(a)) return;
     if (await this.hablarFinal(a)) return;
     if (await this.hablarActo3c(a)) return;
@@ -1127,6 +1131,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.busy = true;
     if (tras.resultado === 'captura') guardar(); // autoguardado al capturar
     if (tras.blanco) {
+      if (tras.id?.startsWith('grupo_')) this.finGrupo(); // el grupo entero vuelve a empezar
       // como al perder en los juegos de DS: apareces delante de Cis, te dice lo suyo y la máquina te cura
       guardar();
       // en los viajes, la enfermera de allí (Cis no viaja)
@@ -1136,6 +1141,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterGrupo(tras)) {
+      // el grupo entero, en la terraza de Fu (grupoEntero.js)
     } else if (await this.afterViajes(tras)) {
       // los viajes: la guía de Breslavia, el DJ de L'Oblit... (viajes.js)
     } else if (await this.afterFinal(tras)) {
@@ -1296,4 +1303,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes, grupoEntero);

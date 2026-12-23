@@ -21,7 +21,7 @@ export const U = AV.ui;
 
 // personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
 // Además, todos los que salen en mapas_aventura.json (npcs) y entrenadores_aventura.json (sprite).
-export const SHEETS = [...new Set(['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant',
+export const SHEETS = [...new Set(['prota_chico', 'prota_chica', 'prota_chico_sudadera', 'prota_chica_sudadera', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant',
   ...Object.values(AV.mapas.mapas).flatMap((m) => npcsDe(m).filter((n) => !n.hoja).map((n) => n.sprite).filter(Boolean)),
   ...Object.values(AV.entrenadores.entrenadores).map((e) => e.sprite).filter(Boolean)])];
 // el prota en la Valenbisi (sprites/personajes/prota_*_bici.png, ya a 32×32)

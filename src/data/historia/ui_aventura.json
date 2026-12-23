@@ -170,7 +170,8 @@
     "pinguino": "PINGÜINO BEACH",
     "oblit": "L'OBLIT",
     "centro_palma": "CENTRO DE BICHOS",
-    "estanco_palma": "TIENDA DE PALMA"
+    "estanco_palma": "TIENDA DE PALMA",
+    "terraza_fu": "TERRAZA DEL BAR DE FU"
   },
   "npcs": {
     "mare": [
@@ -1573,6 +1574,66 @@
       "gana": "Vale, has ganado. Pero la última la pincho yo.",
       "pierde": "La pista es mía. Vuelve cuando aguantes el ritmo.",
       "despues": "La última la pincho yo."
+    },
+    "grupo_felix": {
+      "reto": "Ñah, yo paso. Bueno, venga, uno rapidito.",
+      "gana": "Ñah. Vale. Siguiente.",
+      "pierde": "Ñah. Rapidito, ¿ves?",
+      "despues": "Ñah. Vale. Siguiente."
+    },
+    "grupo_joseja": {
+      "reto": "Una hora, ¿eh? Que el crío se despierta.",
+      "gana": "Bueno, me quedo media hora más.",
+      "pierde": "Y aún me sobra media hora.",
+      "despues": "Bueno, me quedo media hora más."
+    },
+    "grupo_juan": {
+      "reto": "¿Esto es por turnos? ¿Quién va después? ¿Y si gano yo?",
+      "gana": "¿Ya? ¿Y ahora quién va?",
+      "pierde": "¡He ganado! ¿He ganado?",
+      "despues": "¿Ya? ¿Y ahora quién va?"
+    },
+    "grupo_gregor": {
+      "reto": "Llevo toda la tarde pescando. Nada. Al menos aquí pico yo.",
+      "gana": "Ni aquí pico. Qué día.",
+      "pierde": "Por fin pico algo.",
+      "despues": "Ni aquí pico. Qué día."
+    },
+    "grupo_villa": {
+      "reto": "En la terraza de Fu se rima mejor, ¿o qué piensas tú?",
+      "gana": "Me has dejado sin rima. Eso no pasa.",
+      "pierde": "Rima y gana. Así es la vida.",
+      "despues": "Me has dejado sin rima. Eso no pasa."
+    },
+    "grupo_ra": {
+      "reto": "Lo subiré a LinkedIn: «Hoy he perdido contra un crack». Si pierdo.",
+      "gana": "Esto no lo subo a LinkedIn.",
+      "pierde": "Esto sí que lo subo.",
+      "despues": "Esto no lo subo a LinkedIn."
+    },
+    "grupo_alvarito": {
+      "reto": "Un piti y empiezo. Vale, ya.",
+      "gana": "Pues otro piti.",
+      "pierde": "Ni me he acabado el piti.",
+      "despues": "Pues otro piti."
+    },
+    "grupo_cis": {
+      "reto": "Doce horas de turno y aún te gano. ¿Un truquet después?",
+      "gana": "Vale. Pero el truquet te lo gano.",
+      "pierde": "Doce horas y aún te gano.",
+      "despues": "Vale. Pero el truquet te lo gano."
+    },
+    "grupo_alex": {
+      "reto": "Esto no estaba en el planning. Bueno, sí: lo estaba.",
+      "gana": "Vale. Esto sí que no estaba en el planning.",
+      "pierde": "Lo tenía en el planning.",
+      "despues": "Vale. Esto sí que no estaba en el planning."
+    },
+    "grupo_javi": {
+      "reto": "Hola. ¿Qué me he perdido? Ah, ¿que me toca?",
+      "gana": "Ah. Vale. Pues me pido algo.",
+      "pierde": "Hola y adiós.",
+      "despues": "Ah. Vale. Pues me pido algo."
     }
   },
   "gimnasio": {
@@ -1996,7 +2057,9 @@
     "soloFueraBici": "La bici, fuera de los edificios.",
     "revive": "¡{x} se levanta otra vez!",
     "repelente": "Te echas {o}. Durante {n} pasos no te saldrá ningún bicho.",
-    "repelenteFin": "Se ha acabado el Antimosquits."
+    "repelenteFin": "Se ha acabado el Antimosquits.",
+    "sudaderaOn": "Te pones la Sudadera Rinoseronte. Ahora sí que se nota que eres del grupo.",
+    "sudaderaOff": "Te quitas la sudadera. Que tampoco hace tanto frío."
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -3468,7 +3531,8 @@
     "entrada": "Liga {n} de {t} · {f}",
     "nivel": "Nv. {n}",
     "vacia": "Todavía no hay nadie. Gana la Liga.",
-    "ayuda": "Flechas: otra Liga   A/B: volver"
+    "ayuda": "Flechas: otra Liga   A/B: volver",
+    "grupo": "Del grupo"
   },
   "revancha": {
     "pregunta": "{n}: ¿Una revancha? Equipo nuevo, nivel 55 a 60.",
@@ -4561,5 +4625,81 @@
         ]
       ]
     }
+  },
+  "grupoEntero": {
+    "fu": [
+      [
+        "FU",
+        "¿Lo de siempre?"
+      ]
+    ],
+    "pregunta": "Diez combates seguidos y sin curar entre medias (los objetos sí valen). ¿Empezamos?",
+    "si": "Lo de siempre",
+    "no": "Ahora no",
+    "no_": [
+      [
+        "FU",
+        "Pues siéntate, que ahora vienen."
+      ]
+    ],
+    "hoy": [
+      [
+        "FU",
+        "Hoy ya habéis cerrado el bar. Mañana más."
+      ]
+    ],
+    "nombre": "FU",
+    "esperaFu": [
+      [
+        "",
+        "Habla con Fu, en la puerta del bar."
+      ]
+    ],
+    "siguiente": "Siguiente: {n}.",
+    "reloj": "23:30",
+    "javiLlega": [
+      [
+        "",
+        "Son las 23:30. Alguien llega sin avisar..."
+      ]
+    ],
+    "pierdes": [
+      [
+        "",
+        "Te has quedado sin bichos en pie. La terraza de Fu se cobra en plata... y vuelta a empezar otro día."
+      ]
+    ],
+    "crema": [
+      [
+        "",
+        "Los diez brindan en la terraza de Fu. Alguien enciende una traca. Fu saca otra ronda."
+      ],
+      [
+        "",
+        "A lo lejos, como cada marzo, arde una falla."
+      ]
+    ],
+    "alex": [
+      [
+        "ALEX",
+        "Pues ya está. Ahora sí que eres del grupo.",
+        {
+          "cara": "feliz"
+        }
+      ]
+    ],
+    "sudadera": "Has recibido la Sudadera Rinoseronte.",
+    "sudaderaInfo": [
+      [
+        "",
+        "En la mochila (CLAVE) te la puedes poner y quitar."
+      ]
+    ],
+    "despues": [
+      [
+        "FU",
+        "¿Otra ronda mañana?"
+      ]
+    ]
   }
 }

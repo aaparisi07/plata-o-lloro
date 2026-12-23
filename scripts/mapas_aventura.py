@@ -2003,7 +2003,7 @@ out["mapas"]["terraza_fu"]={"nombre":"terraza_fu","exterior":True,"fondo":"turia
     X("exterior/farola",2,6), X("exterior/farola",19,6), X("exterior/naranjo_maceta",17,12,1), X("exterior/macetas",3,12)],
   "puertas":[dict(p,dirLlegada="down") for p in P2(10,H-1,"down","marxalenes",10,13)],
   "npcs":[G32("fu","cameo_fu",14,6,"down",accion="grupoEntero")]
-    +[G32(f"grupo_{i}",sp,x,y,d,accion="grupoEntero",si_no="grupoHoy") for i,sp,x,y,d in GRUPO]
+    +[dict(G32(f"grupo_{i}",sp,x,y,d,accion="grupoEntero",si_no="grupoHoy"),**({"retrato":"enfermero_cis"} if i=="cis" else {})) for i,sp,x,y,d in GRUPO]
     +[dict(G32("grupo_javi","boss_javi",10,11,"up",accion="grupoEntero"),si="grupoJavi")],
   "inicio":[10,13,"up"]}
 del out["mapas"]["terraza_fu"]["centroTextos"]
