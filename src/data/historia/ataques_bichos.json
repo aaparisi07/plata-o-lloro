@@ -92,7 +92,7 @@
    "efecto": {
     "quemar": 10
    },
-   "texto": "Le prende fuego como a una falla."
+   "texto": "Le prende fuego como a una falla. Puede quemar."
   },
   "fuego_falla": {
    "nombre": "Nit del Foc",
@@ -103,7 +103,7 @@
    "efecto": {
     "quemar": 30
    },
-   "texto": "Castillo de fuegos artificiales."
+   "texto": "Castillo de fuegos artificiales. Quema a menudo."
   },
   "rueda_fuego": {
    "nombre": "Rueda de fuego",
@@ -114,7 +114,7 @@
    "efecto": {
     "quemar": 10
    },
-   "texto": "Rueda en llamas."
+   "texto": "Rueda en llamas. Puede quemar."
   },
   "pistola_agua": {
    "nombre": "Manguerazo",
@@ -135,7 +135,7 @@
     "prob": 10,
     "obj": "rival"
    },
-   "texto": "Burbujas que pueden frenar al rival."
+   "texto": "Burbujas. A veces bajan la velocidad del rival."
   },
   "hidropulso": {
    "nombre": "Ola",
@@ -146,7 +146,7 @@
    "efecto": {
     "confundir": 20
    },
-   "texto": "Una ola que puede marear."
+   "texto": "Una ola que a veces marea al rival."
   },
   "surf": {
    "nombre": "Gota fría",
@@ -162,7 +162,7 @@
    "potencia": 110,
    "precision": 80,
    "pp": 5,
-   "texto": "Se desborda todo."
+   "texto": "Se desborda todo. Pega muy fuerte, pero falla a veces."
   },
   "latigo_cepa": {
    "nombre": "Vainazo",
@@ -181,7 +181,7 @@
    "efecto": {
     "drenar": 50
    },
-   "texto": "Chupa vida al rival."
+   "texto": "Chupa vida al rival y se cura la mitad del daño."
   },
   "somnifero": {
    "nombre": "Tila",
@@ -204,7 +204,7 @@
    "efecto": {
     "critico": true
    },
-   "texto": "Hojas cortantes, crítico fácil."
+   "texto": "Hojas cortantes. Hace crítico con facilidad."
   },
   "rayo_solar": {
    "nombre": "Sol de la huerta",
@@ -226,7 +226,7 @@
    "efecto": {
     "paralizar": 10
    },
-   "texto": "Explosión pequeña. Puede aturdir."
+   "texto": "Explosión pequeña. Puede paralizar."
   },
   "onda_trueno": {
    "nombre": "Trueno",
@@ -249,7 +249,7 @@
    "efecto": {
     "paralizar": 10
    },
-   "texto": "Terremoto de pólvora a las dos."
+   "texto": "Terremoto de pólvora a las dos. Puede paralizar."
   },
   "traca_final": {
    "nombre": "Traca final",
@@ -260,7 +260,7 @@
    "efecto": {
     "paralizar": 30
    },
-   "texto": "La traca de remate."
+   "texto": "La traca de remate. Paraliza a menudo."
   },
   "masclet": {
    "nombre": "Masclet",
@@ -271,7 +271,7 @@
    "efecto": {
     "paralizar": 10
    },
-   "texto": "Un buen masclet."
+   "texto": "Un buen masclet. Puede paralizar."
   },
   "bofeton_lodo": {
    "nombre": "Barrazo",
@@ -283,7 +283,7 @@
     "baja": "precision",
     "obj": "rival"
    },
-   "texto": "Barro a la cara."
+   "texto": "Barro a la cara: baja la precisión del rival."
   },
   "bucle_arena": {
    "nombre": "Arena de playa",
@@ -294,7 +294,7 @@
    "efecto": {
     "atrapa": true
    },
-   "texto": "Arena que no deja escapar."
+   "texto": "Arena de playa que no deja escapar."
   },
   "excavar": {
    "nombre": "Hacer un hoyo",
@@ -356,7 +356,7 @@
    "efecto": {
     "retroceso": 33
    },
-   "texto": "Se lanza en picado y se hace daño."
+   "texto": "Se lanza en picado; él también se lleva un tercio del daño."
   },
   "respiro": {
    "nombre": "Planear",
@@ -391,7 +391,7 @@
     "baja": "velocidad",
     "obj": "rival"
    },
-   "texto": "Telaraña que frena."
+   "texto": "Telaraña que baja la velocidad del rival."
   },
   "zumbido": {
    "nombre": "Zumbido",
@@ -434,7 +434,7 @@
    "efecto": {
     "critico": true
    },
-   "texto": "Puñetazo directo."
+   "texto": "Puñetazo directo. Hace crítico con facilidad."
   },
   "corpulencia": {
    "nombre": "Hacer pesas",
@@ -523,7 +523,7 @@
     "retardo": 1,
     "obj": "rival"
    },
-   "texto": "Bosteza y contagia el sueño."
+   "texto": "Bosteza y el rival se duerme al turno siguiente."
   },
   "confusion": {
    "nombre": "Mareo",
@@ -534,7 +534,7 @@
    "efecto": {
     "confundir": 10
    },
-   "texto": "Marea al rival."
+   "texto": "Marea al rival. A veces lo confunde."
   },
   "descanso": {
    "nombre": "Siesta",
@@ -560,7 +560,7 @@
     "prob": 10,
     "obj": "rival"
    },
-   "texto": "\"Ñah, yo paso\": duele igual."
+   "texto": "\"Ñah, yo paso\": duele igual. A veces baja la defensa."
   },
   "comesuenos": {
    "nombre": "Sueño",
@@ -572,7 +572,7 @@
     "solo_dormido": true,
     "drenar": 50
    },
-   "texto": "Solo funciona si el rival duerme."
+   "texto": "Solo funciona si el rival duerme. Se cura la mitad del daño."
   },
   "lenguetazo": {
    "nombre": "Mueca",
@@ -583,7 +583,7 @@
    "efecto": {
     "paralizar": 30
    },
-   "texto": "Hace una mueca que paraliza."
+   "texto": "Hace una mueca que a menudo paraliza."
   },
   "rayo_confuso": {
    "nombre": "Cartón piedra",
@@ -595,7 +595,7 @@
     "confundir": 100,
     "obj": "rival"
    },
-   "texto": "Confunde con figuras de cartón."
+   "texto": "Figuras de cartón piedra que confunden al rival."
   },
   "sombra_vil": {
    "nombre": "Sombra",
@@ -606,7 +606,7 @@
    "efecto": {
     "prioridad": 1
    },
-   "texto": "Ataca primero desde la sombra."
+   "texto": "Ataca siempre primero desde la sombra."
   },
   "bola_sombra": {
    "nombre": "Indulto",
@@ -619,7 +619,7 @@
     "prob": 20,
     "obj": "rival"
    },
-   "texto": "El poder del ninot indultado."
+   "texto": "El poder del ninot indultado. A veces baja la defensa."
   },
   "mal_de_ojo": {
    "nombre": "Mal de ojo",
