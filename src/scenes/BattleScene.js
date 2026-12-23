@@ -7,7 +7,7 @@ import { state, addMinutes, recruit } from '../systems/state.js';
 import { emit } from '../systems/events.js';
 import { guardarNoche } from '../systems/noche.js';
 import {
-  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, moveEff, fmt, bagBattleItems,
+  createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, switchTargets, activeMember, movesOf, moveEff, fmt, bagBattleItems,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
@@ -179,7 +179,7 @@ export default class BattleScene extends Phaser.Scene {
     if (m === 'items' && bag[this.itemSel]) d = data.modos.objeto.descs[bag[this.itemSel]] || this.itemDef(bag[this.itemSel]).info;
     if (m === 'team' || m === 'forced') {
       const t = this.b.team[this.teamSel];
-      d = m === 'forced' ? TB.forcedDesc : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
+      d = m === 'forced' ? charName(t.id) : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
       if (t.hp <= 0 || this.b.out.has(this.teamSel)) d = fmt(TB.atHome, { name: charName(t.id) });
     }
     this.menuPager.set(d); // si no cabe en la línea, va pasando por trozos
@@ -213,14 +213,19 @@ export default class BattleScene extends Phaser.Scene {
     this.teamPanel.setVisible(show);
     if (!show) return;
     this.teamPanel.removeAll(true);
-    this.teamPanel.add(drawBox(this.add.graphics(), 4, 4, W - 8, 122));
+    // centrada en el hueco de arriba y con el combate apagado detrás: que no se mezcle con las fotos
+    const h = 30 + Math.ceil(this.b.team.length / 2) * 22, top = Math.max(4, Math.floor((H - 60 - h) / 2));
+    this.teamRects = this.b.team.map((_, i) => ({ x: 8 + (i % 2) * 154, y: top + 20 + Math.floor(i / 2) * 22, w: 150, h: 22 }));
+    this.teamPanel.add(this.add.rectangle(0, 0, W, H - 56, 0x14101e, 0.8).setOrigin(0));
+    this.teamPanel.add(drawBox(this.add.graphics(), 4, top, W - 8, h));
+    this.teamPanel.add(addText(this, W / 2, top + 9, this.mode === 'forced' ? data.texts.battle.forcedDesc : data.texts.battle.teamTitle, COLORS.acc).setOrigin(0.5, 0));
     const max = data.balance.maxHp;
     this.b.team.forEach((t, i) => {
-      const x = 12 + (i % 2) * 154, y = 12 + Math.floor(i / 2) * 22;
+      const x = 12 + (i % 2) * 154, y = top + 24 + Math.floor(i / 2) * 22;
       const out = this.b.out.has(i) || t.hp <= 0;
       const on = this.teamSel === i;
       const name = addText(this, x, y, (on ? '▶' : ' ') + charName(t.id), out ? COLORS.soft : on ? COLORS.acc : COLORS.ink);
-      const tag = i === this.b.active ? data.texts.battle.tagActive : out ? data.texts.battle.tagHome : '';
+      const tag = out ? data.texts.battle.tagHome : i === this.b.active ? data.texts.battle.tagActive : '';
       const tagText = addText(this, x + 146, y, tag, COLORS.soft).setOrigin(1, 0);
       const bar = this.add.graphics();
       bar.fillStyle(0x14101e).fillRect(x + 8, y + 11, 82, 5);
@@ -288,7 +293,8 @@ export default class BattleScene extends Phaser.Scene {
 
   next() {
     const a = this.after;
-    if (a === 'menu') { this.refreshMe(); this.mode = 'root'; this.showMenus(); }
+    // la marca vuelve siempre a ATACAR y al primer ataque: machacando A no se repite RESPIRAR
+    if (a === 'menu') { this.refreshMe(); this.mode = 'root'; this.root = 0; this.moveSel = 0; this.showMenus(); }
     else if (a === 'foe') { this.refreshMe(); this.apply(foeTurn(this.b, data)); }
     else if (a === 'faint') {
       this.mode = 'forced';
@@ -318,6 +324,24 @@ export default class BattleScene extends Phaser.Scene {
     state.trail = [];
     guardarNoche();
     this.scene.start('World', { after: 'lose' });
+  }
+
+  // tocar una fila de la lista de abajo (ataques u objetos)
+  tocaLista(elige, n) {
+    const i = [0, 1, 2].find((k) => k < n && input.tocado(6, H - 52 + k * 10, W - 12, 10));
+    if (i === undefined) return false;
+    elige(i);
+    return true;
+  }
+
+  // el siguiente que puede salir en esa dirección (en su columna o al lado; si no hay, el siguiente de la lista)
+  vecino(d, n) {
+    const s = this.teamSel, ok = (i) => canSwitchTo(this.b, i);
+    if (d === 'left' || d === 'right') { const k = s ^ 1; if (k < n && ok(k)) return k; }
+    const paso = d === 'left' ? -1 : d === 'right' ? 1 : d === 'up' ? -2 : 2;
+    if (Math.abs(paso) === 2) for (let k = s + paso; k >= 0 && k < n; k += paso) if (ok(k)) return k;
+    for (let j = 1; j <= n; j++) { const k = (s + Math.sign(paso) * j + n) % n; if (ok(k)) return k; }
+    return s;
   }
 
   // ---------- bucle ----------
@@ -365,11 +389,23 @@ export default class BattleScene extends Phaser.Scene {
         if (d === 'left' || d === 'right') r ^= 1;
         if (d === 'up' || d === 'down') r ^= 2;
         if (r !== this.root) { this.root = r; sfx.cursor(); this.showMenus(); }
+        // tocar una opción es elegir esa opción (y tocar en otro sitio, nada)
+        if (input.aTap) {
+          const k = this.rootItems.find((i) => input.tocado(8 + (i % 2) * 140, H - 52 + Math.floor(i / 2) * 13, 138, 14));
+          if (k === undefined) return;
+          this.root = k;
+        }
         if (!input.a) return;
         sfx.confirm();
         const k = this.root;
         if (k === 0) { this.mode = 'moves'; this.showMenus(); }
-        else if (k === 1) { this.mode = 'team'; this.teamSel = this.b.active; this.showMenus(); }
+        else if (k === 1) {
+          const libres = switchTargets(this.b);
+          if (this.b.team.length < 2) { this.say([data.texts.battle.teamAlone], 'menu'); return; }
+          this.mode = 'team';
+          this.teamSel = libres.length ? libres[0] : this.b.active;
+          this.showMenus();
+        }
         else if (k === 2) this.apply(playerTurn(this.b, 3, data));
         else if (!this.bagList().length) this.say([data.modos.objeto.vacio], 'menu');
         else { this.mode = 'items'; this.itemSel = 0; this.showMenus(); }
@@ -380,6 +416,7 @@ export default class BattleScene extends Phaser.Scene {
         if (d === 'up') { this.itemSel = (this.itemSel + n - 1) % n; sfx.cursor(); this.showMenus(); }
         if (d === 'down') { this.itemSel = (this.itemSel + 1) % n; sfx.cursor(); this.showMenus(); }
         if (input.b) { this.mode = 'root'; this.showMenus(); return; }
+        if (input.aTap && !this.tocaLista((i) => { this.itemSel = Math.max(0, Math.min(this.itemSel - 1, n - 3)) + i; }, n)) return;
         if (input.a) { sfx.confirm(); this.apply(playerTurn(this.b, { item: this.bagList()[this.itemSel] }, data)); }
         return;
       }
@@ -387,6 +424,7 @@ export default class BattleScene extends Phaser.Scene {
         if (d === 'up') { this.moveSel = (this.moveSel + 2) % 3; sfx.cursor(); this.showMenus(); }
         if (d === 'down') { this.moveSel = (this.moveSel + 1) % 3; sfx.cursor(); this.showMenus(); }
         if (input.b) { this.mode = 'root'; this.showMenus(); return; }
+        if (input.aTap && !this.tocaLista((i) => { this.moveSel = i; }, 3)) return;
         if (input.a) {
           sfx.confirm();
           const mv = movesOf(this.b, data)[this.moveSel];
@@ -403,12 +441,27 @@ export default class BattleScene extends Phaser.Scene {
       case 'team':
       case 'forced': {
         const n = this.b.team.length;
-        if (d === 'left' || d === 'right') { const k = this.teamSel ^ 1; if (k < n) { this.teamSel = k; sfx.cursor(); this.showMenus(); } }
-        if (d === 'up') { this.teamSel = (this.teamSel - 2 + n * 2) % n; sfx.cursor(); this.showMenus(); }
-        if (d === 'down') { this.teamSel = (this.teamSel + 2) % n; sfx.cursor(); this.showMenus(); }
+        // la marca solo pasa por los que pueden salir: con ella puesta, A siempre vale
+        if (d) {
+          const k = this.vecino(d, n);
+          if (k === this.teamSel) sfx.bump(); else { this.teamSel = k; sfx.cursor(); this.showMenus(); }
+        }
+        if (input.aTap) {
+          const k = this.teamRects.findIndex((r) => input.tocado(r.x, r.y, r.w, r.h));
+          if (k < 0) return;
+          if (!canSwitchTo(this.b, k)) { sfx.bump(); const t = this.b.team[k]; this.menuPager.set(k === this.b.active && t.hp > 0 ? data.texts.battle.inPlay : fmt(data.texts.battle.atHome, { name: charName(t.id) })); return; }
+          this.teamSel = k;
+        }
         if (input.b && this.mode === 'team') { this.mode = 'root'; this.showMenus(); return; }
         if (!input.a) return;
-        if (!canSwitchTo(this.b, this.teamSel)) { sfx.bump(); return; }
+        if (!canSwitchTo(this.b, this.teamSel)) {
+          const libres = switchTargets(this.b);
+          sfx.bump();
+          if (!libres.length) { this.say([data.texts.battle.teamAllHome], 'menu'); return; }
+          this.teamSel = libres[0];
+          this.showMenus();
+          return;
+        }
         sfx.confirm();
         const r = this.mode === 'forced'
           ? forceSwitch(this.b, this.teamSel, data)

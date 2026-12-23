@@ -132,6 +132,44 @@ const pruebas = {
     await page.evaluate(() => { const w = __game.scene.getScene('World'); __state.x = w.world.map.width - 1; __state.y = w.world.calle + 1; w.busy = false; w.changeZone(1); });
     await hasta(() => JSON.parse(localStorage.getItem('plata-o-lloro:noche'))?.state.zone === 'falla');
   },
+  // 6 ------------------------------------------------------------------
+  async '6 Combate: cuando uno se va a casa, siempre se puede sacar a otro'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 9 }, ['juan', 'cis']);
+    for (const mueve of [['ArrowLeft'], ['ArrowUp'], ['ArrowDown', 'ArrowLeft']]) {
+      await page.evaluate(() => {
+        __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key));
+        __state.team.forEach((m, i) => { m.hp = i ? 100 : 1; });
+        __game.scene.start('Battle', { rivalId: 'gregor', opts: {} });
+      });
+      await hasta(() => __game.scene.isActive('Battle'));
+      await espera(500);
+      await esc('Battle', 's => { s.b.team[0].hp = 0; s.b.out.add(0); s.say(["RA se va a casa."], "faint"); }');
+      for (let i = 0; i < 8 && await esc('Battle', 's => s.mode') !== 'forced'; i++) await A(1, 200);
+      await espera(500);
+      for (const k of mueve) await tecla(k);
+      await A(1, 600);
+      const r = await esc('Battle', 's => ({ mode: s.mode, active: s.b.active })');
+      assert(r.active > 0 && r.mode === 'msg', `tras ${mueve}: ${JSON.stringify(r)}`);
+    }
+  },
+  async '6 Combate: EQUIPO sin amigos lo dice, con amigos enseña la lista, y se toca'() {
+    const menu = async (rec) => {
+      await noche('ra', { zone: 'bares', x: 24, y: 9 }, rec);
+      await page.evaluate(() => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('Battle', { rivalId: 'gregor', opts: {} }); });
+      await hasta(() => __game.scene.isActive('Battle'));
+      await espera(600);
+      for (let i = 0; i < 12 && await esc('Battle', 's => s.mode') !== 'root'; i++) await A(1, 200);
+      await espera(500);
+      const h = await page.evaluate(() => __game.scene.getScene('Dialog') && __game.scale.gameSize.height / (__game.scale.gameSize.width / 320));
+      await toca(180, h - 44); // EQUIPO
+      await espera(500);
+    };
+    await menu([]);
+    assert.deepEqual(await esc('Battle', 's => [s.mode, /bajado a nadie/.test(s.queue[0] || "")]'), ['msg', true]);
+    await menu(['juan', 'cis']);
+    const s = await esc('Battle', 's => ({ mode: s.mode, sel: s.teamSel, ve: s.teamPanel.visible })');
+    assert.deepEqual(s, { mode: 'team', sel: 1, ve: true });
+  },
 };
 
 let mal = 0;

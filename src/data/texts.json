@@ -92,6 +92,9 @@
     "forcedDesc": "¿A quién sacas ahora?",
     "inPlay": "Ya está en pista.",
     "atHome": "{name} se ha ido a casa.",
+    "teamTitle": "TU EQUIPO",
+    "teamAlone": "Aún no has bajado a nadie. Estás solo en esto.",
+    "teamAllHome": "No te queda nadie más que sacar.",
     "tagActive": "PISTA",
     "tagHome": "CASA"
   }
