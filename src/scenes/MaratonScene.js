@@ -5,6 +5,7 @@ import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { marca } from './MinisScene.js';
+import { Capa, fitPic, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
 // Media maratón de Valencia (docs/fase5.md, sección 5.4): ritmo con ◀ ▶ alternados, vista lateral.
@@ -35,17 +36,20 @@ export default class MaratonScene extends Phaser.Scene {
     this.onEnd = onEnd;
   }
 
+  preload() { loadMini(this, 'maraton'); }
+
   create() {
+    hiRes(this);
     const T = data.modos.maraton;
     this.T = T;
     this.kmPerSec = KM / T.segundosReales; // a ritmo perfecto
     this.pxKm = 2600 * T.segundosReales / 150; // píxeles de fondo por km (el fondo corre a la misma velocidad que antes)
     this.aguaKm = 1.8 * this.kmPerSec; // medio margen del avituallamiento: ~1,8 s
     this.ground = Math.round(H * 0.62);
-    this.bg = this.add.graphics();
-    this.fg = this.add.graphics().setDepth(5);
+    this.buildScene();
     this.runner = this.add.sprite(W * 0.42, this.ground, `${this.me}_mapa`, standFrame('right')).setOrigin(0.5, 1).setScale(2).setDepth(10);
     this.mateS = this.add.sprite(W * 0.42 - 34, this.ground - 6, `${this.mate}_mapa`, standFrame('right')).setOrigin(0.5, 1).setScale(2).setDepth(9);
+    this.add.rectangle(0, 0, W, 40, 0x14101e, 0.6).setOrigin(0).setDepth(49);
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.tramo = addText(this, W / 2, 16, '', COLORS.soft).setOrigin(0.5, 0).setDepth(50);
@@ -53,14 +57,45 @@ export default class MaratonScene extends Phaser.Scene {
     addText(this, 6, 28, T.energia, COLORS.soft).setDepth(50);
     this.pad = this.add.graphics().setDepth(50);
     this.fb = addText(this, W / 2, this.ground + 18, '', COLORS.acc).setOrigin(0.5, 0).setDepth(51);
-    this.msg = addText(this, W / 2, 44, '', COLORS.ink).setOrigin(0.5, 0).setDepth(51).setWordWrapWidth(W - 20, true).setAlign('center');
-    this.help = addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0).setDepth(50);
+    this.msg = addText(this, W / 2, 44, '', COLORS.ink).setOrigin(0.5, 0).setDepth(51).setBackgroundColor('#14101ecc').setPadding(4, 3, 4, 3).setVisible(false).setWordWrapWidth(W - 20, true).setAlign('center');
+    this.help = addText(this, W / 2, H - 12, T.ayuda, COLORS.ink).setOrigin(0.5, 0).setDepth(50);
     if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
     Object.assign(this, {
       t: 0, km: 0, v: 0.8, energy: 100, bn: 0, bt: 1.2, hit: -1, lit: { left: 0, right: 0 },
       agua: AGUA.map(() => false), pull: null, pulled: false, dropped: false, phase: 'intro', mateOff: 0,
     });
     this.card([T.intro], () => { this.phase = 'run'; });
+  }
+
+  // capas de fondo (lejos → público → asfalto), mesas de agua, arco de meta y huellas
+  buildScene() {
+    const G = this.G = data.graficos.maraton;
+    const gy = this.ground;
+    this.add.rectangle(0, 0, W, gy, 0x6cb5fa).setOrigin(0); // el cielo del dibujo, hacia arriba
+    this.add.rectangle(0, gy, W, H - gy, 0x625e6f).setOrigin(0);
+    const top = gy - 60 * G.publico.escala;
+    this.add.rectangle(0, top - 60, W, 60, 0x8fb4c8).setOrigin(0); // el hueco de la cúpula del dibujo
+    this.far = new Capa(this, 'maraton/fondo_lejano', top - 78 * G.lejano.escala, G.lejano.escala);
+    this.crowd = new Capa(this, 'maraton/publico', gy - 84 * G.publico.escala, G.publico.escala);
+    this.crowd.each((im) => im.setTint(0xc4c8dc)); // un poco más apagado, para que resalten los que corren
+    this.road = new Capa(this, 'maraton/asfalto', gy - 5, G.asfalto.escala);
+    this.tables = AGUA.map(() => pic(this, -200, gy + 3, 'maraton/mesa_agua', G.mesa).setOrigin(0.5, 1).setDepth(4));
+    // el arco: por detrás de los que corren
+    this.arch = pic(this, -400, gy + 6, 'maraton/arco_meta', G.arco).setOrigin(0.5, 1).setDepth(5);
+    this.cup = fitPic(this, 0, 0, 'maraton/vaso_agua', 20, 22).setDepth(52).setVisible(false);
+    // las huellas: apagada (oscura) y encendida encima
+    this.padY = Math.min(H - 51, gy + 48);
+    this.feet = {};
+    [['left', 'izq', -34], ['right', 'der', 34]].forEach(([d, f, dx]) => {
+      const mkFoot = () => pic(this, W / 2 + dx, this.padY, `maraton/huella_${f}`, G.huella).setDepth(51);
+      this.feet[d] = { off: mkFoot().setTint(0x4a4a78), on: mkFoot().setAlpha(0), x: W / 2 + dx };
+    });
+  }
+
+  // el vaso que coges al pasar
+  drink() {
+    const c = this.cup.setPosition(this.runner.x + 26, this.ground - 40).setVisible(true).setAlpha(1);
+    this.tweens.add({ targets: c, x: this.runner.x + 6, y: this.ground - 52, alpha: 0, delay: 180, duration: 420, onComplete: () => c.setVisible(false) });
   }
 
   card(lines, cb) {
@@ -125,7 +160,7 @@ export default class MaratonScene extends Phaser.Scene {
       const d = this.km - at;
       if (Math.abs(d) < this.aguaKm) {
         this.msg.setText(this.T.agua);
-        if (input.a) { this.agua[i] = true; this.energy = Math.min(100, this.energy + 35); sfx.confirm(); this.feedback(this.T.aguaOk, '#5ad45a'); this.msg.setText(''); }
+        if (input.a) { this.agua[i] = true; this.drink(); this.energy = Math.min(100, this.energy + 35); sfx.confirm(); this.feedback(this.T.aguaOk, '#5ad45a'); this.msg.setText(''); }
       } else if (d >= this.aguaKm && d < this.aguaKm * 1.3) this.msg.setText('');
     });
     // la pájara del km 15: tirar de él con A mantenido PULL_SECONDS
@@ -166,51 +201,19 @@ export default class MaratonScene extends Phaser.Scene {
   // ---------- pintar ----------
 
   draw(time) {
-    const g = this.bg.clear();
+    this.msg.setVisible(!!this.msg.text);
     const T = this.T;
     const tramo = this.km < 7 ? 0 : this.km < 18 ? 1 : 2;
     this.tramo.setText(T.tramos[tramo]);
     const off = this.km * this.pxKm; // los metros a píxeles para el fondo
-    // cielo
-    g.fillStyle(0x7fc4ec).fillRect(0, 0, W, this.ground);
-    g.fillStyle(0xa8daf4).fillRect(0, this.ground * 0.55, W, this.ground * 0.45);
-    if (tramo === 0) {
-      // Ciudad de las Artes: formas blancas y curvas
-      for (let i = -1; i < 4; i++) {
-        const x = ((i * 140 - off * 0.25) % 560 + 560) % 560 - 120;
-        g.fillStyle(0xf4f4f8).fillEllipse(x + 50, this.ground - 30, 120, 50);
-        g.fillStyle(0xdfe8ee).fillEllipse(x + 60, this.ground - 44, 80, 26);
-        g.fillStyle(0x6ab0d8).fillRect(x, this.ground - 12, 130, 8);
-        g.fillStyle(0xf4f4f8).fillTriangle(x + 90, this.ground - 30, x + 140, this.ground - 30, x + 120, this.ground - 90);
-      }
-    } else if (tramo === 1) {
-      // el Turia: árboles y palmeras
-      for (let i = 0; i < 9; i++) {
-        const x = ((i * 48 - off * 0.4) % 432 + 432) % 432 - 40;
-        if (i % 3) { g.fillStyle(0x5a3b22).fillRect(x + 9, this.ground - 26, 4, 26); g.fillStyle(0x2f6b2c).fillCircle(x + 11, this.ground - 32, 14); g.fillStyle(0x3f8a3a).fillCircle(x + 7, this.ground - 36, 7); }
-        else { g.fillStyle(0x8a6a3a).fillRect(x + 10, this.ground - 50, 3, 50); g.fillStyle(0x3a9b3a).fillTriangle(x - 4, this.ground - 44, x + 12, this.ground - 52, x + 6, this.ground - 40).fillTriangle(x + 26, this.ground - 44, x + 12, this.ground - 52, x + 18, this.ground - 40); }
-      }
-    } else {
-      // la pasarela azul y el arco de meta
-      g.fillStyle(0x3d6fd6).fillRect(0, this.ground - 34, W, 6);
-      for (let x = (-off * 0.5) % 24; x < W; x += 24) g.fillStyle(0x2a4fa8).fillRect(x, this.ground - 28, 3, 28);
-      const metaX = W * 0.42 + (KM - this.km) * this.pxKm;
-      if (metaX < W + 40) {
-        g.fillStyle(0x14101e).fillRect(metaX - 30, this.ground - 70, 6, 70).fillRect(metaX + 24, this.ground - 70, 6, 70);
-        g.fillStyle(0xd93b3b).fillRect(metaX - 30, this.ground - 76, 60, 12);
-      }
-    }
-    // suelo y público
-    g.fillStyle(0x6a6a72).fillRect(0, this.ground, W, H - this.ground);
-    for (let x = (-off) % 32; x < W; x += 32) g.fillStyle(0xd8d2a8).fillRect(x, this.ground + 8, 14, 2);
-    // avituallamiento cerca
-    AGUA.forEach((at, i) => {
-      const x = W * 0.42 + (at - this.km) * this.pxKm;
-      if (x < -30 || x > W + 30 || this.agua[i]) return;
-      g.fillStyle(0x14101e).fillRect(x - 16, this.ground - 16, 32, 16);
-      g.fillStyle(0xf4ead5).fillRect(x - 15, this.ground - 15, 30, 4);
-      for (let k = 0; k < 4; k++) g.fillStyle(0x7fc4ec).fillRect(x - 12 + k * 7, this.ground - 22, 4, 7);
-    });
+    const G = this.G;
+    this.far.scroll(off * G.lejano.vel);
+    this.crowd.scroll(off * G.publico.vel);
+    this.road.scroll(off * G.asfalto.vel);
+    // la pasarela azul del final: el asfalto se vuelve azul
+    if (this.blue !== (tramo === 2)) { this.blue = tramo === 2; this.road.each((im) => (this.blue ? im.setTint(0x6f9dff) : im.clearTint())); }
+    AGUA.forEach((at, i) => this.tables[i].setX(W * 0.42 + (at - this.km) * this.pxKm).setAlpha(this.agua[i] ? 0.6 : 1));
+    this.arch.setX(W * 0.42 + (KM - this.km) * this.pxKm);
     // corredores
     const rate = 4 + 10 * this.v;
     [this.runner, this.mateS].forEach((s) => {
@@ -233,7 +236,7 @@ export default class MaratonScene extends Phaser.Scene {
   // las huellas: la del pie que toca se ilumina en su ventana, y se va llenando antes de que llegue
   drawPad() {
     const p = this.pad.clear();
-    const y = Math.min(H - 40, this.ground + 46), cx = W / 2;
+    const y = this.padY, cx = W / 2;
     const run = this.phase === 'run';
     const gap = this.beatGap(), win = this.win();
     const want = this.want(this.bn);
@@ -243,20 +246,16 @@ export default class MaratonScene extends Phaser.Scene {
       const inWin = mine && Math.abs(until) <= win;
       const coming = mine ? Phaser.Math.Clamp(1 - (until - win) / (gap - win), 0, 1) : 0;
       const ok = this.lit[d];
-      const base = 0x3d2c66;
-      const col = ok > 0 ? 0x5ad45a : inWin ? 0xffcf3f : base;
       // marco de la huella
-      p.fillStyle(0x14101e).fillRoundedRect(x - 22, y - 26, 44, 52, 8);
-      if (inWin) p.lineStyle(2, 0xffcf3f).strokeRoundedRect(x - 23, y - 27, 46, 54, 9);
-      // la planta y los dedos (el pie izquierdo mira a la izquierda)
-      const draw = (c, a) => {
-        p.fillStyle(c, a).fillEllipse(x + side * 1, y + 4, 18, 30).fillEllipse(x - side * 2, y - 12, 14, 10);
-        [[-6, -21, 4], [-1, -23, 3.5], [4, -22, 3], [8, -19, 2.5]].forEach(([dx, dy, r]) => p.fillCircle(x + side * dx, y + dy, r));
-      };
-      draw(base, 1);
-      if (!inWin && coming > 0 && ok === 0) draw(0xffcf3f, 0.15 + 0.45 * coming);
-      if (inWin || ok > 0) draw(col, ok > 0 ? 0.5 + 0.5 * ok : 1);
-      p.fillStyle(0xf4ead5).fillTriangle(x + side * 0 - side * 6, y + 30, x + side * 6, y + 26, x + side * 6, y + 34);
+      p.fillStyle(0x14101e, 0.92).fillRoundedRect(x - 22, y - 27, 44, 54, 8);
+      if (inWin) p.lineStyle(2, 0xffcf3f).strokeRoundedRect(x - 23, y - 28, 46, 56, 9);
+      // apagada → se va llenando → encendida (y en verde si has pisado bien)
+      const on = this.feet[d].on;
+      if (ok > 0) on.setAlpha(0.5 + 0.5 * ok).setTint(0x9dff6a);
+      else if (inWin) on.setAlpha(1).clearTint();
+      else on.setAlpha(0.45 * coming).clearTint();
+      // qué tecla es: la flecha de debajo
+      p.fillStyle(0xf4ead5).fillTriangle(x + side * 6, y + 32, x - side * 5, y + 28, x - side * 5, y + 36);
     });
   }
 }
