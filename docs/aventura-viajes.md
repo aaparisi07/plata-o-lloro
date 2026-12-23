@@ -38,7 +38,7 @@ Niveles: salvajes de 32 a 38 en Breslavia y de 35 a 40 en Baleares; los entrenad
 - **Alvarito** (con sus bolsas de vacío de Amazon): "Veinte bolsas de vacío, treinta y siete euros. Me lo agradecerás en el aeropuerto." (es quien te da la ayuda del minijuego de la mochila, ver abajo).
 - **Juan** (en el mercadillo, que es lo que quería ver): "¿Botas de nieve lleváis? ¿Y os caben en la bolsa de mano?" Y: "¿Esto es el mercadito navideño? ¿Ya? ¿Este?"
 - **Isa:** "Por ese dinero yo me facturo una maleta."
-- **Villa:** "Breslavia es como Valencia… pero congelada, colega, ni una palmera, solo nieve y frío del bueno." (rimando a su manera)
+- **Villa:** "Breslavia es como Valencia, colega, pero aquí la nieve te llega." (rimando, como siempre)
 - **Gregor:** al lado del río, con la caña: "Aquí tampoco pican. Al menos los peces están fresquitos."
 - Un NPC polaco lee el periódico: "«Diez españoles atrapados en Polonia por irse de senderismo sin equipo a cinco bajo cero». ¿Serán amigos vuestros?"
 - En la puerta del **jardín japonés**, un cartel: "Cerrado de octubre a abril." (no se entra)
