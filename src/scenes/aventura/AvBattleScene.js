@@ -258,7 +258,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.tweens.add({ targets: tr, x: { from: -60, to: this.meX }, duration: 400, ease: 'Cubic.easeOut' });
     let foeTr = null;
     if (E) {
-      foeTr = this.trainerImg(false);
+      foeTr = this.trainerImg('reto');
       this.tweens.add({ targets: foeTr, x: { from: W + 60, to: this.foeX }, duration: 400, ease: 'Cubic.easeOut' });
       await this.wait(420);
       await this.msg(tx(C().reta, { e: `${E.clase} ${E.nombre}` }));
@@ -324,8 +324,16 @@ export default class AvBattleScene extends Phaser.Scene {
     this.tweens.add({ targets: [g, t], alpha: 0, delay: 500, duration: 250, onComplete: () => { g.destroy(); t.destroy(); } });
   }
 
-  trainerImg(reto) {
-    const E = this.E;
+  // modo: 'reto' (al empezar), 'pierde' (le has ganado) o 'gana' (te ha ganado). Con retratos con expresión
+  // (reglas.caras) sale la cara de E.caras[modo] (por defecto chulo / triste / feliz); si no, el dibujo de entrenadores/.
+  trainerImg(modo) {
+    const E = this.E, C = AV.reglas.caras;
+    const id = E.retrato && (C.alias[E.retrato] || E.retrato);
+    if (id && C.ids.includes(id)) {
+      const cara = E.caras?.[modo] || { reto: 'chulo', pierde: 'triste', gana: 'feliz' }[modo];
+      if (this.textures.exists(`cara_${id}_${cara}`)) return this.add.image(this.foeX, this.foeY, `cara_${id}_${cara}`).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
+    }
+    const reto = modo === 'pierde'; // como antes: la pose _reto al acabar
     if (E.retrato) {
       // la pose de reto (_reto) si la hay; si no, la normal
       const k = reto && this.textures.exists(`ent_${E.retrato}_reto`) ? `ent_${E.retrato}_reto` : `ent_${E.retrato}`;
@@ -820,7 +828,7 @@ export default class AvBattleScene extends Phaser.Scene {
     if (fin === 'victoria' || fin === 'captura') music(AV.audio.victoria);
     if (fin === 'derrota') { music(null); avJingle('jingle_derrota'); }
     if (fin === 'victoria' && E) {
-      const tr = this.trainerImg(true);
+      const tr = this.trainerImg('pierde');
       this.foeSpr.setVisible(false);
       this.tweens.add({ targets: tr, x: { from: W + 60, to: this.foeX }, duration: 400 });
       await this.msg(tx(c.victoria, { e: `${E.clase} ${E.nombre}` }), 1100);
@@ -834,7 +842,7 @@ export default class AvBattleScene extends Phaser.Scene {
     if (fin === 'captura') await this.afterCatch(this.caught);
     if (fin === 'derrota') {
       if (E && U.entrenadores[this.opts.id].pierde) {
-        const tr = this.trainerImg(false);
+        const tr = this.trainerImg('gana');
         this.tweens.add({ targets: tr, x: { from: W + 60, to: this.foeX }, duration: 400 });
         this.foeSpr.setVisible(false);
         await this.msg(`${E.nombre.toUpperCase()}: ${U.entrenadores[this.opts.id].pierde}`, 2200);

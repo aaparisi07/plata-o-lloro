@@ -334,10 +334,10 @@ export const final = {
     music('crema');
     const c = await escena(this, 'crema', F.noche, { queda: true, antes: async () => { await espera(this, 700); } });
     const chispas = this.chispas();
-    for (const [nom, txt, ret] of F.crema) {
+    for (const [nom, txt, ret, o] of F.crema) { // o: {cara} (retratos con expresión)
       this.retrato(ret);
       if (this.ret) this.ret.setDepth(9860);
-      await say(this, [[nom, txt]], vars);
+      await say(this, [o ? [nom, txt, o] : [nom, txt]], vars);
     }
     this.quitarRetrato();
     this.retrato('boss_javi'); if (this.ret) this.ret.setDepth(9860);

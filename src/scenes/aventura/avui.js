@@ -84,6 +84,8 @@ export function preloadAventura(scene) {
   for (const e of Object.values(AV.entrenadores.entrenadores)) if (e.retrato) retratos.add(e.retrato);
   for (const r of [...retratos]) if (/^(lider_|alto_|boss_|campeon_|fredy$|enfermero_cis$)/.test(r) && !r.endsWith('_reto')) retratos.add(`${r}_reto`);
   for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
+  // retratos con expresión (public/assets/retratos/, reglas.caras)
+  for (const id of AV.reglas.caras.ids) for (const c of AV.reglas.caras.expresiones) once(`cara_${id}_${c}`, () => L.image(`cara_${id}_${c}`, `retratos/${id}_${c}.png`));
   preloadAvAudio(scene); // jingles y efectos; los temas se bajan por detrás después del título
   for (const o of Object.values(AV.reglas.objetos)) {
     if (!o.icono.startsWith('av_')) once(o.icono, () => L.image(o.icono, `${o.icono}.png`)); // av_*: se dibujan en el juego
@@ -162,7 +164,7 @@ export function makeAnims(scene) {
 
 // texto con las variables de siempre ({p} = el nombre de tu prota)
 export const tx = (s, v = {}) => fmt(s, { p: av?.prota?.nombre || '', ...v });
-export const pages = (list, v = {}) => list.map(([n, t]) => [tx(n, v), tx(t, v)]);
+export const pages = (list, v = {}) => list.map(([n, t, o]) => (o ? [tx(n, v), tx(t, v), o] : [tx(n, v), tx(t, v)])); // o: {cara}
 
 // diálogo que devuelve una promesa (con el índice elegido si hay opciones)
 // jingle (audio/aventura/jingle_*.ogg|mp3), una vez

@@ -13,15 +13,16 @@ import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, FONT } from 
 // En las escenas de la Aventura (Av*) la caja sale con el kit de azulejo (public/assets/ui/kit/).
 export function openDialog(scene, pages, onEnd, choices) {
   const kit = scene.scene.key.startsWith('Av') && scene.textures.exists('kit_caja_dialogo');
-  scene.scene.launch('Dialog', { pages, onEnd, choices, kit });
+  scene.scene.launch('Dialog', { pages, onEnd, choices, kit, desde: scene.scene.key });
   scene.scene.bringToTop('Dialog');
 }
 
 export default class DialogScene extends Phaser.Scene {
   constructor() { super('Dialog'); }
 
-  init({ pages, onEnd, choices, kit }) {
+  init({ pages, onEnd, choices, kit, desde }) {
     this.kit = !!kit;
+    this.desde = desde;
     this.pages = pages;
     this.onEnd = onEnd;
     this.choices = choices || null;
@@ -30,6 +31,7 @@ export default class DialogScene extends Phaser.Scene {
   }
 
   create() {
+    this.events.once('shutdown', () => this.game.events.emit('dialogo-fin', { desde: this.desde }));
     if (this.kit) { this.createKit(); return; }
     const y = H - 52;
     this.boxY = y;
@@ -66,7 +68,7 @@ export default class DialogScene extends Phaser.Scene {
 
   // los textos que no caben en la caja se parten en varias páginas (A pasa de una a otra)
   paginar() {
-    this.pages = this.pages.flatMap(([n, t]) => this.tw.trozos(t).map((c) => [n, c]));
+    this.pages = this.pages.flatMap(([n, t, o]) => this.tw.trozos(t).map((c) => [n, c, o]));
   }
 
   kt(x, y, s, color = '#3a2414') {
@@ -100,7 +102,9 @@ export default class DialogScene extends Phaser.Scene {
   }
 
   showPage() {
-    const [name, text] = this.pages[this.i];
+    const [name, text, o] = this.pages[this.i];
+    // quién habla y con qué cara (la Aventura cambia el retrato línea a línea; ver AvWorldScene.caraLinea)
+    this.game.events.emit('dialogo-linea', { desde: this.desde, name, cara: o?.cara });
     if (this.kit) {
       this.nameTag.poner(name, this.registry.get('colorNombre'));
       this.tw.set(text);

@@ -16,7 +16,12 @@
       "segun_inicial": 5,
       "equipo": [],
       "plata": 100,
-      "ia": 0.3
+      "ia": 0.3,
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "fredy2": {
       "vs": "lider",
@@ -33,7 +38,12 @@
         ]
       ],
       "plata": 300,
-      "ia": 0.4
+      "ia": 0.4,
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "xiquet": {
       "nombre": "Pau",
@@ -125,6 +135,11 @@
         "objetos": {
           "mandarina": 1
         }
+      },
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
       }
     },
     "labrador_r2": {
@@ -280,7 +295,12 @@
         ]
       ],
       "plata": 600,
-      "ia": 0.3
+      "ia": 0.3,
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "runner_r3": {
       "nombre": "Sara",
@@ -386,6 +406,11 @@
       "premio": {
         "medalla": "coixi",
         "objetos": {}
+      },
+      "caras": {
+        "reto": "chulo",
+        "pierde": "feliz",
+        "gana": "feliz"
       }
     },
     "runner_r4a": {
@@ -576,7 +601,12 @@
       "nombre": "Juan",
       "sprite": "lider_juan",
       "retrato": "lider_juan",
-      "plata": 1500
+      "plata": 1500,
+      "caras": {
+        "reto": "chulo",
+        "pierde": "triste",
+        "gana": "feliz"
+      }
     },
     "abuela_r5": {
       "nombre": "Pepica",
@@ -684,7 +714,12 @@
       ],
       "plata": 1200,
       "ia": 0.45,
-      "fondo": "gym_ra"
+      "fondo": "gym_ra",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "benjamin_delantero": {
       "nombre": "Hugo",
@@ -780,7 +815,12 @@
       "sprite": "lider_ra",
       "retrato": "lider_ra",
       "plata": 1800,
-      "fondo": "gym_ra"
+      "fondo": "gym_ra",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     },
     "padre_r6": {
       "nombre": "Jordi",
@@ -981,7 +1021,12 @@
       "sprite": "lider_joseja",
       "retrato": "lider_joseja",
       "plata": 2200,
-      "fondo": "gym_joseja"
+      "fondo": "gym_joseja",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "labrador_r7": {
       "nombre": "Vicent",
@@ -1101,7 +1146,12 @@
       "plata": 2000,
       "ia": 0.75,
       "fondo": "albufera",
-      "musica": "team_visto"
+      "musica": "team_visto",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     },
     "fredy5": {
       "vs": "lider",
@@ -1148,7 +1198,12 @@
       ],
       "plata": 1500,
       "ia": 0.45,
-      "fondo": "playa"
+      "fondo": "playa",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "pescador_gregor": {
       "nombre": "Toni",
@@ -1254,7 +1309,12 @@
       "sprite": "lider_gregor",
       "retrato": "lider_gregor",
       "plata": 2400,
-      "fondo": "gym_gregor"
+      "fondo": "gym_gregor",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "feliz",
+        "gana": "feliz"
+      }
     },
     "turista_cullera_a": {
       "nombre": "Hans",
@@ -1529,7 +1589,12 @@
       "retrato": "lider_villa",
       "plata": 2600,
       "fondo": "gym_villa",
-      "musica": "villa_ritmo"
+      "musica": "villa_ritmo",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "fallero_alvarito": {
       "nombre": "Vicent",
@@ -1637,7 +1702,12 @@
       "retrato": "lider_alvarito",
       "plata": 3000,
       "fondo": "gym_alvarito",
-      "musica": "mascleta"
+      "musica": "mascleta",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     },
     "fallero_marx": {
       "nombre": "Paco",
@@ -1828,6 +1898,11 @@
       "musica": "team_visto",
       "menos_inicial": {
         "brasilla": -8
+      },
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
       }
     },
     "fallera_mayor_rv": {
@@ -2128,7 +2203,12 @@
       ],
       "plata": 3000,
       "ia": 0.3,
-      "fondo": "liga"
+      "fondo": "liga",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "chulo"
+      }
     },
     "alto_erika": {
       "vs": "liga",
@@ -2191,7 +2271,12 @@
       "plata": 4000,
       "ia": 0.2,
       "fondo": "liga_erika",
-      "musica": "liga"
+      "musica": "liga",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "triste",
+        "gana": "feliz"
+      }
     },
     "alto_sonia": {
       "vs": "liga",
@@ -2255,7 +2340,12 @@
       "plata": 4200,
       "ia": 0.2,
       "fondo": "liga_sonia",
-      "musica": "liga"
+      "musica": "liga",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "alto_claudia": {
       "vs": "liga",
@@ -2316,7 +2406,12 @@
       "plata": 4400,
       "ia": 0.2,
       "fondo": "liga_claudia",
-      "musica": "liga"
+      "musica": "liga",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     },
     "alto_sandra": {
       "vs": "liga",
@@ -2379,7 +2474,12 @@
       "plata": 4600,
       "ia": 0.2,
       "fondo": "liga_sandra",
-      "musica": "liga"
+      "musica": "liga",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "feliz",
+        "gana": "feliz"
+      }
     },
     "alto_irene": {
       "vs": "liga",
@@ -2494,6 +2594,11 @@
             ]
           ]
         ]
+      },
+      "caras": {
+        "reto": "chulo",
+        "pierde": "triste",
+        "gana": "feliz"
       }
     },
     "campeon_alex": {
@@ -2631,6 +2736,11 @@
             ]
           ]
         ]
+      },
+      "caras": {
+        "reto": "chulo",
+        "pierde": "triste",
+        "gana": "feliz"
       }
     },
     "rev_marz": {
@@ -2697,7 +2807,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_marz"
+      "fondo": "gym_marz",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "rev_felix": {
       "nombre": "Félix",
@@ -2766,7 +2881,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_felix"
+      "fondo": "gym_felix",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "feliz",
+        "gana": "feliz"
+      }
     },
     "rev_juan": {
       "nombre": "Juan",
@@ -2836,7 +2956,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_juan"
+      "fondo": "gym_juan",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "triste",
+        "gana": "feliz"
+      }
     },
     "rev_ra": {
       "nombre": "Ra",
@@ -2906,7 +3031,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_ra"
+      "fondo": "gym_ra",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     },
     "rev_joseja": {
       "nombre": "Joseja",
@@ -2973,7 +3103,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_joseja"
+      "fondo": "gym_joseja",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "rev_gregor": {
       "nombre": "Gregor",
@@ -3039,7 +3174,12 @@
         ]
       ],
       "ia": 0.5,
-      "fondo": "gym_gregor"
+      "fondo": "gym_gregor",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "feliz",
+        "gana": "feliz"
+      }
     },
     "rev_villa": {
       "nombre": "Villa",
@@ -3110,7 +3250,12 @@
       ],
       "ia": 0.5,
       "fondo": "gym_villa",
-      "musica": "villa_ritmo"
+      "musica": "villa_ritmo",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "sorpresa",
+        "gana": "feliz"
+      }
     },
     "rev_alvarito": {
       "nombre": "Alvarito",
@@ -3181,7 +3326,12 @@
       ],
       "ia": 0.5,
       "fondo": "gym_alvarito",
-      "musica": "mascleta"
+      "musica": "mascleta",
+      "caras": {
+        "reto": "chulo",
+        "pierde": "enfadado",
+        "gana": "feliz"
+      }
     }
   }
 }

@@ -11,6 +11,7 @@ import {
   fallasOn,
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
+import { escena } from './escenas.js';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 import { acto2 } from './acto2.js';
@@ -57,7 +58,12 @@ export default class AvWorldScene extends Phaser.Scene {
 
   create() {
     window.__av = av; // para depurar desde la consola, como __state
-    window.__avCrear = crearBicho; window.__AV = AV; // para las pruebas
+    window.__avCrear = crearBicho; window.__AV = AV; window.__UAV = U; window.__esc = escena; // para las pruebas
+    const onLinea = (e) => this.caraLinea(e);
+    const onFin = (e) => { if (e.desde === 'AvWorld' && this.retAuto) this.quitarRetrato(); };
+    this.game.events.on('dialogo-linea', onLinea);
+    this.game.events.on('dialogo-fin', onFin);
+    this.events.once('shutdown', () => { this.game.events.off('dialogo-linea', onLinea); this.game.events.off('dialogo-fin', onFin); });
     let def = AV.mapas.mapas[av.mapa];
     // Marxalenes en Fallas (fase 7): se añaden la falla, las luces, los falleros y cambia lo que dicen los vecinos
     if (fallasOn(def)) {
@@ -627,11 +633,21 @@ export default class AvWorldScene extends Phaser.Scene {
 
   // retrato grande del que habla (entrenadores/<retrato>.png), encima de la caja de diálogo, a la derecha.
   // reto = la pose de reto (<retrato>_reto.png) si existe.
-  retrato(key, reto = false) {
+  // id de los retratos con expresión de un retrato de entrenadores/ (o null si no tiene)
+  caraId(key) {
+    const C = AV.reglas.caras, id = C.alias[key] || key;
+    return C.ids.includes(id) ? id : null;
+  }
+
+  retrato(key, reto = false, cara = null) {
     if (!key) return;
     this.registry.set('colorNombre', colorDe(key));
-    const k = reto && this.textures.exists(`ent_${key}_reto`) ? `ent_${key}_reto` : `ent_${key}`;
+    const id = this.caraId(key);
+    let k = reto && this.textures.exists(`ent_${key}_reto`) ? `ent_${key}_reto` : `ent_${key}`;
+    if (id) k = `cara_${id}_${cara || (reto ? 'chulo' : 'neutral')}`; // con caras: chulo al retar
     if (!this.textures.exists(k)) return;
+    this.retInfo = { key, reto, id };
+    this.retAuto = false;
     this.registry.set('retrato', true);
     if (this.ret) { this.ret.setTexture(k); return; }
     const x = W - 6;
@@ -639,7 +655,25 @@ export default class AvWorldScene extends Phaser.Scene {
     this.tweens.add({ targets: this.ret, x, alpha: 1, duration: 180, ease: 'Cubic.easeOut' });
   }
 
+  // cada línea de diálogo: si habla alguien con caras, su retrato con la cara de la línea
+  // (si no lleva cara: neutral, o chulo si es el que nos ha retado). Sin retrato abierto, solo si la línea marca cara.
+  caraLinea({ desde, name, cara }) {
+    if (desde !== 'AvWorld' || !this.scene.isActive()) return;
+    const id = AV.reglas.caras.quien[name];
+    if (!id) return;
+    if (!this.ret && !cara) return;
+    const reto = this.retInfo?.id === id && this.retInfo.reto;
+    const k = `cara_${id}_${cara || (reto ? 'chulo' : 'neutral')}`;
+    if (!this.textures.exists(k)) return;
+    if (this.ret) { this.ret.setTexture(k); this.caraActual = k; return; }
+    this.retrato(id, false, cara);
+    if (this.ret) this.ret.setDepth(9860); // por encima de las escenas ilustradas, como en la cremà
+    this.retAuto = true; // lo ha abierto la línea: se quita al acabar el diálogo
+    this.caraActual = k;
+  }
+
   quitarRetrato() {
+    this.retInfo = null; this.retAuto = false; this.caraActual = null;
     this.registry.set('retrato', false);
     this.registry.set('colorNombre', null);
     const r = this.ret;

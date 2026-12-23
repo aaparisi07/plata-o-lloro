@@ -164,7 +164,10 @@
     "mare": [
       [
         "MADRE",
-        "¡{p}! Hoy es la Apuntà en la falla. No llegues tarde, que Fredy se enfada."
+        "¡{p}! Hoy es la Apuntà en la falla. No llegues tarde, que Fredy se enfada.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "MADRE",
@@ -178,13 +181,19 @@
       ],
       [
         "MADRE",
-        "¡Y qué bicho más bonito! Si está cansado, llévalo al centro de Cis."
+        "¡Y qué bicho más bonito! Si está cansado, llévalo al centro de Cis.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "mareCura": [
       [
         "MADRE",
-        "Ay, qué cansados venís. Descansad un poco..."
+        "Ay, qué cansados venís. Descansad un poco...",
+        {
+          "cara": "triste"
+        }
       ]
     ],
     "vecina": [
@@ -469,7 +478,10 @@
     "borja": [
       [
         "BORJA",
-        "Sin las 8 medallas no pasas, que me la cargo yo."
+        "Sin las 8 medallas no pasas, que me la cargo yo.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "borja8": [
@@ -611,11 +623,17 @@
     "erikaBus": [
       [
         "ERIKA",
-        "¿Esperas el bus fallero? Yo también. Lleva media hora de retraso."
+        "¿Esperas el bus fallero? Yo también. Lleva media hora de retraso.",
+        {
+          "cara": "triste"
+        }
       ],
       [
         "ERIKA",
-        "¿La Liga? BLV. Pero te digo que llevo fuego."
+        "¿La Liga? BLV. Pero te digo que llevo fuego.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "ERIKA",
@@ -629,7 +647,10 @@
       ],
       [
         "SONIA",
-        "Aquí estudio en silencio. En la Liga ya hago ruido: del que retumba y te deja pitando los oídos."
+        "Aquí estudio en silencio. En la Liga ya hago ruido: del que retumba y te deja pitando los oídos.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "SONIA",
@@ -647,13 +668,19 @@
       ],
       [
         "CLAUDIA",
-        "Si traes fuego, te lo apago. Y si traes huerta... pues bueno, eso ya me gusta menos."
+        "Si traes fuego, te lo apago. Y si traes huerta... pues bueno, eso ya me gusta menos.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "sandraParque": [
       [
         "SANDRA",
-        "¡Mira la cobaya! ¿A que es lo más bonito que has visto?"
+        "¡Mira la cobaya! ¿A que es lo más bonito que has visto?",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "SANDRA",
@@ -661,7 +688,10 @@
       ],
       [
         "SANDRA",
-        "Lo único que no aguantan es el calor. Pero eso no te lo he dicho yo."
+        "Lo único que no aguantan es el calor. Pero eso no te lo he dicho yo.",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "cobaya": [
@@ -673,11 +703,17 @@
     "ireneMeliana": [
       [
         "IRENE",
-        "¿Qué día era la boda? Si fallas, combate."
+        "¿Qué día era la boda? Si fallas, combate.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "IRENE",
-        "...Bueno, hoy no. Hoy he venido a ayudar con las mesas. Y a mirar las palomas del patio."
+        "...Bueno, hoy no. Hoy he venido a ayudar con las mesas. Y a mirar las palomas del patio.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "IRENE",
@@ -697,7 +733,10 @@
     "borjaLiga": [
       [
         "BORJA",
-        "Sin las ocho no pasas. Pero tú las tienes. Pasa, campeón... bueno, aún no."
+        "Sin las ocho no pasas. Pero tú las tienes. Pasa, campeón... bueno, aún no.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "borjaOcho": [
@@ -760,7 +799,10 @@
     "borjaPortero": [
       [
         "BORJA",
-        "Sin las 8 medallas no pasas, que me la cargo yo."
+        "Sin las 8 medallas no pasas, que me la cargo yo.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "cartelHorchateria": "HORCHATERÍA. Horchata de chufa de Alboraya. Fartons recién hechos.",
@@ -784,7 +826,10 @@
     "fredyPuerta": [
       [
         "FREDY",
-        "¡Eh, eh! Antes de entrar, pasas por mí."
+        "¡Eh, eh! Antes de entrar, pasas por mí.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "ligaPuerta": [
@@ -832,11 +877,17 @@
     "hola": [
       [
         "FREDY",
-        "Bienvenido a la mejor falla de Valencia. Bueno, la mejor de Marxalenes. Bueno... de esta calle."
+        "Bienvenido a la mejor falla de Valencia. Bueno, la mejor de Marxalenes. Bueno... de esta calle.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "FREDY",
-        "Este año vamos a la Liga de Bichos. ¡Y si ganamos, plantamos en la plaza del Ayuntamiento!"
+        "Este año vamos a la Liga de Bichos. ¡Y si ganamos, plantamos en la plaza del Ayuntamiento!",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "FREDY",
@@ -850,7 +901,10 @@
     "elegido": [
       [
         "FREDY",
-        "{x}. Buena elección. Yo me quedo {y}."
+        "{x}. Buena elección. Yo me quedo {y}.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "FREDY",
@@ -860,7 +914,10 @@
     "reto": [
       [
         "FREDY",
-        "¡Que empiece la falla! A ver qué sabes hacer, novato."
+        "¡Que empiece la falla! A ver qué sabes hacer, novato.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "regalo": [
@@ -870,7 +927,10 @@
       ],
       [
         "FREDY",
-        "Y pásate por el centro a ver a Cis. Yo me voy a la Ruta 1. ¡Nos vemos!"
+        "Y pásate por el centro a ver a Cis. Yo me voy a la Ruta 1. ¡Nos vemos!",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "regaloObj": "¡Has recibido 5 Taronjas, 3 Horchatas y la Bichodex!"
@@ -879,17 +939,26 @@
     "llega": [
       [
         "FREDY",
-        "¡{p}! ¡Espera! ¿Una medalla? Yo tengo... bueno, todavía ninguna. Pero porque no me ha dado la gana."
+        "¡{p}! ¡Espera! ¿Una medalla? Yo tengo... bueno, todavía ninguna. Pero porque no me ha dado la gana.",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "FREDY",
-        "Antes de ir a Benicalap, te toca pasar por encima del presidente."
+        "Antes de ir a Benicalap, te toca pasar por encima del presidente.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "despues": [
       [
         "FREDY",
-        "Bah. Ve a Benicalap, ve. Pero la próxima no tienes tanta suerte."
+        "Bah. Ve a Benicalap, ve. Pero la próxima no tienes tanta suerte.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ]
   },
@@ -1448,7 +1517,10 @@
       [
         [
           "MARZ",
-          "Tú no me has visto."
+          "Tú no me has visto.",
+          {
+            "cara": "chulo"
+          }
         ],
         [
           "",
@@ -1458,7 +1530,10 @@
       [
         [
           "MARZ",
-          "Que no me has visto, te he dicho."
+          "Que no me has visto, te he dicho.",
+          {
+            "cara": "enfadado"
+          }
         ],
         [
           "",
@@ -1468,7 +1543,10 @@
       [
         [
           "MARZ",
-          "Vale, ya está. Me has encontrado tres veces."
+          "Vale, ya está. Me has encontrado tres veces.",
+          {
+            "cara": "triste"
+          }
         ]
       ]
     ],
@@ -1478,7 +1556,10 @@
     "medallaTexto": [
       [
         "MARZ",
-        "Toma, la Medalla Careta. Con ella puedes pasar a Benicalap. Y no me busques por WhatsApp, que no tengo."
+        "Toma, la Medalla Careta. Con ella puedes pasar a Benicalap. Y no me busques por WhatsApp, que no tengo.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "MARZ",
@@ -1490,7 +1571,10 @@
     "hola": [
       [
         "CIS",
-        "¡Buenas! Bienvenido al centro de bichos."
+        "¡Buenas! Bienvenido al centro de bichos.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "pregunta": "¿Te curo los bichos? Gratis, eh. El truquet sí que lo cobro.",
@@ -1500,7 +1584,10 @@
     "fin": [
       [
         "CIS",
-        "¡Listos! Como nuevos para la falla."
+        "¡Listos! Como nuevos para la falla.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "adios": [
@@ -1512,11 +1599,17 @@
     "derrota": [
       [
         "CIS",
-        "Uy, qué cara. Tus bichos están reventados."
+        "Uy, qué cara. Tus bichos están reventados.",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "CIS",
-        "Ya te los he curado. Pero has perdido la mitad de la plata por el camino..."
+        "Ya te los he curado. Pero has perdido la mitad de la plata por el camino...",
+        {
+          "cara": "triste"
+        }
       ]
     ]
   },
@@ -2067,21 +2160,33 @@
     "llega": [
       [
         "FREDY",
-        "¡{p}! ¡Por fin te pillo!"
+        "¡{p}! ¡Por fin te pillo!",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "FREDY",
-        "He oído que hay unos de naranja robando bichos. Si me los encuentro, les monto una mascletà."
+        "He oído que hay unos de naranja robando bichos. Si me los encuentro, les monto una mascletà.",
+        {
+          "cara": "enfadado"
+        }
       ],
       [
         "FREDY",
-        "Pero primero, a ver qué tal te va con el presidente."
+        "Pero primero, a ver qué tal te va con el presidente.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "despues": [
       [
         "FREDY",
-        "Me voy a Paterna. Dicen que el líder duerme. Así cualquiera."
+        "Me voy a Paterna. Dicen que el líder duerme. Así cualquiera.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ]
   },
@@ -2089,7 +2194,10 @@
     "sofa": [
       [
         "FÉLIX",
-        "Ñah, yo paso."
+        "Ñah, yo paso.",
+        {
+          "cara": "triste"
+        }
       ],
       [
         "",
@@ -2103,11 +2211,17 @@
       ],
       [
         "FÉLIX",
-        "...¿Eso es un cremaet? Bueno, venga. Cinco minutos y me vuelvo al sofá."
+        "...¿Eso es un cremaet? Bueno, venga. Cinco minutos y me vuelvo al sofá.",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "FÉLIX",
-        "Te espero al fondo. Y una cosa: aquí, si te paras, te duermes."
+        "Te espero al fondo. Y una cosa: aquí, si te paras, te duermes.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "frito": "Zzz... ¡te has quedado frito! Te despiertas en la entrada.",
@@ -2125,7 +2239,10 @@
     "hola": [
       [
         "NEREA",
-        "Hola, soy Nerea. Psicóloga de bichos. A ver, que te miro al primero del equipo."
+        "Hola, soy Nerea. Psicóloga de bichos. A ver, que te miro al primero del equipo.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "niveles": [
@@ -2187,13 +2304,19 @@
     "bien": [
       [
         "JUAN (ALTAVOZ)",
-        "¿Seguro? ...Vale. Correcto. Pasa, pasa."
+        "¿Seguro? ...Vale. Correcto. Pasa, pasa.",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "mal": [
       [
         "JUAN (ALTAVOZ)",
-        "¿Seguro? Vale, pero primero habla con mi vecino."
+        "¿Seguro? Vale, pero primero habla con mi vecino.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "otra": [
@@ -2210,7 +2333,10 @@
     "lider": [
       [
         "JUAN",
-        "¿Ya has llegado? ¿Seguro? ¿Las tres salas? A ver, que lo compruebo... vale."
+        "¿Ya has llegado? ¿Seguro? ¿Las tres salas? A ver, que lo compruebo... vale.",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "preguntas": {
@@ -2307,7 +2433,10 @@
     "noBenjamines": [
       [
         "RA",
-        "Si no ganas a mis benjamines, no juegas conmigo."
+        "Si no ganas a mis benjamines, no juegas conmigo.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "penaltis": [
@@ -2319,13 +2448,19 @@
     "repite": [
       [
         "RA",
-        "Otra vez. Y concéntrate."
+        "Otra vez. Y concéntrate.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ],
     "superado": [
       [
         "RA",
-        "Dos goles. No está mal. Venga, ahora el partido de verdad."
+        "Dos goles. No está mal. Venga, ahora el partido de verdad.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA XIULET!",
@@ -2346,7 +2481,10 @@
     "llega": [
       [
         "FREDY",
-        "¡{p}! ¡Te he visto con la medalla de Ra!"
+        "¡{p}! ¡Te he visto con la medalla de Ra!",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "FREDY",
@@ -2354,13 +2492,19 @@
       ],
       [
         "FREDY",
-        "A ver si es verdad. ¡En el campo, que hay sitio!"
+        "A ver si es verdad. ¡En el campo, que hay sitio!",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "despues": [
       [
         "FREDY",
-        "Me voy a Torrent. Por lo visto allí hay una nave muy rara, con gente de naranja."
+        "Me voy a Torrent. Por lo visto allí hay una nave muy rara, con gente de naranja.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ]
   },
@@ -2368,7 +2512,10 @@
     "antes": [
       [
         "MARTA",
-        "¿Vas a por Ra? Desde la grada se ve todo. Sobre todo cómo grita a los benjamines."
+        "¿Vas a por Ra? Desde la grada se ve todo. Sobre todo cómo grita a los benjamines.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "regalo": [
@@ -2400,7 +2547,10 @@
     "contesta": [
       [
         "JAVI",
-        "Ya te contestaré."
+        "Ya te contestaré.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "despues": [
@@ -2421,7 +2571,10 @@
     "aparece": [
       [
         "JOSEJA",
-        "Hola otra vez. ¿Qué? Me he ido un momento a Torrent. Ah, que esto es Torrent."
+        "Hola otra vez. ¿Qué? Me he ido un momento a Torrent. Ah, que esto es Torrent.",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "JOSEJA",
@@ -2431,7 +2584,10 @@
     "crio": [
       [
         "JOSEJA",
-        "¡Que se despierta el crío!"
+        "¡Que se despierta el crío!",
+        {
+          "cara": "enfadado"
+        }
       ],
       [
         "",
@@ -2451,7 +2607,10 @@
     "hola": [
       [
         "SAM",
-        "¡Buenas! Kebab mixto, {p} de plata. Con todo, ¿no?"
+        "¡Buenas! Kebab mixto, {p} de plata. Con todo, ¿no?",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "si": "Sí, con todo ({p})",
@@ -2459,7 +2618,10 @@
     "sinPlata": [
       [
         "SAM",
-        "Uy, que no te llega. Vuelve cuando tengas, que esto no se va a ningún sitio."
+        "Uy, que no te llega. Vuelve cuando tengas, que esto no se va a ningún sitio.",
+        {
+          "cara": "triste"
+        }
       ]
     ],
     "toma": [
@@ -2525,7 +2687,10 @@
       ],
       [
         "GREGOR",
-        "Yo no me meto, que estoy pescando. Tú sí, ¿no?"
+        "Yo no me meto, que estoy pescando. Tú sí, ¿no?",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "senyora": [
@@ -2545,13 +2710,19 @@
       ],
       [
         "JAVI",
-        "Os he dicho que no me escribáis mientras trabajo."
+        "Os he dicho que no me escribáis mientras trabajo.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ],
     "vete": [
       [
         "JAVI",
-        "Ya te contestaré."
+        "Ya te contestaré.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "",
@@ -2567,7 +2738,10 @@
     "bota": [
       [
         "GREGOR",
-        "¡Mira! ¡He pescado algo!"
+        "¡Mira! ¡He pescado algo!",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "",
@@ -2589,17 +2763,26 @@
     "llega": [
       [
         "FREDY",
-        "¡{p}! ¡Por fin! Te he visto desde el pinar."
+        "¡{p}! ¡Por fin! Te he visto desde el pinar.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "FREDY",
-        "Este año sí. Lo noto. Aunque yo todavía no tengo ninguna medalla."
+        "Este año sí. Lo noto. Aunque yo todavía no tengo ninguna medalla.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "despues": [
       [
         "FREDY",
-        "Me voy al puerto. A ver si hay barco a Baleares. Bueno, a ver si hay barco."
+        "Me voy al puerto. A ver si hay barco a Baleares. Bueno, a ver si hay barco.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ]
   },
@@ -2660,7 +2843,10 @@
     "lider": [
       [
         "GREGOR",
-        "¿Ya? Si yo tardo más en desenredar el sedal."
+        "¿Ya? Si yo tardo más en desenredar el sedal.",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA HAM!",
@@ -2766,44 +2952,65 @@
       [
         [
           "VILLA",
-          "Has fallado el compás, vuelve para atrás."
+          "Has fallado el compás, vuelve para atrás.",
+          {
+            "cara": "chulo"
+          }
         ]
       ],
       [
         [
           "VILLA",
-          "Ni flow ni compás, chaval, ¿qué te pasa? Vuelve a la entrada como quien vuelve a casa."
+          "Ni flow ni compás, chaval, ¿qué te pasa? Vuelve a la entrada como quien vuelve a casa.",
+          {
+            "cara": "chulo"
+          }
         ]
       ],
       [
         [
           "VILLA",
-          "Eso no es ritmo, eso es un portazo. Vuelve atrás y escucha el bombazo."
+          "Eso no es ritmo, eso es un portazo. Vuelve atrás y escucha el bombazo.",
+          {
+            "cara": "enfadado"
+          }
         ]
       ],
       [
         [
           "VILLA",
-          "Te has ido antes del bombo, ¿qué te pasa? Así no entras ni en tu propia casa."
+          "Te has ido antes del bombo, ¿qué te pasa? Así no entras ni en tu propia casa.",
+          {
+            "cara": "chulo"
+          }
         ]
       ],
       [
         [
           "VILLA",
-          "Tarde y sin gracia, muy mal resultado. Tres pasos atrás, que te has despistado."
+          "Tarde y sin gracia, muy mal resultado. Tres pasos atrás, que te has despistado.",
+          {
+            "cara": "enfadado"
+          }
         ]
       ]
     ],
     "lento": [
       [
         "VILLA",
-        "Te has quedado parado, el ritmo se ha marchado. Vuelve a empezar, que esto no se ha acabado."
+        "Te has quedado parado, el ritmo se ha marchado. Vuelve a empezar, que esto no se ha acabado.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "lider": [
       [
         "VILLA",
-        "Has abierto las cuatro, me quito la gorra. Ahora un combate, a ver si te ahorra."
+        "Has abierto las cuatro, me quito la gorra. Ahora un combate, a ver si te ahorra.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA MICRO!",
@@ -2841,13 +3048,19 @@
     "lider": [
       [
         "ALVARITO",
-        "Has llegado entero, ¿eh? Con las orejas pitando, pero entero."
+        "Has llegado entero, ¿eh? Con las orejas pitando, pero entero.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "noLlega": [
       [
         "ALVARITO",
-        "Primero la mascletà. Aquí se llega corriendo, no paseando."
+        "Primero la mascletà. Aquí se llega corriendo, no paseando.",
+        {
+          "cara": "enfadado"
+        }
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA METXA!",
@@ -2867,15 +3080,24 @@
     "fredy": [
       [
         "FREDY",
-        "¡{p}! ¿Lo oyes? Nada. La campana del Micalet lleva días callada."
+        "¡{p}! ¿Lo oyes? Nada. La campana del Micalet lleva días callada.",
+        {
+          "cara": "triste"
+        }
       ],
       [
         "FREDY",
-        "Han sido los del Team Visto. Están todos arriba, en el campanario."
+        "Han sido los del Team Visto. Están todos arriba, en el campanario.",
+        {
+          "cara": "enfadado"
+        }
       ],
       [
         "FREDY",
-        "Si se quedan la campana, no habrá Liga. ¡Sube! Yo te guardo la escalera."
+        "Si se quedan la campana, no habrá Liga. ¡Sube! Yo te guardo la escalera.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "fredyOtra": [
@@ -2887,7 +3109,10 @@
     "fredyDespues": [
       [
         "FREDY",
-        "¡Ha sonado! ¡HA SONADO! Ahora sí: a la Liga, por el cauce."
+        "¡Ha sonado! ¡HA SONADO! Ahora sí: a la Liga, por el cauce.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "silencio": [
@@ -2915,7 +3140,10 @@
       ],
       [
         "JAVI",
-        "Has subido hasta aquí. Qué pesadez."
+        "Has subido hasta aquí. Qué pesadez.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "notificaciones": [
@@ -2925,11 +3153,17 @@
       ],
       [
         "JAVI",
-        "…Vale. «Sí, voy.» «Sí, voy.» «Perdón, no lo había visto.» «Sí, voy»…"
+        "…Vale. «Sí, voy.» «Sí, voy.» «Perdón, no lo había visto.» «Sí, voy»…",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "JAVI",
-        "Vale, ya contesto a todos. Pero no me miréis así."
+        "Vale, ya contesto a todos. Pero no me miréis así.",
+        {
+          "cara": "triste"
+        }
       ]
     ],
     "reclutasSeVan": [
@@ -2959,7 +3193,10 @@
       ],
       [
         "JAVI",
-        "Ostras. Eso tampoco lo había visto."
+        "Ostras. Eso tampoco lo había visto.",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "despues": [
@@ -2983,23 +3220,35 @@
     "fredy": [
       [
         "FREDY",
-        "¡{p}! Sabía que vendrías por el cauce."
+        "¡{p}! Sabía que vendrías por el cauce.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "FREDY",
-        "Antes de entrar, un último combate. El sexto. Con todo lo que tengo."
+        "Antes de entrar, un último combate. El sexto. Con todo lo que tengo.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "fredyVence": [
       [
         "FREDY",
-        "Ya está. Entra, cúrate con Cis y no mires atrás: dentro no se puede volver."
+        "Ya está. Entra, cúrate con Cis y no mires atrás: dentro no se puede volver.",
+        {
+          "cara": "triste"
+        }
       ]
     ],
     "fredyOtra": [
       [
         "FREDY",
-        "¡Venga, que te espera la Liga! Si sales, aquí estaré."
+        "¡Venga, que te espera la Liga! Si sales, aquí estaré.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "recepcion": [
@@ -3021,11 +3270,17 @@
     "alexPlanning": [
       [
         "ALEX",
-        "Mira mi planning. Lunes: medallas. Martes: Liga. Miércoles: tú llegas aquí."
+        "Mira mi planning. Lunes: medallas. Martes: Liga. Miércoles: tú llegas aquí.",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "ALEX",
-        "Hoy es miércoles."
+        "Hoy es miércoles.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "fama": [
@@ -3035,7 +3290,10 @@
       ],
       [
         "ALEX",
-        "Toma. La Taronja d'Or. Solo hay una, no la tires a cualquier bicho."
+        "Toma. La Taronja d'Or. Solo hay una, no la tires a cualquier bicho.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "",
@@ -3047,7 +3305,10 @@
     "otraVez": [
       [
         "ALEX",
-        "¿Otra vez campeón? Te lo apunto en el planning."
+        "¿Otra vez campeón? Te lo apunto en el planning.",
+        {
+          "cara": "chulo"
+        }
       ]
     ]
   },
@@ -3135,11 +3396,17 @@
       ],
       [
         "FREDY",
-        "Primer premio. Bueno… plantar en la plaza. Que es casi lo mismo."
+        "Primer premio. Bueno… plantar en la plaza. Que es casi lo mismo.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "FREDY",
-        "Esta noche, la cremà. Va a venir todo el mundo, {p}."
+        "Esta noche, la cremà. Va a venir todo el mundo, {p}.",
+        {
+          "cara": "feliz"
+        }
       ]
     ],
     "noche": [
@@ -3152,77 +3419,122 @@
       [
         "MARZ",
         "Que conste que en el gimnasio te dejé ganar.",
-        "lider_marz"
+        "lider_marz",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "FÉLIX",
         "Me he despertado solo para esto. Luego sigo durmiendo.",
-        "lider_felix"
+        "lider_felix",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "JUAN",
         "¿Qué hora es? Da igual, de aquí no se va nadie.",
-        "lider_juan"
+        "lider_juan",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "RA",
         "Esto va a LinkedIn: \"Orgulloso de mi falla\".",
-        "lider_ra"
+        "lider_ra",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "JOSEJA",
         "Desde mi torre se veía mejor. Pero vale.",
-        "lider_joseja"
+        "lider_joseja",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "GREGOR",
         "Hoy no he pescado nada y me da igual.",
-        "lider_gregor"
+        "lider_gregor",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "VILLA",
         "¡Que alguien le ponga ritmo a esto!",
-        "lider_villa"
+        "lider_villa",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "ALVARITO",
         "Mi mascletà sonaba más. Pero esto también está bien.",
-        "lider_alvarito"
+        "lider_alvarito",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "ERIKA",
         "BLV: búscate la vida… y un sitio en primera fila.",
-        "alto_erika"
+        "alto_erika",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "SONIA",
         "El bizum de la falla, por grupos, ¿eh?",
-        "alto_sonia"
+        "alto_sonia",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "CLAUDIA",
         "Ningún vaso vacío en mi turno. Tampoco esta noche.",
-        "alto_claudia"
+        "alto_claudia",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "SANDRA",
         "La cobaya también ha venido. Mírala qué contenta.",
-        "alto_sandra"
+        "alto_sandra",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "IRENE",
         "¿Qué día era la boda? Da igual, hoy toca fiesta.",
-        "alto_irene"
+        "alto_irene",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "ALEX",
         "Esto no estaba en el planning. Lo apunto para el año que viene.",
-        "campeon_alex"
+        "campeon_alex",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "CIS",
         "Cuidado con las chispas, que luego me toca curar a vuestros bichos.",
-        "enfermero_cis"
+        "enfermero_cis",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "RECLUTA",
@@ -3232,57 +3544,90 @@
       [
         "FU",
         "¿Lo de siempre? Después de la cremà, en el Mini Rioja.",
-        "cameo_fu"
+        "cameo_fu",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "SANTI",
         "Pasa, pasa, que esto es tu casa. Bueno, es la plaza.",
-        "cameo_santi"
+        "cameo_santi",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "CAMARERA",
         "Hola, mi amol. Agua de Valencia para todos.",
-        "cameo_camarera"
+        "cameo_camarera",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "SARA",
         "¿Nos pedimos cuatro copas más?",
-        "cameo_sara"
+        "cameo_sara",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "FRAN",
         "Venga, que solo llevamos siete.",
-        "cameo_fran"
+        "cameo_fran",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "SAM",
         "Kebab para después. Con todo, ¿no?",
-        "cameo_sam"
+        "cameo_sam",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "NEREA",
         "Tu {b} está muy a gusto contigo. Esta vez del todo.",
-        "cameo_nerea"
+        "cameo_nerea",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "ISA",
         "Juan dice que son las once. Son las doce, fijo.",
-        "cameo_isa"
+        "cameo_isa",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "MARTA",
         "Ra ya lo ha subido. Lo sabía.",
-        "cameo_marta"
+        "cameo_marta",
+        {
+          "cara": "chulo"
+        }
       ],
       [
         "BORJA",
         "Esta noche pasa todo el mundo. Normas de la casa.",
-        "cameo_borja"
+        "cameo_borja",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "MAMÁ",
         "¡{p}, que no te acerques tanto al fuego!",
-        "madre"
+        "madre",
+        {
+          "cara": "enfadado"
+        }
       ]
     ],
     "javiHora": "23:30",
@@ -3293,17 +3638,26 @@
       ],
       [
         "JAVI",
-        "Hola. ¿Qué me he perdido?"
+        "Hola. ¿Qué me he perdido?",
+        {
+          "cara": "sorpresa"
+        }
       ],
       [
         "FREDY",
-        "Nada, lo de siempre: que llegas tarde."
+        "Nada, lo de siempre: que llegas tarde.",
+        {
+          "cara": "chulo"
+        }
       ]
     ],
     "fuego": [
       [
         "FREDY",
-        "¡Venga, que se queme!"
+        "¡Venga, que se queme!",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "",
@@ -3313,11 +3667,17 @@
     "casa": [
       [
         "MAMÁ",
-        "¿Ya estás aquí? Te he guardado buñuelos."
+        "¿Ya estás aquí? Te he guardado buñuelos.",
+        {
+          "cara": "feliz"
+        }
       ],
       [
         "MAMÁ",
-        "Y no te creas que se ha acabado: dicen que han visto al Micalet volver a su campanario…"
+        "Y no te creas que se ha acabado: dicen que han visto al Micalet volver a su campanario…",
+        {
+          "cara": "sorpresa"
+        }
       ]
     ],
     "postjuego": "¡Has terminado la Aventura! Ahora hay legendarios por ahí y los líderes quieren revancha.",
