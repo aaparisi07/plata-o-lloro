@@ -15,3 +15,5 @@ noche.json: qué archivo nuevo corresponde a cada personaje del modo noche.
 
 ## Tanda del acto 3 (23/12)
 clase_benjamin_delantero, clase_benjamin_defensa, clase_benjamin_portero y clase_chaval (niños, ~24 px de alto), clase_madre_parque, clase_padre_carrito (el carrito va delante y ocupa la casilla de enfrente al andar de lado), clase_futbolista, clase_labradora, clase_pescador, clase_pescadora, clase_pescador_bota, clase_pescador_veterano, clase_dj, clase_rapero, clase_socorrista, clase_turista, clase_fallera_mayor, clase_fallero_directiva, clase_recluta_reformado, clase_runner_medalla, clase_abuela y clase_azafata (la del aeropuerto y el puerto; no tiene sprite de combate porque no lucha). Originales: assets_src/sprites_mapa32/hoja30.png a hoja40.png.
+
+También: clase_director_banda, clase_escanciador, clase_guia_breslavia y clase_labrador_futbolin (hoja41 y hoja42). Ya están todas las clases de entrenador.
