@@ -31,6 +31,9 @@
     "felix": [["me", "¿Bajas?"], ["felix", "Ñah."]]
   },
   "messages": [
+    {"when": "start", "from": "alex", "text": "Al que no baje lo convencemos a piques. Le habláis y caña hasta que se le pase la pereza"},
+    {"when": "start", "from": "gregor", "text": "En el estanco de la falla venden cosas para aguantar, que lo sepáis. Con plata, eh"},
+    {"when": "start", "from": "cis", "text": "Y mirad la hora, que a las 02:00 se acabó. Yo hasta las 22:00 no llego"},
     {"when": "start", "from": "villa", "text": "Hoy falla o qué"},
     {"when": "start", "from": "juan", "text": "¿A qué hora bajáis? ¿Dónde?"},
     {"when": "start", "from": "ra", "text": "Estoy en el Tkedas. Venid ya macarras"},
