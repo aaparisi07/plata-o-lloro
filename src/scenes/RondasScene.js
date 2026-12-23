@@ -6,6 +6,7 @@ import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
+import { fitPic, fondo, hiRes, loadMini } from '../systems/minigfx.js';
 import { Bubbles } from '../systems/bubbles.js';
 import {
   newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, trickOpener,
@@ -41,8 +42,17 @@ export default class RondasScene extends Phaser.Scene {
     this.dealSeen = this.g.dealNo;
   }
 
+  preload() { loadMini(this, 'cartas', 'rondas'); }
+
   create() {
-    this.cameras.main.setBackgroundColor('#1d3a4a');
+    this.cameras.main.setBackgroundColor('#2a1810');
+    hiRes(this);
+    // el bar de fondo: el tablero de la barra queda justo encima de la caja de abajo, con las bebidas encima
+    const G = data.graficos.rondas;
+    const bg = fondo(this, 'rondas/bar_fondo_2x', { x: 0, y: 0, w: W, h: H - 86 + 52 }, G.foco);
+    bg.img.setDepth(-3);
+    this.add.rectangle(0, H - 90, W, 90, 0x14101e, 0.55).setOrigin(0).setDepth(-2);
+    this.barY = Math.min(bg.at(0, G.barraY)[1], H - 94);
     this.layer = this.add.container(0, 0);
     this.bubbles = new Bubbles(this, { depth: 100, place: (it, w, h) => this.placeBubble(it, w, h) });
     this.aiAt = this.time.now + 600;
@@ -114,6 +124,18 @@ export default class RondasScene extends Phaser.Scene {
     }));
   }
 
+  // la bebida de cada uno en la barra; el eliminado, con el vaso vacío
+  drawDrinks() {
+    const G = data.graficos.rondas, g = this.g, n = g.chars.length;
+    if (this.barY - 24 < this.L.rowsEnd) return; // pantalla baja con dos filas: no caben
+    const step = (W - 40) / n;
+    g.chars.forEach((_, s) => {
+      const p = isAlive(g, s) ? G.bebidas[s % G.bebidas.length] : G.vacio;
+      this.layer.add(fitPic(this, 8 + step * (s + 0.5), this.barY + 6, `rondas/${p}`, Math.min(26, step - 3), 36).setOrigin(0.5, 1));
+    });
+    this.layer.add(fitPic(this, W - 18, this.barY + 6, `rondas/${G.pila}`, 26, 40).setOrigin(0.5, 1));
+  }
+
   redraw() {
     this.layer.removeAll(true);
     const g = this.g, d = g.deal, U = this.U;
@@ -131,10 +153,17 @@ export default class RondasScene extends Phaser.Scene {
     const vidas = this.rd.rules.vidas;
 
     // barra de arriba
+    const bar = this.add.graphics().fillStyle(0x14101e, 0.8).fillRect(0, 0, W, 12);
+    this.layer.add(bar);
     this.text(4, 2, U.title, COLORS.acc);
     this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : U.historyHint, COLORS.soft).setOrigin(1, 0);
 
-    // la fila
+    // la fila, sobre una franja oscura para que se lea encima del bar
+    this.drawDrinks();
+    const shade = this.add.graphics().fillStyle(0x14101e, 0.72);
+    for (let y = L.top; y < L.rowsEnd; y += L.slotH) shade.fillRect(0, y + 6, W, L.slotH - 4);
+    this.layer.add(shade);
+    this.layer.sendToBack(shade);
     this.rowSeats().forEach((s) => {
       const { x, y } = this.pos[s];
       const alive = isAlive(g, s);
@@ -162,7 +191,7 @@ export default class RondasScene extends Phaser.Scene {
       else if (d.frente && alive && inDeal && d.cards[s][0] && d.phase !== 'done') this.card(cx, cy, d.cards[s][0], { w: L.cw, h: L.ch, back: s === 0 });
       else if (alive && inDeal) {
         const slot = this.add.graphics();
-        slot.lineStyle(1, 0x2e5a6e).strokeRect(cx + 0.5, cy + 0.5, L.cw - 1, L.ch - 1);
+        slot.lineStyle(1, 0x6c6577).strokeRect(cx + 0.5, cy + 0.5, L.cw - 1, L.ch - 1);
         this.layer.add(slot);
       }
     });

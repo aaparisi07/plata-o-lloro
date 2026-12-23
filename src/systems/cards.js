@@ -1,84 +1,29 @@
-// Cartas de la baraja española en pixel art (docs/fase4.md, sección 2), para el truc y Las Rondas.
-// En la carta: el número arriba a la izquierda, del color del palo, y el palo dibujado (copa, moneda, espada o basto).
-// El comodín lleva su propio diseño: fondo morado con una estrella de colores.
-import Phaser from 'phaser';
+// Cartas de la baraja española con los dibujos de minis/truc/, para el truc y Las Rondas.
+// Carta en blanco (frente.png) y encima el número, del color del palo, y el palo; la sota, el caballo y el rey
+// llevan su figura y el palo en pequeño en la esquina. El comodín lleva su diseño: fondo morado y una estrella de colores.
+import { data } from '../data/index.js';
 import { addText } from './dialog.js';
+import { fitPic, pic } from './minigfx.js';
 
-// 9x9: '#' color del palo, 'l' claro, 'd' oscuro, '.' nada
-const ART = {
-  copas: [
-    '.ddddddd.',
-    '.d#lll#d.',
-    '.d#####d.',
-    '..d###d..',
-    '...d#d...',
-    '....#....',
-    '....#....',
-    '..d###d..',
-    '.ddddddd.',
-  ],
-  oros: [
-    '..ddddd..',
-    '.d#####d.',
-    'd##lll##d',
-    'd#l###l#d',
-    'd#l#d#l#d',
-    'd#l###l#d',
-    'd##lll##d',
-    '.d#####d.',
-    '..ddddd..',
-  ],
-  espadas: [
-    '....l....',
-    '...l#d...',
-    '...l#d...',
-    '...l#d...',
-    '...l#d...',
-    '.ddddddd.',
-    '...d#d...',
-    '...d#d...',
-    '....d....',
-  ],
-  bastos: [
-    '..ddd....',
-    '.d#l#d...',
-    '.d#l##d..',
-    '..d#l#d..',
-    '..dd#l#d.',
-    '...d#l#d.',
-    '....d#ld.',
-    '....d##d.',
-    '.....dd..',
-  ],
-  joker: [
-    '....#....',
-    '....#....',
-    '...###...',
-    '#########',
-    '.#######.',
-    '..#####..',
-    '..##.##..',
-    '.##...##.',
-    '.#.....#.',
-  ],
-};
+const STAR = [
+  '....#....',
+  '....#....',
+  '...###...',
+  '#########',
+  '.#######.',
+  '..#####..',
+  '..##.##..',
+  '.##...##.',
+  '.#.....#.',
+];
 const RAINBOW = [0xe5484d, 0xff8a3d, 0xffcf3f, 0xffcf3f, 0x5ad45a, 0x5ad45a, 0x3fa9d9, 0x8a6cff, 0xd96cd9];
+const GRAY = 0xa8a29a, FORCED = 0xffe08a;
 
-const shade = (hex, k) => {
-  const c = Phaser.Display.Color.IntegerToColor(hex);
-  const f = (v) => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))));
-  return Phaser.Display.Color.GetColor(f(c.red), f(c.green), f(c.blue));
-};
+// el dibujo del palo, centrado en (x, y) y sin pasarse de w×h
+export const addSuit = (scene, x, y, suit, w, h) => fitPic(scene, x, y, `truc/${suit}`, w, h);
 
-// el dibujo del palo, a escala s, con la esquina de arriba a la izquierda en (x, y)
-export function drawSuit(g, x, y, suit, hex, s = 1) {
-  const rows = ART[suit];
-  const col = { '#': hex, l: shade(hex, 0.55), d: shade(hex, -0.45) };
-  rows.forEach((row, j) => [...row].forEach((ch, i) => {
-    if (ch === '.') return;
-    g.fillStyle(suit === 'joker' ? RAINBOW[j] : col[ch]).fillRect(x + i * s, y + j * s, s, s);
-  }));
-}
+// carta boca abajo con la esquina en (x, y)
+export const cardBack = (scene, x, y, w, h) => pic(scene, x, y, 'truc/dorso').setOrigin(0, 0).setDisplaySize(w, h);
 
 // Dibuja una carta y devuelve un contenedor en (x, y).
 // opts: { w, h, label (texto del número), color (#rrggbb del palo), back, gray, sel, forced }
@@ -87,32 +32,35 @@ export function drawCard(scene, x, y, c, opts = {}) {
   const box = scene.add.container(x, y);
   const g = scene.add.graphics();
   box.add(g);
-  if (sel) g.fillStyle(0xffcf3f).fillRect(-2, -2, w + 4, h + 4);
-  g.fillStyle(0x14101e).fillRect(-1, -1, w + 2, h + 2);
-  const big = w >= 30;
+  if (sel) g.fillStyle(0xffcf3f).fillRoundedRect(-2, -2, w + 4, h + 4, 3);
   if (back) {
-    g.fillStyle(0x8a2a2a).fillRect(0, 0, w, h);
-    g.fillStyle(0xb04040).fillRect(2, 2, w - 4, h - 4);
-    box.add(addText(scene, w / 2, h / 2 - 4, '?', '#f4ead5').setOrigin(0.5, 0));
+    box.add(cardBack(scene, 0, 0, w, h));
     return box;
   }
   if (c.joker) {
-    g.fillStyle(0x2b1f4a).fillRect(0, 0, w, h);
-    g.lineStyle(1, 0xffcf3f).strokeRect(1.5, 1.5, w - 3, h - 3);
-    const s = big ? 3 : 2;
-    drawSuit(g, Math.floor((w - 9 * s) / 2), Math.floor((h - 9 * s) / 2), 'joker', 0, s);
+    g.fillStyle(0x14101e).fillRoundedRect(0, 0, w, h, 2);
+    g.fillStyle(0x2b1f4a).fillRoundedRect(1, 1, w - 2, h - 2, 2);
+    g.lineStyle(1, 0xffcf3f).strokeRect(2.5, 2.5, w - 5, h - 5);
+    const s = w >= 30 ? 3 : 2;
+    const x0 = Math.floor((w - 9 * s) / 2), y0 = Math.floor((h - 9 * s) / 2);
+    STAR.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') g.fillStyle(RAINBOW[j]).fillRect(x0 + i * s, y0 + j * s, s, s); }));
     return box;
   }
-  const hex = Phaser.Display.Color.HexStringToColor(opts.color || '#14101e').color;
-  g.fillStyle(gray ? 0xa8a29a : forced ? 0xffe9a8 : 0xf4ead5).fillRect(0, 0, w, h);
-  // número grande arriba a la izquierda, del color del palo
+  const front = pic(scene, 0, 0, 'truc/frente').setOrigin(0, 0).setDisplaySize(w, h);
+  if (gray) front.setTint(GRAY); else if (forced) front.setTint(FORCED);
+  box.add(front);
   const label = opts.label ?? String(c.rank);
-  const size = big ? 16 : 8;
-  const fits = label.length * size <= w - 2;
-  const t = addText(scene, 2, 2, label, opts.color || '#14101e', fits ? size : 8).setShadow(0, 0, '#000', 0);
-  box.add(t);
-  // el palo abajo, centrado
-  const s = big ? 2 : 1;
-  drawSuit(g, Math.floor((w - 9 * s) / 2), h - 9 * s - (big ? 3 : 2), c.suit, gray ? shade(hex, 0.2) : hex, s);
+  const fig = data.graficos.cartas.figuras[c.rank];
+  const k = w >= 30 && !fig && label.length * 12 <= w - 4 ? 1.5 : 1;
+  const top = 3 + 8 * k; // donde acaba el número
+  const num = addText(scene, 3, 3, label, opts.color || '#14101e').setShadow(0, 0, '#000', 0).setScale(k);
+  const art = [];
+  if (fig) {
+    // la figura, de pie en la carta, y el palo arriba a la derecha
+    art.push(fitPic(scene, w / 2, h - 3, fig, w - 5, h - top - 2).setOrigin(0.5, 1));
+    art.push(addSuit(scene, w - 3, 3, c.suit, w * 0.3, 10).setOrigin(1, 0));
+  } else art.push(addSuit(scene, w / 2, (top + h - 2) / 2 + 1, c.suit, w - 8, h - top - 5));
+  if (gray) art.forEach((a) => a.setTint(0xb8b0a8));
+  box.add([...art, num]);
   return box;
 }

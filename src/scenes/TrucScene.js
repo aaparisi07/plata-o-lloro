@@ -4,7 +4,8 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
-import { drawCard, drawSuit } from '../systems/cards.js';
+import { drawCard, addSuit, cardBack } from '../systems/cards.js';
+import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { Bubbles } from '../systems/bubbles.js';
 import {
   newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat, betBoard, partnerAdvice,
@@ -50,12 +51,21 @@ export default class TrucScene extends Phaser.Scene {
     this.raPanoliHand = -1;
   }
 
+  preload() { loadMini(this, 'cartas', 'truc'); }
+
   create() {
     this.cameras.main.setBackgroundColor('#1d4a2c');
+    hiRes(this);
     this.layer = this.add.container(0, 0);
     // la mesa se reparte con el alto de la pantalla: arriba marcadores, abajo tu mano y en medio la mesa
+    const G = data.graficos.truc;
+    const size = H >= G.alto ? 'grande' : 'pequena';
     const midTop = 62, midBot = H - 86;
-    this.L = { midTop, midBot, c: Math.round((midTop + 28 + midBot) / 2), logY: H - 84, handY: H - 48 };
+    this.L = { midTop, midBot, c: Math.round((midTop + 28 + midBot) / 2), logY: H - 84, handY: H - 48, card: G.mesa[size], back: G.dorso[size] };
+    // el tapete del fondo, con su centro donde van las cartas; y el montón a un lado
+    fondo(this, 'truc/mesa_fondo_2x', { x: 0, y: 0, w: W, h: H }, G.foco, [W / 2, this.L.c]).img.setDepth(-2);
+    const mz = pic(this, G.mazo.x, Math.min(this.L.c + G.mazo.dy, this.L.logY - 14), 'truc/mazo').setDepth(-1);
+    mz.setScale(G.mazo.ancho / mz.width);
     this.bubbles = new Bubbles(this, { depth: 100, place: (item, w, h) => this.placeBubble(item, w, h) });
     this.aiAt = this.time.now + 400;
     this.refreshOptions();
@@ -72,9 +82,10 @@ export default class TrucScene extends Phaser.Scene {
   }
 
   tablePos(s) {
-    const { c } = this.L;
-    if (this.g.n === 2) return s === 0 ? { x: 160, y: c + 4 } : { x: 160, y: c - 34 };
-    return [{ x: 160, y: c + 4 }, { x: 192, y: c - 15 }, { x: 160, y: c - 34 }, { x: 128, y: c - 15 }][s];
+    const { c, card: [cw, ch] } = this.L;
+    const up = c - ch - 4, mid = c - Math.round(ch / 2), dx = cw + 10;
+    if (this.g.n === 2) return s === 0 ? { x: 160, y: c + 4 } : { x: 160, y: up };
+    return [{ x: 160, y: c + 4 }, { x: 160 + dx, y: mid }, { x: 160, y: up }, { x: 160 - dx, y: mid }][s];
   }
 
   // ---------- globos ----------
@@ -82,7 +93,7 @@ export default class TrucScene extends Phaser.Scene {
   // lo que no pueden tapar: cartas de la mesa, tu mano y los marcadores
   protectedRects() {
     const r = [{ x: 0, y: 0, w: W, h: 61 }, { x: 72, y: this.L.handY - 5, w: 118, h: 52 }];
-    for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - 13, y: p.y - 2, w: 26, h: 34 }); }
+    for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - this.L.card[0] / 2 - 2, y: p.y - 2, w: this.L.card[0] + 4, h: this.L.card[1] + 4 }); }
     return r;
   }
 
@@ -181,9 +192,9 @@ export default class TrucScene extends Phaser.Scene {
   // ---------- pintar ----------
 
   // cartas con el palo dibujado y el número de su color (systems/cards.js)
-  card(x, y, c, { big = false, gray = false, sel = false } = {}) {
+  card(x, y, c, { big = false, gray = false, sel = false, size = [22, 30] } = {}) {
     this.layer.add(drawCard(this, x, y, c, {
-      w: big ? 34 : 22, h: big ? 44 : 30, label: cardLabel(c), color: this.truc.suitColors[c.suit], gray, sel,
+      w: big ? 34 : size[0], h: big ? 44 : size[1], label: cardLabel(c), color: this.truc.suitColors[c.suit], gray, sel,
     }));
   }
 
@@ -224,26 +235,25 @@ export default class TrucScene extends Phaser.Scene {
     }
 
     // pista del historial
-    if (!h.done) this.text(124, 4, U.historyHint, COLORS.soft);
+    if (!h.done) this.text(124, 4, U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
     this.drawBets();
 
     // los demás jugadores: nombre, cartas boca abajo y seña
     for (let s = 1; s < g.n; s++) {
       const p = this.seatPos(s);
       const align = p.x > 200 ? 1 : p.x < 100 ? 0 : 0.5;
-      this.text(p.x, p.y, g.charNames[s], teamOf(s) === 0 ? COLORS.acc : COLORS.ink).setOrigin(align, 0);
+      this.text(p.x, p.y, g.charNames[s], teamOf(s) === 0 ? COLORS.acc : COLORS.ink).setOrigin(align, 0).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
       if (h.done) {
         h.dealt[s].forEach((c, i) => {
           const bx = align === 1 ? p.x - 24 * (3 - i) + 2 : align === 0 ? p.x + 24 * i : p.x - 36 + 24 * i;
           this.card(bx, p.y + 10, c);
         });
       } else {
+        const [bw, bh] = this.L.back, st = bw - 2;
+        const all = st * (h.cards[s].length - 1) + bw;
         h.cards[s].forEach((_, i) => {
-          const bx = align === 1 ? p.x - 12 * (3 - i) : align === 0 ? p.x + 12 * i : p.x - 18 + 12 * i;
-          const gr = this.add.graphics();
-          gr.fillStyle(0x14101e).fillRect(bx, p.y + 10, 11, 15);
-          gr.fillStyle(0x8a2a2a).fillRect(bx + 1, p.y + 11, 9, 13);
-          this.layer.add(gr);
+          const bx = align === 1 ? W - 4 - all + st * i : align === 0 ? p.x + st * i : p.x - all / 2 + st * i;
+          this.layer.add(cardBack(this, bx, p.y + 11, bw, bh));
         });
       }
       // señas: la de tu compañero, al lado de su nombre; las rivales que has pillado, encima de su nombre
@@ -252,22 +262,22 @@ export default class TrucScene extends Phaser.Scene {
         let str = this.truc.senyes[sg.card]?.text || '';
         if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
         if (s === 2) {
-          this.text(p.x + 24, p.y + 12, str, '#e9edef').setWordWrapWidth(110, true);
+          this.text(p.x + 30, p.y + 12, str, '#e9edef').setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1).setWordWrapWidth(110, true);
         } else {
-          this.text(p.x, p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setOrigin(align, 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
+          this.text(p.x, p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
         }
       }
     }
 
     // la baza en juego (o la última que se ha cerrado)
     const table = h.table.length ? h.table : (h.bazaLog[h.bazaLog.length - 1] || []);
-    table.forEach(({ seat, card }) => { const p = this.tablePos(seat); this.card(p.x - 11, p.y, card); });
+    table.forEach(({ seat, card }) => { const p = this.tablePos(seat); this.card(p.x - this.L.card[0] / 2, p.y, card, { size: this.L.card }); });
 
     // tu mano
     const o = this.opts;
     const { handY, logY } = this.L;
-    this.text(4, handY + 2, g.charNames[0], COLORS.acc);
-    if (g.profiles[0].forced === 'mentiraCadaMano' && h.lie[0]?.pending && !h.done) this.text(2, handY + 14, U.liePending, '#ff6b6b').setWordWrapWidth(72, true).setLineSpacing(2);
+    this.text(4, handY + 2, g.charNames[0], COLORS.acc).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+    if (g.profiles[0].forced === 'mentiraCadaMano' && h.lie[0]?.pending && !h.done) this.text(2, handY + 14, U.liePending, '#ff6b6b').setBackgroundColor('#14101ecc').setWordWrapWidth(72, true).setLineSpacing(2);
     const mine = h.done ? h.dealt[0] : h.cards[0];
     const cardsOn = o && o.seat === 0 && o.cardsEnabled && this.phase === 'play';
     mine.forEach((c, i) => {
@@ -393,8 +403,8 @@ export default class TrucScene extends Phaser.Scene {
         const gr = this.add.graphics();
         gr.fillStyle(0x14101e).fillRect(x - 1, y - 1, 34, 13);
         gr.fillStyle(0xf4ead5).fillRect(x, y, 32, 11);
-        drawSuit(gr, x + 21, y + 1, c.suit, Phaser.Display.Color.HexStringToColor(col).color, 1);
         this.layer.add(gr);
+        this.layer.add(addSuit(this, x + 25, y + 5.5, c.suit, 11, 10));
         this.text(x + 2, y + 2, cardLabel(c), col).setShadow(0, 0, '#000', 0);
       });
     }
