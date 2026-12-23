@@ -28,3 +28,11 @@ Originales de Copilot: `assets_src/exterior/`.
 - **El cauce del Turia:** pista_running (tramo de pista roja, repetible), fuente, banco_parque, glorieta.
 - **Alboraya:** horchateria (5 tiles, puerta abajo en el centro; entrable).
 Original de Copilot: `assets_src/exterior/fallas_cauce.png`.
+
+## Tanda 4 (Ciudad de las Artes, Ruta Victòria y centro)
+- **Ciudad de las Artes:** agua_piscina (16×16, tile de agua no pisable, repetible), borde_piscina (borde de piedra blanca, repetible), pasarela_blanca (puente blanco sobre el agua, pisable), banco_blanco, farola_moderna, arco_blanco (costilla blanca, se pasa por debajo), palmeras_maceta.
+- **Ruta Victòria (el cauce de noche):** tunel_puente (entrada del túnel bajo el puente, donde están los encuentros), farola_antigua (farola de hierro encendida), escalinata_parque (bajada al cauce).
+- **Centro (plaza del Ayuntamiento y de la Virgen):** ayuntamiento (10 tiles, puerta abajo en el centro), fuente_turia, kiosco_flores, kiosco_prensa, naranjo_maceta, calesa, carrito_horchata, guitarra (músico callejero), bolardo_piedra, valla_hierro.
+
+## Tanda 5 (huerto de palmeras secreto, post-juego: Dama d'Elx)
+palmera_datilera (3 tiles), palmera_datilera_peq, palmeras_jovenes, altar_iberico (donde aparece la Dama), columna_rota, acequia_piedra (repetible), pozo_piedra, luciernagas (decoración que puede parpadear), muro_seco (repetible), suelo_palmeral (32×32, suelo de tierra con hojas, repetible).
