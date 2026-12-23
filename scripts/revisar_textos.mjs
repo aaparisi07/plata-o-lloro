@@ -319,6 +319,44 @@ const P = {
       await ir('MiniHost', { game, result }); await mirar(`Resultado ${game}`);
     }
   },
+  async Rajarse() {
+    await ir('Rajarse', {}); await mirar('Rajarse menú');
+    const ids = await dentro(() => Object.keys(window.__data.rajarse.juegos));
+    for (const id of ids) {
+      const k = `Reto_${id}`;
+      for (const noche of [true, false]) {
+        await ir(k, { me: 'alvarito', noche }); await mirar(`${k} tarjeta`);
+        for (const win of [true, false]) {
+          await ir(k, { me: 'alvarito', noche });
+          await dentro(([q, w]) => { const s = window.esc(q); s.alEmpezar(); s.tarjeta.destroy(); s.acaba(w, ['5 de 5']); window.paso(3); }, [k, win]);
+          await mirar(`${k} final`);
+        }
+      }
+      await ir(k, { me: 'alvarito' });
+      await tecla('Enter', 300); await mirar(`${k} empieza`);
+      // todas las preguntas posibles, con lo que dicen al acertar y al fallar
+      const n = await dentro((q) => {
+        const s = window.esc(q), J = s.J;
+        if (!s.genera) return 0;
+        if (s.perg) { s.perg.destroy(); s.siguiente(); }
+        const L = [];
+        for (let i = 0; i < 40; i++) L.push(...s.genera());
+        window.preg = [...new Map(L.map((x) => [x.texto + x.opciones.join(), x])).values()].slice(0, q === 'Reto_juan' ? 24 : 36);
+        return window.preg.length;
+      }, k);
+      for (let i = 0; i < n; i++) {
+        await dentro(([q, j]) => { const s = window.esc(q); s.marca?.destroy(); s.lista = [window.preg[j]]; s.i = -1; s.bien = 0; s.J.aciertos = 1; s.siguiente(); window.paso(3); }, [k, i]);
+        await mirar(`${k} pregunta`);
+        await dentro(([q, j]) => { const s = window.esc(q); s.responde(j % 3 ? s.q.ok : (s.q.ok + 1) % s.botones.length); window.paso(3); }, [k, i]);
+        await mirar(`${k} respuesta`);
+      }
+      if (id === 'cis') for (let i = 0; i < 3; i++) { await dentro((j) => { const s = window.esc('Reto_cis'); s.chiste = j - 1; s.paso = 'chiste'; s.otraFrase(); window.paso(3); }, i); await mirar('Reto_cis chiste'); }
+      if (id === 'juan') for (let i = 0; i < 25; i++) { await dentro(() => { const s = window.esc('Reto_juan'); s.sinGlobo(); s.enseña(false); s.empieza(); window.paso(2); }); await mirar('Reto_juan historia'); await dentro(() => { window.esc('Reto_juan').perg.destroy(); }); }
+      if (id === 'felix') for (let i = 0; i < 12; i++) { await ir(k, { me: 'alex' }); await tecla('Enter', 200); await mirar(`${k} objetos`); await tecla('Enter', 700); await mirar(`${k} uno`); }
+      if (id === 'alvarito') { await tecla('Enter', 900); await mirar(`${k} cuenta`); await espera(2500); await mirar(`${k} bebe`); }
+      if (id === 'gregor' || id === 'joseja') for (let i = 0; i < 4; i++) { await espera(1200); await mirar(`${k} jugando`); }
+    }
+  },
   async Final() {
     for (const ending of ['plata', 'lloro', 'solo']) {
       await noche('alvarito', ['juan', 'joseja', 'villa'], { ending, winner: 'joseja', final: { bar: 'rioja', name: 'Mini Rioja', zone: 'bares' }, endChatFrom: 0 });

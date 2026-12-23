@@ -195,7 +195,7 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 
 ## 4. EL MENÚ DE MINIJUEGOS
 
-El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20 media maratón y Pasapalabra. El detalle de cada uno está en `docs/fase5.md`.
+El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concurso de paellas, bus fallero, aparcar el i20, media maratón y Pasapalabra; y debajo, el apartado Rajarse (sección 6). El detalle de cada uno está en `docs/fase5.md`.
 
 - **Gran Premi de Marxalenes:** carrera de coches vista desde arriba (diseño, números y dificultad en `docs/karts.md`). Calentamiento y clasificación (se pueden saltar), 2 vueltas y podio; cada uno con su coche, su manía y su suceso (el «Ñah, yo paso» de Félix, piedra, papel o tijera, el balonazo de Ra, el embrague…). Récord: mejor vuelta y mejor puesto.
 - **Carrera de karts (flotadores):** fuera del menú, la sustituye el Gran Premi. Su escena se queda para el karting de Asturias del modo HISTORIA.
@@ -241,6 +241,51 @@ El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concu
 
 ### 5.4 Récord
 - **Aciertos**, con el **tiempo sobrante como desempate**. Se guarda como `aciertos + segundos / 1000` en el sistema de récords de MINIJUEGOS (gana el mayor). En el menú sale "22 aciertos"; el tiempo sobrante sale en el resultado de cada partida.
+
+## 6. RAJARSE (los retos de "me piro")
+Diseño: `docs/rajarse.md`. Todo el contenido y los números, en `src/data/rajarse.json`; las reglas, en `src/systems/rajarse.js` (sin pantalla, las comparten el juego, la prueba y la sim); las pantallas, en `src/scenes/rajarse/` (`Reto.js` es la base: tarjeta, pausa y final; `Preguntas.js`, el kit de los de preguntas).
+
+### 6.1 En la noche
+- Cada uno que te sigue tiene un 30 % de intentar rajarse, una vez por noche como mucho. Se sortea al echar a andar con él.
+- Salta andando, entre 9 y 18 casillas después de lo último que hayas hecho (hablar, pelear, cambiar de zona), nunca dos en el mismo tramo, ni pegado al borde de la zona, ni con alguien al lado, ni con las cañas, ni con la votación del final en marcha.
+- Si ganas, sigue contigo. Si pierdes (o sales desde la pausa), se baja, vuelve a su sitio y se le puede volver a convencer. No gasta reloj.
+- Javi solo suelta su frase. Marz, nada.
+
+### 6.2 Los nueve
+| Quién | Reto | Para que se quede |
+|---|---|---|
+| Gregor | La pesca, 30 s | Pescar más que él (el empate es suyo) |
+| Ra | ¿Cuál es más rápido? 5 preguntas de 6 s | 4 aciertos |
+| Alex | El curro (Excel y Tricount), 4 preguntas de 8 s | 3 aciertos |
+| Villa | Batalla de rimas, 5 rondas de 6 s | 4 aciertos |
+| Juan | La historia: 10 s para leerla y 3 preguntas | Las 3 |
+| Alvarito | El Monster: machacar A sin atragantarse | Acabárselo antes |
+| Joseja | El bebé, 35 s | Que no llore 3 veces |
+| Félix | Despiértale: 3 cosas de 7 | Sumar 12 |
+| Cis | ¿Real o inventado? 4 preguntas de 8 s | 3 aciertos |
+
+Los de preguntas se cortan en cuanto está decidido. Sueltos: MINIJUEGOS > Rajarse, con las veces que le has ganado a cada uno.
+
+### 6.3 Equilibrio (`npm run sim:rajarse`)
+Objetivo: que un jugador normal gane sobre el 65 %. Para llegar, sobre el diseño se ha subido el listón de Ra y Villa (de 3 a 4 aciertos), Juan (de 2 a 3) y Cis (de 2 a 3); salen algo menos de peces, el osito sale una de cada tres veces y en Félix se vuelve a sacar si valen más de 12 combinaciones. Los tres jugadores de la sim son supuestos (lo que tardan y lo que fallan está en `JUGADORES`, en `scripts/sim_rajarse.mjs`): con partidas de verdad, se ajustan ahí o en el JSON.
+
+| | torpe | normal | bueno |
+|---|---|---|---|
+| Gregor | 28 % | 69 % | 81 % |
+| Ra | 42 % | 65 % | 90 % |
+| Alex | 33 % | 67 % | 96 % |
+| Villa | 33 % | 68 % | 97 % |
+| Juan | 27 % | 65 % | 88 % |
+| Alvarito | 49 % | 67 % | 87 % |
+| Joseja | 25 % | 68 % | 98 % |
+| Félix | 53 % | 68 % | 96 % |
+| Cis | 32 % | 65 % | 95 % |
+
+Con los nueve detrás toda la noche se intentan rajar 2,4 de media y a un jugador normal se le baja 0,8.
+
+### 6.4 Pruebas
+- `npm run prueba:rajarse`: que las rimas rimen en consonante y las trampas solo en asonante, las parejas de Ra (el doble o un 10-25 %), que en Félix siempre haya 3 que lleguen, los datos de la historia, las reglas del 30 % y que estén todos los dibujos.
+- `npm run prueba:bloqueos -- solo=r1` (hasta `r8`): los nueve en el iPhone 13 simulado, tocando; la pausa; la noche; el menú y el zoom.
 
 ## Cosas comunes a los minijuegos (revisión de la noche)
 

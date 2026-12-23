@@ -27,7 +27,7 @@ export class RetoRa extends Preguntas {
     this.fig = this.figura('ra', W - 34, h + 4, Math.min(fh, 92));
     const s = Math.min(1.42, (h - 24) / 58);
     this.vs = { s, x: 4 + 87 * s, y: Math.max(14 + 29 * s, h * 0.52) };
-    pic(this, this.vs.x, this.vs.y, P('kit/panel_vs'), s);
+    this.figuras.push(pic(this, this.vs.x, this.vs.y, P('kit/panel_vs'), s)); // no se ve detrás de la tarjeta
     this.boca = [W - 44, Math.max(54, h - 78)];
     this.bichos = [];
   }
