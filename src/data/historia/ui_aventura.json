@@ -4312,11 +4312,11 @@
           "Mete todo lo del viaje en la mochila antes de que se acabe el tiempo."
         ]
       ],
-      "ayuda": "Cruceta: mover · A: meter · B: girar",
+      "ayuda": "Cruceta: mover · A: meter · B: pausa",
       "bolsa": "BOLSA DE VACÍO ×{n}",
       "tiempo": "{n} s",
       "pieza": "Ahora: {x}",
-      "sinBolsas": "No tienes bolsas de vacío.",
+      "sinBolsas": "SIN BOLSAS",
       "piezas": {
         "abrigo": "Abrigo",
         "botas": "Botas",
@@ -4345,7 +4345,11 @@
         ]
       ],
       "premio": "Te han dado 2 Chocolates calientes para el avión.",
-      "ayudaBolsa": "Toca la bolsa (o ARRIBA del todo) para encoger la pieza"
+      "ayudaBotones": "Abajo del todo (o tocándolos): GIRAR y la BOLSA",
+      "girar": "GIRAR",
+      "finOk": "¡CABE TODO!",
+      "finMal": "NO CABE",
+      "finTiempo": "Te sobraban {n} s."
     },
     "chat": {},
     "baleares": {

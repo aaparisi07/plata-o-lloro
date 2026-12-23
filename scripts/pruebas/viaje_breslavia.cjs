@@ -108,10 +108,17 @@ const { partida, DIR } = require('./lib.cjs');
   await p.waitForTimeout(500);
   await p.screenshot({ path: DIR + 'f11_mochila.png' });
   // se resuelve con la cruceta: abrigo (0,0), botas (2,0), bufanda girada en (4,0), cargador (2,2), pierogi (0,3), enanito (2,3)
-  const pon = async (x, y, giros = 0) => { for (let i = 0; i < giros; i++) await T.k('x', 1, 120); await T.k('ArrowRight', x, 90); await T.k('ArrowDown', y, 90); await T.k('Enter', 1, 200); };
+  // girar: abajo hasta el botón GIRAR, A, y arriba otra vez a la mochila
+  const pon = async (x, y, giros = 0) => {
+    if (giros) { await T.k('ArrowDown', 6, 80); await T.k('Enter', giros, 150); await T.k('ArrowUp', 1, 80); }
+    await T.k('ArrowUp', 6, 60); await T.k('ArrowLeft', 6, 60);
+    await T.k('ArrowRight', x, 90); await T.k('ArrowDown', y, 90); await T.k('Enter', 1, 200);
+  };
   await pon(0, 0); await pon(2, 0); await pon(4, 0, 1); await pon(2, 2); await p.screenshot({ path: DIR + 'f11_mochila_medio.png' }); await pon(0, 3); await pon(2, 3);
   await p.waitForTimeout(400);
   await p.screenshot({ path: DIR + 'f11_mochila_llena.png' });
+  ok('pantalla del final de la mochila', await T.ev(() => window.__game.scene.getScene('AvMochila').fin));
+  await p.waitForTimeout(1100); await T.k('Enter', 1, 400);
   await hasta(async () => !(await T.scenes()).includes('AvMochila'), 20);
   ok('medidas reglamentarias', /Medidas reglamentarias/.test(await linea()), await linea());
   await T.skipDialog(); await hasta(async () => (await W()).mapa === 'aeropuerto', 20); await p.waitForTimeout(1200);

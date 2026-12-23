@@ -5,11 +5,14 @@ import { W, H, addText } from '../../systems/dialog.js';
 import { AV } from '../../data/aventura.js';
 import { U, tx } from './avui.js';
 import { kbox, kt, KC } from './kit.js';
+import { AvPausa, finalAv } from './avPausa.js';
 
 // "Que no te cobren la maleta" (docs/aventura-viajes.md, la vuelta de Breslavia): meter las cosas del viaje en la
 // mochila de mano (una rejilla de 5×4, "40 × 30 × 20") antes de que se acabe el tiempo, una pieza detrás de otra,
-// como en el Tetris pero sin caer: cruceta para moverla, B para girarla, A para meterla. Las bolsas de vacío de
-// Alvarito (si hablaste con él) encogen la pieza que tienes a la mitad. Devuelve { ok } por onClose.
+// como en el Tetris pero sin caer: cruceta para moverla y A para meterla. Debajo de la mochila hay dos botones,
+// GIRAR y BOLSA DE VACÍO (se tocan, o se baja hasta ellos con la cruceta): las bolsas de Alvarito (si hablaste con él)
+// encogen la pieza que tienes a la mitad. B es la pausa (seguir o rendirse), como en los minijuegos de la Noche, y la
+// pantalla del final ignora la A durante 1 s. Devuelve { ok } por onClose.
 // Las piezas, el tamaño y el tiempo están en reglas_aventura.json > mochila.
 export const giro = (cells) => {
   // 90°: (x, y) → (alto-1-y, x), normalizado a la esquina
@@ -37,8 +40,9 @@ export default class AvMochilaScene extends Phaser.Scene {
     this.i = 0; this.px = 0; this.py = 0;
     this.bolsas = this.d.bolsas || 0;
     this.tiempo = R.segundos;
-    this.enBolsa = false;
+    this.barra = null; // null (en la mochila), 'girar' o 'bolsa' (los botones de abajo)
     this.fin = false;
+    this.pausada = false;
   }
 
   create() {
@@ -60,13 +64,17 @@ export default class AvMochilaScene extends Phaser.Scene {
     this.reloj = addText(this, W - 16, 38, '', '#ffef7a').setOrigin(1, 0);
     this.nombre = addText(this, 16, 38, '', '#ffffff');
     const yb = this.oy + this.ch * this.cs + 22;
-    // la bolsa de vacío (se toca, o ARRIBA desde la primera fila)
-    this.bolsaBtn = this.add.rectangle(W / 2, yb + 12, 170, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a).setInteractive({ useHandCursor: true });
-    this.bolsaTxt = kt(this, W / 2, yb + 6, '', KC.ink).setOrigin(0.5, 0);
-    this.bolsaBtn.on('pointerdown', () => this.usarBolsa());
-    this.ayuda = addText(this, W / 2, yb + 34, `${M.ayuda}\n${M.ayudaBolsa}`, '#cfe8ff').setOrigin(0.5, 0).setWordWrapWidth(W - 20, true).setAlign('center');
-    this.aviso = addText(this, W / 2, this.oy + (this.ch * this.cs) / 2, '', '#ffef7a').setOrigin(0.5).setStroke('#14101e', 4).setDepth(10).setScale(1.5);
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => { if (this.fin) return; this.tiempo--; if (this.tiempo <= 0) this.acabar(false); this.pinta(); } });
+    // los dos botones de abajo: GIRAR y la bolsa de vacío (se tocan, o ABAJO desde la última fila e izquierda/derecha)
+    const xg = W / 2 - 78, xb = W / 2 + 46;
+    this.girarBtn = this.add.rectangle(xg, yb + 12, 92, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a).setInteractive({ useHandCursor: true });
+    kt(this, xg, yb + 6, M.girar, KC.ink).setOrigin(0.5, 0);
+    this.girarBtn.on('pointerdown', () => { if (!this.pausa.isOpen && !this.fin) this.girar(); });
+    this.bolsaBtn = this.add.rectangle(xb, yb + 12, 156, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a).setInteractive({ useHandCursor: true });
+    this.bolsaTxt = kt(this, xb, yb + 6, '', KC.ink).setOrigin(0.5, 0);
+    this.bolsaBtn.on('pointerdown', () => { if (!this.pausa.isOpen) this.usarBolsa(); });
+    this.ayuda = addText(this, W / 2, yb + 34, `${M.ayuda}\n${M.ayudaBotones}`, '#cfe8ff').setOrigin(0.5, 0).setWordWrapWidth(W - 20, true).setAlign('center');
+    this.pausa = new AvPausa(this, { opciones: [[U.pausa.rendirse, () => this.acabar(false), U.pausa.seguroMochila]], alCambiar: (on) => { this.pausada = on; } });
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => { if (this.fin || this.pausada) return; this.tiempo--; if (this.tiempo <= 0) this.acabar(false); this.pinta(); } });
     this.pinta();
   }
 
@@ -102,16 +110,21 @@ export default class AvMochilaScene extends Phaser.Scene {
     } else this.nombre.setText('');
     this.reloj.setText(tx(M.tiempo, { n: Math.max(0, this.tiempo) }));
     this.bolsaTxt.setText(this.bolsas ? tx(M.bolsa, { n: this.bolsas }) : M.sinBolsas);
-    this.bolsaBtn.setFillStyle(this.enBolsa ? 0xffef7a : this.bolsas ? 0xe8eef8 : 0x8a96aa);
+    this.bolsaBtn.setFillStyle(this.barra === 'bolsa' ? 0xffef7a : this.bolsas ? 0xe8eef8 : 0x8a96aa);
+    this.girarBtn.setFillStyle(this.barra === 'girar' ? 0xffef7a : 0xe8eef8);
   }
 
   mover(dx, dy) {
     const p = this.pieza;
     if (!p) return;
-    if (this.enBolsa) { if (dy > 0) { this.enBolsa = false; sfx.cursor(); this.pinta(); } return; }
-    // ARRIBA desde la primera fila: a la bolsa de vacío
-    if (dy < 0 && this.py === 0) { this.enBolsa = true; sfx.cursor(); this.pinta(); return; }
     const w = Math.max(...p.cells.map(([x]) => x)) + 1, h = Math.max(...p.cells.map(([, y]) => y)) + 1;
+    // en los botones de abajo: izquierda y derecha cambian de uno a otro; arriba vuelve a la mochila
+    if (this.barra) {
+      if (dy < 0) this.barra = null; else if (dx) this.barra = dx > 0 ? 'bolsa' : 'girar';
+      sfx.cursor(); this.pinta(); return;
+    }
+    // ABAJO desde la última fila: a los botones
+    if (dy > 0 && this.py >= this.ch - h) { this.barra = 'girar'; sfx.cursor(); this.pinta(); return; }
     this.px = Phaser.Math.Clamp(this.px + dx, 0, this.cw - w);
     this.py = Phaser.Math.Clamp(this.py + dy, 0, this.ch - h);
     sfx.cursor();
@@ -131,17 +144,17 @@ export default class AvMochilaScene extends Phaser.Scene {
   usarBolsa() {
     const p = this.pieza;
     if (this.fin || !p) return;
-    if (!this.bolsas || p.encogida || p.cells.length < 2) { sfx.bump?.(); this.enBolsa = false; this.pinta(); return; }
+    if (!this.bolsas || p.encogida || p.cells.length < 2) { sfx.bump?.(); this.pinta(); return; }
     this.bolsas--;
     p.cells = mitad(p.cells);
     p.encogida = true;
-    this.enBolsa = false;
     sfx.confirm();
     this.pinta();
   }
 
   meter() {
-    if (this.enBolsa) { this.usarBolsa(); return; }
+    if (this.barra === 'bolsa') { this.usarBolsa(); return; }
+    if (this.barra === 'girar') { this.girar(); return; }
     const p = this.pieza;
     if (!p || !cabe(this.grid, p.cells, this.px, this.py, this.cw, this.ch)) { sfx.bump?.(); return; }
     for (const [x, y] of p.cells) this.grid[this.py + y][this.px + x] = p;
@@ -167,16 +180,18 @@ export default class AvMochilaScene extends Phaser.Scene {
     if (this.fin) return;
     this.fin = true;
     const M = U.viajes.mochila;
+    this.barra = null;
     this.pinta();
-    this.aviso.setText(ok ? M.ok[0][1].split('.')[0] : M.mal[0][1].split('.')[0]);
     if (ok) sfx.fanfare?.(); else sfx.bump?.();
-    this.time.delayedCall(1300, () => this.close({ ok }));
+    // la pantalla del final: ignora la A durante 1 s
+    finalAv(this, ok ? M.finOk : M.finMal, ok ? [tx(M.finTiempo, { n: Math.max(0, this.tiempo) })] : [], ok ? KC.green : KC.red).then(() => this.close({ ok }));
   }
 
   update() {
     if (this.fin) return;
+    if (this.pausa.update()) return;
+    if (input.b) { input.consume(); this.pausa.open(); return; }
     if (input.a) { input.consume(); this.meter(); return; }
-    if (input.b) { input.consume(); this.girar(); return; }
     const d = input.dir;
     if (d) {
       input.consume();
