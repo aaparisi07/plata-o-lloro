@@ -23355,6 +23355,7 @@
   },
   "piso_fran_sara": {
    "nombre": "piso_fran_sara",
+   "viaje": "baleares",
    "filas": [
     "HHHHHHHHHHHH",
     "HHHHHHHHHHHH",
@@ -24306,6 +24307,7 @@
   },
   "pinguino": {
    "nombre": "pinguino",
+   "viaje": "baleares",
    "filas": [
     "HHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHHH",
@@ -24687,6 +24689,7 @@
   },
   "oblit": {
    "nombre": "oblit",
+   "viaje": "baleares",
    "filas": [
     "HHHHHHHHHHHHHHHH",
     "HHHHHHHHHHHHHHHH",

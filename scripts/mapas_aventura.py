@@ -1863,7 +1863,7 @@ for n in ep["npcs"]:
 out["mapas"]["estanco_palma"]=ep
 # el piso de Fran y Sara: el sofá cura y guarda como un centro (y si pierdes en Baleares, apareces en él)
 ps=["HHHHHHHHHHHH","HHHHHHHHHHHH"]+["qqqqqqqqqqqq"]*5+["qqqqqEEqqqqq"]
-out["mapas"]["piso_fran_sara"]={"nombre":"piso_fran_sara","filas":chk(ps),"fase11":True,"centroTextos":"sofa","respawn":[3,5,"up"],
+out["mapas"]["piso_fran_sara"]={"nombre":"piso_fran_sara","viaje":"baleares","filas":chk(ps),"fase11":True,"centroTextos":"sofa","respawn":[3,5,"up"],
   "objetos":[O("tele",1,2,[1,2,2,2]), O("sofa",1,4,[1,4,3,4]), O("mesa_comedor",7,3,[7,3,9,3]), O("estanteria",5,2,[5,2,6,2]),
     O("planta",11,2,[11,2,11,2]), O("nevera",10,2,[10,2,10,2]), O("alfombra",1,6,suelo=True), O("felpudo",5,7,suelo=True)],
   "puertas":[{"x":5,"y":7,"dir":"down","a":"palma","ax":13,"ay":9,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"palma","ax":13,"ay":9,"dirLlegada":"down"}],
@@ -1968,7 +1968,7 @@ out["mapas"]["ibiza"]={"nombre":"ibiza","exterior":True,"fondo":"playa","filas":
   "inicio":[15,18,"up"]}
 # el Pingüino Beach (tramo 2, la tarde): piscina, tumbonas y Ra y Cis, uno detrás de otro
 pg=["HHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHH"]+["ĉĉĉĉĉĉĉĉĉĉĉĉĉĉĉĉ"]*9+["ĉĉĉĉĉĉĉEEĉĉĉĉĉĉĉ"]
-out["mapas"]["pinguino"]={"nombre":"pinguino","filas":chk(pg),"fondo":"playa","musica":"villa_ritmo","fase11":True,"reloj":True,"centroTextos":"tramo","respawn":[7,10,"up"],
+out["mapas"]["pinguino"]={"nombre":"pinguino","viaje":"baleares","filas":chk(pg),"fondo":"playa","musica":"villa_ritmo","fase11":True,"reloj":True,"centroTextos":"tramo","respawn":[7,10,"up"],
   "objetos":[*[O("claudia_borde_piscina",x,3) for x in range(9,15)], *[X("exterior/agua_piscina",x,y) for x in range(9,15) for y in range(4,7)],
     O("barra_cerveza",1,3,[1,3,3,3]), X("exterior/tumbona",2,8), X("exterior/tumbona",4,8), X("exterior/tumbona",11,9), X("exterior/tumbona",13,9), X("exterior/sombrilla",6,7), O("planta",15,2,[15,2,15,2])],
   "puertas":[{"x":7,"y":11,"dir":"down","a":"ibiza","ax":5,"ay":9,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"ibiza","ax":5,"ay":9,"dirLlegada":"down"}],
@@ -1977,7 +1977,7 @@ out["mapas"]["pinguino"]={"nombre":"pinguino","filas":chk(pg),"fondo":"playa","m
   "inicio":[7,10,"up"]}
 # L'Oblit (tramo 3, la noche): suelo de discoteca, luces de colores y el DJ en su cabina
 ob=["HHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHH"]+["yyyyyyyyyyyyyyyy"]*9+["yyyyyyyEEyyyyyyy"]
-out["mapas"]["oblit"]={"nombre":"oblit","filas":chk(ob),"fondo":"gym_villa","musica":"villa_ritmo","fase11":True,"reloj":True,"oscuro":"noche","centroTextos":"tramo","respawn":[7,10,"up"],
+out["mapas"]["oblit"]={"nombre":"oblit","viaje":"baleares","filas":chk(ob),"fondo":"gym_villa","musica":"villa_ritmo","fase11":True,"reloj":True,"oscuro":"noche","centroTextos":"tramo","respawn":[7,10,"up"],
   "luces":[[3,4],[7,3],[12,4],[5,8],[10,8]],"lucesColor":True,
   "objetos":[O("villa_cabina_dj",6,3,[6,3,8,3]), O("villa_altavoz",3,3,[3,3,4,3]), O("villa_altavoz",11,3,[11,3,12,3]), O("barra_cerveza",13,7,[13,7,15,7])],
   "puertas":[{"x":7,"y":11,"dir":"down","a":"ibiza","ax":25,"ay":9,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"ibiza","ax":25,"ay":9,"dirLlegada":"down"}],

@@ -238,7 +238,13 @@ export const viajes = {
       this.busy = false;
       return true;
     }
-    if (n.accion === 'viajeHabla') { await say(this, textoViaje(`${this.def.viaje}.${n.habla}`)); this.busy = false; return true; }
+    if (n.accion === 'viajeHabla') {
+      // el texto, en ui_aventura.json > viajes.<viaje del mapa>.<habla> (si faltara, no se queda colgado)
+      const t = textoViaje(`${this.def.viaje}.${n.habla}`);
+      if (t) await say(this, t);
+      this.busy = false;
+      return true;
+    }
     if (n.accion === 'abueloBreslavia') {
       const B = V().breslavia;
       if (flag('guantes')) { await say(this, B.abueloDespues); this.busy = false; return true; }
