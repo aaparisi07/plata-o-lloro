@@ -207,7 +207,7 @@ const ZONES = {};
   z.put('objetos/mesa_sombrilla', 8, c + 1, { sh: 1, dy: 2 });
   z.sign('mesa', 5, c + 1, 6, 1);
   // mobiliario de la acera de arriba
-  curb(z, [['farola', 1], ['arbol', 12], ['farola', 18], ['papelera', 22], ['arbol', 23], ['farola', 30], ['arbol', 34], ['papelera', 43], ['farola', 44], ['arbol', 54]]);
+  curb(z, [['farola', 1], ['arbol', 12], ['farola', 18], ['papelera', 22], ['arbol', 23], ['farola', 30], ['arbol', 34], ['papelera', 53], ['farola', 52], ['arbol', 54]]);
   // entre los bares: contenedores y una moto
   z.put('objetos/contenedor_verde', 11, c - 1, { dy: -1 });
   z.put('objetos/moto', 33, c - 1, { sw: 1, dy: -1 });

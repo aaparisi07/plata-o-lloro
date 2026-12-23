@@ -271,6 +271,7 @@ export default class BusScene extends Phaser.Scene {
   }
 
   updateHud() {
+    this.hud2.setX(W - 6); // en las paradas, a la izquierda del botón de pausa
     const paradas = this.F.paradas;
     if (this.phase === 'guerra') {
       this.hud.setText(this.J.guerraTitulo);
@@ -604,7 +605,10 @@ export default class BusScene extends Phaser.Scene {
     const mark = this.add.graphics();
     mark.fillStyle(0x14101e).fillTriangle(this.door.x - 8, by - 18, this.door.x + 8, by - 18, this.door.x, by - 7);
     mark.fillStyle(0xffcf3f).fillTriangle(this.door.x - 6, by - 17, this.door.x + 6, by - 17, this.door.x, by - 9);
-    L.add(mark);
+    // el felpudo delante de la puerta, y «SUBIR» cuando estás en ella
+    const mat = this.add.image(this.door.x, by + 8, 'objetos/felpudo').setOrigin(0.5, 1).setScale(1.3);
+    this.subirTag = addText(this, this.door.x, by - 48, data.modos.minis.busSubir, COLORS.acc).setOrigin(0.5, 1).setDepth(8500).setBackgroundColor('#14101e').setPadding(5, 4, 5, 3).setVisible(false);
+    L.add([mark, mat, this.subirTag]);
     // Sara en la puerta, con la lista
     this.stopSprites = {};
     this.stopSprites.sara = this.add.sprite(this.door.x + 24, by - 2, 'sara_mapa', standFrame('down')).setOrigin(0.5, 1).setDepth(by);
@@ -686,7 +690,7 @@ export default class BusScene extends Phaser.Scene {
     this.t += delta;
     this.remaining -= delta;
     const secs = Math.max(0, Math.ceil(this.remaining / 1000));
-    this.hud2.setText(`${fmt(this.J.fila, { n: this.line.length, t: this.outs.length })}  ${secs} s`).setColor(secs <= this.B.pitaQuedan ? '#ff5a5a' : COLORS.ink);
+    this.hud2.setX(W - 30).setText(`${fmt(this.J.fila, { n: this.line.length, t: this.outs.length })}  ${secs} s`).setColor(secs <= this.B.pitaQuedan ? '#ff5a5a' : COLORS.ink);
     if (!this.honked && secs <= this.B.pitaQuedan) {
       this.honked = true;
       this.bubbles.clear();
@@ -739,6 +743,7 @@ export default class BusScene extends Phaser.Scene {
       o.dir = p.dir;
     });
     this.drawArrows();
+    this.subirTag.setVisible(this.near(this.door, 14));
     if (this.near(this.door, 14) && (input.a || this.dirMe === 'down')) { input.consume(); this.board(); }
   }
 

@@ -22,7 +22,8 @@ const PROPS = [
   { id: 'nevera', zone: 'cedro', x: 12, y: 8, when: () => state.mode === 'paella' && P().claudiaAsked && !P().tofu && !P().got.pollo },
   { id: 'garrafas', zone: 'bares', x: 22, y: 14, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
   // el bus, en la calle de la falla, hasta que sale (solo en el minijuego del bus)
-  { id: 'bus', zone: 'falla', x: 16, y: 10, w: 8, h: 2, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
+  // (puerta: la casilla de delante, con el felpudo)
+  { id: 'bus', zone: 'falla', x: 16, y: 10, w: 8, h: 2, puerta: { x: 23, y: 12 }, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
 ];
 const inProp = (p, x, y) => x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < p.y + (p.h || 1);
 
@@ -32,7 +33,7 @@ export const FallaWorld = {
   // en el bus fallero, la flecha del borde lleva a lo que toca: primero las garrafas y luego el bus
   busTargets() {
     const T = data.modos.minis, st = BU().stage;
-    const at = (id, name) => { const p = PROPS.find((x) => x.id === id); return [{ id, name, zone: p.zone, x: p.x + Math.floor((p.w || 1) / 2), y: p.y }]; };
+    const at = (id, name) => { const p = PROPS.find((x) => x.id === id); return [{ id, name, zone: p.zone, x: p.puerta?.x ?? p.x, y: p.puerta?.y ?? p.y }]; };
     return st === 'mezcla' ? at('garrafas', T.garrafas) : st === 'ready' ? at('bus', T.bus) : [];
   },
 
@@ -65,9 +66,27 @@ export const FallaWorld = {
     const name = p.id === 'nevera' ? '' : data.modos.minis[p.id];
     const t = addText(this, 0, 0, `${name ? `${name}\n` : ''}▼`, COLORS.acc).setOrigin(0.5, 1).setAlign('center').setDepth(8600).setLineSpacing(2);
     if (name) t.setBackgroundColor('#14101ecc').setPadding(3, 2, 3, 1);
-    t.setPosition((p.x + (p.w || 1) / 2) * TILE, p.y * TILE - (p.id === 'garrafas' ? 1 : p.id === 'bus' ? 22 : 10));
+    t.setPosition((p.puerta ? p.puerta.x + 0.5 : p.x + (p.w || 1) / 2) * TILE, p.y * TILE - (p.id === 'garrafas' ? 1 : p.id === 'bus' ? 22 : 10));
     t.y0 = t.y;
     this.propTag = t;
+  },
+
+  // ¿estás en el felpudo del bus y ya se puede subir?
+  enFelpudo() {
+    const d = BU().stage === 'ready' && this.propList().find((p) => p.puerta)?.puerta;
+    return !!d && state.x === d.x && state.y === d.y;
+  },
+
+  // «A: SUBIR» encima de ti
+  updateSubir() {
+    const on = this.enFelpudo() && !this.busy;
+    if (on && !this.subirTag) this.subirTag = addText(this, 0, 0, data.modos.minis.busSubir, COLORS.acc).setOrigin(0.5, 1).setDepth(9300).setBackgroundColor('#14101e').setPadding(5, 4, 5, 3);
+    this.subirTag?.setVisible(on).setPosition(this.player.x, this.player.y - 34);
+  },
+
+  // casillas donde uno del grupo taparía lo que hay que coger o la puerta del bus
+  tapaProp(x, y) {
+    return this.propList().some((p) => (p.puerta ? x === p.puerta.x && (y === p.puerta.y || y === p.puerta.y + 1) : x === p.x && (y === p.y || y === p.y + 1)));
   },
 
   propList() {
@@ -80,6 +99,10 @@ export const FallaWorld = {
 
   buildProps() {
     this.markProp();
+    // el felpudo de la puerta del bus
+    const pb = this.propList().find((p) => p.puerta)?.puerta;
+    this.busMat?.destroy();
+    this.busMat = pb ? this.add.image((pb.x + 0.5) * TILE, (pb.y + 1) * TILE, 'objetos/felpudo').setOrigin(0.5, 1).setDepth(-3) : null;
     (this.propGfx || []).forEach((o) => o.destroy());
     this.propGfx = this.propList().map((p) => {
       const g = this.add.graphics().setDepth(p.y * TILE + TILE);
@@ -104,7 +127,7 @@ export const FallaWorld = {
         g.fillStyle(0xe8e0c8).fillRoundedRect(x, y - 9, w, h + 8, 3);
         for (let i = 0; i < 7; i++) g.fillStyle(0x3a4a6a).fillRect(x + 6 + i * 17, y - 5, 12, 9);
         g.fillStyle(0xd93b3b).fillRect(x, y + 8, w, 3);
-        g.fillStyle(0x2a1a10).fillRect(x + w - 14, y - 5, 10, h + 3);
+        g.fillStyle(0xffcf3f).fillRect(x + w - 16, y - 7, 14, h + 6).fillStyle(0x2a1a10).fillRect(x + w - 14, y - 5, 10, h + 4).fillStyle(0xf4ead5, 0.25).fillRect(x + w - 14, y - 5, 10, 12);
         g.fillStyle(0x14101e).fillCircle(x + 18, y + h, 4).fillCircle(x + w - 26, y + h, 4);
       }
       return g;
@@ -129,7 +152,7 @@ export const FallaWorld = {
 
   propInteract(p) {
     if (p.id === 'garrafas') { this.garrafas(); return; }
-    if (p.id === 'bus') { this.dialog(data.falla.juego.bus.busCartel); return; }
+    if (p.id === 'bus') { if (BU().stage === 'ready') this.saraBus(); else this.dialog(data.falla.juego.bus.busCartel); return; }
     if (p.id === 'nevera') {
       const N = data.falla.paella.claudia;
       this.dialog([...N.nevera, ['', fmt(data.falla.juego.tienes, { item: 'tofu' })]], () => {
@@ -307,14 +330,19 @@ export const FallaWorld = {
   fu() {
     const p = P();
     if (p.canas) { this.dialog(data.falla.juego.fuYa); return; }
-    this.dialog(data.falla.paella.franSara.fu, () => {
+    // si se te han caído, no lo cuenta todo otra vez
+    const pages = p.fuDicho ? data.falla.juego.fuOtra : data.falla.paella.franSara.fu;
+    p.fuDicho = true;
+    this.dialog(pages, () => {
       p.canas = { foam: 0, run: 0, last: null };
       sfx.confirm();
       this.foamHud(true);
     });
   },
 
-  // ---------- las cañas: medidor de espuma ----------
+  // ---------- las cañas: la barra empieza llena al cerrar el diálogo de Fu y baja con lo que se derrama ----------
+
+  canasQueda() { return 1 - Phaser.Math.Clamp((P().canas?.foam ?? 100) / 100, 0, 1); },
 
   carrying() { return !!P().canas; },
 
@@ -337,8 +365,8 @@ export const FallaWorld = {
     g.fillStyle(0x14101e).fillRect(4, 46, 124, 16);
     g.fillStyle(0x2b1f4a).fillRect(6, 48, 120, 12);
     g.fillStyle(0x14101e).fillRect(56, 51, 66, 6);
-    const f = Phaser.Math.Clamp(c.foam / 100, 0, 1);
-    g.fillStyle(f > 0.75 ? 0xff5a3a : f > 0.45 ? 0xffcf3f : 0xf4ead5).fillRect(57, 52, Math.round(64 * f), 4);
+    const f = this.canasQueda();
+    g.fillStyle(f < 0.25 ? 0xff5a3a : f < 0.55 ? 0xffcf3f : 0x5ad45a).fillRect(57, 52, Math.round(64 * f), 4);
   },
 
   // al dar un paso (o chocar) con las cañas
@@ -360,7 +388,7 @@ export const FallaWorld = {
     if (c.foam >= 100) this.spill();
   },
 
-  // parado: la espuma baja
+  // parado: la espuma se asienta
   foamRest(delta) {
     const c = P().canas;
     if (!c || this.walk) return;

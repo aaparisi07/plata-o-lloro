@@ -880,7 +880,7 @@ export default class WorldScene extends Phaser.Scene {
   makeWay() {
     const [fx, fy] = [state.x + DELTA[state.dir][0], state.y + DELTA[state.dir][1]];
     const trail = state.trail.slice(0, state.rec.length);
-    const bad = (x, y) => (x === fx && y === fy) || this.world.doors.some((d) => d.x === x && d.y === y)
+    const bad = (x, y) => (x === fx && y === fy) || this.tapaProp(x, y) || this.world.doors.some((d) => d.x === x && d.y === y)
       || this.npcs.some((n) => n.sprite.visible && n.x === x && (n.y === y || n.y === y - 1));
     const taken = (x, y, i) => (x === state.x && y === state.y) || trail.some((t, j) => j !== i && t.x === x && t.y === y);
     trail.forEach((t, i) => {
@@ -906,6 +906,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   interact() {
+    if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
     const [dx, dy] = DELTA[state.dir];
     const fx = state.x + dx, fy = state.y + dy;
     const front = this.npcAt(fx, fy);
@@ -1078,6 +1079,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.porLlegar && !this.busy) { this.porLlegar = false; this.timePassed(); }
     this.updateCarts();
     this.updateTags();
+    this.updateSubir();
     this.drawShadows();
     // la partida se guarda sola, también andando (state lleva ya la casilla a la que vas); y además, en el momento,
     // tras cada combate, compra, minijuego, objeto y cambio de zona (guardarNoche)

@@ -166,7 +166,7 @@
     { "id": "sara", "sprite": "sara", "zone": "bares", "x": 47, "y": 8, "dir": "down", "kind": "talk", "falla": "franSara",
       "lines": [["SARA", "Fran, baja la voz, que es el Tkedas."]],
       "noche": [["SARA", "Fran, baja la voz, que es el Tkedas."], ["SARA", "¿Qué número eres? Ah, que hoy no hay bus. Costumbre."]] },
-    { "id": "sara_bus", "sprite": "sara", "zone": "falla", "x": 17, "y": 9, "dir": "down", "kind": "talk", "falla": "saraBus",
+    { "id": "sara_bus", "sprite": "sara", "zone": "falla", "x": 22, "y": 12, "dir": "down", "kind": "talk", "falla": "saraBus",
       "modes": ["bus"], "lines": [["SARA", "¿Qué número eres?"]] },
     { "id": "estanquero", "sprite": "estanquero", "zone": "falla", "x": 18, "y": 8, "dir": "down", "kind": "talk", "shop": true,
       "lines": [["ESTANQUERO", "¿Qué va a ser?"]] }

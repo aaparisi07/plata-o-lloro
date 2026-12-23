@@ -220,6 +220,7 @@
         "La nevera está vacía. Bueno, vacía no: hay algo que se mueve."
       ]
     ],
+    "fuOtra": [["FU", "Toma otras dos."]],
     "fuYa": [
       [
         "FU",
@@ -239,7 +240,7 @@
       "frio": "{x}, pero el fuego no estaba bien.",
       "tarde": "{x}, tarde.",
       "socarrat": "¡Corta el socarrat! (A)",
-      "puntos": "{n} puntos",
+      "puntos": "{n} {n|punto|puntos}",
       "raciones": "{n} raciones de paella para los combates.",
       "racion": "1 ración de paella para los combates."
     },
