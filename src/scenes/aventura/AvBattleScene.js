@@ -150,7 +150,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.foeLv.setPosition(fx + 112, fy + 17).setText(tx(U.equipo.nivel, { n: el.nivel }));
     const fe = this.shown.el / maxPs(el);
     kbar(fg, fx + 28, fy + 35, 98, 5, fe, hpColor(fe));
-    this.estado(this.foeSt, fx + 126, fy - 1, el.estado, this.foePanel.visible);
+    this.estado(this.foeSt, fx + 126, fy - 1, this.stDe('el'), this.foePanel.visible);
     // ya lo tienes: una Taronja pequeñita al lado del nombre
     const own = av.capturados.includes(el.id) && this.opts.tipo === 'salvaje';
     this.foeOwn.setPosition(fx + 29 + this.foeName.width, fy + 5).setVisible(own && this.foePanel.visible);
@@ -169,8 +169,14 @@ export default class AvBattleScene extends Phaser.Scene {
     kbar(mg, mx + 27, my + 31, 102, 4, me, hpColor(me));
     this.meHp.setPosition(mx + 106, my + 18).setOrigin(1, 0).setText(`${Math.max(0, Math.round(this.shown.yo))}/${maxPs(yo)}`);
     kbar(mg, mx + 31, my + 40, 94, 2, this.shown.exp, 0x3d8fe0);
-    this.estado(this.meSt, mx + 126, my - 1, yo.estado, this.mePanel.visible);
+    this.estado(this.meSt, mx + 126, my - 1, this.stDe('yo'), this.mePanel.visible);
   }
+
+  // el estado que se enseña: el de ese momento de la narración (el motor ya ha resuelto el turno entero;
+  // si no, el icono de dormido salía antes de que el bicho atacara y parecía que atacaba dormido)
+  stDe(l) { const v = this.shownSt?.[l]; return v === undefined ? this.vis[l].estado : v; }
+  fotoSt() { this.shownSt = { yo: this.vis.yo.estado ?? null, el: this.vis.el.estado ?? null }; }
+  ponSt(l, st) { this.shownSt ??= {}; this.shownSt[l] = st ?? null; }
 
   // icono de estado (ui/tipos/est_*) en la muesca de arriba a la derecha del panel
   estado(im, x, y, st, on) {
@@ -415,6 +421,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.mode = 'overlay';
     const i = await this.party('cambio', true);
     this.tw.text.setWordWrapWidth(W - 68, true);
+    this.fotoSt();
     const ev = sacar(this.b, i);
     this.meSpr.setTexture(espaldaBicho(this.b.f.yo.m)).setVisible(false);
     this.vis.yo = this.b.f.yo.m;
@@ -479,6 +486,7 @@ export default class AvBattleScene extends Phaser.Scene {
     this.tw.text.setWordWrapWidth(W - 68, true);
     if (accion.tipo === 'objeto') await this.msg(tx(C().usaObjeto, { o: U.objetos[accion.id].nombre }), 800);
     if (accion.tipo === 'bola') await this.msg(tx(C().lanza, { o: U.objetos[accion.id].nombre }), 500);
+    this.fotoSt(); // los iconos de estado de antes del turno
     const ev = turno(this.b, accion);
     await this.play(ev);
     if (this.b.fin) { this.end(); return; }
@@ -489,6 +497,8 @@ export default class AvBattleScene extends Phaser.Scene {
 
   async play(evs) {
     for (const e of evs) await this.event(e);
+    this.shownSt = {}; // al acabar de contarlo, lo que hay de verdad
+    this.refreshBoxes();
   }
 
   lado(e) { return e.lado || (e.m === this.vis.yo ? 'yo' : e.m === this.vis.el ? 'el' : null); }
@@ -520,19 +530,20 @@ export default class AvBattleScene extends Phaser.Scene {
           const u = this.ultimo;
           if (!e.k && u && !u.hecho && u.lado !== l) { u.hecho = true; await this.fxAtaque(u.a, l); }
           if (e.n > 0) { if (!avSfx(e.k ? 'bajar_ps' : e.ef > 1 ? 'golpe_eficaz' : e.ef < 1 ? 'golpe_poco' : 'golpe')) (l === 'el' ? sfx.hitFoe : sfx.hitMe)(); await this.flash(l === 'el' ? this.foeSpr : this.meSpr); }
-          await this.hp(l, e.m.ps);
+          await this.hp(l, e.ps ?? e.m.ps); // los PS de ese momento, no los del final del turno
         }
         break;
       }
       case 'cura': {
         const l = this.lado(e);
-        if (l) { this.fxStat('curar', l); await this.hp(l, e.m.ps); }
+        if (l) { this.fxStat('curar', l); await this.hp(l, e.ps ?? e.m.ps); }
         if (e.objeto) await this.msg(tx(c.cura, { x: nombreDe(e.m), n: e.n }), 900);
         else if (e.k) await this.msg(tx(c[e.k], v), 900);
         break;
       }
-      case 'limpia': this.refreshBoxes(); await this.msg(tx(c.limpia, { x: nombreDe(e.m) }), 900); break;
+      case 'limpia': { const l = this.lado(e); if (l) this.ponSt(l, e.st); } this.refreshBoxes(); await this.msg(tx(c.limpia, { x: nombreDe(e.m) }), 900); break;
       case 'estado': {
+        { const l = this.lado(e); if (l) this.ponSt(l, e.k === 'despierta' ? null : e.st ?? e.k); }
         this.refreshBoxes();
         const k = e.k === 'dormido' ? 'dormidoPuesto' : e.k;
         if (e.k !== 'despierta') avSfx('estado');
@@ -552,7 +563,8 @@ export default class AvBattleScene extends Phaser.Scene {
         if (e.lado === 'el') {
           this.foeSpr.setTexture(frenteBicho(e.m)).setPosition(this.foeX, this.foeY).setVisible(false);
           this.vis.el = e.m;
-          this.shown.el = e.m.ps;
+          this.shown.el = e.ps ?? e.m.ps;
+          if ('st' in e) this.ponSt('el', e.st);
           this.refreshBoxes();
           await this.msg(tx(c.saca, { e: this.E?.nombre || '', x: nombreDe(e.m) }), 900);
           this.appear(this.foeSpr);
@@ -560,7 +572,8 @@ export default class AvBattleScene extends Phaser.Scene {
         } else {
           this.meSpr.setTexture(espaldaBicho(e.m)).setPosition(this.meX, this.meY).setVisible(false);
           this.vis.yo = e.m;
-          this.shown.yo = e.m.ps;
+          this.shown.yo = e.ps ?? e.m.ps;
+          if ('st' in e) this.ponSt('yo', e.st);
           this.shown.exp = this.expFrac(e.m);
           this.refreshBoxes();
           await this.msg(tx(c.vamos, { x: nombreDe(e.m) }), 700);
@@ -574,7 +587,8 @@ export default class AvBattleScene extends Phaser.Scene {
         await new Promise((r) => this.tweens.add({ targets: this.meSpr, alpha: 0, scale: 0.2, duration: 220, onComplete: r }));
         this.meSpr.setTexture(espaldaBicho(e.sale)).setScale(this.k * 1.1);
         this.vis.yo = e.sale;
-        this.shown.yo = e.sale.ps;
+        this.shown.yo = e.ps ?? e.sale.ps;
+        if ('st' in e) this.ponSt('yo', e.st);
         this.shown.exp = this.expFrac(e.sale);
         this.refreshBoxes();
         this.appear(this.meSpr);
@@ -589,7 +603,7 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       case 'nivel': {
         avJingle('jingle_subir_nivel') || sfx.fanfare();
-        if (e.m === this.vis.yo) { this.shown.yo = e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
+        if (e.m === this.vis.yo) { this.shown.yo = e.ps ?? e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
         await this.msg(tx(c.nivel, { x: nombreDe(e.m), n: e.nivel }), 1200);
         if (e.m === this.vis.yo) await this.expBar(e.m);
         break;

@@ -189,7 +189,7 @@ function entra(b, quien, ev) {
 
 // al empezar el combate (después de que salgan los dos): habilidades de entrada
 export function inicio(b) {
-  const ev = [];
+  const ev = sucesos();
   entra(b, 'yo', ev);
   entra(b, 'el', ev);
   return ev;
@@ -204,6 +204,15 @@ function alAcabar(b) {
 export const multPlata = (b) => (b.f.yo && habilidad(b.f.yo.m) === 'rata' ? 2 : 1);
 
 // ---------- combate ----------
+
+// lista de sucesos de un turno. El motor resuelve el turno entero antes de que la escena lo cuente, así que cada
+// daño o cura se apunta con los PS que quedan en ese momento (ps): si no, la barra iba directa al final del turno
+// y el daño de la quemadura o del veneno ya no se veía bajar.
+function sucesos() {
+  const ev = [];
+  ev.push = (...xs) => { for (const e of xs) { if (e.t === 'cambio' && e.sale) { e.ps = e.sale.ps; e.st = e.sale.estado; } else if (e.m && ['dano', 'cura', 'sale', 'nivel', 'estado', 'limpia'].includes(e.t)) { e.ps = e.m.ps; e.st = e.m.estado; } Array.prototype.push.call(ev, e); } return ev.length; };
+  return ev;
+}
 
 const peleador = (m) => ({ m, etapas: {}, confuso: 0, carga: null, recarga: false, atrapado: 0, bostezo: 0, retrocede: false, participo: false });
 
@@ -263,7 +272,7 @@ export function turno(b, accion, rng = Math.random) {
 }
 
 function turno0(b, accion, rng) {
-  const ev = [];
+  const ev = sucesos();
   b.f.yo.vaPrimero = false; b.f.el.vaPrimero = false;
   const yo = b.f.yo, el = b.f.el;
   // lo que no es atacar va primero
@@ -334,7 +343,7 @@ function cambiar(b, i, ev) {
 
 // después de un KO tuyo: sacas otro (no gasta turno)
 export function sacar(b, i) {
-  const ev = [];
+  const ev = sucesos();
   b.debeCambiar = false;
   b.yo = i;
   b.participantes.add(i);
