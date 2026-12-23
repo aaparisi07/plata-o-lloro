@@ -71,6 +71,18 @@ J['jingle_captura']=dict(bpm=140,bass='half',harm='arp',drums=['k.h.s.h.k.h.s.h.
  chords='G C G C'.split(),mel=['D6/2 G6/2 B6/4 A6/4 G6/4','E6/4 C6/4 G5/8','B5/2 D6/2 G6/4 F#6/4 D6/4','C6/16'])
 J['jingle_derrota']=dict(bpm=90,bass='half',harm='pad',drums=None,loop=False,
  chords='Am F E Am'.split(),mel=['E5/4 C5/4 A4/8','F5/4 C5/4 A4/8','G#4/8 B4/8','A4/16'])
+S['villa_ritmo']=dict(bpm=100,bass='sneak',harm='stab',drums='k...k.h.k...k.hs',drumvol=0.55,
+ chords='Am Am F G Am Am Dm E'.split(),
+ mel=['A5/2 -/2 C6/2 -/2 E6/2 -/2 D6/4','C6/2 -/2 A5/2 -/2 G5/8','F5/2 -/2 A5/2 -/2 C6/4 A5/4','B5/2 -/2 D6/2 -/2 G6/8','E6/2 -/2 E6/2 D6/2 C6/2 -/2 A5/4','C6/2 -/2 E6/2 -/2 A6/8','F6/4 D6/4 A5/4 D6/4','E6/4 B5/4 G#5/8'],
+ leads=[('mel',0.25,0.18,0.004,0)])
+S['albufera']=dict(bpm=88,bass='half',harm='pad',harmvol=0.08,drums='k.......h.......',drumvol=0.2,
+ chords='D Bm G A D Bm Em A'.split(),
+ mel=['F#5/6 A5/2 D6/8','B5/6 A5/2 F#5/8','G5/4 B5/4 D6/4 B5/4','A5/12 -/4','F#5/4 A5/4 D6/4 F#6/4','E6/6 D6/2 B5/8','G5/4 B5/4 E6/4 D6/4','C#6/12 -/4'],
+ leads=[('mel',0.5,0.2,0.012,0)])
+S['mascleta']=dict(bpm=152,bass='drive',harm='arp',drums='kkhskkhskkhskshs',drumvol=0.55,
+ chords='Cm Cm Ab Bb Cm Cm Ab G'.split(),
+ mel=['C6/2 G5/2 C6/2 Eb6/2 G6/4 Eb6/4','C6/2 D6/2 Eb6/2 F6/2 G6/8','Ab6/4 G6/4 F6/4 Eb6/4','D6/4 F6/4 Bb6/8','C6/2 G5/2 C6/2 Eb6/2 G6/4 C7/4','Bb6/4 G6/4 Eb6/8','Ab6/2 G6/2 F6/2 Eb6/2 F6/4 Ab6/4','G6/2 F6/2 Eb6/2 D6/2 B5/8'],
+ leads=[('mel',0.5,0.19,0.004,-1)])
 import sys
 which=sys.argv[1:] or list(S)+list(J)
 for n in which:

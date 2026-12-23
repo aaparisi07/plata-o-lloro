@@ -16,11 +16,16 @@ Chiptune original compuesto para el juego (generado con assets_src/audio/chip.py
 | liga | La Liga (pasillos y salas) y el combate contra Alex |
 | crema | Escena final de la cremà y créditos |
 | evolucion | Pantalla de evolución |
+| albufera | Ruta 7, El Saler y la Albufera (sustituye a ruta/marxalenes allí) |
+| villa_ritmo | Gimnasio de Villa: 100 bpm exactos, bombo en cada negra desde el tiempo 0 (para sincronizar el puzle de ritmo) |
+| mascleta | Gimnasio de Alvarito durante la cuenta atrás |
 
 ## Jingles (una vez; pausar el tema de fondo y reanudarlo después)
 jingle_medalla, jingle_objeto (objeto del suelo o regalo), jingle_curar (Cis o la madre), jingle_subir_nivel, jingle_captura, jingle_derrota (al perder todos los bichos).
 
 ## Efectos (sfx/)
 cursor, seleccionar, cancelar, texto (pitido de letras, opcional), golpe, golpe_eficaz, golpe_poco, tiembla (cada temblor de la Taronja), lanzar, abrir_taronja, escapa (sale de la Taronja), huir, choque (contra pared), puerta, bancal (saltar), encuentro (transición a combate), exp (barra de experiencia), bajar_ps, debilitado, curar_item, estado (al quemar/paralizar…), subir_stat, bajar_stat, exclamacion (entrenador te ve), guardar, petardo.
+
+Actos 2 y 3: manguera (chorro de 1,2 s, Juan), avion (pasa en 4 s: valla de la Ruta 5 y despegue), acople (fallo en Villa), ritmo_ok, ritmo_fallo, metronomo, lanzar_cana, picada (¡ha picado!), chapoteo, palanca, pasarela (gira una pasarela de Gregor), pum (explosión de la mascletà), traca (traca final), aviso_franja (franja en rojo), campana (Micalet), notificaciones (las 200 de Javi). Fuente: assets_src/audio/sfx2.py.
 
 Volumen: música al 60 % y efectos al 100 % por defecto; en OPCIONES, deslizador de música y de efectos (guardado con la partida). Respeta que en iPhone el audio solo arranca tras el primer toque (desbloquear el AudioContext en el primer input).

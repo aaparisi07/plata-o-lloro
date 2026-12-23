@@ -46,3 +46,19 @@ Using the two attached characters as exact reference (same outfit, colors, hair 
 ```
 
 Después: el resto de personajes (unos 60) por fases, con el mismo prompt y sus referencias.
+
+## Ronda acto 3 (23/12): muñecos de 32×32 que faltan, azafata y decoración de Fallas
+
+Muñecos por parejas (un chat nuevo por pareja, adjuntando los dos retratos de `public/assets/entrenadores/`):
+1. clase_benjamin_delantero + clase_benjamin_defensa (niños)
+2. clase_benjamin_portero + clase_chaval (niños)
+3. clase_padre_carrito + clase_madre_parque
+4. clase_labradora + clase_futbolista
+5. clase_pescador + clase_pescadora
+6. clase_pescador_bota + clase_pescador_veterano
+7. clase_dj + clase_rapero
+8. clase_turista + clase_socorrista
+9. clase_fallera_mayor + clase_fallero_directiva
+10. clase_runner_medalla + clase_recluta_reformado
+11. clase_abuela + azafata (descrita)
+12. Decoración de Fallas, cauce y horchatería (sin adjunto)

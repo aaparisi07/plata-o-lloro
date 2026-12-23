@@ -45,7 +45,8 @@ X={
  'guardar':seq(tone(784,784,0.08,0.5,15),tone(1047,1047,0.08,0.5,15),tone(1568,1568,0.15,0.5,10))*0.45,
  'petardo':mix(nz(0.3,14)*0.9,thump(0.3,240,30)*0.8),
 }
-for k,v in X.items():
-    v=v/np.max(np.abs(v))*0.8*max(0.4,np.max(np.abs(v))) if np.max(np.abs(v))>1 else v
-    save(np.clip(v,-1,1),k,OUT)
-print(len(X))
+if __name__=="__main__":
+    for k,v in X.items():
+        v=v/np.max(np.abs(v))*0.8*max(0.4,np.max(np.abs(v))) if np.max(np.abs(v))>1 else v
+        save(np.clip(v,-1,1),k,OUT)
+    print(len(X))
