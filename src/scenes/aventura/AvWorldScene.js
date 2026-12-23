@@ -14,6 +14,7 @@ import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 import { acto2 } from './acto2.js';
 import { acto2b } from './acto2b.js';
+import { acto3 } from './acto3.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -71,6 +72,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.buildActors();
     this.setupActo2();
     this.player = this.add.sprite(footX(av.x), footY(av.y), `av_${this.protaKey()}`, standFrame(av.dir)).setOrigin(0.5, 1);
+    this.setupActo3();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -258,6 +260,10 @@ export default class AvWorldScene extends Phaser.Scene {
       if (n.invisible) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, invisible: true }); continue; }
       // cosas con las que se habla pero que no son personas (el carrito de Joseja): una imagen quieta
       if (n.img) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, estatico: true, sprite: this.add.image(footX(x), footY(y) + 2, n.img).setOrigin(0.5, 1) }); continue; }
+      // un bicho quieto en el mapa (el Tortugàs de la isla): se lucha una vez
+      if (n.bicho) { if (!flag(`quieto_${n.id}`)) this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, estatico: true, sprite: this.add.image(footX(x), footY(y) + 4, `b_frente_${n.bicho}`).setOrigin(0.5, 1).setScale(0.42) }); continue; }
+      // hojas de 32×32 de 2 columnas (la Senyora de l'Albufera), flotando
+      if (n.hoja) { this.actors.push({ kind: 'npc', def: n, x, y, dir: n.dir, estatico: true, sprite: this.add.sprite(footX(x), footY(y) + 2, `av2_${n.sprite}`, 0).setOrigin(0.5, 1).play(`av2_${n.sprite}_flota`) }); continue; }
       add({ kind: 'npc', def: n, x, y, dir: n.dir, spriteId: n.sprite });
     }
     for (const e of this.def.entrenadores || []) {
@@ -295,6 +301,9 @@ export default class AvWorldScene extends Phaser.Scene {
   solidAt(x, y) {
     const M = this.M;
     if (x < 0 || y < 0 || x >= M.W || y >= M.H) return true;
+    const p3 = this.pisableActo3(x, y);
+    if (p3) return !!this.actorAt(x, y);
+    if (p3 === false) return true;
     if (M.solid[y * M.W + x]) return true;
     const c = M.cell(x, y);
     if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) return true;
@@ -446,6 +455,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // roca: se empuja si detrás hay sitio
     const roca = this.actors.find((a) => a.kind === 'roca' && a.x === nx && a.y === ny);
     if (roca) { this.empujar(roca, dx, dy); return; }
+    this.pasoBarca(nx, ny);
     if (this.solidAt(nx, ny)) { sfx.bump(); return; }
     this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0 };
     av.x = nx; av.y = ny;
@@ -454,7 +464,10 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   // hoja del prota: andando o en la Valenbisi (solo fuera)
-  protaKey() { return flag('valenbisiOn') && this.def.exterior ? `${prota()}_bici` : prota(); }
+  protaKey() {
+    if (flag('barcaOn')) return `${prota()}_barca`;
+    return flag('valenbisiOn') && this.def.exterior ? `${prota()}_bici` : prota();
+  }
 
   ponerBici() {
     const k = `av_${this.protaKey()}`;
@@ -512,6 +525,7 @@ export default class AvWorldScene extends Phaser.Scene {
     for (const e of this.def.eventos || []) {
       if (e.x !== av.x || e.y !== av.y) continue;
       if (e.si_no && (flag(e.si_no) || vencido(e.si_no))) continue;
+      if (e.si && !flag(e.si)) continue;
       if (e.medalla && !tieneMedalla(e.medalla)) continue;
       if (e.accion === 'sinBicho') { this.pushBack(U.eventos.sinBicho); return; }
       if (e.accion === 'fredy2') { this.fredy2(); return; }
@@ -519,6 +533,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (e.accion === 'teamVisto') { this.teamVisto(); return; }
       if (e.accion === 'agujero') { this.caer(e); return; }
       if (e.accion === 'javi') { this.javiNave(); return; }
+      if (e.accion === 'albufera') { this.escenaAlbufera(); return; }
     }
     // Fredy te espera en la puerta del casal
     if (av.mapa === 'marxalenes' && flag('fredyPorta')) {
@@ -526,6 +541,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (f && Math.abs(f.x - av.x) + Math.abs(f.y - av.y) === 1) { this.fredy1(f); return; }
     }
     if (this.pasoActo2()) return;
+    if (this.pasoActo3()) return;
     if (this.checkTrainers()) return;
     // sofás-trampa del gimnasio de Félix: te sientas solo y pierdes 2 s (cuentan como quieto)
     if ((this.def.trampas || []).some(([x, y]) => x === av.x && y === av.y) && this.walked) { this.sentarse(); return; }
@@ -563,8 +579,9 @@ export default class AvWorldScene extends Phaser.Scene {
     if ((this.M.cell(x, y)?.atraves || this.M.over[y * this.M.W + x]) && !this.actorAt(x, y)) { x += dx; y += dy; }
     const a = this.actorAt(x, y);
     if (a) { await this.talkTo(a); return; }
-    const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy);
+    const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy && (!s.si || flag(s.si)));
     if (c) { this.talk([['', U.carteles[c.texto]]]); return; }
+    if (await this.interactActo3()) return;
     const cell = this.M.cell(av.x + dx, av.y + dy);
     if (cell?.puerta_tramo && av.gimnasio < cell.puerta_tramo) this.talk([['', U.gimnasio.bloqueado]]);
   }
@@ -639,6 +656,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.accion === 'apunta') { await this.apunta(a); return; }
+    if (await this.hablarActo3(a)) return;
     if (await this.hablarActo2(a)) return;
     if (n.id === 'mare' && flag('inicial')) {
       await say(this, U.npcs.mareDespues);
@@ -1015,6 +1033,8 @@ export default class AvWorldScene extends Phaser.Scene {
       await say(this, [primera]);
       await this.maquinaCurar();
       if (resto.length) await say(this, resto);
+    } else if (await this.afterActo3(tras)) {
+      // acto 3: Javi en la Albufera, Fredy 5, Gregor... (acto3.js)
     } else if (await this.afterActo2(tras)) {
       // acto 2: Juan, Ra, Fredy 4... (acto2.js)
     } else if (tras.id === 'fredy1') {
@@ -1109,6 +1129,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.updateMarz(delta);
     this.updateDormir(delta);
     this.updateActo2(time, delta);
+    this.updateActo3(time, delta);
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
@@ -1149,8 +1170,9 @@ export default class AvWorldScene extends Phaser.Scene {
   msPaso() {
     const P = AV.reglas.pasos;
     if (this.protaKey().endsWith('_bici')) return P.msPorCasilla / (P.bici || 3);
+    if (this.protaKey().endsWith('_barca')) return P.msPorCasilla;
     return this.corriendo() ? P.msPorCasilla / (P.correr || 2) : P.msPorCasilla;
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3);

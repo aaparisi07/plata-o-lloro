@@ -36,8 +36,9 @@ export default class AvBattleScene extends Phaser.Scene {
       const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
       if (this.E.segun_inicial) {
         const suyo = flag('fredyEligio') ? av.flags.fredyEligio : AV.entrenadores.ventaja[av.equipo[0]?.id] || 'brasilla';
-        const S = this.E.segun_inicial; // un nivel, o uno por cada bicho de Fredy ({ xufeta: 31, ... })
-        eq = [[suyo, typeof S === 'object' ? S[suyo] ?? S.otro : S], ...eq];
+        const S = this.E.segun_inicial; // un nivel, o uno por cada bicho de Fredy ({ xufeta: 31, ... }), o [nivel, ataques]
+        const v = typeof S === 'object' ? S[suyo] ?? S.otro : S;
+        eq = [Array.isArray(v) ? [suyo, ...v] : [suyo, v], ...eq];
       }
       this.eqDef = eq;
       rival = eq.map((x) => bichoDeEntrenador(x, menos));

@@ -20,13 +20,18 @@ export const U = AV.ui;
 // personajes del mapa que salen en la Aventura (sprites/personajes/<id>.png, 3×4 fotogramas de 16×32)
 // Además, todos los que salen en mapas_aventura.json (npcs) y entrenadores_aventura.json (sprite).
 export const SHEETS = [...new Set(['prota_chico', 'prota_chica', 'fredy', 'marz', 'cis', 'estanquero', 'ruta_madre', 'ruta_iaia', 'ruta_xiquet', 'ruta_faller', 'ruta_fallera', 'vigilant',
-  ...Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).map((n) => n.sprite).filter(Boolean)),
+  ...Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).filter((n) => !n.hoja).map((n) => n.sprite).filter(Boolean)),
   ...Object.values(AV.entrenadores.entrenadores).map((e) => e.sprite).filter(Boolean)])];
 // el prota en la Valenbisi (sprites/personajes/prota_*_bici.png, ya a 32×32)
 export const BICIS = ['prota_chico_bici', 'prota_chica_bici'];
+// acto 3: el prota en la barca (2 fotogramas × 4 direcciones, 32×32) y pescando (1 por dirección, 32×32);
+// y las hojas de 32×32 de 2 columnas (la Senyora de l'Albufera), con 'hoja': 32 en el NPC
+export const BARCAS = ['prota_chico_barca', 'prota_chica_barca'];
+export const PESCA = ['prota_chico_pesca', 'prota_chica_pesca'];
+export const HOJAS2 = [...new Set(Object.values(AV.mapas.mapas).flatMap((m) => (m.npcs || []).filter((n) => n.hoja).map((n) => n.sprite)))];
 export const ENTRENADORES_IMG = ['prota_chico', 'prota_chica', 'prota_chico_espalda', 'prota_chica_espalda', 'fredy', 'fredy_reto', 'lider_marz', 'lider_marz_reto', 'enfermero_cis',
   'clase_chaval', 'clase_abuela', 'fallero_despistado', 'fallera_carton', 'madre'];
-const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles', ext: 'tiles/exterior_tiles' };
+const TILESETS = { ruta: 'tiles/ruta_tiles', calle: 'tiles/calle_tiles', interior: 'tiles/interior_tiles', ext: 'tiles/exterior_tiles', sext: 'tiles/suelos_exterior', sint: 'tiles/suelos_interior' };
 const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio_marz', 'edificios/casal_falla', 'edificios/estanco',
   'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde',
   'objetos/bolas/taronja', 'interiores/marz_antorcha', 'interiores/marz_antorcha_on'];
@@ -54,6 +59,11 @@ export function preloadAventura(scene) {
     else once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes32/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
   }
   for (const id of BICIS) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  for (const id of [...BARCAS, ...HOJAS2]) once(`av2_${id}`, () => L.spritesheet(`av2_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  for (const id of PESCA) once(`av_${id}`, () => L.spritesheet(`av_${id}`, `sprites/personajes/${id}.png`, { frameWidth: 32, frameHeight: 32 }));
+  for (const c of Object.values(AV.reglas.clave)) if (c.icono && !c.icono.startsWith('av_')) once(c.icono, () => L.image(c.icono, `${c.icono}.png`));
+  for (const k of ['gregor_pasarela_h', 'gregor_palanca_arriba', 'gregor_palanca_abajo', 'gregor_burbujas', 'gregor_bota', 'gregor_lata', 'gregor_llave', 'gregor_cruce']) once(`interiores/${k}`, () => L.image(`interiores/${k}`, `interiores/${k}.png`));
+  once('exterior/barca_remos', () => L.image('exterior/barca_remos', 'exterior/barca_remos.png'));
   // lo que se pinta encima de algunas casillas (alfombras del gimnasio de Félix...)
   for (const c of Object.values(AV.mapas.leyenda)) if (c.sobre) once(c.sobre, () => L.image(c.sobre, `${c.sobre}.png`));
   for (const k of ['exterior/roca_empujable', 'interiores/felix_burbuja', 'objetos/items/valenbisi', 'interiores/juan_aspersor', 'interiores/juan_aspersor_on', 'interiores/ra_porteria', 'interiores/ra_balon']) once(k, () => L.image(k, `${k}.png`));
@@ -91,6 +101,27 @@ export function makeAnims(scene) {
       if (scene.anims.exists(key)) return;
       scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(`av_${id}`, { frames: WALK.map((c) => row * 3 + c) }), frameRate: 8, repeat: -1 });
     });
+  }
+  for (const id of BARCAS) {
+    // se rehace como hoja de 3 columnas (quieto, balanceo, quieto) para que valgan standFrame y las animaciones de andar
+    const k = `av_${id}`;
+    if (!scene.textures.exists(k) && scene.textures.exists(`av2_${id}`)) {
+      const src = scene.textures.get(`av2_${id}`).getSourceImage();
+      const tex = scene.textures.createCanvas(k, 96, 128);
+      const ctx = tex.getContext();
+      for (let r = 0; r < 4; r++) [0, 1, 0].forEach((c, j) => ctx.drawImage(src, c * 32, r * 32, 32, 32, j * 32, r * 32, 32, 32));
+      tex.refresh();
+      for (let i = 0; i < 12; i++) tex.add(i, 0, (i % 3) * 32, Math.floor(i / 3) * 32, 32, 32);
+    }
+    if (!scene.textures.exists(k)) continue;
+    DIRS.forEach((dir, row) => {
+      const key = `${k}_andar_${dir}`;
+      if (!scene.anims.exists(key)) scene.anims.create({ key, frames: [1, 0].map((c) => ({ key: k, frame: row * 3 + c })), frameRate: 4, repeat: -1 });
+    });
+  }
+  for (const id of HOJAS2) {
+    const key = `av2_${id}_flota`;
+    if (!scene.anims.exists(key) && scene.textures.exists(`av2_${id}`)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(`av2_${id}`, { frames: [0, 1] }), frameRate: 2, repeat: -1 });
   }
   makeKitAnims(scene);
   iconosApps(scene);

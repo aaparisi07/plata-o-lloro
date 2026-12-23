@@ -564,6 +564,16 @@ export class AvBagScene extends AvList {
       this.busy = false;
       return;
     }
+    // la Canya y la Barca: se usan en el mapa (mirando al agua)
+    if (C?.usa) {
+      if (this.d.modo === 'combate') { this.busy = true; await say1(this, U.mochila.soloFuera); this.busy = false; return; }
+      const w = this.scene.get('AvWorld');
+      this.close(null);
+      this.scene.stop('AvPause');
+      w.busy = true;
+      w.time.delayedCall(120, async () => { w.busy = false; await w.usarClaveMundo(k); });
+      return;
+    }
     if (AV.reglas.objetos[k]?.tipo === 'metro') {
       if (this.d.modo === 'combate') { this.busy = true; await say1(this, U.mochila.soloFuera || U.mochila.noHace); this.busy = false; return; }
       const w = this.scene.get('AvWorld');
