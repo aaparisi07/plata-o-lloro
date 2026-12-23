@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import '@fontsource/press-start-2p/400.css';
 import './style.css';
 import { setupInput, input } from './systems/input.js';
+import { sinZoom } from './systems/sinZoom.js';
 import { state, resetState, startAs } from './systems/state.js';
 import { data } from './data/index.js';
 import { W, H, FONT, setHeight } from './systems/dialog.js';
@@ -56,6 +57,7 @@ function fitGame(parent) {
 }
 
 async function start() {
+  sinZoom(); // ninguna pantalla puede hacer zoom ni mover la página
   // La fuente pixelada tiene que estar cargada antes de que Phaser pinte texto.
   try { await document.fonts.load(`8px ${FONT}`); } catch { /* seguimos con la de reserva */ }
 

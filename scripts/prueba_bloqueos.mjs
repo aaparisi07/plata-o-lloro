@@ -778,6 +778,56 @@ const pruebas = {
       assert(!(await activa(k)), `${k}: no se cierra con A`);
     }
   },
+  // Nada de zoom (docs/rajarse.md §12) -------------------------------------------
+  async 'z1 Zoom: ni pellizco ni doble toque amplían el mapa, los karts ni el truc'() {
+    const cdp = await page.context().newCDPSession(page);
+    const pantallas = [
+      ['el mapa', () => noche('alex', {}, ['juan'])],
+      ['los karts', async () => { await escena('Carrera', { me: 'cis' }); await A(1, 500); }],
+      ['el truc', () => escena('Truc', { mode: 'game', seats: ['alex', 'villa', 'alvarito', 'ra'] })],
+    ];
+    for (const [nombre, ir] of pantallas) {
+      await ir();
+      for (const [x, y] of [[195, 200], [195, 620]]) {
+        await page.touchscreen.tap(x, y); await espera(60); await page.touchscreen.tap(x, y); await espera(250);
+        const t = (d) => [{ x: x - d, y, id: 1 }, { x: x + d, y, id: 2 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: t(20) });
+        for (let d = 30; d <= 150; d += 20) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: t(d) }); await espera(16); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await espera(200);
+      }
+      const v = await page.evaluate(() => [visualViewport.scale, visualViewport.offsetLeft, visualViewport.offsetTop, scrollX, scrollY].join());
+      assert.equal(v, '1,0,0,0,0', nombre);
+    }
+  },
+  async 'z1 Zoom: los gestos de Safari, la rueda con Control y las teclas que mueven la página, bloqueados'() {
+    const r = await page.evaluate(() => {
+      const c = document.querySelector('#game canvas'), out = {};
+      const prueba = (n, e, t = c) => { t.dispatchEvent(e); out[n] = e.defaultPrevented; };
+      const o = { bubbles: true, cancelable: true };
+      ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach((n) => prueba(n, new Event(n, o)));
+      prueba('rueda', new WheelEvent('wheel', { ...o, ctrlKey: true, deltaY: -50 }));
+      ['+', '-', '0'].forEach((key) => { prueba(`Control ${key}`, new KeyboardEvent('keydown', { ...o, key, ctrlKey: true })); prueba(`Cmd ${key}`, new KeyboardEvent('keydown', { ...o, key, metaKey: true })); });
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown'].forEach((key) => prueba(key, new KeyboardEvent('keydown', { ...o, key })));
+      const T = (n, x) => new Touch({ identifier: n, target: c, clientX: x, clientY: 100 });
+      prueba('pellizco', new TouchEvent('touchmove', { ...o, touches: [T(1, 50), T(2, 150)] }));
+      prueba('primer toque', new TouchEvent('touchend', { ...o, touches: [] }));
+      prueba('doble toque', new TouchEvent('touchend', { ...o, touches: [] }));
+      // en una caja de texto se escribe y se toca con normalidad
+      const i = document.body.appendChild(document.createElement('input'));
+      prueba('caja: tecla', new KeyboardEvent('keydown', { ...o, key: ' ' }), i);
+      prueba('caja: toque', new TouchEvent('touchend', { ...o, touches: [] }), i);
+      const css = getComputedStyle(document.body);
+      out.letra = parseFloat(getComputedStyle(i).fontSize) >= 16; out.touchAction = css.touchAction; out.overscroll = css.overscrollBehaviorY; out.canvas = getComputedStyle(c).touchAction; out.elige = getComputedStyle(i).userSelect;
+      out.meta = document.querySelector('meta[name=viewport]').content;
+      i.remove();
+      return out;
+    });
+    const no = Object.entries(r).filter(([k, v]) => v === false && !['primer toque', 'caja: tecla', 'caja: toque'].includes(k)).map(([k]) => k);
+    assert.deepEqual(no, [], 'sin bloquear');
+    assert.deepEqual([r['caja: tecla'], r['caja: toque'], r.touchAction, r.canvas, r.overscroll, r.elige], [false, false, 'none', 'none', 'none', 'text']);
+    assert.match(r.meta, /maximum-scale=1.*user-scalable=no.*viewport-fit=cover/);
+  },
 };
 
 let mal = 0;
