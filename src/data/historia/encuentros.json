@@ -1,5 +1,5 @@
 {
-  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent. Acto 3: 'arrozal' = el arrozal (zona albufera); 'playa' = la arena de Cullera (zona costa). 'pesca' = lo que pica con la Canya mirando al agua (sin prob: siempre pica algo, si aciertas); 'barca' = lo que sale al navegar con la Barca (prob por casilla de agua). Fase 11: 'breslavia' = el parque nevado junto al río (zona breslavia, 32-38).",
+  "_info": "Encuentros salvajes de la Aventura (docs/aventura-fase1.md, sección 3). Por mapa y por tipo de hierba: 'hierba' (la normal) y 'acequia' (la que está junto al agua). prob = probabilidad por casilla de hierba pisada. bichos: [id, peso en %]. niveles: [mín, máx]. Fase 2: 'falla' = la explanada de la falla (Ruta 2); 'cueva' = todo el suelo de las cuevas de Paterna (sin animación de hierba). Acto 2: ruta4 hierba = zona huerta (orilla) y pinar; ruta5 hierba = huerta, descampado = el del polígono de Manises, campo = el césped junto al campo de Mislata (zona mislata); ruta6 hierba = huerta sur, descampado = solares del polígono de Torrent. Acto 3: 'arrozal' = el arrozal (zona albufera); 'playa' = la arena de Cullera (zona costa). 'pesca' = lo que pica con la Canya mirando al agua (sin prob: siempre pica algo, si aciertas); 'barca' = lo que sale al navegar con la Barca (prob por casilla de agua). Fase 11: 'breslavia' = el parque nevado junto al río (zona breslavia, 32-38). 'palma', 'menorca' e 'ibiza' = Baleares (35-40): Ensaïmadeta y Sobrassada en Mallorca, Sargantana en Menorca, Sombrilleta en la playa de Ibiza; pesca en las tres.",
   "ruta1": {
     "hierba": {
       "prob": 0.1,
@@ -853,6 +853,131 @@
         [
           "polpas",
           40
+        ]
+      ]
+    }
+  },
+  "palma": {
+    "hierba": {
+      "prob": 0.12,
+      "niveles": [
+        35,
+        40
+      ],
+      "bichos": [
+        [
+          "ensaimadeta",
+          40
+        ],
+        [
+          "sobrassada",
+          35
+        ],
+        [
+          "colom_de_placa",
+          25
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        35,
+        39
+      ],
+      "bichos": [
+        [
+          "sardinot",
+          35
+        ],
+        [
+          "polpas",
+          35
+        ],
+        [
+          "gambot",
+          30
+        ]
+      ]
+    }
+  },
+  "menorca": {
+    "hierba": {
+      "prob": 0.12,
+      "niveles": [
+        35,
+        40
+      ],
+      "bichos": [
+        [
+          "sargantana",
+          60
+        ],
+        [
+          "sobrassada",
+          20
+        ],
+        [
+          "ensaimadeta",
+          20
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        35,
+        39
+      ],
+      "bichos": [
+        [
+          "sardinot",
+          35
+        ],
+        [
+          "polpas",
+          35
+        ],
+        [
+          "gambot",
+          30
+        ]
+      ]
+    }
+  },
+  "ibiza": {
+    "playa": {
+      "prob": 0.12,
+      "niveles": [
+        35,
+        40
+      ],
+      "bichos": [
+        [
+          "sombrilleta",
+          60
+        ],
+        [
+          "gavinot",
+          40
+        ]
+      ]
+    },
+    "pesca": {
+      "niveles": [
+        35,
+        39
+      ],
+      "bichos": [
+        [
+          "medusot",
+          35
+        ],
+        [
+          "polpas",
+          35
+        ],
+        [
+          "gambot",
+          30
         ]
       ]
     }

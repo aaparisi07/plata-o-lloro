@@ -86,6 +86,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(def.exterior && !def.oscuro ? '#3b6b2e' : '#000000');
     this.cameras.main.fadeIn(220, 0, 0, 0);
     music(temaDeMapa(av.mapa));
+    this.prepararViaje();
     this.drawMap();
     this.buildActors();
     this.setupActo2();
@@ -308,6 +309,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // rocas que se empujan (cuevas de Paterna): se quedan donde las dejas
     for (const r of this.def.rocas || []) {
       const [x, y] = av.flags[`roca_${r.id}`] || [r.x, r.y];
+      if (x < 0) continue; // la del talaiot que ya tapa un hoyo
       const sprite = this.add.image(footX(x), (y + 1) * T, 'exterior/roca_empujable').setOrigin(0.5, 1);
       this.actors.push({ kind: 'roca', def: r, x, y, sprite });
     }
@@ -329,6 +331,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const M = this.M;
     if (x < 0 || y < 0 || x >= M.W || y >= M.H) return true;
     if (this.humoEn(x, y)) return true; // humo de la mascletà
+    if (this.def.hoyos && this.hoyoAbierto(x, y)) return true; // hoyos del talaiot
     const p3 = this.pisableActo3(x, y);
     if (p3) return !!this.actorAt(x, y);
     if (p3 === false) return true;
@@ -517,6 +520,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   empujar(r, dx, dy) {
     const tx = r.x + dx, ty = r.y + dy;
+    if (this.def.hoyos && this.hoyoAbierto(tx, ty) && !this.actorAt(tx, ty)) { this.taparHoyo(r, tx, ty); return; }
     if (this.solidAt(tx, ty) || (this.def.puertas || []).some((q) => q.x === tx && q.y === ty)) { sfx.bump(); return; }
     r.x = tx; r.y = ty;
     av.flags[`roca_${r.def.id}`] = [tx, ty];
@@ -748,6 +752,8 @@ export default class AvWorldScene extends Phaser.Scene {
       }
       await say(this, U.diploma.despues);
     }
+    // de Baleares: la caja de ensaimadas de Sara (aplastada)
+    if (n.id === 'mare' && flag('cajaEnsaimadas') && !flag('ensaimadasMadre')) { setFlag('ensaimadasMadre'); guardar(); await this.talk(U.npcs.mareEnsaimadas); return; }
     if (n.id === 'mare' && flag('inicial')) {
       await say(this, U.npcs.mareDespues);
       curarTodo();
@@ -1125,7 +1131,7 @@ export default class AvWorldScene extends Phaser.Scene {
       guardar();
       // en los viajes, la enfermera de allí (Cis no viaja)
       const enf = (this.def.npcs || []).find((n) => n.accion === 'curar');
-      this.retrato(enf?.retrato || 'enfermero_cis');
+      this.retrato(enf?.retrato || (this.def.centroTextos ? null : 'enfermero_cis'));
       const [primera, ...resto] = this.textosCentro().derrota;
       await say(this, [primera]);
       await this.maquinaCurar();

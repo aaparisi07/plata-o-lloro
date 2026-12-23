@@ -386,6 +386,30 @@
           "Aquí hay chocolate caliente en cada esquina. Me quedo a vivir."
         ]
       ]
+    },
+    {
+      "id": "baleares",
+      "cond": {
+        "flag": "viaje_baleares"
+      },
+      "mensajes": [
+        [
+          "Alex",
+          "¿Habéis hecho el check-in del barco? Que luego cobran."
+        ],
+        [
+          "Juan",
+          "¿El barco también tiene check-in?"
+        ],
+        [
+          "Sara",
+          "Yo aquí trabajo, ¿eh? Pero el sofá está libre."
+        ],
+        [
+          "Fran",
+          "De quien llegue antes."
+        ]
+      ]
     }
   ],
   "personas": {

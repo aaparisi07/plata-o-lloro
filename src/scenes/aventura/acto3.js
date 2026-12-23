@@ -413,6 +413,13 @@ export const acto3 = {
     const r = await say(this, P.hola, {}, [...ids.map((k) => D[k].nombre), P.nada]);
     const id = ids[r];
     if (!id) { await say(this, P.adios); return; }
+    // Baleares (fase 11, con la 6ª medalla): el barco, la escena de llegada y Palma (viajes.js)
+    if (D[id].viaje) {
+      const ok = await say(this, [['TAQUILLERA', tx(P.confirma, { x: D[id].nombre })]], {}, [P.si, P.no]);
+      this.quitarRetrato();
+      if (ok === 0) await this.irDeViaje(D[id].viaje);
+      return;
+    }
     await say(this, [['TAQUILLERA', tx(P.pronto, { x: D[id].nombre })]]);
   },
 
@@ -420,7 +427,12 @@ export const acto3 = {
   async afterActo3(tras) {
     const gana = tras.resultado === 'victoria';
     if (av.flags.quietoPend && tras.tipo === 'salvaje') {
-      if (['victoria', 'captura'].includes(tras.resultado)) setFlag(`quieto_${av.flags.quietoPend}`);
+      if (['victoria', 'captura'].includes(tras.resultado)) {
+        setFlag(`quieto_${av.flags.quietoPend}`);
+        // y se quita ya del mapa (los actores se han montado antes de saber cómo acabó el combate)
+        const q = this.actors.find((x) => x.def?.id === av.flags.quietoPend);
+        if (q) { q.sprite.destroy(); this.actors = this.actors.filter((x) => x !== q); }
+      }
       av.flags.quietoPend = null;
       guardar();
       return false;

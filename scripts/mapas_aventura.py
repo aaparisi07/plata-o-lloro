@@ -1822,6 +1822,194 @@ for n in cb["npcs"]:
     if n["id"]=="cis": n.update({"id":"enfermeraBres","sprite":"clase_madre_parque","retrato":"clase_madre_parque","color":"#3a7ad0"})
 cb["centroTextos"]="enfermera"
 out["mapas"]["centro_breslavia"]=cb
+# ---------- BALEARES (docs/aventura-viajes.md): Palma, Menorca e Ibiza, unidos por el llaüt del pescador ----------
+out["leyenda"].update({
+  "ğ":{"t":"sint","f":10},                                 # suelo del talaiot (piedra)
+  "Ğ":{"t":"sint","f":14,"solido":True,"pared":True},       # pared de piedra del talaiot
+})
+out["leyenda"]["_info"]+=" 'ğ' suelo de piedra del talaiot, 'Ğ' su pared."
+PESC=lambda x,y,d="right": {"id":"pescadorLlaut","sprite":"npc_pescador_mallorca","x":x,"y":y,"dir":d,"accion":"llaut"}
+def costa(g,W,y0,pier):
+    """paseo, arena, agua y el embarcadero del llaüt (tablones) en la columna 'pier'"""
+    rect(g,1,y0,W-2,y0,'R'); rect(g,1,y0+1,W-2,y0+2,'n'); rect(g,1,y0+3,W-2,y0+3,'N'); rect(g,1,y0+4,W-2,len(g)-2,'Z')
+    rect(g,1,y0+5,W-2,len(g)-2,'Y'); rect(g,pier,y0+1,pier+1,len(g)-3,'j')
+W,H=30,24
+# PALMA: la catedral al fondo, el piso de Fran y Sara, la tienda, el centro, el molino, olivos y almendros, el puerto
+g=lienzo(W,H,','); borde(g)
+rect(g,1,8,W-2,9,'R')                          # la calle
+rect(g,3,11,8,14,'G'); rect(g,23,16,27,16,'R')
+costa(g,W,16,14)
+pal=filas(g)
+out["mapas"]["palma"]={"nombre":"palma","exterior":True,"fondo":"baleares","filas":pal,"musica":"albufera","viaje":"baleares","fase11":True,
+  "objetos":[X("exterior/catedral",2,7,3), X("exterior/casa_mallorca",12,7,4), X("exterior/casa_mallorca",17,7,4),
+    X("edificios/historia/centro_curacion",21,7,5),
+    X("exterior/molino",22,14,2), X("exterior/olivo",10,13,2), X("exterior/almendro",13,12,2), X("exterior/olivo",17,14,2), X("exterior/almendro",3,6,1,solido=False),
+    X("exterior/cajas_ensaimada",19,12,1), X("exterior/llaut",16,21,solido=False,suelo=True), X("exterior/cartel",11,9,1,id="cartelPalma")],
+  "puertas":[{"x":13,"y":8,"dir":"up","a":"piso_fran_sara","ax":5,"ay":7,"dirLlegada":"up"},
+             {"x":18,"y":8,"dir":"up","a":"estanco_palma","ax":5,"ay":7,"dirLlegada":"up"},
+             {"x":24,"y":8,"dir":"up","a":"centro_palma","ax":5,"ay":7,"dirLlegada":"up"}],
+  "carteles":[{"x":11,"y":9,"texto":"cartelPalma"}],
+  "npcs":[PESC(14,20),
+    {"id":"vecinaPalma","sprite":"clase_abuela","retrato":"clase_abuela","x":9,"y":10,"dir":"down","accion":"viajeHabla","habla":"vecina"},
+    {"id":"turistaPalma","sprite":"clase_turista","retrato":"clase_turista","x":20,"y":17,"dir":"down","accion":"viajeHabla","habla":"turista"}],
+  "inicio":[15,18,"up"]}
+out["mapas"]["centro_palma"]=interior("centro","centro_palma","palma",24,8,"centro")
+for n in out["mapas"]["centro_palma"]["npcs"]:
+    if n["id"]=="cis": n.update({"id":"enfermeraPalma","sprite":"clase_madre_parque","retrato":"clase_madre_parque","color":"#3a7ad0"})
+out["mapas"]["centro_palma"]["centroTextos"]="enfermera"
+ep=interior("estanco","estanco_palma","palma",18,8,"estanco")
+for n in ep["npcs"]:
+    if n["id"]=="estanquero": n.update({"lista":"palma","hola":"baleares.tienda","adios":"baleares.tiendaAdios"})
+out["mapas"]["estanco_palma"]=ep
+# el piso de Fran y Sara: el sofá cura y guarda como un centro (y si pierdes en Baleares, apareces en él)
+ps=["HHHHHHHHHHHH","HHHHHHHHHHHH"]+["qqqqqqqqqqqq"]*5+["qqqqqEEqqqqq"]
+out["mapas"]["piso_fran_sara"]={"nombre":"piso_fran_sara","filas":chk(ps),"fase11":True,"centroTextos":"sofa","respawn":[3,5,"up"],
+  "objetos":[O("tele",1,2,[1,2,2,2]), O("sofa",1,4,[1,4,3,4]), O("mesa_comedor",7,3,[7,3,9,3]), O("estanteria",5,2,[5,2,6,2]),
+    O("planta",11,2,[11,2,11,2]), O("nevera",10,2,[10,2,10,2]), O("alfombra",1,6,suelo=True), O("felpudo",5,7,suelo=True)],
+  "puertas":[{"x":5,"y":7,"dir":"down","a":"palma","ax":13,"ay":9,"dirLlegada":"down"},{"x":6,"y":7,"dir":"down","a":"palma","ax":13,"ay":9,"dirLlegada":"down"}],
+  "npcs":[{"id":"sofa1","x":1,"y":4,"accion":"sofa","invisible":True},{"id":"sofa2","x":2,"y":4,"accion":"sofa","invisible":True},{"id":"sofa3","x":3,"y":4,"accion":"sofa","invisible":True},
+    G32("saraPiso","cameo_sara",8,5,"down",accion="pisoHabla"), G32("franPiso","cameo_fran",4,3,"down",accion="pisoHabla"),
+    G32("erikaPiso","alto_erika",10,5,"left",accion="pisoHabla",medallas=7), G32("villaPiso","lider_villa",9,6,"up",accion="pisoHabla",medallas=7),
+    G32("alvaritoPiso","lider_alvarito",11,4,"left",accion="pisoHabla",medallas=7)],
+  "inicio":[5,6,"up"]}
+
+# MENORCA: muros de piedra seca, higueras, el talaiot en medio y la hierba alta con Sargantanas
+g=lienzo(W,H,','); borde(g)
+rect(g,3,3,10,6,'G'); rect(g,19,3,26,6,'G'); rect(g,3,10,8,13,'G'); rect(g,21,10,26,13,'G')
+rect(g,14,12,15,15,'.'); rect(g,12,7,17,11,'u')
+costa(g,W,16,14)
+men=filas(g)
+out["mapas"]["menorca"]={"nombre":"menorca","exterior":True,"fondo":"baleares","filas":men,"musica":"ruta","viaje":"baleares","fase11":True,
+  "objetos":[X("exterior/talaiot",13,9,2),
+    X("exterior/muro_piedra_seca",3,8), X("exterior/muro_piedra_seca",7,8), X("exterior/muro_piedra_seca",20,8), X("exterior/muro_piedra_seca",24,8),
+    X("exterior/muro_piedra_seca",9,14), X("exterior/muro_piedra_seca",18,14),
+    X("exterior/higuera",11,4,1), X("exterior/higuera",16,4,1), X("exterior/olivo",24,14,1), X("exterior/higuera",3,15,1),
+    X("exterior/cartel",17,12,1,id="cartelTalaiot")],
+  "puertas":[{"x":14,"y":10,"dir":"up","a":"talaiot1","ax":5,"ay":10,"dirLlegada":"up"}],
+  "carteles":[{"x":17,"y":12,"texto":"cartelTalaiot"}],
+  "npcs":[PESC(14,20),{"id":"payesMenorca","sprite":"clase_labrador","retrato":"clase_labrador","x":20,"y":15,"dir":"left","accion":"viajeHabla","habla":"payes"}],
+  "inicio":[15,18,"up"]}
+# el talaiot: dos salas de piedras que se empujan; cada hoyo se tapa con una piedra (scripts/pruebas/talaiot.py lo resuelve)
+SALA1=["############",
+       "############",
+       "#....GG....#",
+       "#..........#",
+       "####H#######",
+       "#..........#",
+       "#....R.....#",
+       "#R.........#",
+       "#.......R..#",
+       "#..........#",
+       "#..........#",
+       "#####PP#####"]
+SALA2=["############",
+       "############",
+       "#..........#",
+       "#....GG....#",
+       "####H#######",
+       "#...H......#",
+       "#..........#",
+       "#.....R....#",
+       "#.........R#",
+       "#.R........#",
+       "#..........#",
+       "#####PP#####"]
+def sala(id,S,arriba,abajo):
+    f=[]; hoyos=[]; rocas=[]
+    for y,r in enumerate(S):
+        row=''
+        for x,c in enumerate(r):
+            if c=='#': row+='Ğ'
+            elif c=='P': row+='E'
+            else: row+='ğ'
+            if c=='H': hoyos.append([x,y])
+            if c=='R': rocas.append({"id":f"{id}_r{len(rocas)+1}","x":x,"y":y})
+        f.append(row)
+    m={"nombre":id,"filas":chk(f),"fondo":"cueva","fase11":True,"hoyos":hoyos,"rocas":rocas,"rocasReinicio":True,
+       "objetos":[O("marz_antorcha",1,2), O("marz_antorcha",10,2)],
+       "puertas":[{"x":5,"y":11,"dir":"down","a":abajo[0],"ax":abajo[1],"ay":abajo[2],"dirLlegada":"down"},{"x":6,"y":11,"dir":"down","a":abajo[0],"ax":abajo[1]+(1 if abajo[0]!='menorca' else 0),"ay":abajo[2],"dirLlegada":"down"}],
+       "carteles":[{"x":4,"y":10,"texto":"talaiotPista"}] if id=="talaiot1" else [],
+       "inicio":[5,10,"up"]}
+    if arriba: m["puertas"]+=[{"x":5,"y":2,"dir":"up","a":arriba,"ax":5,"ay":10,"dirLlegada":"up"},{"x":6,"y":2,"dir":"up","a":arriba,"ax":6,"ay":10,"dirLlegada":"up"}]; m["objetos"].append(O("escalera",5,2,[5,1,6,1]))
+    return m
+out["mapas"]["talaiot1"]=sala("talaiot1",SALA1,"talaiot2",("menorca",14,11))
+t2=sala("talaiot2",SALA2,None,("talaiot1",5,3))
+t2["npcs"]=[{"id":"sargantanot","bicho":"sargantanot","nivel":40,"x":5,"y":2,"dir":"down","accion":"bichoQuieto"}]
+t2["suelo"]=[suelo("talaiot_coca",8,2,"coca_llanda",3)]
+out["mapas"]["talaiot2"]=t2
+
+# IBIZA: casas blancas, la cala con el chiringuito, el Pingüino Beach y L'Oblit, la playa con Sombrilletas
+g=lienzo(W,H,','); borde(g)
+rect(g,1,8,W-2,9,'R')
+rect(g,1,10,W-2,15,'n'); rect(g,3,12,10,14,'d'); rect(g,19,12,26,14,'d')
+costa(g,W,16,14)
+ibz=filas(g)
+NOCHE=lambda d,**k: dict(d,**k)
+out["mapas"]["ibiza"]={"nombre":"ibiza","exterior":True,"fondo":"playa","filas":ibz,"musica":"albufera","viaje":"baleares","fase11":True,"reloj":True,
+  "objetos":[X("exterior/casa_ibiza",3,7,4), X("exterior/casa_ibiza",10,7,4), X("exterior/casa_ibiza",17,7,4), X("exterior/casa_ibiza",23,7,4),
+    X("exterior/cartel",8,9,1,id="cartelPinguino"), X("exterior/cartel",22,9,1,id="cartelOblit"),
+    X("exterior/chiringuito",12,13,2), X("exterior/tumbona",4,11,1), X("exterior/sombrilla",6,11,1), X("exterior/tumbona",20,11,1), X("exterior/sombrilla",25,11,1),
+    X("exterior/silla_socorrista",17,13,1), X("exterior/llaut",16,21,solido=False,suelo=True)],
+  "puertas":[{"x":5,"y":8,"dir":"up","a":"pinguino","ax":7,"ay":10,"dirLlegada":"up","flag":"nocheTarde","cartel_flag":"pinguinoCerrado"},
+             {"x":25,"y":8,"dir":"up","a":"oblit","ax":7,"ay":10,"dirLlegada":"up","flag":"nocheNoche","cartel_flag":"oblitCerrado"},
+             {"x":12,"y":8,"dir":"up","cerrada":True},{"x":19,"y":8,"dir":"up","cerrada":True}],
+  "carteles":[{"x":8,"y":9,"texto":"cartelPinguino"},{"x":22,"y":9,"texto":"cartelOblit"}],
+  "npcs":[PESC(14,20),
+    G32("socorristaIbiza","clase_socorrista",17,14,"down",accion="viajeHabla",habla="socorrista"),
+    G32("turistaIbiza","clase_turista",9,15,"left",accion="viajeHabla",habla="turistaIbiza"),
+    dict(G32("ibicenca","npc_ibicenca",27,11,"left",accion="viajeHabla",habla="ibicenca",si="nocheNoche"),retrato=None),
+    # tramo 1, la mañana en la cala: Alex, Alvarito, Cis y Ra
+    G32("alexNoche","campeon_alex",11,11,"down",accion="nocheManana",si_no="nocheTarde"),
+    G32("alvaritoNoche","lider_alvarito",9,11,"right",accion="nocheManana",si_no="nocheTarde"),
+    dict(G32("cisNoche","cis",13,11,"left",accion="nocheManana",si_no="nocheTarde"),retrato="enfermero_cis"),
+    G32("raNoche","lider_ra",11,15,"up",accion="nocheManana",si_no="nocheTarde"),
+    # tramo 4, el amanecer en la playa
+    G32("alexAmanecer","campeon_alex",22,13,"left",accion="nocheAmanecer",si="nocheAmanecer",si_no="pulseraOblit")],
+  "inicio":[15,18,"up"]}
+# el Pingüino Beach (tramo 2, la tarde): piscina, tumbonas y Ra y Cis, uno detrás de otro
+pg=["HHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHH"]+["ĉĉĉĉĉĉĉĉĉĉĉĉĉĉĉĉ"]*9+["ĉĉĉĉĉĉĉEEĉĉĉĉĉĉĉ"]
+out["mapas"]["pinguino"]={"nombre":"pinguino","filas":chk(pg),"fondo":"playa","musica":"villa_ritmo","fase11":True,"reloj":True,"centroTextos":"tramo","respawn":[7,10,"up"],
+  "objetos":[*[O("claudia_borde_piscina",x,3) for x in range(9,15)], *[X("exterior/agua_piscina",x,y) for x in range(9,15) for y in range(4,7)],
+    O("barra_cerveza",1,3,[1,3,3,3]), X("exterior/tumbona",2,8), X("exterior/tumbona",4,8), X("exterior/tumbona",11,9), X("exterior/tumbona",13,9), X("exterior/sombrilla",6,7), O("planta",15,2,[15,2,15,2])],
+  "puertas":[{"x":7,"y":11,"dir":"down","a":"ibiza","ax":5,"ay":9,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"ibiza","ax":5,"ay":9,"dirLlegada":"down"}],
+  "npcs":[G32("raPinguino","lider_ra",6,5,"down",accion="nochePinguino",si_no="nocheNoche"),
+          dict(G32("cisPinguino","cis",8,5,"down",accion="nochePinguino",si_no="nocheNoche"),retrato="enfermero_cis")],
+  "inicio":[7,10,"up"]}
+# L'Oblit (tramo 3, la noche): suelo de discoteca, luces de colores y el DJ en su cabina
+ob=["HHHHHHHHHHHHHHHH","HHHHHHHHHHHHHHHH"]+["yyyyyyyyyyyyyyyy"]*9+["yyyyyyyEEyyyyyyy"]
+out["mapas"]["oblit"]={"nombre":"oblit","filas":chk(ob),"fondo":"gym_villa","musica":"villa_ritmo","fase11":True,"reloj":True,"oscuro":"noche","centroTextos":"tramo","respawn":[7,10,"up"],
+  "luces":[[3,4],[7,3],[12,4],[5,8],[10,8]],"lucesColor":True,
+  "objetos":[O("villa_cabina_dj",6,3,[6,3,8,3]), O("villa_altavoz",3,3,[3,3,4,3]), O("villa_altavoz",11,3,[11,3,12,3]), O("barra_cerveza",13,7,[13,7,15,7])],
+  "puertas":[{"x":7,"y":11,"dir":"down","a":"ibiza","ax":25,"ay":9,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"ibiza","ax":25,"ay":9,"dirLlegada":"down"}],
+  "npcs":[G32("djOblit","clase_dj",7,2,"down",accion="nocheDJ",si_no="nocheAmanecer"),
+          G32("alvaritoOblit","lider_alvarito",3,7,"right",accion="viajeHabla",habla="alvaritoOblit",si_no="nocheAmanecer")],
+  "inicio":[7,10,"up"]}
+for k in ("breslavia","centro_breslavia"): out["mapas"][k]["fase11"]=True
+
+# ---------- EL GRUPO ENTERO (docs/aventura-jefe-secreto.md): la terraza del bar de Fu, en Marxalenes, de noche ----------
+W,H=22,15
+g=lienzo(W,H,'a'); borde(g,{(10,H-1),(11,H-1)})
+rect(g,1,1,W-2,2,'B')
+terraza=filas(g)
+GRUPO=[("felix","lider_felix",5,8,"down"),("joseja","lider_joseja",7,8,"down"),("juan","lider_juan",9,8,"down"),("gregor","lider_gregor",11,8,"down"),
+       ("villa","lider_villa",5,10,"up"),("ra","lider_ra",7,10,"up"),("alvarito","lider_alvarito",9,10,"up"),("cis","cis",11,10,"up"),
+       ("alex","campeon_alex",14,9,"left")]
+out["mapas"]["terraza_fu"]={"nombre":"terraza_fu","exterior":True,"fondo":"turia_noche","filas":terraza,"musica":"pueblo","fase11":True,
+  "oscuro":"noche","luces":[[6,7],[10,7],[14,7],[3,4],[18,4],[10,11]],"centroTextos":None,
+  "objetos":[X("exterior/bar_esquina",8,5,2),
+    *[X("exterior/mesa_picnic",x,9,1) for x in (5,7,9,11)],
+    X("exterior/sillas_naranja",3,9,1), X("exterior/sillas_naranja",13,10,1),
+    *[X("exterior/guirnalda",x,7,solido=False) for x in (4,8,12)],
+    X("exterior/farola",2,6), X("exterior/farola",19,6), X("exterior/naranjo_maceta",17,12,1), X("exterior/macetas",3,12)],
+  "puertas":[dict(p,dirLlegada="down") for p in P2(10,H-1,"down","marxalenes",10,13)],
+  "npcs":[G32("fu","cameo_fu",14,6,"down",accion="grupoEntero")]
+    +[G32(f"grupo_{i}",sp,x,y,d,accion="grupoEntero",si_no="grupoHoy") for i,sp,x,y,d in GRUPO]
+    +[dict(G32("grupo_javi","boss_javi",10,11,"up",accion="grupoEntero"),si="grupoJavi")],
+  "inicio":[10,13,"up"]}
+del out["mapas"]["terraza_fu"]["centroTextos"]
+for q in out["mapas"]["marxalenes"]["puertas"]:
+    if q["x"]==10 and q["y"]==12:
+        q.clear(); q.update({"x":10,"y":12,"dir":"up","a":"terraza_fu","ax":10,"ay":13,"dirLlegada":"up","flag":"grupoReto","cartel_flag":"barFuCerrado"})
 # <<< FASE 11
 
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)

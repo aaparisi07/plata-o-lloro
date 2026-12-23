@@ -375,6 +375,25 @@
         "centro_breslavia"
       ],
       "texto": "Polonia, en avión desde Manises. Nieve, pierogi y enanitos de bronce."
+    },
+    "baleares": {
+      "nombre": "Baleares",
+      "x": 298,
+      "y": 150,
+      "icono": "puerto",
+      "mapas": [
+        "palma",
+        "menorca",
+        "ibiza",
+        "piso_fran_sara",
+        "talaiot1",
+        "talaiot2",
+        "pinguino",
+        "oblit",
+        "centro_palma",
+        "estanco_palma"
+      ],
+      "texto": "Mallorca, Menorca e Ibiza, en barco desde el puerto. El llaüt del pescador va de una a otra."
     }
   },
   "_info_metro": "metro: los pueblos con centro de curación. Con el Bitllet de metro, desde la entrada de un centro (el interior 'centro' o a 2 casillas o menos de su puerta) se viaja a uno ya visitado y se aparece en (mapa, x, y) mirando a 'dir', delante de su centro. El aeropuerto de Manises cuenta como centro (se sale a la puerta de la valla, en la Ruta 5)."

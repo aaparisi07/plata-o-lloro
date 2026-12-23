@@ -3360,6 +3360,102 @@
       "ia": 0.5,
       "fondo": "breslavia",
       "plata": 3000
+    },
+    "ra_pinguino": {
+      "nombre": "Ra",
+      "clase": "Del grupo",
+      "sprite": "lider_ra",
+      "retrato": "lider_ra",
+      "vs": "entrenador",
+      "fondo": "baleares",
+      "plata": 1500,
+      "ia": 0.4,
+      "equipo": [
+        [
+          "pilotari",
+          37,
+          [
+            "demolicion",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ],
+        [
+          "pilotas",
+          39,
+          [
+            "demolicion",
+            "golpe_karate",
+            "patada",
+            "corpulencia"
+          ]
+        ]
+      ]
+    },
+    "cis_pinguino": {
+      "nombre": "Cis",
+      "clase": "Del grupo",
+      "sprite": "cis",
+      "retrato": "enfermero_cis",
+      "vs": "entrenador",
+      "fondo": "baleares",
+      "plata": 1500,
+      "ia": 0.4,
+      "equipo": [
+        [
+          "gatas",
+          37,
+          [
+            "golpe_cuerpo",
+            "gruñido",
+            "descanso_n",
+            "placaje"
+          ]
+        ],
+        [
+          "vacona",
+          39,
+          [
+            "golpe_cuerpo",
+            "bucle_arena",
+            "descanso_n",
+            "placaje"
+          ]
+        ]
+      ]
+    },
+    "dj_oblit": {
+      "nombre": "DJ de L'Oblit",
+      "clase": "DJ",
+      "sprite": "clase_dj",
+      "retrato": "clase_dj",
+      "vs": "entrenador",
+      "fondo": "gym_villa",
+      "plata": 3400,
+      "ia": 0.5,
+      "equipo": [
+        [
+          "sombrillot",
+          38
+        ],
+        [
+          "ensaimada",
+          39
+        ],
+        [
+          "sobrassada",
+          39
+        ],
+        [
+          "altaveuas",
+          40
+        ],
+        [
+          "medusot",
+          42
+        ]
+      ]
     }
   }
 }

@@ -160,7 +160,17 @@
     "casa_meliana": "Alquería",
     "gimnasio_alvarito": "Gimnasio de Alvarito",
     "breslavia": "BRESLAVIA",
-    "centro_breslavia": "CENTRO DE BICHOS"
+    "centro_breslavia": "CENTRO DE BICHOS",
+    "palma": "PALMA",
+    "menorca": "MENORCA",
+    "ibiza": "IBIZA",
+    "piso_fran_sara": "PISO DE FRAN Y SARA",
+    "talaiot1": "TALAIOT",
+    "talaiot2": "TALAIOT",
+    "pinguino": "PINGÜINO BEACH",
+    "oblit": "L'OBLIT",
+    "centro_palma": "CENTRO DE BICHOS",
+    "estanco_palma": "TIENDA DE PALMA"
   },
   "npcs": {
     "mare": [
@@ -746,6 +756,15 @@
         "BORJA",
         "Ocho medallas. Pues pasa. Pero si el Micalet no suena, aquí no pasa nadie."
       ]
+    ],
+    "mareEnsaimadas": [
+      [
+        "MADRE",
+        "¿Me has traído ensaimadas? ¡Pero si está aplastada!",
+        {
+          "cara": "sorpresa"
+        }
+      ]
     ]
   },
   "carteles": {
@@ -854,7 +873,30 @@
     ],
     "cartelBreslavia": "Breslavia · Rynek. Al este, el parque del río. Al sur, el aeropuerto.",
     "cartelParque": "Parque del río. Cuidado con la nieve: aquí también salen bichos.",
-    "jardinJapones": "Jardín japonés. Cerrado de octubre a abril."
+    "jardinJapones": "Jardín japonés. Cerrado de octubre a abril.",
+    "cartelPalma": "Palma. Al oeste, la catedral. Abajo, el puerto y el llaüt.",
+    "cartelTalaiot": "Talaiot. Monumento prehistórico. Dentro, piedras sueltas: cuidado dónde las empujas.",
+    "talaiotPista": "Si te atascas, sal y vuelve a entrar: las piedras vuelven a su sitio.",
+    "cartelPinguino": "Pingüino Beach. Piscina, tumbonas y música hasta que se pone el sol.",
+    "cartelOblit": "L'Oblit. Abre a medianoche. Cierra cuando sale el sol.",
+    "pinguinoCerrado": [
+      [
+        "",
+        "Todavía es pronto. Primero, la cala con el grupo."
+      ]
+    ],
+    "oblitCerrado": [
+      [
+        "",
+        "L'Oblit abre a medianoche. Ahora no hay ni el de la puerta."
+      ]
+    ],
+    "barFuCerrado": [
+      [
+        "",
+        "El bar de Fu. Está cerrado. Por la ventana se ve a Fu limpiando la barra."
+      ]
+    ]
   },
   "eventos": {
     "sinBicho": [
@@ -1513,6 +1555,24 @@
       "gana": "Vale, vale. Te has ganado un pierogi. Bueno, dos.",
       "pierde": "En Breslavia ganan los que están acostumbrados al frío.",
       "despues": "Vuelve cuando quieras. Los enanitos no se van a ninguna parte."
+    },
+    "ra_pinguino": {
+      "reto": "Esta ronda la pago yo. Mentira.",
+      "gana": "Vale, la ronda la pagas tú. Y la siguiente.",
+      "pierde": "¿Ves? Correr por las mañanas sirve para algo.",
+      "despues": "Lo subiré a LinkedIn."
+    },
+    "cis_pinguino": {
+      "reto": "¿Ahora yo? Venga, que me toca. Doce horas de turno y aún tengo ganas.",
+      "gana": "Vale, vale. Me voy a la tumbona.",
+      "pierde": "Doce horas de turno y aún te gano.",
+      "despues": "Esta noche, L'Oblit. Que conste que yo madrugo."
+    },
+    "dj_oblit": {
+      "reto": "Aquí no se para de bailar hasta que sale el sol. ¿Combate o te vas a dormir?",
+      "gana": "Vale, has ganado. Pero la última la pincho yo.",
+      "pierde": "La pista es mía. Vuelve cuando aguantes el ritmo.",
+      "despues": "La última la pincho yo."
     }
   },
   "gimnasio": {
@@ -2960,6 +3020,12 @@
         "",
         "¡El enanito de bronce se ha movido! Es un Nan de Bronze de verdad."
       ]
+    ],
+    "sargantanot": [
+      [
+        "",
+        "Al fondo del talaiot, una Sargantana enorme toma el sol entre las piedras. ¡Es un Sargantanot!"
+      ]
     ]
   },
   "puerto": {
@@ -4203,6 +4269,297 @@
       ],
       "premio": "Te han dado 2 Chocolates calientes para el avión."
     },
-    "chat": {}
+    "chat": {},
+    "baleares": {
+      "llegada": [
+        [
+          "",
+          "Palma. El mar está igual de azul que en las fotos, pero hace más viento."
+        ]
+      ],
+      "llega": [
+        [
+          "",
+          "Palma de Mallorca. Huele a mar y a ensaimada."
+        ]
+      ],
+      "vuelta": [
+        [
+          "TAQUILLERA",
+          "Bienvenido de vuelta a València. ¿Qué tal las islas?"
+        ]
+      ],
+      "pescador": [
+        [
+          "PESCADOR",
+          "¿A Ibiza o a Menorca? Yo voy a donde haya peces, o sea, a ningún sitio."
+        ]
+      ],
+      "destinos": {
+        "palma": "Palma",
+        "menorca": "Menorca",
+        "ibiza": "Ibiza",
+        "valencia": "València"
+      },
+      "nada": "Nada",
+      "zarpa": [
+        [
+          "PESCADOR",
+          "¡Agarraos, que el llaüt se mueve!"
+        ]
+      ],
+      "volverValencia": [
+        [
+          "PESCADOR",
+          "¿A València? Eso es el barco grande. Te dejo en el puerto y ahí te apañas."
+        ]
+      ],
+      "vecina": [
+        [
+          "VECINA",
+          "Aquí en verano no cabe un alfiler. En invierno, ni los alfileres vienen."
+        ]
+      ],
+      "turista": [
+        [
+          "TURISTA",
+          "Vine por una ensaimada y llevo cinco. Ya no sé ni dónde está el hotel."
+        ]
+      ],
+      "tienda": [
+        [
+          "DEPENDIENTE",
+          "Ensaïmades de viaje, recién hechas. Caras, pero valen cada céntimo."
+        ]
+      ],
+      "tiendaAdios": [
+        [
+          "DEPENDIENTE",
+          "Que vaya bien. ¡Y que no se os aplaste!"
+        ]
+      ],
+      "payes": [
+        [
+          "PAYÉS",
+          "Estos muros los hizo mi abuelo, piedra a piedra. Sin cemento. Como debe ser."
+        ]
+      ],
+      "hoyo": "¡La piedra ha tapado el hoyo!",
+      "socorrista": [
+        [
+          "SOCORRISTA",
+          "Bandera verde. Bueno, amarilla. Bueno, no miro mucho la bandera."
+        ]
+      ],
+      "turistaIbiza": [
+        [
+          "TURISTA",
+          "Yo he venido a descansar. Llevo tres días sin dormir."
+        ]
+      ],
+      "ibicenca": [
+        [
+          "IBICENCA",
+          "En Ibiza el atardecer es sagrado. Y vosotros os lo habéis perdido dentro del Pingüino."
+        ]
+      ],
+      "alvaritoOblit": [
+        [
+          "ALVARITO",
+          "¿Un piti fuera y volvemos?",
+          {
+            "cara": "chulo"
+          }
+        ]
+      ]
+    },
+    "piso": {
+      "saraPiso": [
+        [
+          [
+            "SARA",
+            "Yo aquí trabajo, ¿eh? No estoy de vacaciones.",
+            {
+              "cara": "enfadado"
+            }
+          ],
+          [
+            "SARA",
+            "Toma, para la familia. Si llega entera.",
+            {
+              "cara": "feliz"
+            }
+          ]
+        ],
+        [
+          [
+            "SARA",
+            "Yo aquí trabajo, ¿eh? No estoy de vacaciones."
+          ]
+        ]
+      ],
+      "franPiso": [
+        [
+          [
+            "FRAN",
+            "El sofá es tuyo. Bueno, de quien llegue antes.",
+            {
+              "cara": "feliz"
+            }
+          ]
+        ]
+      ],
+      "erikaPiso": [
+        [
+          [
+            "ERIKA",
+            "Yo he venido por las ensaimadas. Y por vosotros, un poco."
+          ]
+        ]
+      ],
+      "villaPiso": [
+        [
+          [
+            "VILLA",
+            "En Mallorca se está de lujo, pero yo echo de menos el chosco."
+          ]
+        ]
+      ],
+      "alvaritoPiso": [
+        [
+          [
+            "ALVARITO",
+            "¿Un piti en el balcón?",
+            {
+              "cara": "chulo"
+            }
+          ]
+        ]
+      ],
+      "caja": "Has recibido la caja de ensaimadas."
+    },
+    "sofa": {
+      "nombre": "SARA",
+      "hola": [
+        [
+          "SARA",
+          "El sofá es de quien llegue antes. Hoy, tú."
+        ]
+      ],
+      "pregunta": "¿Te echas un rato en el sofá? Tus bichos también descansan.",
+      "si": "Sí, un rato",
+      "no": "Ahora no",
+      "fin": [
+        [
+          "",
+          "Has dormido como un tronco. Tus bichos están como nuevos."
+        ]
+      ],
+      "adios": [
+        [
+          "SARA",
+          "Tú mismo."
+        ]
+      ],
+      "derrota": [
+        [
+          "SARA",
+          "¿Otra vez aquí? Venga, al sofá."
+        ],
+        [
+          "",
+          "Tus bichos descansan. Pero se te ha caído la mitad de la plata por el camino..."
+        ]
+      ]
+    },
+    "tramo": {
+      "derrota": [
+        [
+          "",
+          "Te has quedado sin bichos en pie. Vuelves al principio del tramo."
+        ],
+        [
+          "",
+          "Tus bichos han descansado. Pero se te ha caído la mitad de la plata."
+        ]
+      ]
+    },
+    "noche": {
+      "reloj": {
+        "manana": "11:30 · MAÑANA",
+        "tarde": "18:30 · TARDE",
+        "noche": "01:30 · NOCHE",
+        "amanecer": "07:15 · AMANECER"
+      },
+      "titulo": "LA NOCHE ENTERA",
+      "manana": [
+        [
+          "ALEX",
+          "Plan: comer, Pingüino, L'Oblit, dormir en la playa y avión. Lo tengo en una lista.",
+          {
+            "cara": "chulo"
+          }
+        ],
+        [
+          "CIS",
+          "Ayer hice un turno de doce horas. Que conste.",
+          {
+            "cara": "triste"
+          }
+        ],
+        [
+          "",
+          "El grupo se va al Pingüino Beach. Te esperan dentro."
+        ]
+      ],
+      "pinguinoFin": [
+        [
+          "RA",
+          "Vale, vale. Esta noche, L'Oblit.",
+          {
+            "cara": "feliz"
+          }
+        ],
+        [
+          "",
+          "Se hace de noche. El grupo se va a L'Oblit."
+        ]
+      ],
+      "oblitFin": [
+        [
+          "ALVARITO",
+          "¿Un piti fuera y volvemos?",
+          {
+            "cara": "chulo"
+          }
+        ],
+        [
+          "",
+          "..."
+        ]
+      ],
+      "amanecer": [
+        [
+          "",
+          "Sale el sol. Te despiertas en la arena, con la pulsera de L'Oblit todavía puesta."
+        ]
+      ],
+      "alex": [
+        [
+          "ALEX",
+          "Vale, vuelo a las nueve. Venga, que lo tenía todo planeado.",
+          {
+            "cara": "chulo"
+          }
+        ]
+      ],
+      "pulsera": "Has recibido la pulsera de L'Oblit.",
+      "vuelta": [
+        [
+          "",
+          "De vuelta a Palma, en el llaüt de primera hora."
+        ]
+      ]
+    }
   }
 }

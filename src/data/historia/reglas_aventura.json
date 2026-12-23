@@ -566,7 +566,7 @@
     }
   },
   "viajes": {
-    "_info": "Fase 11 (docs/aventura-viajes.md): a dónde te lleva cada viaje. escena = la ilustración de llegada (escenas/); centro = el centro del viaje (si pierdes allí, apareces en él; al volver, otra vez el de Valencia).",
+    "_info": "Fase 11 (docs/aventura-viajes.md): a dónde te lleva cada viaje. escena = la ilustración de llegada (escenas/); centro = el centro del viaje (si pierdes allí, apareces en él; al volver, otra vez el de Valencia). islas (Baleares): a dónde te deja el llaüt del pescador; valencia = de vuelta al puerto.",
     "breslavia": {
       "transporte": "avion",
       "medallas": 5,
@@ -583,9 +583,35 @@
       "escena": "llegada_baleares",
       "mapa": "palma",
       "x": 15,
-      "y": 20,
+      "y": 18,
       "dir": "up",
-      "centro": "piso_fran_sara"
+      "centro": "centro_palma",
+      "islas": {
+        "palma": {
+          "mapa": "palma",
+          "x": 15,
+          "y": 18,
+          "dir": "up"
+        },
+        "menorca": {
+          "mapa": "menorca",
+          "x": 15,
+          "y": 18,
+          "dir": "up"
+        },
+        "ibiza": {
+          "mapa": "ibiza",
+          "x": 15,
+          "y": 18,
+          "dir": "up"
+        },
+        "valencia": {
+          "mapa": "puerto",
+          "x": 7,
+          "y": 10,
+          "dir": "up"
+        }
+      }
     }
   },
   "mochila": {
