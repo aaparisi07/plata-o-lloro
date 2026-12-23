@@ -155,6 +155,7 @@ const ZONES = {};
   z.fill(10, 8, 11, Y1 - 2, G.baldosa); // caminito de terracota de la entrada a la casa
   // la casa arriba, en el centro (solo el exterior)
   z.building('chalet_casa', 7, { base: 8, door: 3, place: 'chalet', sign: false });
+  z.sign('persiana', 8, 7, 2, 1); // la casa está cerrada: persiana bajada, no una puerta que parezca que se abre
   z.put('objetos/arbol', 2, 3, { sw: 1 });
   z.put('objetos/seto', 14, 2, { sh: 1 });
   z.put('objetos/arbol', 16, 7, { sw: 1 });

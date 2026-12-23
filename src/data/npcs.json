@@ -41,7 +41,7 @@
       "id": "camarera",
       "sprite": "camarera",
       "zone": "bares",
-      "x": 29,
+      "x": 30,
       "y": 8,
       "dir": "down",
       "kind": "talk",
@@ -53,7 +53,7 @@
       "id": "fu",
       "sprite": "fu",
       "zone": "bares",
-      "x": 37,
+      "x": 36,
       "y": 8,
       "dir": "down",
       "kind": "talk",
@@ -204,6 +204,7 @@
       ["", "La mesa de la terraza de Juan."],
       ["", "Un mando de la play, tres latas y un cenicero lleno."]
     ],
+    "persiana": [["", "Persiana bajada. Hoy la casa está cerrada: Juan está fuera, en la terraza."]],
     "piscina": [["", "La piscina de Juan."], ["", "Nadie se ha bañado nunca. Hay una zapatilla flotando."]],
     "banco": [["", "Un banco del parque. Pegajoso."]]
   },
