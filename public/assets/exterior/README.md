@@ -22,3 +22,9 @@ Originales de Copilot: `assets_src/exterior/`.
 - **Breslavia:** kamienica_rosa/verde/amarilla (casas del Rynek, 3 tiles), ayuntamiento_breslavia, enano y enano_paraguas (los enanitos de bronce: coleccionables escondidos por el mapa), puesto_navidad, puesto_comida, tranvia, farola_breslavia, abeto_nevado, suelo_adoquin.
 - **Baleares:** casa_ibiza, casa_mallorca, talaiot, molino, muro_piedra_seca, olivo, almendro, higuera, llaut, chiringuito, tumbona, cajas_ensaimada.
 - Fondos de combate: fondos_combate/asturias, breslavia y baleares (ya en fondos_combate.json).
+
+## Tanda 3 (acto 3: Fallas, el cauce y Alboraya)
+- **Marxalenes en Fallas:** arco_luces (arco de luces, se pasa por debajo), guirnalda (luces entre dos postes, se pasa por debajo), carpa (carpa del casal con mesas), puesto_bunyols, cajas_fuegos (cajas de pirotecnia valladas), valla_gris (valla de seguridad), falla_monumento (6 tiles, la falla grande; también para la plaza del Ayuntamiento del final), falla_infantil, torre_sonido, sillas_naranja.
+- **El cauce del Turia:** pista_running (tramo de pista roja, repetible), fuente, banco_parque, glorieta.
+- **Alboraya:** horchateria (5 tiles, puerta abajo en el centro; entrable).
+Original de Copilot: `assets_src/exterior/fallas_cauce.png`.
