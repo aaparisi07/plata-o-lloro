@@ -84,6 +84,8 @@ export default class WorldScene extends Phaser.Scene {
     this.markDoor();
 
     if (this.params.after === 'zone') this.zoneBanner();
+    // los rótulos del suelo (el parque, la falla) salen un momento al entrar y se quitan, para no tapar a nadie
+    if (world.labels.length) this.tweens.add({ targets: world.labels, alpha: 0, delay: 2600, duration: 500, onComplete: () => world.labels.forEach((l) => l.setVisible(false)) });
     this.handleArrival();
   }
 
@@ -162,18 +164,19 @@ export default class WorldScene extends Phaser.Scene {
     // con un diálogo o una conversación en marcha se ocultan, para no tapar los bocadillos
     const hide = this.busy || this.talk.busy;
     const placed = [];
-    this.npcs.forEach((n) => {
+    // primero el más cercano: si el nombre de otro no cabe sin pisarlo, no sale hasta que te acerques a él
+    const dist = (n) => Math.max(Math.abs(n.x - state.x), Math.abs(n.y - state.y));
+    const near2 = (n) => dist(n) * 100 + Math.hypot(n.x - state.x - DELTA[state.dir][0], n.y - state.y - DELTA[state.dir][1]);
+    [...this.npcs].sort((a, b) => near2(a) - near2(b)).forEach((n) => {
       const t = n.tag;
       if (!t) return;
       const s = n.sprite;
-      // encima de la cabeza; si choca con el de un vecino, un poco más arriba
-      let y = Math.round(s.y - s.displayHeight + 5);
-      const x = Math.round(s.x);
-      while (placed.some((p) => Math.abs(p.x - x) * 2 < p.w + t.width + 2 && Math.abs(p.y - y) < 8)) y -= 8;
+      const y = Math.round(s.y - s.displayHeight + 5), x = Math.round(s.x);
       t.setPosition(x, y);
-      if (t.alpha > 0) placed.push({ x, y, w: t.width });
-      const near = Math.max(Math.abs(n.x - state.x), Math.abs(n.y - state.y)) <= 3;
-      const want = !hide && s.visible && near ? 1 : 0;
+      const free = !placed.some((p) => Math.abs(p.x - x) * 2 < p.w + t.width + 4 && Math.abs(p.y - y) < 9);
+      const want = !hide && s.visible && free && dist(n) <= 3 ? 1 : 0;
+      if (want) placed.push({ x, y, w: t.width });
+      if (n.mark) n.mark.y = want ? y - 16 : n.y * TILE - 22; // el "!" va encima del nombre, no debajo
       if (t.want === want) return;
       t.want = want;
       this.tweens.killTweensOf(t);
