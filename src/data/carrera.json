@@ -82,7 +82,7 @@
     "alvarito": { "averias": [ [0.85, 24, 170] ], "parado": 4 },
     "gregor": { "averias": [ [0.6, 24, 170] ], "parado": 4, "esquiva": true },
     "alex": { "error": 0.4 },
-    "ra": { "salidaS": 4, "salidaAcel": 1.5, "aparta": [7, 13], "apartaS": 1.6 },
+    "ra": { "salidaS": 4, "salidaAcel": 1.5, "aparta": [16, 30], "apartaS": 1.6 },
     "villa": { "rebufo": 0.1, "rima": 14 },
     "marz": { "oculto": true }
   },

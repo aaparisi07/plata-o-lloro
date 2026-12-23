@@ -58,8 +58,8 @@ Los números y las manías van en `src/data/carrera.json` para poder ajustarlos.
 
 | Jugador | Podio | Gana | Puesto medio | Mejor vuelta |
 |---|---|---|---|---|
-| Torpe (40 carreras) | 0 % | 0 % | 5,7 | 1:29.9 |
-| Normal (90 carreras) | 56 % | 10 % | 3,3 | 1:20.4 |
-| Bueno (40 carreras) | 95 % | 73 % | 1,4 | 1:13.0 |
+| Torpe (45 carreras) | 0 % | 0 % | 5,8 | 1:29.8 |
+| Normal (108 carreras) | 52 % | 15 % | 3,4 | 1:20.5 |
+| Bueno (45 carreras) | 100 % | 69 % | 1,4 | 1:12.6 |
 
-Para hacerlo más fácil o más difícil: `ia.nivel` (lo rápido que van los rivales; bajar los dos números 0,02 sube el podio del normal unos 15 puntos) e `ia.goma` (cuánto afloja el que va muy por delante de ti).
+Para hacerlo más fácil o más difícil: `ia.nivel` (lo rápido que van los rivales: bajar los dos números lo hace más fácil) e `ia.goma` (cuánto afloja el que va muy por delante de ti).
