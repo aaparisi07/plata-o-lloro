@@ -6,6 +6,7 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink } from '../systems/dialog.js';
 import { drawCard, addSuit, cardBack } from '../systems/cards.js';
 import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
+import { Pausa } from '../systems/pausa.js';
 import { Bubbles } from '../systems/bubbles.js';
 import {
   newGame, nextHand, actor, options, apply, decide, senya, teamOf, cardLabel, bazaScore, cheat, betBoard, partnerAdvice,
@@ -27,7 +28,8 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export default class TrucScene extends Phaser.Scene {
   constructor() { super('Truc'); }
 
-  init({ mode, seats, onEnd }) {
+  init({ mode, seats, onEnd, onExit }) {
+    this.onExit = onExit || null; // en MINIJUEGOS se puede salir a mitad
     this.truc = data.truc;
     this.U = this.truc.ui;
     this.modeGame = mode || 'cis';
@@ -66,6 +68,9 @@ export default class TrucScene extends Phaser.Scene {
     fondo(this, 'truc/mesa_fondo_2x', { x: 0, y: 0, w: W, h: H }, G.foco, [W / 2, this.L.c]).img.setDepth(-2);
     const mz = pic(this, G.mazo.x, Math.min(this.L.c + G.mazo.dy, this.L.logY - 14), 'truc/mazo').setDepth(-1);
     mz.setScale(G.mazo.ancho / mz.width);
+    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, salir: this.onExit && (() => { this.scene.stop(); this.onExit(); }) });
+    // con un canto esperándote, se dice que hay que pulsar A
+    this.pulsa = addText(this, W - 8, H - 14, `▶ ${this.U.pulsaA}`, COLORS.acc).setOrigin(1, 0).setDepth(200).setBackgroundColor('#14101e').setPadding(4, 3, 4, 3).setVisible(false);
     this.bubbles = new Bubbles(this, { depth: 100, place: (item, w, h) => this.placeBubble(item, w, h) });
     this.aiAt = this.time.now + 400;
     this.refreshOptions();
@@ -93,11 +98,11 @@ export default class TrucScene extends Phaser.Scene {
   // lo que no pueden tapar: cartas de la mesa, tu mano y los marcadores
   protectedRects() {
     const r = [{ x: 0, y: 0, w: W, h: 61 }, { x: 72, y: this.L.handY - 5, w: 118, h: 52 }];
-    for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - this.L.card[0] / 2 - 2, y: p.y - 2, w: this.L.card[0] + 4, h: this.L.card[1] + 4 }); }
+    for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - this.L.card[0] / 2 - 2, y: p.y - 2, w: this.L.card[0] + 4, h: this.L.card[1] + 4, k: this.g.hand.table.some((c) => c.seat === s) ? 1 : 0.02 }); }
     if (this.g.hand.done) r.push({ x: 8, y: 62, w: W - 16, h: 136 }); // el resumen de la mano
-    r.push(...(this.nameRects || []));
+    r.push(...(this.nameRects || []), { x: 2, y: this.L.logY - 30, w: 216, h: 58 }); // y los avisos y el registro
     const t = this.senyaT;
-    if (t) r.push({ x: t.x - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, senya: true });
+    if (t) r.push({ x: t.x - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, k: 50 });
     return r;
   }
 
@@ -128,7 +133,7 @@ export default class TrucScene extends Phaser.Scene {
     // lo que pisa un sitio: la seña de tu compañero cuenta mucho más (hay que poder leerla mientras cantan)
     const cost = (b) => prot.reduce((a, r) => {
       const ox = Math.min(b.x + w, r.x + r.w) - Math.max(b.x, r.x), oy = Math.min(b.y + h, r.y + r.h) - Math.max(b.y, r.y);
-      return a + (ox > 0 && oy > 0 ? ox * oy * (r.senya ? 50 : 1) : 0);
+      return a + (ox > 0 && oy > 0 ? ox * oy * (r.k ?? 1) : 0);
     }, 0);
     const fit = (b) => ({ ...b, x: Math.max(2, Math.min(W - 2 - w, b.x)), y: Math.max(2, Math.min(H - 2 - h, b.y)) });
     const fits = cands.map(fit);
@@ -145,12 +150,12 @@ export default class TrucScene extends Phaser.Scene {
     return best;
   }
 
-  // globo grande para un canto: espera a A si va contigo, 2,5 s si es entre máquinas
+  // globo grande para un canto: espera a A si va contigo; entre máquinas se va solo (truc.json > ai.base.cantoMs)
   canto(ev) {
     const C = this.U.cantos;
     const text = ev.key === 'truc' ? C.truc[ev.level - 1] : C[ev.key];
     const withMe = ev.seat === 0 || ev.to === 0;
-    this.bubbles.say(ev.seat, text, { big: true, wait: withMe ? 'a' : 2500, maxW: this.maxW(ev.seat) });
+    this.bubbles.say(ev.seat, text, { big: true, wait: withMe ? 'a' : this.truc.ai.base.cantoMs, maxW: this.maxW(ev.seat) });
   }
 
   maxW(s) {
@@ -256,7 +261,7 @@ export default class TrucScene extends Phaser.Scene {
     }
 
     // pista del historial
-    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, this.onExit ? data.modos.pausa.pista : U.historyHint, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
     this.drawBets();
 
     // los demás jugadores: nombre, cartas boca abajo y seña
@@ -280,11 +285,11 @@ export default class TrucScene extends Phaser.Scene {
         if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
         if (s === 2) {
           this.senyaT = this.text(p.x + 34, p.y + 11, str, COLORS.acc).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2).setWordWrapWidth(118, true);
-        } else {
+        } else if (this.phase !== 'senya') {
           // debajo de sus cartas si hay sitio (móvil); si no, encima de su nombre
           const low = H >= 320;
-          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(96, true).setAlign(align === 1 ? 'right' : 'left');
-          this.nameRects.push({ x: p.x - sp.width * align, y: low ? sp.y : sp.y - sp.height, w: sp.width, h: sp.height });
+          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(H >= 320 ? 124 : 96, true).setAlign(align === 1 ? 'right' : 'left');
+          this.nameRects.push({ x: p.x - sp.width * align, y: low ? sp.y : sp.y - sp.height, w: sp.width, h: sp.height, k: 20 });
         }
       }
     }
@@ -319,6 +324,7 @@ export default class TrucScene extends Phaser.Scene {
 
     let say = this.say;
     if (!say && cardsOn && o.randomCard) say = U.pickRandom;
+    else if (!say && cardsOn && !h.table.length && !h.results.includes('P') && !this.nameRects.some((r) => r.y + r.h > logY - 32 && r.x < 220)) say = U.pickCard; // abres tú la baza: el juego te espera
     // recordatorio de las pardas cuando hay una
     if (!say && !h.done && h.results.includes('P')) say = h.results[0] === 'P' ? U.pardaRule1 : U.pardaRule2;
     if (say) {
@@ -415,7 +421,7 @@ export default class TrucScene extends Phaser.Scene {
     const tr = h.trucRes, en = h.envitRes;
     const st = (n) => `${n} ${U.stones[n === 1 ? 0 : 1]}`;
     if (tr) this.text(16, y0 + 6, tr.jocFora ? fmt(U.sumTrucJocFora, { team: name(tr.team) }) : fmt(U.sumTruc, { team: name(tr.team), n: st(tr.n) }));
-    this.text(16, y0 + 16, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone);
+    fitText(this.text(16, y0 + 16, en ? fmt(en.no ? U.sumEnvitNo : U.sumEnvit, { team: name(en.team), n: st(en.n) }) : U.sumEnvitNone), W - 32);
     // el envit de todos, enseñando las cartas
     for (let s = 0; s < g.n; s++) {
       const y = y0 + 28 + s * 13;
@@ -511,6 +517,8 @@ export default class TrucScene extends Phaser.Scene {
   // después de cada jugada
   afterMove(seat, wasCard) {
     const g = this.g;
+    // al cerrarse una baza, un momento para verla antes de que salga el siguiente
+    if (wasCard && !g.hand.table.length && !g.hand.done) this.aiAt = this.time.now + this.truc.ai.base.bazaMs;
     // los que no saben jugar: el compañero se enfada y los rivales se ríen
     this.takeEvents();
     if (wasCard) this.raPanoli(seat);
@@ -549,11 +557,19 @@ export default class TrucScene extends Phaser.Scene {
     const g = this.g;
     this.bubbles.update(time);
 
+    if (this.pausa.update()) { this.aiAt = time; return; }
+    this.pulsa.setVisible(this.bubbles.waitingA && !this.history && blink(time));
+
     // B: historial de la mano (arriba y abajo para moverse)
     if (this.history) {
       if (input.dir === 'up') { this.history.scroll -= 3; this.redraw(); }
       if (input.dir === 'down') { this.history.scroll += 3; this.redraw(); }
       if (input.b || input.a) { this.history = null; sfx.cursor(); this.redraw(); }
+      return;
+    }
+    if (input.b && this.phase !== 'senya') {
+      input.consume();
+      if (this.onExit) this.pausa.open(); else { this.history = {}; sfx.cursor(); this.redraw(); }
       return;
     }
     // un canto en pantalla: se quita con A (o solo, si es entre máquinas); mientras, no se mueve nada
@@ -562,8 +578,6 @@ export default class TrucScene extends Phaser.Scene {
       this.aiAt = time;
       return;
     }
-    if (input.b && this.phase !== 'senya') { this.history = {}; sfx.cursor(); this.redraw(); return; }
-
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') {
       this.redraw();
       if (this.phase === 'handEnd' && this.modeGame === 'game' && (input.dir === 'up' || input.dir === 'down')) {
@@ -626,7 +640,7 @@ export default class TrucScene extends Phaser.Scene {
 
     // turno de la máquina: piensa un rato (Gregor, 1,8 s)
     if (o.seat !== 0) {
-      const wait = g.profiles[o.seat].thinkMs || 700;
+      const wait = g.profiles[o.seat].thinkMs || this.truc.ai.base.thinkMs;
       if (time - this.aiAt < wait) return;
       const a = decide(g, o.seat);
       if (!apply(g, o.seat, a)) apply(g, o.seat, o.cardsEnabled ? { type: 'card', random: true } : { type: o.actions.find((x) => x.enabled).type });

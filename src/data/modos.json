@@ -8,6 +8,7 @@
     "minisDesc": "Truc, futbolín, Gran Premi…",
     "ayuda": "A: elegir   B: atrás"
   },
+  "pausa": {"titulo": "PAUSA", "seguir": "Seguir jugando", "historial": "Historial", "salir": "Salir al menú", "seguro": "¿Seguro? Se pierde lo que llevas de partida.", "si": "Sí, me voy", "no": "No, sigo", "pista": "B: menú"},
   "minis": {
     "titulo": "MINIJUEGOS",
     "ayuda": "A: jugar   B: atrás",
@@ -30,6 +31,7 @@
     "jugar": "JUGAR",
     "ayudaPick": "A: marcar  B: quitar",
     "ayudaPick1": "A: elegir   B: atrás",
+    "mismos": "¿Jugamos como la última vez? {quien}.", "parejas": "{a} y {b} contra {c} y {d}", "mesa": "{a} y {n} más", "mismosOpciones": ["¡A jugar!", "Cambiar gente", "Volver"], "garrafas": "GARRAFAS", "bus": "EL BUS",
     "eligeOtros": "¿Quién más juega?",
     "eligeCompa": "Tu compañero",
     "eligeRival1": "Primer rival",
@@ -172,6 +174,7 @@
   "i20": {
     "nivel": "NIVEL {n}/3",
     "niveles": ["Hueco con cono, en línea.", "En batería, entre dos que aparcan fatal.", "Junto a la carpa. Hueco mínimo."],
+    "diagonal": "Con la cruceta en diagonal giras y andas (o das marcha atrás) a la vez.",
     "ayuda": "^ adelante  v atrás  < > volante  A frena",
     "roces": "ROCES {n}/3",
     "tiempo": "Se acabó: las 22:00 y el i20 en medio de la calle.",

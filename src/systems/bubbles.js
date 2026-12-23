@@ -98,6 +98,8 @@ export class Bubbles {
   }
 
   update(time) {
+    // un canto o una apuesta no espera a que se vaya un consejo (si no, la mesa se quedaba parada)
+    if (this.cur && this.cur.wait === 'sticky' && this.queue.some((q) => q.big)) this.hide();
     if (this.cur) {
       const c = this.cur;
       if (typeof c.wait === 'number' && time - c.t0 >= c.wait) this.hide();

@@ -7,6 +7,7 @@ import { emit } from '../systems/events.js';
 import { W, H, addText, drawBox, COLORS, OFF_BG, blink } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
 import { fitPic, fondo, hiRes, loadMini } from '../systems/minigfx.js';
+import { Pausa } from '../systems/pausa.js';
 import { Bubbles } from '../systems/bubbles.js';
 import {
   newGame, actor, options, apply, decide, nextDeal, step, thinkMs, maniaOf, isAlive, trickOpener,
@@ -25,7 +26,8 @@ const SAY_RE = /^[^\s:]+: /; // "NOMBRE: frase" va en globo, no en la caja de ab
 export default class RondasScene extends Phaser.Scene {
   constructor() { super('Rondas'); }
 
-  init({ chars, onEnd }) {
+  init({ chars, onEnd, onExit }) {
+    this.onExit = onExit || null; // en MINIJUEGOS se puede salir a mitad
     this.rd = data.rondas;
     this.U = this.rd.ui;
     this.B = data.banter?.rondas || {};
@@ -55,6 +57,7 @@ export default class RondasScene extends Phaser.Scene {
     this.barY = Math.min(bg.at(0, G.barraY)[1], H - 94);
     this.layer = this.add.container(0, 0);
     this.bubbles = new Bubbles(this, { depth: 100, place: (it, w, h) => this.placeBubble(it, w, h) });
+    this.pausa = new Pausa(this, { historial: () => { this.history = {}; this.redraw(); }, salir: this.onExit && (() => { this.scene.stop(); this.onExit(); }) });
     this.aiAt = this.time.now + 600;
     this.layout();
     this.redraw();
@@ -156,7 +159,7 @@ export default class RondasScene extends Phaser.Scene {
     const bar = this.add.graphics().fillStyle(0x14101e, 0.8).fillRect(0, 0, W, 12);
     this.layer.add(bar);
     this.text(4, 2, U.title, COLORS.acc);
-    this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : U.historyHint, COLORS.soft).setOrigin(1, 0);
+    this.text(W - 4, 2, this.phase === 'sim' ? (this.fast ? U.fast : '') : this.onExit ? data.modos.pausa.pista : U.historyHint, COLORS.soft).setOrigin(1, 0);
 
     // la fila, sobre una franja oscura para que se lea encima del bar
     this.drawDrinks();
@@ -221,8 +224,9 @@ export default class RondasScene extends Phaser.Scene {
   }
 
   // Gregor (calma): las apuestas salen tras 1,8 s, también si lo llevas tú
+  // y nunca con un globo que para la mesa: así, si se ve el selector, A siempre confirma
   betsVisible() {
-    return maniaOf(this.g, 0).type !== 'calma' || this.time.now - this.turnAt >= this.rd.ai.gregorThinkMs;
+    return !this.bubbles.blocking && (maniaOf(this.g, 0).type !== 'calma' || this.time.now - this.turnAt >= this.rd.ai.gregorThinkMs);
   }
 
   // el selector de apuesta va a la derecha de tu mano
@@ -394,7 +398,7 @@ export default class RondasScene extends Phaser.Scene {
 
   blocked(reason) {
     sfx.bump();
-    this.mySay(reason || maniaOf(this.g, 0).line || '');
+    this.mySay(reason || maniaOf(this.g, 0).line || this.U.noVale);
   }
 
   finish() {
@@ -417,6 +421,7 @@ export default class RondasScene extends Phaser.Scene {
       return;
     }
 
+    if (this.pausa.update()) return;
     if (this.phase === 'end') {
       if (blink(time) !== this.lastBlink) { this.lastBlink = blink(time); this.redraw(); }
       if (input.a) { sfx.confirm(); this.finish(); }
@@ -424,7 +429,11 @@ export default class RondasScene extends Phaser.Scene {
     }
 
     // B: historial del reparto (en la partida sola, B acelera)
-    if (input.b && this.phase !== 'sim') { this.history = {}; sfx.cursor(); this.redraw(); return; }
+    if (input.b && this.phase !== 'sim') {
+      input.consume();
+      if (this.onExit) this.pausa.open(); else { this.history = {}; sfx.cursor(); this.redraw(); }
+      return;
+    }
 
     // las apuestas en globo grande paran la mesa un momento (A las adelanta)
     if (this.bubbles.blocking) {
@@ -481,7 +490,7 @@ export default class RondasScene extends Phaser.Scene {
     const d = input.dir;
     if (o.kind === 'bid') {
       if (!this.betsVisible()) return;
-      if (this.turnAt !== this.shownAt) { this.shownAt = this.turnAt; this.redraw(); } // Gregor: salen ahora
+      if (this.turnAt !== this.shownAt) { this.shownAt = this.turnAt; this.redraw(); } // salen ahora (Gregor, o tras el globo del anterior)
       const vals = g.deal.frente ? [...o.values].reverse() : o.values;
       if (d === 'left' || d === 'up') { this.sel = (this.sel + vals.length - 1) % vals.length; sfx.cursor(); this.redraw(); }
       if (d === 'right' || d === 'down') { this.sel = (this.sel + 1) % vals.length; sfx.cursor(); this.redraw(); }

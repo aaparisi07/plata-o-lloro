@@ -60,7 +60,7 @@
   "noSaben": ["juan", "joseja", "felix"],
   "ai": {
     "_info": "Personalidades. Las reglas 'forced' se cumplen SIEMPRE; lo demás lo decide la IA base (fuerza de mano).",
-    "base": {"thinkMs": 700, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
+    "base": {"thinkMs": 380, "cantoMs": 1400, "bazaMs": 900, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
     "jocFora": {"_info": "La IA solo canta o sube a joc fora con fuerza de pareja >= fuerza, o si su pareja va perdiendo la cama por 'perdiendo' piedras o más (docs/fase4.md, 3.4).", "fuerza": 36, "perdiendo": 6},
     "alex": {
       "forced": "envitSiLiga",
@@ -83,7 +83,7 @@
       "trucMinPower": 24,
       "line": "Envido. Y no es farol, yo no miento."
     },
-    "gregor": {"forced": "calma", "thinkMs": 1800, "maxSubidas": 1, "line": "Tranquilos… vale. Quiero."},
+    "gregor": {"forced": "calma", "thinkMs": 1000, "maxSubidas": 1, "line": "Tranquilos… vale. Quiero."},
     "ra": {"forced": "mentiraCadaMano", "line": "Uf, qué mala mano llevo… (mentira)"},
     "noSaben": {"forced": "cartaAleatoria", "apuestasAleatorias": 0.2}
   },
@@ -166,7 +166,7 @@
     "gameLose": "Perdéis la partida. {a}-{b} en camas.",
     "nextHand": "A: siguiente mano",
     "end": "A para volver",
-    "pickCard": "Elige carta y tírala con A. ARRIBA: apuestas.",
+    "pulsaA": "PULSA A", "pickCard": "Te toca: elige carta y pulsa A. ARRIBA: apuestas.",
     "pickRandom": "A: tirar una carta (no eliges).",
     "pickButton": "ABAJO: volver a las cartas.",
     "waiting": "...",

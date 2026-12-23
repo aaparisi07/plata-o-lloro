@@ -62,6 +62,7 @@
     "historyHint": "B: historial",
     "history": "HISTORIAL DEL REPARTO",
     "historyHelp": "B: cerrar",
+    "noVale": "Esa no puedes decirla.",
     "bidSay": "Digo {n}.",
     "bidSayFrente": "¡{word}!"
   }

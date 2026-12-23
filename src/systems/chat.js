@@ -34,6 +34,7 @@ function vars() {
 }
 
 export function handleEvent(ev, extra = {}) {
+  if (!state.me) return; // en MINIJUEGOS sin partida empezada no hay chat
   const count = (state.fired[ev] || 0) + 1;
   state.fired[ev] = count;
   const ids = extra.ids || {};
