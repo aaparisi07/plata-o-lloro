@@ -62,3 +62,12 @@ Muñecos por parejas (un chat nuevo por pareja, adjuntando los dos retratos de `
 10. clase_runner_medalla + clase_recluta_reformado
 11. clase_abuela + azafata (descrita)
 12. Decoración de Fallas, cauce y horchatería (sin adjunto)
+
+## Fase 11 (23/12): iconos de los objetos nuevos y cuidadora de los centros de viaje
+Hoy los iconos son provisionales, recoloreados por `scripts/iconos_fase11.py`. Cuando estén, se recortan a `objetos/items/fase11/` con el mismo nombre.
+```
+Draw 10 item icons for a 2010 Nintendo DS style RPG bag menu, clean pixel art, 1px dark outline, limited palette, pure white background, a 5 by 2 evenly spaced grid, every icon the same size, no text, no logos. In this order, left to right and top to bottom: a mug of thick hot chocolate with steam; a plate of Polish dumplings (pierogi); two round Polish doughnuts with icing and orange peel (paczki); a spiral Mallorcan pastry dusted with sugar (ensaimada); a tall glass of Valencian tiger-nut milk (orxata), white with a straw; a pair of warm red woollen gloves; a stack of three transparent vacuum storage bags with clothes inside; a neon party wristband for a nightclub; an octagonal cardboard box for ensaimadas with a ribbon; a green hooded sweatshirt folded, with a small cartoon rhino on the chest.
+```
+```
+Draw an overworld walking sprite sheet for a 2010 Nintendo DS style RPG, top-down 3/4 view, pure white background, evenly spaced grid, no text. A friendly young woman who looks after creatures at a travel rest stop: light blue tunic and trousers, white sneakers, hair in a bun, a small orange-blossom badge on the chest (no crosses, no medical symbols). 4 rows (walking down, left, right, up) x 3 frames (standing, left step, right step), each frame 32x32 pixels with the character about 28 pixels tall. Clean pixel art, 1px dark outline, limited palette, soft shading.
+```
