@@ -46,7 +46,7 @@ const H3 = Number(args.h3 || 10);
 const CUEVA = Number(args.cueva ?? 15);
 // fase 3 y 4: pasos por la hierba de las Rutas 4, 5 y 6; fallos en las preguntas de Juan (cada uno, un combate con su vecino)
 const H4 = Number(args.h4 || 10), H5 = Number(args.h5 || 10), H6 = Number(args.h6 || 10);
-const H7 = Number(args.h7 || 10), H8 = Number(args.h8 || 10);
+const H7 = Number(args.h7 || 10), H8 = Number(args.h8 || 10), H9 = Number(args.h9 || 6);
 const FALLOS = Number(args.fallos ?? 0.3); // probabilidad de fallar cada pregunta
 
 // casillas de hierba que se pisan al cruzar la ruta: el camino más corto de la entrada a Fredy pisando lo mínimo
@@ -256,6 +256,7 @@ function partida(inicial) {
   if (FASE >= 3) fase3(p);
   if (FASE >= 4) fase4(p);
   if (FASE >= 5) fase5(p);
+  if (FASE >= 6) fase6(p);
   return p;
 }
 
@@ -353,6 +354,7 @@ for (const ini of R.inicio.iniciales) {
   }
   if (FASE >= 4) fase4Linea(ps, gana, niv);
   if (FASE >= 5) fase5Linea(ps, gana, niv, avg);
+  if (FASE >= 6) fase6Linea(ps, gana, niv);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -422,4 +424,24 @@ function fase5Linea(ps, gana, niv) {
   console.log(`           FASE 5 · contra Javi (Albufera): ${gana('javi_albufera').padStart(4)} | inicial al llegar: ${niv('nivelesJavi')}`);
   console.log(`                    contra Gregor: ${gana('gregor').padStart(4)} | inicial al llegar: ${niv('nivelesGregor')}`);
   console.log(`           Fredy 5 ${gana('fredy5')} (nivel ${(ps.reduce((s, p) => s + p.nivelesFredy5, 0) / ps.length).toFixed(1)}) | ruta 7 ${['labrador_r7', 'pescador_r7b', 'pescadora_r7', 'recluta_r7a', 'recluta_r7b'].map(gana).join('/')}, gimnasio Gregor ${['pescador_gregor', 'pescador_bota', 'pescadora_gregor'].map(gana).join('/')}`);
+}
+
+// Fase 6 (docs/aventura-fase6.md): Ruta 8 (el cauce) → Benimaclet → club de Villa (3 entrenadores) → Villa.
+// El jugador normal pasa un poco por Alboraya (H9 pasos) y se lleva los fartons de la horchatera.
+function fase6(p) {
+  centro(p); tienda(p); // El Saler
+  pasos(p, 'ruta8', 'hierba', H8);
+  for (const id of ['runner_r8a', 'musico_r8a', 'runner_r8b', 'musico_r8b']) entrenadorHasta(p, id);
+  pasos(p, 'ruta8', 'hierba', Math.round(H8 / 2));
+  for (const id of ['estudiante_r8', 'turista_r8']) entrenadorHasta(p, id);
+  pasos(p, 'alboraya', 'hierba', H9);
+  p.bag.farto = (p.bag.farto || 0) + 3;
+  p.bag.cremaet = (p.bag.cremaet || 0) + 2;
+  centro(p); tienda(p); // Benimaclet
+  for (const id of ['musico_villa', 'dj_villa', 'rapero_villa']) entrenadorHasta(p, id);
+  lider(p, 'villa', 'nivelesVilla');
+}
+function fase6Linea(ps, gana, niv) {
+  console.log(`           FASE 6 · contra Villa: ${gana('villa').padStart(4)} | inicial al llegar: ${niv('nivelesVilla')}`);
+  console.log(`           ruta 8 ${['runner_r8a', 'musico_r8a', 'runner_r8b', 'musico_r8b', 'estudiante_r8', 'turista_r8'].map(gana).join('/')}, club ${['musico_villa', 'dj_villa', 'rapero_villa'].map(gana).join('/')}`);
 }
