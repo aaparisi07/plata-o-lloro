@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
-import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, OFF_BG, blink } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
 import { fitPic, fondo, hiRes, loadMini } from '../systems/minigfx.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -189,11 +189,6 @@ export default class RondasScene extends Phaser.Scene {
       const p = playOf(s);
       if (p) this.card(cx, cy, p.card, { w: L.cw, h: L.ch, sel: showingLast && last.winner === s });
       else if (d.frente && alive && inDeal && d.cards[s][0] && d.phase !== 'done') this.card(cx, cy, d.cards[s][0], { w: L.cw, h: L.ch, back: s === 0 });
-      else if (alive && inDeal) {
-        const slot = this.add.graphics();
-        slot.lineStyle(1, 0x6c6577).strokeRect(cx + 0.5, cy + 0.5, L.cw - 1, L.ch - 1);
-        this.layer.add(slot);
-      }
     });
 
     // la caja de abajo: lo que pasa en la partida
@@ -246,10 +241,10 @@ export default class RondasScene extends Phaser.Scene {
       const on = k === this.sel;
       const g = this.add.graphics();
       g.fillStyle(on ? 0xffcf3f : 0x14101e).fillRect(x - 1, y - 1, bw + 2, 18);
-      g.fillStyle(!v.enabled ? 0x55505e : v.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, bw, 16);
+      g.fillStyle(!v.enabled ? OFF_BG : v.forced ? 0x8a2a2a : 0x2b1f4a).fillRect(x, y, bw, 16);
       this.layer.add(g);
       const label = d.frente ? (v.n ? U.gano : U.pierdo) : String(v.n);
-      this.text(x + bw / 2, y + 4, label, v.enabled ? COLORS.ink : '#8b8794').setOrigin(0.5, 0);
+      this.text(x + bw / 2, y + 4, label, v.enabled ? COLORS.ink : COLORS.offInk).setOrigin(0.5, 0);
     });
   }
 

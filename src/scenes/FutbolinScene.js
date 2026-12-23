@@ -62,7 +62,7 @@ export default class FutbolinScene extends Phaser.Scene {
     }
 
     this.box = drawBox(this.add.graphics().setDepth(9), 2, H - BOX_H, W - 4, BOX_H - 2);
-    this.lines = addText(this, 10, H - BOX_H + 8, '').setDepth(9).setWordWrapWidth(W - 20, true);
+    this.lines = addText(this, 10, H - BOX_H + 8, '').setDepth(9).setWordWrapWidth(W - 20, true).setLineSpacing(1);
     this.arrow = addText(this, W - 20, H - 14, '▼', COLORS.acc).setDepth(9).setVisible(false);
 
     // los piques de gol, en globo pequeño encima de la caja, con la colita a la cabeza de quien habla
