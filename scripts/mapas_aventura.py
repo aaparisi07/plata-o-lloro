@@ -978,6 +978,208 @@ out["mapas"]["aeropuerto"]={"nombre":"aeropuerto","filas":ae,"musica":"centro",
   "carteles":[{"x":12,"y":4,"texto":"cartelVuelos"},{"x":13,"y":4,"texto":"cartelVuelos"}],
   "inicio":[7,10,"up"]}
 # <<< FASE 4
+# >>> FASE 5
+# =====================================================================================================
+# FASE 5 (docs/aventura-rutas.md, Ruta 7 y desvío a Cullera; aventura-gimnasios.md §6; aventura-historia.md, acto 3)
+# Ruta 7 (arrozales y barracas hasta el lago), La Albufera (la Senyora y el primer combate contra Javi), El Saler
+# con el gimnasio de Gregor y el puerto, y Cullera. Mismas normas que las fases 1 a 4.
+# =====================================================================================================
+out["leyenda"].update({
+  "A":{"t":"sext","f":18,"hierba":"arrozal"},
+  "n":{"t":"sext","f":5}, "N":{"t":"sext","f":6}, "d":{"t":"sext","f":5,"hierba":"playa","oculta":True},
+  "Z":{"t":"sext","f":7,"solido":True,"agua":True}, "Y":{"t":"sext","f":8,"solido":True,"agua":True},
+  "j":{"t":"sext","f":17}, "Q":{"t":"sext","f":10}, "R":{"t":"sext","f":11}
+})
+out["leyenda"]["_info"]+=" Fase 5: tileset 'sext' = tiles/suelos_exterior.png. 'A' arrozal (hierba de la zona albufera), 'n' arena, 'N' arena mojada, 'd' arena de la playa con encuentros (sin animación), 'Z' agua poco profunda, 'Y' agua profunda, 'j' tablones (pantalanes y muelles), 'Q' adoquín, 'R' losas. Con la Barca se navega por las casillas de agua de los mapas con 'barca': true. 'pesca' en encuentros.json = lo que sale con la Canya mirando al agua; 'barca' = lo que sale navegando."
+
+# ---------- TORRENT: se abre la salida al sur (Ruta 7) ----------
+to=out["mapas"]["torrent"]
+to["puertas"]=[p for p in to["puertas"] if p.get("a")!="ruta7"]+P2(15,37,"down","ruta7",6,0)
+
+# ---------- RUTA 4: con la Barca se llega a la isla (Coca de llanda) ----------
+out["mapas"]["ruta4"]["barca"]=True
+
+# ---------- RUTA 7 50x24: arrozales y barracas al norte, el lago al sur (con islas) ----------
+W,H=50,24
+g=lienzo(W,H); borde(g,{(6,0),(7,0),(W-1,11),(W-1,12)})
+rect(g,1,22,W-2,22,'X')
+for x in range(1,W-1,2): g[22][x]='T'
+rect(g,6,0,7,12,'.'); rect(g,6,11,W-1,12,'.')
+rect(g,10,3,17,5,'A'); rect(g,9,6,18,6,'='); g[6][13]='.'; rect(g,10,7,17,9,'A')            # arrozal 1 con su acequia
+rect(g,27,2,34,4,'A'); rect(g,26,5,35,5,'='); g[5][30]='.'; rect(g,27,6,34,8,'A')            # arrozal 2
+rect(g,41,3,46,8,'A')                                                                       # arrozal 3
+rect(g,1,13,W-2,13,'n')                                                                     # la orilla
+rect(g,18,14,47,21,'Y'); rect(g,18,14,47,14,'Z'); rect(g,18,14,18,21,'Z')                   # el lago
+rect(g,22,13,23,16,'j')                                                                     # el pantalán
+rect(g,28,17,31,19,'n'); rect(g,39,16,43,19,'n')                                            # las islas
+rect(g,3,16,9,20,'A')                                                                       # arrozal de abajo
+rect(g,48,13,48,21,'X')
+ruta7=filas(g)
+out["mapas"]["ruta7"]={"nombre":"ruta7","exterior":True,"fondo":"albufera","musica":"albufera","barca":True,"filas":ruta7,
+  "objetos":[
+    X("exterior/pasarela_acequia",12,6,solido=False,suelo=True), X("exterior/pasarela_acequia",29,5,solido=False,suelo=True),
+    X("exterior/barraca",20,8,3), X("exterior/barraca_canyes",37,7,2), X("exterior/barraca",11,19,3,dx=0),
+    X("exterior/carrizo",19,13,1), X("exterior/carrizo",25,13,1), X("exterior/carrizo",42,16,1), X("exterior/carrizo",14,15,1),
+    X("exterior/sauce",2,9,1), X("exterior/sauce",36,9,1), X("exterior/alamo",24,8,1), X("exterior/alamo",47,9,1),
+    X("exterior/nasa",34,13,1), X("exterior/red_pesca",37,13,1), X("exterior/barca_remos",24,15,solido=False,suelo=True),
+    X("exterior/cartel",9,10,1,id="cartelRuta7")],
+  "suelo":[suelo("r7_bunyol1",12,4,"bunyol"),suelo("r7_bunyol2",35,8,"bunyol"),suelo("r7_mandarina1",5,15,"mandarina"),
+           suelo("r7_mandarina2",40,17,"mandarina"),suelo("r7_paella",30,18,"paella")],
+  "puertas":P2(6,0,"up","torrent",15,37)+P2(W-1,11,"right","albufera",0,10),
+  "carteles":[{"x":9,"y":10,"texto":"cartelRuta7"},{"x":10,"y":10,"texto":"cartelRuta7"},{"x":21,"y":9,"texto":"barracaCerrada"}],
+  "npcs":[{"id":"tortugas","bicho":"tortugas","nivel":33,"x":42,"y":18,"dir":"down","accion":"bichoQuieto"}],
+  "entrenadores":[{"id":"labrador_r7","x":16,"y":10,"dir":"right"},{"id":"pescador_r7a","x":22,"y":16,"dir":"up"},
+                  {"id":"pescadora_r7","x":33,"y":13,"dir":"left"},{"id":"pescador_r7b","x":27,"y":13,"dir":"up"},
+                  {"id":"recluta_r7a","x":40,"y":10,"dir":"down"},{"id":"recluta_r7b","x":45,"y":13,"dir":"up"}],
+  "cruce":{"desde":[6,0],"hasta":[W-1,11]}}
+
+# ---------- LA ALBUFERA 30x22: el lago, el pantalán y la Senyora rodeada por el Team Visto ----------
+W,H=30,22
+g=lienzo(W,H); borde(g,{(0,10),(0,11),(W-1,10),(W-1,11)})
+rect(g,1,1,W-2,1,'X')
+rect(g,1,2,W-2,7,'Y'); rect(g,1,8,W-2,8,'Z')
+rect(g,1,9,W-2,9,'n'); rect(g,0,10,W-1,11,'.')
+rect(g,14,4,15,9,'j')
+rect(g,3,13,8,17,'A'); rect(g,19,13,26,17,'A')
+rect(g,1,12,W-2,12,'n')
+rect(g,1,19,W-2,20,'X')
+for x in range(1,W-1,2): g[20][x]='T'
+alb=filas(g)
+out["mapas"]["albufera"]={"nombre":"albufera","exterior":True,"fondo":"albufera","musica":"albufera","barca":True,"filas":alb,
+  "objetos":[
+    X("exterior/barraca",10,17,3), X("exterior/barraca_canyes",23,18,2), X("exterior/carrizo",2,9,1), X("exterior/carrizo",26,9,1),
+    X("exterior/carrizo",11,9,1), X("exterior/sauce",16,16,1), X("exterior/nasa",18,12,1), X("exterior/red_pesca",4,18,1),
+    X("exterior/llaut",22,8,solido=False,suelo=True), X("exterior/cartel",12,12,1,id="cartelAlbufera")],
+  "puertas":P2(0,10,"left","ruta7",W-1,11)+P2(W-1,10,"right","el_saler",0,10),
+  "carteles":[{"x":12,"y":12,"texto":"cartelAlbufera"},{"x":14,"y":3,"texto":"luzSenyora","si":"javiAlbufera"},{"x":15,"y":3,"texto":"luzSenyora","si":"javiAlbufera"}],
+  "npcs":[
+    {"id":"senyora","sprite":"legendario_senyora_albufera","x":14,"y":2,"dir":"down","habla":"senyora","si_no":"javiAlbufera","sobreAgua":True,"hoja":32},
+    {"id":"reclutaLagoA","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","color":"#f08a2a","x":11,"y":3,"dir":"right","habla":"reclutaLago","si_no":"javiAlbufera","sobreAgua":True,"barca":True},
+    {"id":"reclutaLagoB","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","color":"#f08a2a","x":18,"y":3,"dir":"left","habla":"reclutaLago","si_no":"javiAlbufera","sobreAgua":True,"barca":True},
+    {"id":"javiLago","sprite":"boss_javi","retrato":"boss_javi","color":"#2e9e4f","x":14,"y":5,"dir":"up","habla":"javiLago","si_no":"javiAlbufera"},
+    {"id":"gregorLago","sprite":"lider_gregor","retrato":"lider_gregor","color":"#c77a12","x":5,"y":9,"dir":"up","habla":"gregorLago","si_no":"gregorBota"},
+    {"id":"pescadorLago","sprite":"ruta_pescador_veterano","retrato":"clase_pescador_veterano","x":25,"y":12,"dir":"up","habla":"pescadorLago"}],
+  "eventos":[{"x":9,"y":y,"si_no":"gregorBota","accion":"albufera"} for y in range(9,19) if alb[y][9] in ',.nA'],
+  "javi":{"barca":[14,6],"sale":[29,6],"luz":[14,2]}}
+
+# ---------- EL SALER 40x34: el pinar, la calle, el gimnasio de Gregor, el puerto y la playa ----------
+W,H=40,34
+g=lienzo(W,H); borde(g,{(0,10),(0,11),(16,0),(17,0),(W-1,26),(W-1,27)})
+calle(g,9,0,W-2)
+rect(g,15,0,15,8,'s'); rect(g,18,0,18,8,'s'); rect(g,16,0,17,8,'a')
+rect(g,1,19,W-2,19,'s')
+rect(g,1,22,W-2,28,'n'); rect(g,1,29,W-2,29,'N'); rect(g,1,30,W-2,30,'Z'); rect(g,1,31,W-2,32,'Y')
+rect(g,31,26,32,31,'j')                                     # el embarcadero
+rect(g,16,13,17,18,'R'); rect(g,16,20,17,21,'R')            # el paseo hasta la playa
+for (x,y) in [(3,3),(10,2),(30,4),(7,15),(36,15)]: g[y][x]='*'
+sal=filas(g)
+out["mapas"]["el_saler"]={"nombre":"el_saler","exterior":True,"fondo":"playa","barca":True,"filas":sal,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(4,3),(11,2),(31,4),(8,15)]],
+  "objetos":[
+    X("edificios/historia/centro_curacion",2,8,5), X("edificios/historia/gimnasio_gregor",21,8,6), X("exterior/casa_azul",32,8,4),
+    X("exterior/pino_saler",9,5,2), X("exterior/pino",11,8,1), X("exterior/pino_saler",3,4,1),
+    X("edificios/estanco",2,18,4), X("exterior/casa_blanca",11,18,4), X("edificios/historia/puerto",19,18,6), X("exterior/casa_amarilla",33,18,4),
+    X("exterior/naranjo_peq",8,21,1), X("exterior/naranjo_peq",24,21,1), X("exterior/naranjo_peq",37,21,1),
+    X("exterior/chiringuito",4,25,2), X("exterior/sombrilla",11,25,1), X("exterior/tumbona",13,26,1), X("exterior/sombrilla",20,25,1),
+    X("exterior/silla_socorrista",26,24,1), X("exterior/duna",8,28,1), X("exterior/duna",21,28,1),
+    X("exterior/barca_vela",33,31,solido=False,suelo=True),
+    X("objetos/farola",10,12), X("objetos/papelera",30,12), X("exterior/cartel",19,8,1,id="cartelSaler"), X("exterior/cartel",14,19,1,id="cartelPlaya")],
+  "puertas":[
+    {"x":5,"y":9,"dir":"up","a":"centro_saler","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":25,"y":9,"dir":"up","a":"gimnasio_gregor","ax":7,"ay":21,"dirLlegada":"up"},
+    {"x":34,"y":9,"dir":"up","cerrada":True},
+    {"x":4,"y":19,"dir":"up","a":"estanco_saler","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":13,"y":19,"dir":"up","a":"casa_saler","ax":4,"ay":6,"dirLlegada":"up"},
+    {"x":23,"y":19,"dir":"up","a":"puerto","ax":7,"ay":10,"dirLlegada":"up","medallas":6,"cerrada_hasta":"puertoCerrado"},
+    {"x":35,"y":19,"dir":"up","cerrada":True}]
+    +P2(0,10,"left","albufera",29,10)+P2(16,0,"up","ruta8",0,0,proximament=True)+P2(W-1,26,"right","cullera",0,12),
+  "carteles":[{"x":19,"y":8,"texto":"cartelSaler"},{"x":20,"y":8,"texto":"cartelSaler"},{"x":14,"y":19,"texto":"cartelPlaya"},{"x":15,"y":19,"texto":"cartelPlaya"}],
+  "npcs":[{"id":"vecinaSaler","sprite":"ruta_madre","retrato":"madre","x":8,"y":12,"dir":"down","habla":"vecinaSaler"},
+          {"id":"socorristaSaler","sprite":"ruta_socorrista","retrato":"clase_socorrista","x":28,"y":25,"dir":"down","habla":"socorristaSaler"},
+          {"id":"pescadorSaler","sprite":"ruta_pescador","retrato":"clase_pescador","x":30,"y":27,"dir":"right","habla":"pescadorSaler"}],
+  "eventos":[{"x":10,"y":y,"si":"gregorBota","si_no":"fredy5","accion":"fredy","id":"fredy5"} for y in (10,11)],
+  "fredy":{"x":13,"y":9}}
+out["mapas"]["centro_saler"]=interior("centro","centro_saler","el_saler",5,9,"centro")
+out["mapas"]["estanco_saler"]=interior("estanco","estanco_saler","el_saler",4,19,"estanco")
+cs=json.loads(json.dumps(out["mapas"]["casa"])); cs["nombre"]="casa_saler"; cs.pop("inicio",None)
+for p in cs["puertas"]: p.update({"a":"el_saler","ax":12,"ay":19})
+cs["npcs"]=[{"id":"iaiaSaler","sprite":"ruta_iaia","retrato":"clase_abuela","x":7,"y":3,"dir":"left","habla":"iaiaSaler"}]
+out["mapas"]["casa_saler"]=cs
+
+# ---------- GIMNASIO DE GREGOR 17x23: "Pesca la llave" (muelle con pasarelas que giran) ----------
+# La rejilla y las palancas salen de scratchpad/gregor.py, que lo resuelve con la misma regla que el juego:
+# palancas 3, 2 y 1 en ese orden (58 pasos) y, desde cualquier estado alcanzable, se puede llegar a Gregor.
+gg=chk([
+"OOOOOOOOOOOOOOOOO",
+"OOOOOOOOOOOOOOOOO",
+"OYYYYYjjjjjYYYYYO",
+"OYYYYYjjjjjYYYYYO",
+"OYYYYYYYYYYYYYYYO",
+"OYYYYjjYYYYYYYYYO",
+"OYYYYjjYYYYYYYYYO",
+"OYYYYjjYYYYYYYYYO",
+"OYYYYjjYYYjjYYYYO",
+"OYYYYYYYYYjjYYYYO",
+"OYYYYYYYYYjjYYYYO",
+"OYjjjjjYYYjjYYYYO",
+"OYjjYjYYYYYYYYYYO",
+"OYYYYjjjjjYYYYYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OYYjjjjjjjjjjjYYO",
+"OOOOOOOEEOOOOOOOO"])
+out["mapas"]["gimnasio_gregor"]={"nombre":"gimnasio_gregor","fondo":"gym_gregor","filas":gg,
+  "objetos":[
+    O("gregor_caseta",2,12,[2,11,3,12]), dict(O("gregor_cuerda",5,12,id="cuerdaGregor"),cerrojo="gregorCaseta"),
+    O("gregor_noray",6,2,[6,2,6,2]), O("gregor_noray",10,2,[10,2,10,2]), O("gregor_salvavidas",9,2,[9,2,9,2]),
+    O("gregor_cubo",3,21,[3,21,3,21]), O("gregor_noray",13,21,[13,21,13,21]), O("gregor_salvavidas",3,14,[3,14,3,14]),
+    O("gregor_cubo",13,14,[13,14,13,14])],
+  "cerrojos":[{"x":5,"y":12,"flag":"gregorCaseta"}],
+  "puertas":[{"x":7,"y":22,"dir":"down","a":"el_saler","ax":25,"ay":9,"dirLlegada":"down"},{"x":8,"y":22,"dir":"down","a":"el_saler","ax":25,"ay":9,"dirLlegada":"down"}],
+  "npcs":[{"id":"gregorLider","sprite":"lider_gregor","retrato":"lider_gregor","color":"#c77a12","x":8,"y":2,"dir":"down","accion":"gregorLider"},
+          {"id":"pescadorCana","sprite":"ruta_pescador_veterano","retrato":"clase_pescador_veterano","x":5,"y":20,"dir":"right","accion":"canaVieja"},
+          {"id":"casetaGregor","x":5,"y":12,"accion":"caseta","invisible":True,"si_no":"gregorCaseta"}],
+  "entrenadores":[{"id":"pescador_gregor","x":12,"y":17,"dir":"left"},{"id":"pescador_bota","x":11,"y":8,"dir":"left"},{"id":"pescadora_gregor","x":5,"y":8,"dir":"right"}],
+  "gregor":"gregor",
+  "inicio":[7,21,"up"]}
+
+# ---------- EL PUERTO (por dentro) 16x12: se abre con la 6ª medalla ----------
+pu=["SSSSSSSSSSSSSSSS","SSSSSSSSSSSSSSSS"]+["Skkkkkkkkkkkkkk"+"S" for _ in range(9)]+["SSSSSSSEESSSSSSS"]
+pu=chk(pu)
+out["mapas"]["puerto"]={"nombre":"puerto","filas":pu,"musica":"centro",
+  "objetos":[
+    O("puerto_ventana",2,1), O("puerto_ventana",11,1), O("puerto_panel",12,2,[12,2,14,2]),
+    O("puerto_taquilla",6,4,[6,4,7,4],atraves=True), O("puerto_timon",1,3,[1,3,1,3]), O("puerto_salvavidas",14,4,[14,4,14,4]),
+    O("puerto_asientos",1,8,[1,8,3,8]), O("puerto_asientos",12,8,[12,8,14,8]), O("puerto_cuerda",10,9,suelo=True)],
+  "puertas":[{"x":7,"y":11,"dir":"down","a":"el_saler","ax":23,"ay":19,"dirLlegada":"down"},{"x":8,"y":11,"dir":"down","a":"el_saler","ax":23,"ay":19,"dirLlegada":"down"}],
+  "npcs":[{"id":"taquillera","sprite":"ruta_madre","retrato":"madre","color":"#3a7ad0","x":7,"y":3,"dir":"down","accion":"puerto"}],
+  "carteles":[{"x":12,"y":2,"texto":"cartelBarcos"},{"x":13,"y":2,"texto":"cartelBarcos"},{"x":14,"y":2,"texto":"cartelBarcos"}],
+  "inicio":[7,10,"up"]}
+
+# ---------- CULLERA 32x24 (desvío opcional): el pueblo, el castillo, la playa con turistas y el mar ----------
+W,H=32,24
+g=lienzo(W,H,'n'); borde(g,{(0,12),(0,13)})
+rect(g,1,1,W-2,1,'X')
+rect(g,2,2,W-2,8,','); rect(g,0,12,12,13,'R'); rect(g,2,9,25,9,'R')
+rect(g,4,14,10,17,'d'); rect(g,16,11,22,15,'d')
+rect(g,2,19,25,19,'N'); rect(g,2,20,W-2,20,'Z'); rect(g,2,21,W-2,22,'Y'); rect(g,26,10,W-2,19,'Z'); rect(g,27,10,W-2,19,'Y')
+cul=filas(g)
+out["mapas"]["cullera"]={"nombre":"cullera","exterior":True,"fondo":"playa","barca":True,"filas":cul,
+  "objetos":[
+    X("exterior/casa_ibiza",3,8,4), X("exterior/casa_blanca",9,8,4), X("exterior/castillo",17,7,3), X("exterior/palmera",23,8,1),
+    X("exterior/chiringuito",12,15,2), X("exterior/sombrilla",4,17,1), X("exterior/sombrilla",19,13,1), X("exterior/tumbona",21,16,1),
+    X("exterior/silla_socorrista",23,17,1), X("exterior/palmera_alta",2,10,1), X("exterior/cartel",7,11,1,id="cartelCullera")],
+  "suelo":[suelo("cul_horchata",22,11,"horchata"),suelo("cul_bunyol",3,16,"bunyol")],
+  "puertas":P2(0,12,"left","el_saler",W-1,26)+[{"x":5,"y":9,"dir":"up","cerrada":True},{"x":11,"y":9,"dir":"up","cerrada":True}],
+  "carteles":[{"x":7,"y":11,"texto":"cartelCullera"},{"x":8,"y":11,"texto":"cartelCullera"},{"x":18,"y":7,"texto":"castilloCullera"},{"x":19,"y":7,"texto":"castilloCullera"}],
+  "npcs":[{"id":"turistaGuiri","sprite":"ruta_turista","retrato":"clase_turista","x":9,"y":12,"dir":"down","habla":"turistaGuiri"}],
+  "entrenadores":[{"id":"turista_cullera_a","x":14,"y":12,"dir":"down"},{"id":"turista_cullera_b","x":20,"y":17,"dir":"left"},{"id":"socorrista_cullera","x":22,"y":18,"dir":"left"}]}
+# <<< FASE 5
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))

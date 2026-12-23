@@ -218,6 +218,26 @@
         "centro": "centro_torrent"
       }
     },
+    "ruta7": {
+      "nombre": "Ruta 7",
+      "x": 184,
+      "y": 156,
+      "icono": "ruta",
+      "mapas": [
+        "ruta7"
+      ],
+      "texto": "Arrozales, acequias y barracas hasta la Albufera."
+    },
+    "albufera": {
+      "nombre": "L'Albufera",
+      "x": 224,
+      "y": 164,
+      "icono": "lago",
+      "mapas": [
+        "albufera"
+      ],
+      "texto": "El lago. Dicen que la Senyora vive en el fondo."
+    },
     "benimaclet": {
       "nombre": "Benimaclet",
       "x": 220,
@@ -251,7 +271,10 @@
       "x": 260,
       "y": 84,
       "icono": "puerto",
-      "mapas": []
+      "mapas": [
+        "puerto"
+      ],
+      "texto": "El barco a Baleares, a partir de la 6ª medalla."
     },
     "liga": {
       "nombre": "Liga de Bichos",
@@ -265,14 +288,31 @@
       "x": 252,
       "y": 140,
       "icono": "gimnasio",
-      "mapas": []
+      "mapas": [
+        "el_saler",
+        "centro_saler",
+        "estanco_saler",
+        "casa_saler",
+        "gimnasio_gregor"
+      ],
+      "metro": {
+        "mapa": "el_saler",
+        "x": 5,
+        "y": 10,
+        "dir": "down",
+        "centro": "centro_saler"
+      },
+      "texto": "Pinar, playa y el gimnasio de Gregor."
     },
     "cullera": {
       "nombre": "Cullera",
       "x": 244,
       "y": 212,
       "icono": "pueblo",
-      "mapas": []
+      "mapas": [
+        "cullera"
+      ],
+      "texto": "Playa, castillo y turistas."
     }
   },
   "_info_metro": "metro: los pueblos con centro de curación. Con el Bitllet de metro, desde la entrada de un centro (el interior 'centro' o a 2 casillas o menos de su puerta) se viaja a uno ya visitado y se aparece en (mapa, x, y) mirando a 'dir', delante de su centro. El aeropuerto de Manises cuenta como centro (se sale a la puerta de la valla, en la Ruta 5)."
