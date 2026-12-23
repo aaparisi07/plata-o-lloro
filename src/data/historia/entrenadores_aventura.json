@@ -1530,6 +1530,115 @@
       "plata": 2600,
       "fondo": "gym_villa",
       "musica": "villa_ritmo"
+    },
+    "fallero_alvarito": {
+      "nombre": "Vicent",
+      "clase": "Fallero de la directiva",
+      "sprite": "ruta_fallero_directiva",
+      "equipo": [
+        [
+          "bunyolas",
+          38
+        ],
+        [
+          "bengalas",
+          38
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallero_directiva",
+      "plata": 760,
+      "fondo": "gym_alvarito"
+    },
+    "fallera_alvarito": {
+      "nombre": "Amparo",
+      "clase": "Fallera mayor",
+      "sprite": "ruta_fallera_mayor",
+      "equipo": [
+        [
+          "fumarola",
+          39
+        ]
+      ],
+      "vista": 3,
+      "retrato": "clase_fallera_mayor",
+      "plata": 780,
+      "fondo": "gym_alvarito"
+    },
+    "alvarito": {
+      "vs": "lider",
+      "color": "#e0582a",
+      "clase": "Líder",
+      "ia": 0,
+      "premio": {
+        "medalla": "metxa",
+        "objetos": {
+          "paella": 1
+        }
+      },
+      "equipo": [
+        [
+          "bunyolas",
+          39,
+          [
+            "golpe_cuerpo",
+            "gruñido",
+            "placaje"
+          ]
+        ],
+        [
+          "fumarola",
+          39,
+          [
+            "sombra_vil",
+            "rayo_confuso",
+            "humo",
+            "placaje"
+          ]
+        ],
+        [
+          "bengalas",
+          40,
+          [
+            "rueda_fuego",
+            "humo",
+            "placaje"
+          ]
+        ],
+        [
+          "gambot",
+          40,
+          [
+            "hidropulso",
+            "humo",
+            "placaje"
+          ]
+        ],
+        [
+          "llaunas",
+          41,
+          [
+            "golpe_karate",
+            "corpulencia",
+            "placaje"
+          ]
+        ],
+        [
+          "traca",
+          42,
+          [
+            "eco_voz",
+            "chirrido",
+            "placaje"
+          ]
+        ]
+      ],
+      "nombre": "Alvarito",
+      "sprite": "lider_alvarito",
+      "retrato": "lider_alvarito",
+      "plata": 3000,
+      "fondo": "gym_alvarito",
+      "musica": "mascleta"
     }
   }
 }

@@ -157,7 +157,8 @@
     "casa_benimaclet": "Casa",
     "gimnasio_villa": "Club de Villa",
     "meliana": "Meliana",
-    "casa_meliana": "Alquería"
+    "casa_meliana": "Alquería",
+    "gimnasio_alvarito": "Gimnasio de Alvarito"
   },
   "npcs": {
     "mare": [
@@ -552,6 +553,48 @@
         "NOVIA",
         "Ya tenemos el sitio, la paella y la música. Nos falta... la fecha exacta. Eso lo lleva Irene."
       ]
+    ],
+    "falleroMarx": [
+      [
+        "FALLERO",
+        "¡Ya estamos en Fallas! Esta noche no duerme ni el gato. A las dos, mascletà en el gimnasio de Alvarito."
+      ]
+    ],
+    "falleraMarx": [
+      [
+        "FALLERA",
+        "Llevo desde las seis de la mañana con el moño puesto. Si me toca alguien el moño, lo planto en la falla."
+      ]
+    ],
+    "bunyolera": [
+      [
+        "BUÑOLERA",
+        "¡Buñuelos de calabaza, recién hechos! Con chocolate, que si no no cuenta. Bueno, hoy los regalo, que es Fallas."
+      ]
+    ],
+    "xiquetPetards": [
+      [
+        "CHAVAL",
+        "Tengo una caja de trons de bac. Mi madre no lo sabe. Tú tampoco lo sabes, ¿vale?"
+      ]
+    ],
+    "vecinaFallas": [
+      [
+        "VECINA",
+        "Ay, el ruido, el ruido... Bueno, a mí que me echen buñuelos y ya me callo."
+      ]
+    ],
+    "xiquetFallas": [
+      [
+        "CHAVAL",
+        "¡Mira la falla! El ninot de arriba se parece a Alvarito. Dicen que lo ha hecho él para que no lo quemen."
+      ]
+    ],
+    "petardero": [
+      [
+        "PETARDERO",
+        "La mascletà va por franjas: la que se pone roja, en un segundo explota y se queda el humo un rato. Corre por las que no echan humo y llega a la mesa de Alvarito antes de la traca. Y tápate las orejas."
+      ]
     ]
   },
   "carteles": {
@@ -614,7 +657,9 @@
     "cartelAlboraya": "ALBORAYA. Chufa con denominación de origen. No pisar los campos (bueno, un poco sí).",
     "cartelBenimaclet": "BENIMACLET. Club de Villa: abierto toda la noche. Y todo el día.",
     "cartelClub": "Plaza de Benimaclet. Prohibido hacer botellón. Bueno, prohibido...",
-    "cartelMeliana": "MELIANA. Huerta, abejas y silencio. Bueno, abejas."
+    "cartelMeliana": "MELIANA. Huerta, abejas y silencio. Bueno, abejas.",
+    "alvaritoCerrado": "Está todo lleno de cajas de petardos. «Cerrado por montaje de la mascletà. Volved con 7 medallas. Alvarito.»",
+    "cartelAlvarito": "GIMNASIO DE MARXALENES. Líder: Alvarito. «Aquí se viene a sudar pólvora.»"
   },
   "eventos": {
     "sinBicho": [
@@ -1092,6 +1137,22 @@
       "gana": "Has ganado, lo reconozco, Medalla Micro y me voy al chosco.",
       "pierde": "Te he ganado sin sudar, vuelve cuando sepas rimar.",
       "despues": "Si vuelves a Benimaclet, aquí estoy en el chalet. Bueno, en el club, que chalet no tengo, pero rimaba."
+    },
+    "fallero_alvarito": {
+      "reto": "Soy de la directiva. Aquí no pasa nadie sin pagar la cuota... o sin perder un combate.",
+      "gana": "Vale, vale. Cuota pagada.",
+      "despues": "Pásate por el casal, que hay paella para todos."
+    },
+    "fallera_alvarito": {
+      "reto": "La fallera mayor no pierde. Y menos con el moño puesto.",
+      "gana": "Ay, se me ha movido una peineta.",
+      "despues": "Corre por las franjas sin humo. Y no mires atrás, que da mala suerte."
+    },
+    "alvarito": {
+      "reto": "¿Un piti y nos vamos? No, que primero te gano.",
+      "gana": "Medalla Metxa. Y ahora sí, ¿un piti y nos vamos?",
+      "pierde": "Te ha pillado la traca, compañero. Vuelve cuando se te pase el pitido.",
+      "despues": "Esto en Fallas es así: mucho ruido y luego buñuelos. ¿Un piti?"
     }
   },
   "gimnasio": {
@@ -2440,5 +2501,59 @@
     ],
     "medalla": "¡Has recibido la MEDALLA MICRO!",
     "premio": "Y Villa te da 1 LLIMONA. «Para la garganta, que esto no se aguanta.»"
+  },
+  "alvarito": {
+    "empieza": "¡MASCLETÀ! Llega a la mesa de Alvarito antes de la traca.",
+    "tiempo": "{s}",
+    "pum": [
+      [
+        "",
+        "¡PUM!"
+      ],
+      [
+        "",
+        "Vuelves al principio con los oídos pitando."
+      ]
+    ],
+    "traca": [
+      [
+        "",
+        "¡Suena la traca final! ¡PUM, PUM, PUM!"
+      ],
+      [
+        "",
+        "Vuelves al principio con los oídos pitando."
+      ]
+    ],
+    "llega": [
+      [
+        "",
+        "¡Has llegado a la mesa antes de la traca!"
+      ]
+    ],
+    "lider": [
+      [
+        "ALVARITO",
+        "Has llegado entero, ¿eh? Con las orejas pitando, pero entero."
+      ]
+    ],
+    "noLlega": [
+      [
+        "ALVARITO",
+        "Primero la mascletà. Aquí se llega corriendo, no paseando."
+      ]
+    ],
+    "medalla": "¡Has recibido la MEDALLA METXA!",
+    "premio": "Y Alvarito te da 1 PAELLA. «Para después del piti.»",
+    "campana": [
+      [
+        "",
+        "A lo lejos suena la campana del Micalet... y se corta de golpe."
+      ],
+      [
+        "",
+        "Silencio. Ni una campanada."
+      ]
+    ]
   }
 }
