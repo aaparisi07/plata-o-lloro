@@ -19,6 +19,32 @@ export function beep(f = 660, d = 0.04, type = 'square', v = 0.04) {
   } catch { /* sin sonido */ }
 }
 
+// el motor del coche del Gran Premi: un oscilador que no para y sube de tono con la velocidad (0-1)
+let mot = null;
+export const motor = {
+  start(electrico = false) {
+    motor.stop();
+    if (!ac) return;
+    try {
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = electrico ? 'triangle' : 'sawtooth'; o2.type = electrico ? 'sine' : 'square';
+      f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0;
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination);
+      o.start(); o2.start();
+      mot = { o, o2, f, g, base: electrico ? 150 : 46, sube: electrico ? 420 : 92, vol: electrico ? 0.02 : 0.034 };
+    } catch { mot = null; }
+  },
+  set(v, gas) {
+    if (!mot) return;
+    const t = ac.currentTime, hz = mot.base + mot.sube * Math.min(1.1, v) + gas * 6;
+    mot.o.frequency.setTargetAtTime(hz, t, 0.06); mot.o2.frequency.setTargetAtTime(hz / 2, t, 0.06);
+    mot.f.frequency.setTargetAtTime(280 + 900 * v + 250 * gas, t, 0.08);
+    mot.g.gain.setTargetAtTime(mot.vol * vol.efectos * (0.35 + 0.35 * gas + 0.3 * v), t, 0.08);
+  },
+  mute() { if (mot) mot.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); },
+  stop() { if (!mot) return; const m = mot; mot = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); m.o.stop(ac.currentTime + 0.3); m.o2.stop(ac.currentTime + 0.3); } catch { /* ya parado */ } },
+};
+
 // con choque: no más de un golpe contra la pared cada 250 ms (al mantener la cruceta)
 let lastBump = 0;
 export const sfx = {
