@@ -32,7 +32,7 @@ export default class WorldScene extends Phaser.Scene {
     this.params = params || {};
     this.busy = false;
     this.walk = null; // paso en curso
-    this.pointer = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
+    this.pointer = null; this.propTag = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
     this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
     this.groupCart = null;
   }
@@ -364,7 +364,10 @@ export default class WorldScene extends Phaser.Scene {
     if (after === 'intro') {
       clearToasts();
       emit('start');
-      this.dialog(M.intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me) })]), () => this.checkEvents());
+      // la primera vez, entera; en las siguientes noches, solo las dos últimas líneas
+      const intro = save.prefs.introVista ? M.introCorta : M.intro;
+      save.pref('introVista', true);
+      this.dialog(intro.map(([n, t]) => [n, fmt(t, { me: charName(state.me) })]), () => this.checkEvents());
     } else if (after === 'win') {
       this.cameras.main.flash(330, 255, 255, 255);
       const pages = [...data.rivals[id].win];
@@ -377,15 +380,17 @@ export default class WorldScene extends Phaser.Scene {
     } else if (after === 'mini') {
       clearToasts();
       const T = data.modos.minis;
-      if (state.mode === 'paella') this.dialog(T.paellaIntro);
-      else {
+      // la explicación, solo la primera vez que juegas a cada uno
+      const vista = save.prefs[`${state.mode}Vista`];
+      save.pref(`${state.mode}Vista`, true);
+      if (state.mode === 'paella') { if (!vista) this.dialog(T.paellaIntro); } else {
         // Gregor solo da la orden de las garrafas y empieza la cuenta atrás de 3 minutos
         const bu = state.falla.bus;
         bu.stage = 'mezcla';
         this.buildProps();
-        this.dialog(T.busIntro.map(([n, t]) => [state.me === 'gregor' ? charName(state.me).toUpperCase() : n, t]), () => {
-          state.busEndsAt = Date.now() + data.balance.falla.busMinijuegoSegundos * 1000;
-        });
+        const sale = () => { state.busEndsAt = Date.now() + data.balance.falla.busMinijuegoSegundos * 1000; };
+        if (vista) sale();
+        else this.dialog(T.busIntro.map(([n, t]) => [state.me === 'gregor' ? charName(state.me).toUpperCase() : n, t]), sale);
       }
     } else if (after === 'lose') {
       this.dialog(M.lose, () => this.checkEvents());
@@ -455,18 +460,20 @@ export default class WorldScene extends Phaser.Scene {
       .concat(state.javi.appeared && this.isActiveRival('javi') ? [{ id: 'javi', zone: state.javi.zone, x: state.javi.x, y: state.javi.y }] : []);
   }
 
-  nearestWanted() {
+  nearest(wanted) {
     // las zonas van una detrás de otra, de oeste a este
     const at = {};
     data.npcs.zones.order.reduce((x, z) => { at[z] = x; return x + zoneWidth(this, z); }, 0);
     const me = at[state.zone] + state.x;
-    const list = this.wanted().map((w) => ({ ...w, dx: at[w.zone] + w.x - me, dy: w.zone === state.zone ? w.y - state.y : 0 }));
+    const list = wanted.map((w) => ({ ...w, dx: at[w.zone] + w.x - me, dy: w.zone === state.zone ? w.y - state.y : 0 }));
     return list.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0] || null;
   }
 
   updatePointer(time) {
     const v = this.cameras.main.worldView;
-    const t = state.mode === 'noche' && !this.busy && !state.final && !this.talk.busy && save.prefs.flecha !== false ? this.nearestWanted() : null;
+    const t = this.busy || this.talk.busy ? null
+      : state.mode === 'bus' ? this.nearest(this.busTargets())
+        : state.mode === 'noche' && !state.final && save.prefs.flecha !== false ? this.nearest(this.wanted()) : null;
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
     const seen = t && t.zone === state.zone && tx > v.x + 6 && tx < v.right - 6 && ty > v.y + 6 && ty < v.bottom - 6;
@@ -476,7 +483,7 @@ export default class WorldScene extends Phaser.Scene {
     g.clear();
     name.setVisible(on);
     if (!on) return;
-    name.setText(charName(t.id).toUpperCase());
+    name.setText((t.name || charName(t.id)).toUpperCase());
     const px = this.player.x - v.x, py = this.player.y - 14 - v.y;
     const w = name.width + 10, h = 14;
     // del jugador hacia él, hasta el borde (dejando libre el marcador de arriba)
@@ -1023,6 +1030,7 @@ export default class WorldScene extends Phaser.Scene {
     this.doorMark?.setVisible(blink(time, 800, 520));
     this.nextToast();
     this.updatePointer(time);
+    this.propTag?.setVisible(!this.busy).setY(this.propTag.y0 + (blink(time, 700, 350) ? 0 : -2));
     // cuenta atrás del bus fallero (minijuego)
     if (state.mode === 'bus' && state.busEndsAt) {
       const sec = Math.ceil((state.busEndsAt - Date.now()) / 1000);

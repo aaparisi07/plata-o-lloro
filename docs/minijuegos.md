@@ -97,7 +97,7 @@ Datos editables en `src/data/truc.json`, `src/data/futbolin.json` y `src/data/pa
 | Alex, Alvarito | `envitSiLiga` | Si liga (envit de 24 o más), envida en su primer turno y quiere siempre el envit. Sin ligar, juega libre. | Si liga: en su primer turno solo puede **ENVIDO** (o subir si ya han envidado). Si le envidan, **NO QUIERO** está bloqueado. Sin ligar, todo libre. |
 | Villa, Javi | `trucSiempre` | Truca en su primer turno de carta y quiere siempre el truc. Retruca un 50%. | Puede envidar antes, pero en su primer turno de carta está obligado a **TRUQUE**. Si le trucan, **NO QUIERO** está bloqueado. Frase: **"Por los jajas."** |
 | Cis | `nuncaMiente` | Solo envida con 30 o más y solo truca con buena mano (`trucMinPower`). | **ENVIDO** solo se activa con 30 o más de envit y **TRUQUE** solo con buena mano: nunca puede farolear. El 60% de buenas manos también vale con el jugador. |
-| Gregor | `calma` | Piensa 1,8 s y sube como máximo un nivel por mano, sin faroles. | Como máximo **una subida por mano**, y los botones de apuesta aparecen tras **1,8 s**. |
+| Gregor | `calma` | Piensa 1 s y sube como máximo un nivel por mano, sin faroles. | Como máximo **una subida por mano**, y los botones de apuesta aparecen tras **1,8 s**. |
 | Ra | `mentiraCadaMano` | Con mano floja farolea; con mano buena hace una seña falsa o se hace el muerto. | Indicador **MENTIRA PENDIENTE** en cada mano hasta que mienta. Con mano floja (por debajo de los umbrales de la IA base) está obligado a apostar algo (envido, torno, truque o retruque) antes de tirar su última carta. Con mano buena está obligado a hacer una **seña falsa** (el botón SEÑA le deja elegir cualquier seña) o a **pasar** en su primera ocasión de apostar. |
 | Juan, Joseja, Félix | `cartaAleatoria` | Carta aleatoria siempre y apuestas al azar. | El jugador **no elige carta**: al pulsar A sale una al azar, con las frases de enfado del compañero y de risa de los rivales. Las apuestas sí las controla el jugador. |
 
@@ -149,6 +149,8 @@ Al enseñar las cartas, si Ra iba de farol: "Ra no llevaba NADA". Si Cis apuesta
 - **El rival** lo lleva la IA:
   - Ve la pelota con un poco de retraso y apunta con algo de error. El error cambia cada rato.
   - Mueve sus barras a una velocidad limitada y golpea cuando la tiene a tiro (no siempre).
+- La mesa ocupa todo el ancho. Al empezar sale una tarjeta con las instrucciones y luego los avisos duran un momento; tus barras van en amarillo, con ▲▼ los primeros segundos. Con el jugador normal se gana más o menos la mitad (de 8 de cada 10 a la pareja floja a 4 de cada 10 a la de Juan y Joseja).
+- Los tiros del rival van más flojos (`ia.factorChute`) para que siempre dé tiempo a reaccionar.
 - Todos los números (mesa, portería, velocidades, rozamiento, golpe y error de la IA) están en `src/data/futbolin.json`. `npm run sim:futbolin` juega cientos de partidos con un jugador torpe, uno normal y uno bueno contra varias parejas.
 
 ### 2.3 Stats
@@ -239,3 +241,11 @@ El menú (`modos.json > minis.juegos`) tiene: truc, futbolín, las rondas, concu
 
 ### 5.4 Récord
 - **Aciertos**, con el **tiempo sobrante como desempate**. Se guarda como `aciertos + segundos / 1000` en el sistema de récords de MINIJUEGOS (gana el mayor). En el menú sale "22 aciertos"; el tiempo sobrante sale en el resultado de cada partida.
+
+## Cosas comunes a los minijuegos (revisión de la noche)
+
+- **B: menú** en truc, Las Rondas, futbolín y aparcar el i20 cuando se juegan desde MINIJUEGOS (`src/systems/pausa.js`): seguir, historial y salir, con confirmación. En LA NOCHE, B sigue siendo el historial.
+- **Los de la última vez:** se guarda la alineación de cada minijuego (`prefs.equipos`) y al volver a entrar se pregunta si jugar igual o cambiar gente. Las explicaciones largas solo salen la primera vez.
+- **Truc:** los tiempos de las máquinas están en `truc.json > ai.base` (`thinkMs`, `cantoMs`, `bazaMs`). Cuando un canto espera por ti sale "PULSA A".
+- **Pasapalabra:** en las respuestas de varias palabras vale la principal (la de la letra): "agua" por "Agua de Valencia". Dura 150 s.
+- **Aparcar el i20:** la cruceta táctil tiene diagonales, para girar y dar marcha atrás con un solo dedo.

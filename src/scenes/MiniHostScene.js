@@ -31,11 +31,30 @@ export default class MiniHostScene extends Phaser.Scene {
 
   // ---------- elegir ----------
 
-  pick(title, exclude = [], multi = null, extra = []) {
+  pick(title, exclude = [], multi = null, extra = [], first = null) {
     return new Promise((resolve, reject) => {
-      this.scene.launch('Pick', { title, exclude, multi, extra, onDone: resolve, onBack: () => reject(new Error('back')) });
+      this.scene.launch('Pick', { title, exclude, multi, extra, first, onDone: resolve, onBack: () => reject(new Error('back')) });
       this.scene.bringToTop('Pick');
     });
+  }
+
+  // los de la última vez, sin volver a elegir a todos (o cambiarlos). choose() los elige y devuelve { me, ... }
+  async lineup(choose) {
+    const T = data.modos.minis, g = this.game_;
+    const P = save.prefs, solo = !['truc', 'futbolin', 'rondas', 'carrera'].includes(g);
+    const last = P.equipos?.[g] || (solo && P.miniMe ? { me: P.miniMe } : null);
+    if (last) {
+      const N = (id) => charName(id);
+      const quien = last.partner ? fmt(T.parejas, { a: N(last.me), b: N(last.partner), c: N(last.r1), d: N(last.r2) })
+        : last.others ? fmt(T.mesa, { a: N(last.me), n: last.others.length }) : N(last.me);
+      const ci = await this.ask([['', fmt(T.mismos, { quien })]], T.mismosOpciones);
+      if (ci === 2) throw new Error('back');
+      if (ci === 0) return last;
+    }
+    const l = await choose(P.miniMe);
+    save.pref('equipos', { ...P.equipos, [g]: l });
+    if (g !== 'carrera') save.pref('miniMe', l.me);
+    return l;
   }
 
   ask(pages, choices) {
@@ -44,7 +63,7 @@ export default class MiniHostScene extends Phaser.Scene {
 
   play(key, params) {
     return new Promise((resolve) => {
-      this.scene.launch(key, { ...params, onEnd: resolve });
+      this.scene.launch(key, { ...params, onEnd: resolve, onExit: () => this.scene.start('Minis') });
       this.scene.bringToTop(key);
     });
   }
@@ -56,37 +75,44 @@ export default class MiniHostScene extends Phaser.Scene {
     if (g === 'carrera') {
       const X = data.carrera.textos;
       const extra = albumComplete() ? ['marz'] : [];
-      let me = await this.pick(X.eligeCoche, [], null, extra);
-      while (!data.carrera.coches[me]) { // Javi no contesta
-        await this.ask([['', X.javiNo]]);
-        me = await this.pick(X.eligeCoche, [me], null, extra);
-      }
+      if (save.prefs.equipos?.carrera?.me === 'marz' && !extra.length) save.pref('equipos', { ...save.prefs.equipos, carrera: undefined });
+      const { me } = await this.lineup(async () => {
+        let id = await this.pick(X.eligeCoche, [], null, extra, save.prefs.equipos?.carrera?.me);
+        while (!data.carrera.coches[id]) { // Javi no contesta
+          await this.ask([['', X.javiNo]]);
+          id = await this.pick(X.eligeCoche, [id], null, extra);
+        }
+        return { me: id };
+      });
       this.finish(await this.play('Carrera', { me }));
       return;
     }
-    const me = await this.pick(T.elige);
-    if (g === 'truc') {
+    const L = await this.lineup(async (first) => {
+      const me = await this.pick(T.elige, [], null, [], first);
+      if (g === 'rondas') return { me, others: await this.pick(T.eligeOtros, [me], { min: 2, max: 9 }) };
+      if (g !== 'truc' && g !== 'futbolin') return { me };
       const partner = await this.pick(T.eligeCompa, [me]);
       const r1 = await this.pick(T.eligeRival1, [me, partner]);
       const r2 = await this.pick(T.eligeRival2, [me, partner, r1]);
+      if (g === 'truc') return { me, partner, r1, r2 };
+      const ci = await this.ask([['', T.eligeRol]], T.roles);
+      return { me, partner, r1, r2, role: ci === 1 ? 'gk' : 'fwd' };
+    });
+    const { me, partner, r1, r2 } = L;
+    if (g === 'truc') {
       const out = await this.play('Truc', { mode: 'game', seats: [me, r1, partner, r2] });
       this.finish({ win: out.win, kind: 'count', value: out.win, lines: [fmt(T.camas, { a: out.score[0], b: out.score[1] })] });
       return;
     }
     if (g === 'futbolin') {
-      const partner = await this.pick(T.eligeCompa, [me]);
-      const r1 = await this.pick(T.eligeRival1, [me, partner]);
-      const r2 = await this.pick(T.eligeRival2, [me, partner, r1]);
-      const ci = await this.ask([['', T.eligeRol]], T.roles);
-      const role = ci === 1 ? 'gk' : 'fwd';
+      const role = L.role;
       const mine = role === 'fwd' ? { fwd: me, gk: partner } : { fwd: partner, gk: me };
       const out = await this.play('Futbolin', { teams: [mine, { fwd: r1, gk: r2 }], role });
       this.finish({ win: out.win, kind: 'count', value: out.win, lines: [`${out.score[0]}-${out.score[1]}`] });
       return;
     }
     if (g === 'rondas') {
-      const others = await this.pick(T.eligeOtros, [me], { min: 2, max: 9 });
-      const out = await this.play('Rondas', { chars: [me, ...others] });
+      const out = await this.play('Rondas', { chars: [me, ...L.others] });
       this.finish({ win: out.win, kind: 'count', value: out.win, lines: out.winner ? [fmt(T.gana, { name: charName(out.winner) })] : [] });
       return;
     }

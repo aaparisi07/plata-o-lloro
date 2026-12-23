@@ -17,7 +17,10 @@ let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
 let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
+let diag = false; // cruceta en 8 direcciones (Aparcar el i20: girar y dar marcha atrás a la vez)
+
 export const input = {
+  diagonales(v) { diag = v; },
   held,
   get a() { return pressA; },
   get b() { return pressB; },
@@ -54,22 +57,26 @@ export function setupInput(gameEl) {
   if (dpad) {
     const btns = {};
     dpad.querySelectorAll('[data-k]').forEach((b) => { btns[b.dataset.k] = b; });
-    const fingers = new Map(); // pointerId -> dirección
+    const fingers = new Map(); // pointerId -> [direcciones]
     const dirAt = (e) => {
       const r = dpad.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      if (Math.hypot(dx, dy) < r.width * 0.12) return null; // zona muerta del centro
-      return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+      if (Math.hypot(dx, dy) < r.width * 0.12) return []; // zona muerta del centro
+      const h = dx < 0 ? 'left' : 'right', v = dy < 0 ? 'up' : 'down';
+      const k = Math.min(Math.abs(dx), Math.abs(dy)) / Math.max(Math.abs(dx), Math.abs(dy));
+      if (diag && k > 0.45) return [v, h];
+      return [Math.abs(dx) > Math.abs(dy) ? h : v];
     };
     const sync = () => {
-      const on = new Set(fingers.values());
+      const on = new Set([...fingers.values()].flat());
       for (const k of Object.keys(held)) { held[k] = on.has(k); btns[k]?.classList.toggle('on', on.has(k)); }
     };
     const set = (e) => {
       const d = dirAt(e);
-      const before = fingers.get(e.pointerId);
+      const before = fingers.get(e.pointerId) || [];
       fingers.set(e.pointerId, d);
-      if (d && d !== before) pressDir = d;
+      const nueva = d.find((k) => !before.includes(k));
+      if (nueva) pressDir = nueva;
       sync();
     };
     dpad.addEventListener('pointerdown', (e) => {

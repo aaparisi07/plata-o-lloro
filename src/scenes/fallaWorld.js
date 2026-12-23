@@ -29,6 +29,27 @@ const inProp = (p, x, y) => x >= p.x && x < p.x + (p.w || 1) && y >= p.y && y < 
 export const FallaWorld = {
   // ---------- props ----------
 
+  // en el bus fallero, la flecha del borde lleva a lo que toca: primero las garrafas y luego el bus
+  busTargets() {
+    const T = data.modos.minis, st = BU().stage;
+    const at = (id, name) => { const p = PROPS.find((x) => x.id === id); return [{ id, name, zone: p.zone, x: p.x + Math.floor((p.w || 1) / 2), y: p.y }]; };
+    return st === 'mezcla' ? at('garrafas', T.garrafas) : st === 'ready' ? at('bus', T.bus) : [];
+  },
+
+  // cartelito con flecha encima de lo que hay que coger
+  markProp() {
+    this.propTag?.destroy();
+    this.propTag = null;
+    const p = this.propList().find((x) => (x.id === 'garrafas' && BU().stage === 'mezcla') || (x.id === 'bus' && BU().stage === 'ready') || x.id === 'nevera');
+    if (!p) return;
+    const name = p.id === 'nevera' ? '' : data.modos.minis[p.id];
+    const t = addText(this, 0, 0, `${name ? `${name}\n` : ''}▼`, COLORS.acc).setOrigin(0.5, 1).setAlign('center').setDepth(8600).setLineSpacing(2);
+    if (name) t.setBackgroundColor('#14101ecc').setPadding(3, 2, 3, 1);
+    t.setPosition((p.x + (p.w || 1) / 2) * TILE, p.y * TILE - (p.id === 'garrafas' ? 1 : p.id === 'bus' ? 22 : 10));
+    t.y0 = t.y;
+    this.propTag = t;
+  },
+
   propList() {
     return PROPS.filter((p) => p.zone === state.zone && p.when());
   },
@@ -38,6 +59,7 @@ export const FallaWorld = {
   },
 
   buildProps() {
+    this.markProp();
     (this.propGfx || []).forEach((o) => o.destroy());
     this.propGfx = this.propList().map((p) => {
       const g = this.add.graphics().setDepth(p.y * TILE + TILE);

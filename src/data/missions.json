@@ -9,6 +9,7 @@
       ["", "Esta noche te toca a ti, {me}: baja a todo el grupo antes de las 02:00."],
       ["", "Pulsa A delante de la gente para hablar y B para mirar el móvil."]
     ],
+    "introCorta": [["", "Viernes, 21:00. Baja a todo el grupo antes de las 02:00."]],
     "lose": [
       ["", "Se te ha acabado la paciencia."],
       ["", "Te vuelves a casa a ver una peli. Pero el viernes sigue..."]

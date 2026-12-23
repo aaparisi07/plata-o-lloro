@@ -12,7 +12,8 @@ import { standFrame } from './BootScene.js';
 export default class PickScene extends Phaser.Scene {
   constructor() { super('Pick'); }
 
-  init({ title, exclude, extra, multi, onDone, onBack }) {
+  init({ title, exclude, extra, multi, first, onDone, onBack }) {
+    this.first = first || null; // en quién empieza el cursor (el último que elegiste)
     this.title = title;
     this.exclude = exclude || [];
     this.extra = extra || []; // los que no salen siempre (Marz en el Gran Premi)
@@ -48,7 +49,8 @@ export default class PickScene extends Phaser.Scene {
     });
     this.help = addText(this, W / 2, H - 14, '', COLORS.soft).setOrigin(0.5, 0);
     fitText(this.head, W - 24);
-    this.sel = this.cards.findIndex((c) => c.id && !this.exclude.includes(c.id));
+    this.sel = this.cards.findIndex((c) => c.id && c.id === this.first);
+    if (this.sel < 0) this.sel = this.cards.findIndex((c) => c.id && !this.exclude.includes(c.id));
     this.refresh();
   }
 

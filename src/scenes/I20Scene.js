@@ -4,6 +4,8 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { save } from '../systems/save.js';
+import { Pausa } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 
 // Aparcar el i20 (docs/fase5.md, sección 5.3): siempre Gregor. Vista desde arriba de la calle del Bar Santi.
@@ -33,7 +35,8 @@ const corners = (cx, cy, a) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, t])
 export default class I20Scene extends Phaser.Scene {
   constructor() { super('I20'); }
 
-  init({ onEnd }) {
+  init({ onEnd, onExit }) {
+    this.onExit = onExit;
     this.onEnd = onEnd;
     this.level = 0;
     this.scores = [];
@@ -54,6 +57,9 @@ export default class I20Scene extends Phaser.Scene {
     this.hud2 = addText(this, 6, 15, '', COLORS.soft).setDepth(50);
     this.help = addText(this, W / 2, H - 13, this.T.ayuda, COLORS.soft).setOrigin(0.5, 0).setDepth(50);
     if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
+    this.pausa = new Pausa(this, { salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
+    input.diagonales(true);
+    this.events.once('shutdown', () => input.diagonales(false));
     this.startLevel();
   }
 
@@ -90,7 +96,7 @@ export default class I20Scene extends Phaser.Scene {
     this.still = 0;
     this.phase = 'intro';
     const pages = [fmt(T.nivel, { n: this.level + 1 }), T.niveles[this.level]];
-    if (this.level === 0) pages.push(I.intro, `"${I.cono}"`);
+    if (this.level === 0 && !save.prefs.i20Visto) { pages.push(I.intro, `"${I.cono}"`, T.diagonal); save.pref('i20Visto', true); }
     if (this.level === 2) pages.push(`FÉLIX: ${I.felixCarpa}`);
     this.showCard(pages, () => { this.phase = 'drive'; });
   }
@@ -244,6 +250,8 @@ export default class I20Scene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    if (this.pausa.update()) return;
+    if (input.b && !this.card && this.phase === 'drive') { input.consume(); this.pausa.open(); return; }
     if (this.card) {
       if (input.a) {
         input.consume();
