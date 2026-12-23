@@ -728,6 +728,20 @@ export default class AvWorldScene extends Phaser.Scene {
     if (await this.hablarActo3b(a)) return;
     if (await this.hablarActo3(a)) return;
     if (await this.hablarActo2(a)) return;
+    // la Bichodex completa: la madre te da el diploma (se vuelve a ver desde el carnet)
+    if (n.id === 'mare' && flag('inicial') && AV.bichos.bichos.every((b) => av.capturados.includes(b.id))) {
+      if (!flag('diploma')) {
+        await say(this, U.diploma.madre);
+        setFlag('diploma'); av.flags.diplomaFecha = new Date().toISOString().slice(0, 10);
+        jingle(this, 'jingle_medalla');
+        await say1(this, U.diploma.recibe);
+        guardar();
+        await new Promise((r) => { this.scene.launch('AvDiploma', { onClose: r }); this.scene.bringToTop('AvDiploma'); });
+        this.busy = false;
+        return;
+      }
+      await say(this, U.diploma.despues);
+    }
     if (n.id === 'mare' && flag('inicial')) {
       await say(this, U.npcs.mareDespues);
       curarTodo();

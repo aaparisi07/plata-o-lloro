@@ -413,5 +413,11 @@
     "alias": {
       "marz": "lider_marz"
     }
+  },
+  "carnet": {
+    "_info": "Carnet por niveles (ui/kit/carnet_<nivel>.png): azul al empezar, bronce con 4 medallas, plata con 8 y oro al ganar la Liga (flag campeon). Para probar: ?carnet=azul|bronce|plata|oro.",
+    "bronce": 4,
+    "plata": 8,
+    "oro_flag": "campeon"
   }
 }

@@ -155,35 +155,52 @@ export class AvPauseScene extends AvList {
 
 // ---------- carnet de fallero (ficha de entrenador) ----------
 
+// nivel del carnet: azul, bronce (4 medallas), plata (8) u oro (campeón de la Liga); ?carnet=oro para probar
+export function nivelCarnet() {
+  const R = AV.reglas.carnet, q = new URLSearchParams(location.search).get('carnet');
+  if (['azul', 'bronce', 'plata', 'oro'].includes(q)) return q;
+  if (av.flags?.[R.oro_flag]) return 'oro';
+  const n = av.medallas.length;
+  return n >= R.plata ? 'plata' : n >= R.bronce ? 'bronce' : 'azul';
+}
+
 export class AvCarnetScene extends AvList {
   constructor() { super('AvCarnet'); }
   create() {
     const C = U.carnet;
     this.add.rectangle(0, 0, W, H, 0x14101e, 0.88).setOrigin(0);
-    const x0 = Math.round((W - 224) / 2), y0 = Math.max(16, Math.round(H / 2 - 80));
-    addText(this, W / 2, y0 - 12, C.titulo, COLORS.acc).setOrigin(0.5, 0);
-    this.add.image(x0, y0, 'kit_carnet').setOrigin(0);
-    // datos encima de las 4 líneas
-    const r = resumen(av);
-    [av.prota.nombre, C.falla, tx(C.dex, { c: av.capturados.length, v: av.vistos.length }), tx(C.plata, { n: av.plata })]
-      .forEach((t, j) => kt(this, x0 + 59, y0 + [20, 32, 44, 57][j], t, j ? KC.ink : KC.acc));
-    // foto: el sprite de combate del prota dentro del recuadro (42×52)
-    const foto = this.add.image(x0 + 184, y0 + 71, `ent_${prota()}`).setOrigin(0.5, 1).setScale(0.5);
-    const m = this.make.graphics({ add: false }).fillRect(x0 + 163, y0 + 19, 41, 51);
+    const nivel = nivelCarnet(), key = `kit_carnet_${nivel}`;
+    const ch = this.textures.get(key).getSourceImage().height || 157;
+    const x0 = Math.round((W - 224) / 2), y0 = Math.max(18, Math.round(H / 2 - ch / 2 - 46));
+    addText(this, W / 2, y0 - 13, tx(C.tituloNivel, { n: C.niveles[nivel] }), COLORS.acc).setOrigin(0.5, 0);
+    this.add.image(x0, y0, key).setOrigin(0);
+    const top = nivel === 'azul' || nivel === 'bronce' ? 27 : 30; // el hueco del retrato baja 3 px en plata y oro
+    // retrato del prota (retratos/prota_*) en el hueco blanco de la izquierda; feliz con el carnet de oro
+    const cara = `cara_${prota()}_${nivel === 'oro' ? 'feliz' : 'neutral'}`;
+    const foto = this.add.image(x0 + 51, y0 + top + 62, this.textures.exists(cara) ? cara : `ent_${prota()}`).setOrigin(0.5, 1).setScale(0.68);
+    const m = this.make.graphics({ add: false }).fillRect(x0 + 23, y0 + top + 1, 56, 60);
     foto.setMask(m.createGeometryMask());
+    // datos encima de las 3 líneas
+    const r = resumen(av);
+    [tx(C.nombre, { p: av.prota.nombre, f: C.falla }), tx(C.dex, { c: av.capturados.length, v: av.vistos.length }), tx(C.plata, { n: av.plata })]
+      .forEach((t, j) => kt(this, x0 + 94, y0 + top + [0, 23, 45][j], t, j ? KC.ink : KC.acc));
     // medallas en los 8 círculos
     MEDALLAS.forEach((id, i) => {
-      if (av.medallas.includes(id)) this.add.image(x0 + 27.5 + i * 24.2, y0 + 88, `medalla_${id}`).setScale(0.5);
+      if (av.medallas.includes(id)) this.add.image(x0 + 26.8 + i * 24.33, y0 + (nivel === 'azul' ? 116.5 : 117.5), `medalla_${id}`).setScale(0.6);
     });
-    kt(this, W / 2, y0 + 122, tx(C.tiempo, { t: tiempoTxt(r.segundos) }), '#f4ead5').setOrigin(0.5, 0);
+    const yb = y0 + ch;
+    kt(this, W / 2, yb + 6, tx(C.tiempoFalla, { f: C.falla, t: tiempoTxt(r.segundos) }), '#f4ead5').setOrigin(0.5, 0);
     this.hayFama = !!av.fama?.length;
-    this.area = [x0 - 8, y0 - 18, 240, 156];
+    this.hayDiploma = !!av.flags?.diploma;
+    this.area = [x0 - 8, y0 - 18, 240, ch + 38];
     // botón COMPARTIR
-    const bw = 120, bx = Math.round((W - bw) / 2), by = y0 + 146;
+    const bw = 120, bx = Math.round((W - bw) / 2), by = yb + 24;
     this.boton = kbox(this, bx, by, bw, 24);
     kt(this, W / 2, by + 8, C.compartir, KC.acc).setOrigin(0.5, 0);
     kcursor(this, bx + 6, by + 6);
-    addText(this, W / 2, H - 13, this.hayFama ? C.ayudaFama : C.ayuda, COLORS.soft).setOrigin(0.5, 0);
+    const A = C.ayudas, ay = [A.compartir, this.hayFama && A.fama, this.hayDiploma && A.diploma, A.volver].filter(Boolean);
+    const ayuda = ay.length > 3 ? `${ay.slice(0, 2).join('   ')}\n${ay.slice(2).join('   ')}` : ay.join('   ');
+    addText(this, W / 2, H - (ay.length > 3 ? 24 : 13), ayuda, COLORS.soft).setOrigin(0.5, 0).setAlign('center');
   }
   // PNG del carnet (foto, nombre, medallas, Bichodex y tiempo) a ×3: Web Share con archivo o, si no, descarga
   compartir() {
@@ -224,6 +241,7 @@ export class AvCarnetScene extends AvList {
     if (this.busy) return;
     if (input.a) { input.consume(); sfx.confirm(); this.compartir(); return; }
     if (input.dir === 'up' && this.hayFama) { input.consume(); sfx.confirm(); this.busy = true; this.scene.launch('AvFama', { onClose: () => { this.busy = false; } }); this.scene.bringToTop('AvFama'); return; }
+    if (input.dir === 'down' && this.hayDiploma) { input.consume(); sfx.confirm(); this.busy = true; this.scene.launch('AvDiploma', { onClose: () => { this.busy = false; } }); this.scene.bringToTop('AvDiploma'); return; }
     if (input.b) this.close();
   }
 }
@@ -894,4 +912,32 @@ export class AvInicialScene extends AvList {
     if (d === 'left' || d === 'right') this.move(d === 'left' ? -1 : 1, this.ids.length);
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
+}
+
+// ---------- diploma de la Bichodex (ui/kit/diploma.png), a pantalla completa ----------
+// lo da la madre al completar la Bichodex; se vuelve a ver desde el carnet (abajo)
+export class AvDiplomaScene extends AvList {
+  constructor() { super('AvDiploma'); }
+  create() {
+    const D = U.diploma;
+    this.add.rectangle(0, 0, W, H, 0x14101e).setOrigin(0);
+    const y0 = Math.round((H - 214) / 2) - 8;
+    const im = this.add.image(W / 2, y0 + 107, 'kit_diploma');
+    this.tweens.add({ targets: im, scale: { from: 0.85, to: 1 }, alpha: { from: 0, to: 1 }, duration: 350, ease: 'Back.easeOut' });
+    const f = av.flags.diplomaFecha || new Date().toISOString().slice(0, 10);
+    const [a, m, d] = f.split('-');
+    const T = (y, t, c = '#3a2414', size = 8) => kt(this, W / 2, y0 + y, t, c, size).setOrigin(0.5, 0);
+    const objs = [
+      T(44, D.titulo, '#b3401a'),
+      T(60, D.otorga),
+      T(72, av.prota.nombre.toUpperCase(), '#1f3f8a', 16),
+      T(93, D.por),
+      T(105, tx(D.bichos, { n: av.capturados.length })),
+      T(121, tx(D.fecha, { d: `${d}/${m}/${a}` }), '#6a4a2a'),
+      T(133, D.firma, '#6a4a2a'),
+    ];
+    objs.forEach((o) => { o.setAlpha(0); this.tweens.add({ targets: o, alpha: 1, delay: 300, duration: 300 }); });
+    addText(this, W / 2, H - 13, D.ayuda, COLORS.soft).setOrigin(0.5, 0);
+  }
+  update() { if (input.b || input.a) this.close(); }
 }

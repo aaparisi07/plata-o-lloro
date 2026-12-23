@@ -8,7 +8,7 @@ import { FONT } from '../../systems/dialog.js';
 export const KC = { ink: '#3a2414', acc: '#c8501a', soft: '#8a6a4a', blue: '#1e4c9a', off: '#b9a888', red: '#c0392b', green: '#3a8a3a', white: '#fff6e0' };
 export const TIPOS = ['fuego', 'agua', 'huerta', 'petardo', 'tierra', 'volador', 'bicho', 'lucha', 'sonido', 'siesta', 'ninot', 'normal'];
 export const ESTADOS = ['quemado', 'paralizado', 'dormido', 'envenenado', 'confuso'];
-const KIT = ['caja_dialogo', 'caja_menu', 'panel_rival', 'panel_jugador', 'cursor', 'siguiente', 'estuche_medallas', 'movil', 'carnet', 'vs_lider',
+const KIT = ['caja_dialogo', 'caja_menu', 'panel_rival', 'panel_jugador', 'cursor', 'siguiente', 'estuche_medallas', 'movil', 'carnet', 'carnet_azul', 'carnet_bronce', 'carnet_plata', 'carnet_oro', 'diploma', 'vs_lider',
   'app_bitxodex', 'app_mapa', 'app_mochila', 'app_equipo', 'app_ajustes'];
 const MOCHILA = ['mochila_abierta', 'mochila_cerrada', 'bolsillo_curacion', 'bolsillo_bolas', 'bolsillo_clave', 'bolsillo_medallas', 'pestana_activa', 'pestana_normal'];
 const MAPA = ['cabeza_chico', 'cabeza_chica', 'icono_pueblo', 'icono_ciudad', 'icono_gimnasio', 'icono_liga', 'icono_ruta', 'icono_aeropuerto', 'icono_puerto', 'icono_cueva', 'icono_lago', 'pin_1', 'pin_2'];

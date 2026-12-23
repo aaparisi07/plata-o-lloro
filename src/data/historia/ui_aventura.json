@@ -2041,7 +2041,22 @@
     "texto_compartir": "Mira mi carnet de fallero de Plata o lloro: L'Aventura.",
     "descargado": "Hecho: imagen del carnet guardada.",
     "compartido": "¡Carnet compartido!",
-    "ayudaFama": "A: compartir   ARRIBA: fama   B: volver"
+    "ayudaFama": "A: compartir   ARRIBA: fama   B: volver",
+    "niveles": {
+      "azul": "AZUL",
+      "bronce": "BRONCE",
+      "plata": "PLATA",
+      "oro": "ORO"
+    },
+    "tituloNivel": "CARNET DE FALLERO · {n}",
+    "nombre": "{p}",
+    "ayudas": {
+      "compartir": "A: compartir",
+      "fama": "ARRIBA: fama",
+      "diploma": "ABAJO: diploma",
+      "volver": "B: volver"
+    },
+    "tiempoFalla": "Falla {f} · Jugado: {t}"
   },
   "mapa": {
     "titulo": "MAPA",
@@ -3713,5 +3728,47 @@
         "villa": "Villa"
       }
     }
+  },
+  "diploma": {
+    "madre": [
+      [
+        "MADRE",
+        "¿Qué es esto? ¿Has apuntado TODOS los bichos en el móvil? ¿Todos, todos?",
+        {
+          "cara": "sorpresa"
+        }
+      ],
+      [
+        "MADRE",
+        "Pues esto se merece un diploma. Lo he hecho yo en la impresora del trabajo, que nadie mira.",
+        {
+          "cara": "feliz"
+        }
+      ],
+      [
+        "MADRE",
+        "Lo pongo en la nevera, al lado del imán de Peñíscola.",
+        {
+          "cara": "chulo"
+        }
+      ]
+    ],
+    "recibe": "¡Has recibido el diploma de la Bichodex!",
+    "despues": [
+      [
+        "MADRE",
+        "El diploma está en la nevera. Bueno, una copia: el bueno lo tienes en el carnet.",
+        {
+          "cara": "feliz"
+        }
+      ]
+    ],
+    "titulo": "DIPLOMA",
+    "otorga": "Se otorga a",
+    "por": "por completar la Bichodex",
+    "bichos": "con {n} bichos apuntados",
+    "fecha": "Marxalenes, {d}",
+    "firma": "Firmado: tu madre",
+    "ayuda": "B: volver"
   }
 }
