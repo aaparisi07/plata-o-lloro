@@ -164,7 +164,7 @@ export default class AvBattleScene extends Phaser.Scene {
     const mg = this.meBox.clear();
     this.meName.setPosition(mx + 27, my + 7).setText(nombreDe(yo));
     this.meStar.setPosition(mx + 28 + this.meName.width, my + 6).setVisible(!!yo.brillante && this.mePanel.visible);
-    this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: yo.nivel }));
+    this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: this.expVis?.m === yo ? this.expVis.nivel : yo.nivel }));
     const me = this.shown.yo / maxPs(yo);
     kbar(mg, mx + 27, my + 31, 102, 4, me, hpColor(me));
     this.meHp.setPosition(mx + 106, my + 18).setOrigin(1, 0).setText(`${Math.max(0, Math.round(this.shown.yo))}/${maxPs(yo)}`);
@@ -175,7 +175,10 @@ export default class AvBattleScene extends Phaser.Scene {
   // el estado que se enseña: el de ese momento de la narración (el motor ya ha resuelto el turno entero;
   // si no, el icono de dormido salía antes de que el bicho atacara y parecía que atacaba dormido)
   stDe(l) { const v = this.shownSt?.[l]; return v === undefined ? this.vis[l].estado : v; }
-  fotoSt() { this.shownSt = { yo: this.vis.yo.estado ?? null, el: this.vis.el.estado ?? null }; }
+  fotoSt() {
+    this.shownSt = { yo: this.vis.yo.estado ?? null, el: this.vis.el.estado ?? null };
+    const m = this.vis.yo; this.expVis = { m, nivel: m.nivel, meta: m.exp }; // el nivel y la exp de antes del turno
+  }
   ponSt(l, st) { this.shownSt ??= {}; this.shownSt[l] = st ?? null; }
 
   // icono de estado (ui/tipos/est_*) en la muesca de arriba a la derecha del panel
@@ -497,7 +500,7 @@ export default class AvBattleScene extends Phaser.Scene {
 
   async play(evs) {
     for (const e of evs) await this.event(e);
-    this.shownSt = {}; // al acabar de contarlo, lo que hay de verdad
+    this.shownSt = {}; this.expVis = null; // al acabar de contarlo, lo que hay de verdad
     this.refreshBoxes();
   }
 
@@ -598,14 +601,25 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       case 'exp': {
         await this.msg(tx(e.resto ? c.expResto : c.exp, { x: nombreDe(e.m), n: e.n }), 900);
-        if (e.m === this.vis.yo) await this.expBar(e.m);
+        if (e.m === this.vis.yo) {
+          // la barra se llena hasta el final si sube de nivel; lo que sobra se ve después de cada "sube al nivel"
+          this.expVis = { m: e.m, nivel: e.nivel0 ?? e.m.nivel, meta: e.exp1 ?? e.m.exp };
+          this.refreshBoxes();
+          await this.expBar(e.m);
+        }
         break;
       }
       case 'nivel': {
+        const mio = e.m === this.vis.yo;
+        if (mio && this.shown.exp < 1 && this.expVis?.m === e.m) await this.expBar(e.m, 1); // por si acaso, llena antes
+        if (mio) await new Promise((r) => this.time.delayedCall(260, r)); // que se vea llena un momento
         avJingle('jingle_subir_nivel') || sfx.fanfare();
-        if (e.m === this.vis.yo) { this.shown.yo = e.ps ?? e.m.ps; this.shown.exp = 0; this.refreshBoxes(); }
+        if (mio) {
+          if (this.expVis?.m === e.m) this.expVis.nivel = e.nivel;
+          this.shown.yo = e.ps ?? e.m.ps; this.shown.exp = 0; this.refreshBoxes();
+        }
         await this.msg(tx(c.nivel, { x: nombreDe(e.m), n: e.nivel }), 1200);
-        if (e.m === this.vis.yo) await this.expBar(e.m);
+        if (mio) await this.expBar(e.m);
         break;
       }
       case 'aprende': await this.learn(e.m, e.a); break;
@@ -670,8 +684,16 @@ export default class AvBattleScene extends Phaser.Scene {
     });
   }
 
-  expBar(m) {
-    const to = this.expFrac(m);
+  // fracción de la barra para la exp que se está enseñando (expVis: nivel y exp a los que va la narración)
+  expFracVis(m) {
+    const v = this.expVis;
+    if (!v || v.m !== m) return this.expFrac(m);
+    const a = expDeNivel(v.nivel), b = expDeNivel(v.nivel + 1);
+    return Phaser.Math.Clamp((v.meta - a) / (b - a), 0, 1);
+  }
+
+  expBar(m, hasta) {
+    const to = hasta ?? this.expFracVis(m);
     if (to > this.shown.exp) avSfx('exp', 0.6);
     return new Promise((r) => {
       this.tweens.addCounter({

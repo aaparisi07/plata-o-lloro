@@ -580,9 +580,11 @@ function repartirExp(b, ev) {
     // expX: los bichos de intercambio suben más rápido (×1,5)
     const n = Math.floor((luchan.includes(i) ? total / luchan.length : total * b.resto) * (m.expX || 1));
     if (n <= 0) return;
+    const nivel0 = m.nivel, exp0 = m.exp;
     const sube = ganarExp(m, n);
     m.subioEnCombate = m.subioEnCombate || sube.length > 0;
-    ev.push({ t: 'exp', m, n, resto: !luchan.includes(i), lado: m === b.f.yo.m ? 'yo' : null });
+    // nivel0/exp0/exp1: para que la barra se llene nivel a nivel (el motor ya ha subido todos de golpe)
+    ev.push({ t: 'exp', m, n, nivel0, exp0, exp1: m.exp, resto: !luchan.includes(i), lado: m === b.f.yo.m ? 'yo' : null });
     sube.forEach((s) => {
       ev.push({ t: 'nivel', m, nivel: s.nivel, lado: m === b.f.yo.m ? 'yo' : null });
       s.aprende.forEach((a) => ev.push({ t: 'aprende', m, a }));
