@@ -51,6 +51,7 @@ export const sfx = {
   cursor: () => playSfx('cursor', 0.7) || beep(700),
   confirm: () => playSfx('seleccionar', 0.8) || beep(990),
   page: () => playSfx('cursor', 0.5) || beep(880),
+  nada: () => beep(320, 0.04, 'triangle', 0.03), // A sin nadie delante
   type: () => {},
   bump: () => { const t = Date.now(); if (t - lastBump < 250) return; lastBump = t; playSfx('choque', 0.7) || beep(120, 0.05, 'triangle', 0.05); },
   hitFoe: (eficaz) => playSfx(eficaz ? 'golpe_eficaz' : 'golpe') || beep(180, 0.12, 'square', 0.06),

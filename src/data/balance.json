@@ -22,6 +22,8 @@
   "foeHpPerFriend": 10,
   "foeDmgPerFriend": 0.3,
   "recruitHeal": 0.3,
+  "_andar": "ms por casilla andando; el primer paso, un poco más lento (inercia); girarMs: lo que tarda en echar a andar si antes tiene que girarse; fronteraMs: cuánto hay que insistir en el borde para cambiar de zona",
+  "andar": {"casillaMs": 114, "primerPaso": 1.35, "girarMs": 90, "fronteraMs": 450},
   "stepsPerTick": 20,
   "stepMinutes": 5,
   "winMinutes": 30,
