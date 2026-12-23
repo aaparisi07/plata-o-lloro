@@ -8,6 +8,7 @@ import { av, guardar, flag, setFlag, vencido } from '../../systems/aventura.js';
 import { U, say, say1, tx, jingle, prota } from './avui.js';
 import { avSfx, music, temaDeMapa } from '../../systems/avaudio.js';
 import { premioLider } from './acto2.js';
+import { escena } from './escenas.js';
 
 // Fase 5 del acto 3 (docs/aventura-fase5.md), como métodos de AvWorldScene: la pesca (Canya de Gregor y caña vieja),
 // la Barca de l'Albufera, la escena de la Senyora con el primer combate contra Javi, Fredy 5, el gimnasio de Gregor
@@ -275,8 +276,8 @@ export const acto3 = {
       await say(this, A.llegas);
       if (gregor) { this.face(gregor); this.retrato('lider_gregor'); await say(this, A.gregor); this.quitarRetrato(); }
       music('team_visto');
-      this.retrato('clase_recluta_visto');
-      await say(this, A.senyora);
+      // escenas/senyora_rodeada: el Team Visto rodea a la Senyora al atardecer
+      await escena(this, 'senyora_rodeada', A.senyora);
       this.exclaim(javi.sprite);
       await new Promise((r) => this.time.delayedCall(500, r));
       javi.sprite.setFrame(standFrame('down'));

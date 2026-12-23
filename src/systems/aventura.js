@@ -143,6 +143,9 @@ export const tieneMedalla = (id) => av.medallas.includes(id);
 // Marxalenes en Fallas: con 'medallas' medallas y hasta ganar la medalla 'hasta' (mapas_aventura.json > fallas)
 export const fallasOn = (def) => !!def?.fallas && av.medallas.length >= def.fallas.medallas && !tieneMedalla(def.fallas.hasta);
 
+// objetos clave (reglas_aventura.json > clave): por flag o a partir de unas medallas; 'hasta' los quita
+export const tieneClave = (C) => !!C && (C.flag ? flag(C.flag) : av.medallas.length >= (C.medallas || 99)) && !(C.hasta && flag(C.hasta));
+
 export function addObjeto(id, n = 1) { av.bolsa[id] = (av.bolsa[id] || 0) + n; }
 export function quitaObjeto(id, n = 1) { av.bolsa[id] = Math.max(0, (av.bolsa[id] || 0) - n); if (!av.bolsa[id]) delete av.bolsa[id]; }
 

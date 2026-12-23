@@ -277,14 +277,14 @@
     "mantenerA": 4
   },
   "clave": {
-    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag. 'usa': con A se usa desde la mochila (la Canya pesca y la Barca te sube a la barca si miras al agua).",
+    "_info": "Objetos clave de la mochila (bolsillo CLAVE): se tienen si está el flag. 'activable': A lo enciende y lo apaga (flag + 'On'). Los objetos con tipo 'metro' de 'objetos' también salen en CLAVE, con cuántos llevas. 'hasta': deja de salir cuando está ese flag. 'usa': con A se usa desde la mochila (la Canya pesca y la Barca te sube a la barca si miras al agua). 'medallas': en vez de flag, se tiene a partir de esas medallas (la tarjeta de embarque y el billete del barco).",
     "bitxodex": {
       "flag": "bitxodex",
       "icono": "objetos/items/mobil"
     },
     "tupper": {
       "flag": "tupper",
-      "icono": "av_tupper",
+      "icono": "objetos/items/tupper",
       "activable": true
     },
     "valenbisi": {
@@ -297,15 +297,37 @@
       "hasta": "felixDespierto",
       "icono": "objetos/items/cremaet"
     },
+    "tarjeta_embarque": {
+      "medallas": 5,
+      "icono": "objetos/items/tarjeta_embarque"
+    },
     "canya": {
       "flag": "canya",
-      "icono": "objetos/items/canya",
+      "icono": "objetos/items/canya_buena",
       "usa": "pescar"
     },
     "barca": {
       "flag": "barca",
       "icono": "objetos/items/barca",
       "usa": "barca"
+    },
+    "cana_vieja": {
+      "flag": "canaVieja",
+      "hasta": "canya",
+      "icono": "objetos/items/canya_vieja"
+    },
+    "llave_oxidada": {
+      "flag": "gregorLlave",
+      "hasta": "gregorCaseta",
+      "icono": "objetos/items/llave_oxidada"
+    },
+    "billete_barco": {
+      "medallas": 6,
+      "icono": "objetos/items/billete_barco"
+    },
+    "taronja_dor_trofeo": {
+      "flag": "campeon",
+      "icono": "objetos/items/taronja_dor_trofeo"
     }
   },
   "brillante": {

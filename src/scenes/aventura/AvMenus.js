@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad } from '../../systems/bichos.js';
-import { av, guardar, quitaObjeto, addObjeto, resumen, recibir } from '../../systems/aventura.js';
+import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } from '../../systems/aventura.js';
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
 import { sinLeer } from '../../systems/grupo.js';
 import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes } from './avui.js';
@@ -456,7 +456,7 @@ export class AvBagScene extends AvList {
     const k = this.tabs[this.tab];
     const O = AV.reglas.objetos;
     // CLAVE: los objetos clave que tienes (reglas.clave) y los billetes de metro
-    if (k === 'clave') return [...Object.keys(AV.reglas.clave).filter((id) => id !== '_info' && av.flags[AV.reglas.clave[id].flag] && !(AV.reglas.clave[id].hasta && av.flags[AV.reglas.clave[id].hasta])),
+    if (k === 'clave') return [...Object.keys(AV.reglas.clave).filter((id) => id !== '_info' && tieneClave(AV.reglas.clave[id])),
       ...Object.keys(O).filter((id) => O[id].tipo === 'metro' && av.bolsa[id] > 0)];
     if (k === 'medallas') return [];
     return Object.keys(O).filter((id) => av.bolsa[id] > 0 && O[id].tipo !== 'metro' && (k === 'bolas' ? O[id].tipo === 'bola' : O[id].tipo !== 'bola'));

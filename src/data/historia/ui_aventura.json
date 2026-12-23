@@ -1484,6 +1484,26 @@
       "barca": [
         "Barca de l'Albufera",
         "Una barca de remos. Mirando al agua desde la orilla, A para subir (o úsala desde aquí). Tocando tierra, te bajas."
+      ],
+      "tarjeta_embarque": [
+        "Tarjeta de embarque",
+        "Para volar desde el aeropuerto de Manises. Asiento de ventanilla, que lo pediste tú."
+      ],
+      "cana_vieja": [
+        "Caña vieja",
+        "Una caña del pescador del gimnasio de Gregor. Solo sirve en sus pantalanes, y a duras penas."
+      ],
+      "llave_oxidada": [
+        "Llave oxidada",
+        "La has pescado en el gimnasio de Gregor. Abre la caseta de las palancas."
+      ],
+      "billete_barco": [
+        "Billete de barco",
+        "Para el barco del puerto de València. Mareo incluido."
+      ],
+      "taronja_dor_trofeo": [
+        "Trofeo de la Taronja d'Or",
+        "El trofeo de campeón de la Lliga de Bitxos. Brilla más que la falla en la cremà."
       ]
     },
     "activado": "ACTIVADO",
