@@ -1353,6 +1353,87 @@ cm["npcs"]=[{"id":"novio","sprite":"ruta_faller","retrato":"clase_fallero","x":6
 out["mapas"]["casa_meliana"]=cm
 # <<< FASE 6
 # >>> FASE 7
+# =====================================================================================================
+# FASE 7 (docs/aventura-gimnasios.md §8, aventura-historia.md ACTO 3): Marxalenes en Fallas y el gimnasio de
+# Alvarito ("Llega antes de la traca"). Marxalenes crece por abajo: una explanada con el gimnasio de Alvarito.
+# Con 7 medallas (y hasta ganar la Medalla Metxa) Marxalenes está en Fallas: lo que va en 'fallas' se añade al mapa.
+# =====================================================================================================
+out["leyenda"].update({
+  "ç":{"t":"sext","f":11,"solido":True},
+})
+out["leyenda"]["_info"]+=" Fase 7: 'ç' losas con valla (no se pisa), en la mascletà de Alvarito."
+
+# ---------- MARXALENES: la explanada de abajo, con el gimnasio de Alvarito ----------
+mx=out["mapas"]["marxalenes"]; f=[list(r) for r in mx["filas"]]
+W=len(f[0]); B=lambda y:'T' if y%2==0 else 'X'
+nuevas=[]
+for y in range(32,44):
+    if y==32: r=[','] * W
+    elif y<=41: r=['R']*W
+    else: r=['s']*W
+    r[0]=r[-1]=B(y); nuevas.append(r)
+f=f[:32]+nuevas+f[32:]
+mx["filas"]=filas(f)
+mx["objetos"]=[o for o in mx["objetos"] if "gimnasio_alvarito" not in o["img"]]+[
+  X("edificios/historia/gimnasio_alvarito",11,41,9),
+  X("objetos/farola",4,42), X("objetos/farola",26,42), X("objetos/banco",7,41), X("objetos/papelera",22,41)]
+mx["puertas"]=[p for p in mx["puertas"] if p.get("a")!="gimnasio_alvarito"]+[
+  {"x":15,"y":42,"dir":"up","a":"gimnasio_alvarito","ax":8,"ay":34,"dirLlegada":"up","medallas":7,"cerrada_hasta":"alvaritoCerrado"}]
+mx["carteles"]=[c for c in mx["carteles"] if c.get("texto")!="cartelAlvarito"]+[{"x":13,"y":42,"texto":"cartelAlvarito"}]
+# en Fallas (7 medallas, hasta ganar la Metxa): la falla, buñuelos, luces, falleros y lo que dicen los vecinos
+mx["fallas"]={"medallas":7,"hasta":"metxa","musica":"crema",
+  "objetos":[O("alvarito_monumento",4,37,[4,37,5,37]), O("alvarito_monumento",25,37,[25,37,26,37]),
+             O("alvarito_valla",3,39,[3,39,4,39]), O("alvarito_valla",25,39,[25,39,26,39]),
+             O("alvarito_sillas",8,37,[8,37,8,37]), O("alvarito_sillas",22,37,[22,37,22,37]),
+             O("alvarito_ristra",3,31,[3,31,4,31]), O("alvarito_ristra",26,31,[26,31,27,31]),
+             O("alvarito_caja_fuegos",21,40,[21,40,22,40]),
+             X("exterior/puesto_comida",13,21,1),
+             O("alvarito_luces",3,18), O("alvarito_luces",9,18), O("alvarito_luces",15,18), O("alvarito_luces",21,18), O("alvarito_luces",27,18,dx=-6),
+             O("alvarito_luces",5,29), O("alvarito_luces",13,29), O("alvarito_luces",21,29)],
+  "npcs":[{"id":"falleroMarx","sprite":"ruta_faller","retrato":"clase_fallero","x":7,"y":31,"dir":"down","habla":"falleroMarx"},
+          {"id":"falleraMarx","sprite":"ruta_fallera","retrato":"clase_fallera","x":23,"y":33,"dir":"left","habla":"falleraMarx"},
+          {"id":"bunyolera","sprite":"ruta_madre","retrato":"madre","x":14,"y":20,"dir":"down","habla":"bunyolera"},
+          {"id":"xiquetPetards","sprite":"ruta_xiquet","retrato":"clase_chaval","x":19,"y":31,"dir":"left","habla":"xiquetPetards"}],
+  "habla":{"vecina":"vecinaFallas","xiquet2":"xiquetFallas"}}
+
+# ---------- GIMNASIO DE ALVARITO 17x36: "Llega antes de la traca" (la mascletà) ----------
+# Abajo, la zona segura (entrenadores al llegar). La salida (fila 28) empieza la cuenta atrás. Siete franjas de 2 filas
+# separadas por vallas con un hueco que va de un lado al otro; arriba, la mesa de mezclas de Alvarito.
+# Franjas, tiempos y orden en gimnasios.json > alvarito.
+GW,GH=17,36
+VALLAS={28:(7,9),25:(1,2),22:(14,15),19:(1,2),16:(14,15),13:(1,2),10:(14,15),7:(7,9)}
+ga=[]
+for y in range(GH):
+    if y<=1 or y==GH-1: r=['O']*GW
+    else:
+        r=['O']+['R']*(GW-2)+['O']
+        if y in VALLAS:
+            a,b=VALLAS[y]; r=['O']+['ç']*(GW-2)+['O']
+            for x in range(a,b+1): r[x]='R'
+        if y>=29: r=['O']+['Q']*(GW-2)+['O']
+    ga.append(r)
+ga[GH-1][7]=ga[GH-1][8]='E'
+ga=filas(ga)
+FRANJAS=[[26,27],[23,24],[20,21],[17,18],[14,15],[11,12],[8,9]]
+vallas=[]
+for y,(a,b) in VALLAS.items():
+    x=1
+    while x<GW-1:
+        if a<=x<=b: x+=1; continue
+        if x+1<GW-1 and not (a<=x+1<=b): vallas.append(O("alvarito_valla",x,y)); x+=2
+        else: vallas.append(O("alvarito_cubo_arena",x,y)); x+=1
+out["mapas"]["gimnasio_alvarito"]={"nombre":"gimnasio_alvarito","filas":ga,"fondo":"gym_alvarito","musica":"crema",
+  "objetos":[O("alvarito_mesa_dj",7,3,[7,3,9,3]), O("alvarito_luces",2,2), O("alvarito_luces",12,2),
+             O("alvarito_ristra",1,5,[1,5,2,5]), O("alvarito_ristra",14,5,[14,5,15,5]),
+             O("alvarito_caja_fuegos",4,3,[4,3,5,3]), O("alvarito_monumento",12,4,[12,4,13,4]),
+             O("alvarito_senal",13,33,[13,33,14,33]), O("alvarito_sillas",2,33,[2,33,2,33]), O("alvarito_sillas",3,33,[3,33,3,33]),
+             O("alvarito_petardo",1,30), O("alvarito_petardo",15,30)]+vallas,
+  "alvarito":{"franjas":[{"y":ys,"x":[1,GW-2]} for ys in FRANJAS],"salida":28,"meta":6},
+  "puertas":[{"x":7,"y":GH-1,"dir":"down","a":"marxalenes","ax":15,"ay":42,"dirLlegada":"down"},{"x":8,"y":GH-1,"dir":"down","a":"marxalenes","ax":15,"ay":42,"dirLlegada":"down"}],
+  "npcs":[{"id":"alvaritoLider","sprite":"lider_alvarito","retrato":"lider_alvarito","color":"#e0582a","x":8,"y":4,"dir":"down","accion":"alvaritoLider"},
+          {"id":"petardero","sprite":"ruta_faller","retrato":"clase_fallero","x":10,"y":32,"dir":"left","habla":"petardero"}],
+  "entrenadores":[{"id":"fallero_alvarito","x":3,"y":31,"dir":"right"},{"id":"fallera_alvarito","x":13,"y":30,"dir":"left"}],
+  "inicio":[8,34,"up"]}
 # <<< FASE 7
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os

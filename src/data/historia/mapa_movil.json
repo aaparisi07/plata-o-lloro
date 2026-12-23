@@ -12,7 +12,8 @@
         "centro",
         "estanco",
         "casal",
-        "gimnasio"
+        "gimnasio",
+        "gimnasio_alvarito"
       ],
       "metro": {
         "mapa": "marxalenes",
