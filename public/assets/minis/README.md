@@ -44,3 +44,11 @@ Recortados con fondo transparente. Originales en `assets_src/minis/`. Pantalla d
 - truc/mesa_fondo.png: la mesa del bar vista desde arriba para el truc, con el tapete verde vacío en el centro para las cartas y un sitio en cada lado.
 - menu_fondo.png: fondo del menú de la noche ("¿A qué jugamos?"), con el tercio de arriba vacío para el título.
 - final_noche.png: el grupo brindando en la terraza a las 02:00, para el final de la noche.
+
+## bus/ (bus fallero)
+- bus_fondo_lejano, bus_fachadas, bus_calle (640 de ancho, repetibles): capas del scroll con parallax (cielo con fuegos, fachadas con luces y fallas, calle con falleros).
+- parada_gente.png (la parada con gente esperando), semaforo_verde.png y semaforo_rojo.png. El bus es rondas/bus_lado.png.
+
+## Más fondos (320×213 y _2x)
+- rondas/bar_fondo.png: el bar visto desde la barra, con la barra vacía delante para poner las bebidas.
+- paella/fondo.png: el paellero en el campo al atardecer, con el fuego en el centro para poner la paella encima.
