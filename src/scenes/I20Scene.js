@@ -4,13 +4,14 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 
 // Aparcar el i20 (docs/fase5.md, sección 5.3): siempre Gregor. Vista desde arriba de la calle del Bar Santi.
 // ▲ adelante, ▼ marcha atrás, ◀ ▶ volante, A frena. 3 niveles con reloj hasta las 22:00 (unos 60 s).
 // Cada roce resta y con 3 se acaba el nivel. Cuenta si queda recto, quieto y dentro de las líneas.
 // init({ onEnd }) → onEnd({ kind: 'max', value: puntos, lines })
 
-const CAR = { hw: 7, hl: 13 }; // medio ancho y medio largo del i20
+const CAR = data.graficos.i20.coche; // medio ancho (hw) y medio largo (hl) de los coches
 const SECONDS = 60;
 
 // ¿Se tocan el coche (rectángulo girado) y una caja? Separación de ejes con los 4 ejes posibles.
@@ -38,10 +39,16 @@ export default class I20Scene extends Phaser.Scene {
     this.scores = [];
   }
 
+  preload() { loadMini(this, 'i20'); }
+
   create() {
+    hiRes(this);
+    this.G = data.graficos.i20;
     this.T = data.modos.i20;
     this.cameras.main.setBackgroundColor('#3a3a46');
     this.world = this.add.container(0, 0);
+    this.add.rectangle(0, 0, W, 26, 0x14101e, 0.65).setOrigin(0).setDepth(49);
+    this.add.rectangle(0, H - 17, W, 17, 0x14101e, 0.65).setOrigin(0).setDepth(49);
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.hud2 = addText(this, 6, 15, '', COLORS.soft).setDepth(50);
@@ -53,42 +60,19 @@ export default class I20Scene extends Phaser.Scene {
   // ---------- niveles ----------
 
   layout(n) {
-    // la calle: acera arriba, carril de aparcar debajo, la calzada y acera abajo
-    const top = 30, curb = top + Math.round((H - 60) * 0.28), road0 = curb + 34, bottom = H - 22;
-    const obs = [];
-    const car = (x, y, w, h, c) => obs.push({ x, y, w, h, kind: 'car', c });
-    let slot, start, want;
-    if (n === 0) {
-      // en línea con cono: hueco amplio
-      car(16, curb + 3, 60, 26, 0x5a7ab0); car(150, curb + 3, 56, 26, 0xb05a5a); car(250, curb + 3, 60, 26, 0x6a9a5a);
-      slot = { x: 78, y: curb + 2, w: 70, h: 28 };
-      obs.push({ x: 110, y: curb - 12, w: 8, h: 8, kind: 'cono' });
-      obs.push({ x: 222, y: curb - 26, w: 24, h: 20, kind: 'cont' });
-      start = { x: 40, y: road0 + 26, a: 0 };
-      want = 0;
-    } else if (n === 1) {
-      // en batería, entre dos que aparcan fatal (se meten en el hueco)
-      const sy = curb - 18;
-      [20, 54, 88, 212, 246, 280].forEach((x, i) => car(x, sy + (i % 2) * 3, 26, 44, [0x5a7ab0, 0xb05a5a, 0x6a9a5a, 0x9a8a5a][i % 4]));
-      car(122, sy + 2, 26, 44, 0xd0a040); // se mete por la izquierda
-      car(178, sy - 1, 26, 44, 0x8a5ab0); // y otro por la derecha
-      slot = { x: 150, y: sy, w: 30, h: 44 };
-      obs.push({ x: 300, y: road0 + 50, w: 16, h: 22, kind: 'cont' });
-      start = { x: 40, y: road0 + 30, a: 0 };
-      want = Math.PI / 2;
-    } else {
-      // junto a la carpa: hueco mínimo
-      obs.push({ x: 196, y: top - 10, w: 130, h: curb + 26 - top, kind: 'carpa' });
-      car(20, curb + 3, 60, 26, 0x5a7ab0); car(132, curb + 3, 36, 26, 0xb05a5a);
-      slot = { x: 82, y: curb + 2, w: 48, h: 28 };
-      obs.push({ x: 170, y: curb + 6, w: 18, h: 20, kind: 'cont' });
-      obs.push({ x: 60, y: curb - 14, w: 8, h: 8, kind: 'cono' });
-      start = { x: 270, y: road0 + 26, a: Math.PI };
-      want = 0;
-    }
-    // la acera de arriba no se puede pisar (sin contar como roce) ni los bordes
-    const walls = [{ x: 0, y: 0, w: W, h: top + 4 + (n === 1 ? -22 : 0) }, { x: 0, y: bottom, w: W, h: 40 }, { x: -20, y: 0, w: 20, h: H }, { x: W, y: 0, w: 20, h: H }];
-    return { top, curb, road0, bottom, obs, slot, start, want, walls };
+    // la calle: acera arriba, carril de aparcar debajo, la calzada y acera abajo (niveles en graficos.json > i20)
+    const N = this.G.niveles[n];
+    const top = 30, curb = top + Math.round((H - 60) * 0.28), road0 = curb + this.G.carril, bottom = H - 22;
+    const hw = CAR.hw + 0.5, hl = CAR.hl;
+    const obs = N.coches.map(([x, y, c]) => (N.bateria ? { x, y: curb + y, w: hw * 2, h: hl * 2, kind: 'car', c } : { x, y: curb + y, w: hl * 2, h: hw * 2, kind: 'car', c }));
+    N.cosas.forEach((o) => obs.push({ ...o, y: curb + o.y, kind: 'pic' }));
+    if (N.carpa) obs.push({ x: N.carpa, y: top - 10, w: W - N.carpa + 10, h: curb + 26 - top, kind: 'carpa' });
+    const slot = { ...N.hueco, y: curb + N.hueco.y };
+    const start = { x: N.inicio.x, y: curb + N.inicio.y, a: Phaser.Math.DegToRad(N.inicio.a) };
+    const want = Phaser.Math.DegToRad(N.recto);
+    // los árboles y las farolas de la acera están pegados a la pared: no estorban
+    const walls = [{ x: 0, y: 0, w: W, h: top + 4 + (N.bateria ? -22 : 0) }, { x: 0, y: bottom, w: W, h: 40 }, { x: -20, y: 0, w: 20, h: H }, { x: W, y: 0, w: 20, h: H }];
+    return { top, curb, road0, bottom, obs, slot, start, want, walls, plazas: N.plazas };
   }
 
   startLevel() {
@@ -112,58 +96,74 @@ export default class I20Scene extends Phaser.Scene {
   }
 
   showCard(lines, cb) {
-    const box = addBox(this, 16, H / 2 - 56, W - 32, 112).setDepth(60);
-    const t = addText(this, W / 2, H / 2 - 46, lines.join('\n\n'), COLORS.ink).setOrigin(0.5, 0).setDepth(61)
+    const t = addText(this, W / 2, 0, lines.join('\n\n'), COLORS.ink).setOrigin(0.5, 0).setDepth(61)
       .setWordWrapWidth(W - 52, true).setAlign('center');
-    const a = addText(this, W / 2, H / 2 + 42, 'A', COLORS.acc).setOrigin(0.5, 0).setDepth(61);
-    this.card = { items: [box, t, a], cb };
+    const h = Math.max(100, t.height + 32), y = Math.round((H - h) / 2);
+    t.setY(y + 10);
+    const box = addBox(this, 16, y, W - 32, h).setDepth(60);
+    const a = addText(this, W / 2, y + h - 15, 'A', COLORS.acc).setOrigin(0.5, 0).setDepth(61);
+    const art = this.add.image(W - 40, y, 'objetos/i20').setOrigin(0.5, 0.7).setScale(1.6).setDepth(62);
+    this.card = { items: [box, t, a, art], cb };
   }
 
   drawStreet() {
-    const L = this.L;
-    const g = this.add.graphics();
-    this.world.add(g);
-    g.fillStyle(0xb9a98f).fillRect(0, 0, W, L.curb);
-    for (let x = 0; x < W; x += 16) g.fillStyle(0xa69479).fillRect(x, 0, 1, L.curb);
-    g.fillStyle(0x8a6a2f).fillRect(0, 0, W, L.top - 4);
-    g.fillStyle(0xd8d2a8).fillRect(0, L.curb, W, 2);
-    g.fillStyle(0x3a3a46).fillRect(0, L.curb + 2, W, L.bottom - L.curb - 2);
-    for (let x = 4; x < W; x += 24) g.fillStyle(0xd8d2a8).fillRect(x, L.road0 + 34, 12, 2);
-    g.fillStyle(0xb9a98f).fillRect(0, L.bottom, W, H - L.bottom);
-    // las líneas del hueco
-    const s = L.slot;
-    g.lineStyle(2, 0xf4f4f4).strokeRect(s.x, s.y, s.w, s.h);
-    g.fillStyle(0xffcf3f, 0.12).fillRect(s.x, s.y, s.w, s.h);
-    L.obs.forEach((o) => {
-      if (o.kind === 'car') {
-        g.fillStyle(0x14101e).fillRoundedRect(o.x, o.y, o.w, o.h, 3);
-        g.fillStyle(o.c).fillRoundedRect(o.x + 1, o.y + 1, o.w - 2, o.h - 2, 3);
-        const hor = o.w > o.h;
-        g.fillStyle(0x1c2a3a);
-        if (hor) g.fillRect(o.x + o.w * 0.3, o.y + 3, o.w * 0.35, o.h - 6); else g.fillRect(o.x + 3, o.y + o.h * 0.3, o.w - 6, o.h * 0.35);
+    const L = this.L, G = this.G;
+    const put = (o) => { this.world.add(o); return o; };
+    // el suelo: acera, bordillo y asfalto, con recortes de calle.png
+    const tex = this.textures.get(mk('i20/calle'));
+    Object.entries(G.calle).forEach(([k, r]) => { if (!tex.has(k)) tex.add(k, 0, ...r); });
+    const fill = (k, y0, y1) => {
+      const [, , w, h] = G.calle[k];
+      for (let y = y0; y < y1; y += h) {
+        for (let x = 0; x < W; x += w) {
+          const im = put(this.add.image(x, y, mk('i20/calle'), k).setOrigin(0, 0));
+          if (y + h > y1) im.setCrop(0, 0, w, y1 - y);
+        }
       }
-      if (o.kind === 'cont') { g.fillStyle(0x14101e).fillRect(o.x, o.y, o.w, o.h); g.fillStyle(0x2e7a3e).fillRect(o.x + 1, o.y + 1, o.w - 2, o.h - 2); g.fillStyle(0x1f5a2c).fillRect(o.x + 1, o.y + 3, o.w - 2, 2); }
-      if (o.kind === 'cono') { g.fillStyle(0x14101e).fillTriangle(o.x - 1, o.y + o.h, o.x + o.w + 1, o.y + o.h, o.x + o.w / 2, o.y - 3); g.fillStyle(0xff8c1a).fillTriangle(o.x, o.y + o.h - 1, o.x + o.w, o.y + o.h - 1, o.x + o.w / 2, o.y - 1); g.fillStyle(0xffffff).fillRect(o.x + 2, o.y + 3, o.w - 4, 2); }
+    };
+    fill('asfalto', L.curb, L.bottom);
+    fill('acera', 0, L.curb - 7);
+    fill('bordillo', L.curb - 7, L.curb);
+    fill('acera', L.bottom, H);
+    const deco = (p, x, y, w) => { const im = put(pic(this, x, y, `i20/${p}`)); im.setScale(w / im.width); };
+    if (!L.plazas.length) {
+      G.arboles.forEach((x) => deco('alcorque', x, L.top + 1, 26));
+      G.farolas.forEach((x, i) => deco(i % 2 ? 'farola_base' : 'bolardo', x, L.top + 2, 13));
+    }
+    const g = put(this.add.graphics());
+    for (let x = 4; x < W; x += 24) g.fillStyle(0xd8d2a8).fillRect(x, L.road0 + 40, 12, 2);
+    // el hueco: líneas blancas y un poco de luz
+    const s = L.slot;
+    if (L.plazas.length) {
+      // en batería: plaza.png (sus líneas son transparentes: se ven blancas por el rectángulo de debajo)
+      const [px, py, pw, ph] = G.plaza;
+      const sc = s.w / pw, sy = s.h / ph;
+      L.plazas.forEach((x) => {
+        g.fillStyle(0xf4f4f4).fillRect(x - 2, s.y - 1, s.w + 4, s.h + 2);
+        put(pic(this, x - px * sc, s.y - py * sy, 'i20/plaza').setOrigin(0, 0).setScale(sc, sy).setCrop(px - 2, py - 1, pw + 4, ph + 2));
+      });
+    } else g.lineStyle(2, 0xf4f4f4).strokeRect(s.x, s.y, s.w, s.h);
+    put(this.add.rectangle(s.x, s.y, s.w, s.h, 0xffcf3f, 0.22).setOrigin(0));
+    const c = put(this.add.graphics());
+    L.obs.forEach((o) => {
+      const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+      if (o.kind === 'car') put(this.carPic(cx, cy, o.c)).setAngle(o.w > o.h ? 90 : 0);
+      if (o.kind === 'pic') {
+        c.fillStyle(0x000000, 0.25).fillEllipse(cx, o.y + o.h, o.w, 5);
+        put(pic(this, cx, cy, `i20/${o.g}`)).setDisplaySize(o.w, o.h);
+      }
       if (o.kind === 'carpa') {
-        g.fillStyle(0x14101e).fillRect(o.x - 1, o.y, o.w + 2, o.h + 1);
-        for (let x = 0; x < o.w; x += 10) g.fillStyle((x / 10) % 2 ? 0xd93b3b : 0xf4ead5).fillRect(o.x + x, o.y, Math.min(10, o.w - x), o.h);
+        c.fillStyle(0x14101e).fillRect(o.x - 1, o.y, o.w + 2, o.h + 1);
+        for (let x = 0; x < o.w; x += 10) c.fillStyle((x / 10) % 2 ? 0xd93b3b : 0xf4ead5).fillRect(o.x + x, o.y, Math.min(10, o.w - x), o.h);
       }
     });
   }
 
-  drawCar() {
-    // el i20 mira hacia +x: blanco, cristales azules, faros delante
-    const g = this.add.graphics();
-    const { hl, hw } = CAR;
-    g.fillStyle(0x14101e).fillRoundedRect(-hl - 1, -hw - 1, hl * 2 + 2, hw * 2 + 2, 3);
-    g.fillStyle(0xf4f6fa).fillRoundedRect(-hl, -hw, hl * 2, hw * 2, 3);
-    g.fillStyle(0x7fa7d9).fillRect(hl - 11, -hw + 2, 4, hw * 2 - 4).fillRect(-hl + 4, -hw + 2, 3, hw * 2 - 4);
-    g.fillStyle(0xdfe4ea).fillRect(-hl + 8, -hw + 2, 12, hw * 2 - 4);
-    g.fillStyle(0xffe9a8).fillRect(hl - 2, -hw + 1, 2, 3).fillRect(hl - 2, hw - 4, 2, 3);
-    g.fillStyle(0xd93b3b).fillRect(-hl, -hw + 1, 2, 3).fillRect(-hl, hw - 4, 2, 3);
-    g.fillStyle(0xffffff).fillRect(-2, -hw + 2, 3, 1);
-    return g;
-  }
+  // un coche visto desde arriba, con el morro hacia arriba y todos a la misma talla
+  carPic(x, y, c) { return pic(this, x, y, `i20/coche_${c}`, (CAR.hl * 2) / CAR.alto); }
+
+  // el i20 mira hacia +x: el coche visto desde arriba, pintado de su celeste
+  drawCar() { return this.carPic(0, 0, 'blanco').setAngle(90).setTint(Number(this.G.tinte)); }
 
   // ---------- conducir ----------
 
@@ -190,7 +190,7 @@ export default class I20Scene extends Phaser.Scene {
     else if (down) c.v = Math.max(-35, c.v - 55 * dt);
     else c.v *= Math.max(0, 1 - dt * 2.2);
     if (Math.abs(c.v) < 0.5 && !up && !down) c.v = 0;
-    const na = c.a + (c.v * Math.tan(c.steer) / 20) * dt;
+    const na = c.a + (c.v * Math.tan(c.steer) / CAR.batalla) * dt;
     const nx = c.x + Math.cos(na) * c.v * dt, ny = c.y + Math.sin(na) * c.v * dt;
     this.cool = Math.max(0, this.cool - dt);
     const wall = this.L.walls.some((r) => hits(nx, ny, na, r));
