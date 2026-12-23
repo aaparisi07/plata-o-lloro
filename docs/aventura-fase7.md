@@ -7,8 +7,8 @@ Marxalenes en Fallas, el gimnasio de Alvarito ("Llega antes de la traca") y el g
   - Lo demás del pueblo no se mueve.
   - La puerta del gimnasio pide **7 medallas**. Si no las tienes: "Cerrado por montaje de la mascletà. Volved con 7 medallas."
 - **En Fallas** (bloque `fallas` del mapa: con 7 medallas y hasta ganar la Medalla Metxa):
-  - Se añaden 2 fallas (`alvarito_monumento`), vallas, sillas, ristras de petardos, cajas de fuegos, luces de feria en las aceras y el puesto de **buñuelos**.
-  - Salen 4 NPC nuevos: un fallero, una fallera, la buñolera y un chaval con petardos.
+  - Piezas de la tanda 3 (`exterior/`): la falla grande (`falla_monumento`) con vallas grises, la falla infantil, la carpa del casal con su torre de sonido, sillas naranjas, cajas de fuegos, el puesto de **buñuelos**, dos arcos de luces sobre la calle de la explanada y guirnaldas en la acera de la calle mayor. Por debajo de los arcos y las guirnaldas se pasa.
+  - Salen 4 NPC nuevos (un fallero, una fallera, la buñolera y un chaval con petardos) y 2 entrenadores de la directiva en la calle de la explanada.
   - La vecina y el chaval de siempre cambian de frase (`habla` de Fallas).
   - Suena `crema`, el pasodoble del juego, en vez del tema del pueblo.
   - El motor lo junta todo al entrar al mapa (`fallasOn` en `systems/aventura.js`). La música también cambia en `temaDeMapa`.
@@ -44,21 +44,25 @@ Marxalenes en Fallas, el gimnasio de Alvarito ("Llega antes de la traca") y el g
 - La **Catedral** (escalinata de la Ruta 8) y la **Ciudad de las Artes** dejan de pedir medallas y pasan a "Próximamente". Borja cambia de frase.
 - Marxalenes vuelve a ser el de siempre: las Fallas acaban con la Metxa.
 
-## Equilibrio de Alvarito
-El doc fija a Alvarito con 6 bichos de nivel 39–42 (Traca 42). Pero el jugador normal de la sim llega con el inicial a 37–39 y un equipo de 3–4 bichos. Como los niveles del doc **no se bajan**, he hecho esto:
-- **Ataques fijos** y sin los de 110 (Fuego de falla, Traca final, Hidrobomba).
-  - Traca: Eco, Chirrido y Placaje. Sin Canto (dormía al inicial) ni Chispazo (doble contra el Agua).
-  - Llaunàs pega con Lucha y Bengalàs con Rueda de fuego. Así el Agua y la Huerta no reciben doble daño en cada turno.
-- **IA 0**: Alvarito elige el ataque al azar.
-- **Orxatot aprende Gota fría (Surf) al 37** en vez de al 44.
-  - La sim enseñó que el Orxatot de la Xufeta olvidaba todos sus ataques de Agua y se quedaba con 4 de Huerta, que le hacen la mitad al Fuego. Así perdía siempre.
+## Equilibrio de Alvarito (decidido por Alex)
+Se quedan los **6 bichos** (es el último líder), pero con el nivel bajado:
 
-Aun así, **Alvarito queda por debajo del 70–90 %** con la Anguileta y la Xufeta (tablas de abajo).
-- Con unos 15 combates salvajes más antes del gimnasio (la sim con `h8=25 h9=40`), sube a 78 / 61 / 35 %.
-- **PENDIENTE de Alex**: decidir entre estas opciones:
-  - Bajar el equipo de Alvarito a 37–40.
-  - Quitarle un bicho (5 en vez de 6).
-  - Meter algún entrenador más en Meliana o en el cauce para que se llegue con +2 niveles.
+| Bicho | Nivel | Ataques |
+|---|---|---|
+| Buñolàs | 36 | Empujón, Mala cara, Humareda |
+| Fumarola | 36 | Sombra, Humareda, Empujón |
+| Bengalàs | 37 | Chispa, Humareda, Mala cara |
+| Gambot | 37 | Ola, Humareda, Empujón |
+| Llaunàs | 38 | Puñetazo, Hacer pesas, Empujón |
+| **Traca** (el as) | **40** | Rima, Pitido, Mala cara |
+
+- Traca a 40 es +1/+2 sobre lo que llega de verdad el inicial (38–40 en la sim), como en el resto de líderes.
+- **Dos de la directiva** en la calle que baja a la explanada (bloque `fallas` del mapa, `entrenadores`). Dan experiencia justo antes del gimnasio:
+  - **Paco**, fallero de la directiva (3,31): Buñolet 34, Buñolàs 36, Llaunàs 36.
+  - **Lola**, fallera de la directiva (28,31): Fumet 34, Fumarola 36, Gambot 37.
+- **IA**: probé la normal de líder. Con 0,5 se queda en 50 / 34 / 22 %, y con 0,25 en 64 / 55 / 34 %. No cabe, así que **se queda al azar (IA 0)**.
+- Sigue lo de antes: sin ataques de 110 y Orxatot aprende Gota fría al 37.
+- La Xufeta es la que más sufre (Huerta contra 3 bichos de Fuego), igual que pasaba con Marz pero al revés. Para que llegue al 60 %, Buñolàs no lleva ataque de Fuego y Bengalàs solo lleva Chispa.
 
 ## Tablas del acto 3 (`node scripts/sim_aventura.mjs fase=7`, ganar a la primera)
 **Normal, con Tupper (600 partidas por inicial)**
@@ -69,8 +73,11 @@ Aun así, **Alvarito queda por debajo del 70–90 %** con la Anguileta y la Xufe
 | Fredy 5 | 78 % | 88 % | 77 % | 60–85 % |
 | Gregor | 72 % | 77 % | 90 % | 70–90 % |
 | Villa | 91 % | 75 % | 89 % | 70–90 % |
-| Alvarito | 75 % | 46 % | 33 % | 70–90 % |
-| Inicial al llegar a Alvarito | 39,3 | 37,3 | 37,2 | |
+| Alvarito | 88 % | 82 % | 62 % | 70–90 % (Xufeta ≥ 60 %) |
+| Inicial al llegar a Alvarito | 40,3 | 38,3 | 38,0 | |
+| Calle de la explanada (Paco / Lola) | 97 / 78 % | 91 / 63 % | 81 / 57 % | |
+
+Alvarito con 800 partidas por inicial. El resto, con 600, de antes de añadir la calle.
 
 **Modo fácil (400 partidas)**
 
@@ -80,7 +87,7 @@ Aun así, **Alvarito queda por debajo del 70–90 %** con la Anguileta y la Xufe
 | Fredy 5 | 100 % | 100 % | 100 % |
 | Gregor | 100 % | 98 % | 100 % |
 | Villa | 100 % | 100 % | 100 % |
-| Alvarito | 100 % | 97 % | 96 % |
+| Alvarito | 99 % | 100 % | 99 % |
 
 **Sin Tupper (400 partidas)**
 
@@ -90,6 +97,6 @@ Aun así, **Alvarito queda por debajo del 70–90 %** con la Anguileta y la Xufe
 | Fredy 5 | 95 % | 30 % | 84 % |
 | Gregor | 77 % | 14 % | 92 % |
 | Villa | 66 % | 54 % | 91 % |
-| Alvarito | 47 % | 3 % | 30 % |
+| Alvarito | 54 % | 39 % | 60 % |
 
 Sin Tupper, el inicial llega con más nivel (se lleva toda la experiencia), pero el resto del equipo va muy flojo. Con la Anguileta, eso hunde los combates largos.
