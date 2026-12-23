@@ -2,7 +2,7 @@
 // iPhone 13 y comprueba que ningún texto se sale del lienzo ni de su caja y que no hay dos textos pisándose.
 // Uso: npm run revisar:textos            (compila, levanta una vista previa y la recorre)
 //      npm run revisar:textos -- url=http://localhost:5199/plata-o-lloro/   (contra una ya levantada)
-//      ... solo=Truc   (solo las pantallas cuyo nombre contiene "Truc")     ... fotos=carpeta (guarda capturas)
+//      ... solo=Truc   (solo las pantallas cuyo nombre contiene "Truc")     ... fotos=carpeta (guarda capturas)   ... alto=844 (otra altura de pantalla)
 // Necesita Playwright con Chromium (npm i -g playwright && npx playwright install chromium).
 // Sale con código 1 si encuentra algo.
 import { abrir, cerrar, args } from './navegador.mjs';

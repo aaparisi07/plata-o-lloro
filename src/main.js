@@ -33,7 +33,7 @@ import PasapalabraScene from './scenes/PasapalabraScene.js';
 import { setupChat } from './systems/chat.js';
 import { initGameAudio } from './systems/audio.js';
 
-// El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
+// El alto del juego sale del hueco que hay: en vertical, el 76% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
 function fitGame(parent) {
   const portrait = window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
@@ -77,6 +77,7 @@ async function start() {
   });
   initGameAudio(game, state);
   // las pulsaciones duran un fotograma
+  game.events.once(Phaser.Core.Events.READY, () => document.getElementById('carga')?.remove());
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola
   window.__game = game;

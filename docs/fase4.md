@@ -5,7 +5,7 @@ Si algo choca con docs anteriores, manda este documento. Los textos nuevos van e
 ---
 
 ## 1. Pantalla y ritmo
-1. **Pantalla 70/30.** En el móvil en vertical, el juego ocupa el 70% de la altura y los mandos el 30%.
+1. **Pantalla 76/24.** En el móvil en vertical, el juego ocupa el 76% de la altura y los mandos el 24% (antes 70/30).
    - Cambia la proporción del juego a una más alta (tipo 3:4) para que llene sin franjas negras: se verá más mapa en vertical.
    - Que las escenas de combate, truc, futbolín y Las Rondas se recoloquen bien en el nuevo formato.
    - En el ordenador y en horizontal, el formato que mejor quepa.

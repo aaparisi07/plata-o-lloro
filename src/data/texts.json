@@ -1,6 +1,7 @@
 {
   "_info": "Textos fijos de la interfaz y del combate. {rival} = nombre del rival, {n} = número.",
   "cargando": "CARGANDO...",
+  "cargandoFrases": ["Reuniendo a la gente del barrio…", "Joseja está escribiendo…", "Gregor busca aparcamiento…", "Félix dice que ya baja. Ñah…", "Ya casi estamos."],
   "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
   "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: "},
   "mapa": {"nada": "…", "frontera": "Sigue para ir a: {zona}"},

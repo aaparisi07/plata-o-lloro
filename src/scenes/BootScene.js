@@ -41,10 +41,18 @@ export default class BootScene extends Phaser.Scene {
 
   preload() {
     const bar = this.add.graphics();
-    addText(this, W / 2, H / 2 - 16, data.texts.cargando, COLORS.acc).setOrigin(0.5);
-    this.load.on('progress', (p) => {
-      bar.clear().fillStyle(0x3d2c66).fillRect(60, H / 2, 200, 6).fillStyle(0xffcf3f).fillRect(60, H / 2, 200 * p, 6);
-    });
+    this.cameras.main.setBackgroundColor('#1a1230');
+    const y = Math.round(H / 2), frases = data.texts.cargandoFrases;
+    const t = addText(this, W / 2, y - 26, data.texts.cargando, COLORS.acc, 16).setOrigin(0.5);
+    const sub = addText(this, W / 2, y + 28, frases[0], COLORS.ink).setOrigin(0.5);
+    const paint = (p) => {
+      t.setText(`${Math.round(p * 100)}%`);
+      sub.setText(frases[Math.min(frases.length - 1, Math.floor(p * frases.length))]);
+      bar.clear().fillStyle(0x000000).fillRect(38, y - 6, 244, 18).fillStyle(0x3d2c66).fillRect(40, y - 4, 240, 14)
+        .fillStyle(0xffcf3f).fillRect(40, y - 4, Math.round(240 * p), 14);
+    };
+    paint(0);
+    this.load.on('progress', paint);
 
     this.load.setPath(`${import.meta.env.BASE_URL}assets/`);
     for (const id of SPRITE_IDS) {

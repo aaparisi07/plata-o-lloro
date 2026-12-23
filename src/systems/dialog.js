@@ -4,7 +4,7 @@ import { sfx } from './sfx.js';
 // El ancho es fijo; el alto se elige al arrancar para llenar la pantalla (docs/fase4.md, sección 1):
 // en el móvil en vertical sale un formato alto (hasta unos 3:4) y en el ordenador o en horizontal, 4:3.
 export const W = 320;
-export const H_MIN = 240, H_MAX = 432;
+export const H_MIN = 240, H_MAX = 528;
 export let H = 240;
 export function setHeight(h) { H = Math.max(H_MIN, Math.min(H_MAX, Math.round(h / 2) * 2)); return H; }
 export const FONT = '"Press Start 2P", monospace';

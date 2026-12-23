@@ -288,7 +288,7 @@ export default class TrucScene extends Phaser.Scene {
         } else if (this.phase !== 'senya') {
           // debajo de sus cartas si hay sitio (móvil); si no, encima de su nombre
           const low = H >= 320;
-          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(H >= 320 ? 124 : 96, true).setAlign(align === 1 ? 'right' : 'left');
+          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(124, true).setAlign(align === 1 ? 'right' : 'left');
           this.nameRects.push({ x: p.x - sp.width * align, y: low ? sp.y : sp.y - sp.height, w: sp.width, h: sp.height, k: 20 });
         }
       }
