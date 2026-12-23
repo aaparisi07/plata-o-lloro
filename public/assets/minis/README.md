@@ -1,0 +1,32 @@
+# Gráficos de los minijuegos de la noche (Copilot, 23/12)
+Recortados con fondo transparente. Originales en `assets_src/minis/`. Pantalla de 320 de ancho: los tamaños ya están pensados para ella, pero se pueden escalar.
+
+## futbolin/
+- mesa.png (316×157): mesa vista desde arriba con el marco de madera. El campo verde va de x=21 a x=295 y de y=16 a y=140 (unos 275×125) y las porterías son los huecos negros a media altura de los lados (unos 38 px de boca). Ajusta `mesa` de futbolin.json a estas medidas o escala la imagen.
+- barra.png (16×162): barra vertical con el mango negro arriba; repetir/estirar para cada barra.
+- rojo.png / azul.png (16×24): muñeco quieto. rojo_chuta.png / azul_chuta.png: golpeando (el pie hacia delante; el azul hay que voltearlo en horizontal porque ataca hacia la izquierda).
+- pelota.png (7×7), marcador.png (80×24, con bolitas rojas y azules para los goles).
+
+## truc/
+- dorso.png y frente.png (40×58): dorso de carta (azahar y naranjas) y carta en blanco para componer encima palo y número.
+- oros/copas/espadas/bastos.png (pequeños) y *_grande.png: los cuatro palos.
+- sota.png, caballo.png, rey.png: figuras para la sota, el caballo y el rey (encima de frente.png).
+- tapete.png (repetible) y mazo.png (el montón de cartas).
+
+## kart/ (la carrera de flotadores en la carpa)
+- recta.png y meta.png (64×103, vertical, repetibles), curva.png (100×97, curva de 90°; girar 90/180/270 para las otras).
+- rojo/azul/verde/amarillo.png (48×~54): flotadores con alguien dentro, vistos desde arriba.
+- platano.png, vaso.png (cubata por el suelo), confeti.png, caja.png (caja de objeto), mesa.png y altavoces.png (obstáculos/decoración).
+
+## maraton/
+- fondo_lejano.png, publico.png, asfalto.png (640 de ancho, repetibles en horizontal): capas para el scroll con parallax (lejos, medio, suelo).
+- huella_izq.png / huella_der.png (brillantes), vaso_agua.png, mesa_agua.png (avituallamiento), arco_meta.png.
+
+## paella/
+- vacia.png, dorando.png, hecha.png, quemada.png (96×~71): la paella en el fuego en cada fase. socarrat.png (premio).
+- Ingredientes (32×~30): arroz, pollo, conejo, judias, garrofo, tomate, azafran, romero, agua, aceite, sal; más cuchara y lena.
+
+## rondas/ (rondas y bus fallero)
+- barra.png (112×94): la barra del bar.
+- cubata, cerveza, chupito, vino, horchata, vaso_vacio, vaso_plastico, vasos_pila.
+- bus_lado.png (160×79) y bus_detras.png: el bus fallero. parada.png.
