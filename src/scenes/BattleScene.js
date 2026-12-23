@@ -8,7 +8,7 @@ import { emit } from '../systems/events.js';
 import {
   createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, moveEff, fmt, bagBattleItems,
 } from '../systems/battle.js';
-import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
 import { hiRes } from '../systems/minigfx.js';
 import { newArtFoot, EFECTOS } from './BootScene.js';
@@ -78,19 +78,20 @@ export default class BattleScene extends Phaser.Scene {
     this.hpGfx = this.add.graphics();
     parts.push(this.teamDots, this.hpGfx);
     // la pista (140 de alto) va centrada en el hueco que deja la caja de abajo
-    this.add.container(0, Math.max(0, Math.floor((H - 52 - 140) / 2)), parts);
+    this.add.container(0, Math.max(0, Math.floor((H - 56 - 140) / 2)), parts);
 
     // caja de mensajes y menús
-    addBox(this, 4, H - 52, W - 8, 48);
-    this.tw = new TypeWriter(this, 14, H - 41, W - 28, 3, 78);
-    this.arrow = addText(this, W - 20, H - 16, '▼', COLORS.acc).setVisible(false);
+    addBox(this, 4, H - 56, W - 8, 52);
+    this.tw = new TypeWriter(this, 14, H - 47, W - 36, 3, 78);
+    this.arrow = addText(this, W - 20, H - 20, '▼', COLORS.acc).setVisible(false);
     // opciones del menú en 2×2: ATACAR EQUIPO / RESPIRAR OBJETO
     this.rootItems = [0, 1, 2, 3];
-    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, H - 43 + Math.floor(i / 2) * 12, ''));
+    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, H - 48 + Math.floor(i / 2) * 13, ''));
     // los ataques de duelo tienen nombres largos: van en lista, uno por línea
-    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 46 + i * 10, ''));
+    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 50 + i * 10, ''));
     this.effMarks = this.add.graphics().setDepth(this.moveTexts[0].depth + 1); // ▲ = ▼ de lo ya visto
-    this.menuDesc = addText(this, 14, H - 16, '', COLORS.soft);
+    this.menuDesc = addText(this, 14, H - 18, '', COLORS.soft);
+    this.menuPager = new LinePager(this.menuDesc, 36);
 
     // panel del equipo
     this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -180,7 +181,7 @@ export default class BattleScene extends Phaser.Scene {
       d = m === 'forced' ? TB.forcedDesc : this.teamSel === this.b.active ? TB.inPlay : TB.switchDesc;
       if (t.hp <= 0 || this.b.out.has(this.teamSel)) d = fmt(TB.atHome, { name: charName(t.id) });
     }
-    this.menuDesc.setText(d.length > 36 ? `${d.slice(0, 35)}…` : d);
+    this.menuPager.set(d); // si no cabe en la línea, va pasando por trozos
     this.drawTeamPanel();
   }
 
@@ -319,6 +320,7 @@ export default class BattleScene extends Phaser.Scene {
   // ---------- bucle ----------
 
   update(time, delta) {
+    this.menuPager.update(time);
     // barras animadas
     let changed = false;
     for (const k of ['foe', 'me']) {
