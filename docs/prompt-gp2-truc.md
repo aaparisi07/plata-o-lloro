@@ -19,7 +19,11 @@ Tarea en la rama main (git pull antes), para cuando acabes la revisión del amig
    d. ALVARITO Y GREGOR: 70 % de probabilidad de tener que entrar en boxes en la primera vuelta a cambiar el embrague (parada obligatoria en el pit lane). Si juegas con ellos, te avisa y tienes que entrar tú. La grúa de Mapfre solo les puede salir si no han pasado por boxes, para que no les toquen las dos cosas en la misma carrera.
    e. ALEX: una vez por carrera le llaman del curro ("Perdona, que es Croacia") y se para 2 s.
    f. JUAN: una vez por carrera, en una curva, "¿Era por aquí?", y se abre de más.
-8. EQUILIBRIO: repite la sim (torpe / normal / bueno) con todo lo nuevo. Objetivo con el normal: podio más o menos la mitad de las veces. Pásame los números y cuánto dura ahora una carrera.
+8. PAUSA Y SALIR: B abre la pausa (Seguir / Reiniciar / Salir, con confirmación) en el calentamiento, la clasificación y la carrera. Si ya lo hiciste en el prompt urgente, comprueba que funciona aquí.
+9. TU COCHE SE VE: una flecha o tu nombre encima de tu coche, y tu punto en el minimapa más grande y de otro color.
+10. ATASCOS: si llevas más de 6 s fuera de pista o sin avanzar por el circuito, el comisario te deja en la pista, un poco más adelante del sitio donde te saliste. Así la clasificación nunca se queda atascada minutos.
+11. NIVELES DE DIFICULTAD: antes de la carrera, eliges FÁCIL / NORMAL / DIFÍCIL (con ia.nivel en carrera.json). Fácil: rivales más lentos, que fallan más en las curvas, y eventos aleatorios que te ayudan algo más. Difícil: rivales a tope, que casi no fallan. Se guarda la última elección.
+12. EQUILIBRIO: repite la sim (torpe / normal / bueno) con todo lo nuevo. Objetivos con el jugador normal: podio en FÁCIL el 75 % de las veces, en NORMAL el 50 % y en DIFÍCIL el 25 %. Pásame los números y cuánto dura ahora una carrera.
 
 Pruébalo en el iPhone 13 simulado, actualiza docs/karts.md y docs/minijuegos.md y pásame capturas en el móvil del piedra, papel o tijera, el balonazo de Ra, la parada en boxes y el "Ñah, yo paso" de Félix.
 ```

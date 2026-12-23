@@ -157,12 +157,13 @@ Ahí faltan "cómo acabó" y uno de los otros datos. Si Juan pregunta "¿Y cómo
   - `boton_ninguno` = en ninguno.
 - **3 preguntas**; aciertas 2 y te sigue. Si el sabor está en los dos súper, vale cualquiera de los dos botones.
 - La lista va en `rajarse.json > monster` con la **fecha de revisión**, para poder actualizarla sin tocar código. Cada sabor tiene `nombre`, `lata` (color), `mercadona` y `consum` (true/false).
-- **Lista provisional (23/12/2026, POR CONFIRMAR en tienda):**
-  - **En los dos:** Green (la clásica), Ultra blanca y Mango Loco.
-  - **Mercadona:** Ultra Vice Guava.
-  - **En ninguno** (existen, pero no están en estos dos súper): Ultra Paradise, Rehab Té y Limón, Juice Bad Apple y Ultra Strawberry.
-  - **Pendiente de mirar:** Ultra Fantasy Ruby Red, Ultra Golden Pineapple, Ultra Watermelon, Juiced Monarch, Rehab Wild Berry, Lando Norris (Zero), Absolutely Zero y Ripper.
-- Antes de cerrar la lista, hay que mirar las neveras de un Mercadona y un Consum de Valencia, con una foto vale.
+- **Lista (revisada en las tiendas online el 23/12/2026):**
+  - **En los dos:** Green (la clásica, negra y verde), Ultra (la blanca, sin azúcar; en Consum sale como "Light Ultra") y Mango Loco.
+  - **Solo Mercadona:** Ultra Vice Guava.
+  - **Solo Consum:** ninguno encontrado en la tienda online.
+  - **En ninguno** (existen en España, pero no en estos dos súper): Ultra Paradise, Pipeline Punch, Rehab Té y Limón, Juiced Bad Apple, Ultra Strawberry, Ultra Fantasy Ruby Red, Juiced Monarch y Ultra Watermelon.
+- Como casi todo está en los dos o en ninguno, de las 3 preguntas: 1 de "en los dos" (vale cualquiera de los dos súper), 1 de "en ninguno" y 1 al azar entre la Vice Guava (solo Mercadona) y otra de "en ninguno". Si algún día aparece uno solo en Consum, se añade al JSON.
+- Al acertar la Vice Guava, Alvarito: "Esa solo en el Mercadona, ¿eh? Que lo sé yo".
 
 ## 8. Joseja: que no llore el bebé
 - Fondo `bebe/fondo` con el bebé delante de la cuna. El bebé pide cosas con las burbujas `pide_*` (biberón, chupete, sonajero, pañal). Abajo hay 6 botones con los objetos: biberón, chupete, sonajero, pañal, osito y mantita.
