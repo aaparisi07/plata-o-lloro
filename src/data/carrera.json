@@ -1,5 +1,7 @@
 {
   "_info": "Gran Premi de Marxalenes (docs/karts.md). Los puntos van en px de circuito.png; todo lo demás, en unidades del juego (px × pista.escala; la pantalla mide 320). centro, ideal y ancho_px los escribe assets_src/minis/carrera/superficies.py.",
+  "_tuColor": "tu flecha y tu punto del minimapa: que no se parezca al de ningún coche",
+  "tuColor": "ff2fb0",
   "vueltas": 2,
   "rivales": 5,
   "pista": {
@@ -75,7 +77,7 @@
     "goma": 0.12,
     "gomaDist": 600
   },
-  "sesion": { "luzMs": 750, "apagaMs": [500, 1700], "penalizacion": 3, "rescateS": 2.0, "suerte": [0.98, 1.05], "podioS": 2.2, "javiProb": 0.35, "saltarS": 1.2 },
+  "sesion": { "luzMs": 750, "apagaMs": [500, 1700], "penalizacion": 3, "rescateS": 2.0, "fueraS": 6, "adelanto": 90, "suerte": [0.98, 1.05], "podioS": 2.2, "javiProb": 0.35, "saltarS": 1.2 },
   "manias": {
     "joseja": { "masa": 4, "frenaCada": [24, 44], "frenaS": 0.8 },
     "felix": { "fuera": 0.93, "despierta": 0.88 },
@@ -207,6 +209,7 @@
   },
   "textos": {
     "titulo": "GRAN PREMI DE MARXALENES",
+    "tu": "TÚ",
     "eligeCoche": "¿Quién conduce?",
     "javiNo": "Javi no ha contestado.",
     "calentamiento": "CALENTAMIENTO",

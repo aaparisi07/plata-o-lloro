@@ -76,6 +76,10 @@ export default class CarreraScene extends Phaser.Scene {
       const tag = c.player || c.M.oculto ? null : this.add.image(0, 0, tinyText(this, charName(c.id))).setDepth(12);
       this.sprites[c.id] = { im, sombra, luz, tag };
     });
+    // cuál eres: una flecha y «TÚ» encima de tu coche, del mismo color que tu punto en el minimapa
+    this.cTu = parseInt(D.tuColor, 16);
+    this.tuF = this.add.graphics().setDepth(13).fillStyle(0x14101e).fillTriangle(-11, -14, 11, -14, 0, 3).fillStyle(0xffffff).fillTriangle(-9, -13, 9, -13, 0, 1).fillStyle(this.cTu).fillTriangle(-6.5, -11.8, 6.5, -11.8, 0, -2);
+    this.tuT = this.add.image(0, 0, tinyText(this, this.T.tu, 0xffffff)).setScale(1.5).setDepth(13);
     this.grua = pic(this, 0, 0, G('grua_arriba'), D.pista.sprite).setDepth(11).setVisible(false);
     this.guia = this.add.graphics().setDepth(5);
     this.balon = pic(this, 0, 0, 'futbolin/pelota').setDepth(14).setVisible(false);
@@ -183,7 +187,7 @@ export default class CarreraScene extends Phaser.Scene {
     this.gloT.setVisible(!!ve);
     if (!ve) return;
     const w = this.gloT.width + 12, h = this.gloT.height + 10;
-    const x = Phaser.Math.Clamp(c.x - w / 2, cam.scrollX + 4, cam.scrollX + W - w - 4), y = Math.max(cam.scrollY + 4, c.y - 36 - h);
+    const x = Phaser.Math.Clamp(c.x - w / 2, cam.scrollX + 4, cam.scrollX + W - w - 4), y = Math.max(cam.scrollY + 4, c.y - (c.player ? 68 : 36) - h);
     G2.fillStyle(0x14101e).fillRect(x - 2, y - 2, w + 4, h + 4).fillTriangle(c.x - 7, y + h, c.x + 7, y + h, c.x, y + h + 11)
       .fillStyle(0xf4ead5).fillRect(x, y, w, h).fillTriangle(c.x - 4, y + h - 1, c.x + 4, y + h - 1, c.x, y + h + 7);
     this.gloT.setPosition(x + 6, y + 6);
@@ -463,6 +467,9 @@ export default class CarreraScene extends Phaser.Scene {
           .setFillStyle(c.sup === C.GRAVA ? 0xe8bd7c : c.sup === C.HIERBA ? 0x6f9a22 : 0xc8c8d0).setData('t', 0.5).setVisible(true).setScale(1);
       }
     });
+    const bote = Math.abs(Math.sin(now / 220)) * 4;
+    this.tuF.setPosition(p.x, p.y - 27 - bote);
+    this.tuT.setPosition(p.x, p.y - 47 - bote);
     this.polvo.forEach((q) => { if (!q.visible) return; const t = q.getData('t') - dt; q.setData('t', t).setAlpha(Math.max(0, t * 1.5)).setScale(1.8 - t * 1.6); if (t <= 0) q.setVisible(false); });
     const g = R.grua;
     this.grua.setVisible(!!g && g.x !== undefined);
@@ -510,7 +517,8 @@ export default class CarreraScene extends Phaser.Scene {
     // minimapa
     const g = this.miniG.clear();
     R.vivos.forEach((c) => { if (c.player || this.oculto(c.id)) return; g.fillStyle(0x14101e).fillCircle(M.x + c.x * M.k, M.y + c.y * M.k, 3).fillStyle(parseInt(D.coches[c.id].color, 16)).fillCircle(M.x + c.x * M.k, M.y + c.y * M.k, 2.2); });
-    g.fillStyle(0x14101e).fillCircle(M.x + p.x * M.k, M.y + p.y * M.k, 4).fillStyle(0xffcf3f).fillCircle(M.x + p.x * M.k, M.y + p.y * M.k, 3);
+    const px = M.x + p.x * M.k, py = M.y + p.y * M.k;
+    g.fillStyle(0x14101e).fillCircle(px, py, 6.5).fillStyle(0xffffff).fillCircle(px, py, 5.5).fillStyle(this.cTu).fillCircle(px, py, 4);
     // tabla de puestos
     const carrera = R.fase === 'carrera';
     const orden = C.ranking(R).filter((c) => !this.oculto(c.id));
@@ -522,7 +530,7 @@ export default class CarreraScene extends Phaser.Scene {
       if (t.text !== s) t.setText(s);
       if (c) {
         t.setColor(c.player ? COLORS.acc : COLORS.ink);
-        f.fillStyle(c.player ? 0xffcf3f : parseInt(D.coches[c.id].color, 16)).fillRect(89, 6 + i * 10, 4, 7);
+        f.fillStyle(c.player ? this.cTu : parseInt(D.coches[c.id].color, 16)).fillRect(89, 6 + i * 10, 4, 7);
       }
     });
     // vuelta, tiempo, mejor y diferencia
