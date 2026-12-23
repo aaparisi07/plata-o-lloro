@@ -49,6 +49,7 @@ import AvWorldScene from './scenes/aventura/AvWorldScene.js';
 import AvBattleScene from './scenes/aventura/AvBattleScene.js';
 import AvDexScene from './scenes/aventura/AvDexScene.js';
 import AvPenaltisScene from './scenes/aventura/AvPenaltisScene.js';
+import AvMochilaScene from './scenes/aventura/AvMochilaScene.js';
 import { AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvInicialScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene } from './scenes/aventura/AvMenus.js';
 import { AvTiposScene, AvGrupoScene, AvOpcionesScene } from './scenes/aventura/AvApps.js';
 import { setupChat } from './systems/chat.js';
@@ -95,7 +96,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene, AvTiposScene, AvGrupoScene, AvOpcionesScene, AvPenaltisScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene, AvTiposScene, AvGrupoScene, AvOpcionesScene, AvPenaltisScene, AvMochilaScene, DialogScene, EndScene],
   });
   initAvAudio(game);
   // las pulsaciones duran un fotograma
