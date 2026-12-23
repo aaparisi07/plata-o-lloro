@@ -2,6 +2,7 @@
 //   npm run sim:carrera -- [carreras]            un jugador torpe, uno normal y uno bueno contra 5 rivales al azar
 //   npm run sim:carrera -- 60 coches normal    lo mismo solo con el normal, y el puesto medio de cada coche
 //   npm run sim:carrera -- 60 salta normal     saltándose la clasificación (sale el 6º)
+//   con nivel=facil o nivel=dificil al final, con esa dificultad: sim:carrera -- 90 - normal nivel=dificil
 //   npm run sim:carrera -- atascos               clasificaciones de un manazas que se sale en todas: cuánto tarda la peor
 //   npm run sim:carrera -- vueltas               vuelta rápida de cada coche con la IA, y si se atasca en algún sitio
 import { readFileSync } from 'node:fs';
@@ -58,6 +59,8 @@ function mano(R, c, q, dt) {
   return m.desp > 0 ? { ...m.inp, brake: false } : m.inp;
 }
 const DT = 1 / 60, SALTA = process.argv.includes('salta');
+const NIVEL = (process.argv.find((x) => x.startsWith('nivel=')) || 'nivel=normal').slice(6);
+{ const x = process.argv.find((y) => y.startsWith('rivales=')); if (x) d.ia.nivel[NIVEL].rivales = x.slice(8).split(',').map(Number); } // para afinar
 // con el eléctrico, el normal y el bueno paran a cargar cuando toca
 function manoCis(R, q) {
   const c = R.player;
@@ -74,7 +77,7 @@ const mezcla = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0
 
 function carrera(tipo, yo) {
   const q = JUGADOR[tipo], otros = mezcla(ids.filter((k) => k !== yo)).slice(0, d.rivales);
-  const R = createSession(T, [yo, ...otros], { me: yo });
+  const R = createSession(T, [yo, ...otros], { me: yo, nivel: NIVEL });
   if (!SALTA) { startFase(R, 'clasificacion'); fase(R, q); }
   const mio = SALTA ? null : R.player.fin;
   const t = clasificar(R, mio);
@@ -128,7 +131,7 @@ if (arg === 'vueltas') {
   for (const tipo of process.argv[4] ? [process.argv[4]] : ['torpe', 'normal', 'bueno']) {
     const r = Array.from({ length: N }, (_, i) => carrera(tipo, ids[i % ids.length]));
     const top = r.filter((x) => x.llega <= 3).length / N, gana = r.filter((x) => x.llega === 1).length / N;
-    console.log(`${tipo.padEnd(7)} podio ${Math.round(top * 100)} %  gana ${Math.round(gana * 100)} %  puesto medio ${media(r.map((x) => x.llega)).toFixed(1)}  sale ${media(r.map((x) => x.sale)).toFixed(1)}  mejor vuelta ${media(r.map((x) => x.mejor)).toFixed(1)} s  carrera ${media(r.map((x) => x.t)).toFixed(0)} s  rescates ${media(r.map((x) => x.res)).toFixed(2)} (rivales ${media(r.map((x) => x.resIA)).toFixed(2)})  choques ${media(r.map((x) => x.ev.choque || 0)).toFixed(0)}`);
+    console.log(`${NIVEL.padEnd(8)}${tipo.padEnd(7)} podio ${Math.round(top * 100)} %  gana ${Math.round(gana * 100)} %  puesto medio ${media(r.map((x) => x.llega)).toFixed(1)}  sale ${media(r.map((x) => x.sale)).toFixed(1)}  mejor vuelta ${media(r.map((x) => x.mejor)).toFixed(1)} s  carrera ${media(r.map((x) => x.t)).toFixed(0)} s  rescates ${media(r.map((x) => x.res)).toFixed(2)} (rivales ${media(r.map((x) => x.resIA)).toFixed(2)})  choques ${media(r.map((x) => x.ev.choque || 0)).toFixed(0)}`);
     if (process.argv[3]) { const ks = [...new Set(r.flatMap((x) => Object.keys(x.ev)))].filter((k) => !['choque', 'frase', 'luz', 'ya', 'linea', 'vuelta'].includes(k)); console.log('   por carrera:', ks.map((k) => `${k} ${media(r.map((x) => x.ev[k] || 0)).toFixed(2)}`).join('  ')); }
     if (process.argv[3] === 'coches') for (const id of ids) { const m = r.filter((_, i) => ids[i % ids.length] === id); console.log('   tú con', id.padEnd(9), 'puesto', media(m.map((x) => x.llega)).toFixed(1), ' de rival', media(r.filter((x, i) => ids[i % ids.length] !== id && x.orden.includes(id)).map((x) => x.orden.indexOf(id) + 1)).toFixed(1)); }
   }

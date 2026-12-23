@@ -65,16 +65,20 @@ Se anuncian arriba y con un globo sobre el coche. Números en `carrera.json > su
 - **Ayudas para el dedo (solo tu coche):** al soltar la cruceta se endereza con la carretera, y girando no se cruza de más (`fisica.ayuda` y `fisica.cruzado`).
 - **Calentamiento:** se salta con B en la tarjeta o, ya en marcha, manteniendo B con el coche parado (B es también el freno).
 
+### Antes de correr
+`src/scenes/PilotoScene.js`: se elige piloto viendo su ficha (coche, velocidad, aceleración, agarre y la manía en una línea, `coches.*.mania`) y después la dificultad. Lo último que elegiste sale ya marcado. El récord (mejor vuelta y mejor puesto) se guarda al llegar al podio y es el mismo para las tres dificultades.
+
 ### Dificultad
-`npm run sim:carrera -- 45` juega con un jugador simulado que usa los mismos botones, contra 5 rivales al azar y con todos los coches por turnos:
+Los números de cada nivel están en `ia.nivel`: lo rápido que van los rivales (`rivales`), cuánto fallan (`error`, `errorVel`, `errorPx`) y, en FÁCIL, la probabilidad de librarte de lo malo que te toca (`ayuda`).
 
-| Jugador | Podio | Gana | Puesto medio | Mejor vuelta |
-|---|---|---|---|---|
-| Torpe (90 carreras) | 1 % | 0 % | 5,6 | 1:22.4 |
-| Normal (288 carreras) | 49 % | 12 % | 3,5 | 1:15.7 |
-| Normal, sin clasificación (144) | 44 % | 8 % | 3,7 | 1:16.2 |
-| Bueno (90 carreras) | 88 % | 46 % | 2,0 | 1:10.8 |
+`npm run sim:carrera -- 90 - normal nivel=facil` juega con un jugador simulado que usa los mismos botones, contra 5 rivales al azar y con todos los coches por turnos. Podio (y victoria):
 
-Una carrera dura unos 2:40 (con 3 vueltas eran 4:13). Por carrera, de media: 1,3 balonazos, 0,9 cambios de embrague, 0,7 llamadas a Alex, 0,65 despistes de Juan, 0,6 piques y 0,2 «Ñah, yo paso».
+| Jugador | FÁCIL | NORMAL | DIFÍCIL |
+|---|---|---|---|
+| Torpe (90 carreras por casilla) | 10 % (1 %) | 2 % (0 %) | 0 % (0 %) |
+| Normal (162 en FÁCIL, 324 en las otras) | 77 % (36 %) | 52 % (17 %) | 23 % (4 %) |
+| Bueno (90 por casilla) | 96 % (72 %) | 90 % (47 %) | 64 % (21 %) |
 
-Para hacerlo más fácil o más difícil: `ia.nivel` (lo rápido que van los rivales: bajar los dos números lo hace más fácil) e `ia.goma` (cuánto afloja el que va muy por delante de ti).
+Una carrera dura unos 2:40 (de 2:26 a 2:56 según lo bien que se conduzca). Por carrera, de media: 1,3 balonazos, 0,9 cambios de embrague, 0,7 llamadas a Alex, 0,65 despistes de Juan, 0,6 piques y 0,2 «Ñah, yo paso».
+
+Para hacerlo más fácil o más difícil: `ia.nivel.*.rivales` (bajar los dos números lo hace más fácil) e `ia.goma` (cuánto afloja el que va muy por delante de ti).

@@ -147,6 +147,10 @@ const P = {
     await ir('Pick', { title: 'Segundo rival', exclude: ['alex'], extra: ['marz'] }); await mirar('Elegir uno');
     await ir('Pick', { title: '¿Quién más juega?', exclude: ['alex'], multi: { min: 2, max: 9 } });
     await tecla('Enter'); await mirar('Elegir varios');
+    // Gran Premi: la ficha de cada piloto y la dificultad
+    await ir('Piloto', { extra: ['marz'] });
+    for (let i = 0; i < 11; i++) { await dentro((k) => { const s = window.esc('Piloto'); s.sel = k; s.refresh(); }, i); await mirar(`Elegir piloto ${i + 1}`); }
+    await tecla('Enter'); await mirar('Elegir dificultad');
   },
   async Mapa() {
     for (const [zone, x, y] of [['bares', 28, 14], ['bares', 17, 11], ['bares', 40, 10], ['chalet', 10, 18], ['falla', 10, 16], ['falla', 18, 18], ['cedro', 30, 18]]) {
