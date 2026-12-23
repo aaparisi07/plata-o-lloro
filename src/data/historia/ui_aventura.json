@@ -1866,7 +1866,7 @@
     },
     "orxata": {
       "nombre": "Orxata",
-      "texto": "Orxata de Alboraya. Llena los PP de todos los ataques de un bicho."
+      "texto": "Orxata de Alboraya. Llena los PP de un bicho. Fuera del combate."
     }
   },
   "menu": {
@@ -3523,6 +3523,12 @@
         {
           "cara": "chulo"
         }
+      ]
+    ],
+    "orxata": [
+      [
+        "RECEPCIONISTA",
+        "Toma, dos Orxatas de regalo. Llenan los PP de un bicho entre combate y combate."
       ]
     ]
   },

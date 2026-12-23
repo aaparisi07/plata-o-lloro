@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import {
   initBichos, crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
-  probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio, inicio, multPlata,
+  probCaptura, aprender, puedeEvolucionar, evolucionar, plataPremio, inicio, multPlata, recargarPP,
 } from '../src/systems/bichos.js';
 import { readMap } from '../src/systems/avmapa.js';
 
@@ -40,9 +40,12 @@ const APOYO = ['panerola', 'granoteta'];
 const FACIL = args.facil === '1';
 // objetos=0: en la Liga no compra ni usa curas (para comparar)
 const OBJ = args.objetos !== '0';
+const ORXATA = OBJ && args.orxata !== '0'; // fase 11: la Orxata (2 de regalo en la recepción de la Liga y a la venta desde la 7ª medalla)
 const TUPPER = args.tupper !== '0'; // la iaia es inevitable: todo el mundo tiene el Tupper (tupper=0: lo desactiva)
 // fase=1: solo hasta Fredy 2; 2: hasta Félix; 3: hasta Ra y Fredy 4; 4 (por defecto): hasta Joseja. h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
 const FASE = Number(args.fase || 4);
+const HV11 = Number(args.hv11 || 30); // fase 11: pasos por la hierba de Breslavia y de Mallorca
+const GRUPO_NV = (args.grupoNv || '60-65').split('-').map(Number); // el equipo de campeón para el grupo entero
 const H2 = Number(args.h2 || 10);
 const H3 = Number(args.h3 || 10);
 const CUEVA = Number(args.cueva ?? 15);
@@ -133,6 +136,8 @@ function combate(p, rival, tipo, ia) {
         || (LISTO && APOYO.includes(b.f.el.m.id) && !p.equipo.some((m) => APOYO.includes(m.id))));
     if (quiere && (b.f.el.m.ps < maxPs(b.f.el.m) * 0.6 || probCaptura(b, 'taronja') > 0.5)) { accion = { tipo: 'bola', id: 'taronja' }; p.bag.taronja--; }
     else if (!p.sinCuras && yo.ps < maxPs(yo) * (p.enLiga ? 0.4 : 1 / 3) && curaMejor(p, yo)) { const id = curaMejor(p, yo); accion = { tipo: 'objeto', id, en: b.yo }; p.bag[id]--; }
+    // la Orxata (fase 11) solo se usa fuera del combate; orxcombate=1 simula que también valiera dentro
+    else if (!p.sinCuras && args.orxcombate === '1' && p.bag.orxata > 0 && sinPP(yo)) { accion = { tipo: 'objeto', id: 'orxata', en: b.yo }; p.bag.orxata--; }
     else if (quiere && b.f.el.m.ps < maxPs(b.f.el.m) * 0.6) { accion = { tipo: 'ataque', i: mejorAtaqueFlojo(b) }; }
     else accion = { tipo: 'ataque', i: mejorAtaque(b, !!p.enLiga) };
     const ev = turno(b, accion);
@@ -144,6 +149,8 @@ function combate(p, rival, tipo, ia) {
   if (b.fin === 'victoria' && tipo === 'entrenador') p.plata += (p.premio || 0) * multPlata(b);
   return b.fin;
 }
+// ¿le quedan pocos PP de ataques con potencia? (como un jugador que mira los PP: menos de 3 en total)
+function sinPP(m) { return m.ataques.filter((a) => ataque(a.id).potencia).reduce((t, a) => t + a.pp, 0) < 3; }
 // la cura que usa en combate: la más pequeña que le devuelve al menos la mitad de lo que le falta (o la más grande)
 function curaMejor(p, m) {
   const falta = maxPs(m) - m.ps;
@@ -273,6 +280,7 @@ function partida(inicial) {
   if (FASE >= 7) fase7(p);
   if (FASE >= 8) fase8(p);
   if (FASE >= 9) fase9(p);
+  if (FASE >= 9) grupoEntero(p);
   return p;
 }
 
@@ -374,6 +382,8 @@ for (const ini of R.inicio.iniciales.filter((i) => !args.ini || args.ini.split('
   if (FASE >= 7) fase7Linea(ps, gana, niv);
   if (FASE >= 8) fase8Linea(ps, gana, niv);
   if (FASE >= 9) fase9Linea(ps, gana, niv, avg);
+  if (FASE >= 5) faseViajesLinea(ps, gana, niv);
+  if (FASE >= 9) grupoLinea(ps, gana);
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
 
@@ -411,6 +421,7 @@ function fase4(p) {
   centro(p); tienda(p); // Torrent
   for (const id of ['padre_torre', 'madre_torre']) entrenadorHasta(p, id);
   lider(p, 'joseja', 'nivelesJoseja');
+  if (FASE >= 5) viajeBreslavia(p);
 }
 function fase4Linea(ps, gana, niv) {
   console.log(`           FASE 4 · contra Joseja: ${gana('joseja').padStart(4)} | inicial al llegar: ${niv('nivelesJoseja')}`);
@@ -438,11 +449,66 @@ function fase5(p) {
   for (const id of ['pescador_gregor', 'pescador_bota', 'pescadora_gregor']) entrenadorHasta(p, id);
   pasos(p, 'gimnasio_gregor', 'pesca', 1);
   lider(p, 'gregor', 'nivelesGregor');
+  if (FASE >= 6) viajeBaleares(p);
 }
 function fase5Linea(ps, gana, niv) {
   console.log(`           FASE 5 · contra Javi (Albufera): ${gana('javi_albufera').padStart(4)} | inicial al llegar: ${niv('nivelesJavi')}`);
   console.log(`                    contra Gregor: ${gana('gregor').padStart(4)} | inicial al llegar: ${niv('nivelesGregor')}`);
   console.log(`           Fredy 5 ${gana('fredy5')} (nivel ${(ps.reduce((s, p) => s + p.nivelesFredy5, 0) / ps.length).toFixed(1)}) | ruta 7 ${['labrador_r7', 'pescador_r7b', 'pescadora_r7', 'recluta_r7a', 'recluta_r7b'].map(gana).join('/')}, gimnasio Gregor ${['pescador_gregor', 'pescador_bota', 'pescadora_gregor'].map(gana).join('/')}`);
+}
+
+// Fase 11 (docs/aventura-fase11.md): los viajes y el grupo entero. Se juegan en una copia de la partida (son
+// opcionales: así no cambian las cifras de lo que viene después). Regla de siempre: se llega curado (el centro de
+// allí), con lo que lleva en la mochila, y cuenta ganar a la primera.
+// Breslavia (con 5 medallas): pasos por el parque y la guía (sus 12 enanitos no tienen combates).
+function viajeBreslavia(p0) {
+  const p = structuredClone(p0);
+  centro(p); tienda(p);
+  pasos(p, 'breslavia', 'hierba', HV11);
+  centro(p);
+  p0.nivelesGuia = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p0.gana.guia_breslavia = entrenador(p, 'guia_breslavia');
+}
+// Baleares (con 6 medallas): pasos por Mallorca, la tarde en el Pingüino (Ra y Cis seguidos, sin curar) y L'Oblit
+// (en Ibiza no hay centro: llega como haya salido del Pingüino, con la mochila).
+function viajeBaleares(p0) {
+  const p = structuredClone(p0);
+  centro(p); tienda(p);
+  pasos(p, 'palma', 'hierba', HV11);
+  centro(p);
+  p0.nivelesNoche = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p0.gana.ra_pinguino = entrenador(p, 'ra_pinguino');
+  p0.gana.cis_pinguino = p0.gana.ra_pinguino && (botiquin(p), entrenador(p, 'cis_pinguino'));
+  p0.gana.pinguino = p0.gana.cis_pinguino;
+  if (!p0.gana.pinguino) { centro(p); entrenadorHasta(p, 'ra_pinguino'); entrenadorHasta(p, 'cis_pinguino'); }
+  botiquin(p);
+  p0.gana.dj_oblit = entrenador(p, 'dj_oblit');
+  // y el DJ llegando curado (si volviera a Palma a curarse antes)
+  centro(p); p0.gana.dj_curado = entrenador(p, 'dj_oblit');
+}
+// El grupo entero (post-juego): el equipo de campeón subido a nivel 60-65 (los mismos bichos), con una mochila
+// de jugador que se prepara (Bunyols, Cocas, Cremaets, Paellas y las Orxatas que le queden) y los 10 seguidos,
+// sin curar: entre combate y combate solo objetos (como en la Liga).
+function grupoEntero(p0) {
+  const p = structuredClone(p0);
+  p.equipo = p.equipo.map((m) => { const n = crearBicho(m.id, GRUPO_NV[0] + Math.floor(Math.random() * (GRUPO_NV[1] - GRUPO_NV[0] + 1))); return n; });
+  p.bag = { ...p.bag, bunyol: 20, coca_llanda: 10, cremaet: 8, paella: 2, orxata: Math.max(2, p.bag.orxata || 0) };
+  p.sinCuras = false; p.enLiga = true;
+  let ok = true;
+  for (const k of R.grupoEntero.orden) {
+    botiquinLiga(p);
+    if (!p.equipo.some(vivo) || !entrenador(p, `grupo_${k}`)) { ok = false; break; }
+    p0.gana[`grupo_${k}`] = true;
+  }
+  p0.gana.grupo = ok;
+  p0.nivelesGrupo = p.equipo.map((m) => m.nivel);
+}
+function faseViajesLinea(ps, gana, niv) {
+  console.log(`           VIAJES · Breslavia, la guía: ${gana('guia_breslavia').padStart(4)} | inicial al llegar: ${niv('nivelesGuia')}`);
+  if (FASE >= 6) console.log(`                    Baleares: Pingüino (Ra ${gana('ra_pinguino')} y Cis seguidos) ${gana('pinguino')} | DJ de L'Oblit ${gana('dj_oblit')} (curado ${gana('dj_curado')}) | inicial al llegar: ${niv('nivelesNoche')}`);
+}
+function grupoLinea(ps, gana) {
+  console.log(`           EL GRUPO ENTERO (nv ${GRUPO_NV.join('-')}): ${gana('grupo').padStart(4)} | llega a cada uno: ${R.grupoEntero.orden.map((k) => gana(`grupo_${k}`)).join('/')}`);
 }
 
 // Fase 6 (docs/aventura-fase6.md): Ruta 8 (el cauce) → Benimaclet → club de Villa (3 entrenadores) → Villa.
@@ -508,6 +574,9 @@ function tiendaLiga(p) {
   // (como mucho 20 Bunyols, 10 Cremaets y 10 Cocas, y se guarda 1000 de plata)
   const compra = (o, n) => { while ((p.bag[o] || 0) < n && p.plata >= pr(o) + 1000) { p.bag[o] = (p.bag[o] || 0) + 1; p.plata -= pr(o); } };
   compra('cremaet', 4); compra('bunyol', 10); compra('coca_llanda', 4);
+  // fase 11: la primera vez, 2 Orxatas de regalo; y se compra alguna más (cara) si sobra plata
+  if (ORXATA && !p.orxataLiga) { p.orxataLiga = true; p.bag.orxata = (p.bag.orxata || 0) + 2; }
+  if (ORXATA) compra('orxata', 2 + Number(args.orxcompra ?? 2)); // las 2 de regalo y 2 compradas (600 cada una)
   compra('cremaet', 10); compra('bunyol', 20); compra('coca_llanda', 10);
 }
 // entre sala y sala de la Liga: reanima a los debilitados (Paella, Cremaet) y cura a los que van por debajo del 85 %
@@ -515,10 +584,16 @@ function botiquinLiga(p) {
   if (!OBJ) return;
   for (const m of p.equipo) {
     if (!vivo(m)) for (const o of ['cremaet', 'paella']) if (p.bag[o] > 0 && !vivo(m)) { m.ps = Math.max(1, Math.floor(maxPs(m) * R.objetos[o].ps)); p.bag[o]--; }
+    // entre sala y sala: Orxata al que lleva los PP por los suelos (menos de la mitad de los de daño)
+    if (ORXATA && args.orxentre !== '0' && vivo(m) && p.bag.orxata > 0 && ppDano(m) < 0.4) { recargarPP(m); p.bag.orxata--; }
     for (const o of ['farto', 'kebab', 'bunyol', 'coca_llanda']) {
       while (vivo(m) && m.ps < maxPs(m) * 0.85 && p.bag[o] > 0) { m.ps = Math.min(maxPs(m), m.ps + R.objetos[o].ps); p.bag[o]--; }
     }
   }
+}
+function ppDano(m) {
+  const at = m.ataques.filter((a) => ataque(a.id).potencia);
+  return at.reduce((t, a) => t + a.pp, 0) / Math.max(1, at.reduce((t, a) => t + ataque(a.id).pp, 0));
 }
 function fase9(p) {
   centro(p); tienda(p); // Marxalenes (después del Micalet)

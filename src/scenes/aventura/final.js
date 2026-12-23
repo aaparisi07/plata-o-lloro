@@ -96,6 +96,8 @@ export const final = {
     if (flag('campeon') && REV[n.id] && (await this.revancha(REV[n.id]))) return true;
     if (n.accion === 'recepcionLiga') {
       await say(this, L().recepcion);
+      // la primera vez, dos Orxatas de regalo (recargan los PP de un bicho; fase 11)
+      if (!flag('orxataLiga')) { setFlag('orxataLiga'); addObjeto('orxata', 2); jingleObjeto(this); await say(this, L().orxata); guardar(); }
       this.quitarRetrato();
       await new Promise((res) => this.overlay('AvShop', {}, res));
       this.busy = false;

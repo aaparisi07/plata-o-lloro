@@ -2543,58 +2543,6 @@
       "ia": 0.2,
       "fondo": "liga_irene",
       "musica": "liga",
-      "equipo_por_inicial": {
-        "xufeta": [
-          [
-            "colom_de_placa",
-            40,
-            [
-              "arañazo",
-              "placaje",
-              "tornado",
-              "descanso_n"
-            ]
-          ],
-          [
-            "rajolas",
-            40,
-            [
-              "pedrada",
-              "bucle_arena",
-              "bofeton_lodo"
-            ]
-          ],
-          [
-            "sombrillot",
-            40,
-            [
-              "arañazo",
-              "placaje",
-              "tornado",
-              "descanso_n"
-            ]
-          ],
-          [
-            "clotxina",
-            40,
-            [
-              "pedrada",
-              "pistola_agua",
-              "placaje"
-            ]
-          ],
-          [
-            "penyal",
-            48,
-            [
-              "ataque_ala",
-              "pedrada",
-              "placaje",
-              "respiro"
-            ]
-          ]
-        ]
-      },
       "caras": {
         "reto": "chulo",
         "pierde": "triste",
@@ -2674,69 +2622,6 @@
       "ia": 0.2,
       "fondo": "liga_campeon",
       "musica": "liga",
-      "equipo_por_inicial": {
-        "xufeta": [
-          [
-            "os_bru",
-            39,
-            [
-              "golpe_karate",
-              "pedrada",
-              "placaje",
-              "corpulencia"
-            ]
-          ],
-          [
-            "hamacas",
-            39,
-            [
-              "confusion",
-              "placaje",
-              "descanso"
-            ]
-          ],
-          [
-            "traca",
-            40,
-            [
-              "eco_voz",
-              "chispazo",
-              "placaje",
-              "canto"
-            ]
-          ],
-          [
-            "orxatot",
-            40,
-            [
-              "hoja_afilada",
-              "pistola_agua",
-              "pedrada",
-              "somnifero"
-            ]
-          ],
-          [
-            "ninot_indultat",
-            41,
-            [
-              "placaje",
-              "sombra_vil",
-              "lenguetazo",
-              "gruñido"
-            ]
-          ],
-          [
-            "allipebre",
-            50,
-            [
-              "surf",
-              "confusion",
-              "placaje",
-              "humo"
-            ]
-          ]
-        ]
-      },
       "caras": {
         "reto": "chulo",
         "pierde": "triste",
@@ -3341,23 +3226,23 @@
       "vs": "entrenador",
       "equipo": [
         [
-          "sardinot",
-          36
+          "polpas",
+          24
         ],
         [
           "ratpenat_reial",
-          37
+          26
         ],
         [
           "pierogot",
-          38
+          27
         ],
         [
           "nan_de_bronze",
-          40
+          28
         ]
       ],
-      "ia": 0.5,
+      "ia": 0.3,
       "fondo": "breslavia",
       "plata": 3000
     },
@@ -3373,7 +3258,7 @@
       "equipo": [
         [
           "pilotari",
-          37,
+          31,
           [
             "demolicion",
             "golpe_karate",
@@ -3383,7 +3268,7 @@
         ],
         [
           "pilotas",
-          39,
+          33,
           [
             "demolicion",
             "golpe_karate",
@@ -3405,7 +3290,7 @@
       "equipo": [
         [
           "gatas",
-          37,
+          31,
           [
             "golpe_cuerpo",
             "gruñido",
@@ -3415,7 +3300,7 @@
         ],
         [
           "vacona",
-          39,
+          33,
           [
             "golpe_cuerpo",
             "bucle_arena",
@@ -3433,27 +3318,27 @@
       "vs": "entrenador",
       "fondo": "gym_villa",
       "plata": 3400,
-      "ia": 0.5,
+      "ia": 0.3,
       "equipo": [
         [
           "sombrillot",
-          38
+          27
         ],
         [
           "ensaimada",
-          39
+          28
         ],
         [
           "sobrassada",
-          39
+          28
         ],
         [
           "altaveuas",
-          40
+          29
         ],
         [
           "medusot",
-          42
+          31
         ]
       ]
     },
@@ -3465,11 +3350,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "hamacas",
-          65,
+          59,
           [
             "psiquico",
             "comesuenos",
@@ -3487,11 +3372,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "gatas",
-          65,
+          59,
           [
             "hiper_rayo",
             "golpe_cuerpo",
@@ -3509,11 +3394,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "taronger",
-          66,
+          60,
           [
             "rayo_solar",
             "excavar",
@@ -3531,11 +3416,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "sardinot",
-          66,
+          60,
           [
             "hidrobomba",
             "surf",
@@ -3553,11 +3438,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "altaveuas",
-          67,
+          61,
           [
             "mascleta",
             "vozarron",
@@ -3575,11 +3460,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "pilotas",
-          67,
+          61,
           [
             "a_bocajarro",
             "demolicion",
@@ -3597,11 +3482,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "traca",
-          68,
+          62,
           [
             "traca_final",
             "mascleta",
@@ -3619,11 +3504,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "vacona",
-          68,
+          62,
           [
             "hiper_rayo",
             "excavar",
@@ -3641,11 +3526,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 2500,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "allipebre",
-          69,
+          63,
           [
             "hidrobomba",
             "lanzallamas",
@@ -3663,11 +3548,11 @@
       "vs": "entrenador",
       "fondo": "turia_noche",
       "plata": 10000,
-      "ia": 0.6,
+      "ia": 0.4,
       "equipo": [
         [
           "tirantas",
-          70,
+          64,
           [
             "a_bocajarro",
             "demolicion",

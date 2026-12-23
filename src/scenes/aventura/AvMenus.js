@@ -616,6 +616,8 @@ export class AvBagScene extends AvList {
       this.draw();
       return;
     }
+    // la Orxata solo fuera del combate (entre combate y combate: así se equilibra la Liga, fase 11)
+    if (O.tipo === 'pp' && this.d.modo === 'combate') { this.busy = true; await say1(this, U.mochila.soloFuera); this.busy = false; return; }
     // curas: en quién
     this.busy = true;
     const en = await new Promise((res) => { this.scene.launch('AvParty', { modo: 'usar', onClose: res }); this.scene.bringToTop('AvParty'); });
