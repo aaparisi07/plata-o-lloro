@@ -27,8 +27,9 @@ Dónde está cada cosa:
   - Con 12, la guía te reta. Al ganarle te da 2 Paellas (el objeto raro) y te cuenta dónde está el **Nan de Bronze** (nv 38, una vez, en el rincón norte del parque).
 - **La vuelta: el minijuego de la mochila.**
   - Una cuadrícula de 5×4 con 6 piezas (abrigo, botas, bufanda, cargador en L, pierogi y enano).
-  - La cruceta mueve, B gira y A coloca.
-  - La **bolsa de vacío** (arriba del todo, o tocando el botón) reduce una pieza a la mitad. Solo sale si Alvarito te la ha dado.
+  - La cruceta mueve y A coloca. Debajo hay dos botones, **GIRAR** y la **BOLSA**: se tocan, o se llega bajando desde la última fila (izquierda/derecha para cambiar, arriba para volver).
+  - La **bolsa de vacío** reduce una pieza a la mitad. Solo sale si Alvarito te la ha dado.
+  - **B es la pausa** (Seguir / Rendirse, con ¿seguro?), y el tiempo se para. Al acabar, la pantalla del final (¡CABE TODO! o NO CABE) ignora la A durante 1 s, como en la Noche (`avPausa.js`).
   - Tienes 50 segundos.
   - Si sale bien, "Medidas reglamentarias" y, la primera vez, 2 Chocolates. Si sale mal, pagas el exceso de equipaje y no pasa nada más.
 - **Llegada:** la azafata de Manises: "¿Qué tal? ¿Habéis disfrutado del frío?".
@@ -54,7 +55,9 @@ Dónde está cada cosa:
   - El talaiot en medio.
 - **El talaiot:**
   - Dos salas. Al empujar una piedra a un hoyo, el hoyo queda tapado y la piedra desaparece. Los hoyos abiertos no se pueden pisar.
-  - Si sales sin resolverlo, las piedras vuelven a su sitio (lo avisa un cartel). Una sala ya resuelta se queda resuelta.
+  - Si sales por una puerta sin resolverla, las piedras vuelven a su sitio (lo avisa un cartel). Si guardas y cargas a mitad, se quedan donde estaban. Una sala ya resuelta se queda resuelta.
+  - **B en una sala sin resolver es la pausa:** Seguir / **Reiniciar la sala** (con ¿seguro?: piedras a su sitio y tú en la entrada) / Abrir el móvil. Así una piedra atascada nunca te deja sin salida.
+  - Al tapar el último hoyo, la pantalla **¡SALA RESUELTA!**, que ignora la A el primer segundo.
   - Al fondo de la segunda sala: el **Sargantanot** (nv 40, una vez) y 3 Cocas de llanda.
   - **Resolvedor:** `python3 scripts/pruebas/talaiot.py`, una búsqueda en anchura de las dos salas. Ahora salen 14 y 27 pasos. La prueba del móvil sigue su camino.
 - **"La noche entera" en Ibiza**, con un reloj arriba (11:30 MAÑANA, 18:30 TARDE, 01:30 NOCHE, 07:15 AMANECER):
@@ -79,7 +82,8 @@ Dónde está cada cosa:
   - Fu (cameo_fu) en la puerta: "¿Lo de siempre?".
   - Los 9 están sentados a la mesa. Si les hablas, dicen su frase y te mandan a Fu.
 - **El reto:**
-  - 10 combates seguidos sin curar (los objetos sí valen, en el combate y en la mochila entre uno y otro).
+  - 10 combates sin curar (los objetos sí valen, en el combate y en la mochila entre uno y otro).
+  - Entre combate y combate vuelves a mandar tú: te dicen quién va después (Javi no se anuncia) y hablas con Fu para seguir ("¿Seguimos? Te toca con …"). Puedes guardar: al cargar en la terraza, la tanda sigue donde estaba. Si sales de la terraza, se corta.
   - Cada uno saca su bicho favorito, el as de su gimnasio: Félix Hamacàs, Joseja Gatàs, Juan Taronger, Gregor Sardinot, Villa Altaveuàs, Ra Pilotàs, Alvarito Traca, Cis Vacona (Normal, la más dura), Alex Allipebre y Javi Tirantàs.
   - Antes del último, un destello y el reloj "23:30": Javi llega sin avisar ("Hola. ¿Qué me he perdido? Ah, ¿que me toca?").
   - Si pierdes, se corta la tanda y se empieza otra vez hablando con Fu.
@@ -169,6 +173,8 @@ Lo que se sale un poco de la franja:
 - `scripts/pruebas/orxata.cjs`: el regalo, que no se repite, la venta desde la 7ª medalla, el uso desde la mochila y que en combate no vale.
 - `scripts/pruebas/alcance.py`: que todo se alcanza, que ningún NPC está encima de algo sólido y que nada está a menos de 2 casillas del borde, en los 11 mapas nuevos.
 - También: `textos_caben.cjs` y `sin_zoom.cjs`.
+- **Repaso (recorridos jugados, sin teletransportar):** `scripts/pruebas/jugar.cjs` anda, habla, pelea y guarda pulsando teclas. `recorrido_breslavia.cjs`, `recorrido_baleares.cjs` y `recorrido_grupo.cjs` juegan cada viaje y el grupo entero, guardan y cargan a mitad (Rynek, piso, talaiot, entre tramos y entre combates) y revisan cada mapa (NPCs que tapan, borde, felpudo y flecha).
+- `scripts/pruebas/textos_fase11.cjs`: todos los textos nuevos de la fase 11 por la caja de diálogo de verdad, en el iPhone 13 y a 360 px (`MOVIL=360` en `lib.cjs` para cualquier prueba).
 
 ## Decisiones y versiones sencillas
 - **Iconos de los objetos nuevos** (`objetos/items/fase11/`): son provisionales, copias con el color cambiado de iconos que ya había. Se sacan con `scripts/iconos_fase11.py`. Hay que cambiarlos por los definitivos.

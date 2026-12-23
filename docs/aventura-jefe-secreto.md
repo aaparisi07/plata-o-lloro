@@ -9,7 +9,7 @@ Después de la Liga, el último reto del post-juego es **el grupo entero**: los 
 
 **Dónde.** En Marxalenes, de noche (mapa de Marxalenes con el filtro de noche si lo hay): la **terraza del bar de Fu**, con la mesa larga, las sillas de plástico y las guirnaldas (piezas de Fallas: guirnalda, sillas_naranja). Fu (cameo_fu) en la puerta: "¿Lo de siempre?"
 
-**El reto.** Combates seguidos contra los 10, **sin curar entre medias** (los objetos sí se pueden usar). Cada uno saca **un solo bicho, su favorito**, a nivel 65-70 (o el que dé la sim con la regla de siempre; este es el combate más difícil del juego):
+**El reto.** Combates seguidos contra los 10 (entre uno y otro vuelves a mandar y hablas con Fu para seguir), **sin curar entre medias** (los objetos sí se pueden usar). Cada uno saca **un solo bicho, su favorito**, a nivel 65-70 (o el que dé la sim con la regla de siempre; este es el combate más difícil del juego):
 1. Félix (el as de su gimnasio): "Ñah, yo paso. Bueno, venga, uno rapidito."
 2. Joseja (el as de su gimnasio): "Una hora, ¿eh? Que el crío se despierta."
 3. Juan (el as de su gimnasio): "¿Esto es por turnos? ¿Quién va después? ¿Y si gano yo?"
