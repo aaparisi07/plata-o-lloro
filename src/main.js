@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import '@fontsource/press-start-2p/400.css';
 import './style.css';
 import { setupInput, input } from './systems/input.js';
+import { sinZoom } from './systems/sinZoom.js';
 import { state } from './systems/state.js';
 import { W, H, FONT, setHeight } from './systems/dialog.js';
 import BootScene from './scenes/BootScene.js';
@@ -80,6 +81,7 @@ async function start() {
 
   const parent = document.getElementById('game');
   fitGame(parent);
+  sinZoom();
   setupInput(parent);
   setupChat();
 
