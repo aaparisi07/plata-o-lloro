@@ -1180,6 +1180,180 @@ out["mapas"]["cullera"]={"nombre":"cullera","exterior":True,"fondo":"playa","bar
   "npcs":[{"id":"turistaGuiri","sprite":"ruta_turista","retrato":"clase_turista","x":9,"y":12,"dir":"down","habla":"turistaGuiri"}],
   "entrenadores":[{"id":"turista_cullera_a","x":14,"y":12,"dir":"down"},{"id":"turista_cullera_b","x":20,"y":17,"dir":"left"},{"id":"socorrista_cullera","x":22,"y":18,"dir":"left"}]}
 # <<< FASE 5
+# >>> FASE 6
+# =====================================================================================================
+# FASE 6 (docs/aventura-rutas.md, Ruta 8 y desvíos a Alboraya y Meliana; aventura-gimnasios.md §7)
+# Ruta 8 (el cauce del Turia: de El Saler a Marxalenes, con la subida a la Catedral, la Ciudad de las Artes con
+# Borja y los caminos a Benimaclet y Alboraya), Alboraya (horchatería), Benimaclet con el gimnasio de Villa
+# ("Pon el flow") y Meliana. Mismas normas que las fases 1 a 5.
+# =====================================================================================================
+out["leyenda"].update({
+  "G":{"t":"sext","f":2,"hierba":"hierba"},
+  "e":{"t":"sext","f":13},
+  "M":{"t":"sext","f":1},
+  "y":{"t":"interior","f":3,"sobre":"interiores/villa_suelo"},
+})
+out["leyenda"]["_info"]+=" Fase 6: 'G' césped alto del cauce y de la huerta (tabla 'hierba' del mapa), 'e' pista de running (roja), 'M' césped con flores, 'y' suelo del club de Villa."
+
+# ---------- EL SALER: la salida norte lleva ya a la Ruta 8 ----------
+sa=out["mapas"]["el_saler"]
+sa["puertas"]=[p for p in sa["puertas"] if p.get("a")!="ruta8"]+P2(16,0,"up","ruta8",52,13)
+for p in out["mapas"]["casa_saler"]["puertas"]: p.update({"ax":13})
+
+# ---------- MARXALENES: se abre la calle hacia el este (el cauce) ----------
+mx=out["mapas"]["marxalenes"]; f=[list(r) for r in mx["filas"]]
+f[14][31]='a'; f[15][31]='l'; f[16][31]='a'; mx["filas"]=filas(f)
+mx["puertas"]=[p for p in mx["puertas"] if p.get("a")!="ruta8"]+P2(31,14,"right","ruta8",0,6)
+
+# ---------- RUTA 8 60x14: el cauce del Turia ----------
+W,H=60,14
+g=lienzo(W,H); borde(g,{(0,6),(0,7),(W-1,6),(W-1,7),(20,0),(21,0),(42,0),(43,0),(54,0),(55,0),(52,H-1),(53,H-1)})
+rect(g,0,6,W-1,7,'e')                                   # la pista de running
+rect(g,20,0,21,5,'.'); rect(g,42,0,43,5,'.'); rect(g,54,0,55,5,'.'); rect(g,52,8,53,H-1,'.')
+rect(g,3,2,12,4,'G'); rect(g,26,2,36,4,'G'); rect(g,46,2,51,3,'G')
+rect(g,4,9,13,11,'G'); rect(g,32,9,45,11,'G')
+for (x,y) in [(16,2),(24,3),(40,2),(57,10),(29,11)]: g[y][x]='M'
+r8=filas(g)
+out["mapas"]["ruta8"]={"nombre":"ruta8","exterior":True,"fondo":"ruta","filas":r8,
+  "objetos":[
+    X("exterior/escalinata",20,1,solido=False,suelo=True,cols=3,dx=-8),
+    X("exterior/puente_turia",17,12,2), X("exterior/puente_piedra",47,12,1),
+    X("exterior/palmera",14,4,1), X("exterior/palmera",23,4,1,dx=4), X("exterior/palmera",38,4,1), X("exterior/palmera_alta",44,4,1,dx=4),
+    X("exterior/palmera",2,12,1), X("exterior/palmera_alta",27,12,1), X("exterior/palmera",55,11,1),
+    X("exterior/banco",16,9,1), X("exterior/banco",49,9,1), X("exterior/farola",24,9,1),
+    X("exterior/valla_metal",57,4,1), X("exterior/cartel",18,4,1,id="cartelCatedral"), X("exterior/cartel",8,9,1,id="cartelRuta8")],
+  "suelo":[suelo("r8_coca",12,11,"coca_llanda"),suelo("r8_cremaet1",36,3,"cremaet"),suelo("r8_cremaet2",57,11,"cremaet"),
+           suelo("r8_llimona1",2,9,"llimona"),suelo("r8_llimona2",30,11,"llimona")],
+  "puertas":P2(0,6,"left","marxalenes",31,14)+P2(52,H-1,"down","el_saler",16,0)+P2(42,0,"up","benimaclet",17,29)
+    +P2(54,0,"up","alboraya",14,23)
+    +P2(20,0,"up","catedral",0,0,medallas=8,cerrada_hasta="catedralCampana",proximament=True)
+    +P2(W-1,6,"right","ciudad_artes",0,0,medallas=8,cerrada_hasta="borjaPortero",proximament=True),
+  "carteles":[{"x":18,"y":4,"texto":"cartelCatedral"},{"x":19,"y":4,"texto":"cartelCatedral"},{"x":8,"y":9,"texto":"cartelRuta8"},{"x":9,"y":9,"texto":"cartelRuta8"}],
+  "npcs":[{"id":"borja","sprite":"cameo_borja","retrato":"cameo_borja","color":"#2b2b2b","x":56,"y":5,"dir":"down","habla":"borja","escala":1.5}],
+  "entrenadores":[{"id":"runner_r8a","x":8,"y":5,"dir":"down"},{"id":"runner_r8b","x":28,"y":8,"dir":"up"},
+                  {"id":"musico_r8a","x":24,"y":5,"dir":"down"},{"id":"musico_r8b","x":39,"y":5,"dir":"down"},
+                  {"id":"estudiante_r8","x":47,"y":8,"dir":"up"},{"id":"turista_r8","x":50,"y":5,"dir":"down"}],
+  "cruce":{"desde":[52,H-1],"hasta":[42,0]}}
+
+# ---------- ALBORAYA 30x24: la horchatería y los campos de chufa ----------
+W,H=30,24
+g=lienzo(W,H); borde(g,{(14,H-1),(15,H-1)})
+calle(g,9,1,W-2)
+rect(g,14,13,15,H-1,'s')
+rect(g,2,15,11,20,'G'); rect(g,18,15,27,20,'G')        # la chufa
+rect(g,2,14,11,14,'h'); rect(g,18,14,27,14,'h')
+for (x,y) in [(3,3),(26,4),(8,2)]: g[y][x]='M'
+alb6=filas(g)
+out["mapas"]["alboraya"]={"nombre":"alboraya","exterior":True,"fondo":"huerta","filas":alb6,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(4,3),(27,4)]],
+  "objetos":[
+    X("exterior/casa_blanca",12,8,4), X("exterior/alqueria",2,8,4,dx=8), X("exterior/casa_amarilla",21,8,4),
+    X("exterior/puesto_comida",18,8,2), X("exterior/naranjo",9,4,1), X("exterior/naranjo",26,7,1),
+    X("exterior/cartel",16,8,1,id="cartelHorchateria"),
+    X("exterior/cartel",16,14,1,id="cartelAlboraya")],
+  "puertas":[{"x":14,"y":9,"dir":"up","a":"horchateria","ax":5,"ay":7,"dirLlegada":"up"},
+             {"x":5,"y":9,"dir":"up","cerrada":True},{"x":23,"y":9,"dir":"up","cerrada":True}]
+    +P2(14,H-1,"down","ruta8",54,0),
+  "carteles":[{"x":16,"y":8,"texto":"cartelHorchateria"},{"x":16,"y":14,"texto":"cartelAlboraya"}],
+  "npcs":[{"id":"labradoraAlboraya","sprite":"ruta_labradora","retrato":"clase_labradora","x":12,"y":17,"dir":"left","habla":"labradoraAlboraya"},
+          {"id":"vecinoAlboraya","sprite":"ruta_llaurador","retrato":"clase_labrador","x":20,"y":12,"dir":"down","habla":"vecinoAlboraya"}]}
+ho=room(12,9,'S','r',(5,6),ventanas=(2,9))
+out["mapas"]["horchateria"]={"nombre":"horchateria","filas":ho,"musica":"centro",
+  "objetos":[O("mostrador_tienda",3,3,[3,3,7,3],atraves=True), O("expositor_horchata",8,2,[8,2,9,2]), O("dispensador_horchata",1,3,[1,3,2,3]),
+             O("mesa_comedor",2,6,[2,6,3,6]), O("mesa_comedor",8,6,[8,6,9,6]), O("silla",4,6,[4,6,4,6]), O("silla",10,6,[10,6,10,6]),
+             O("planta",10,3,[10,3,10,3]), O("cuadro_falla",4,1)],
+  "puertas":[{"x":5,"y":8,"dir":"down","a":"alboraya","ax":14,"ay":9,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"alboraya","ax":14,"ay":9,"dirLlegada":"down"}],
+  "npcs":[{"id":"horchatera","sprite":"ruta_madre","retrato":"madre","color":"#e8d9a8","x":5,"y":2,"dir":"down","accion":"horchatera"},
+          {"id":"clienteHorchata","sprite":"ruta_iaia","retrato":"clase_abuela","x":2,"y":5,"dir":"down","habla":"clienteHorchata"}],
+  "inicio":[5,7,"up"]}
+
+# ---------- BENIMACLET 36x30: la plaza, la iglesia y el club de Villa ----------
+W,H=36,30
+g=lienzo(W,H); borde(g,{(17,0),(18,0),(17,H-1),(18,H-1)})
+calle(g,9,1,W-2)
+rect(g,17,0,18,8,'s'); rect(g,17,13,18,H-1,'s')
+rect(g,1,19,W-2,19,'s')
+rect(g,8,21,27,26,'R')                                  # la plaza
+for (x,y) in [(3,23),(31,24),(4,27),(30,27)]: g[y][x]='*'
+ben=filas(g)
+out["mapas"]["benimaclet"]={"nombre":"benimaclet","exterior":True,"fondo":"ciudad","filas":ben,
+  "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(4,23),(32,24)]],
+  "objetos":[
+    X("edificios/historia/centro_curacion",2,8,5), X("exterior/iglesia_benimaclet",10,8,5), X("edificios/historia/gimnasio_villa",23,8,6),
+    X("edificios/estanco",2,18,4), X("exterior/casa_ladrillo",11,18,4), X("exterior/casa_azul",21,18,4), X("exterior/casa_amarilla",27,18,4),
+    X("exterior/naranjo",8,24,1), X("exterior/naranjo",26,24,1), X("exterior/banco",12,21,1), X("exterior/banco",22,21,1),
+    X("objetos/farola",10,12), X("objetos/papelera",30,12), X("objetos/farola",24,26),
+    X("exterior/cartel",20,8,1,id="cartelBenimaclet"), X("exterior/cartel",15,19,1,id="cartelClub")],
+  "puertas":[
+    {"x":5,"y":9,"dir":"up","a":"centro_benimaclet","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":27,"y":9,"dir":"up","a":"gimnasio_villa","ax":7,"ay":24,"dirLlegada":"up"},
+    {"x":4,"y":19,"dir":"up","a":"estanco_benimaclet","ax":5,"ay":7,"dirLlegada":"up"},
+    {"x":13,"y":19,"dir":"up","cerrada":True},
+    {"x":23,"y":19,"dir":"up","a":"casa_benimaclet","ax":4,"ay":6,"dirLlegada":"up"},
+    {"x":29,"y":19,"dir":"up","cerrada":True}]
+    +P2(17,H-1,"down","ruta8",42,0)+P2(17,0,"up","meliana",16,21),
+  "carteles":[{"x":20,"y":8,"texto":"cartelBenimaclet"},{"x":21,"y":8,"texto":"cartelBenimaclet"},{"x":15,"y":19,"texto":"cartelClub"},{"x":16,"y":19,"texto":"cartelClub"}],
+  "npcs":[{"id":"vecinoBenimaclet","sprite":"ruta_estudiant","retrato":"clase_estudiante","x":11,"y":23,"dir":"down","habla":"vecinoBenimaclet"},
+          {"id":"musicoBenimaclet","sprite":"ruta_musico","retrato":"clase_musico","x":24,"y":23,"dir":"left","habla":"musicoBenimaclet"},
+          {"id":"iaiaBenimaclet","sprite":"ruta_iaia","retrato":"clase_abuela","x":32,"y":12,"dir":"down","habla":"iaiaBenimaclet"}]}
+out["mapas"]["centro_benimaclet"]=interior("centro","centro_benimaclet","benimaclet",5,9,"centro")
+out["mapas"]["estanco_benimaclet"]=interior("estanco","estanco_benimaclet","benimaclet",4,19,"estanco")
+cb=json.loads(json.dumps(out["mapas"]["casa"])); cb["nombre"]="casa_benimaclet"; cb.pop("inicio",None)
+for p in cb["puertas"]: p.update({"a":"benimaclet","ax":23,"ay":19})
+cb["npcs"]=[{"id":"rockeraBenimaclet","sprite":"ruta_madre","retrato":"madre","x":7,"y":3,"dir":"left","habla":"rockeraBenimaclet"}]
+out["mapas"]["casa_benimaclet"]=cb
+
+# ---------- GIMNASIO DE VILLA 15x26: "Pon el flow" (4 puertas al ritmo) ----------
+# Cada puerta (3 casillas, cols 6-8) se abre pulsando A 4 veces al compás de villa_ritmo (gimnasios.json > villa).
+gv=[]
+for y in range(26):
+    if y<=1: gv.append("O"*15)
+    elif y==25: gv.append("OOOOOOOEEOOOOOO")
+    elif y in (5,11,16,21): gv.append("OOOOOOyyyOOOOOO")
+    else: gv.append("O"+"y"*13+"O")
+gv=chk(gv)
+PV=[21,16,11,5]
+out["mapas"]["gimnasio_villa"]={"nombre":"gimnasio_villa","filas":gv,"fondo":"gym_villa","musica":"villa_ritmo",
+  "objetos":[O("villa_cabina_dj",6,2,[6,2,8,2]), O("villa_neon",2,1), O("villa_neon",11,1), O("villa_bola_disco",7,1,dx=-4),
+             O("villa_altavoces",1,4,[1,3,1,4]), O("villa_altavoces",13,4,[13,3,13,4]), O("villa_micro",10,3,[10,3,10,3]),
+             O("villa_altavoz",1,9,[1,9,1,9]), O("villa_altavoz",13,9,[13,9,13,9]), O("villa_taburete",12,14,[12,14,12,14]),
+             O("villa_taburete",2,14,[2,14,2,14]), O("villa_notas",11,19), O("villa_notas",2,19), O("villa_cordon",3,24,[3,24,4,24]),
+             O("villa_cordon",10,24,[10,24,11,24])]
+            +[dict(O("villa_puerta",6,d,on="villa_puerta_abierta"),id="villaPuerta%d"%(i+1),cerrojo="villaPuerta%d"%(i+1)) for i,d in enumerate(PV)],
+  "cerrojos":[{"x":x,"y":d,"flag":"villaPuerta%d"%(i+1)} for i,d in enumerate(PV) for x in (6,7,8)],
+  "villa":{"puertas":[{"y":d,"x":[6,7,8]} for d in PV]},
+  "puertas":[{"x":7,"y":25,"dir":"down","a":"benimaclet","ax":27,"ay":9,"dirLlegada":"down"},{"x":8,"y":25,"dir":"down","a":"benimaclet","ax":27,"ay":9,"dirLlegada":"down"}],
+  "npcs":[{"id":"villaLider","sprite":"lider_villa","retrato":"lider_villa","color":"#8e3ad0","x":7,"y":3,"dir":"down","accion":"villaLider"},
+          {"id":"porteroVilla","sprite":"ruta_dj","retrato":"clase_dj","x":10,"y":23,"dir":"left","habla":"porteroVilla"}],
+  "entrenadores":[{"id":"musico_villa","x":3,"y":19,"dir":"right"},{"id":"dj_villa","x":11,"y":14,"dir":"left"},{"id":"rapero_villa","x":3,"y":8,"dir":"right"}],
+  "inicio":[7,24,"up"]}
+
+# ---------- MELIANA 34x22 (desvío): la huerta, las abejas y la alquería de la pareja ----------
+W,H=34,22
+g=lienzo(W,H); borde(g,{(16,H-1),(17,H-1)})
+rect(g,16,9,17,H-1,'.'); rect(g,2,9,W-3,10,'.')
+rect(g,2,12,12,17,'"'); rect(g,21,12,31,17,'"')
+rect(g,22,3,30,6,'h')
+for (x,y) in [(14,3),(19,4),(3,4)]: g[y][x]='M'
+mel=filas(g)
+out["mapas"]["meliana"]={"nombre":"meliana","exterior":True,"fondo":"huerta","filas":mel,
+  "objetos":[
+    X("exterior/alqueria",4,8,4,dx=8), X("exterior/lechugas",22,4,1,solido=False,suelo=True), X("exterior/alcachofas",26,4,1,solido=False,suelo=True),
+    X("exterior/lechugas",22,6,1,solido=False,suelo=True), X("exterior/alcachofas",26,6,1,solido=False,suelo=True),
+    X("exterior/naranjo",15,6,1), X("exterior/naranjo",19,7,1), X("exterior/pozo",13,18,1),
+    X("exterior/cartel",18,19,1,id="cartelMeliana")],
+  "puertas":[{"x":7,"y":9,"dir":"up","a":"casa_meliana","ax":4,"ay":6,"dirLlegada":"up"}]+P2(16,H-1,"down","benimaclet",17,0),
+  "carteles":[{"x":18,"y":19,"texto":"cartelMeliana"}],
+  "npcs":[{"id":"labradorMeliana","sprite":"ruta_llaurador","retrato":"clase_labrador","x":24,"y":8,"dir":"down","habla":"labradorMeliana"},
+          {"id":"apicultora","sprite":"ruta_labradora","retrato":"clase_labradora","x":10,"y":11,"dir":"down","habla":"apicultora"}]}
+cm=json.loads(json.dumps(out["mapas"]["casa"])); cm["nombre"]="casa_meliana"; cm.pop("inicio",None)
+for p in cm["puertas"]: p.update({"a":"meliana","ax":7,"ay":9})
+cm["npcs"]=[{"id":"novio","sprite":"ruta_faller","retrato":"clase_fallero","x":6,"y":3,"dir":"right","habla":"novio"},
+            {"id":"novia","sprite":"ruta_fallera","retrato":"clase_fallera","x":8,"y":3,"dir":"left","habla":"novia"}]
+out["mapas"]["casa_meliana"]=cm
+# <<< FASE 6
+# >>> FASE 7
+# <<< FASE 7
 # hojas de 32×32 que existen (sprites/personajes32/): las que no están se cargan directamente de personajes/ (16×32)
 import os
 out["sprites32"]=sorted(f[:-4] for f in os.listdir('public/assets/sprites/personajes32') if f.endswith('.png'))
