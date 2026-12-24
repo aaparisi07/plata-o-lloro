@@ -1216,6 +1216,10 @@ export default class AvWorldScene extends Phaser.Scene {
       setFlag('visto_burjassot');
       this.retrato('clase_chaval');
       await say(this, U.visto.gracias);
+      // el chaval ya no llora: pasa a ser el contento sin salir del mapa (si no, seguía diciendo que le han robado)
+      const chaval = this.actors.find((a) => a.def?.id === 'xiquetPetardet');
+      const contento = (this.def.npcs || []).find((n) => n.id === 'xiquetContento');
+      if (chaval && contento) { chaval.def = contento; chaval.dir = contento.dir; chaval.sprite.setFrame(standFrame(contento.dir)); }
       addObjeto('taronja', 2);
       jingle(this, 'jingle_objeto');
       await say1(this, U.visto.regalo);
