@@ -239,6 +239,14 @@ function tienda(p) {
   while (p.bag.taronja < 5 && p.plata >= pr('taronja')) { p.bag.taronja++; p.plata -= pr('taronja'); }
 }
 
+// fotos=fichero (con fase=9): la partida de un jugador normal en 4 puntos (al salir de Félix, al salir de Ra, de
+// vuelta de Baleares y de campeón), para las partidas de ?tramo=N (scripts/tramos_aventura.mjs).
+// Por inicial se guarda la partida "típica": la de nivel medio del equipo más cerca de la mediana.
+const FOTOS = args.fotos || null;
+function foto(p, k) {
+  if (!FOTOS) return;
+  (p.fotos ||= {})[k] = structuredClone({ equipo: p.equipo, bag: p.bag, plata: p.plata, vistos: [...p.vistos], capturas: p.capturas, tupper: !!p.tupper });
+}
 function partida(inicial) {
   const p = {
     inicial, equipo: [crearBicho(inicial, R.inicio.nivelInicial)], bag: { taronja: 0, horchata: 0 }, plata: R.inicio.plata,
@@ -318,6 +326,7 @@ function fase2(p) {
   p.gana.felix = p.equipo.some(vivo) && entrenador(p, 'felix');
   if (!p.gana.felix) entrenadorHasta(p, 'felix');
   p.medallas = 2;
+  foto(p, 'felix');
 }
 
 // Fase 3 (docs/aventura-rutas.md, Rutas 4 y 5; aventura-gimnasios.md §3 y §4): Ruta 4 → Riba-roja (Juan) → Ruta 5 →
@@ -351,6 +360,7 @@ function fase3(p) {
   centro(p); tienda(p); // Mislata
   for (const id of ['benjamin_delantero', 'benjamin_defensa', 'benjamin_portero']) entrenadorHasta(p, id);
   lider(p, 'ra', 'nivelesRa');
+  foto(p, 'ra');
   centro(p);
   p.nivelesFredy4 = p.equipo[0].nivel;
   p.gana.fredy4 = entrenador(p, 'fredy4');
@@ -359,6 +369,7 @@ function fase3(p) {
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 console.log(`Aventura fase ${FASE} · jugador ${LISTO ? 'listo' : 'normal'}${FACIL ? ' · MODO FÁCIL' : ''}${TUPPER ? ' · con Tupper' : ' · sin Tupper'} · ${N} partidas por inicial · hierba pisada por cruce de la ruta: ${hierbaIda} casillas · farmeo extra: ${EXTRA} combates\n`);
+const fotosTodas = {};
 for (const ini of R.inicio.iniciales.filter((i) => !args.ini || args.ini.split(',').includes(i))) {
   const ps = Array.from({ length: N }, () => partida(ini));
   const avg = (f) => (ps.reduce((s, p) => s + f(p), 0) / N);
@@ -384,8 +395,22 @@ for (const ini of R.inicio.iniciales.filter((i) => !args.ini || args.ini.split('
   if (FASE >= 9) fase9Linea(ps, gana, niv, avg);
   if (FASE >= 5) faseViajesLinea(ps, gana, niv);
   if (FASE >= 9) grupoLinea(ps, gana);
+  if (FOTOS) {
+    const elegida = {};
+    for (const k of ['felix', 'ra', 'baleares', 'campeon']) {
+      const con = ps.filter((p) => p.fotos?.[k]);
+      if (!con.length) continue;
+      const media = (f) => f.equipo.reduce((t, m) => t + m.nivel, 0) / f.equipo.length;
+      const l = con.map((p) => media(p.fotos[k])).sort((a, b) => a - b), med = l[Math.floor(l.length / 2)];
+      elegida[k] = con.map((p) => p.fotos[k]).sort((a, b) => Math.abs(media(a) - med) - Math.abs(media(b) - med))[0];
+      console.log(`           foto ${k}: ${elegida[k].equipo.map((m) => `${m.id} ${m.nivel}`).join(', ')} | plata ${elegida[k].plata}`);
+    }
+    fotosTodas[ini] = elegida;
+  }
   console.log(`           combates salvajes ${avg((p) => p.salvajes).toFixed(1)}, total ${avg((p) => p.combates).toFixed(1)} | Fredy 1 ${gana('fredy1')}, xiquet ${gana('xiquet')}, iaia ${gana('iaia')}, Fredy 2 ${gana('fredy2')}, faller ${gana('faller')}, fallera ${gana('fallera')} | debilitados ${avg((p) => p.blancos).toFixed(2)}, vueltas a curar ${avg((p) => p.vueltas).toFixed(2)} | Granoteta ${pct(avg((p) => (p.capturas.includes('granoteta') ? 1 : 0)))}`);
 }
+
+if (FOTOS) { const { writeFileSync } = await import('node:fs'); writeFileSync(FOTOS, JSON.stringify(fotosTodas)); }
 
 // npm run sim:aventura -- tabla: Marz contra equipos fijos de 3 a cada nivel (curado antes, con 3 Horchatas)
 if (process.argv.includes('tabla')) {
@@ -485,6 +510,7 @@ function viajeBaleares(p0) {
   p0.gana.dj_oblit = entrenador(p, 'dj_oblit');
   // y el DJ llegando curado (si volviera a Palma a curarse antes)
   centro(p); p0.gana.dj_curado = entrenador(p, 'dj_oblit');
+  centro(p); foto(p, 'baleares'); p0.fotos = { ...p0.fotos, baleares: p.fotos.baleares };
 }
 // El grupo entero (post-juego): el equipo de campeón subido a nivel 60-65 (los mismos bichos), con una mochila
 // de jugador que se prepara (Bunyols, Cocas, Cremaets, Paellas y las Orxatas que le queden) y los 10 seguidos,
@@ -622,6 +648,7 @@ function fase9(p) {
     if (intento === 0) p.gana.liga = ok;
     if (ok) { p.campeon = intento + 1; break; }
   }
+  if (p.campeon) { centro(p); foto(p, 'campeon'); }
 }
 function fase9Linea(ps, gana, niv, avg) {
   console.log(`           FASE 9 · contra Fredy 6: ${gana('fredy6').padStart(4)} | inicial al llegar: ${niv('nivelesFredy6')}`);
