@@ -147,8 +147,8 @@ export function makeAnims(scene) {
     g.generateTexture('av_brillo', 11, 11);
     g.destroy();
   }
-  // luz del gimnasio a oscuras: un círculo blanco con el borde difuminado
-  for (const r of [36, 44]) {
+  // luz del gimnasio a oscuras: un círculo blanco con el borde difuminado (24-72: la tuya en el de Marz, 1-3 casillas)
+  for (const r of [24, 36, 40, 44, 56, 72]) {
     const key = `av_luz${r}`;
     if (scene.textures.exists(key)) continue;
     const t = scene.textures.createCanvas(key, r * 2, r * 2);

@@ -65,24 +65,32 @@ casa=room(10,8,'H','q',(4,5))
 centro=room(12,9,'C','k',(5,6))
 estanco=room(12,9,'S','r',(5,6))
 casal=room(13,9,'K','g',(5,6))
+# el gimnasio de Marz: un laberinto a oscuras en 4 tramos (de abajo arriba). En cada uno, un entrenador escondido
+# mira al único camino hacia la puerta del tramo siguiente ('1', '2', '3': se abren al ganarle). Marz espera arriba.
 gim=chk([
 "OOOOOOOOOOOOO",
 "OoooooooooooO",
 "OoooooooooooO",
 "OoooooooooooO",
-"OOOOOooOOOOOO",
-"OOOOOoooOOOOO",
-"OOOOOooOOOOOO",
-"OOOOO22OOOOOO",
+"OOOOOO3OOOOOO",
+"OoooOoooooooO",
+"OoOoOoOOOOOoO",
+"OoOoooOoooOoO",
+"OoOOOoOoOoOoO",
+"OoooooooOoooO",
+"OOOOO2OOOOOOO",
+"OoooooooOoooO",
+"OOOoOOOoOoOoO",
+"OoooOoooOoOoO",
+"OoOOOoOOOoOoO",
 "OoooooooooooO",
+"OOOOOOOO1OOOO",
 "OoooooooooooO",
-"OoooooooooooO",
-"OOOOOooOOOOOO",
-"OOOOoooOOOOOO",
-"OOOOOooOOOOOO",
-"OOOOO11OOOOOO",
-"OoooooooooooO",
-"OoooooooooooO",
+"OoOOOOOOOoOoO",
+"OoooOoooOoOoO",
+"OOOoOoOoOoOoO",
+"OoooOoOoooOoO",
+"OoOOOoOOOOOoO",
 "OoooooooooooO",
 "OoooooooooooO",
 "OoooooooooooO",
@@ -106,7 +114,7 @@ out={
    "T":{"t":"ruta","f":0,"solido":True,"arbol":True}, "X":{"t":"ruta","f":0,"solido":True},
    "s":{"t":"calle","f":4,"var":5}, "a":{"t":"calle","f":0,"var":1}, "l":{"t":"calle","f":2}, "c":{"t":"calle","f":3},
    "b":{"t":"calle","f":6}, "B":{"t":"calle","f":7},
-   "1":{"t":"interior","f":4,"puerta_tramo":1}, "2":{"t":"interior","f":4,"puerta_tramo":2},
+   "1":{"t":"interior","f":4,"puerta_tramo":1}, "2":{"t":"interior","f":4,"puerta_tramo":2}, "3":{"t":"interior","f":4,"puerta_tramo":3},
    "q":{"t":"interior","f":0}, "k":{"t":"interior","f":1}, "g":{"t":"interior","f":2}, "r":{"t":"interior","f":3}, "o":{"t":"interior","f":4},
    "E":{"t":"interior","f":5},
    "H":{"t":"interior","f":6,"solido":True,"pared":True}, "C":{"t":"interior","f":7,"solido":True,"pared":True},
@@ -203,15 +211,20 @@ out={
   "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"fondo":"gym_marz","objetos":[
       O("marz_telarana",1,0), O("marz_telarana",11,0), O("marz_candelabro",4,0,on="marz_candelabro_on"), O("marz_candelabro",8,0,on="marz_candelabro_on"),
       O("marz_careta",2,2,[2,2,3,2]), O("marz_cuerpo_ninot",9,2,[9,2,10,2]), O("marz_niebla",4,3,suelo=True),
-      O("marz_valla",8,4), O("marz_valla",1,4), O("marz_valla",2,11), O("marz_valla",9,11),
-      O("marz_cabeza_ninot",2,9,[2,9,3,9]), O("marz_mesa_taller",7,10,[7,10,8,10]), O("marz_niebla",9,8,suelo=True),
-      O("marz_espejo",1,18,[1,18,2,18]), O("marz_fantasma",9,16,[9,16,10,16]), O("marz_cajas",9,19,[9,19,10,19]), O("marz_niebla",7,17,suelo=True)],
-    "puertas":[{"x":5,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"},{"x":6,"y":20,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"}],
-    "entrenadores":[{"id":"faller","x":4,"y":12,"dir":"right"},{"id":"fallera","x":7,"y":5,"dir":"left"}],
-    "marz":[{"x":2,"y":16,"dir":"right"},{"x":10,"y":9,"dir":"left"},{"x":6,"y":2,"dir":"down"}],
-    "antorchas":[[1,15,0],[11,15,0],[1,19,0],[11,19,0],[1,8,1],[11,8,1],[1,10,1],[11,10,1],[1,1,2],[11,1,2],[1,3,2],[11,3,2]],
-    "npcs":[{"id":"guia","sprite":"vigilant","x":3,"y":18,"dir":"right","habla":"guiaGimnas"}],
-    "inicio":[5,19,"up"]}
+      O("marz_niebla",6,7,suelo=True), O("marz_niebla",2,13,suelo=True), O("marz_niebla",7,21,suelo=True),
+      O("marz_espejo",1,25,[1,25,2,25]), O("marz_cajas",10,25,[10,25,11,25])],
+    "puertas":[{"x":5,"y":26,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"},{"x":6,"y":26,"dir":"down","a":"marxalenes","ax":24,"ay":28,"dirLlegada":"down"}],
+    "entrenadores":[{"id":"faller","x":10,"y":17,"dir":"left"},{"id":"fallera","x":2,"y":11,"dir":"right"},{"id":"ninot_sin_cabeza","x":9,"y":5,"dir":"left"}],
+    # Marz espera arriba (se le ve al ganar a los 3); mientras, aparece y desaparece de fondo en 'marzSombras' (por tramo)
+    "marz":[{"x":6,"y":1,"dir":"down"}],
+    "marzSombras":[[[6,23],[1,17],[11,21],[3,19]],[[6,13],[11,12],[1,15],[3,11]],[[3,7],[11,9],[7,5],[1,5]]],
+    # fila de arriba de cada tramo (0: la entrada ... 3: la sala de Marz)
+    "tramos":[17,11,5,1],
+    # antorchas [x, y, tramo]: al ganar al 1º se encienden las del tramo 0 y el 1; al 2º, las del 2; al 3º, las de Marz
+    "antorchas":[[0,24,0],[12,24,0],[3,22,0],[6,20,0],[5,18,0],[0,15,1],[12,15,1],[3,14,1],[8,12,1],[4,13,1],
+                 [0,9,2],[12,9,2],[7,6,2],[2,8,2],[8,9,2],[0,2,3],[12,2,3],[3,0,3],[9,0,3]],
+    "npcs":[{"id":"guia","sprite":"vigilant","x":3,"y":24,"dir":"right","habla":"guiaGimnas"}],
+    "inicio":[5,25,"up"]}
  }
 }
 

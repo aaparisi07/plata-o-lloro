@@ -80,6 +80,8 @@ export default class AvWorldScene extends Phaser.Scene {
     const lugar = Object.entries(AV.mapaMovil.lugares).find(([, l]) => l.mapas.includes(av.mapa))?.[0];
     if (lugar && !av.lugares.includes(lugar)) av.lugares.push(lugar);
     this.M = readMap(def, AV.mapas);
+    // gimnasio de Marz con una partida de antes del laberinto nuevo: si te quedas dentro de una pared, a la entrada
+    if (def.marz && this.M.solid[av.y * this.M.W + av.x] && def.inicio) [av.x, av.y, av.dir] = def.inicio;
     if (av.x == null) {
       const [x, y, d] = def.inicio || [Math.floor(this.M.W / 2), this.M.H - 2, 'up'];
       Object.assign(av, { x, y, dir: d });
@@ -263,7 +265,7 @@ export default class AvWorldScene extends Phaser.Scene {
     for (let y = 0; y < M.H; y++) {
       for (let x = 0; x < M.W; x++) {
         const c = M.cell(x, y);
-        if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) g.fillStyle(0x0a0614).fillRect(x * T, y * T, T, T);
+        if (c.puerta_tramo && this.marzTramo() < c.puerta_tramo) g.fillStyle(0x0a0614).fillRect(x * T, y * T, T, T);
       }
     }
   }
@@ -316,16 +318,26 @@ export default class AvWorldScene extends Phaser.Scene {
       const sprite = this.add.image(footX(x), (y + 1) * T, 'exterior/roca_empujable').setOrigin(0.5, 1);
       this.actors.push({ kind: 'roca', def: r, x, y, sprite });
     }
-    // Marz en su gimnasio
+    // Marz en su gimnasio: espera arriba (se le ve al ganar a los 3 entrenadores) y, mientras, una sombra suya
+    // aparece y desaparece de fondo con sus frases (no se le habla)
     if (this.def.marz) {
-      const k = Math.min(av.gimnasio, 2);
-      const s = this.def.marz[k];
+      const s = this.def.marz[0];
       this.marz = add({ kind: 'marz', x: s.x, y: s.y, dir: s.dir, spriteId: 'marz' });
       this.marzT = 0;
-      this.marzOn = av.gimnasio >= 3;
+      this.marzOn = this.marzTramo() >= 3;
       this.marz.sprite.setVisible(this.marzOn);
+      this.sombra = this.add.sprite(0, 0, 'av_marz', standFrame('down')).setOrigin(0.5, 1).setAlpha(0.75).setVisible(false);
+      this.sombraOn = false;
       this.marzText = addText(this, 0, 0, U.gimnasio.aparece, COLORS.acc).setOrigin(0.5, 1).setDepth(9600).setVisible(false);
     }
+  }
+
+  // el gimnasio de Marz: cuántos de sus 3 entrenadores has ganado (abre las puertas de tramo y da luz). 3 si ya
+  // tienes la medalla.
+  marzTramo() {
+    if (!this.def.marz) return av.gimnasio;
+    if (tieneMedalla('careta') || vencido('marz')) return 3;
+    return (this.def.entrenadores || []).filter((e) => vencido(e.id)).length;
   }
 
   actorAt(x, y) { return this.actors.find((a) => a.x === x && a.y === y && !(a.kind === 'marz' && !this.marzOn)); }
@@ -340,7 +352,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (p3 === false) return true;
     if (M.solid[y * M.W + x]) return true;
     const c = M.cell(x, y);
-    if (c.puerta_tramo && av.gimnasio < c.puerta_tramo) return true;
+    if (c.puerta_tramo && this.marzTramo() < c.puerta_tramo) return true;
     if (this.cerrojoEn(x, y)) return true;
     return !!this.actorAt(x, y);
   }
@@ -436,10 +448,12 @@ export default class AvWorldScene extends Phaser.Scene {
       for (const [x, y] of this.luces) this.dark.erase('av_luz44', sx(x * T + 8) - 44, sy(y * T - 4) - 44);
       return;
     }
-    const lights = av.gimnasio >= 3;
-    const lit = (this.def.antorchas || []).filter(([, , k]) => lights || k === Math.min(av.gimnasio, 2));
+    // gimnasio de Marz: todo encendido con la medalla. Si no, tu luz crece con cada entrenador ganado (1, 2, 3
+    // casillas) y se encienden las antorchas del tramo en el que estás y el siguiente
+    const n = this.marzTramo();
+    const lights = tieneMedalla('careta') || vencido('marz');
     for (const t of this.torches) {
-      const on = lights || t.k === Math.min(av.gimnasio, 2);
+      const on = lights || (n > 0 && t.k <= n);
       t.img.setTexture(on ? 'interiores/marz_antorcha_on' : 'interiores/marz_antorcha');
       t.img.setScale(1, on ? 1 + Math.sin(time / 90 + t.x) * 0.03 : 1);
     }
@@ -451,25 +465,44 @@ export default class AvWorldScene extends Phaser.Scene {
     const cam = this.cameras.main;
     const sx = (wx) => wx - cam.worldView.x, sy = (wy) => wy - cam.worldView.y;
     this.dark.clear().fill(0x000000, 0.97);
-    // tu luz: unas 2 casillas alrededor
-    this.dark.erase('av_luz44', sx(this.player.x) - 44, sy(this.player.y - 10) - 44);
-    for (const [x, y] of lit) this.dark.erase('av_luz36', sx(x * T + 8) - 36, sy(y * T - 2) - 36);
+    const r = [24, 40, 56, 72][Math.min(n, 3)];
+    this.dark.erase(`av_luz${r}`, sx(this.player.x) - r, sy(this.player.y - 8) - r);
+    for (const t of this.torches) if (n > 0 && t.k <= n) this.dark.erase('av_luz36', sx(t.x * T + 8) - 36, sy(t.y * T - 2) - 36);
     if (this.marz && this.marzOn) this.dark.erase('av_luz36', sx(this.marz.sprite.x) - 36, sy(this.marz.sprite.y - 12) - 36);
+    if (this.sombraOn) this.dark.erase('av_luz24', sx(this.sombra.x) - 24, sy(this.sombra.y - 12) - 24);
   }
 
-  // Marz aparece 2 s y desaparece ("Tu no m'has vist"); si le hablas mientras se le ve, se abre el tramo siguiente
+  // la sombra de Marz: cada 6 s aparece 1,8 s en un sitio de tu tramo (no a tu lado) con una de sus frases.
+  // Con los 3 entrenadores ganados ya no se esconde: te espera arriba.
   updateMarz(delta) {
-    if (!this.marz || av.gimnasio >= 3) return;
-    this.marzT += delta;
-    const cycle = 4600, on = 2000;
-    const t = this.marzT % cycle;
-    const now = t < on && !this.busy ? true : (this.busy && this.marzOn);
-    if (now !== this.marzOn) {
-      this.marzOn = now;
-      this.marz.sprite.setVisible(now);
-      if (now) sfx.cursor();
+    if (!this.marz) return;
+    const n = this.marzTramo();
+    if (n >= 3) {
+      if (!this.marzOn) { this.marzOn = true; this.marz.sprite.setVisible(true); }
+      if (this.sombraOn) { this.sombraOn = false; this.sombra.setVisible(false); this.marzText.setVisible(false); }
+      return;
     }
-    this.marzText.setVisible(this.marzOn && t < 1100).setPosition(this.marz.sprite.x, this.marz.sprite.y - 34);
+    if (this.busy && !this.sombraOn) return;
+    this.marzT += delta;
+    const cycle = 6000, on = 1800, t = this.marzT % cycle;
+    if (t < on && !this.sombraOn && !this.busy) {
+      const tramo = (this.def.tramos || []).findIndex((y0) => av.y >= y0);
+      const sitios = (this.def.marzSombras?.[tramo] || []).filter(([x, y]) => Math.abs(x - av.x) + Math.abs(y - av.y) > 2);
+      if (!sitios.length) return;
+      const [x, y] = sitios[Math.floor(Math.random() * sitios.length)];
+      const fr = U.gimnasio.marzFrases;
+      this.sombra.setPosition(footX(x), footY(y)).setFrame(standFrame(['down', 'left', 'right'][Math.floor(Math.random() * 3)])).setDepth(footY(y)).setVisible(true);
+      this.marzText.setText(fr[Math.floor(Math.random() * fr.length)]).setVisible(true);
+      // la frase, entera dentro de la pantalla
+      const v = this.cameras.main.worldView, hw = this.marzText.width / 2 + 4;
+      this.marzText.setPosition(Phaser.Math.Clamp(footX(x), v.x + hw, v.x + v.width - hw), Math.max(footY(y) - 34, v.y + 30));
+      this.sombraOn = true;
+      sfx.cursor();
+    } else if (t >= on && this.sombraOn) {
+      this.sombraOn = false;
+      this.sombra.setVisible(false);
+      this.marzText.setVisible(false);
+    }
   }
 
   // ---------- andar ----------
@@ -635,7 +668,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (await this.interactActo3b()) return;
     if (await this.interactActo3()) return;
     const cell = this.M.cell(av.x + dx, av.y + dy);
-    if (cell?.puerta_tramo && av.gimnasio < cell.puerta_tramo) this.talk([['', U.gimnasio.bloqueado]]);
+    if (cell?.puerta_tramo && this.marzTramo() < cell.puerta_tramo) this.talk([['', U.gimnasio.bloqueado]]);
   }
 
   face(a) {
@@ -1037,25 +1070,9 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   async talkMarz() {
-    const k = av.gimnasio;
-    if (k >= 3) { this.face(this.marz); await this.talk([['MARZ', U.entrenadores.marz.despues]]); return; }
+    if (vencido('marz') || tieneMedalla('careta')) { this.face(this.marz); await this.talk([['MARZ', U.entrenadores.marz.despues]]); return; }
     this.marz.dir = OPP[av.dir];
     this.marz.sprite.setFrame(standFrame(this.marz.dir));
-    await say(this, U.gimnasio.tramo[k]);
-    if (k < 2) {
-      av.gimnasio = k + 1;
-      sfx.fanfare();
-      this.drawGates();
-      // Marz se va al tramo siguiente
-      const s = this.def.marz[av.gimnasio];
-      Object.assign(this.marz, { x: s.x, y: s.y, dir: s.dir });
-      this.marz.sprite.setPosition(footX(s.x), footY(s.y)).setFrame(standFrame(s.dir));
-      this.marzT = 2100;
-      this.marzOn = false;
-      this.marz.sprite.setVisible(false);
-      this.busy = false;
-      return;
-    }
     this.retrato(AV.entrenadores.entrenadores.marz.retrato, true);
     await say(this, [['MARZ', U.entrenadores.marz.reto]]);
     this.battle({ tipo: 'entrenador', id: 'marz' });
@@ -1178,6 +1195,14 @@ export default class AvWorldScene extends Phaser.Scene {
         await new Promise((r) => this.tweens.add({ targets: f.sprite, y: f.sprite.y - 80, alpha: 0, duration: 900, onComplete: r }));
         this.actors = this.actors.filter((b) => b !== f);
       }
+      guardar();
+    } else if (this.def.marz && tras.resultado === 'victoria' && (this.def.entrenadores || []).some((e) => e.id === tras.id)) {
+      // gimnasio de Marz: cada entrenador ganado da luz y abre el tramo siguiente
+      const n = this.marzTramo();
+      av.gimnasio = n;
+      this.drawGates();
+      sfx.fanfare();
+      await say(this, U.gimnasio.luz[Math.min(n, 3) - 1]);
       guardar();
     } else if (tras.id === 'marz' && tras.resultado === 'victoria') {
       this.retrato(AV.entrenadores.entrenadores.marz.retrato);

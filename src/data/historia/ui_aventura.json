@@ -270,7 +270,11 @@
     "guiaGimnas": [
       [
         "GUÍA",
-        "En el gimnasio de Marz no se ve un pimiento. Fíjate dónde aparece y háblale rápido."
+        "Aquí dentro no se ve un pimiento. Hay tres entrenadores escondidos por el laberinto: cada vez que ganas a uno, se encienden antorchas y ves más."
+      ],
+      [
+        "GUÍA",
+        "Marz va apareciendo por ahí, pero no le hagas caso: te espera al final, arriba del todo."
       ],
       [
         "GUÍA",
@@ -1053,6 +1057,11 @@
       "gana": "Me has dejado hecha un ninot.",
       "despues": "Marz está más adelante. Si lo ves, dile que ya vale."
     },
+    "ninot_sin_cabeza": {
+      "reto": "¿Quién anda ahí? ¡Que no tengo cabeza, pero oigo perfectamente!",
+      "gana": "Me he quedado sin cabeza... otra vez.",
+      "despues": "Marz está ahí arriba. Ahora que hay luz ya no tiene dónde esconderse."
+    },
     "marz": {
       "reto": "Vale. Me has visto. Pero no se lo digas a nadie.",
       "gana": "Vale, vale... ahora sí que me has visto.",
@@ -1652,49 +1661,15 @@
     "entrar": [
       [
         "",
-        "Está todo oscuro... Solo se ve un poco alrededor."
+        "Está todo oscuro. Solo ves la casilla en la que estás."
+      ],
+      [
+        "",
+        "Por aquí hay entrenadores escondidos. Si les ganas, se enciende algo."
       ]
     ],
     "aparece": "¡Tú no me has visto!",
-    "noLlega": "...y ha desaparecido.",
-    "tramo": [
-      [
-        [
-          "MARZ",
-          "Tú no me has visto.",
-          {
-            "cara": "chulo"
-          }
-        ],
-        [
-          "",
-          "Unas antorchas se apagan... y se enciende el tramo siguiente."
-        ]
-      ],
-      [
-        [
-          "MARZ",
-          "Que no me has visto, te he dicho.",
-          {
-            "cara": "enfadado"
-          }
-        ],
-        [
-          "",
-          "Se apagan las antorchas... y se enciende el último tramo."
-        ]
-      ],
-      [
-        [
-          "MARZ",
-          "Vale, ya está. Me has encontrado tres veces.",
-          {
-            "cara": "triste"
-          }
-        ]
-      ]
-    ],
-    "bloqueado": "Demasiado oscuro. No se ve por dónde seguir.",
+    "bloqueado": "Demasiado oscuro para seguir. Por aquí hay alguien escondido: si le ganas, se encenderán las antorchas.",
     "medalla": "¡Has recibido la MEDALLA CARETA!",
     "mandarina": "Y Marz te da 1 Mandarina.",
     "medallaTexto": [
@@ -1708,6 +1683,41 @@
       [
         "MARZ",
         "Y toma una Mandarina: captura mejor que la Taronja."
+      ]
+    ],
+    "marzFrases": [
+      "¡Tú no me has visto!",
+      "Aquí no hay nadie. Sigue, sigue.",
+      "¿Marz? No conozco a ningún Marz.",
+      "Te espero arriba. O no. Tú no me has visto.",
+      "Uy, casi.",
+      "Esto es un reflejo. No soy yo."
+    ],
+    "luz": [
+      [
+        [
+          "",
+          "¡Se encienden las antorchas! Tu luz es más grande y ya se ve el tramo siguiente."
+        ]
+      ],
+      [
+        [
+          "",
+          "Más antorchas. Ya ves dos casillas a tu alrededor."
+        ]
+      ],
+      [
+        [
+          "",
+          "Se enciende todo el camino hasta arriba. Allí está Marz, esperando."
+        ],
+        [
+          "MARZ",
+          "Vale, vale. Sube, que te espero. Pero tú no me has visto.",
+          {
+            "cara": "chulo"
+          }
+        ]
       ]
     ]
   },

@@ -85,7 +85,7 @@
           6
         ]
       ],
-      "vista": 2,
+      "vista": 3,
       "retrato": "fallero_despistado"
     },
     "fallera": {
@@ -102,8 +102,24 @@
           7
         ]
       ],
-      "vista": 2,
+      "vista": 3,
       "retrato": "fallera_carton"
+    },
+    "ninot_sin_cabeza": {
+      "nombre": "Pep",
+      "clase": "Ninot sin cabeza",
+      "sprite": "clase_ninot_sin_cabeza",
+      "equipo": [
+        [
+          "ninotet",
+          7
+        ],
+        [
+          "fumet",
+          8
+        ]
+      ],
+      "vista": 3
     },
     "marz": {
       "vs": "lider",
