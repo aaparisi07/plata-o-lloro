@@ -74,5 +74,10 @@
     "volver": "A: volver al mapa",
     "nuevoCap": "¡Desbloqueado: {x}!",
     "record": "Mejor: {n} estrellas"
+  },
+  "pausaMini": {
+    "_info": "La pausa de los minijuegos de los viajes (HPausaMiniScene): B o el botón de arriba a la derecha. Salir cuenta como no conseguido y el viaje sigue.",
+    "titulo": "PAUSA", "seguir": "Seguir", "salir": "Salir del minijuego", "si": "Sí", "no": "No",
+    "seguro": "¿Seguro? Cuenta como no conseguido y el viaje sigue."
   }
 }

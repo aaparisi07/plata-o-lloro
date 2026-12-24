@@ -12,6 +12,11 @@ import { MINIS } from './minis.js';
 // (chat, dialog, map, coches, vote, pick, mini, pay, if, cuentas, final), todo sacado del JSON del capítulo.
 // La partida se guarda al empezar cada día: al salir y volver, se sigue desde ese día.
 // init({ run }) con la partida de systems/historia.js.
+// los minijuegos con pausa; usaB: B ya hace algo en el juego (frenar, el historial del truc), la pausa va con el botón
+const MINI_PAUSA = { Caravana: {}, Sella: {}, Sidra: {}, Alpacas: {}, Museo: {}, Cocina: {}, Futbolin: {}, Kart: { usaB: true }, Truc: { usaB: true } };
+// lo que devuelve un minijuego que dejas a medias: no conseguido
+const SALIDA = { ok: false, salir: true, win: false, pos: 99, tier: 'mal', score: 0, tareas: [], foto: null, lines: [] };
+
 export default class ChapterScene extends Phaser.Scene {
   constructor() { super('Chapter'); }
 
@@ -37,11 +42,18 @@ export default class ChapterScene extends Phaser.Scene {
     return new Promise((resolve) => openDialog(this, this.fill(pages), (ci) => { input.consume(); resolve(ci); }, choices));
   }
 
-  // lanza una escena encima y espera a que llame a onEnd
+  // lanza una escena encima y espera a que llame a onEnd. Los minijuegos llevan además su pausa (HPausaMiniScene):
+  // si lo dejas a medias, cuenta como no conseguido (SALIDA) y el capítulo sigue.
   play(key, params = {}) {
     return new Promise((resolve) => {
-      this.scene.launch(key, { ...params, onEnd: resolve });
+      const mini = MINI_PAUSA[key];
+      const fin = (r) => { if (mini) this.scene.stop('HPausaMini'); resolve(r); };
+      this.scene.launch(key, { ...params, onEnd: fin });
       this.scene.bringToTop(key);
+      if (mini) {
+        this.scene.launch('HPausaMini', { mini: key, usaB: mini.usaB, salir: () => resolve({ ...SALIDA }) });
+        this.scene.bringToTop('HPausaMini');
+      }
     });
   }
 
