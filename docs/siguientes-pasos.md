@@ -8,4 +8,6 @@
    - **En paralelo, la Noche:** las cosillas de `docs/pendientes-noche.md` (Friend's a El Cedro, señales de cambio de zona y el lobo cuando Alex lo cuente), ajustar rajarse y el reloj según cómo le vaya al grupo y revisar otra vez la guía del PDF.
 4. **Mientras Muse juega, se monta la noche de ellas** (rescatar a los chicos). Primero el diseño, con lo que cuente Alex: quiénes son ellas, cómo es cada una, dónde salen y a qué juegan. Luego Copilot y Code.
 
+5. **Al final, cuando esté todo lo anterior: la noche de discoteca, todos juntos.** Una modalidad nueva con los chicos y las chicas a la vez. Diseño pendiente.
+
 Más adelante: las voces (`src/data/voces.json`), los iconos y la cuidadora de la fase 11 con Copilot, y que Muse vuelva a pasar por los minijuegos de la noche que no pudo completar.
