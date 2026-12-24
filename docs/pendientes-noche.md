@@ -7,6 +7,7 @@ Apuntados por Alex. Se pasan juntos al chat de la Noche cuando acabe `docs/promp
 - **El lobo (24/12):** idea para la noche de ellos. Alex contará quién es; de momento solo está apuntado el nombre.
 - ✅ **El césped de Juan (24/12):** hecho. Césped a rayas con bordillo y carteles; Juan viene corriendo y empiezas con 8 de Paciencia menos.
 - ✅ **La camarera del Chino Carpa (24/12):** hecho. Pregunta por Pichanueva y, si Villa va contigo o eres él, le contesta con una rima (4 distintas).
+- **Mensajes de combate demasiado rápidos (24/12, un amigo):** con el «Texto rápido» activado por defecto (0,8 s) no da tiempo a leer. Por defecto, DESACTIVADO: cada mensaje espera a que pulses A, como en la Game Boy. Si lo activas, el tiempo depende de lo largo que sea el mensaje (1,5 s más unos 50 ms por letra) y A lo adelanta. La opción, fácil de encontrar en la pausa del mapa.
 
 # La noche de ellas (idea, 24/12)
 - Modo nuevo con el mismo motor, pero **con otra misión**: **rescatar a los chicos**. Los chicos están por el barrio perdidos, tirados o metidos en líos, y ellas tienen que ir recogiéndolos uno a uno antes de una hora límite. Es la noche de ellos vista al revés: los chicos son los "rivales".
