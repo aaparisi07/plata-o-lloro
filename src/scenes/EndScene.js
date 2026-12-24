@@ -50,17 +50,18 @@ export default class EndScene extends Phaser.Scene {
 
     // lo que se dice en el grupo al acabar
     const msgs = state.chat.slice(state.endChatFrom).slice(-6);
+    // enteros: si no caben todos, se quitan los más viejos
+    const linea = (m) => `${charName(m.from)}: ${m.text}`;
+    const mide = addText(this, 0, 0, '').setVisible(false).setWordWrapWidth(W - 24, true);
+    const filas = (m) => mide.getWrappedText(linea(m)).length;
+    while (msgs.length && msgs.reduce((a, m) => a + filas(m) * 10 + 2, 0) > H - 16 - (y0 + 25)) msgs.shift();
     let y = y0 + 14;
     if (msgs.length) {
       const titulo = addText(this, 12, y, F.endChat, '#25d366');
       y += 11;
       msgs.forEach((m) => {
-        const t = addText(this, 12, y, `${charName(m.from)}: ${m.text}`).setWordWrapWidth(W - 24, true);
-        const rows = t.getWrappedText(t.text);
-        const fit = Math.min(rows.length, 2, Math.floor((H - 16 - y) / 10));
-        if (fit < 1) { t.destroy(); return; }
-        if (rows.length > fit) t.setText(`${rows.slice(0, fit).join('\n').replace(/\s*\S*$/, '')}…`);
-        y += fit * 10 + 2;
+        const t = addText(this, 12, y, linea(m)).setLineSpacing(2).setWordWrapWidth(W - 24, true);
+        y += filas(m) * 10 + 2;
         lineas.push(lineas.length === 1 ? [titulo, t] : [t]);
       });
     }

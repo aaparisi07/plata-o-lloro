@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
 import { Pausa } from '../systems/pausa.js';
 import { marca } from './MinisScene.js';
 import { Capa, fitPic, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
@@ -60,13 +60,12 @@ export default class MaratonScene extends Phaser.Scene {
     this.pad = this.add.graphics().setDepth(50);
     this.fb = addText(this, W / 2, this.ground + 18, '', COLORS.acc).setOrigin(0.5, 0).setDepth(51);
     this.msg = addText(this, W / 2, 44, '', COLORS.ink).setOrigin(0.5, 0).setDepth(51).setBackgroundColor('#14101ecc').setPadding(4, 3, 4, 3).setVisible(false).setWordWrapWidth(W - 20, true).setAlign('center');
-    this.help = addText(this, W / 2, H - 12, T.ayuda, COLORS.ink).setOrigin(0.5, 0).setDepth(50);
-    if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
+    this.help = pie(this, T.ayuda);
     Object.assign(this, {
       t: 0, km: 0, v: 0.8, energy: 100, bn: 0, bt: 1.2, hit: -1, lit: { left: 0, right: 0 },
       agua: AGUA.map(() => false), pull: null, pulled: false, dropped: false, phase: 'intro', mateOff: 0,
     });
-    this.pausa = new Pausa(this, { boton: { x: W - 26, y: H - 40 }, salir: () => { this.scene.stop(); this.onExit?.(); } });
+    this.pausa = new Pausa(this, { boton: { x: W - 26, y: H - 24 - this.help.alto }, salir: () => { this.scene.stop(); this.onExit?.(); } });
     this.card([T.intro], () => { this.phase = 'run'; });
   }
 
@@ -87,7 +86,7 @@ export default class MaratonScene extends Phaser.Scene {
     this.arch = pic(this, -400, gy + 6, 'maraton/arco_meta', G.arco).setOrigin(0.5, 1).setDepth(5);
     this.cup = fitPic(this, 0, 0, 'maraton/vaso_agua', 20, 22).setDepth(52).setVisible(false);
     // las huellas: apagada (oscura) y encendida encima
-    this.padY = Math.min(H - 51, gy + 48);
+    this.padY = Math.min(H - 64, gy + 48);
     this.feet = {};
     [['left', 'izq', -34], ['right', 'der', 34]].forEach(([d, f, dx]) => {
       const mkFoot = () => pic(this, W / 2 + dx, this.padY, `maraton/huella_${f}`, G.huella).setDepth(51);

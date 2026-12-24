@@ -118,6 +118,7 @@ export class Reto extends Phaser.Scene {
     const gx = Phaser.Math.Clamp(izq ? x - 9 : x - an + 26, 4, W - an - 4), gy = Math.max(min, y - al);
     new Marco(this, izq ? 'villa/bocadillo' : 'juan/bocadillo', gx, gy, an, al, c);
     t.setPosition(gx + 12, gy + (al - 14 - t.height) / 2 + 2);
+    t.enImagen = true; // su caja es un dibujo, no un rectángulo (para revisar:textos)
     c.add(t);
     this.elGlobo = c;
     if (ms) this.time.delayedCall(ms, () => { if (this.elGlobo === c) this.sinGlobo(); });

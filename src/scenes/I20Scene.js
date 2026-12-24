@@ -3,7 +3,7 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
+import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
 import { save } from '../systems/save.js';
 import { Pausa } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
@@ -51,12 +51,10 @@ export default class I20Scene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#3a3a46');
     this.world = this.add.container(0, 0);
     this.add.rectangle(0, 0, W, 26, 0x14101e, 0.65).setOrigin(0).setDepth(49);
-    this.add.rectangle(0, H - 17, W, 17, 0x14101e, 0.65).setOrigin(0).setDepth(49);
     this.hud = addText(this, 6, 4, '', COLORS.acc).setDepth(50);
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.hud2 = addText(this, 6, 15, '', COLORS.soft).setDepth(50);
-    this.help = addText(this, W / 2, H - 13, this.T.ayuda, COLORS.soft).setOrigin(0.5, 0).setDepth(50);
-    if (this.help.width > W - 8) this.help.setScale((W - 8) / this.help.width);
+    this.help = pie(this, this.T.ayuda);
     this.pausa = new Pausa(this, { salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
     input.diagonales(true);
     this.events.once('shutdown', () => input.diagonales(false));
@@ -68,7 +66,7 @@ export default class I20Scene extends Phaser.Scene {
   layout(n) {
     // la calle: acera arriba, carril de aparcar debajo, la calzada y acera abajo (niveles en graficos.json > i20)
     const N = this.G.niveles[n];
-    const top = 30, curb = top + Math.round((H - 60) * 0.28), road0 = curb + this.G.carril, bottom = H - 22;
+    const top = 30, curb = top + Math.round((H - 60) * 0.28), road0 = curb + this.G.carril, bottom = H - this.help.alto - 5;
     const hw = CAR.hw + 0.5, hl = CAR.hl;
     const obs = N.coches.map(([x, y, c]) => (N.bateria ? { x, y: curb + y, w: hw * 2, h: hl * 2, kind: 'car', c } : { x, y: curb + y, w: hl * 2, h: hw * 2, kind: 'car', c }));
     N.cosas.forEach((o) => obs.push({ ...o, y: curb + o.y, kind: 'pic' }));

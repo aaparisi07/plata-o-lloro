@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { W, H, addText, addBox, fitText, COLORS } from '../systems/dialog.js';
+import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { save } from '../systems/save.js';
 import { fmt } from '../systems/battle.js';
@@ -26,14 +26,17 @@ export default class ModeScene extends Phaser.Scene {
     addText(this, W / 2, 18, T.titulo, COLORS.acc, 8).setOrigin(0.5, 0);
     this.saved = nocheGuardada();
     const opts = [[T.noche, this.saved ? fmt(T.sigue, this.saved) : T.nocheDesc], [T.minis, T.minisDesc], [data.ayuda.menu, null]];
-    const bh = 54, gap = H >= 320 ? 14 : 8, small = 24; // la última, más pequeña
+    const bh = 64, gap = H >= 320 ? 14 : 8, small = 24; // la última, más pequeña
     const top = Math.round((H - (bh * 2 + small + gap * 2)) * (H >= 320 ? 0.34 : 0.5));
     this.sel = this.registry.get('modeSel') || 0;
     this.items = opts.map(([name, desc], i) => {
       const y = top + i * (bh + gap);
       const frame = this.add.graphics();
       const t = addText(this, W / 2, y + (desc ? 12 : 8), name, COLORS.ink, desc ? 16 : 8).setOrigin(0.5, 0);
-      if (desc) fitText(addText(this, W / 2, y + 36, desc, COLORS.soft).setOrigin(0.5, 0), W - 56);
+      if (desc) { // entero, en las líneas que haga falta
+        const d = addText(this, W / 2, 0, desc, COLORS.soft).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 60, true).setLineSpacing(2);
+        d.setY(y + 43 - Math.round(d.height / 2));
+      }
       return { y, h: desc ? bh : small, frame, t };
     });
     // los 10 en fila abajo, para decorar

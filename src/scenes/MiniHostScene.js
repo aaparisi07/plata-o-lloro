@@ -8,7 +8,8 @@ import { fmt } from '../systems/battle.js';
 import { state, resetState, startAs } from '../systems/state.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { openDialog } from './DialogScene.js';
-import { LAUNCHERS, recordText } from './MinisScene.js';
+import { LAUNCHERS, recordText, cartelJuego } from './MinisScene.js';
+import { hiRes, loadMini, fondoMenu } from '../systems/minigfx.js';
 
 // Lleva un minijuego suelto del modo MINIJUEGOS (docs/fase5.md, sección 5): elegir jugadores, jugar,
 // guardar el récord y enseñar el resultado. init({ game }) para empezar o init({ game, result }) al acabar.
@@ -21,9 +22,13 @@ export default class MiniHostScene extends Phaser.Scene {
     this.result = result || null;
   }
 
+  preload() { loadMini(this, 'menu'); }
+
   create() {
-    this.cameras.main.setBackgroundColor('#1a1230');
+    hiRes(this);
+    fondoMenu(this);
     if (this.result) { this.showResult(); return; }
+    if (this.def()) cartelJuego(this, this.def()); // mientras se pregunta algo, a qué vas a jugar
     this.flow().catch(() => this.scene.start('Minis'));
   }
 

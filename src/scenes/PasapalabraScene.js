@@ -88,9 +88,9 @@ export default class PasapalabraScene extends Phaser.Scene {
     // la intro
     this.card = [
       // debajo del rosco (que se ve entero), en el sitio de la pregunta y los botones
-      addBox(this, 4, this.qY - 12, W - 8, H - this.qY + 8).setDepth(60),
-      addText(this, W / 2, this.qY - 4, this.T.titulo, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
-      addText(this, W / 2, this.qY + 10, fmt(this.T.intro, { t: TOTAL }), COLORS.ink).setOrigin(0.5, 0).setDepth(61).setAlign('center').setWordWrapWidth(W - 28, true).setLineSpacing(2),
+      addBox(this, 4, this.qY, W - 8, H - this.qY - 4).setDepth(60),
+      addText(this, W / 2, this.qY + 8, this.T.titulo, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
+      addText(this, W / 2, this.qY + 22, fmt(this.T.intro, { t: TOTAL }), COLORS.ink).setOrigin(0.5, 0).setDepth(61).setAlign('center').setWordWrapWidth(W - 28, true).setLineSpacing(2),
       addText(this, W / 2, H - 18, this.T.empezar, COLORS.acc).setOrigin(0.5, 0).setDepth(61),
     ];
     this.draw(); // la primera pista no sale hasta que empieza
@@ -250,6 +250,8 @@ export default class PasapalabraScene extends Phaser.Scene {
 
   end(timeUp) {
     this.phase = 'end';
+    this.card?.forEach((o) => o.destroy());
+    this.card = null;
     input.final();
     this.placeInput();
     this.el.blur();

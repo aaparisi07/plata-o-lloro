@@ -99,6 +99,14 @@ export default class MinisScene extends Phaser.Scene {
   }
 }
 
+// el icono y el nombre de un minijuego, en grande, arriba de sus menús
+export function cartelJuego(scene, g) {
+  const c = scene.add.container(W / 2, Math.round(H * 0.2));
+  const icon = scene.add.graphics().setScale(2);
+  drawIcon(icon, g.id, 0, -15);
+  c.add([scene.add.graphics().fillStyle(0x14101e, 0.8).fillRoundedRect(-90, -44, 180, 104, 8), icon, addText(scene, 0, 38, g.name.toUpperCase(), COLORS.acc).setOrigin(0.5, 0)]);
+}
+
 // iconos de 40x30 hechos a mano en píxeles (Press Start 2P no tiene emojis)
 function drawIcon(g, id, cx, y) {
   const x = cx - 20;

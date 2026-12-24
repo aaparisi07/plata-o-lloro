@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink, ultimasEnteras } from '../systems/dialog.js';
 import { drawCard, addSuit, cardBack } from '../systems/cards.js';
 import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { Pausa } from '../systems/pausa.js';
@@ -101,7 +101,7 @@ export default class TrucScene extends Phaser.Scene {
     const r = [{ x: 0, y: 0, w: W, h: 61 }, { x: 72, y: this.L.handY - 5, w: 118, h: 52 }];
     for (let s = 0; s < this.g.n; s++) { const p = this.tablePos(s); r.push({ x: p.x - this.L.card[0] / 2 - 2, y: p.y - 2, w: this.L.card[0] + 4, h: this.L.card[1] + 4, k: this.g.hand.table.some((c) => c.seat === s) ? 1 : 0.02 }); }
     if (this.g.hand.done) r.push({ x: 8, y: 62, w: W - 16, h: 136 }); // el resumen de la mano
-    r.push(...(this.nameRects || []), { x: 2, y: this.L.logY - 30, w: 216, h: 58 }); // y los avisos y el registro
+    r.push(...(this.nameRects || []), { x: 2, y: Math.min(this.cajasY ?? H, this.L.logY - 30), w: 216, h: this.L.logY + 28 - Math.min(this.cajasY ?? H, this.L.logY - 30) }); // y los avisos y el registro
     const t = this.senyaT;
     if (t) r.push({ x: t.x - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, k: 50 });
     return r;
@@ -230,13 +230,15 @@ export default class TrucScene extends Phaser.Scene {
     return t;
   }
 
-  // texto partido en filas de 26 letras: enseña las primeras (o las últimas) n filas
-  rows(x, y, str, n, color, last) {
-    const t = this.text(x, y, '', color).setWordWrapWidth(206, true);
-    let r = t.getWrappedText(str);
-    r = last ? r.slice(-n) : r.slice(0, n);
-    t.setText(r.join('\n')).setLineSpacing(2);
-    return t;
+  // caja de 216 de ancho con el texto entero: crece hacia arriba desde `abajo` lo que haga falta. Devuelve su borde de arriba.
+  caja(abajo, str, color, frases) {
+    const t = this.text(7, 0, '', color).setWordWrapWidth(206, true).setLineSpacing(2);
+    const r = frases ? ultimasEnteras(t, frases, 2) : t.getWrappedText(str);
+    t.setText(r.join('\n'));
+    const h = 8 + 10 * Math.max(2, r.length), y = abajo - h;
+    this.box(2, y, 216, h);
+    this.layer.bringToTop(t.setY(y + 5));
+    return y;
   }
 
   box(x, y, w, h) {
@@ -312,8 +314,7 @@ export default class TrucScene extends Phaser.Scene {
     });
 
     // registro: lo último que ha pasado en la partida (los cantos y piques van en globo)
-    this.box(2, logY, 216, 28);
-    this.rows(7, logY + 5, this.gameLog().slice(-3).join('\n'), 2, COLORS.ink, true);
+    this.cajasY = this.caja(logY + 28, '', COLORS.ink, this.gameLog().slice(-3));
 
     this.drawButtons();
 
@@ -329,8 +330,7 @@ export default class TrucScene extends Phaser.Scene {
     // recordatorio de las pardas cuando hay una
     if (!say && !h.done && h.results.includes('P')) say = h.results[0] === 'P' ? U.pardaRule1 : U.pardaRule2;
     if (say) {
-      this.box(2, logY - 30, 216, 28);
-      this.rows(7, logY - 25, say, 2, COLORS.acc, false);
+      this.cajasY = this.caja(this.cajasY - 2, say, COLORS.acc);
     }
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') this.drawEnd();
     if (this.phase === 'senya') this.drawSenyaPicker();
@@ -447,8 +447,7 @@ export default class TrucScene extends Phaser.Scene {
     if (this.phase === 'gameEnd') {
       const foot = this.modeGame === 'cis' ? this.truc.cisTruquet.texts[this.result()]
         : fmt(g.winner === 0 ? U.gameWin : U.gameLose, { a: g.camas[0], b: g.camas[1] });
-      const f = this.text(16, y, foot, COLORS.acc).setWordWrapWidth(W - 40, true).setLineSpacing(2);
-      f.setText(f.getWrappedText(foot).slice(0, 3).join('\n'));
+      this.text(16, y, foot, COLORS.acc).setWordWrapWidth(W - 40, true).setLineSpacing(2);
     } else {
       // A: siguiente mano / Sumarme 3 piedras (solo en la partida 2 contra 2)
       const opts = [U.nextHand];
@@ -460,8 +459,7 @@ export default class TrucScene extends Phaser.Scene {
         this.text(16, y + k * 10, `${on ? '▶' : ' '} ${o}`, k === 1 && h.cheated ? COLORS.offInk : on ? COLORS.acc : COLORS.ink);
       });
       if (this.cheatMsg) {
-        const m = this.text(16, y + 22, '', this.cheatOk ? '#5ad45a' : '#ff6b6b').setWordWrapWidth(W - 40, true).setLineSpacing(2);
-        m.setText(m.getWrappedText(this.cheatMsg).slice(0, 2).join('\n'));
+        this.text(16, y + 22, this.cheatMsg, this.cheatOk ? '#5ad45a' : '#ff6b6b').setWordWrapWidth(W - 40, true).setLineSpacing(2);
       }
     }
     if (blink(this.time.now) && !this.bubbles.waitingA) this.text(W - 22, y0 + 124, '▼', COLORS.acc);
@@ -477,6 +475,7 @@ export default class TrucScene extends Phaser.Scene {
   drawSenyaPicker() {
     const keys = this.senyaKeys();
     const y0 = 62; // debajo de los marcadores
+    this.senyaT?.setVisible(false); // la de tu compañero, que está justo ahí, mientras eliges
     this.box(30, y0, 260, 20 + keys.length * 11);
     this.text(38, y0 + 6, fmt(this.U.senyaTitle, { name: this.g.charNames[2] }), COLORS.acc);
     keys.forEach((k, i) => {

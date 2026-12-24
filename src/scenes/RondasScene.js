@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
-import { W, H, addText, drawBox, COLORS, OFF_BG, blink } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, OFF_BG, blink, ultimasEnteras } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
 import { fitPic, fondo, hiRes, loadMini } from '../systems/minigfx.js';
 import { Pausa } from '../systems/pausa.js';
@@ -198,8 +198,7 @@ export default class RondasScene extends Phaser.Scene {
     // la caja de abajo: lo que pasa en la partida
     this.layer.add(drawBox(this.add.graphics(), 2, L.logY, W - 4, 34));
     const t = this.text(8, L.logY + 6, '').setWordWrapWidth(W - 16, true).setLineSpacing(2);
-    const rows = t.getWrappedText(this.gameLog().slice(-4).join('\n'));
-    t.setText(rows.slice(-2).join('\n'));
+    t.setText(ultimasEnteras(t, this.gameLog().slice(-4), 2).join('\n'));
 
     // tu mano, en grande
     if (isAlive(g, 0)) {
@@ -239,7 +238,7 @@ export default class RondasScene extends Phaser.Scene {
     const room = W - 4 - x0;
     const bw = d.frente ? Math.floor((room - 4) / 2) : Math.min(18, Math.floor((room + 4) / vals.length) - 4);
     const title = this.text(x0, L.handY, '', COLORS.soft).setWordWrapWidth(room, true);
-    title.setText(title.getWrappedText(d.frente ? U.bidFrente : U.bidTitle).slice(0, 2).join('\n'));
+    title.setText(d.frente ? U.bidFrente : U.bidTitle);
     const y = L.handY + 24;
     this.bidRects = vals.map((v, k) => ({ x: x0 + k * (bw + 4) - 2, y: y - 6, w: bw + 4, h: 30 }));
     vals.forEach((v, k) => {
@@ -272,7 +271,7 @@ export default class RondasScene extends Phaser.Scene {
     });
     const foot = d.summary.repeat ? U.allOut : !d.summary.losers.length ? U.nobody : U.next;
     const f = this.text(28, y0 + 18 + n * 10 + 2, '', COLORS.acc).setWordWrapWidth(W - 60, true);
-    f.setText(f.getWrappedText(foot).slice(0, 2).join('\n'));
+    f.setText(foot);
   }
 
   drawEnd() {

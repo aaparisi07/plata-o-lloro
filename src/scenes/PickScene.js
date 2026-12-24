@@ -3,7 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { W, H, addText, COLORS, fitText } from '../systems/dialog.js';
-import { hiRes } from '../systems/minigfx.js';
+import { hiRes, loadMini, fondoMenu, heroe } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
 // Elegir jugadores para los minijuegos (docs/fase5.md, sección 5).
@@ -23,15 +23,20 @@ export default class PickScene extends Phaser.Scene {
     this.picked = [];
   }
 
+  preload() { loadMini(this, 'menu'); }
+
   create() {
     hiRes(this);
+    fondoMenu(this);
     const T = data.modos.minis;
     this.order = [...data.characters.order, ...this.extra];
-    this.add.rectangle(0, 0, W, H, 0x22173f).setOrigin(0);
     this.head = addText(this, 12, 6, this.title, COLORS.acc);
     const n = this.order.length + (this.multi ? 1 : 0);
     const rowsH = Math.ceil(n / 5) * 56;
-    const top = 22 + Math.max(0, Math.floor((H - 36 - 22 - rowsH) / 2));
+    // la rejilla abajo y, en el hueco de arriba, el que está marcado
+    const hueco = H - 40 - rowsH;
+    const top = hueco >= 112 ? hueco : 22 + Math.max(0, Math.floor((H - 36 - 22 - rowsH) / 2));
+    this.heroe = heroe(this, 22, top);
     this.cards = Array.from({ length: n }, (_, i) => {
       const x = 12 + (i % 5) * 61, y = top + Math.floor(i / 5) * 56;
       const frame = this.add.graphics();
@@ -55,6 +60,8 @@ export default class PickScene extends Phaser.Scene {
   }
 
   refresh() {
+    const marcado = this.cards[this.sel];
+    this.heroe.pon(marcado.id || this.picked[this.picked.length - 1] || this.exclude[0]);
     const T = data.modos.minis;
     this.cards.forEach((c, i) => {
       const on = i === this.sel;
