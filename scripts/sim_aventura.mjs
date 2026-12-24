@@ -11,7 +11,7 @@
 //  - cura en el centro antes de la ruta, al volver y antes del gimnasio (no entre los entrenadores del gimnasio y Marz);
 //  - con lo que gana compra Horchatas (hasta 5) y Taronjas (hasta 5).
 // Recorrido: Fredy (Apuntà) → ruta 1 de ida (hierba) → xiquet e iaia → vuelta (hierba) → centro →
-//  gimnasio: faller, fallera y Marz → centro → ruta otra vez → Fredy 2 (sale cuando ya tienes la medalla).
+//  gimnasio: faller, fallera, ninot sin cabeza y Marz → centro → ruta otra vez → Fredy 2 (sale cuando ya tienes la medalla).
 import { readFileSync } from 'node:fs';
 import {
   initBichos, crearBicho, bichoDeEntrenador, crearCombate, turno, sacar, especie, ataque, calcDano, vivo, maxPs, curarEquipo,
@@ -271,6 +271,7 @@ function partida(inicial) {
   tienda(p);
   p.gana.faller = entrenador(p, 'faller');
   p.gana.fallera = entrenador(p, 'fallera');
+  p.gana.ninot_sin_cabeza = entrenador(p, 'ninot_sin_cabeza');
   // el centro está al lado del gimnasio: antes de Marz, si el equipo va tocado, vuelve a curar
   if (p.equipo.reduce((t, m) => t + m.ps, 0) < 0.7 * p.equipo.reduce((t, m) => t + maxPs(m), 0)) centro(p);
   p.nivelesMarz = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];

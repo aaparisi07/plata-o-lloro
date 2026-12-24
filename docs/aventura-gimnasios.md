@@ -7,12 +7,14 @@ Cada puzle tiene que poder resolverse en 2–4 minutos en el móvil.
 ---
 
 ## 1. MARZ — Marxalenes · Ninot · Medalla Careta
-**Puzle: "Tú no me has visto".** Sala a oscuras: solo se ve un círculo de luz de 2 casillas alrededor del jugador.
-- Marz aparece 3 veces en sitios fijos del laberinto (se ve un momento su silueta). Tienes 2 s para hablarle antes de que desaparezca.
-- Cada vez que le pillas, se encienden antorchas y se ilumina el siguiente tramo.
-- Si no llegas a tiempo, reaparece en el mismo sitio a los 5 s.
-**Entrenadores:** Fallero despistado (Ninotet 6) · Fallera de cartón (Fumet 6, Ninotet 7).
-**Marz:** Ninotet 9 · **Fumet 11**. Premio: Medalla Careta + 1 Mandarina.
+**Puzle: el gimnasio a oscuras** (rediseño del 24/12, idea de Alex; sustituye a "pillar a Marz"). Un laberinto de 4 tramos, de abajo arriba, completamente a oscuras: al entrar solo ves tu casilla.
+- En cada uno de los 3 primeros tramos hay un entrenador escondido que mira al único camino hacia la puerta del tramo siguiente. Te ve y te reta. La puerta no se abre ("Demasiado oscuro para seguir...") hasta que le ganas.
+- Cada entrenador que ganas agranda tu luz (1 casilla al principio, luego 2 y 3) y enciende las antorchas: con el 1º, las de tu tramo y el siguiente; con el 2º, las del tercero; con el 3º, todo el camino hasta Marz.
+- Marz conserva su "Tú no me has visto": mientras tanto, una sombra suya aparece 1,8 s cada 6 s en algún sitio de tu tramo, con una frase ("¿Marz? No conozco a ningún Marz.", "Uy, casi."...). No hay que pillarle: con los 3 entrenadores ganados se le ve arriba, esperándote, y se le reta hablándole.
+- B abre la pausa de la sala (Seguir / Reiniciar la sala / Abrir el móvil). Reiniciar te deja en la entrada con los entrenadores ganados y la luz que tuvieras. Todo se guarda (sale de los entrenadores ganados).
+- Mapa: `scripts/mapas_aventura.py` > `gimnasio` (puertas de tramo '1', '2', '3'; `marzSombras`, `tramos`, `antorchas` con su tramo). Código: `AvWorldScene.js` (`marzTramo`, `updateDark`, `updateMarz`). Prueba: `scripts/pruebas/marz_gimnasio.cjs`.
+**Entrenadores:** Fallero despistado (Ninotet 6) · Fallera de cartón (Fumet 6, Ninotet 7) · Ninot sin cabeza (Ninotet 7, Fumet 8), el último antes de Marz. Los tres con vista 3.
+**Marz:** Ninotet 8 · **Fumet 9**. Premio: Medalla Careta + 1 Mandarina.
 
 ## 2. FÉLIX — Paterna · Siesta · Medalla Coixí
 **Antes:** Félix está tirado en el sofá de la entrada ("Ñah, yo paso"). Hay que traerle un **Cremaet** del bar de enfrente (te lo regalan si ganas al camarero, Hamaqueta 13).

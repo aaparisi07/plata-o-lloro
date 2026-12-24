@@ -8,7 +8,7 @@ const { jugador } = require('./jugar.cjs');
 let fallos = 0;
 const ok = (n, c, x = '') => { console.log((c ? 'OK   ' : 'MAL  ') + n + (x && !c ? '  ' + x : '')); if (!c) fallos++; };
 const GYMS = [
-  ['gimnasio', 'marz', { gimnasio: 1 }, (av) => av.gimnasio],
+  ['gimnasio', 'marz', { vencer: ['faller'] }, (av) => av.vencidos.includes('faller') && !av.vencidos.includes('fallera')],
   ['gimnasio_felix', 'felix', {}, null],
   ['gimnasio_juan', 'juan', { flags: { juan_p1: true } }, (av) => !!av.flags.juan_p1 && !av.flags.juan_p2],
   ['gimnasio_ra', 'ra', {}, null],
@@ -28,6 +28,7 @@ const GYMS = [
       av.vencidos = av.vencidos.filter((v) => v !== lider);
       av.flags.felixDespierto = true; av.flags.gregorLlave = true;
       if (estado.gimnasio != null) av.gimnasio = estado.gimnasio;
+      for (const v of estado.vencer || []) if (!av.vencidos.includes(v)) av.vencidos.push(v);
       Object.assign(av.flags, JSON.parse(JSON.stringify(estado.flags || {})));
     }, [lider, estado]);
     await T.ir(mapa, ini[0], ini[1], 'up');
