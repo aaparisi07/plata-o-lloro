@@ -572,7 +572,8 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.busy) return;
     // eventos de casilla
     for (const e of this.def.eventos || []) {
-      if (e.x !== av.x || e.y !== av.y) continue;
+      // hasta_x / hasta_y: el evento ocupa una tira de casillas (una fila o columna entera que no se pueda rodear)
+      if (av.x < e.x || av.x > (e.hasta_x ?? e.x) || av.y < e.y || av.y > (e.hasta_y ?? e.y)) continue;
       if (e.si_no && (flag(e.si_no) || vencido(e.si_no))) continue;
       if (e.si && !flag(e.si)) continue;
       if (e.medalla && !tieneMedalla(e.medalla)) continue;

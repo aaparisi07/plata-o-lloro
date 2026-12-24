@@ -1322,14 +1322,8 @@
    ],
    "eventos": [
     {
-     "x": 9,
-     "y": 9,
-     "medalla": "careta",
-     "si_no": "fredy2",
-     "accion": "fredy2"
-    },
-    {
-     "x": 10,
+     "x": 4,
+     "hasta_x": 20,
      "y": 9,
      "medalla": "careta",
      "si_no": "fredy2",
@@ -4243,6 +4237,20 @@
     {
      "x": 15,
      "y": 2,
+     "si_no": "fredy3",
+     "accion": "fredy",
+     "id": "fredy3"
+    },
+    {
+     "x": 14,
+     "y": 1,
+     "si_no": "fredy3",
+     "accion": "fredy",
+     "id": "fredy3"
+    },
+    {
+     "x": 15,
+     "y": 1,
      "si_no": "fredy3",
      "accion": "fredy",
      "id": "fredy3"
@@ -9055,16 +9063,9 @@
    ],
    "eventos": [
     {
-     "x": 14,
-     "y": 20,
-     "medalla": "xiulet",
-     "si_no": "fredy4",
-     "accion": "fredy",
-     "id": "fredy4"
-    },
-    {
-     "x": 15,
-     "y": 20,
+     "x": 1,
+     "hasta_x": 28,
+     "y": 24,
      "medalla": "xiulet",
      "si_no": "fredy4",
      "accion": "fredy",
@@ -13396,16 +13397,9 @@
    ],
    "eventos": [
     {
-     "x": 10,
-     "y": 10,
-     "si": "gregorBota",
-     "si_no": "fredy5",
-     "accion": "fredy",
-     "id": "fredy5"
-    },
-    {
-     "x": 10,
-     "y": 11,
+     "x": 1,
+     "y": 9,
+     "hasta_y": 12,
      "si": "gregorBota",
      "si_no": "fredy5",
      "accion": "fredy",

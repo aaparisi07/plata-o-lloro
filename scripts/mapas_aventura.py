@@ -161,7 +161,8 @@ out={
     "carteles":[{"x":11,"y":1,"texto":"cartelBenicalap"},{"x":12,"y":48,"texto":"cartelRuta1"}],
     "npcs":[{"id":"guardia","sprite":"vigilant","x":9,"y":2,"dir":"down","habla":"guardia","aparta":{"medalla":"careta","x":11,"y":3}}],
     "entrenadores":[{"id":"xiquet","x":18,"y":37,"dir":"left"},{"id":"iaia","x":10,"y":27,"dir":"down","aparta":{"x":8,"y":26}}],
-    "eventos":[{"x":9,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"},{"x":10,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"}],
+    # toda la fila 9 (hasta_x): por los lados también se pasaba sin ver a Fredy
+    "eventos":[{"x":4,"hasta_x":20,"y":9,"medalla":"careta","si_no":"fredy2","accion":"fredy2"}],
     "cruce":{"desde":[10,49],"hasta":[9,9]},
     "fredy":{"x":10,"y":6}
   },
@@ -385,7 +386,8 @@ out["mapas"]["burjassot"]={"nombre":"burjassot","exterior":True,"fondo":"ciudad"
     {"id":"reclutaBurj","sprite":"clase_recluta_visto","retrato":"clase_recluta_visto","color":"#f08a2a","x":15,"y":8,"dir":"down","si_no":"visto_burjassot","habla":"reclutaEspera"}],
   "entrenadores":[{"id":"estudiante1","x":10,"y":3,"dir":"right"},{"id":"estudiante2","x":21,"y":8,"dir":"left"}],
   "eventos":[{"x":14,"y":12,"si_no":"visto_burjassot","accion":"teamVisto"},{"x":15,"y":12,"si_no":"visto_burjassot","accion":"teamVisto"},
-             {"x":14,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"},{"x":15,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"}],
+             {"x":14,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"},{"x":15,"y":2,"si_no":"fredy3","accion":"fredy","id":"fredy3"},
+             {"x":14,"y":1,"si_no":"fredy3","accion":"fredy","id":"fredy3"},{"x":15,"y":1,"si_no":"fredy3","accion":"fredy","id":"fredy3"}],
   "fredy":{"x":14,"y":0},
   "recluta":{"x":15,"y":8}}
 out["mapas"]["centro_burjassot"]=interior("centro","centro_burjassot","burjassot",5,25,"centro")
@@ -767,7 +769,8 @@ out["mapas"]["mislata"]={"nombre":"mislata","exterior":True,"fondo":"ciudad","fi
   "carteles":[{"x":27,"y":13,"texto":"cartelGimRa"},{"x":12,"y":18,"texto":"cartelCampo"}],
   "npcs":[{"id":"marta","sprite":"cameo_marta","retrato":"cameo_marta","color":"#d06a3a","x":9,"y":18,"dir":"down","accion":"marta"},
           {"id":"vecinoMislata","sprite":"ruta_xiquet","retrato":"clase_chaval","x":20,"y":17,"dir":"up","habla":"vecinoMislata"}],
-  "eventos":[{"x":14,"y":20,"medalla":"xiulet","si_no":"fredy4","accion":"fredy","id":"fredy4"},{"x":15,"y":20,"medalla":"xiulet","si_no":"fredy4","accion":"fredy","id":"fredy4"}],
+  # la fila 24, delante de la salida a la Ruta 6 (en la 20 se rodeaba por las columnas 1 y 28)
+  "eventos":[{"x":1,"hasta_x":28,"y":24,"medalla":"xiulet","si_no":"fredy4","accion":"fredy","id":"fredy4"}],
   "fredy":{"x":9,"y":21}}
 out["mapas"]["centro_mislata"]=interior("centro","centro_mislata","mislata",5,14,"centro")
 out["mapas"]["estanco_mislata"]=interior("estanco","estanco_mislata","mislata",12,14,"estanco")
@@ -1098,7 +1101,8 @@ out["mapas"]["el_saler"]={"nombre":"el_saler","exterior":True,"fondo":"playa","b
   "npcs":[{"id":"vecinaSaler","sprite":"ruta_madre","retrato":"madre","x":8,"y":12,"dir":"down","habla":"vecinaSaler"},
           {"id":"socorristaSaler","sprite":"ruta_socorrista","retrato":"clase_socorrista","x":28,"y":25,"dir":"down","habla":"socorristaSaler"},
           {"id":"pescadorSaler","sprite":"ruta_pescador","retrato":"clase_pescador","x":30,"y":27,"dir":"right","habla":"pescadorSaler"}],
-  "eventos":[{"x":10,"y":y,"si":"gregorBota","si_no":"fredy5","accion":"fredy","id":"fredy5"} for y in (10,11)],
+  # la columna 1 junto a la entrada desde la Albufera (en la 10 se rodeaba por las filas 9 y 13)
+  "eventos":[{"x":1,"y":9,"hasta_y":12,"si":"gregorBota","si_no":"fredy5","accion":"fredy","id":"fredy5"}],
   "fredy":{"x":13,"y":9}}
 out["mapas"]["centro_saler"]=interior("centro","centro_saler","el_saler",5,9,"centro")
 out["mapas"]["estanco_saler"]=interior("estanco","estanco_saler","el_saler",4,19,"estanco")
