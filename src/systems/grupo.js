@@ -26,6 +26,12 @@ export function objetivoActual() {
   return b ? b.objetivo : '';
 }
 
+// adónde lleva ese objetivo (la flecha de objetivo, orientacion.js): { a: interior } o { mapa: ciudad }
+export function destinoActual() {
+  const b = bloquesVisibles().filter((x) => x.objetivo).pop();
+  return b?.destino || null;
+}
+
 export function sinLeer() {
   if (!av) return 0;
   const g = estado();

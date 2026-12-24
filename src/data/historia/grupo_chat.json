@@ -1,5 +1,5 @@
 {
-  "_info": "App 'Grupo' del móvil: chat del grupo que te dice qué toca ahora. Se enseña el ÚLTIMO bloque cuya condición se cumple (y los anteriores quedan como historial más arriba). Condiciones: 'flag' (av.flags), 'sin_flag', 'medallas' (nº mínimo de medallas), 'medalla' (id). Al desbloquearse un bloque nuevo, el móvil vibra en pantalla (icono con globo rojo) y suena sfx/texto. {nom} = nombre del jugador. 'vencido' (id de entrenador ganado). 'objetivo': la línea de OBJETIVO del menú de pausa (se usa la del último bloque visible que la tenga).",
+  "_info": "App 'Grupo' del móvil: chat del grupo que te dice qué toca ahora. Se enseña el ÚLTIMO bloque cuya condición se cumple (y los anteriores quedan como historial más arriba). Condiciones: 'flag' (av.flags), 'sin_flag', 'medallas' (nº mínimo de medallas), 'medalla' (id). Al desbloquearse un bloque nuevo, el móvil vibra en pantalla (icono con globo rojo) y suena sfx/texto. {nom} = nombre del jugador. 'vencido' (id de entrenador ganado). 'objetivo': la línea de OBJETIVO del menú de pausa (se usa la del último bloque visible que la tenga). 'destino': adónde apunta la flecha de objetivo ({a: interior} = la puerta que lleva a él; {mapa: ciudad}).",
   "bloques": [
     {
       "id": "inicio",
@@ -18,7 +18,10 @@
           "Visto."
         ]
       ],
-      "objetivo": "Ve al casal de la falla, en la plaza de Marxalenes."
+      "objetivo": "Ve al casal de la falla, en la plaza de Marxalenes.",
+      "destino": {
+        "a": "casal"
+      }
     },
     {
       "id": "inicial",
@@ -39,7 +42,10 @@
           "Pásate por el centro, que Cis te cura gratis. Lo del truquet es aparte."
         ]
       ],
-      "objetivo": "Sal del casal: Fredy te espera en la puerta."
+      "objetivo": "Sal del casal: Fredy te espera en la puerta.",
+      "destino": {
+        "mapa": "marxalenes"
+      }
     },
     {
       "id": "bitxodex",
@@ -60,7 +66,10 @@
           "Consejo: en la hierba alta salen bichos. En la de mi huerto, caracoles."
         ]
       ],
-      "objetivo": "Captura bichos en la Ruta 1 y gana a Marz en su gimnasio."
+      "objetivo": "Captura bichos en la Ruta 1 y gana a Marz en su gimnasio.",
+      "destino": {
+        "a": "gimnasio"
+      }
     },
     {
       "id": "antes_marz",
@@ -82,7 +91,10 @@
           "Yo no he dicho nada."
         ]
       ],
-      "objetivo": "Gana a Marz en el gimnasio de Marxalenes."
+      "objetivo": "Gana a Marz en el gimnasio de Marxalenes.",
+      "destino": {
+        "a": "gimnasio"
+      }
     },
     {
       "id": "medalla1",
@@ -103,7 +115,10 @@
           "No sé de qué me hablas."
         ]
       ],
-      "objetivo": "Cruza la huerta por la Ruta 1 hasta Benicalap."
+      "objetivo": "Cruza la huerta por la Ruta 1 hasta Benicalap.",
+      "destino": {
+        "mapa": "benicalap"
+      }
     },
     {
       "id": "fredy2",
@@ -121,7 +136,10 @@
           "Si veis a un chaval llorando en Burjassot, ayudadle."
         ]
       ],
-      "objetivo": "Sigue por la Ruta 2 hasta Burjassot."
+      "objetivo": "Sigue por la Ruta 2 hasta Burjassot.",
+      "destino": {
+        "mapa": "burjassot"
+      }
     },
     {
       "id": "visto1",
@@ -142,7 +160,10 @@
           "Ñah. Si venís, traed un cremaet."
         ]
       ],
-      "objetivo": "Ve a Paterna: Félix tiene el gimnasio pasando las cuevas."
+      "objetivo": "Ve a Paterna: Félix tiene el gimnasio pasando las cuevas.",
+      "destino": {
+        "a": "gimnasio_felix"
+      }
     },
     {
       "id": "medalla2",
@@ -163,7 +184,10 @@
           "Pista: a Juan siempre se le hace más tarde de lo que dice."
         ]
       ],
-      "objetivo": "Ve a Riba-roja por la Ruta 4: Juan te espera."
+      "objetivo": "Ve a Riba-roja por la Ruta 4: Juan te espera.",
+      "destino": {
+        "a": "gimnasio_juan"
+      }
     },
     {
       "id": "medalla3",
@@ -180,7 +204,10 @@
           "Ra lo va a subir a LinkedIn igual."
         ]
       ],
-      "objetivo": "Ve a Mislata: Ra te espera en el campo de fútbol."
+      "objetivo": "Ve a Mislata: Ra te espera en el campo de fútbol.",
+      "destino": {
+        "a": "gimnasio_ra"
+      }
     },
     {
       "id": "medalla4",
@@ -197,7 +224,10 @@
           "El Team Visto tiene una nave en el polígono de Torrent. Huele raro."
         ]
       ],
-      "objetivo": "Ve a Torrent: Joseja y la nave del Team Visto."
+      "objetivo": "Ve a Torrent: Joseja y la nave del Team Visto.",
+      "destino": {
+        "a": "torre_joseja"
+      }
     },
     {
       "id": "medalla5",
@@ -218,7 +248,10 @@
           "Venga, que solo llevamos 7."
         ]
       ],
-      "objetivo": "Ve al Saler y a la Albufera: Gregor te espera."
+      "objetivo": "Ve al Saler y a la Albufera: Gregor te espera.",
+      "destino": {
+        "a": "gimnasio_gregor"
+      }
     },
     {
       "id": "albufera",
@@ -240,7 +273,10 @@
           "Visto."
         ]
       ],
-      "objetivo": "Gana a Gregor en su gimnasio."
+      "objetivo": "Gana a Gregor en su gimnasio.",
+      "destino": {
+        "a": "gimnasio_gregor"
+      }
     },
     {
       "id": "medalla6",
@@ -257,7 +293,10 @@
           "VILLA, NO MOLESTES."
         ]
       ],
-      "objetivo": "Ve a Benimaclet: Villa y su música."
+      "objetivo": "Ve a Benimaclet: Villa y su música.",
+      "destino": {
+        "a": "gimnasio_villa"
+      }
     },
     {
       "id": "medalla7",
@@ -274,7 +313,10 @@
           "La falla es nuestra. Que nadie la toque."
         ]
       ],
-      "objetivo": "Vuelve a Marxalenes: Alvarito y la mascletà."
+      "objetivo": "Vuelve a Marxalenes: Alvarito y la mascletà.",
+      "destino": {
+        "a": "gimnasio_alvarito"
+      }
     },
     {
       "id": "medalla8",
@@ -291,7 +333,10 @@
           "Antes pásate por el Micalet. Tengo algo que enseñarte. (Visto)"
         ]
       ],
-      "objetivo": "Pásate por el Micalet y luego a la Ciudad de las Artes."
+      "objetivo": "Pásate por el Micalet y luego a la Ciudad de las Artes.",
+      "destino": {
+        "a": "micalet1"
+      }
     },
     {
       "id": "micalet_subir",
@@ -313,7 +358,10 @@
           "NO. Bueno, sí, pero luego."
         ]
       ],
-      "objetivo": "Sube al Micalet."
+      "objetivo": "Sube al Micalet.",
+      "destino": {
+        "a": "micalet1"
+      }
     },
     {
       "id": "javi_vencido",
@@ -334,7 +382,10 @@
           "¿Qué día era la boda? Si fallas, combate."
         ]
       ],
-      "objetivo": "Ve a la Liga, en la Ciudad de las Artes."
+      "objetivo": "Ve a la Liga, en la Ciudad de las Artes.",
+      "destino": {
+        "mapa": "ciudad_artes"
+      }
     },
     {
       "id": "micalet_vuela",
@@ -355,7 +406,10 @@
           "Javi contestando mensajes. Lo próximo, que nieve en Valencia."
         ]
       ],
-      "objetivo": "Ve a la Liga, en la Ciudad de las Artes."
+      "objetivo": "Ve a la Liga, en la Ciudad de las Artes.",
+      "destino": {
+        "mapa": "ciudad_artes"
+      }
     },
     {
       "id": "fredy6",
@@ -377,7 +431,10 @@
           "Que pague alguien las entradas, que se me bloquea el móvil."
         ]
       ],
-      "objetivo": "Gana la Liga."
+      "objetivo": "Gana la Liga.",
+      "destino": {
+        "a": "liga_recepcion"
+      }
     },
     {
       "id": "campeon",

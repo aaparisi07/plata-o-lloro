@@ -792,7 +792,7 @@
     "cartelRuta1": "RUTA 1 · Marxalenes ↔ Benicalap",
     "casaFredy": "CASA DE FREDY. Está cerrada: Fredy vive en el casal.",
     "cartelBenicalap2": "BENICALAP · ← Ruta 2 (Burjassot) · ↓ Ruta 1 (Marxalenes)",
-    "cartelRuta2": "RUTA 2 · Benicalap ↔ Burjassot. Explanada de la falla a medio camino.",
+    "cartelRuta2": "RUTA 2 · ◀ Burjassot · Benicalap ▶. Explanada de la falla a medio camino.",
     "cartelFacultad": "FACULTAD DE PSICOLOGÍA. Hoy no hay clase: están todos fuera.",
     "cartelErmita": "ERMITA. Está cerrada.",
     "cartelSilos": "LOS SILOS DE BURJASSOT. Aquí se guardaba el trigo. Ahora se guardan selfies.",
@@ -800,8 +800,8 @@
     "cartelGimFelix": "GIMNASIO DE FÉLIX · Líder: Félix. \"Ñah, yo paso.\"",
     "cartelBar": "BAR DE ENFRENTE. Cremaets desde las 7 de la mañana.",
     "cartelTorre": "GIMNASIO DE TORRENT · Líder: JOSEJA. «Se ruega silencio: hay un crío durmiendo.»",
-    "cartelRuta4": "RUTA 4 — Parque Natural del Turia. ← Riba-roja · Paterna →",
-    "cartelRibaroja": "RIBA-ROJA DE TÚRIA. Abajo, la Ruta 5 (Manises y Mislata). A la derecha, la Ruta 4 (Paterna).",
+    "cartelRuta4": "RUTA 4 — Parque Natural del Turia. ◀ Riba-roja (y por su salida de abajo, Mislata) · Paterna ▶",
+    "cartelRibaroja": "RIBA-ROJA DE TÚRIA. ▼ Abajo, por la calle del medio: la Ruta 5 (Manises y Mislata). ▶ A la derecha, la Ruta 4 (Paterna).",
     "cartelGimJuan": "GIMNASIO DE RIBA-ROJA. Líder: JUAN. «¿Seguro que es aquí? ¿Seguro seguro?»",
     "cartelCastillo": "El castillo de Riba-roja. Hoy está cerrado. Mañana, igual también.",
     "cartelRuta5": "RUTA 5. ↑ Riba-roja · Manises y Mislata →",
@@ -937,7 +937,8 @@
     "bancal": "¡Hop!",
     "medallasCerrado": "Necesitas más medallas para entrar.",
     "placaPuerta": "Entrada: {l}. Empuja hacia la puerta para entrar.",
-    "llevas": "Ahora llevas {n}."
+    "llevas": "Ahora llevas {n}.",
+    "placaSalida": "Señal: {l}."
   },
   "apunta": {
     "hola": [
@@ -2300,7 +2301,26 @@
     "titulo": "MAPA",
     "aqui": "Estás en: {x}",
     "fuera": "De viaje",
-    "ayuda": "B: volver"
+    "ayuda": "B: volver",
+    "etiquetas": {
+      "burjassot": "BURJASSOT",
+      "benicalap": "BENICALAP",
+      "meliana": "MELIANA",
+      "paterna": "PATERNA",
+      "alboraya": "ALBORAYA",
+      "benimaclet": "BENIMACLET",
+      "ribaroja": "RIBA-ROJA",
+      "marxalenes": "MARXALENES",
+      "catedral": "CATEDRAL",
+      "puerto": "PUERTO",
+      "manises": "MANISES",
+      "mislata": "MISLATA",
+      "liga": "LIGA",
+      "saler": "EL SALER",
+      "torrent": "TORRENT",
+      "cullera": "CULLERA"
+    },
+    "objetivo": "Objetivo (estrella): {x}"
   },
   "appTipos": {
     "titulo": "TIPOS",
@@ -2338,7 +2358,9 @@
     "ayudaVolumen": "Se guarda en este navegador.",
     "ayudaPartida": "Un código o un archivo para pasar la partida a otro móvil.",
     "ritmo": "MARGEN DE RITMO",
-    "ayudaRitmo": "Más margen para pulsar a tiempo en el club de Villa (si el móvil va con retraso o cuesta seguir el compás)."
+    "ayudaRitmo": "Más margen para pulsar a tiempo en el club de Villa (si el móvil va con retraso o cuesta seguir el compás).",
+    "flecha": "Flecha de objetivo",
+    "ayudaFlecha": "La flecha del borde de la pantalla apunta al siguiente objetivo de la historia (el de la pausa)."
   },
   "metro": {
     "soloCentro": "El metro solo se coge desde la entrada de un centro de curación.",
@@ -4809,6 +4831,39 @@
   "rotulos": {
     "_info": "Rótulos encima de los edificios del mapa (mapas_aventura.json > rotulos).",
     "casal": "CASAL DE LA FALLA",
-    "gimnasioAlvarito": "GIMNASIO DE ALVARITO"
+    "gimnasioAlvarito": "GIMNASIO DE ALVARITO",
+    "gimMarz": "GIMNASIO DE MARZ",
+    "gimFelix": "GIMNASIO DE FÉLIX",
+    "gimJuan": "GIMNASIO DE JUAN",
+    "gimRa": "GIMNASIO DE RA",
+    "gimJoseja": "TORRE DE JOSEJA",
+    "gimGregor": "GIMNASIO DE GREGOR",
+    "gimVilla": "GIMNASIO DE VILLA"
+  },
+  "lemas": {
+    "_info": "Debajo del nombre del pueblo al entrar (lo propio que se ve de cada uno).",
+    "marxalenes": "El barrio: el casal de la falla",
+    "benicalap": "La plaza de la fuente",
+    "burjassot": "La explanada de la ermita",
+    "paterna": "Las casas cueva y la Torre",
+    "ribaroja": "El castillo y la noria",
+    "mislata": "La plaza del gimnasio de Ra",
+    "torrent": "La torre de Joseja",
+    "el_saler": "Pinos, dunas y la playa",
+    "benimaclet": "La iglesia del barrio",
+    "alboraya": "Horchata y chufa"
+  },
+  "guia": {
+    "_info": "Lo que dicen los vecinos que orientan, junto a las entradas de los pueblos (orientacion.js). {o} = el objetivo, {lado} = por dónde se sale, {via} = el mapa al que lleva esa salida.",
+    "busca": "¿Vas a {o}? Sal por {lado}, por {via}. Y sigue la flecha, que no tiene pérdida.",
+    "aqui": "¿{o}? ¡Si está aquí mismo! Mira la flecha de arriba y no te lo pases.",
+    "nada": "Por aquí todo tranquilo. Si no sabes qué toca, mira el chat del grupo en el móvil.",
+    "lados": {
+      "left": "el oeste (a la izquierda)",
+      "right": "el este (a la derecha)",
+      "up": "el norte (arriba)",
+      "down": "el sur (abajo)"
+    },
+    "nombre": "VECINO"
   }
 }

@@ -24,6 +24,7 @@ import { final, legVisible } from './final.js';
 import { viajes, textoViaje } from './viajes.js';
 import { salas } from './salas.js';
 import grupoEntero from './grupoEntero.js';
+import { orientacion } from './orientacion.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
 // Misma cámara y zoom que LA NOCHE (zoom 1, sigue al jugador con un poco de margen abajo), casillas de 16 px,
@@ -102,6 +103,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.setupFinal();
     this.setupViajes();
     this.setupGrupo();
+    this.setupOrientacion();
     this.sortDepths();
     // cámara como en LA NOCHE: zoom 1, siguiendo al jugador; si el mapa es más pequeño que la pantalla, centrado
     const mw = this.M.W * T, mh = this.M.H * T;
@@ -175,11 +177,19 @@ export default class AvWorldScene extends Phaser.Scene {
     }
     // rótulos encima de los edificios (ui_aventura.json > rotulos): x, y en casillas (el centro del rótulo)
     for (const r of this.def.rotulos || []) {
-      const t = addText(this, r.x * T, r.y * T, U.rotulos[r.texto], '#fff4d0', 8).setOrigin(0.5);
-      const bg = this.add.rectangle(r.x * T, r.y * T, t.width + 8, t.height + 4, Phaser.Display.Color.HexStringToColor(r.color || '#7a2a1a').color)
+      const t = addText(this, r.x * T, r.y * T, U.rotulos[r.texto], '#fff4d0', r.grande ? 10 : 8).setOrigin(0.5);
+      const bg = this.add.rectangle(r.x * T, r.y * T, t.width + (r.grande ? 12 : 8), t.height + (r.grande ? 6 : 4), Phaser.Display.Color.HexStringToColor(r.color || '#7a2a1a').color)
         .setStrokeStyle(1, 0xf2c14e);
       const d = ((r.fila ?? Math.ceil(r.y)) + 1) * T + 1; // por encima de su edificio
       bg.setDepth(d); t.setDepth(d + 0.5);
+    }
+    // alfombras rojas delante de las puertas de los gimnasios (se ven desde lejos)
+    if (this.def.alfombras) {
+      const g = this.add.graphics().setDepth(-7.5);
+      for (const a of this.def.alfombras) {
+        g.fillStyle(0x9a1e1e).fillRect(a.x * T + 1, a.y * T, a.w * T - 2, a.h * T);
+        g.fillStyle(0xf2c14e).fillRect(a.x * T + 1, a.y * T, 1, a.h * T).fillRect((a.x + a.w) * T - 2, a.y * T, 1, a.h * T);
+      }
     }
     // flecha del objetivo: rebota encima de un sitio mientras sea adonde tienes que ir (p. ej. el casal sin inicial)
     this.flechasObjetivo = (this.def.objetivos || []).filter((o) => !(o.si_no && flag(o.si_no))).map((o) => {
@@ -385,6 +395,7 @@ export default class AvWorldScene extends Phaser.Scene {
   banner() {
     const name = U.mapas[av.mapa];
     if (!name || this.params.sinBanner) return;
+    if (this.rotuloPueblo()) return;
     const t = addText(this, 8, 8, name, COLORS.ink).setScrollFactor(0).setDepth(9901);
     const g = this.add.graphics().setScrollFactor(0).setDepth(9900);
     g.fillStyle(0x14101e).fillRect(4, 4, t.width + 10, 16).fillStyle(0x2b1f4a).fillRect(5, 5, t.width + 8, 14);
@@ -703,7 +714,10 @@ export default class AvWorldScene extends Phaser.Scene {
     if (cell?.puerta_tramo && this.marzTramo() < cell.puerta_tramo) { this.talk([['', U.gimnasio.bloqueado]]); return; }
     // la placa de la flecha de una puerta (en su casilla o mirándola desde la de delante) se lee: dice adónde lleva
     const p = this.puertaDeEdificio(av.x, av.y, av.dir) || this.puertaDeEdificio(av.x + dx, av.y + dy, av.dir);
-    if (p) this.talk([['', tx(U.eventos.placaPuerta, { l: U.mapas[p.a] || '' })]]);
+    if (p) { this.talk([['', tx(U.eventos.placaPuerta, { l: U.mapas[p.a] || '' })]]); return; }
+    // la señal de una salida (en su casilla, mirando hacia fuera): adónde lleva
+    const sal = this.salidaAqui(av.x, av.y, av.dir);
+    if (sal) this.talk([['', tx(U.eventos.placaSalida, { l: sal.texto })]]);
   }
 
   face(a) {
@@ -839,6 +853,7 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (n.id === 'guardia' && tieneMedalla('careta')) { await this.talk(U.npcs.guardiaOk); return; }
+    if (n.guia) { await this.talk([[U.guia.nombre, this.textoGuia()]]); return; }
     await this.talk(U.npcs[n.habla] || [['', '...']]);
   }
 
@@ -1334,6 +1349,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (!this.walk) this.ponerBici();
     this.updateDark(time);
     this.updateEntradas();
+    this.updateOrientacion(time);
     this.updateCamaraDialogo();
     this.aplicarCamExtra();
     this.grupoT += delta;
@@ -1389,4 +1405,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes, salas, grupoEntero);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes, salas, grupoEntero, orientacion);
