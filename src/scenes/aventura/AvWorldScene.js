@@ -5,7 +5,7 @@ import { sfx, beep } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { standFrame } from '../BootScene.js';
 import { readMap } from '../../systems/avmapa.js';
-import { crearBicho, especie, nombreDe } from '../../systems/bichos.js';
+import { crearBicho, especie, nombreDe, calcDano } from '../../systems/bichos.js';
 import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo, visto, capturado,
   fallasOn,
@@ -61,7 +61,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   create() {
     window.__av = av; // para depurar desde la consola, como __state
-    window.__avCrear = crearBicho; window.__AV = AV; window.__UAV = U; window.__esc = escena; // para las pruebas
+    window.__avCrear = crearBicho; window.__avDano = calcDano; window.__AV = AV; window.__UAV = U; window.__esc = escena; // para las pruebas
     const onLinea = (e) => this.caraLinea(e);
     const onFin = (e) => { if (e.desde === 'AvWorld' && this.retAuto) this.quitarRetrato(); };
     this.game.events.on('dialogo-linea', onLinea);
@@ -1135,6 +1135,8 @@ export default class AvWorldScene extends Phaser.Scene {
     this.busy = true;
     if (tras.resultado === 'captura') guardar(); // autoguardado al capturar
     if (tras.blanco) {
+      // perder contra un legendario: sigue en su sitio, y el combate pendiente se olvida
+      if (av.flags.legPend) av.flags.legPend = null;
       if (tras.id?.startsWith('grupo_')) this.finGrupo(); // el grupo entero vuelve a empezar
       // como al perder en los juegos de DS: apareces delante de Cis, te dice lo suyo y la máquina te cura
       guardar();

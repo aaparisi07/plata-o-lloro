@@ -854,7 +854,7 @@ export default class AvBattleScene extends Phaser.Scene {
     const c = C();
     const fin = this.b.fin;
     const E = this.E;
-    const tras = { tipo: this.opts.tipo, id: this.opts.id, resultado: fin };
+    const tras = { tipo: this.opts.tipo, id: this.opts.id, resultado: fin, legendario: this.opts.legendario };
     this.busy = true;
     if (fin === 'victoria' || fin === 'captura') music(AV.audio.victoria);
     if (fin === 'derrota') { music(null); avJingle('jingle_derrota'); }

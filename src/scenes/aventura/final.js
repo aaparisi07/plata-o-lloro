@@ -121,7 +121,9 @@ export const final = {
   async afterFinal(tras) {
     if (tras.id === 'javi_micalet' && tras.resultado === 'victoria') { await this.javiPierde(); return true; }
     if (tras.id === 'fredy6' && tras.resultado === 'victoria') { await this.fredyVence(); return true; }
-    if (av.flags.legPend && tras.tipo === 'salvaje') { await this.trasLegendario(tras); return true; }
+    // solo el combate del legendario (antes, si perdías contra él, el siguiente salvaje que ganaras o capturaras
+    // contaba como si fuera el legendario: "se ha ido" o "capturado" sin tenerlo)
+    if (tras.legendario && tras.legendario === av.flags.legPend) { await this.trasLegendario(tras); return true; }
     if (tras.id?.startsWith('rev_')) {
       av.vencidos = av.vencidos.filter((v) => v !== tras.id); // se puede repetir otro día
       if (tras.resultado === 'victoria') { setFlag(tras.id, hoy()); guardar(); }
@@ -284,7 +286,7 @@ export const final = {
     await espera(this, 600);
     await say(this, T[id].slice(1));
     av.flags.legPend = id;
-    this.battle({ tipo: 'salvaje', rival: [crearBicho(id, L.nivel)], fondo: L.fondo, musica: 'combate_lider' });
+    this.battle({ tipo: 'salvaje', rival: [crearBicho(id, L.nivel)], fondo: L.fondo, musica: 'combate_lider', legendario: id });
   },
 
   // A con la Canya mirando a la luz del lago (post-juego): sale la Senyora
