@@ -19,6 +19,7 @@ import { modoCombates, setModoCombates } from '../systems/photos.js';
 // y FALLA (las misiones de la falla: docs/misiones-falla.md).
 // Con vote: la encuesta del final "¿A dónde vamos?" (docs/fase3.md, sección 3): eliges bar y cada amigo contesta.
 
+const SI_NO = ['flecha', 'rapido']; // opciones de sí o no (save.prefs), encendidas si no se dice nada
 const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
 const TOP = 42; // zona de contenido: de TOP a BOTTOM (el alto de la pantalla se sabe al arrancar)
 let BOTTOM = 167;
@@ -48,8 +49,11 @@ export default class PhoneScene extends Phaser.Scene {
     this.vote = vote ? { phase: 'poll', sel: 0, onPick: vote.onPick, queue: [] } : null;
     this.tab = 0;
     this.scroll = 0;
+    this.stickBottom = undefined;
     this.row = 0;
     this.privateId = null;
+    this.nuevos = state.unread; // los que no habías leído al abrir el móvil: el chat se abre por el primero
+    this.rapido = 0; // cuánto llevas manteniendo ▲ o ▼
   }
 
   create() {
@@ -100,7 +104,8 @@ export default class PhoneScene extends Phaser.Scene {
     maskShape.fillStyle(0xffffff).fillRect(PX, TOP, PW, BOTTOM - TOP);
     this.content.setMask(maskShape.createGeometryMask());
     this.help = addText(this, W / 2, H - 11, '', WA.grey).setOrigin(0.5, 0);
-    this.help;
+    // botón de ir al final del chat (se toca, o A)
+    this.alFinal = { x: PX + PW - 28, y: BOTTOM - 28, w: 24, h: 24, g: this.add.graphics() };
     this.render();
     sfx.confirm();
   }
@@ -109,6 +114,7 @@ export default class PhoneScene extends Phaser.Scene {
 
   render() {
     this.content.removeAll(true);
+    this.alFinal.g.clear();
     const ui = this.ui;
     const priv = this.privateId;
     this.titleText.setText(priv ? charName(priv) : data.chat.group);
@@ -126,7 +132,7 @@ export default class PhoneScene extends Phaser.Scene {
     if (this.vote) { this.renderVote(); return; }
     if (priv) { this.renderBubbles(this.privateMessages(priv)); this.help.setText(ui.helpPrivate); return; }
     const id = this.tabIds[this.tab];
-    if (id === 'chat') { state.unread = 0; this.renderBubbles(state.chat); this.help.setText(ui.help); }
+    if (id === 'chat') { state.unread = 0; this.renderBubbles(state.chat, this.nuevos); this.help.setText(ui.helpChat); }
     if (id === 'team') { this.renderTeam(); this.help.setText(ui.helpTeam); }
     if (id === 'hour') { this.renderHour(); this.help.setText(this.canWait() ? ui.helpHour : ui.help); }
     if (id === 'falla') { this.renderFalla(); this.help.setText(ui.help); }
@@ -192,14 +198,16 @@ export default class PhoneScene extends Phaser.Scene {
       g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y + 11, 84, 10, 3);
       this.content.add(addText(this, x + 42, y + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
     });
-    // Flecha del mapa hacia los amigos: Sí / No
-    const y3 = y + 30, on3 = this.soundRow === 3, flecha = save.prefs.flecha !== false;
-    g.fillStyle(on3 ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y3 - 4, PW - 12, 26, 3);
-    this.content.add(addText(this, PX + 12, y3, (on3 ? '▶ ' : '  ') + U.flecha, on3 ? WA.greenTxt : WA.ink));
-    [[U.si, flecha], [U.no, !flecha]].forEach(([t, sel], j) => {
-      const x = PX + 20 + j * 92;
-      g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y3 + 11, 84, 10, 3);
-      this.content.add(addText(this, x + 42, y3 + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
+    // Sí / No: flecha del mapa hacia los amigos y texto rápido en los combates
+    SI_NO.forEach((pref, i) => {
+      const y3 = y + 30 * (i + 1), on3 = this.soundRow === 3 + i, si = save.prefs[pref] !== false;
+      g.fillStyle(on3 ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y3 - 4, PW - 12, 26, 3);
+      this.content.add(addText(this, PX + 12, y3, (on3 ? '▶ ' : '  ') + U[pref], on3 ? WA.greenTxt : WA.ink));
+      [[U.si, si], [U.no, !si]].forEach(([t, sel], j) => {
+        const x = PX + 20 + j * 92;
+        g.fillStyle(sel ? WA.green : 0x3b4a54).fillRoundedRect(x, y3 + 11, 84, 10, 3);
+        this.content.add(addText(this, x + 42, y3 + 10, t, sel ? WA.ink : WA.grey).setOrigin(0.5, 0));
+      });
     });
     this.help.setText(this.soundEdit ? U.ayudaEdit : this.soundRow >= 2 ? U.ayudaCombates : U.ayuda);
   }
@@ -220,8 +228,9 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return true;
     }
-    if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : 3)) % 4; sfx.cursor(); this.render(); return true; }
-    if (input.a && this.soundRow === 3) { save.pref('flecha', save.prefs.flecha === false); sfx.confirm(); input.consume(); this.render(); return true; }
+    const N = 3 + SI_NO.length;
+    if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : N - 1)) % N; sfx.cursor(); this.render(); return true; }
+    if (input.a && this.soundRow >= 3) { const k = SI_NO[this.soundRow - 3]; save.pref(k, save.prefs[k] === false); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a && this.soundRow === 2) { setModoCombates(modoCombates() === 'fotos' ? 'dibujos' : 'fotos'); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a) { this.soundEdit = true; sfx.confirm(); input.consume(); this.render(); return true; }
     return false;
@@ -294,7 +303,7 @@ export default class PhoneScene extends Phaser.Scene {
       return;
     }
     if (v.queue.length) return;
-    this.scrollKeys();
+    this.scrollChat();
     if (input.a) {
       input.consume();
       sfx.confirm();
@@ -310,13 +319,25 @@ export default class PhoneScene extends Phaser.Scene {
   }
 
   // burbujas de chat: las tuyas a la derecha en verde, las de los demás a la izquierda con su nombre
-  renderBubbles(msgs) {
+  // nuevos: cuántos había sin leer (se empieza por el primero, con un letrero encima)
+  renderBubbles(msgs, nuevos = 0) {
     const maxW = PW - 56;
     let y = TOP + 4;
+    this.inicios = []; // dónde empieza cada mensaje, para no dejar ninguno cortado arriba
+    let primero = -1;
+    for (let i = msgs.length - 1, n = nuevos; i >= 0 && n > 0; i--) if (msgs[i].from !== state.me) { primero = i; n--; }
+    this.aNuevos = null;
     if (!msgs.length) {
       this.content.add(addText(this, W / 2, y + 30, this.ui.empty, WA.grey).setOrigin(0.5, 0).setWordWrapWidth(PW - 20));
     }
-    msgs.forEach((m) => {
+    msgs.forEach((m, i) => {
+      this.inicios.push(y - TOP - 4);
+      if (i === primero) {
+        this.aNuevos = y - TOP - 4;
+        const t = addText(this, W / 2, y + 3, fmt(this.ui.nuevos, { n: nuevos }), WA.greenTxt).setOrigin(0.5, 0);
+        this.content.add([this.add.graphics().fillStyle(WA.theirs).fillRoundedRect(PX + 6, y, PW - 12, 13, 3), t]);
+        y += 17;
+      }
       if (m.system) {
         // el doble check azul se dibuja: la fuente pixelada no lo tiene
         const seen = m.text.startsWith('✓✓');
@@ -354,6 +375,17 @@ export default class PhoneScene extends Phaser.Scene {
     });
     this.contentH = y - TOP;
     this.clampScroll(true);
+    if (this.aNuevos != null && this.stickBottom !== false) { this.scroll = Math.min(this.maxScroll, this.aNuevos); this.content.y = -this.scroll; }
+    this.pintaFinal();
+  }
+
+  // el botón de ir al final, solo si queda algo por debajo
+  pintaFinal() {
+    const b = this.alFinal, g = b.g.clear();
+    b.on = !this.vote && !!this.inicios && this.scroll < (this.maxScroll || 0);
+    if (!b.on) return;
+    g.fillStyle(0x14101e).fillCircle(b.x + 12, b.y + 12, 12).fillStyle(WA.green).fillCircle(b.x + 12, b.y + 12, 11);
+    g.fillStyle(0xe9edef).fillTriangle(b.x + 6, b.y + 8, b.x + 18, b.y + 8, b.x + 12, b.y + 14).fillRect(b.x + 6, b.y + 16, 12, 2);
   }
 
   teamRows() {
@@ -556,7 +588,6 @@ export default class PhoneScene extends Phaser.Scene {
     this.content.add(addText(this, PX + PW - 8, iy, fmt(A.cuenta, { n: ownedCount(), t: list.length }), WA.ink).setOrigin(1, 0));
     const pos = owned(c.id) ? c.pos : A.falta;
     const t = addText(this, PX + 8, iy + 11, pos, WA.grey).setWordWrapWidth(PW - 16, true);
-    t.setText(t.getWrappedText(pos).slice(0, 2).join('\n'));
     this.content.add(t);
     if (repes()) this.content.add(addText(this, PX + PW - 8, iy + 11, fmt(A.repes, { n: repes() }), WA.grey).setOrigin(1, 0).setVisible(t.height < 12));
   }
@@ -603,11 +634,13 @@ export default class PhoneScene extends Phaser.Scene {
 
   clampScroll(toBottom) {
     const viewH = BOTTOM - TOP;
-    const maxScroll = Math.max(0, this.contentH - viewH + 4);
+    let maxScroll = Math.max(0, this.contentH - viewH + 4);
+    // en los chats, el final empieza en un mensaje entero (queda un hueco abajo, no uno cortado arriba)
+    if (toBottom === true) maxScroll = maxScroll && (this.inicios.find((s) => s >= maxScroll) ?? maxScroll);
     if (toBottom === true && this.stickBottom !== false) this.scroll = maxScroll;
     this.scroll = Phaser.Math.Clamp(this.scroll, 0, maxScroll);
     this.maxScroll = maxScroll;
-    this.content.y = -this.scroll;
+    this.content.y = -Math.round(this.scroll);
   }
 
   // ---------- controles ----------
@@ -620,14 +653,15 @@ export default class PhoneScene extends Phaser.Scene {
     if (cb) cb();
   }
 
-  update() {
+  update(_, delta) {
+    this.dt = delta;
     if (this.scene.isActive('Como')) return;
     this.clockText.setText(clock());
     this.plataText?.setText(String(state.plata));
     if (this.vote) { this.updateVote(); return; }
     if (this.privateId) {
       if (input.b) { this.privateId = null; this.stickBottom = undefined; sfx.cursor(); input.consume(); this.render(); return; }
-      this.scrollKeys();
+      this.teclasChat();
       return;
     }
     if (this.tabIds[this.tab] === 'sound' && this.soundKeys()) return;
@@ -638,6 +672,7 @@ export default class PhoneScene extends Phaser.Scene {
       this.tab = (this.tab + (input.dir === 'right' ? 1 : n - 1)) % n;
       this.scroll = 0;
       this.stickBottom = undefined;
+      if (this.tabIds[this.tab] !== 'chat') this.nuevos = 0; // ya los has visto
       sfx.cursor();
       this.render();
       return;
@@ -665,7 +700,51 @@ export default class PhoneScene extends Phaser.Scene {
       }
       return;
     }
-    if (tabId === 'chat' || tabId === 'falla') this.scrollKeys();
+    if (tabId === 'chat') this.teclasChat();
+    if (tabId === 'falla') this.scrollKeys();
+  }
+
+  // A (o el botón redondo): al final del todo
+  teclasChat() {
+    const b = this.alFinal;
+    if (input.a && (!input.aTap || (b.on && input.tocado(b.x - 4, b.y - 4, b.w + 8, b.h + 8)))) {
+      input.consume();
+      if (!b.on) return;
+      sfx.cursor();
+      this.stickBottom = false;
+      this.irA(this.maxScroll);
+      return;
+    }
+    this.scrollChat();
+  }
+
+  irA(s) {
+    this.scroll = Phaser.Math.Clamp(s, 0, this.maxScroll || 0);
+    this.content.y = -Math.round(this.scroll);
+    this.pintaFinal();
+  }
+
+  // ▲ ▼: de mensaje en mensaje; manteniendo, cada vez más rápido. Al soltar, el de arriba se queda entero.
+  scrollChat() {
+    const held = input.held.up ? -1 : input.held.down ? 1 : 0;
+    const at = this.inicios || [];
+    if (input.dir === 'up' || input.dir === 'down') {
+      const s = Math.round(this.scroll);
+      const k = input.dir === 'down' ? at.find((x) => x > s) : [...at].reverse().find((x) => x < s);
+      this.stickBottom = false;
+      this.rapido = 0;
+      if (k !== undefined) this.irA(k);
+      return;
+    }
+    if (held) {
+      this.rapido += this.dt; // en milisegundos
+      if (this.rapido < 230) return; // un toque corto es solo un mensaje
+      this.stickBottom = false;
+      this.irA(this.scroll + held * Math.min(0.85, 0.18 + (this.rapido - 230) / 1600) * this.dt);
+      return;
+    }
+    if (this.rapido >= 230 && !at.includes(this.scroll)) this.irA(at.reduce((a, x) => (Math.abs(x - this.scroll) < Math.abs(a - this.scroll) ? x : a), at[0] ?? 0));
+    this.rapido = 0;
   }
 
   scrollKeys() {

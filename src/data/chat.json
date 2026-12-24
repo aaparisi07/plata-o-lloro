@@ -13,11 +13,13 @@
     "over": "Ya son las 02:00. Se acabó lo que se daba.",
     "nextJavi": "Javi suele dejarse ver sobre las 23:30.",
     "nextLate": "Hasta las {at} no salen: {who}.",
-    "help": "< > pestaña ^v mover B salir",
-    "helpHour": "< > pestaña A esperar B salir",
+    "help": "◀▶ pestaña  ▲▼ mover  B salir",
+    "helpHour": "◀▶ pestaña A esperar B salir",
     "wait": "Esperar {m} min",
-    "helpTeam": "< > pestaña A abrir B salir",
-    "helpPrivate": "B volver",
+    "helpTeam": "◀▶ pestaña A abrir B salir",
+    "helpPrivate": "▲▼ mover   B volver",
+    "helpChat": "◀▶ pestaña  A al final  B salir",
+    "nuevos": "{n} {n|MENSAJE NUEVO|MENSAJES NUEVOS}",
     "notif": "{from}: {text}"
   },
   "privates": {
