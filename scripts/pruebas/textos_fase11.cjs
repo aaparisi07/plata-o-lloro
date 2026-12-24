@@ -13,7 +13,7 @@ const DIR = (process.env.CAPTURAS || '/tmp/pruebas-aventura') + '/';
 const walk = (v, p, out) => {
   if (typeof v === 'string') { if (/\s/.test(v) && v.length > 3 && !/^[\w./-]+$/.test(v)) out.set(p, v); return out; }
   if (Array.isArray(v)) v.forEach((x, i) => walk(x, p + '[' + i + ']', out));
-  else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], p + '.' + k, out);
+  else if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (!k.startsWith('_')) walk(v[k], p + '.' + k, out); } // _info: notas para quien edita, no salen en el juego
   return out;
 };
 const nuevos = [];
@@ -21,6 +21,8 @@ for (const f of fs.readdirSync(DATA).filter((f) => f.endsWith('.json') && f !== 
   const ahora = walk(JSON.parse(fs.readFileSync(DATA + f)), f, new Map());
   let antes = new Map();
   try { antes = walk(JSON.parse(execSync(`git show ${BASE}:src/data/historia/${f}`, { cwd: ROOT, maxBuffer: 1 << 26 }).toString()), f, new Map()); } catch { /* fichero nuevo */ }
+  // TODOS=1 (textos_aventura.cjs): todos los textos, no solo los de la fase 11
+  if (process.env.TODOS) antes = new Map();
   const viejos = new Set(antes.values());
   for (const [p, v] of ahora) if (!viejos.has(v)) nuevos.push([p, v]);
 }
@@ -47,7 +49,7 @@ const relleno = (s) => s.replace(/\{([a-z]+)\}/g, (_, k) => VARS[k] || 'MMMMMMMM
 
 (async () => {
   let malos = 0;
-  console.log('textos nuevos o cambiados en la fase 11:', nuevos.length);
+  console.log(process.env.TODOS ? "textos de la Aventura:" : "textos nuevos o cambiados en la fase 11:", nuevos.length);
   for (const [nombre, dev] of [['iPhone 13', devices['iPhone 13']], ['360 px', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent }]]) {
     const b = await chromium.launch();
     const p = await (await b.newContext(dev)).newPage();
@@ -105,5 +107,5 @@ const relleno = (s) => s.replace(/\{([a-z]+)\}/g, (_, k) => VARS[k] || 'MMMMMMMM
     malos += r.malos.length;
     await b.close();
   }
-  console.log(malos ? 'TEXTOS F11 FALLA' : 'TEXTOS F11 OK'); process.exit(0);
+  console.log(malos ? `TEXTOS ${process.env.TODOS ? 'AVENTURA' : 'F11'} FALLA` : `TEXTOS ${process.env.TODOS ? 'AVENTURA' : 'F11'} OK`); process.exit(0);
 })();
