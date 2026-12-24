@@ -13,3 +13,10 @@ Apuntados por Alex mientras juega. Se pasan juntos al chat de la Aventura en la 
 - **[Media] La tienda compró una Taronja sin confirmación** al avanzar el diálogo con A. Tiene que pedir «¿Cuántas?» y «¿Seguro?», ignorando la A del principio (como los finales de la Noche).
 - **[Baja] Al recargar, el título marca LA NOCHE en vez de HISTORIA** cuando vienes de la Aventura.
 - **[Equilibrio] El primer combate contra Fredy:** su Anguileta Nv5 quita 12-14 de 20 PS por golpe, y se perdió con Brasilla usando 2 Horchatas. Si es la regla de siempre (el primer rival se puede perder), que sea más blando o que avise. Revisar con la sim.
+
+## Rediseño del gimnasio de Marz (idea de Alex, 24/12, por cerrar)
+Cambiar el puzle de "pillar a Marz" por un gimnasio **completamente a oscuras que se va iluminando al ganar a los entrenadores** (estilo el gimnasio de Pueblo Azuliza en Esmeralda, solo como idea de mecánica: nada de sus nombres ni gráficos).
+- Empiezas con un círculo de luz muy pequeño (1 casilla). Hay 3 entrenadores escondidos en el laberinto, que te retan al verte.
+- Cada entrenador que ganas agranda tu círculo de luz y enciende antorchas de un tramo. Al ganar al tercero, se ve el camino hasta Marz.
+- Marz se queda con su toque "Tú no me has visto": se le ve aparecer y desaparecer de fondo mientras recorres el gimnasio, con frases suyas, pero ya no hay que pillarle. Te espera al final.
+- Con pausa en B, "Reiniciar la sala" y estado guardado, como el resto.
