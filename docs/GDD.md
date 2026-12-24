@@ -99,9 +99,9 @@ La noche entera (`npm run sim -- reloj`): bajar a los 9 antes de las 02:00.
 
 | Jugador | Noches completas | Combates ganados | Baja de media | Si los baja a todos, acaba |
 |---|---|---|---|---|
-| Al azar | 1% | 37% | 5.9 | 01:53 |
-| Normal | 41% | 68% | 8.5 | 01:47 |
-| Se sabe las eficacias | 100% | 96% | 9.0 | 00:46 |
+| Al azar | 2% | 37% | 6.4 | 01:48 |
+| Normal | 41% | 69% | 8.7 | 01:45 |
+| Se sabe las eficacias | 100% | 96% | 9.0 | 00:45 |
 
 ## Ataques (3 por personaje)
 | Personaje | Ataque 1 | Ataque 2 | Ataque 3 |
