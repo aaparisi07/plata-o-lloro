@@ -1075,6 +1075,91 @@ const pruebas = {
       await tecla('ArrowRight', 60);
     }
   },
+  async 'b5 Etiqueta de la A: dice quién va a contestar, y contesta ese'() {
+    const casos = [
+      [{ zone: 'bares', x: 26, y: 9, dir: 'up' }, 'A: ERIKA', /^ERIKA$/],
+      [{ zone: 'bares', x: 28, y: 9, dir: 'up' }, 'A: CHINO CARPA', /^$/, 7],
+      [{ zone: 'bares', x: 17, y: 11, dir: 'up', time: 1330 }, 'A: GREGOR', /^GREGOR$/],
+      [{ zone: 'bares', x: 36, y: 9, dir: 'up' }, 'A: FU', /^FU$/],
+      [{ zone: 'chalet', x: 6, y: 12, dir: 'left' }, 'A: JUAN', /^JUAN$/],
+      [{ zone: 'cedro', x: 8, y: 8, dir: 'up' }, 'A: CLUB BIRRA', /^$/],
+    ];
+    for (const [st, txt, quien, y] of casos) {
+      await noche('ra', { ...st, y: y ? y + 1 : st.y });
+      assert.deepEqual(await esc('World', 's => [s.tagA.visible, s.tagA.text]'), [true, txt]);
+      await A(1, 200);
+      await hasta(() => __game.scene.isActive('Dialog'), 6000); await espera(200);
+      assert.match(await esc('Dialog', 's => s.pages[0][0]'), quien, txt);
+      assert.equal(await esc('World', 's => s.tagA.visible'), false);
+    }
+  },
+  async 'b6 Joseja: se escapa tres veces, el chat dice dónde está y la flecha lo sigue; a la cuarta se queda'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14 });
+    for (let k = 1; k <= 4; k++) {
+      // cerca de donde está ahora, y los últimos pasos andando de verdad
+      const lado = await page.evaluate(() => {
+        const j = __data.npcs.npcs.find((n) => n.id === 'joseja').spots[__state.joseja.spot], g = __game;
+        const w = g.scene.getScene('World');
+        const x = j.x + (j.x > 25 ? -4 : 4);
+        Object.assign(__state, { zone: j.zone, x, y: j.y, trail: [] });
+        w.scene.restart({});
+        return x > j.x ? 'ArrowLeft' : 'ArrowRight';
+      });
+      await espera(1300);
+      assert.equal(await esc('World', 's => s.world.solidAt(__state.x, __state.y)'), false, `sitio ${k}`);
+      await page.keyboard.down(lado); await hasta(() => __game.scene.getScene('World').busy, 6000); await page.keyboard.up(lado);
+      if (k === 4) break;
+      await espera(400); await cierraDialogos();
+      const st = await estado();
+      assert.equal(st.joseja.seen, k);
+      const d = await page.evaluate(() => { const j = __data.npcs.npcs.find((n) => n.id === 'joseja'); return { ...j.spots[__state.joseja.spot], nombre: j.spotNames[__state.joseja.spot] }; });
+      assert.ok(st.chat.some((m) => m.from === 'joseja' && m.text.includes(d.nombre)), `fuga ${k}: el chat no dice ${d.nombre}`);
+      assert.deepEqual(await esc('World', 's => { const t = s.nearest(s.buscados()); return [t.id, t.zone, t.x, t.y]; }'), ['joseja', d.zone, d.x, d.y]);
+    }
+    // la cuarta: no desaparece, se pone a hablar contigo
+    await hasta(() => __game.scene.isActive('Dialog') && __game.scene.getScene('Dialog').pages[0][0] === 'JOSEJA', 6000);
+    assert.equal((await estado()).joseja.seen, 3);
+  },
+  async 'b7 Javi: no juega al truc de Erika hasta que se ha dejado ver'() {
+    await noche('villa', { zone: 'bares', x: 28, y: 14 }, ['alvarito']);
+    const veces = await esc('World', 's => { let n = 0; for (let i = 0; i < 300; i++) if (s.miniRivals("alvarito", i % 2 === 0).includes("javi")) n++; return n; }');
+    assert.equal(veces, 0);
+    assert.equal(await esc('World', 's => { __state.javi.appeared = true; let n = 0; for (let i = 0; i < 300; i++) if (s.miniRivals("alvarito", false).includes("javi")) n++; return n > 0; }'), true);
+  },
+  async 'b7 A las 22:00: Félix está en el Bar Santi y Cis en la falla, como dice el chat'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, time: 1319 });
+    await esc('World', 's => { __state.time = 1321; s.timePassed(); }'); await espera(200);
+    const f = await esc('World', 's => { const n = s.npcs.find((x) => x.id === "felix"); return n && [n.x, n.y]; }');
+    assert.ok(f && f[0] >= 13 && f[0] <= 21 && f[1] === 8, `Félix en ${f}`);
+    assert.equal(await page.evaluate(() => { const t = __data.chat.messages.find((m) => m.from === 'cis' && m.when === 'hour:22').text; return /falla/.test(t) && !/Teu Lloc/.test(t); }), true);
+  },
+  async 'b8 Bar final: delante de la puerta hay hueco, felpudo y flecha, y andando recto se entra'() {
+    await noche('ra', { zone: 'bares', x: 4, y: 12, dir: 'up', final: { bar: 'teu_lloc', name: 'Teu Lloc', zone: 'bares' } }, ['juan', 'cis']);
+    assert.ok(await esc('World', 's => !!s.doorMat && s.doorMark.visible && [3, 4, 5].every((x) => [8, 9, 10].every((y) => !s.world.solidAt(x, y)))'));
+    await page.keyboard.down('ArrowUp'); await hasta(() => __game.scene.isActive('Dialog'), 5000); await page.keyboard.up('ArrowUp');
+    assert.equal(await esc('World', 's => __state.x === 4 && __state.y === 8'), true);
+  },
+  async 'b8 Chalet: a Juan no se le pisa por ningún lado, y lo que no se pasa se ve'() {
+    for (const [x, y, k] of [[7, 12, 'ArrowLeft'], [5, 14, 'ArrowUp'], [5, 10, 'ArrowDown']]) {
+      await noche('ra', { zone: 'chalet', x, y, dir: 'down' });
+      await page.keyboard.down(k); await espera(1300); await page.keyboard.up(k); await espera(300);
+      const p = await estado();
+      assert.notDeepEqual([p.x, p.y], [5, 12]);
+      assert.equal(Math.abs(p.x - 5) + Math.abs(p.y - 12), 1, `desde ${k} se queda en ${p.x},${p.y}`);
+    }
+    // si vuelve a su sitio y estás encima, te aparta
+    await noche('ra', { zone: 'chalet', x: 5, y: 12 }); const q = await estado();
+    assert.notDeepEqual([q.x, q.y], [5, 12]);
+  },
+  async 'b8 Puertas y carteles: todos dicen algo'() {
+    const mudos = [];
+    for (const z of ['chalet', 'bares', 'falla', 'cedro']) {
+      await noche('ra', { zone: z, x: z === 'chalet' ? 20 : 10, y: z === 'chalet' ? 18 : 14 });
+      mudos.push(...await esc('World', 's => s.world.signs.filter((x) => !(__data.npcs.signs[x.id] || []).length || !__data.npcs.etiquetas[x.id]).map((x) => x.id)'));
+      mudos.push(...await esc('World', 's => s.world.doors.filter((d) => !s.world.signs.some((x) => d.x >= x.x0 && d.x <= x.x1 && x.y1 === d.y - 1)).map((d) => `puerta ${d.id}`)'));
+    }
+    assert.deepEqual(mudos, []);
+  },
 };
 
 let mal = 0;
