@@ -587,7 +587,7 @@ export default class TrucScene extends Phaser.Scene {
   // en grande y un momento: que se note que la mesa te espera a ti
   teToca() {
     this.toca?.destroy();
-    const t = this.toca = addText(this, W / 2, this.L.logY - 36, this.U.teToca, '#14101e', 16).setShadow(0, 0, '#000', 0).setOrigin(0.5, 1).setDepth(150).setBackgroundColor('#ffcf3f').setPadding(8, 6, 6, 5);
+    const t = this.toca = addText(this, W / 2, Math.round((this.L.midTop + 34 + this.L.c - this.L.card[1]) / 2), this.U.teToca, '#14101e', 16).setShadow(0, 0, '#000', 0).setOrigin(0.5).setDepth(150).setBackgroundColor('#ffcf3f').setPadding(8, 6, 6, 5);
     this.tweens.add({ targets: t, scale: { from: 1.25, to: 1 }, duration: 160 });
     this.tweens.add({ targets: t, alpha: 0, delay: this.truc.ai.base.teTocaMs, duration: 180, onComplete: () => t.destroy() });
   }
