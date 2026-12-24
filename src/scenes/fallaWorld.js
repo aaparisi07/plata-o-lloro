@@ -350,7 +350,7 @@ export const FallaWorld = {
     if (!this.foam) {
       this.foam = {
         box: this.add.graphics().setScrollFactor(0).setDepth(9001),
-        label: addText(this, 10, 50, data.falla.juego.canas, COLORS.acc).setScrollFactor(0).setDepth(9002),
+        label: addText(this, 10, 61, data.falla.juego.canas, COLORS.acc).setScrollFactor(0).setDepth(9002),
       };
     }
     this.foam.box.setVisible(show);
@@ -362,11 +362,11 @@ export const FallaWorld = {
     const c = P().canas;
     if (!c || !this.foam) return;
     const g = this.foam.box.clear();
-    g.fillStyle(0x14101e).fillRect(4, 46, 124, 16);
-    g.fillStyle(0x2b1f4a).fillRect(6, 48, 120, 12);
-    g.fillStyle(0x14101e).fillRect(56, 51, 66, 6);
+    g.fillStyle(0x14101e).fillRect(4, 57, 124, 16);
+    g.fillStyle(0x2b1f4a).fillRect(6, 59, 120, 12);
+    g.fillStyle(0x14101e).fillRect(56, 62, 66, 6);
     const f = this.canasQueda();
-    g.fillStyle(f < 0.25 ? 0xff5a3a : f < 0.55 ? 0xffcf3f : 0x5ad45a).fillRect(57, 52, Math.round(64 * f), 4);
+    g.fillStyle(f < 0.25 ? 0xff5a3a : f < 0.55 ? 0xffcf3f : 0x5ad45a).fillRect(57, 63, Math.round(64 * f), 4);
   },
 
   // al dar un paso (o chocar) con las cañas

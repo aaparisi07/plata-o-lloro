@@ -13,7 +13,7 @@ for (const zone of N.zones.order) {
   const gids = new Set(m.tilesets.flatMap((ts) => (ts.tiles || []).filter((t) => prop(t, 'collides')).map((t) => ts.firstgid + t.id)));
   const layer = (n) => m.layers.find((l) => l.name === n)?.objects || [];
   m.layers.filter((l) => l.type === 'tilelayer').forEach((l) => l.data.forEach((g, i) => gids.has(g) && solid.add(`${i % m.width},${Math.floor(i / m.width)}`)));
-  layer('objetos').forEach((o) => {
+  [...layer('objetos'), ...layer('senales')].forEach((o) => {
     if (!prop(o, 'solido')) return;
     const [x0, y0, x1, y1] = prop(o, 'solido').split(',').map(Number);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) solid.add(`${x},${y}`);

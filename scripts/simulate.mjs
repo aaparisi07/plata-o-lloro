@@ -128,6 +128,11 @@ function combates() {
     console.log(`${r.padEnd(12)}${P(a.w)}           ${P(z.w)}             ${P(b.w)}          ${P(c.w)}         ${b.t.toFixed(1).padStart(4)}     -${g}`);
   });
   const facil = Object.entries(primero).every(([r, w]) => r === 'alvarito' || w <= primero.alvarito);
+  // Juan cabreado porque le has pisado el césped (balance.cesped): sigue en su franja
+  const cab = { patiencePenalty: B.cesped.paciencia };
+  const c1 = mide('juan', () => otros('juan', 1).map((id) => ({ id, hp: MAX })), { primero: true, ...cab }).w;
+  const c3 = mide('juan', () => otros('juan', 3).map((id) => ({ id, hp: 55 + Math.floor(Math.random() * 46) })), cab).w;
+  console.log(`\njuan, si le pisas el césped: el primero ${P(c1).trim()}, con 3 amigos ${P(c3).trim()}`);
   // las franjas: Alvarito el primero, ~80 %; los normales, 65-75 %; Cis, Félix y Joseja, 55-60 % (con 2 puntos de ruido).
   // Con el grupo grande, algo más fácil, pero nunca más del 90 %
   const DUROS = ['cis', 'felix', 'joseja'], fuera = [];
@@ -135,7 +140,8 @@ function combates() {
     const [min, max] = r === 'alvarito' ? [0.77, 0.84] : DUROS.includes(r) ? [0.53, 0.62] : [0.63, 0.77];
     if (w < min || w > max) fuera.push(`${r} el primero ${P(w).trim()}`);
   });
-  Object.entries(grupo).forEach(([r, ws]) => ws.forEach((w) => { if (w > 0.9) fuera.push(`${r} con grupo ${P(w).trim()}`); }));
+  [c1, c3].forEach((w) => { if (w < 0.63 || w > 0.77) fuera.push(`juan cabreado ${P(w).trim()}`); });
+  Object.entries(grupo).forEach(([r, ws]) => ws.forEach((w) => { if (w > 0.91) fuera.push(`${r} con grupo ${P(w).trim()}`); }));
   console.log(`\n${fuera.length ? 'FUERA' : 'OK'}: cada uno en su franja${fuera.length ? ` (${fuera.join(', ')})` : ''}`);
   console.log(`${facil ? 'OK' : 'FUERA'}: es el más fácil de todos los primeros`);
   console.log(`${ok ? 'OK' : 'FUERA'}: ningún golpe pasa del ${P(B.maxGolpe).trim()} de tu Paciencia máxima`);

@@ -28,7 +28,7 @@ export function solidGrid(json) {
   for (const l of json.layers.filter((x) => x.type === 'tilelayer')) {
     l.data.forEach((g, i) => { if (solidGid.has(g)) grid[i] = 1; });
   }
-  for (const o of json.layers.find((l) => l.name === 'objetos')?.objects || []) {
+  for (const o of json.layers.filter((l) => l.name === 'objetos' || l.name === 'senales').flatMap((l) => l.objects)) {
     const v = prop(o, 'solido');
     if (!v) continue;
     const [x0, y0, x1, y1] = v.split(',').map(Number);
@@ -154,5 +154,29 @@ export function createZone(scene, zone, offsetY = 0) {
     return !!grid[y * map.width + x];
   };
 
-  return { map, layer, top, images, labels, signs, doors, spawn: sp ? spawn : null, solidAt, calle: prop(json, 'calle') ?? 8 };
+  // el césped de Juan (el de dentro de la parcela): segado a rayas y con un bordillo de piedra, para que se vea cuál no se pisa
+  const parcela = prop(json, 'parcela')?.split(',').map(Number);
+  const esCesped = (x, y) => {
+    if (!parcela || x < parcela[0] || y < parcela[1] || x > parcela[2] || y > parcela[3]) return false;
+    const i = layer.getTileAt(x, y)?.index;
+    return i >= ch.firstgid && i <= ch.firstgid + 2;
+  };
+  if (parcela) {
+    const g = scene.add.graphics().setDepth(-4.5), T = TILE;
+    for (let y = parcela[1]; y <= parcela[3]; y++) {
+      for (let x = parcela[0]; x <= parcela[2]; x++) {
+        if (!esCesped(x, y)) continue;
+        const X = x * T, Y = y * T + offsetY;
+        g.fillStyle(y % 2 ? 0xb6f27a : 0x0d3a12, y % 2 ? 0.3 : 0.2).fillRect(X, Y, T, T);
+        const pisable = (a, b) => !esCesped(a, b) && !solidAt(a, b);
+        [[x - 1, y, X, Y, 2, T], [x + 1, y, X + T - 2, Y, 2, T], [x, y - 1, X, Y, T, 2], [x, y + 1, X, Y + T - 2, T, 2]].forEach(([a, b, px, py, w, h]) => {
+          if (!pisable(a, b)) return;
+          g.fillStyle(0x3a2a1a).fillRect(px, py, w, h);
+          for (let k = 0; k < T; k += 4) g.fillStyle(0xf6ecd2).fillRect(px + (h > w ? 0 : k), py + (h > w ? k : 0), h > w ? 2 : 3, h > w ? 3 : 2);
+        });
+      }
+    }
+  }
+
+  return { esCesped, map, layer, top, images, labels, signs, doors, spawn: sp ? spawn : null, solidAt, calle: prop(json, 'calle') ?? 8 };
 }

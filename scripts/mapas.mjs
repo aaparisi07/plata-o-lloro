@@ -10,8 +10,10 @@
 //             Se pintan con profundidad = y de la base, así que los personajes pasan por delante y por detrás.
 //   carteles  (rectángulos; name = id del texto en src/data/npcs.json > signs)
 //   rotulos   (puntos; name = texto). Solo los que no salen ya en los letreros de los edificios
+//   senales   (puntos; name = izq | der | arriba: señal de cambio de zona; cesped: cartelito de no pisar). Propiedad 'solido'
 //   puertas   (puntos; name = id del sitio, la casilla de delante de la puerta, para el final)
 //   inicio    (punto de salida de la noche)
+// Propiedad del mapa 'parcela' (chalet) = "x0,y0,x1,y1": el césped de ahí dentro es el de Juan, y no se pisa.
 // Propiedad del mapa 'calle': fila de la acera de arriba. Todas las zonas tienen la misma calle (acera, bordillo,
 // 3 filas de calzada, bordillo y acera), y al pasar de una zona a otra se conserva la fila relativa a la calle.
 //
@@ -44,7 +46,7 @@ function zone(id, W, H, calle) {
   const suelo = Array(W * H).fill(G.acera);
   const encima = Array(W * H).fill(0);
   const solid = Array(W * H).fill(0); // solo para comprobar al generar
-  const objs = [], signs = [], labels = [], doors = [];
+  const objs = [], signs = [], labels = [], doors = [], senales = [];
   let spawn = null;
   const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const set = (x, y, g) => { if (inside(x, y)) suelo[y * W + x] = typeof g === 'function' ? g(x, y) : g; };
@@ -102,9 +104,10 @@ function zone(id, W, H, calle) {
 
   return {
     id, W, H, calle, set, fill, mark, put, building, street, zebra, cesped, acera, arena, asfalto,
-    signs, labels, doors, objs, suelo, encima, solid,
+    signs, labels, doors, senales, objs, suelo, encima, solid,
     sign: (sid, x, y, w = 1, h = 1) => signs.push([sid, x, y, w, h]),
     label: (text, x, y, color = '#fffff4d6') => labels.push([text, x, y, color]),
+    senal: (name, x, y) => { mark(x, y, x, y); senales.push([name, x, y]); },
     spawn: (x, y) => { spawn = [x, y]; },
     getSpawn: () => spawn,
     top: (x, y, g) => { encima[y * W + x] = g; },
@@ -148,6 +151,7 @@ const ZONES = {};
   // parcela: muro (cols 0-19, filas 0-16) con la entrada abajo (cols 9-12)
   const X0 = 0, X1 = 19, Y0 = 0, Y1 = c - 1;
   z.fill(X0, Y0, X1, Y1, z.cesped);
+  z.parcela = [X0, Y0, X1, Y1];
   z.fill(X0, Y0, X1, Y0, G.muro); z.fill(X0, Y1, X1, Y1, G.muro);
   z.fill(X0, Y0, X0, Y1, G.muro); z.fill(X1, Y0, X1, Y1, G.muro);
   z.fill(9, Y1, 12, Y1, G.baldosa); // la entrada, ancha para no tener que ir alineado
@@ -182,11 +186,13 @@ const ZONES = {};
   z.put('objetos/arbol', 21, 3, { sw: 1 });
   z.put('objetos/palmera', 23, 9, { sw: 1 });
   z.put('objetos/arbol', 21, 14, { sw: 1 });
-  curb(z, [['farola', 13], ['farola', 22], ['papelera', 17]]);
+  curb(z, [['farola', 18], ['farola', 21], ['papelera', 15]]);
+  z.senal('der', 24, c + 1); z.senal('arriba', 13, c);
+  // en el césped, por si alguien se despista
+  z.senal('cesped', 9, 12); z.senal('cesped', 13, 11);
   curbSouth(z, [['contenedor_verde', 3], ['contenedor_azul', 5], ['farola', 12], ['arbol', 20]]);
   car(z, 'coche_gris', 16, 'abajo');
   for (let x = 1; x < z.W; x += 3) z.put('objetos/seto', x, z.H - 1, { sh: 1 });
-  z.label('CHALET DE JUAN', 5 * T, (c - 1) * T + 3, '#fffff4d6');
   ZONES.chalet = z;
 }
 
@@ -209,7 +215,9 @@ const ZONES = {};
   z.put('objetos/mesa_sombrilla', 9, c + 1, { sh: 1, dy: 2 });
   z.sign('mesa', 6, c + 1, 6, 1);
   // mobiliario de la acera de arriba
-  curb(z, [['farola', 1], ['arbol', 12], ['farola', 18], ['papelera', 22], ['arbol', 23], ['farola', 30], ['arbol', 34], ['papelera', 53], ['farola', 52], ['arbol', 54]]);
+  z.senal('izq', 1, c + 1); z.senal('izq', 1, c + 11);
+  z.senal('der', 56, c + 1); z.senal('der', 56, c + 9);
+  curb(z, [['arbol', 12], ['farola', 18], ['papelera', 22], ['arbol', 23], ['farola', 30], ['arbol', 34], ['papelera', 53], ['farola', 52]]);
   // entre los bares: contenedores y una moto
   z.put('objetos/contenedor_verde', 11, c - 1, { dy: -1 });
   z.put('objetos/moto', 33, c - 1, { sw: 1, dy: -1 });
@@ -262,7 +270,9 @@ const ZONES = {};
   z.put('objetos/contenedor_verde', 26, c - 1, { dy: -1 });
   z.put('objetos/palmera', 40, c - 1, { sw: 1 });
   z.put('objetos/arbol', 43, c - 1, { sw: 1 });
-  curb(z, [['farola', 15], ['papelera', 25], ['farola', 28], ['arbol', 39], ['farola', 44]]);
+  curb(z, [['farola', 15], ['papelera', 25], ['farola', 28], ['arbol', 39], ['farola', 42]]);
+  z.senal('izq', 1, c + 1); z.senal('izq', 1, c + 7);
+  z.senal('der', 44, c + 1); z.senal('der', 44, c + 13);
   z.zebra(14, 15);
   car(z, 'coche_blanco', 36); car(z, 'coche_rojo', 41, 'abajo');
   curbSouth(z, [['farola', 18], ['arbol', 24], ['farola', 32], ['arbol', 40]]);
@@ -291,6 +301,7 @@ const ZONES = {};
   z.put('objetos/contenedor_azul', 17, c - 1, { dy: -1 });
   z.put('objetos/palmera', 30, c - 1, { sw: 1 });
   curb(z, [['farola', 4], ['papelera', 16], ['farola', 18], ['farola', 24], ['arbol', 29], ['farola', 32]]);
+  z.senal('izq', 1, c + 1); z.senal('izq', 1, c + 11);
   car(z, 'coche_gris', 24); car(z, 'coche_blanco', 30, 'abajo');
   curbSouth(z, [['farola', 6], ['arbol', 12], ['papelera', 18], ['farola', 26], ['arbol', 31]]);
   [[1, 16], [2, 21], [31, 21], [9, 22], [26, 22]].forEach(([x, y]) => z.put('objetos/arbol', x, y, { sw: 1 }));
@@ -315,7 +326,7 @@ function toTiled(z) {
   return {
     compressionlevel: -1, type: 'map', version: '1.10', tiledversion: '1.10.2', orientation: 'orthogonal', renderorder: 'right-down',
     infinite: false, width: z.W, height: z.H, tilewidth: T, tileheight: T, nextlayerid: 9, nextobjectid: 1000,
-    properties: [{ name: 'calle', type: 'int', value: z.calle }],
+    properties: [{ name: 'calle', type: 'int', value: z.calle }, ...(z.parcela ? [{ name: 'parcela', type: 'string', value: z.parcela.join(',') }] : [])],
     layers: [
       tl(1, 'suelo', z.suelo),
       tl(2, 'encima', z.encima),
@@ -326,6 +337,7 @@ function toTiled(z) {
       group(4, 'carteles', z.signs.map(([n, x, y, w, h]) => rect(n, x, y, w, h))),
       group(5, 'rotulos', z.labels.map(([n, x, y, col]) => pt(n, x, y, [{ name: 'color', type: 'color', value: col }]))),
       group(6, 'puertas', z.doors.map(([n, x, y]) => pt(n, x * T + T / 2, y * T + T / 2))),
+      group(8, 'senales', z.senales.map(([n, x, y]) => pt(n, x * T + T / 2, y * T + T / 2, [{ name: 'solido', type: 'string', value: [x, y, x, y].join(',') }]))),
       group(7, 'inicio', sp ? [pt('inicio', sp[0] * T + T / 2, sp[1] * T + T / 2)] : []),
     ],
     tilesets: TS.map((t) => ({

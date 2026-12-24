@@ -10,6 +10,7 @@ import { save } from '../systems/save.js';
 import { guardarNoche, borrarNoche } from '../systems/noche.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
+import { ponSenales } from '../systems/senales.js';
 import { nuevoRajarse, nuevoTramo, pasoRajarse } from '../systems/rajarse.js';
 import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
 import { worldMusic } from '../systems/audio.js';
@@ -35,6 +36,7 @@ export default class WorldScene extends Phaser.Scene {
     this.busy = false;
     this.walk = null; // paso en curso
     this.pointer = null; this.propTag = null; this.tagA = null; this.objetivoA = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
+    this.sitio = null; this.grito = null; // el césped de Juan
     this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
     this.groupCart = null;
   }
@@ -48,6 +50,7 @@ export default class WorldScene extends Phaser.Scene {
 
     if (state.x === null) { state.x = world.spawn.x; state.y = world.spawn.y; state.trail = []; }
 
+    this.senales = ponSenales(this, state.zone, world);
     this.npcs = [];
     this.buildNpcs();
     this.buildProps();
@@ -62,6 +65,7 @@ export default class WorldScene extends Phaser.Scene {
     // conversaciones al andar (docs/fase4.md, sección 6): globo sobre la cabeza, sin parar el juego
     this.talk = new Bubbles(this, { depth: 9500, scroll: true, place: (it, w, h) => this.placeTalk(it, w, h) });
     this.buildFollowers();
+    if (!world.esCesped(state.x, state.y)) this.apuntaSitio();
 
     const cam = this.cameras.main;
     frameZone(this, world.map, W, H);
@@ -73,7 +77,9 @@ export default class WorldScene extends Phaser.Scene {
 
     // HUD
     this.hudText = data.texts.hud;
-    this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
+    this.hudBox = addBox(this, 4, 4, this.hudWidth(), 52).setScrollFactor(0).setDepth(9001);
+    // la zona en la que estás
+    this.hudZona = addText(this, 10, 43, data.npcs.zones.senales[state.zone].replace('\n', ' '), '#8fd0ff').setScrollFactor(0).setDepth(9002);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
     // la plata, junto a la hora (docs/fase5.md, sección 3)
     this.hudCoin = this.add.graphics().setScrollFactor(0).setDepth(9002);
@@ -206,7 +212,7 @@ export default class WorldScene extends Phaser.Scene {
     this.tagA.setText(`A: ${o.nombre}`);
     const s = o.npc?.sprite, v = this.cameras.main.worldView, w = this.tagA.width / 2 + 2;
     const x = s ? s.x : footX(o.x), y = s ? s.y - s.displayHeight + 5 : o.y * TILE + (o.y < state.y ? 0 : -14);
-    this.tagA.setPosition(Math.round(Phaser.Math.Clamp(x, v.x + w, v.right - w)), Math.round(Math.max(y, v.y + 60)));
+    this.tagA.setPosition(Math.round(Phaser.Math.Clamp(x, v.x + w, v.right - w)), Math.round(Math.max(y, v.y + 71)));
   }
 
   updateTags() {
@@ -504,7 +510,7 @@ export default class WorldScene extends Phaser.Scene {
             guardarNoche();
             this.busy = false;
             this.hudBox.destroy();
-            this.hudBox = addBox(this, 4, 4, this.hudWidth(), 41).setScrollFactor(0).setDepth(9001);
+            this.hudBox = addBox(this, 4, 4, this.hudWidth(), 52).setScrollFactor(0).setDepth(9001);
             this.refreshHud();
             this.markDoor();
             worldMusic(state);
@@ -560,7 +566,7 @@ export default class WorldScene extends Phaser.Scene {
     const px = this.player.x - v.x, py = this.player.y - 14 - v.y;
     const w = name.width + 10, h = 14;
     // del jugador hacia él, hasta el borde (dejando libre el marcador de arriba)
-    const L0 = 14, R0 = W - 14, T0 = 62, B0 = H - 16;
+    const L0 = 14, R0 = W - 14, T0 = 74, B0 = H - 16;
     const dx = t.dx, dy = t.dy;
     const k = Math.min(dx > 0 ? (R0 - px) / dx : dx < 0 ? (L0 - px) / dx : 1e9, dy > 0 ? (B0 - py) / dy : dy < 0 ? (T0 - py) / dy : 1e9);
     const bob = Math.round(Math.sin(time / 160) * 1.5);
@@ -701,6 +707,101 @@ export default class WorldScene extends Phaser.Scene {
         .setDepth(6000);
       this.tweens.add({ targets: c, scale: 2.2, alpha: 0, y: c.y - 10, duration: 600 + i * 40, onComplete: () => c.destroy() });
     }
+  }
+
+  // ---------- el césped de Juan ----------
+
+  // si lo pisas, Juan viene corriendo y hay combate; si ya lo has bajado (o ya no hay combates), solo te echa la bronca
+  pisaCesped() {
+    if (!this.world.esCesped(state.x, state.y)) { this.apuntaSitio(); return false; }
+    if (state.mode !== 'noche' || state.me === 'juan') return false;
+    const juan = this.npcs.find((n) => n.id === 'juan');
+    if (juan && this.isActiveRival('juan') && !state.final) this.juanCorre(juan);
+    else {
+      const B = data.npcs.cesped.bronca;
+      this.broncas = (this.broncas ?? -1) + 1;
+      sfx.exclamacion();
+      this.dialog(B[this.broncas % B.length], () => this.saleDelCesped());
+    }
+    return true;
+  }
+
+  // la última casilla (y el grupo) fuera del césped
+  apuntaSitio() { this.sitio = { x: state.x, y: state.y, trail: state.trail.map((t) => ({ ...t })) }; }
+
+  // si no la hay (has aparecido ya en el césped), la más cercana que no lo sea
+  sitioFuera() {
+    if (this.sitio) return this.sitio;
+    const W2 = this.world, fin = this.busca([state.x, state.y], (x, y) => !W2.esCesped(x, y));
+    const [x, y] = fin?.length ? fin[fin.length - 1] : [state.x, state.y];
+    return { x, y, trail: state.trail.map((t) => ({ ...t, x, y })) };
+  }
+
+  saleDelCesped() {
+    Object.assign(state, JSON.parse(JSON.stringify(this.sitioFuera())));
+    this.player.setPosition(footX(state.x), footY(state.y));
+    this.followers.forEach((f, i) => f.setPosition(footX(state.trail[i].x), footY(state.trail[i].y)));
+    this.sortDepths();
+    guardarNoche();
+  }
+
+  // camino más corto desde [x, y] hasta la primera casilla que cumpla meta, sin pisar nada sólido ni a nadie
+  busca(de, meta) {
+    const k = ([x, y]) => `${x},${y}`, viene = new Map([[k(de), null]]), cola = [de];
+    while (cola.length) {
+      const c = cola.shift();
+      if (meta(...c)) { const r = []; for (let q = c; q; q = viene.get(k(q))) r.unshift(q); return r.slice(1); }
+      Object.values(DELTA).forEach(([dx, dy]) => {
+        const n = [c[0] + dx, c[1] + dy];
+        if (viene.has(k(n)) || this.world.solidAt(...n) || this.npcAt(...n) || (n[0] === state.x && n[1] === state.y)) return;
+        viene.set(k(n), c);
+        cola.push(n);
+      });
+    }
+    return null;
+  }
+
+  juanCorre(juan) {
+    const C = data.npcs.cesped, ms = data.balance.cesped.correrMs, spr = juan.sprite;
+    this.busy = true;
+    this.stopAnims();
+    juan.mark?.destroy(); juan.mark = null;
+    const camino = this.busca([juan.x, juan.y], (x, y) => Math.abs(x - state.x) + Math.abs(y - state.y) === 1) || [];
+    const mira = (de, a) => (a[0] > de[0] ? 'right' : a[0] < de[0] ? 'left' : a[1] < de[1] ? 'up' : 'down');
+    this.emote(spr, () => {
+      const g = this.add.graphics(), t = addText(this, 0, 0, C.grito, '#c01818').setShadow(0, 0, '#000', 0).setOrigin(0.5).setAlign('center').setWordWrapWidth(150, true);
+      const w = Math.ceil(t.width) + 14, h = Math.ceil(t.height) + 10;
+      g.fillStyle(0x14101e).fillRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 4).fillTriangle(-5, h / 2, 5, h / 2, 0, h / 2 + 7);
+      g.fillStyle(0xffffff).fillRoundedRect(-w / 2, -h / 2, w, h, 3).fillTriangle(-4, h / 2 - 1, 4, h / 2 - 1, 0, h / 2 + 5);
+      const globo = this.grito = this.add.container(0, 0, [g, t]).setDepth(9450);
+      const sigue = () => {
+        const v = this.cameras.main.worldView;
+        spr.setDepth(spr.y);
+        globo.setPosition(Math.round(Phaser.Math.Clamp(spr.x, v.x + w / 2 + 3, v.right - w / 2 - 3)), Math.round(Math.max(v.y + 60 + h / 2, spr.y - 42 - h / 2)));
+      };
+      sigue();
+      const paso = (i) => {
+        const de = [juan.x, juan.y];
+        if (i >= camino.length) {
+          spr.stop().setFrame(standFrame(mira(de, [state.x, state.y])));
+          state.dir = mira([state.x, state.y], de);
+          this.stopAnims();
+          this.time.delayedCall(camino.length ? 250 : 900, () => {
+            globo.destroy();
+            const n = data.balance.cesped.paciencia;
+            this.dialog(C.llega.map(([q, l]) => [q, fmt(l, { n })]), () => {
+              Object.assign(state, JSON.parse(JSON.stringify(this.sitioFuera()))); // al volver del combate, ya fuera del césped
+              this.startBattle('juan', { patiencePenalty: n });
+            });
+          });
+          return;
+        }
+        [juan.x, juan.y] = camino[i];
+        spr.play({ key: `juan_andar_${mira(de, camino[i])}`, timeScale: 1.6 }, true);
+        this.tweens.add({ targets: spr, x: footX(juan.x), y: footY(juan.y), duration: ms, onUpdate: sigue, onComplete: () => { paso(i + 1); } });
+      };
+      paso(0);
+    });
   }
 
   // ---------- hablar y combatir ----------
@@ -907,7 +1008,7 @@ export default class WorldScene extends Phaser.Scene {
   // el nombre de la zona arriba, un momento
   zoneBanner() {
     const name = data.npcs.zones.names[state.zone];
-    const t = addText(this, W / 2, 50, name, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
+    const t = addText(this, W / 2, 70, name, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
       .setBackgroundColor('#14101e').setPadding(6, 4, 6, 4);
     this.tweens.add({ targets: t, alpha: 0, delay: 1300, duration: 400, onComplete: () => t.destroy() });
   }
@@ -1145,6 +1246,7 @@ export default class WorldScene extends Phaser.Scene {
   // después de cada casilla andada
   afterStep() {
     if (this.isGrass(state.x, state.y)) this.tileAnim('hierba_pisada', state.x, state.y, footY(state.y) - 1);
+    if (this.pisaCesped()) return;
     this.checkBanter();
     // andar no gasta reloj: la hora pasa al hablar, en los combates, en los minijuegos, con el bonobús y esperando
     if (state.mode === 'paella') this.miniHud(); // lo que falta, según lo que tengas más cerca
@@ -1217,6 +1319,7 @@ export default class WorldScene extends Phaser.Scene {
     this.updateTags();
     this.updateSubir();
     this.drawShadows();
+    this.senales.tapa([this.player, ...this.followers, ...this.npcs.map((n) => n.sprite)]);
     // la partida se guarda sola, también andando (state lleva ya la casilla a la que vas); y además, en el momento,
     // tras cada combate, compra, minijuego, objeto y cambio de zona (guardarNoche)
     if (!this.busy && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }

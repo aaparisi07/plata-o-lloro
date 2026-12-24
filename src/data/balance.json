@@ -19,6 +19,8 @@
   "gambleFailCost": 15,
   "stallChance": 0.2,
   "awayDamage": 26,
+  "_cesped": "si pisas el césped de Juan, viene cabreado: paciencia, lo que pierde el que sale primero; correrMs, lo que tarda en cada casilla",
+  "cesped": {"paciencia": 8, "correrMs": 85},
   "foeHpPerFriend": 21,
   "foeDmgPerFriend": 0.6,
   "recruitHeal": 0.32,
@@ -29,7 +31,7 @@
   "_rivales": "lo duro que es cada uno: multiplica su Pereza (hp) y su daño (dmg). Ajustado con npm run sim -- combates: los normales se ganan el 65-75 %; Cis, Félix y Joseja, el 55-60 %",
   "rivales": {
     "alex": {"hp": 1.48, "dmg": 1.42}, "alvarito": {"hp": 1.27, "dmg": 1.27}, "ra": {"hp": 1.28, "dmg": 1.28},
-    "villa": {"hp": 1.29, "dmg": 1.29}, "juan": {"hp": 1.48, "dmg": 1.42}, "cis": {"hp": 1.45, "dmg": 1.45},
+    "villa": {"hp": 1.29, "dmg": 1.29}, "juan": {"hp": 1.45, "dmg": 1.41}, "cis": {"hp": 1.43, "dmg": 1.43},
     "gregor": {"hp": 1.44, "dmg": 1.44}, "felix": {"hp": 1.38, "dmg": 1.38}, "javi": {"hp": 1.44, "dmg": 1.44},
     "joseja": {"hp": 1.36, "dmg": 1.36}
   },

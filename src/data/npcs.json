@@ -13,7 +13,7 @@
       "kind": "rival",
       "spots": [
         {"zone": "bares", "x": 8, "y": 18, "dir": "right"},
-        {"zone": "chalet", "x": 14, "y": 8, "dir": "left"},
+        {"zone": "chalet", "x": 13, "y": 8, "dir": "left"},
         {"zone": "falla", "x": 36, "y": 16, "dir": "down"},
         {"zone": "cedro", "x": 20, "y": 19, "dir": "left"}
       ],
@@ -228,6 +228,23 @@
     "_info": "Las 4 zonas, de oeste a este (docs/fase3.md, sección 2). Se pasa de una a otra por el borde izquierdo o derecho. Los mapas están en public/assets/maps/<id>.json.",
     "order": ["chalet", "bares", "falla", "cedro"],
     "start": "bares",
-    "names": {"chalet": "CHALET DE JUAN", "bares": "LOS BARES", "falla": "FALLA PORTUGAL-FRAGATA", "cedro": "EL CEDRO"}
+    "names": {"chalet": "CHALET DE JUAN", "bares": "LOS BARES", "falla": "FALLA PORTUGAL-FRAGATA", "cedro": "EL CEDRO"},
+    "_senales": "el nombre corto, para las señales de cambio de zona (dos renglones con \\n) y para el HUD",
+    "senales": {"chalet": "CHALET\nDE JUAN", "bares": "LOS\nBARES", "falla": "LA\nFALLA", "cedro": "EL\nCEDRO"}
+  },
+  "cesped": {
+    "_info": "El césped de Juan: si lo pisas, viene corriendo. Las casillas son el césped de dentro de la parcela (map.js > esCesped).",
+    "cartel": ["PROHIBIDO", "PISAR"],
+    "grito": "¡¿QUÉ HACES PISÁNDOME EL CÉSPED?!",
+    "llega": [
+      ["JUAN", "¡¿QUÉ HACES PISÁNDOME EL CÉSPED?!"],
+      ["JUAN", "¿Tú sabes lo que cuesta tenerlo así? ¿Lo sabes? ¿Y el camino para qué está? ¿Eh?"],
+      ["", "Juan viene cabreado: empiezas con {n} de Paciencia menos."]
+    ],
+    "bronca": [
+      [["JUAN", "¡¿QUÉ HACES PISÁNDOME EL CÉSPED?!"], ["JUAN", "Que vaya contigo no quiere decir que me lo chafes. ¡Fuera!"]],
+      [["JUAN", "¡El césped! ¡Que por el camino rojo se llega igual!"]],
+      [["JUAN", "¿Otra vez en el césped? ¿Pero tú no has visto el cartel?"]]
+    ]
   }
 }
