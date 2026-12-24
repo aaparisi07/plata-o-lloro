@@ -105,6 +105,7 @@ const ok = (t, c, x = '') => { console.log((c ? 'OK    ' : 'FALLA ') + t, x); if
     T.errs = T.errs.filter((e) => !/decode audio/.test(e));
     ok('sin errores en la consola', !T.errs.length, JSON.stringify(T.errs.slice(0, 3)));
     ok('sin problemas del jugador', !J.problemas.length, JSON.stringify(J.problemas.slice(0, 5)));
+    if (J.problemas.length || J.log.length) console.log('      registro del jugador:', JSON.stringify(J.log.slice(-8)));
     await T.b.close();
   }
   console.log(fallos ? `\nTRAMOS FALLA (${fallos})` : '\nTRAMOS OK');
