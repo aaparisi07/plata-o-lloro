@@ -31,6 +31,8 @@ export function adelanta(scene, ...groups) {
   if (files.length) scene.load.start();
 }
 
+const enGrande = new Set(); // escenas abiertas que han pedido el lienzo ampliado
+
 export function hiRes(scene) {
   const r = scene.game.canvas.getBoundingClientRect();
   const Z = Phaser.Math.Clamp(Math.round((r.width * (window.devicePixelRatio || 1)) / W), 2, 4);
@@ -38,10 +40,12 @@ export function hiRes(scene) {
   const hidden = scene.scene.manager.getScenes(true).filter((s) => s !== scene && s.sys.isVisible());
   hidden.forEach((s) => s.sys.setVisible(false));
   scene.Z = Z;
+  enGrande.add(scene);
   scene.scale.setGameSize(W * Z, H * Z);
   fitCam(scene);
   scene.events.once('shutdown', () => {
-    scene.scale.setGameSize(W, H);
+    enGrande.delete(scene);
+    if (!enGrande.size) scene.scale.setGameSize(W, H);
     hidden.forEach((s) => s.sys.setVisible(true));
   });
   return Z;
@@ -55,6 +59,24 @@ export function fitCam(scene) {
 
 // (__BASE: el dibujo entero, aunque a la textura se le hayan añadido recortes)
 export const pic = (scene, x, y, p, s = 1) => scene.add.image(x, y, mk(p), '__BASE').setScale(s);
+
+// el fondo de los menús: la calle de noche, oscurecida para que se lea lo de encima (loadMini(this, 'menu') en preload)
+export function fondoMenu(scene, a = 0.55) {
+  scene.cameras.main.setBackgroundColor('#2e0f3c');
+  const bg = pic(scene, W / 2, H, 'menu_fondo_2x').setOrigin(0.5, 1);
+  bg.setScale(Math.max(W / bg.width, H / bg.height));
+  scene.add.rectangle(0, 0, W, H, 0x1a1230, a).setOrigin(0);
+}
+
+// el personaje elegido, en grande, en el hueco de arriba (de y0 a y1); pon(id) lo cambia. En pantallas bajas no cabe.
+export function heroe(scene, y0, y1) {
+  const alto = y1 - y0;
+  if (alto < 90) return { pon() {} };
+  const esc = Math.min(2, (alto - 18) / 96), y = y1 - 14;
+  scene.add.ellipse(W / 2, y - 2, 86 * esc, 16, 0x0c0818, 0.5);
+  const im = scene.add.image(W / 2, y, '__DEFAULT').setOrigin(0.5, 1).setScale(esc);
+  return { im, pon(id) { im.setVisible(!!id); if (id) im.setTexture(`${id}_frente`); } };
+}
 
 // tamaño que cabe en w×h sin deformar
 export function fitTo(img, w, h) { return img.setScale(Math.min(w / img.width, h / img.height)); }

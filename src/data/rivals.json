@@ -8,8 +8,6 @@
     ],
     "appear": "¡JUAN TE PREGUNTA!",
     "ai": [
-      { "if": { "foeHpBelow": 45 }, "once": true, "dmg": 32,
-        "msg": ["¡JUAN usa PREGUNTA EN BUCLE!", "\"¿Bajáis? ¿Bajáis? ¿Pero bajáis?\""] },
       { "weight": 0.2, "heal": 14,
         "msg": ["JUAN: \"Es que estoy en el chalet de Riba-roja...\"", "\"...¿merece la pena bajar?\" (Pereza +14)"] },
       { "weight": 0.8, "dmg": [16, 23], "msg": ["JUAN pregunta: \"{pick}\""],

@@ -1,5 +1,6 @@
 // Simula miles de combates para comprobar el equilibrio (docs/fase2.md > Criterios de "hecho").
 // Uso: npm run sim            -> resumen de noches completas jugando al azar con el equipo que se va teniendo
+//      npm run sim -- combates -> tabla de cada rival con un jugador normal que no se sabe las eficacias (el primero y con equipo)
 //      npm run sim -- duelos  -> tabla 1 contra 1 de cada personaje contra cada rival
 //      npm run sim -- truc    -> 1000 partidas de truc IA contra IA, con las reglas forced activas
 //      npm run sim -- rondas  -> 1000 partidas de Las Rondas con 3 a 10 jugadores al azar, con las manías activas
@@ -13,8 +14,9 @@ const data = {
   characters: load('characters'), moves: load('moves'), effectiveness: load('effectiveness'),
   rivals: load('rivals'), texts: load('texts'), balance: load('balance'), missions: load('missions'), npcs: load('npcs'),
   truc: load('truc'), duels: load('duels'), rondas: load('rondas'), falla: load('falla'),
-  modos: load('modos'), estanco: load('estanco'),
+  modos: load('modos'), estanco: load('estanco'), especiales: load('especiales'),
 };
+if (process.env.SIM_B) Object.assign(data.balance, JSON.parse(process.env.SIM_B)); // probar otros números sin tocar balance.json
 const ORDER = data.characters.order;
 const MAX = data.balance.maxHp;
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -35,6 +37,7 @@ function noSwitchAction(b) {
   return pick(opts);
 }
 
+let golpeMax = 0; // el golpe más gordo de un rival
 const turnCount = { turns: 0, fights: 0 }; // para ver cuánto duran los combates
 export function fight(rival, team, policy = randomAction, opts = {}) {
   const b = createBattle(rival, team, data, opts);
@@ -45,7 +48,9 @@ export function fight(rival, team, policy = randomAction, opts = {}) {
     if (r.next === 'menu') r = playerTurn(b, Math.floor(Math.random() * 3), data);
     if (r.next === 'faint') { forceSwitch(b, pick(switchTargets(b)), data); continue; }
     if (r.next === 'win' || r.next === 'lose') return r.next === 'win';
+    const quien = b.team[b.active], antes = quien.hp;
     r = foeTurn(b, data);
+    golpeMax = Math.max(golpeMax, antes - quien.hp);
     if (r.next === 'faint') { forceSwitch(b, pick(switchTargets(b)), data); continue; }
     if (r.next === 'win' || r.next === 'lose') return r.next === 'win';
   }
@@ -68,6 +73,63 @@ function duels() {
   }
 }
 
+
+// Jugador normal que no se sabe las eficacias: va probando ataques; la mitad de las veces se acuerda de lo que ha visto
+// (repite el ▲ y no vuelve al ▼) y la otra mitad elige el que le hace gracia. Respira cuando va por debajo de 35 y, si
+// tiene a alguien más fresco, lo saca.
+export function aprende(atento = 0.5) {
+  const visto = {};
+  return (b) => {
+    const me = b.team[b.active], mem = (visto[me.id] ||= {});
+    if (me.hp <= 35 && b.breath > 0) return 3;
+    const sw = switchTargets(b).filter((i) => b.team[i].hp >= 60);
+    if (me.hp <= 20 && sw.length) return { switch: pick(sw) };
+    const mv = movesOf(b, data);
+    const val = (i) => mem[i] ?? 1.2; // sin probar vale un poco más que uno normal
+    const best = Math.max(...[0, 1, 2].map(val));
+    const i = Math.random() < atento ? pick([0, 1, 2].filter((k) => val(k) === best)) : pick([0, 1, 2]);
+    mem[i] = moveEff(b, mv[i]) ?? 0;
+    return i;
+  };
+}
+
+// Tabla de combates: % de victorias, turnos y el golpe más gordo que da cada rival
+function combates() {
+  const N = Number(process.env.SIM_N) || 3000;
+  const rivals = ORDER;
+  const mide = (r, equipo, opts, politica = aprende) => {
+    let w = 0, n = 0;
+    golpeMax = 0;
+    const t0 = turnCount.turns, f0 = turnCount.fights;
+    for (let k = 0; k < N; k++) {
+      const team = equipo(r);
+      const o = { ...opts };
+      if (r === 'cis') { const x = cisTrap(team[0].id); if (x === 'lose') o.patiencePenalty = data.truc.cisTruquet.loseCost; if (x === 'win') o.foeDmgMult = 1 + data.truc.cisTruquet.winFoeDmgBonus; }
+      w += fight(r, team, politica(), o); n++;
+    }
+    return { w: w / n, t: (turnCount.turns - t0) / (turnCount.fights - f0), golpe: golpeMax };
+  };
+  const otros = (r, k) => ORDER.filter((x) => x !== r).sort(() => Math.random() - 0.5).slice(0, k);
+  const P = (x) => `${Math.round(x * 100)}%`.padStart(5);
+  console.log(`Combates con un jugador normal que no se sabe las eficacias (${N} por casilla)\n`);
+  console.log('rival       el primero   el primero al azar   con 3 amigos   con 6 amigos   turnos   golpe máximo');
+  let ok = true, primero = {};
+  rivals.forEach((r) => {
+    const a = mide(r, () => otros(r, 1).map((id) => ({ id, hp: MAX })), { primero: true });
+    const z = mide(r, () => otros(r, 1).map((id) => ({ id, hp: MAX })), { primero: true }, () => noSwitchAction);
+    const equipo = (k) => (x) => otros(x, k).map((id) => ({ id, hp: 55 + Math.floor(Math.random() * 46) }));
+    const b = mide(r, equipo(3), {}), c = mide(r, equipo(6), {});
+    const g = Math.max(a.golpe, b.golpe, c.golpe, z.golpe);
+    primero[r] = a.w;
+    if (g > MAX * B.maxGolpe) ok = false;
+    console.log(`${r.padEnd(12)}${P(a.w)}           ${P(z.w)}             ${P(b.w)}          ${P(c.w)}         ${b.t.toFixed(1).padStart(4)}     -${g}`);
+  });
+  const facil = Object.entries(primero).every(([r, w]) => r === 'alvarito' || w <= primero.alvarito);
+  console.log(`\n${primero.alvarito >= 0.8 ? 'OK' : 'FUERA'}: el primero contra Alvarito se gana el ${P(primero.alvarito).trim()} (objetivo, 80% o más)`);
+  console.log(`${facil ? 'OK' : 'FUERA'}: es el más fácil de todos los primeros`);
+  console.log(`${ok ? 'OK' : 'FUERA'}: ningún golpe pasa del ${P(B.maxGolpe).trim()} de tu Paciencia máxima`);
+  return ok && facil && primero.alvarito >= 0.8;
+}
 
 // ---------- noche completa ----------
 // Reproduce las reglas del mapa: disponibilidad por horas, Javi a las 23:30 o con 5, Joseja escondiéndose,
@@ -165,6 +227,7 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
       if (r === 'lose') opts.patiencePenalty = data.truc.cisTruquet.loseCost;
       if (r === 'win') opts.foeDmgMult = 1 + data.truc.cisTruquet.winFoeDmgBonus;
     }
+    opts.primero = !rec;
     if (beforeFight) beforeFight(rival, team);
     const size = team.length;
     const t0 = turnCount.turns;
@@ -217,7 +280,7 @@ function nights() {
   const hhmm = (t) => `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t) % 60).padStart(2, '0')}`;
   console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
   const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
-  [['al azar', randomAction, 0], ['jugador normal', smart(0.5), normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
+  [['al azar', randomAction, 0], ['jugador normal', aprende(), normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
     let all = 0, n = 0, rec = 0, tAll = 0; const fw = [0, 0];
     for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
       const r = night(me, pol, null, false, extra);
@@ -331,6 +394,7 @@ function rondasSim() {
 }
 
 if (process.argv[2] === 'duelos') duels();
+else if (process.argv[2] === 'combates') { if (!combates()) process.exitCode = 1; }
 else if (process.argv[2] === 'rondas') { if (!rondasSim()) process.exitCode = 1; }
 else if (process.argv[2] === 'truc') { if (!trucSim()) process.exitCode = 1; }
 else if (!nights()) process.exitCode = 1;

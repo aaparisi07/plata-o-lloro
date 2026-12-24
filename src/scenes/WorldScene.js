@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes, addPlata } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
-import { W, H, addBox, addText, COLORS, blink, drawCoin } from '../systems/dialog.js';
+import { W, H, addBox, addText, COLORS, blink, drawCoin, pagesOf } from '../systems/dialog.js';
 import { save } from '../systems/save.js';
 import { guardarNoche, borrarNoche } from '../systems/noche.js';
 import { tinyText } from '../systems/tinyfont.js';
@@ -336,32 +336,38 @@ export default class WorldScene extends Phaser.Scene {
     this.toast = null;
   }
 
-  // Saca la siguiente notificación de la cola: nombre en verde y el mensaje recortado.
+  // Saca la siguiente notificación de la cola: nombre en verde y el mensaje entero (si es muy largo, en dos veces).
   nextToast() {
     if (this.toast || !toasts.length || this.scene.isActive('Phone')) return;
     const m = toasts.shift();
     const w = W - 8 - this.hudWidth(), x = W - w - 4, y = 4;
+    const body = addText(this, x + 8, y + 15, '', '#e9edef').setScrollFactor(0).setDepth(9501).setWordWrapWidth(w - 14, true).setLineSpacing(2);
+    const partes = pagesOf(body, m.text, data.texts.mapa.avisoFilas);
+    const pon = (k) => body.setText(partes[k] + (k < partes.length - 1 ? ' ▼' : ''));
+    const filas = Math.max(...partes.map((_, k) => pon(k).height));
+    pon(0);
+    const h = filas + 19, off = h + 8;
     const g = this.add.graphics().setScrollFactor(0).setDepth(9500);
-    g.fillStyle(0x14101e).fillRoundedRect(x, y, w, 26, 4);
-    g.fillStyle(0x202c33).fillRoundedRect(x + 1, y + 1, w - 2, 24, 4);
-    g.fillStyle(0x00a884).fillRect(x + 1, y + 4, 3, 18);
+    g.fillStyle(0x14101e).fillRoundedRect(x, y, w, h, 4);
+    g.fillStyle(0x202c33).fillRoundedRect(x + 1, y + 1, w - 2, h - 2, 4);
+    g.fillStyle(0x00a884).fillRect(x + 1, y + 4, 3, h - 8);
     const name = addText(this, x + 8, y + 4, charName(m.from), '#25d366').setScrollFactor(0).setDepth(9501);
-    let text = m.text;
-    const maxChars = Math.floor((w - 14) / 8);
-    if (text.length > maxChars) text = `${text.slice(0, maxChars - 1)}…`;
-    const body = addText(this, x + 8, y + 15, text, '#e9edef').setScrollFactor(0).setDepth(9501);
     const items = [g, name, body];
-    items.forEach((o) => { o.y -= 34; });
-    this.tweens.add({ targets: items, y: '+=34', duration: 180, ease: 'Quad.out' });
+    items.forEach((o) => { o.y -= off; });
+    this.tweens.add({ targets: items, y: `+=${off}`, duration: 180, ease: 'Quad.out' });
     sfx.notif();
     this.refreshHud();
-    this.toast = { items };
-    this.toast.timer = this.time.delayedCall(2300, () => {
+    this.toast = { items, partes };
+    // cada parte se queda lo que se tarda en leerla
+    const dura = (k) => Math.max(2300, 900 + partes[k].length * 45);
+    const sigue = (k) => {
+      if (k < partes.length) { pon(k); this.toast.timer = this.time.delayedCall(dura(k), () => sigue(k + 1)); return; }
       this.tweens.add({
-        targets: items, y: '-=34', duration: 160, ease: 'Quad.in',
+        targets: items, y: `-=${off}`, duration: 160, ease: 'Quad.in',
         onComplete: () => { items.forEach((o) => o.destroy()); this.toast = null; },
       });
-    });
+    };
+    sigue(0);
   }
 
   // ha pasado un rato (esperando en el móvil): la gente que llega o se va, y lo que toque a esa hora
@@ -806,6 +812,7 @@ export default class WorldScene extends Phaser.Scene {
     // premio del bus fallero: moral alta en los 3 combates siguientes
     else if (state.moralFights > 0) { opts.moral = true; state.moralFights--; }
     opts.bag = state.bag; // la mochila del estanco (OBJETO)
+    opts.primero = !state.rec.length && !state.ganado; // el primero de la noche, más fácil
     // tabaco a Alvarito antes de su combate: empieza con un 25% menos de Pereza
     if (id === 'alvarito' && state.tabacoAlvarito) { opts.foeStartFrac = 1 - data.balance.estanco.tabacoPereza; state.tabacoAlvarito = false; }
     this.cameras.main.fadeOut(250, 255, 255, 255);

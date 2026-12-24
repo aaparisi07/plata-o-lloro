@@ -26,6 +26,7 @@ export function resetState(mode = 'noche') {
     trail: [], // casillas por las que has pasado, para que el grupo te siga
     rec: [], // amigos reclutados, en orden (te siguen y forman el equipo)
     done: {}, // misiones ganadas
+    ganado: 0, // combates ganados (el primero de la noche es más fácil)
     team: [], // [{ id, hp }]: tú primero y luego los reclutados
     time: parseClock(M.start),
     hablados: [], // con quién has hablado ya esta noche (la primera charla gasta reloj)
@@ -83,9 +84,10 @@ export function missionList() {
 export const pendingMissions = () => missionList().filter((id) => !state.done[id]);
 export const friendsRecruited = () => state.rec.length;
 
-// Al reclutar: entra en el equipo con la Paciencia llena y todos recuperan un 30%.
+// Al reclutar: entra en el equipo con la Paciencia llena y todos recuperan un poco (balance.recruitHeal).
 export function recruit(id) {
   state.done[id] = true;
+  state.ganado = (state.ganado || 0) + 1;
   const max = data.balance.maxHp;
   if (data.characters.characters[id] && !state.rec.includes(id)) {
     state.rec.push(id);

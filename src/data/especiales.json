@@ -1,0 +1,27 @@
+{
+  "_info": "El especial de cada uno en combate (docs/GDD.md > Combate). Sale solo, una vez por combate, cuando va justo: con `umbral` o menos de su Paciencia (o de su Pereza, si es rival), justo antes de su ataque. efecto: fuerte = ese ataque pega x `fuerte`; esquiva = el siguiente ataque que le hagan no le llega; aturde = el otro pierde el turno; flojo = los `flojo` siguientes ataques del otro pegan menos; aguanta = el siguiente golpe le hace la mitad. mania: lo que se lee en su ficha al elegirlo. {yo} es quien lo usa y {el} el otro.",
+  "umbral": 0.5,
+  "fuerte": 1.4,
+  "flojo": 2,
+  "usa": "¡{yo} usa {especial}!",
+  "efectos": {
+    "fuerte": "Ahora viene con más ganas.",
+    "esquiva": "El siguiente ataque de {el} no le va a llegar.",
+    "aturde": "{el} se queda sin turno.",
+    "flojo": "{el} se viene abajo. Sus ataques bajan.",
+    "aguanta": "Aguantará mejor el siguiente golpe."
+  },
+  "personajes": {
+    "alex": {"efecto": "fuerte", "say": "\"El Levante es mejor que el Valencia.\" Y lo dice en serio.", "mania": "Si va justo, saca el Levante y ese ataque pega más."},
+    "alvarito": {"efecto": "esquiva", "say": "Se pone con el móvil. No ha escuchado nada de lo que le has dicho.", "mania": "Si va justo, mira el móvil y no se entera del siguiente pique."},
+    "ra": {"efecto": "aturde", "say": "\"Espera, que te pongo uno.\" Un oso contra un tigre. Doce minutos.", "mania": "Si va justo, te pone un vídeo de bichos y te deja sin turno."},
+    "villa": {"efecto": "flojo", "say": "\"¿Que estás cansado? ¡Pues siéntate a mi lado!\" Es que encima rima.", "mania": "Si va justo, te suelta una rima y te quita las ganas de picarle."},
+    "juan": {"efecto": "fuerte", "say": "\"¿Bajáis? ¿Bajáis? ¿Pero bajáis?\"", "mania": "Si va justo, pregunta en bucle y ese ataque pega más."},
+    "cis": {"efecto": "flojo", "say": "\"Hoy he hecho 12 horas.\" Y te las cuenta de una en una.", "mania": "Si va justo, te cuenta sus horas y te deja sin fuerzas."},
+    "joseja": {"efecto": "esquiva", "say": "Desaparece. Ahora se oye un carrito, pero no se ve a nadie.", "mania": "Si va justo, desaparece y el siguiente pique no le llega."},
+    "gregor": {"efecto": "fuerte", "say": "Saca el i20 nuevo. Recién lavado. No lo toques.", "mania": "Si va justo, saca el i20 y ese ataque pega más."},
+    "javi": {"efecto": "aguanta", "say": "Saca músculo y pone cara de foto.", "mania": "Si va justo, saca músculo y el siguiente golpe le hace la mitad."},
+    "felix": {"efecto": "aturde", "say": "\"Ñah, yo paso.\" Y a ver qué le contestas a eso.", "mania": "Si va justo, pasa de todo y te deja sin turno."},
+    "marz": {"efecto": "esquiva", "say": "...", "mania": "..."}
+  }
+}

@@ -3,8 +3,8 @@
   "cargando": "CARGANDO...",
   "cargandoFrases": ["Reuniendo a la gente del barrio…", "Joseja está escribiendo…", "Gregor busca aparcamiento…", "Félix dice que ya baja. Ñah…", "Ya casi estamos."],
   "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
-  "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: "},
-  "mapa": {"nada": "…", "frontera": "Sigue para ir a: {zona}"},
+  "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: ", "piques": "PIQUES: sus ataques cambian según a quién pique.", "mania": "MANÍA: "},
+  "mapa": {"avisoFilas": 4, "nada": "…", "frontera": "Sigue para ir a: {zona}"},
   "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO", "phone": "B MÓVIL", "unread": "B {n} nuevos", "unread1": "B 1 nuevo", "_unread": "mensajes sin leer: el sobre se dibuja entre la B y el número"},
   "minis": {
     "_info": "Truc con Erika en el Chino Carpa y futbolín con Borja en la falla (docs/fase3.md, secciones 4 y 5; premios en docs/minijuegos.md, sección 3). Minutos y premios en balance.json > minis.",
@@ -21,7 +21,7 @@
     "lose": "Perdéis. Solo habéis perdido el tiempo. Y un poco la dignidad."
   },
   "battle": {
-    "foeBar": "PEREZA",
+    "estados": {"equipo": "EQUIPO", "sure": "CHICLE: {n} SIN FALLAR", "sure1": "CHICLE: 1 SIN FALLAR", "moral": "MORAL ALTA"}, "foeBar": "PEREZA",
     "moral": "¡Moral alta! Tu primer ataque pega x1,5.",
     "meBar": "PACIENCIA",
     "breatheDesc": "+25 de paciencia. Quedan {n}.",

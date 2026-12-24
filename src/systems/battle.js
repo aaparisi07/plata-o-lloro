@@ -78,6 +78,32 @@ function rhymeLine(b, target, data) {
   return fmt(data.texts.battle.villaRhyme, { n, rima: data.duels._villaRhymes[String(n % 10)] });
 }
 
+// El especial de cada uno (data/especiales.json): sale solo, una vez por combate, cuando va justo y ataca.
+// Devuelve sus frases ([] si no toca) y deja puesto su efecto; el "fuerte" se queda en b.fuerte para ese ataque.
+function especial(b, side, data) {
+  const E = data.especiales;
+  const me = activeMember(b);
+  const id = side === 'me' ? me.id : charOf(b.rivalId, data);
+  const S = E && E.personajes[id];
+  const frac = side === 'me' ? me.hp / data.balance.maxHp : b.foe.hp / b.foe.max;
+  b.especial ||= new Set();
+  const key = `${side}:${id}`;
+  if (!S || frac > E.umbral || b.especial.has(key)) return [];
+  b.especial.add(key);
+  const yo = side === 'me' ? nameOf(id, data) : b.def.name, el = side === 'me' ? b.def.name : nameOf(me.id, data);
+  const mio = side === 'me';
+  if (S.efecto === 'fuerte') b.fuerte = E.fuerte;
+  if (S.efecto === 'esquiva') { if (mio) b.shield = true; else b.foeShield = true; }
+  if (S.efecto === 'aguanta') { if (mio) b.guard = true; else b.foeGuard = true; }
+  if (S.efecto === 'aturde') { if (mio) b.stun = true; else b.my.stun = true; }
+  if (S.efecto === 'flojo') { if (mio) b.weak = E.flojo; else b.my.weak = E.flojo; }
+  const especialName = (data.characters.characters[id]?.special || '').toUpperCase();
+  return [fmt(E.usa, { yo, especial: especialName }), S.say, fmt(E.efectos[S.efecto], { el })];
+}
+
+// lo más que puede quitar un golpe del rival (balance.maxGolpe, en fracción de tu Paciencia máxima)
+const tope = (d, data) => Math.min(d, Math.floor(data.balance.maxHp * data.balance.maxGolpe));
+
 // Un ataque de duelo. side: quién ataca ('me' = tu amigo en pista, 'foe' = el rival).
 function duelHit(b, m, side, data, rng) {
   const T = data.texts.battle;
@@ -86,9 +112,13 @@ function duelHit(b, m, side, data, rng) {
   const R = b.def.name;
   const meName = nameOf(me.id, data);
   const other = side === 'me' ? 'foe' : 'me';
-  const msg = [m.say];
+  const fuerte = especial(b, side, data);
+  const msg = [...fuerte, m.say];
+  const mas = b.fuerte || 1;
+  b.fuerte = 0;
   if (m.fx && m.fx.villaRhyme) msg.push(rhymeLine(b, other, data));
-  const fail = (text) => { msg.push(text); return { msg, hit: null }; };
+  const usa = fuerte.length ? { especial: side } : {}; // para que la pantalla lo celebre
+  const fail = (text) => { msg.push(text); return { msg, hit: null, ...usa }; };
 
   if (side === 'me') {
     const sure = b.sure > 0; // chicles: los 2 siguientes ataques no fallan
@@ -131,7 +161,7 @@ function duelHit(b, m, side, data, rng) {
   }
 
   const [lo, hi] = B.damageVariance;
-  let d = B.duelDmg * m.eff * (lo + rng() * (hi - lo));
+  let d = B.duelDmg * m.eff * mas * (lo + rng() * (hi - lo));
   if (side === 'me') {
     if (b.boost) { d *= B.boostMultiplier; b.boost = false; }
     if (b.moral) { d *= B.moralMultiplier; b.moral = false; }
@@ -145,13 +175,14 @@ function duelHit(b, m, side, data, rng) {
     if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
   }
   d = Math.max(1, Math.round(d));
+  if (side === 'foe') d = tope(d, data);
   if (side === 'me') {
     b.foe.hp = Math.max(0, b.foe.hp - d);
-    return { msg, hit: 'foe' };
+    return { msg, hit: 'foe', ...usa };
   }
   me.hp = Math.max(0, me.hp - d);
   msg.push(fmt(T.hurt, { n: d, name: meName }));
-  return { msg, hit: 'me' };
+  return { msg, hit: 'me', ...usa };
 }
 
 // Pereza inicial: la del rival más un extra por cada amigo del equipo además del primero.
@@ -162,7 +193,10 @@ export function foeMaxHp(def, teamSize, data) {
 export function createBattle(rivalId, team, data, opts = {}) {
   const def = rivalDef(rivalId, data);
   const size = opts.scaleAs || team.length; // scaleAs: solo para el simulador
-  const max = foeMaxHp(def, size, data);
+  // el primer combate de la noche es el más fácil (balance.primerCombate): a Alvarito, más todavía
+  const PC = opts.primero ? data.balance.primerCombate : null;
+  const facil = PC ? PC[rivalId] || PC.otros : { hp: 1, dmg: 1 };
+  const max = Math.round(foeMaxHp(def, size, data) * facil.hp);
   const b = {
     rivalId, def, team,
     out: new Set(), // índices que se han ido a casa en este combate
@@ -171,7 +205,7 @@ export function createBattle(rivalId, team, data, opts = {}) {
     breath: data.balance.breathUses,
     used: {}, flags: {},
     // Cis picado tras el truquet, y el rival aprieta más cuanto más grande es el equipo
-    foeDmgMult: (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
+    foeDmgMult: facil.dmg * (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
     // a tu favor (se pierden al cambiar de amigo)
     shield: false, guard: false, boost: false,
     // moral alta (ganar al truc o al futbolín): el primer ataque que pega hace x moralMultiplier
@@ -480,7 +514,7 @@ function foeAct(b, data, rng) {
     d *= b.foeDmgMult;
     if (b.weak) { d *= B.weakMultiplier; b.weak--; }
     if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
-    d = Math.round(d);
+    d = tope(Math.round(d), data);
     if (d) {
       // preparado para rivales que atacan a todo el equipo (target: 'all'); en la Fase 2 no hay ninguno
       const targets = a.target === 'all'

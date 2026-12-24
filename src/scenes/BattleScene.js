@@ -9,10 +9,11 @@ import { guardarNoche } from '../systems/noche.js';
 import {
   createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, switchTargets, activeMember, movesOf, moveEff, fmt, bagBattleItems, valeTinder,
 } from '../systems/battle.js';
-import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager } from '../systems/dialog.js';
+import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager, pagesOf } from '../systems/dialog.js';
 import { hasPhoto, photoFighter } from '../systems/photos.js';
 import { hiRes } from '../systems/minigfx.js';
 import { newArtFoot, EFECTOS } from './BootScene.js';
+import { tinyText } from '../systems/tinyfont.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
 
@@ -75,25 +76,32 @@ export default class BattleScene extends Phaser.Scene {
     parts.push(addBox(this, 8, 8, 140, 32), addText(this, 16, 15, this.b.def.name), addText(this, 16, 27, TB.foeBar, COLORS.acc));
     parts.push(addBox(this, 172, 92, 140, 32));
     this.meName = addText(this, 180, 99, '');
+    // los números de las barras, en la línea del nombre
+    this.foeNum = addText(this, 140, 15, '', COLORS.soft).setOrigin(1, 0);
+    this.meNum = addText(this, 304, 99, '', COLORS.soft).setOrigin(1, 0);
+    this.estados = this.add.container(0, 0); // qué significan los cuadraditos y lo que llevas puesto (chicles, moral)
     parts.push(this.meName, addText(this, 180, 111, TB.meBar, COLORS.acc));
     this.teamDots = this.add.graphics();
     this.hpGfx = this.add.graphics();
-    parts.push(this.teamDots, this.hpGfx);
+    parts.push(this.teamDots, this.hpGfx, this.foeNum, this.meNum, this.estados);
     // la pista (140 de alto) va centrada en el hueco que deja la caja de abajo
-    this.add.container(0, Math.max(0, Math.floor((H - 56 - 140) / 2)), parts);
+    this.dosFilas = H >= 300; // en el móvil, la explicación de cada cosa ocupa dos filas y se lee entera
+    this.by = H - (this.dosFilas ? 66 : 56);
+    this.add.container(0, Math.max(0, Math.floor((this.by - 140) / 2)), parts);
 
     // caja de mensajes y menús
-    addBox(this, 4, H - 56, W - 8, 52);
-    this.tw = new TypeWriter(this, 14, H - 47, W - 36, 3, 78);
+    const by = this.by;
+    addBox(this, 4, by, W - 8, H - 4 - by);
+    this.tw = new TypeWriter(this, 14, by + 9, W - 36, 3, 78);
     this.arrow = addText(this, W - 20, H - 20, '▼', COLORS.acc).setVisible(false);
     // opciones del menú en 2×2: ATACAR EQUIPO / RESPIRAR OBJETO
     this.rootItems = [0, 1, 2, 3];
-    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, H - 48 + Math.floor(i / 2) * 13, ''));
+    this.rootTexts = this.rootItems.map((_, i) => addText(this, 14 + (i % 2) * 140, by + 8 + Math.floor(i / 2) * 13, ''));
     // los ataques de duelo tienen nombres largos: van en lista, uno por línea
-    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, H - 50 + i * 10, ''));
+    this.moveTexts = [0, 1, 2].map((i) => addText(this, 14, by + 6 + i * 10, ''));
     this.effMarks = this.add.graphics().setDepth(this.moveTexts[0].depth + 1); // ▲ = ▼ de lo ya visto
-    this.menuDesc = addText(this, 14, H - 18, '', COLORS.soft);
-    this.menuPager = new LinePager(this.menuDesc, 36);
+    this.menuDesc = addText(this, 14, by + 38, '', COLORS.soft).setLineSpacing(2);
+    this.menuPager = new LinePager(this.menuDesc, 36, 1900, this.dosFilas ? 2 : 1);
 
     // panel del equipo
     this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -131,7 +139,20 @@ export default class BattleScene extends Phaser.Scene {
       this.teamDots.fillStyle(0x14101e).fillRect(176 + i * 9, 84, 7, 6);
       this.teamDots.fillStyle(out ? 0x6c5a99 : i === this.b.active ? 0xffcf3f : 0x5fd068).fillRect(177 + i * 9, 85, 5, 4);
     });
+    this.pintaEstados();
     this.drawHp();
+  }
+
+  // leyendas cortas: la de los cuadraditos del equipo y, debajo de tu barra, lo que tienes activo
+  pintaEstados() {
+    const E = data.texts.battle.estados, b = this.b;
+    this.estados.removeAll(true);
+    const pon = (x, y, t, col) => this.estados.add(this.add.image(x, y, tinyText(this, t, col)).setOrigin(0, 0));
+    if (b.team.length > 1) pon(178 + b.team.length * 9, 84, E.equipo, 0xffffff);
+    const l = [];
+    if (b.sure > 0) l.push(b.sure === 1 ? E.sure1 : fmt(E.sure, { n: b.sure }));
+    if (b.moral) l.push(E.moral);
+    l.forEach((t, i) => pon(176, 126 + i * 8, t, 0xffcf3f));
   }
 
   drawHp() {
@@ -142,6 +163,8 @@ export default class BattleScene extends Phaser.Scene {
     this.hpGfx.clear();
     bar(8 + 84, 8 + 19, this.shownHp.foe, this.b.foe.max);
     bar(172 + 84, 92 + 19, this.shownHp.me, data.balance.maxHp);
+    this.foeNum.setText(`${this.shownHp.foe}/${this.b.foe.max}`);
+    this.meNum.setText(`${this.shownHp.me}/${data.balance.maxHp}`);
   }
 
   showMenus() {
@@ -216,9 +239,9 @@ export default class BattleScene extends Phaser.Scene {
     if (!show) return;
     this.teamPanel.removeAll(true);
     // centrada en el hueco de arriba y con el combate apagado detrás: que no se mezcle con las fotos
-    const h = 30 + Math.ceil(this.b.team.length / 2) * 22, top = Math.max(4, Math.floor((H - 60 - h) / 2));
+    const h = 30 + Math.ceil(this.b.team.length / 2) * 22, top = Math.max(4, Math.floor((this.by - 4 - h) / 2));
     this.teamRects = this.b.team.map((_, i) => ({ x: 8 + (i % 2) * 154, y: top + 20 + Math.floor(i / 2) * 22, w: 150, h: 22 }));
-    this.teamPanel.add(this.add.rectangle(0, 0, W, H - 56, 0x14101e, 0.8).setOrigin(0));
+    this.teamPanel.add(this.add.rectangle(0, 0, W, this.by, 0x14101e, 0.8).setOrigin(0));
     this.teamPanel.add(drawBox(this.add.graphics(), 4, top, W - 8, h));
     this.teamPanel.add(addText(this, W / 2, top + 9, this.mode === 'forced' ? data.texts.battle.forcedDesc : data.texts.battle.teamTitle, COLORS.acc).setOrigin(0.5, 0));
     const max = data.balance.maxHp;
@@ -242,10 +265,8 @@ export default class BattleScene extends Phaser.Scene {
   say(msgs, after) {
     // las frases largas (algunas de duels.json) se parten en varias cajas de 3 líneas
     this.queue = msgs.flatMap((m) => {
-      const lines = this.tw.text.getWrappedText(m);
-      const pages = [];
-      for (let i = 0; i < lines.length; i += 3) pages.push(lines.slice(i, i + 3).join(' '));
-      return pages.length ? pages : [m];
+      const pages = pagesOf(this.tw.text, m, 3);
+      return pages[0] ? pages : [m];
     });
     this.after = after;
     this.mode = 'msg';
@@ -254,6 +275,8 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   apply(result) {
+    if (result.especial) this.brilla(result.especial);
+    this.pintaEstados();
     if (result.hit === 'foe') { this.shake = { who: 'foe', t: 240 }; if (!this.fxSaid) { sfx.hitFoe(); this.playFx('golpe', 'foe'); } }
     if (result.hit === 'me') {
       this.shake = { who: 'me', t: 240 }; sfx.hitMe();
@@ -261,6 +284,14 @@ export default class BattleScene extends Phaser.Scene {
     }
     this.fxSaid = false;
     this.say(result.msg, result.next);
+  }
+
+  // el especial: destello y un salto del que lo usa
+  brilla(who) {
+    const s = who === 'foe' ? this.foeSprite : this.meSprite;
+    this.cameras.main.flash(180, 255, 207, 63);
+    this.tweens.add({ targets: s, y: s.y - 10, duration: 130, yoyo: true });
+    sfx.sube();
   }
 
   // ---------- efectos de ataque (efectos/<tipo>.png) ----------
@@ -330,7 +361,7 @@ export default class BattleScene extends Phaser.Scene {
 
   // tocar una fila de la lista de abajo (ataques u objetos)
   tocaLista(elige, n) {
-    const i = [0, 1, 2].find((k) => k < n && input.tocado(6, H - 52 + k * 10, W - 12, 10));
+    const i = [0, 1, 2].find((k) => k < n && input.tocado(6, this.by + 4 + k * 10, W - 12, 10));
     if (i === undefined) return false;
     elige(i);
     return true;
@@ -377,8 +408,12 @@ export default class BattleScene extends Phaser.Scene {
       case 'msg': {
         this.tw.update(delta);
         this.arrow.setVisible(this.tw.done && blink(time));
-        if (!input.a) return;
+        // Texto rápido (opciones del móvil): si no pulsas, pasa solo al rato de salir entero
+        this.leido = this.tw.done ? (this.leido || 0) + delta : 0;
+        const solo = save.prefs.rapido !== false && this.leido >= data.balance.textoRapidoMs;
+        if (!input.a && !solo) return;
         if (!this.tw.done) { this.tw.skip(); return; }
+        this.leido = 0;
         sfx.page();
         this.queue.shift();
         if (this.queue.length) { this.tw.set(this.queue[0]); return; }
@@ -393,7 +428,7 @@ export default class BattleScene extends Phaser.Scene {
         if (r !== this.root) { this.root = r; sfx.cursor(); this.showMenus(); }
         // tocar una opción es elegir esa opción (y tocar en otro sitio, nada)
         if (input.aTap) {
-          const k = this.rootItems.find((i) => input.tocado(8 + (i % 2) * 140, H - 52 + Math.floor(i / 2) * 13, 138, 14));
+          const k = this.rootItems.find((i) => input.tocado(8 + (i % 2) * 140, this.by + 4 + Math.floor(i / 2) * 13, 138, 14));
           if (k === undefined) return;
           this.root = k;
         }
