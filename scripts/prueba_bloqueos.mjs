@@ -928,7 +928,7 @@ const pruebas = {
           for (let i = 0; i < 40 && await esc('Reto_alvarito', 's => s.fase') === 'juego'; i++) { if (await esc('Reto_alvarito', 's => s.S.barra < 0.7')) await toca(160, 300); else await espera(40); }
           assert.equal(await esc('Reto_alvarito', 's => s.S.eructos'), 0);
         } else {
-          for (let i = 0; i < 40 && !await esc('Reto_alvarito', 's => s.S.eructos'); i++) await page.keyboard.press('Enter');
+          for (let i = 0; i < 150 && !await esc('Reto_alvarito', 's => s.S.eructos'); i++) await page.keyboard.press('Enter');
           const t = await esc('Reto_alvarito', 's => [s.S.eructos, s.S.tragos]');
           assert.equal(t[0], 1);
           for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
@@ -1104,7 +1104,7 @@ const pruebas = {
       const lado = await page.evaluate(() => {
         const j = __data.npcs.npcs.find((n) => n.id === 'joseja').spots[__state.joseja.spot], g = __game;
         const w = g.scene.getScene('World');
-        const x = j.x + (j.x > 25 ? -4 : 4);
+        const x = j.x + (j.zone === 'chalet' ? -3 : j.x > 25 ? -4 : 4); // en el chalet, por el camino rojo (el césped no se pisa)
         Object.assign(__state, { zone: j.zone, x, y: j.y, trail: [] });
         w.scene.restart({});
         return x > j.x ? 'ArrowLeft' : 'ArrowRight';
@@ -1285,6 +1285,69 @@ const pruebas = {
     await noche('ra', { zone: 'cedro', x: 21, y: 11, dir: 'up', final: { bar: 'friends', name: 'Friends', zone: 'cedro' } }, ['juan', 'cis']);
     await page.keyboard.down('ArrowUp'); await hasta(() => __game.scene.isActive('Dialog'), 5000); await page.keyboard.up('ArrowUp');
     const st = await estado(); assert.deepEqual([st.x, st.y], [21, 8]);
+  },
+  async 'e2 Césped: si lo pisas, Juan viene corriendo y empieza el combate con menos Paciencia'() {
+    await noche('ra', { zone: 'chalet', x: 11, y: 9, dir: 'right' });
+    // el camino rojo y la terraza no cuentan
+    assert.equal(await esc('World', 's => [[11, 9], [10, 15], [7, 12], [21, 5], [5, 18]].some(([x, y]) => s.world.esCesped(x, y)) || ![[9, 9], [9, 14], [15, 5], [3, 6]].every(([x, y]) => s.world.esCesped(x, y))'), false);
+    await page.keyboard.down('ArrowDown'); await espera(700); await page.keyboard.up('ArrowDown'); await espera(200);
+    assert.equal(await activa('Dialog'), false, 'por el camino rojo no pasa nada');
+    let st = await estado(); const fuera = [st.x, st.y];
+    assert.equal(st.x, 11);
+    await page.keyboard.down('ArrowLeft'); await hasta(() => __game.scene.getScene('World').busy, 4000); await page.keyboard.up('ArrowLeft');
+    await hasta(() => !!__game.scene.getScene('World').grito, 4000); // corre gritando
+    await hasta(() => __game.scene.isActive('Dialog'), 8000);
+    st = await estado();
+    const j = await esc('World', 's => { const j = s.npcs.find((n) => n.id === "juan"); return [j.x, j.y]; }');
+    assert.equal(Math.abs(j[0] - st.x) + Math.abs(j[1] - st.y), 1, 'Juan llega hasta ti');
+    assert.equal(await esc('Dialog', 's => s.pages[0][1]'), '¡¿QUÉ HACES PISÁNDOME EL CÉSPED?!');
+    await cierraDialogos();
+    await hasta(() => __game.scene.isActive('Battle'), 8000);
+    assert.deepEqual(await esc('Battle', 's => [s.b.rivalId, s.b.team[0].hp]'), ['juan', 100 - await page.evaluate(() => __data.balance.cesped.paciencia)]);
+    st = await estado();
+    assert.equal(st.y, fuera[1]); assert.equal(st.x, 10, 'al volver del combate estás en el camino');
+  },
+  async 'e2 Césped: con Juan ya bajado, bronca y fuera, sin combate'() {
+    await noche('ra', { zone: 'chalet', x: 10, y: 11, dir: 'left' }, ['juan', 'cis']);
+    for (let k = 0; k < 2; k++) {
+      await page.keyboard.down('ArrowLeft'); await hasta(() => __game.scene.isActive('Dialog'), 4000); await page.keyboard.up('ArrowLeft');
+      assert.match(await esc('Dialog', 's => s.pages[0].join(": ")'), /^JUAN: .*césped/i);
+      await cierraDialogos(); await espera(300);
+      const st = await estado();
+      assert.deepEqual([st.x, st.y], [10, 11]);
+      assert.equal(await activa('Battle'), false);
+    }
+    // y a Joseja, cuando se esconde en el chalet, se le ve desde el camino
+    assert.equal(await esc('World', 's => { const j = __data.npcs.npcs.find((n) => n.id === "joseja"), p = j.spots.find((x) => x.zone === "chalet"); return Math.abs(p.x - 11) <= j.vanishAt && !s.world.esCesped(11, p.y); }'), true);
+  },
+  async 'e3 Señales: cada salida tiene la suya con el nombre de al lado, y el HUD dice dónde estás'() {
+    const sale = { chalet: ['arriba:CHALET DE JUAN', 'der:LOS BARES'], bares: ['der:LA FALLA', 'izq:CHALET DE JUAN'], falla: ['der:EL CEDRO', 'izq:LOS BARES'], cedro: ['izq:LA FALLA'] };
+    const aqui = { chalet: 'CHALET DE JUAN', bares: 'LOS BARES', falla: 'LA FALLA', cedro: 'EL CEDRO' };
+    for (const z of Object.keys(sale)) {
+      await noche('ra', { zone: z, x: 10, y: z === 'chalet' ? 20 : 11 });
+      const r = await esc('World', 's => ({ hud: s.hudZona.text, sal: [...new Set(s.senales.salidas.map((x) => x.dir + ":" + x.nombre.replace("\\n", " ")))].sort(), dentro: s.senales.salidas.every((x) => x.rect.x >= 0 && x.rect.x + x.rect.w <= s.world.map.widthInPixels), suelo: s.senales.casillas.length })');
+      assert.equal(r.hud, aqui[z]); assert.deepEqual(r.sal, sale[z]); assert.ok(r.dentro); assert.ok(r.suelo > 5);
+    }
+    // y por donde hay flecha en el suelo se pasa
+    await noche('ra', { zone: 'falla', x: 44, y: 11, dir: 'right' });
+    await page.keyboard.down('ArrowRight'); await hasta(() => __state.zone === 'cedro', 6000); await page.keyboard.up('ArrowRight');
+  },
+  async 'e4 Camarera del Chino Carpa: pregunta por Pichanueva, y si va contigo Villa le contesta rimando'() {
+    const habla = async (me, rec) => {
+      await noche(me, { zone: 'bares', x: 30, y: 9, dir: 'up' }, rec);
+      await A(1, 400);
+      const p = await esc('Dialog', 's => s.pages.map((x) => x.slice())');
+      await cierraDialogos();
+      return p;
+    };
+    assert.match((await habla('ra', ['juan', 'cis'])).map((p) => p[1]).join(' ').replace(/\s+/g, ' '), /^Hola, mi amol\. ¿Dónde habéis dejado a Pichanueva\? .*le rompe el corasaoooo$/);
+    const rimas = await page.evaluate(() => __data.npcs.npcs.find((n) => n.id === 'camarera').segun.find((s) => s.con).responde);
+    for (const [me, rec] of [['ra', ['villa', 'cis']], ['villa', []]]) {
+      const p = await habla(me, rec);
+      const u = p.map(([q, l]) => [q, l.replace(/\s+/g, ' ')]);
+      assert.deepEqual(u[0], ['CAMARERA', '¡Ay, Pichanueva! Ven aquí, mi amol, que hoy no te escapas…']);
+      assert.equal(u[1][0], 'VILLA'); assert.ok(rimas.includes(u[1][1]));
+    }
   },
 };
 

@@ -80,23 +80,25 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 
 | Rival | El primero de la noche | Con 3 amigos | Con 6 amigos | Turnos | Golpe máximo |
 |---|---|---|---|---|---|
-| Alex | 64% | 68% | 90% | 13.4 | -35 |
-| Alvarito | 81% | 70% | 89% | 12.7 | -35 |
-| Ra | 68% | 73% | 90% | 12.2 | -35 |
-| Villa | 69% | 73% | 88% | 11.5 | -35 |
-| Juan | 68% | 68% | 88% | 12.5 | -35 |
-| Cis | 58% | 64% | 87% | 12.3 | -35 |
-| Joseja | 56% | 60% | 79% | 12.5 | -35 |
-| Gregor | 72% | 68% | 86% | 12.0 | -35 |
-| Javi | 74% | 66% | 84% | 11.8 | -35 |
-| Félix | 57% | 60% | 77% | 11.9 | -35 |
+| Alex | 65% | 67% | 89% | 13.4 | -35 |
+| Alvarito | 80% | 70% | 89% | 12.6 | -35 |
+| Ra | 68% | 74% | 90% | 12.2 | -35 |
+| Villa | 71% | 74% | 90% | 11.5 | -35 |
+| Juan | 71% | 72% | 88% | 12.3 | -35 |
+| Cis | 58% | 64% | 88% | 12.3 | -35 |
+| Joseja | 58% | 60% | 79% | 12.5 | -35 |
+| Gregor | 70% | 70% | 84% | 12.1 | -35 |
+| Javi | 72% | 68% | 83% | 11.8 | -35 |
+| Félix | 58% | 62% | 78% | 11.9 | -35 |
+
+**El césped de Juan:** si lo pisas viene corriendo y el combate empieza con 8 de Paciencia menos (`balance.json > cesped`): se gana el 68% siendo el primero de la noche y el 67% con 3 amigos. Con Juan ya bajado, solo te echa la bronca y te saca.
 
 La noche entera (`npm run sim -- reloj`): bajar a los 9 antes de las 02:00.
 
 | Jugador | Noches completas | Combates ganados | Baja de media | Si los baja a todos, acaba |
 |---|---|---|---|---|
-| Al azar | 1% | 37% | 5.8 | 01:51 |
-| Normal | 39% | 68% | 8.5 | 01:47 |
+| Al azar | 1% | 37% | 5.9 | 01:53 |
+| Normal | 41% | 68% | 8.5 | 01:47 |
 | Se sabe las eficacias | 100% | 96% | 9.0 | 00:46 |
 
 ## Ataques (3 por personaje)
