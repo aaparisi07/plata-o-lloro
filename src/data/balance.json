@@ -35,8 +35,8 @@
     "gregor": {"hp": 1.44, "dmg": 1.44}, "felix": {"hp": 1.38, "dmg": 1.38}, "javi": {"hp": 1.44, "dmg": 1.44},
     "joseja": {"hp": 1.36, "dmg": 1.36}
   },
-  "_textoRapidoMs": "con Texto rápido (opciones del móvil), lo que se queda cada mensaje del combate antes de pasar solo",
-  "textoRapidoMs": 800,
+  "_textoRapido": "con Texto rápido (apagado de serie; opciones del móvil o pausa del combate), lo que se queda cada mensaje, ya entero, antes de pasar solo: baseMs más letraMs por cada letra",
+  "textoRapido": {"baseMs": 1500, "letraMs": 50},
   "_andar": "ms por casilla andando; el primer paso, un poco más lento (inercia); girarMs: lo que tarda en echar a andar si antes tiene que girarse; fronteraMs: cuánto hay que insistir en el borde para cambiar de zona",
   "andar": {"casillaMs": 114, "primerPaso": 1.35, "girarMs": 90, "fronteraMs": 450},
   "_sinAMs": "lo que se ignora la A al cambiar de pantalla o de menú",

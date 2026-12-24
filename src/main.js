@@ -4,6 +4,7 @@ import './style.css';
 import { setupInput, input } from './systems/input.js';
 import { sinZoom } from './systems/sinZoom.js';
 import { state, resetState, startAs } from './systems/state.js';
+import { save } from './systems/save.js';
 import { data } from './data/index.js';
 import { W, H, FONT, setHeight } from './systems/dialog.js';
 import BootScene from './scenes/BootScene.js';
@@ -91,7 +92,7 @@ async function start() {
   window.__game = game;
   window.__state = state;
   // para las pruebas (scripts/revisar_*.mjs)
-  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs });
+  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs, __save: save });
 }
 
 start();

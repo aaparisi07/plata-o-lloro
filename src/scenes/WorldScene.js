@@ -552,7 +552,7 @@ export default class WorldScene extends Phaser.Scene {
     const t = this.busy || this.talk.busy ? null
       : state.mode === 'bus' ? this.nearest(this.busTargets())
         : state.mode === 'paella' ? this.nearest(this.paellaTargets())
-        : state.mode === 'noche' && !state.final && save.prefs.flecha !== false ? this.nearest(this.buscados()) : null;
+        : state.mode === 'noche' && !state.final && save.si('flecha') ? this.nearest(this.buscados()) : null;
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
     const seen = t && t.zone === state.zone && tx > v.x + 6 && tx < v.right - 6 && ty > v.y + 6 && ty < v.bottom - 6;

@@ -13,6 +13,7 @@ import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink, LinePager, p
 import { hasPhoto, photoFighter } from '../systems/photos.js';
 import { hiRes } from '../systems/minigfx.js';
 import { newArtFoot, EFECTOS } from './BootScene.js';
+import { Pausa } from '../systems/pausa.js';
 import { tinyText } from '../systems/tinyfont.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
@@ -106,6 +107,11 @@ export default class BattleScene extends Phaser.Scene {
     // panel del equipo
     this.teamPanel = this.add.container(0, 0).setDepth(50).setVisible(false);
 
+    // B: pausa, con el Texto rápido a mano
+    const U = data.audio.ui;
+    this.pausa = new Pausa(this, { opciones: [[() => fmt(TB.textoRapido, { v: save.si('rapido') ? U.si : U.no }), () => { save.cambia('rapido'); this.leido = 0; }]] });
+    this.pausaTxt = this.add.image(W - 6, by - 11, tinyText(this, TB.pausa, 0xf4ead5)).setOrigin(1, 0);
+
     this.refreshMe();
     this.enter(this.foeSprite, W + 60);
     this.showMenus();
@@ -172,6 +178,7 @@ export default class BattleScene extends Phaser.Scene {
     const TB = data.texts.battle;
     const m = this.mode;
     this.tw.text.setVisible(m === 'msg');
+    this.pausaTxt.setVisible(m === 'msg' || m === 'root');
     this.rootTexts.forEach((t, i) => {
       t.setVisible(m === 'root');
       const on = this.root === i;
@@ -380,6 +387,9 @@ export default class BattleScene extends Phaser.Scene {
   // ---------- bucle ----------
 
   update(time, delta) {
+    if (this.pausa.update()) return;
+    // en los ataques, los objetos y el equipo, B es volver
+    if (input.b && ['msg', 'root', 'forced'].includes(this.mode)) { this.pausa.open(); return; }
     this.menuPager.update(time);
     // barras animadas
     let changed = false;
@@ -408,9 +418,10 @@ export default class BattleScene extends Phaser.Scene {
       case 'msg': {
         this.tw.update(delta);
         this.arrow.setVisible(this.tw.done && blink(time));
-        // Texto rápido (opciones del móvil): si no pulsas, pasa solo al rato de salir entero
+        // cada mensaje espera a la A; con el Texto rápido encendido, pasa solo cuando da tiempo a leerlo
         this.leido = this.tw.done ? (this.leido || 0) + delta : 0;
-        const solo = save.prefs.rapido !== false && this.leido >= data.balance.textoRapidoMs;
+        const TR = data.balance.textoRapido;
+        const solo = save.si('rapido') && this.leido >= TR.baseMs + TR.letraMs * this.tw.full.length;
         if (!input.a && !solo) return;
         if (!this.tw.done) { this.tw.skip(); return; }
         this.leido = 0;

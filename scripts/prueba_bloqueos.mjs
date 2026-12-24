@@ -1053,17 +1053,57 @@ const pruebas = {
       assert.match(a, /_frente$/); assert.notEqual(a, b);
     }
   },
-  async 'b3 Combate: texto rápido pasa solo a los 0,8 s, y apagado espera a la A'() {
-    for (const rapido of [true, false]) {
-      await noche('alvarito');
-      await esc('World', 's => s.openPhone()'); await espera(900);
-      await esc('Phone', 's => { s.tab = s.tabIds.indexOf("sound"); s.soundRow = 4; s.render(); }');
-      if (!rapido) await A(1, 200);
-      await escena('Battle', { rivalId: 'alex', opts: {} });
-      await esc('Battle', 's => s.say(["Una.", "Dos.", "Tres."], "menu")');
-      if (rapido) await hasta(() => __game.scene.getScene('Battle').mode !== 'msg', 20000);
-      else { await espera(4000); assert.equal(await esc('Battle', 's => s.mode === "msg" && s.queue.length === 3'), true); }
+  async 'b3 Combate: de serie, ningún mensaje pasa solo; solo con la A'() {
+    // partida guardada de antes, con el valor de serie de entonces (sin tocar): también espera
+    await page.evaluate(() => { delete __save.prefs.rapido; localStorage.setItem('plata-o-lloro:v1', JSON.stringify({ prefs: { comoVisto: true } })); });
+    await recarga();
+    await noche('alvarito', {}, ['ra']);
+    await escena('Battle', { rivalId: 'alex', opts: {} });
+    const foto = () => esc('Battle', 's => JSON.stringify([s.mode, s.queue, s.b.foe.hp, s.b.team.map((t) => t.hp)])');
+    const quieto = async (que) => { await hasta(() => __game.scene.getScene('Battle').tw.done, 9000); const a = await foto(); await espera(5000); assert.equal(await foto(), a, `${que}: ha pasado solo`); };
+    await quieto('el del principio');
+    for (let i = 0; i < 9 && await esc('Battle', 's => s.mode === "msg"'); i++) await A();
+    assert.equal(await esc('Battle', 's => s.mode'), 'root');
+    await A(2); // ATACAR y el primer ataque
+    assert.equal(await esc('Battle', 's => s.mode'), 'msg');
+    await quieto('tu ataque');
+    // y los demás: el turno del rival, cuando uno se va a casa y el final
+    for (const m of ['foe', 'faint', 'win', 'lose']) {
+      await esc('Battle', '(s, m) => s.say(["Una.", "Dos."], m)', m);
+      await quieto(m);
+      assert.equal(await activa('Battle'), true);
     }
+    await A(1, 300);
+    assert.equal(await esc('Battle', 's => s.queue.length'), 1, 'la A pasa uno');
+  },
+  async 'b3 Combate: texto rápido, desde la pausa (B), pasa solo según lo largo que sea, y la A lo adelanta'() {
+    await noche('alvarito');
+    await page.evaluate(() => { delete __save.prefs.rapido; });
+    await escena('Battle', { rivalId: 'alex', opts: {} });
+    await esc('Battle', 's => s.say(["Una.", "Dos."], "menu")');
+    await espera(500); await B(600);
+    assert.equal(await esc('Battle', 's => s.pausa.isOpen && s.pausa.rows[1].text.trim()'), 'Texto rápido: No');
+    const [x, y] = await esc('Battle', 's => { const r = s.pausa.rects[1]; return [r.x + r.w / 2, r.y + r.h / 2]; }');
+    await toca(x, y);
+    assert.equal(await esc('Battle', 's => s.pausa.isOpen && s.pausa.rows[1].text.trim()'), '▶ Texto rápido: Sí');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('plata-o-lloro:v1')).prefs.rapido), true, 'se guarda');
+    await B(200);
+    // cuánto se queda ya entero, por el reloj del juego
+    const tarda = async (txt) => {
+      await esc('Battle', '(s, t) => { s.leido = 0; s.max = 0; s.say([t, "Fin."], "menu"); if (!s.mide) { s.mide = true; s.events.on("postupdate", () => { if (s.queue.length > 1) s.max = Math.max(s.max, s.leido); }); } }', txt);
+      await hasta(() => __game.scene.getScene('Battle').queue.length === 1, 15000);
+      return esc('Battle', 's => s.max');
+    };
+    const largo = 'Este mensaje es bastante más largo, para que dé tiempo a leerlo.';
+    for (const t of ['Una.', largo]) { const ms = await tarda(t), va = 1500 + 50 * t.length; assert.ok(ms > va - 300 && ms <= va, `«${t}»: ${ms} ms`); }
+    await esc('Battle', '(s, t) => s.say([t, "Fin."], "menu")', largo); await espera(200);
+    await A(2, 250);
+    assert.equal(await esc('Battle', 's => s.queue.length'), 1, 'la A lo adelanta');
+    // y en las opciones del móvil sale encendido, y se puede apagar
+    await noche('alvarito'); await esc('World', 's => s.openPhone()'); await espera(900);
+    await esc('Phone', 's => { s.tab = s.tabIds.indexOf("sound"); s.soundRow = 4; s.render(); }');
+    await A(1, 200);
+    assert.equal(await page.evaluate(() => __save.si('rapido')), false);
   },
   async 'b3 Combate: el especial sale solo una vez, con su nombre, y ningún golpe pasa del 35 %'() {
     await noche('alvarito'); await escena('Battle', { rivalId: 'alex', opts: {} });
@@ -1290,7 +1330,7 @@ const pruebas = {
     await noche('ra', { zone: 'chalet', x: 11, y: 9, dir: 'right' });
     // el camino rojo y la terraza no cuentan
     assert.equal(await esc('World', 's => [[11, 9], [10, 15], [7, 12], [21, 5], [5, 18]].some(([x, y]) => s.world.esCesped(x, y)) || ![[9, 9], [9, 14], [15, 5], [3, 6]].every(([x, y]) => s.world.esCesped(x, y))'), false);
-    await page.keyboard.down('ArrowDown'); await espera(700); await page.keyboard.up('ArrowDown'); await espera(200);
+    await page.keyboard.down('ArrowDown'); await hasta(() => __state.y >= 10); await page.keyboard.up('ArrowDown'); await espera(400); // sin llegar a la fila del cartel
     assert.equal(await activa('Dialog'), false, 'por el camino rojo no pasa nada');
     let st = await estado(); const fuera = [st.x, st.y];
     assert.equal(st.x, 11);

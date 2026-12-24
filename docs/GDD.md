@@ -51,7 +51,7 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - **Especial:** cada uno tiene el suyo, siempre el mismo (`especiales.json`). Sale solo una vez por combate, cuando va por la mitad de su barra o menos, y con su nombre: «¡ALEX usa LEVANTE>VALENCIA!».
 - **Piques a medida:** los ataques cambian según a quién piques. Se dice en la ficha al elegir personaje, junto al especial y la manía.
 - **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien el grupo recupera un 32%. Si pierdes, os vais a casa, pasan 15 minutos y volvéis todos frescos. Entre combates no se recupera nada más.
-- **Texto rápido** (pestaña de sonido del móvil, encendido de serie): los mensajes pasan solos a los 0,8 s. Lo que no cabe en la caja sigue en otra página con ▼.
+- **Mensajes:** cada uno espera a que pulses A, como en la Game Boy. **Texto rápido** (apagado de serie; en la pestaña de sonido del móvil y en la pausa del combate, con B): pasan solos a los 1,5 s más 50 ms por letra, y A los adelanta. Lo que no cabe en la caja sigue en otra página con ▼.
 - **Variación de daño:** entre ×0,85 y ×1,15.
 - **Fallo:** un 10% de los ataques fallan ("...pero ni le ha hecho caso"), salvo los que tienen la marca "no falla".
 - **Estados:**

@@ -19,7 +19,7 @@ import { modoCombates, setModoCombates } from '../systems/photos.js';
 // y FALLA (las misiones de la falla: docs/misiones-falla.md).
 // Con vote: la encuesta del final "¿A dónde vamos?" (docs/fase3.md, sección 3): eliges bar y cada amigo contesta.
 
-const SI_NO = ['flecha', 'rapido']; // opciones de sí o no (save.prefs), encendidas si no se dice nada
+const SI_NO = ['flecha', 'rapido']; // opciones de sí o no (save.si)
 const PW = 236, PX = (W - PW) / 2; // ancho y x del móvil
 const TOP = 42; // zona de contenido: de TOP a BOTTOM (el alto de la pantalla se sabe al arrancar)
 let BOTTOM = 167;
@@ -220,7 +220,7 @@ export default class PhoneScene extends Phaser.Scene {
     });
     // Sí / No: flecha del mapa hacia los amigos y texto rápido en los combates
     SI_NO.forEach((pref, i) => {
-      const y3 = y + 30 * (i + 1), on3 = this.soundRow === 3 + i, si = save.prefs[pref] !== false;
+      const y3 = y + 30 * (i + 1), on3 = this.soundRow === 3 + i, si = save.si(pref);
       g.fillStyle(on3 ? WA.line : WA.theirs).fillRoundedRect(PX + 6, y3 - 4, PW - 12, 26, 3);
       this.content.add(addText(this, PX + 12, y3, (on3 ? '▶ ' : '  ') + U[pref], on3 ? WA.greenTxt : WA.ink));
       [[U.si, si], [U.no, !si]].forEach(([t, sel], j) => {
@@ -250,7 +250,7 @@ export default class PhoneScene extends Phaser.Scene {
     }
     const N = 3 + SI_NO.length;
     if (input.dir === 'up' || input.dir === 'down') { this.soundRow = (this.soundRow + (input.dir === 'down' ? 1 : N - 1)) % N; sfx.cursor(); this.render(); return true; }
-    if (input.a && this.soundRow >= 3) { const k = SI_NO[this.soundRow - 3]; save.pref(k, save.prefs[k] === false); sfx.confirm(); input.consume(); this.render(); return true; }
+    if (input.a && this.soundRow >= 3) { save.cambia(SI_NO[this.soundRow - 3]); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a && this.soundRow === 2) { setModoCombates(modoCombates() === 'fotos' ? 'dibujos' : 'fotos'); sfx.confirm(); input.consume(); this.render(); return true; }
     if (input.a) { this.soundEdit = true; sfx.confirm(); input.consume(); this.render(); return true; }
     return false;

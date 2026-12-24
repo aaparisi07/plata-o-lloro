@@ -1,6 +1,8 @@
 // Lo que se guarda entre partidas en localStorage (docs/fase5.md): el álbum de cromos, los récords de los
 // minijuegos y las eficacias ya vistas. La plata y la mochila NO se guardan: cada noche empieza de cero.
 const KEY = 'plata-o-lloro:v1';
+// las opciones de sí o no, mientras no las toques: solo se guarda lo que se cambia a mano
+const DE_SERIE = { flecha: true, rapido: false };
 
 let cache = null;
 function load() {
@@ -21,6 +23,9 @@ export const save = {
   get records() { return load().records; },
   get prefs() { return load().prefs; },
   pref(k, v) { load().prefs[k] = v; write(); },
+  // opciones de sí o no
+  si(k) { return load().prefs[k] ?? DE_SERIE[k] ?? false; },
+  cambia(k) { this.pref(k, !this.si(k)); },
   get eff() { return load().eff; },
   addEff(key, e) { const f = load().eff; if (f[key] !== e) { f[key] = e; write(); } },
   addCromo(id) { const a = load().album; a[id] = (a[id] || 0) + 1; write(); return a[id] === 1; },

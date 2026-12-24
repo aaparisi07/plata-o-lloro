@@ -2,6 +2,7 @@
 // Opciones: seguir, historial (si la escena lo tiene) y salir, que pide confirmación.
 // Uso: this.pausa = new Pausa(this, { historial, salir, noche, mapa, boton: { x, y } });
 //      noche: dentro de LA NOCHE, salir es perder el reto; mapa: salir devuelve al mapa (los textos cambian)
+//      opciones: [[() => texto, alElegir]], ajustes que se cambian sin cerrar la pausa
 //      boton: además, un botón de pausa en la pantalla (donde B hace otra cosa o no se ve, con el teclado del móvil)
 //      en update(): if (this.pausa.update()) return;   abrir: this.pausa.open()
 import { data } from '../data/index.js';
@@ -10,9 +11,10 @@ import { sfx } from './sfx.js';
 import { W, H, addText, drawBox, COLORS } from './dialog.js';
 
 export class Pausa {
-  constructor(scene, { historial = null, salir = null, noche = false, mapa = false, boton = null, alCambiar = null } = {}) {
+  constructor(scene, { historial = null, salir = null, noche = false, mapa = false, boton = null, alCambiar = null, opciones = [] } = {}) {
     this.sc = scene;
     this.salir = salir;
+    this.opciones = opciones;
     this.noche = noche;
     this.mapa = mapa;
     this.historial = historial;
@@ -32,6 +34,7 @@ export class Pausa {
   open() {
     const T = data.modos.pausa;
     const opts = [[T.seguir, () => this.close()]];
+    this.opciones.forEach(([texto, hacer]) => opts.push([texto, () => { hacer(); this.paint(); }]));
     if (this.historial) opts.push([T.historial, () => { this.close(); this.historial(); }]);
     if (this.salir) {
       opts.push([this.noche ? T.salirNoche : this.mapa ? T.salirMapa : T.salir,
@@ -52,7 +55,7 @@ export class Pausa {
     const h = t.height + 26 + opts.length * 18, y = Math.round((H - h) / 2), x = (W - w) / 2;
     t.setY(y + 10);
     const g = drawBox(sc.add.graphics().fillStyle(0x000000, 0.55).fillRect(0, 0, W, H), x, y, w, h);
-    this.rows = opts.map(([label], i) => addText(sc, x + 16, y + t.height + 22 + i * 18, label));
+    this.rows = opts.map(([label], i) => addText(sc, x + 16, y + t.height + 22 + i * 18, ''));
     this.rects = opts.map((_, i) => ({ x, y: y + t.height + 17 + i * 18, w, h: 18 }));
     // fijo en la pantalla aunque la cámara se mueva (el Gran Premi, las paradas del bus)
     [g, t, ...this.rows].forEach((o) => o.setScrollFactor(0));
@@ -61,7 +64,7 @@ export class Pausa {
     input.quieta();
   }
 
-  paint() { this.rows.forEach((r, i) => r.setText(`${i === this.sel ? '▶' : ' '} ${this.opts[i][0]}`).setColor(i === this.sel ? COLORS.acc : COLORS.ink)); }
+  paint() { this.rows.forEach((r, i) => r.setText(`${i === this.sel ? '▶' : ' '} ${typeof this.opts[i][0] === 'function' ? this.opts[i][0]() : this.opts[i][0]}`).setColor(i === this.sel ? COLORS.acc : COLORS.ink)); }
 
   close() {
     this.box?.destroy();

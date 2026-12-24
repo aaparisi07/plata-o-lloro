@@ -21,6 +21,7 @@
     "lose": "Perdéis. Solo habéis perdido el tiempo. Y un poco la dignidad."
   },
   "battle": {
+    "pausa": "B: PAUSA", "textoRapido": "Texto rápido: {v}",
     "estados": {"equipo": "EQUIPO", "sure": "CHICLE: {n} SIN FALLAR", "sure1": "CHICLE: 1 SIN FALLAR", "moral": "MORAL ALTA"}, "foeBar": "PEREZA",
     "moral": "¡Moral alta! Tu primer ataque pega x1,5.",
     "meBar": "PACIENCIA",
