@@ -58,7 +58,7 @@
   "esperarMinutos": 15,
   "esperarConfirma": "01:30",
   "winMinutes": 20,
-  "loseMinutes": 15,
+  "loseMinutes": 12,
   "loseRestore": 100,
   "falla": {
     "_info": "Misiones de la falla (docs/misiones-falla.md). Minutos de reloj, objetos y tiempos de los minijuegos.",

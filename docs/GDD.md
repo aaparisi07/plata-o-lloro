@@ -30,7 +30,7 @@ Zonas para más adelante: el Cedro (Club de la Birra y Friend's), la playa de Po
 Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas.
 
 ## Bucle principal: "¿Quién baja?"
-- Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno (5 min), en los combates (20 min si ganas, 15 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
+- Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno (5 min), en los combates (20 min si ganas, 12 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
 - Los que te siguen se atraviesan: ni bloquean ni se quedan con la A. La A es siempre para la persona que tengas delante, antes que para mesas o coches.
 - Todos los minijuegos tienen pausa (B, Esc o el botón de pausa) con Seguir / Salir. En la noche, salir es perder el reto.
 - HUD con el reloj y el contador "BAJADOS X/9" (el mismo en el móvil y en el final: tú no cuentas).
@@ -50,7 +50,7 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - **Eficacia:** muy eficaz (×2), normal (×1) o poco eficaz (×0,5). Cada vez sale una frase que explica por qué.
 - **Especial:** cada uno tiene el suyo, siempre el mismo (`especiales.json`). Sale solo una vez por combate, cuando va por la mitad de su barra o menos, y con su nombre: «¡ALEX usa LEVANTE>VALENCIA!».
 - **Piques a medida:** los ataques cambian según a quién piques. Se dice en la ficha al elegir personaje, junto al especial y la manía.
-- **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien el grupo recupera un 32%. Si pierdes, os vais a casa, pasan 15 minutos y volvéis todos frescos. Entre combates no se recupera nada más.
+- **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien el grupo recupera un 32%. Si pierdes, os vais a casa, pasan 12 minutos y volvéis todos frescos. Entre combates no se recupera nada más.
 - **Mensajes:** cada uno espera a que pulses A, como en la Game Boy. **Texto rápido** (apagado de serie; en la pestaña de sonido del móvil y en la pausa del combate, con B): pasan solos a los 1,5 s más 50 ms por letra, y A los adelanta. Lo que no cabe en la caja sigue en otra página con ▼.
 - **Variación de daño:** entre ×0,85 y ×1,15.
 - **Fallo:** un 10% de los ataques fallan ("...pero ni le ha hecho caso"), salvo los que tienen la marca "no falla".
@@ -92,6 +92,8 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 | Félix | 58% | 62% | 78% | 11.9 | -35 |
 
 **El césped de Juan:** si lo pisas viene corriendo y el combate empieza con 8 de Paciencia menos (`balance.json > cesped`): se gana el 68% siendo el primero de la noche y el 67% con 3 amigos. Con Juan ya bajado, solo te echa la bronca y te saca.
+
+**El lobo del carro** (`src/scenes/loboWorld.js`, números en `balance.json > lobo`, frases en `npcs.json > lobo`): está al lado del Chino Carpa y desde las 23:00 ronda por la calle, sobre todo por Los bares. Se le oye el carro antes de verle. Si te ve (4 casillas, hacia donde mira), va a por ti un poco más lento que tú; corriendo te escapas. Si te alcanza: con tabaco le das un piti y te deja 45 min (con mechero, toda la noche; el mechero no se gasta); sin tabaco, bronca, 15 min menos y 20 de tregua. No es un combate. La sim cuenta con él: ve al jugador en el 15% de los trayectos y pilla a la mitad.
 
 La noche entera (`npm run sim -- reloj`): bajar a los 9 antes de las 02:00.
 

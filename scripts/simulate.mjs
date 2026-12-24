@@ -209,7 +209,11 @@ const smart = (acierto) => (b) => {
   return [0, 1, 2].sort((i, j) => val(j) - val(i))[0];
 };
 
-function night(me, policy = randomAction, beforeFight = null, shop = false, extra = 0) {
+// El lobo del carro: en cada trayecto desde que sale, probabilidad de que te vea y de que te pille (medido con un
+// jugador automático por el mapa de verdad: ve en torno al 14 % de los trayectos; el que corre se escapa, el que se para no).
+// Tras la primera bronca, el normal ya lleva tabaco: las siguientes no le quitan tiempo.
+const LOBO = { ve: Number(process.env.SIM_LOBO ?? 0.15), pilla: 0.5 };
+function night(me, policy = randomAction, beforeFight = null, shop = false, extra = 0, pilla = 0) {
   const missions = ORDER.filter((id) => id !== me);
   const done = {};
   const team = [{ id: me, hp: MAX }];
@@ -220,7 +224,7 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
   const fights = [];
   const fromOf = Object.fromEntries(data.npcs.npcs.filter((n) => n.from && data.rivals[n.id]).map((n) => [n.id, clockMin(n.from)]));
   const bag = {};
-  let plata = P.inicio, spent = 0;
+  let plata = P.inicio, spent = 0, lobo = 0;
   while (time < end) {
     const pending = missions.filter((id) => !done[id]);
     if (!pending.length) break;
@@ -233,6 +237,8 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
       rival = pick(avail);
       if (!hablado[rival]) { hablado[rival] = true; time += B.hablarMinutos; }
     }
+    // el lobo, sin tabaco: bronca y a escucharle
+    if (!lobo && time >= clockMin(B.lobo.sale) && Math.random() < LOBO.ve * pilla) { lobo++; time += B.lobo.castigoMin; }
     const opts = {};
     if (shop) {
       const before = plata;
@@ -264,7 +270,7 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
       team.forEach((m) => { m.hp = Math.max(m.hp, B.loseRestore); });
     }
   }
-  return { rec, fights, ids: team.map((m) => m.id), spent, plata, time, todos: rec === missions.length && time <= end };
+  return { rec, fights, ids: team.map((m) => m.id), spent, plata, time, lobo, todos: rec === missions.length && time <= end };
 }
 
 // el reloj: ¿da tiempo a bajar a los 9 antes de las 02:00?
@@ -275,13 +281,13 @@ function reloj(N) {
   console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
   const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
   [['al azar', randomAction, 0], ['jugador normal', aprende, normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
-    let all = 0, n = 0, rec = 0, tAll = 0; const fw = [0, 0];
+    let all = 0, n = 0, rec = 0, tAll = 0, lobos = 0; const fw = [0, 0];
     for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
-      const r = night(me, pol, null, false, extra);
-      n++; rec += r.rec; if (r.todos) { all++; tAll += r.time; }
+      const r = night(me, pol, null, false, extra, pol === aprende ? LOBO.pilla : pol === randomAction ? 1 : 0);
+      n++; lobos += r.lobo; rec += r.rec; if (r.todos) { all++; tAll += r.time; }
       r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
     }
-    console.log(`  ${name.padEnd(15)} ${pct([all, n])} de las noches   (gana ${pct(fw)} de los combates, baja a ${(rec / n).toFixed(1)} de media${all ? `, y si baja a los 9 acaba a las ${hhmm(tAll / all)}` : ''})`);
+    console.log(`  ${name.padEnd(15)} ${pct([all, n])} de las noches   (gana ${pct(fw)} de los combates, baja a ${(rec / n).toFixed(1)} de media, el lobo le pilla ${(lobos / n).toFixed(1)} veces${all ? `, y si baja a los 9 acaba a las ${hhmm(tAll / all)}` : ''})`);
     if (pol === aprende) ok = all / n >= 0.33 && all / n <= 0.47;
   });
   console.log(`  ${ok ? 'OK' : 'FUERA'}: un jugador normal baja a los 9 a tiempo más o menos el 40% de las veces`);
