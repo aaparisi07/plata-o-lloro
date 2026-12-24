@@ -1,3 +1,4 @@
+const { aHistoria } = require('./lib.cjs');
 // Jugar "de verdad" en las pruebas: andar con la cruceta (buscando el camino casilla a casilla con el solidAt del
 // juego), hablar con A, pelear pulsando A, cruzar puertas empujando y guardar / recargar desde el menú del móvil.
 // Nada de teletransportar: cada paso es una pulsación de tecla. Uso: const J = jugador(T) (T de lib.cjs).
@@ -110,13 +111,15 @@ function jugador(T) {
       // opts.alCombate: quien llama se encarga del combate (capturar un legendario, por ejemplo)
       if (sc.includes('AvBattle')) { if (opts.alCombate) await opts.alCombate(); else await J.lucha(opts); continue; }
       if (sc.includes('Dialog')) {
-        const d = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return { i: d.i, n: d.pages.length, txt: d.pages[d.i] ? (d.pages[d.i][0] + ': ' + d.pages[d.i][1]).replace(/\n/g, ' ') : '', choices: d.choices ? [...d.choices] : null, done: d.tw.done, last: d.i === d.pages.length - 1 }; });
+        const d = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return { i: d.i, n: d.pages.length, txt: d.pages[d.i] ? (d.pages[d.i][0] + ': ' + d.pages[d.i][1]).replace(/\n/g, ' ') : '', choices: d.choices ? [...d.choices] : null, ci: d.ci, done: d.tw.done, last: d.i === d.pages.length - 1 }; });
         if (!J.lineas.length || J.lineas[J.lineas.length - 1] !== d.txt) J.lineas.push(d.txt);
         if (!d.done) { await p.waitForTimeout(120); if (n % 4 === 3) await T.k('Enter', 1, 100); continue; }
         if (d.choices && d.last) {
           const i = opts.elige ? opts.elige(d.txt, d.choices) : 0;
           J.log.push(`elige "${d.choices[i]}" en "${d.txt.slice(0, 50)}"`);
-          if (i > 0) await T.k('ArrowDown', i, 120);
+          const mov = (i - d.ci + d.choices.length) % d.choices.length;
+          if (mov > 0) await T.k('ArrowDown', mov, 120);
+          await p.waitForTimeout(250); // las preguntas ignoran la A los primeros 0,4 s
           await T.k('Enter', 1, 400);
           continue;
         }
@@ -251,7 +254,7 @@ function jugador(T) {
   J.nuevaPartida = async () => {
     await T.ev(() => { localStorage.removeItem('pol-historia-aventura'); localStorage.setItem('pol-historia-aventura-consejo', '1'); });
     await p.reload(); await p.waitForTimeout(1800);
-    await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+    await aHistoria(T);
     for (let i = 0; i < 60 && !(await escenas()).includes('AvTitle'); i++) await p.waitForTimeout(300);
     await p.waitForTimeout(800);
     await T.k('Enter', 1, 800); // PARTIDA NUEVA (sin partida guardada es la primera)
@@ -369,7 +372,7 @@ function jugador(T) {
   // cargar la última partida guardada (el título → CONTINUAR), como quien apaga y vuelve a encender
   J.recargaGuardada = async () => {
     await p.reload(); await p.waitForTimeout(1800);
-    await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+    await aHistoria(T);
     for (let i = 0; i < 40; i++) { const sc = await escenas(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await p.waitForTimeout(300); }
     await p.waitForTimeout(900);
     await J.resuelve();
@@ -378,7 +381,7 @@ function jugador(T) {
     const t = await J.guarda();
     if (t === false) return false;
     await p.reload(); await p.waitForTimeout(1800);
-    await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+    await aHistoria(T);
     for (let i = 0; i < 40; i++) { const sc = await escenas(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await p.waitForTimeout(300); }
     await p.waitForTimeout(900);
     await J.resuelve();

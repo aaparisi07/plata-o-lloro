@@ -1,3 +1,4 @@
+const { aHistoria } = require('./lib.cjs');
 // Lo que comparten los recorridos de la fase 11 (recorrido_*.cjs): ok/fin, fotos, el equipo, los objetos y la
 // revisión de cada mapa al llegar (NPCs a menos de 2 del borde, NPCs que tapan el paso, puertas sin felpudo o flecha).
 const { DIR } = require('./lib.cjs');
@@ -111,7 +112,7 @@ comun.desde = async (f) => {
   const s = require('fs').readFileSync(require('path').join(__dirname, 'partidas', f + '.json'), 'utf8');
   await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-consejo', '1'); }, s);
   await T.p.reload(); await T.p.waitForTimeout(1500);
-  await T.k('Enter'); await T.p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+  await aHistoria(T);
   for (let i = 0; i < 40; i++) { const sc = await T.scenes(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await T.p.waitForTimeout(300); }
   await T.skipDialog(); await T.p.waitForTimeout(800); await T.skipDialog();
   return T;

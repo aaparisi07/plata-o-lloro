@@ -8,6 +8,15 @@ fs.mkdirSync(DIR, { recursive: true });
 const URL = process.env.URL || 'http://localhost:5181/plata-o-lloro/historia/';
 const SAVE = { v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalenes', x: 23, y: 12, dir: 'down', equipo: [], trastero: [], bolsa: { taronja: 5, horchata: 3 }, plata: 300, medallas: [], flags: { inicial: true, fredyPorta: false, fredyEligio: 'anguileta', fredy1: true, bitxodex: true }, vencidos: [], vistos: ['brasilla', 'anguileta'], capturados: ['brasilla'], centro: { mapa: 'centro' }, gimnasio: 0, segundos: 20 };
 
+// del título a HISTORIA: el título recuerda la última modalidad, así que se baja hasta que esté marcada
+async function aHistoria(T) {
+  await T.k('Enter');
+  for (let i = 0; i < 30 && !(await T.scenes()).includes('Mode'); i++) await T.p.waitForTimeout(100);
+  await T.p.waitForTimeout(300);
+  for (let i = 0; i < 4 && (await T.ev(() => window.__game.scene.getScene('Mode').sel)) !== 2; i++) await T.k('ArrowDown');
+  await T.k('Enter');
+}
+
 async function open() {
   const b = await chromium.launch();
   // MOVIL=360: un Android de 360 × 740 en vez del iPhone 13 (para mirar los textos y las pantallas a 360 px)
@@ -34,7 +43,7 @@ async function partida(extra = {}, nivel = 20) {
     vencidos: ['iaia', 'marz', 'felix', 'fredy2', 'fredy3'], gimnasio: 3, mapa: 'paterna', x: 5, y: 23, dir: 'down', ...extra };
   await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-consejo', '1'); }, JSON.stringify(s));
   await T.p.reload(); await T.p.waitForTimeout(1500);
-  await T.k('Enter'); await T.p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+  await aHistoria(T);
   for (let i = 0; i < 40; i++) { const sc = await T.scenes(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await T.p.waitForTimeout(300); }
   await T.skipDialog(); await T.p.waitForTimeout(800); await T.skipDialog();
   await T.ev((n) => { const crear = window.__avCrear; window.__av.equipo = [['brasilla', n], ['petardet', n - 2], ['colomet', n - 3]].map(([id, l]) => crear(id, l)); }, nivel);
@@ -44,4 +53,4 @@ async function partida(extra = {}, nivel = 20) {
   };
   return T;
 }
-module.exports = { open, partida, DIR };
+module.exports = { open, partida, DIR, aHistoria };
