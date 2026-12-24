@@ -883,11 +883,14 @@ export default class AvBattleScene extends Phaser.Scene {
       }
       if (this.opts.id === 'fredy1') {
         // la primera vez con Fredy no pasa nada si pierdes: la historia sigue
+        await this.msg(c.fredyNoPierdes, 1800);
         curarTodo();
       } else {
         await this.msg(c.derrota, 1300);
         await this.msg(c.derrotaTodo, 1200);
+        const antes = av.plata;
         av.plata = Math.floor(av.plata * (1 - AV.reglas.derrota.pierdes));
+        await this.msg(antes > 0 ? tx(c.pierdesPlata, { n: antes - av.plata, q: av.plata }) : c.sinPlata, 2000);
         curarTodo();
         const R = AV.mapas.mapas[av.centro?.mapa || 'centro'];
         const [x, y, d] = R.respawn;
