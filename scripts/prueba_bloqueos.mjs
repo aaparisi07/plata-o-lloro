@@ -48,6 +48,22 @@ async function noche(me, cambios = {}, rec = []) {
   await espera(700);
 }
 const recarga = async () => { await page.reload(); await hasta(() => window.__game?.scene.isActive('Title'), 40000); };
+const marcaRondas = async (me) => {
+  await escena('Rondas', { chars: [me, 'juan', 'villa'] });
+  let apuestas = 0;
+  for (let k = 0; k < 160 && apuestas < 3; k++) {
+    const s = await esc('Rondas', 's => ({ kind: s.phase === "play" && s.opts && s.opts.seat === 0 && s.betsVisible() ? s.opts.kind : s.phase === "summary" || s.phase === "play" && s.bubbles.blocking ? "a" : null, bid: s.g.deal.bids[0], no: s.g.dealNo })');
+    if (s.kind === 'bid') {
+      await espera(450);
+      await tecla('ArrowRight'); // la marca se mueve…
+      for (let j = 0; j < 3; j++) { await A(1, 450); if (await esc('Rondas', 's => s.g.deal.bids[0]') !== null) break; }
+      assert.notEqual(await esc('Rondas', 's => s.g.deal.bids[0]'), null, `${me}: la apuesta no se confirma`);
+      apuestas++;
+    } else if (s.kind) await A(1, 200); else await espera(150);
+    if (await esc('Rondas', 's => s.phase') === 'sim') break;
+  }
+  assert(apuestas > 0, `${me}: no le ha tocado apostar`);
+};
 const cierraDialogos = async () => { for (let i = 0; i < 30 && await activa('Dialog'); i++) await A(1, 450); };
 
 // ---- truc: una mano puesta a mano, con el rival cantando (q: { envit: seq } o { truc: nivel }) ----
@@ -223,24 +239,9 @@ async function aguantaA(k, sigue, nombre) {
 
 const pruebas = {
   // 5 ------------------------------------------------------------------
-  async '5 Rondas: mover la marca nunca deja la apuesta sin confirmar'() {
-    for (const me of ['ra', 'alex', 'gregor']) {
-      await escena('Rondas', { chars: [me, 'juan', 'villa'] });
-      let apuestas = 0;
-      for (let k = 0; k < 160 && apuestas < 3; k++) {
-        const s = await esc('Rondas', 's => ({ kind: s.phase === "play" && s.opts && s.opts.seat === 0 && s.betsVisible() ? s.opts.kind : s.phase === "summary" || s.phase === "play" && s.bubbles.blocking ? "a" : null, bid: s.g.deal.bids[0], no: s.g.dealNo })');
-        if (s.kind === 'bid') {
-          await espera(450);
-          await tecla('ArrowRight'); // la marca se mueve…
-          for (let j = 0; j < 3; j++) { await A(1, 450); if (await esc('Rondas', 's => s.g.deal.bids[0]') !== null) break; }
-          assert.notEqual(await esc('Rondas', 's => s.g.deal.bids[0]'), null, `${me}: la apuesta no se confirma`);
-          apuestas++;
-        } else if (s.kind) await A(1, 200); else await espera(150);
-        if (await esc('Rondas', 's => s.phase') === 'sim') break;
-      }
-      assert(apuestas > 0, `${me}: no le ha tocado apostar`);
-    }
-  },
+  async '5a Rondas: mover la marca nunca deja la apuesta sin confirmar (ra)'() { await marcaRondas('ra'); },
+  async '5b Rondas: mover la marca nunca deja la apuesta sin confirmar (alex)'() { await marcaRondas('alex'); },
+  async '5c Rondas: mover la marca nunca deja la apuesta sin confirmar (gregor)'() { await marcaRondas('gregor'); },
   async '5 Rondas: tocar un número apuesta ese número'() {
     await escena('Rondas', { chars: ['gregor', 'juan', 'villa'] });
     for (let k = 0; k < 60; k++) {
@@ -865,7 +866,10 @@ const pruebas = {
     assert.match(r.meta, /maximum-scale=1.*user-scalable=no.*viewport-fit=cover/);
   },
   // ---- rajarse (docs/rajarse.md): tocando la pantalla, como en el móvil ----
-  async 'r1 Rajarse: Ra, Alex, Villa y Cis se ganan acertando con el dedo y se pierden fallando'() { for (const id of ['ra', 'alex', 'villa', 'cis']) for (const gana of [true, false]) await retoEntero(id, gana, preguntasDe(id, gana)); },
+  async 'r1a Rajarse: Ra se gana acertando con el dedo y se pierde fallando'() { for (const gana of [true, false]) await retoEntero('ra', gana, preguntasDe('ra', gana)); },
+  async 'r1b Rajarse: Alex se gana acertando con el dedo y se pierde fallando'() { for (const gana of [true, false]) await retoEntero('alex', gana, preguntasDe('alex', gana)); },
+  async 'r1c Rajarse: Villa se gana acertando con el dedo y se pierde fallando'() { for (const gana of [true, false]) await retoEntero('villa', gana, preguntasDe('villa', gana)); },
+  async 'r1d Rajarse: Cis se gana acertando con el dedo y se pierde fallando'() { for (const gana of [true, false]) await retoEntero('cis', gana, preguntasDe('cis', gana)); },
   async 'r2 Rajarse: Juan (la historia) y Félix (con sus tres cosas)'() {
     for (const gana of [true, false]) {
       await retoEntero('juan', gana, async () => {
@@ -1159,6 +1163,114 @@ const pruebas = {
       mudos.push(...await esc('World', 's => s.world.doors.filter((d) => !s.world.signs.some((x) => d.x >= x.x0 && d.x <= x.x1 && x.y1 === d.y - 1)).map((d) => `puerta ${d.id}`)'));
     }
     assert.deepEqual(mudos, []);
+  },
+  async 'c1 Mechero: hablando te piden fuego y te dan algo; y desde la mochila, igual'() {
+    await noche('ra', { zone: 'bares', x: 36, y: 9, dir: 'up', plata: 10, bag: { mechero: 2 } });
+    await A(1, 200);
+    await hasta(() => __game.scene.isActive('Dialog') && __game.scene.getScene('Dialog').pages[0][1] === __data.estanco.mechero.pide, 200).catch(() => 0);
+    for (let i = 0; i < 12 && !(await esc('Dialog', 's => !!s.choices && s.pages[0][1] === __data.estanco.mechero.pide')); i++) await A(1, 250);
+    assert.equal(await esc('Dialog', 's => s.pages[0][1] === __data.estanco.mechero.pide'), true);
+    await cierraDialogos();
+    let st = await estado();
+    assert.equal(st.bag.mechero || 0, 1, 'no se ha gastado el mechero');
+    // las tres recompensas, desde la mochila
+    for (const [r, re] of [[0.01, /plata/], [0.4, /Joseja/], [0.9, /consejo/]]) {
+      // (el azar fijo, solo durante la llamada: Phaser lo usa para nombrar sus texturas)
+      await page.evaluate((v) => { __state.bag.mechero = 1; __state.plata = 10; const r = Math.random; Math.random = () => v; __game.scene.getScene('World').useBagItem('mechero'); Math.random = r; }, r);
+      await hasta(() => __game.scene.isActive('Dialog') && __game.scene.getScene('Dialog').pages[0][1] === __data.estanco.mechero.pide && __game.scene.getScene('Dialog').pages.length > 1, 3000);
+      assert.match(await esc('Dialog', 's => s.pages[1][1]'), re);
+      st = await estado();
+      assert.equal(st.bag.mechero || 0, 0);
+      if (r < 0.1) assert.equal(st.plata, 25);
+      await cierraDialogos();
+    }
+  },
+  async 'c1 Quiniela: sale pendiente en la mochila y al final paga y lo dice el chat'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, plata: 0, quiniela: 'Valencia' }, ['juan']);
+    await esc('World', 's => s.openPhone("bag")'); await espera(900);
+    assert.equal(await esc('Phone', 's => s.tabIds[s.tab] === "bag" && s.content.list.some((o) => o.text === "PENDIENTE") && s.content.list.some((o) => /Valencia/.test(o.text || ""))'), true);
+    await B(); await espera(300);
+    await page.evaluate(() => { const r = Math.random; Math.random = () => 0.1; __game.scene.getScene('World').quinielaPages(); Math.random = r; __game.scene.getScene('World').endNight('lloro', 'juan'); });
+    const st = await estado();
+    assert.equal(st.plata, 30);
+    assert.ok(st.chat.some((m) => /Quiniela/.test(m.text)));
+  },
+  async 'd1 BAJADOS 0/9 en el mapa, en el móvil y en el final'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14 }, ['juan', 'cis']);
+    assert.equal(await esc('World', 's => s.hudGroup.text'), 'BAJADOS 2/9');
+    await esc('World', 's => s.openPhone()'); await espera(500);
+    assert.equal(await esc('Phone', 's => s.subText.text'), 'BAJADOS 2/9');
+    await B(); await esc('World', 's => { s.endNight("lloro", "juan"); }'); await espera(900);
+    assert.equal(await esc('End', 's => s.children.list.some((o) => o.text === "BAJADOS 2/9")'), true);
+  },
+  async 'd1 Esperar desde la 01:30 con gente por bajar pide confirmación'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, time: 1531 }, ['juan', 'cis', 'villa', 'alex', 'gregor', 'felix']);
+    await esc('World', 's => s.openPhone("hour")'); await espera(900);
+    await A(1, 200);
+    assert.equal((await estado()).time, 1531);
+    assert.equal(await esc('Phone', 's => s.content.list.some((o) => /Te quedan 3 por bajar/.test((o.text || "").replace(/\\n/g, " ")))'), true);
+    await A(1, 200);
+    assert.equal((await estado()).time, 1546);
+  },
+  async 'd2 Sobre de cromos: al cerrarlo vuelves a la MOCHILA'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, bag: { cromos: 2 } });
+    await esc('World', 's => s.useBagItem("cromos")');
+    await hasta(() => __game.scene.isActive('Dialog'), 8000); await cierraDialogos();
+    await hasta(() => __game.scene.isActive('Phone'), 3000);
+    assert.equal(await esc('Phone', 's => s.tabIds[s.tab]'), 'bag');
+  },
+  async 'd2 Un récord de 0 no cuenta, y A sobre ti en EQUIPO abre tu ficha'() {
+    await noche('villa', { zone: 'bares', x: 28, y: 14 });
+    await esc('World', 's => s.openPhone("team")'); await espera(900);
+    await A(1, 300);
+    assert.equal(await esc('Phone', 's => s.privateId === "villa" && s.content.list.some((o) => /PIQUES/.test(o.text || ""))'), true);
+    await B(); await espera(200);
+    assert.equal(await esc('Phone', 's => s.privateId'), null);
+    await page.evaluate(() => { const g = __game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); localStorage.removeItem('pol-save'); g.scene.start('MiniHost', { game: 'pasapalabra', result: { kind: 'max', value: 0, lines: ['0'] } }); });
+    await espera(900);
+    const t = await esc('MiniHost', 's => s.children.list.map((o) => o.text || "").join("|")');
+    assert.ok(!/NUEVO|NUEVA/i.test(t.replace(/r.cord:.*/i, '')) && /sin r/i.test(t), t);
+  },
+  async 'd3 Las Rondas con un solo amigo: se juega entera entre dos'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, final: { bar: 'teu_lloc', name: 'Teu Lloc', zone: 'bares' } }, ['juan']);
+    await esc('World', 's => { s.scene.launch("Rondas", { noche: true, chars: ["ra", "juan"], onEnd: (r) => { window.__fin = r; } }); s.scene.bringToTop("Rondas"); }');
+    await espera(1200);
+    const t0 = Date.now();
+    while (!(await page.evaluate(() => !!window.__fin)) && Date.now() - t0 < 80000) {
+      await page.evaluate(() => { const s = __game.scene.getScene('Rondas'); if (s?.sys.isActive()) { s.aiAt = 0; s.bubbles.clear(); if (s.phase === 'play' && s.opts?.seat === 0) { const o = s.opts, v = o.kind === 'bid' ? (s.g.deal.frente ? [...o.values].reverse() : o.values) : o.cards; const k = v.findIndex((x) => x.enabled); if (k >= 0) s.sel = k; } } });
+      await A(1, 45);
+    }
+    assert.ok(await page.evaluate(() => ['ra', 'juan'].includes(window.__fin?.winner)));
+  },
+  async 'd4 i20: en el nivel 2 nadie invade el hueco, y en el 3 el reloj no se para'() {
+    await page.evaluate(() => { const g = __game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); g.scene.start('I20', { onEnd: () => {} }); });
+    await espera(1200);
+    const inv = await esc('I20', 's => [0, 1, 2].map((n) => { const L = s.layout(n), h = L.slot; return L.obs.filter((o) => o.kind === "car" && o.x < h.x + h.w && o.x + o.w > h.x && o.y < h.y + h.h && o.y + o.h > h.y).length; })');
+    assert.deepEqual(inv, [0, 0, 0]);
+    await esc('I20', 's => { s.card.items.forEach((o) => o.destroy()); s.card = null; s.level = 2; s.startLevel(); }');
+    await espera(500); await A(1, 200);
+    const a = await esc('I20', 's => [s.t, performance.now()]'); await espera(25000);
+    const b = await esc('I20', 's => [s.t, performance.now()]');
+    assert.ok(Math.abs((b[0] - a[0]) - (b[1] - a[1]) / 1000) < 0.6, `reloj ${b[0] - a[0]} en ${(b[1] - a[1]) / 1000} s`);
+  },
+  async 'd5 Futbolín: las dos primeras de la noche, más blandas; la tercera, normal'() {
+    await noche('ra', { zone: 'falla', x: 20, y: 14 }, ['juan']);
+    const r = [];
+    for (let i = 0; i < 3; i++) r.push(await esc('World', 's => { const f = __game.scene.getScene("Futbolin"); f.init({ noche: true, teams: [{ fwd: "ra", gk: "juan" }, { fwd: "cis", gk: "alex" }], role: "fwd" }); return f.blanda; }'));
+    assert.deepEqual(r, [true, true, false]);
+  },
+  async 'd6 Truc: las jugadas pasan solas, sale TE TOCA y la cama ganada se ve antes de seguir'() {
+    await page.evaluate(() => { const g = __game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); g.scene.start('Truc', { mode: 'game', seats: ['ra', 'villa', 'gregor', 'cis'], onEnd: () => {} }); });
+    await espera(900);
+    // sin tocar nada, llega tu turno y sale el letrero
+    await hasta(() => { const s = __game.scene.getScene('Truc'); return s.opts?.seat === 0 && s.toca?.active && s.toca.text === 'TE TOCA'; }, 20000);
+    assert.equal(await esc('Truc', 's => s.bubbles.waitingA'), false);
+    await esc('Truc', 's => { s.g.camas = [1, 0]; s.g.piedras = [0, 0]; s.g.hand.done = true; s.phase = "handEnd"; s.redraw(); }');
+    await espera(900); await A(1, 300);
+    assert.equal(await esc('Truc', 's => s.phase'), 'cama');
+    assert.equal(await esc('Truc', 's => s.layer.list.some((o) => o.text === "¡CAMA GANADA!")'), true);
+    await espera(900); await A(1, 300);
+    assert.equal(await esc('Truc', 's => s.phase'), 'play');
   },
 };
 
