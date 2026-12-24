@@ -30,6 +30,8 @@ const R = D.reglas;
 // para probar números sin tocar el JSON: base=100 resto=0.5
 if (args.base) R.exp.base = Number(args.base);
 if (args.resto) R.exp.resto = Number(args.resto);
+// rampa=0.6,4,16: la rampa de experiencia del principio (min, desde, hasta); rampa=0: sin rampa
+if (args.rampa) { const [min, desde, hasta] = args.rampa.split(',').map(Number); R.exp.rampa = min ? { min, desde, hasta } : null; }
 const EXTRA = Number(args.extra || 0);
 const N = Number(args.n || 2000);
 // perfil=listo: además, busca y entrena un bicho de Tierra o Agua (Panerola o Granoteta) para Marz
@@ -252,6 +254,10 @@ function partida(inicial) {
     inicial, equipo: [crearBicho(inicial, R.inicio.nivelInicial)], bag: { taronja: 0, horchata: 0 }, plata: R.inicio.plata,
     vistos: new Set(), capturas: [], evos: [], combates: 0, salvajes: 0, blancos: 0, vueltas: 0, gana: {},
   };
+  // con el inicial, en el casal te dan unas Horchatas para Fredy (reglas > inicio > conInicial)
+  Object.entries(R.inicio.conInicial || {}).forEach(([k, n]) => { p.bag[k] = (p.bag[k] || 0) + n; });
+  if (args.h1) p.bag.horchata = Number(args.h1);
+  p.nivelesFredy1 = p.equipo[0].nivel;
   p.gana.fredy1 = entrenador(p, 'fredy1');
   centro(p);
   Object.entries(R.inicio.regalo).forEach(([k, n]) => { p.bag[k] = (p.bag[k] || 0) + n; });
@@ -275,6 +281,7 @@ function partida(inicial) {
   // el centro está al lado del gimnasio: antes de Marz, si el equipo va tocado, vuelve a curar
   if (p.equipo.reduce((t, m) => t + m.ps, 0) < 0.7 * p.equipo.reduce((t, m) => t + maxPs(m), 0)) centro(p);
   p.nivelesMarz = [p.equipo[0].nivel, ...p.equipo.slice(1).map((m) => m.nivel)];
+  p.combatesMarz = p.combates;
   p.gana.marz = p.equipo.some(vivo) && entrenador(p, 'marz');
   // con la medalla, Fredy te espera al final de la ruta
   centro(p);
@@ -377,6 +384,10 @@ for (const ini of R.inicio.iniciales.filter((i) => !args.ini || args.ini.split('
   const gana = (k) => pct(avg((p) => (p.gana[k] ? 1 : 0)));
   const lvl = ps.map((p) => p.nivelesMarz[0]).sort((a, b) => a - b);
   console.log(`${especie(ini).nombre.padEnd(10)} contra Marz: ${gana('marz').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesMarz[0]).toFixed(1)} (p10 ${lvl[Math.floor(N * 0.1)]}, p90 ${lvl[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesMarz.length).toFixed(1)} bichos, nivel medio ${avg((p) => p.nivelesMarz.reduce((s, n) => s + n, 0) / p.nivelesMarz.length).toFixed(1)}`);
+  if (args.tabla === 'principio') {
+    const nv = (k) => avg((p) => (Array.isArray(p[k]) ? p[k][0] : p[k]) || 0).toFixed(1);
+    console.log(`           PRINCIPIO · Fredy 1 ${gana('fredy1')} (Nv ${nv('nivelesFredy1')}) | Marz ${gana('marz')} (Nv ${nv('nivelesMarz')}) | Fredy 2 ${gana('fredy2')} (Nv ${nv('nivelesFredy')}) | Félix ${FASE >= 2 ? gana('felix') : '-'} (Nv ${FASE >= 2 ? nv('nivelesFelix') : '-'}) | combates hasta Marz ${avg((p) => p.combatesMarz || 0).toFixed(1)}`);
+  }
   if (FASE >= 2) {
     const lf = ps.map((p) => p.nivelesFelix[0]).sort((a, b) => a - b);
     console.log(`           FASE 2 · contra Félix: ${gana('felix').padStart(4)} | nivel del inicial al llegar: media ${avg((p) => p.nivelesFelix[0]).toFixed(1)} (p10 ${lf[Math.floor(N * 0.1)]}, p90 ${lf[Math.floor(N * 0.9)]}) | equipo ${avg((p) => p.nivelesFelix.length).toFixed(1)}, nivel medio ${avg((p) => p.nivelesFelix.reduce((s, n) => s + n, 0) / p.nivelesFelix.length).toFixed(1)}`);
@@ -511,7 +522,7 @@ function viajeBaleares(p0) {
   p0.gana.dj_oblit = entrenador(p, 'dj_oblit');
   // y el DJ llegando curado (si volviera a Palma a curarse antes)
   centro(p); p0.gana.dj_curado = entrenador(p, 'dj_oblit');
-  centro(p); foto(p, 'baleares'); p0.fotos = { ...p0.fotos, baleares: p.fotos.baleares };
+  centro(p); foto(p, 'baleares'); if (FOTOS) p0.fotos = { ...p0.fotos, baleares: p.fotos.baleares };
 }
 // El grupo entero (post-juego): el equipo de campeón subido a nivel 60-65 (los mismos bichos), con una mochila
 // de jugador que se prepara (Bunyols, Cocas, Cremaets, Paellas y las Orxatas que le queden) y los 10 seguidos,

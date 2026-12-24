@@ -200,6 +200,22 @@ const espera = async (T, fn, ms = 4000) => { for (let t = 0; t < ms; t += 100) {
     await T.b.close();
   }
 
+  // ---- bloque 4: al caer todo el equipo, el juego dice cuánta plata pierdes ----
+  {
+    const T = await partida({ plata: 200, mapa: 'ruta1', x: 10, y: 10 }, 2);
+    await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); window.__av.equipo.forEach((m) => { m.ps = 1; }); w.battle({ tipo: 'salvaje', rival: [window.__avCrear('anguileta', 30)] }); });
+    const vistos = [];
+    for (let i = 0; i < 120 && !(await T.scenes()).match(/^AvWorld/); i++) {
+      const m = await T.ev(() => window.__game.scene.getScene('AvBattle')?.tw?.text?.text || '');
+      if (m && vistos[vistos.length - 1] !== m) vistos.push(m);
+      if (/plata/.test(m)) break;
+      await T.k('Enter', 1, 250);
+    }
+    for (let i = 0; i < 30 && !vistos.some((v) => /Te quedan/.test(v)); i++) { const m = await T.ev(() => window.__game.scene.getScene('AvBattle')?.tw?.text?.text || ''); if (m) vistos.push(m); await T.p.waitForTimeout(200); }
+    ok(vistos.some((v) => /Se te caen 100 de plata.*Te quedan 100/.test(v.replace(/\s+/g, ' '))), '21: al caer el equipo dice cuánta plata pierdes', vistos.slice(-2).join(' | '));
+    await T.b.close();
+  }
+
   console.log(fallos.length ? `\nQA TRAMO 1: ${fallos.length} FALLOS` : '\nQA TRAMO 1 OK');
   process.exit(fallos.length ? 1 : 0);
 })();

@@ -114,3 +114,24 @@ El guía de la entrada sigue dando la pista (Agua, Tierra, Volador; lo Normal no
 - Bordes: Marxalenes tiene abajo una calle de 4 filas (2 de acera, 2 de césped) y una franja de árboles; ningún edificio, puerta ni NPC queda a menos de 2 casillas del borde (salvo las salidas, que están en el borde). Si se abre un diálogo y la caja de texto taparía al jugador, la cámara baja su límite inferior lo justo y luego vuelve (`updateCamaraDialogo`).
 - Entradas automáticas a partir de `puertas`: felpudo (ui/kit/felpudo_entrada) en las que llevan de un exterior a un interior y flecha (ui/kit/flecha_entrada, 2 fotogramas cada 300 ms) cuando estás a 2 casillas o menos de cualquier puerta con `a` (también salidas a rutas y de interiores). Las `cerrada` dicen `eventos.cerrado` ("Está cerrado.") salvo que `cerrada` sea el id de un cartel.
 - Etiqueta del nombre (`nameTag` en kit.js): borde de azulejo, fondo azul liso #1d2a6b, nombre blanco con contorno #0b1033 y franja de 2 px con el `color` del NPC o del entrenador (por defecto #f07a1a). En diálogos y en combate (las frases "NOMBRE: …" del rival).
+
+## Equilibrio del principio tras el QA del tramo 1 (24/12)
+`node scripts/sim_aventura.mjs fase=9 n=1000 tabla=principio` (jugador normal, ganar a la primera; antes = la versión que jugó el tester).
+- Fredy 1 lleva su bicho a Nv3 (el Xufeta y la Brasilla con Placaje, su ataque de tipo y Gruñido) y te da 2 Horchatas con el inicial (`reglas.inicio.conInicial`). Perder sigue sin costar nada, y el juego lo dice.
+- Fredy 2: su bicho a Nv9, o Nv8 si es la Brasilla (cuando eliges Xufeta).
+- Experiencia: `reglas.exp.rampa` = {min 0,8, desde 5, hasta 11}. Un rival de nivel ≤5 da el 80 %, y la experiencia sube en línea hasta el 100 % en el nivel 11. A partir de ahí no cambia nada.
+
+| Inicial | Fredy 1 | Marz (Nv del inicial) | Fredy 2 (Nv) | Félix (Nv) |
+|---|---|---|---|---|
+| Brasilla, antes | 1 % | 94 % (10,6) | 80 % (11,8) | 91 % (19,6) |
+| Brasilla, ahora | 46 % | 92 % (10,0) | 72 % (11,2) | 89 % (19,3) |
+| Anguileta, antes | 1 % | 76 % (10,2) | 84 % (11,3) | 75 % (18,3) |
+| Anguileta, ahora | 41 % | 69 % (9,6) | 75 % (10,7) | 72 % (17,9) |
+| Xufeta, antes | 1 % | 61 % (8,7) | 64 % (10,0) | 72 % (17,5) |
+| Xufeta, ahora | 48 % | 56 % (8,3) | 71 % (9,5) | 71 % (17,1) |
+
+| Liga | Liga de un tirón | Campeón en ≤3 intentos | Alex | Nv del inicial en la Liga |
+|---|---|---|---|---|
+| Brasilla antes / ahora | 53 % / 52 % | 98 % / 98 % | 84 % / 86 % | 50,5 / 50,3 |
+| Anguileta antes / ahora | 61 % / 58 % | 95 % / 96 % | 79 % / 77 % | 48,5 / 48,7 |
+| Xufeta antes / ahora | 68 % / 64 % | 97 % / 95 % | 86 % / 83 % | 48,8 / 48,6 |
