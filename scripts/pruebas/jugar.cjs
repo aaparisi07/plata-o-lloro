@@ -107,7 +107,8 @@ function jugador(T) {
     for (let n = 0; n < 400; n++) {
       const sc = (await escenas()).split(',');
       if (n % 60 === 59) console.log('      (resuelve largo)', sc.join(','), await J.linea());
-      if (sc.includes('AvBattle')) { await J.lucha(opts); continue; }
+      // opts.alCombate: quien llama se encarga del combate (capturar un legendario, por ejemplo)
+      if (sc.includes('AvBattle')) { if (opts.alCombate) await opts.alCombate(); else await J.lucha(opts); continue; }
       if (sc.includes('Dialog')) {
         const d = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return { i: d.i, n: d.pages.length, txt: d.pages[d.i] ? (d.pages[d.i][0] + ': ' + d.pages[d.i][1]).replace(/\n/g, ' ') : '', choices: d.choices ? [...d.choices] : null, done: d.tw.done, last: d.i === d.pages.length - 1 }; });
         if (!J.lineas.length || J.lineas[J.lineas.length - 1] !== d.txt) J.lineas.push(d.txt);
@@ -272,10 +273,11 @@ function jugador(T) {
   // capturar en el combate salvaje que esté abierto: opts.pegar = bajarle la vida antes con el ataque más flojo, sin
   // tumbarlo (se mide lo que quita el primer golpe). Tira la mejor bola que haya. Devuelve cómo acaba.
   J.captura = async (opts = {}) => {
-    let ultimoFrac = null, golpe = 0, psMax = 1;
+    let psMax = 1;
     const escs = () => escenas();
     for (let n = 0; n < 2500 && (await escs()).includes('AvBattle'); n++) {
       const sc = await escs();
+      if (opts.log && n % 3 === 0) console.log('   msg', await T.ev(() => window.__game.scene.getScene('AvBattle')?.tw?.full || ''), sc);
       if (sc.includes('AvBag')) {
         const k = await T.ev(() => {
           const s = window.__game.scene.getScene('AvBag'), b = window.__av.bolsa;
@@ -283,7 +285,8 @@ function jugador(T) {
           const l = s.items || [];
           return { i: l.indexOf(bola), sel: s.sel };
         });
-        if (k.i > k.sel) await T.k('ArrowDown', k.i - k.sel, 120); else if (k.i >= 0 && k.i < k.sel) await T.k('ArrowUp', k.sel - k.i, 120);
+        if (k.i < 0) { await T.k('Escape', 1, 300); continue; }
+        if (k.i !== k.sel) { await T.k(k.i > k.sel ? 'ArrowDown' : 'ArrowUp', 1, 150); continue; } // de una en una, mirando dónde está
         await T.k('Enter', 1, 500);
         continue;
       }
@@ -292,35 +295,56 @@ function jugador(T) {
         const t = await J.linea();
         const ch = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return d && d.choices && d.i === d.pages.length - 1 && d.tw.done ? [...d.choices] : null; });
         if (ch && /mote/i.test(t)) { await T.k('ArrowDown', ch.length - 1, 120); await T.k('Enter', 1, 400); continue; }
-        if (sc.includes('AvParty')) { await J.lucha({}); continue; }
+        if (sc.includes('AvParty')) {
+          // se ha debilitado el tuyo: sacar el siguiente que aguante (sin pasarle el combate a J.lucha, que lo tumbaría)
+          const k = await T.ev(() => { const s = window.__game.scene.getScene('AvParty'); const i = window.__av.equipo.findIndex((m, j) => m.ps > 0 && j !== 0); return { sel: s.sel ?? 0, i: i < 0 ? 0 : i }; });
+          const mv = k.i - k.sel;
+          if (mv) await T.k(mv > 0 ? 'ArrowDown' : 'ArrowUp', Math.abs(mv), 120);
+          await T.k('Enter', 1, 500);
+          continue;
+        }
         await T.k('Enter', 1, 250);
         continue;
       }
       const st = await T.ev(() => {
         const b = window.__game.scene.getScene('AvBattle');
         if (!b || b.busy || !b.b) return null;
-        const r = b.b.f.el?.m || b.b.f.rival?.m, yo = b.b.f.yo.m, A = window.__AV.ataques.ataques, bolsa = window.__av.bolsa;
-        let flojo = -1; yo.ataques.forEach((a, i) => { const pw = A[a.id].potencia || 0; if (a.pp > 0 && pw > 0 && (flojo < 0 || pw < (A[yo.ataques[flojo].id].potencia || 0))) flojo = i; });
+        const el = b.b.f.el, yo = b.b.f.yo, r = el.m, A = window.__AV.ataques.ataques, bolsa = window.__av.bolsa;
+        // el ataque más fuerte que, con el golpe más alto (crítico incluido), no lo deja a 0
+        let pegar = -1, mejor = -1, dormir = -1;
+        yo.m.ataques.forEach((a, i) => {
+          const at = A[a.id];
+          if (a.pp <= 0) return;
+          if (at.efecto?.dormir && (at.precision || 100) >= 50) { if (!r.estado) dormir = i; return; }
+          if (!(at.potencia > 0)) return;
+          const max = window.__avDano(yo, el, a.id, () => 1, true);
+          const d = typeof max === 'object' ? max.d ?? max.dano : max;
+          if (d < r.ps - 1 && d > mejor) { mejor = d; pegar = i; }
+        });
         const hay = ['taronja_dor', 'llimona', 'mandarina', 'taronja'].some((k) => bolsa[k] > 0);
-        return { mode: b.mode, sel: b.sel, msel: b.msel, ps: r.ps, hay, flojo };
+        return { mode: b.mode, sel: b.sel, msel: b.msel, ps: r.ps, estado: r.estado, hay, pegar, dormir, dor: bolsa.taronja_dor > 0 };
       });
       if (!st) { await p.waitForTimeout(150); continue; }
+      if (opts.log) console.log('   captura', JSON.stringify(st), await T.ev(() => window.__game.scene.getScene('AvBattle')?.msgT?.text || ''));
+      psMax = Math.max(psMax, st.ps);
+      const frac = st.ps / psMax;
+      // la Taronja d'Or no falla: directa. Si no: bajarle la vida sin tumbarlo, dormirlo y bolas
+      let mov = -1;
+      if (opts.pegar && !st.dor) {
+        if (frac > 0.3 && st.pegar >= 0) mov = st.pegar;
+        else if (st.dormir >= 0) mov = st.dormir;
+      }
       if (st.mode === 'root') {
-        psMax = Math.max(psMax, st.ps);
-        const frac = st.ps / psMax;
-        if (ultimoFrac != null && frac < ultimoFrac) golpe = Math.max(golpe, ultimoFrac - frac);
-        ultimoFrac = frac;
-        const pegar = opts.pegar && st.flojo >= 0 && frac > 0.35 && frac - 1.6 * golpe > 0.08;
-        // sin bolas: huir (sel 3)
-        const quiero = pegar ? 0 : st.hay ? 1 : 3;
+        const quiero = mov >= 0 ? 0 : st.hay ? 1 : 3; // sin bolas: huir
         if ((st.sel ^ quiero) & 1) await T.k('ArrowRight', 1, 120);
         if ((st.sel ^ quiero) & 2) await T.k('ArrowDown', 1, 120);
         await T.k('Enter', 1, 400);
         continue;
       }
       if (st.mode === 'moves') {
-        if ((st.flojo ^ st.msel) & 1) await T.k('ArrowRight', 1, 120);
-        if ((st.flojo ^ st.msel) & 2) await T.k('ArrowDown', 1, 120);
+        if (mov < 0) { await T.k('Escape', 1, 300); continue; }
+        if ((mov ^ st.msel) & 1) await T.k('ArrowRight', 1, 120);
+        if ((mov ^ st.msel) & 2) await T.k('ArrowDown', 1, 120);
         await T.k('Enter', 1, 400);
         continue;
       }
@@ -341,6 +365,14 @@ function jugador(T) {
     const t = await J.linea();
     await T.skipDialog(); await T.k('Escape', 1, 500);
     return t;
+  };
+  // cargar la última partida guardada (el título → CONTINUAR), como quien apaga y vuelve a encender
+  J.recargaGuardada = async () => {
+    await p.reload(); await p.waitForTimeout(1800);
+    await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+    for (let i = 0; i < 40; i++) { const sc = await escenas(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await p.waitForTimeout(300); }
+    await p.waitForTimeout(900);
+    await J.resuelve();
   };
   J.guardaYRecarga = async () => {
     const t = await J.guarda();
