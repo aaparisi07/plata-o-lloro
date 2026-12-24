@@ -269,6 +269,65 @@ function jugador(T) {
     return J.estado();
   };
   // guardar desde el móvil (B, arriba dos veces hasta GUARDAR, A) y recargar la página con CONTINUAR
+  // capturar en el combate salvaje que esté abierto: opts.pegar = bajarle la vida antes con el ataque más flojo, sin
+  // tumbarlo (se mide lo que quita el primer golpe). Tira la mejor bola que haya. Devuelve cómo acaba.
+  J.captura = async (opts = {}) => {
+    let ultimoFrac = null, golpe = 0, psMax = 1;
+    const escs = () => escenas();
+    for (let n = 0; n < 2500 && (await escs()).includes('AvBattle'); n++) {
+      const sc = await escs();
+      if (sc.includes('AvBag')) {
+        const k = await T.ev(() => {
+          const s = window.__game.scene.getScene('AvBag'), b = window.__av.bolsa;
+          const bola = b.taronja_dor > 0 ? 'taronja_dor' : b.llimona > 0 ? 'llimona' : b.mandarina > 0 ? 'mandarina' : 'taronja';
+          const l = s.items || [];
+          return { i: l.indexOf(bola), sel: s.sel };
+        });
+        if (k.i > k.sel) await T.k('ArrowDown', k.i - k.sel, 120); else if (k.i >= 0 && k.i < k.sel) await T.k('ArrowUp', k.sel - k.i, 120);
+        await T.k('Enter', 1, 500);
+        continue;
+      }
+      if (sc.includes('Dialog') || sc.includes('AvParty')) {
+        // "¿Ponerle mote?" y demás: no; lo demás, como en un combate normal
+        const t = await J.linea();
+        const ch = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return d && d.choices && d.i === d.pages.length - 1 && d.tw.done ? [...d.choices] : null; });
+        if (ch && /mote/i.test(t)) { await T.k('ArrowDown', ch.length - 1, 120); await T.k('Enter', 1, 400); continue; }
+        if (sc.includes('AvParty')) { await J.lucha({}); continue; }
+        await T.k('Enter', 1, 250);
+        continue;
+      }
+      const st = await T.ev(() => {
+        const b = window.__game.scene.getScene('AvBattle');
+        if (!b || b.busy || !b.b) return null;
+        const r = b.b.f.el?.m || b.b.f.rival?.m, yo = b.b.f.yo.m, A = window.__AV.ataques.ataques, bolsa = window.__av.bolsa;
+        let flojo = -1; yo.ataques.forEach((a, i) => { const pw = A[a.id].potencia || 0; if (a.pp > 0 && pw > 0 && (flojo < 0 || pw < (A[yo.ataques[flojo].id].potencia || 0))) flojo = i; });
+        const hay = ['taronja_dor', 'llimona', 'mandarina', 'taronja'].some((k) => bolsa[k] > 0);
+        return { mode: b.mode, sel: b.sel, msel: b.msel, ps: r.ps, hay, flojo };
+      });
+      if (!st) { await p.waitForTimeout(150); continue; }
+      if (st.mode === 'root') {
+        psMax = Math.max(psMax, st.ps);
+        const frac = st.ps / psMax;
+        if (ultimoFrac != null && frac < ultimoFrac) golpe = Math.max(golpe, ultimoFrac - frac);
+        ultimoFrac = frac;
+        const pegar = opts.pegar && st.flojo >= 0 && frac > 0.35 && frac - 1.6 * golpe > 0.08;
+        // sin bolas: huir (sel 3)
+        const quiero = pegar ? 0 : st.hay ? 1 : 3;
+        if ((st.sel ^ quiero) & 1) await T.k('ArrowRight', 1, 120);
+        if ((st.sel ^ quiero) & 2) await T.k('ArrowDown', 1, 120);
+        await T.k('Enter', 1, 400);
+        continue;
+      }
+      if (st.mode === 'moves') {
+        if ((st.flojo ^ st.msel) & 1) await T.k('ArrowRight', 1, 120);
+        if ((st.flojo ^ st.msel) & 2) await T.k('ArrowDown', 1, 120);
+        await T.k('Enter', 1, 400);
+        continue;
+      }
+      await T.k('Enter', 1, 250);
+    }
+    await J.resuelve();
+  };
   // guardar desde el móvil, como un jugador (B → GUARDAR)
   J.guarda = async () => {
     await T.k('Escape', 1, 700);
