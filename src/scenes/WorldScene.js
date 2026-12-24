@@ -34,7 +34,7 @@ export default class WorldScene extends Phaser.Scene {
     this.params = params || {};
     this.busy = false;
     this.walk = null; // paso en curso
-    this.pointer = null; this.propTag = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
+    this.pointer = null; this.propTag = null; this.tagA = null; this.objetivoA = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
     this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
     this.groupCart = null;
   }
@@ -89,6 +89,7 @@ export default class WorldScene extends Phaser.Scene {
     this.toast = null;
 
     this.doorMark = null;
+    this.doorMat = null;
     this.markDoor();
 
     if (this.params.after === 'zone') this.zoneBanner();
@@ -152,12 +153,23 @@ export default class WorldScene extends Phaser.Scene {
       npc.sprite = this.add.sprite(footX(n.x), footY(n.y) + (n.sit ? 1 : 0), `${n.sprite}_mapa`, standFrame(n.dir))
         .setOrigin(0.5, 1).setDepth(footY(n.y)); // Borja tiene su hoja más grande; todos apoyan los pies
       if (n.id === 'joseja') npc.cart = this.makeCart();
+      npc.nombre = (n.tagName || charName(n.sprite || n.id)).toUpperCase();
       npc.tag = this.makeTag(n);
       if (n.kind === 'rival') {
         npc.mark = addText(this, footX(n.x), n.y * TILE - 22, '!', COLORS.acc).setOrigin(0.5, 0).setDepth(5001);
       }
       return npc;
     });
+    this.hazSitio();
+  }
+
+  // si alguien vuelve justo a la casilla donde estás, te apartas a la de al lado (nadie encima de nadie)
+  hazSitio() {
+    if (!this.player || this.walk || !this.npcAt(state.x, state.y)) return;
+    const l = Object.values(DELTA).map(([dx, dy]) => [state.x + dx, state.y + dy]).find(([x, y]) => !this.world.solidAt(x, y) && !this.npcAt(x, y) && !this.propAt(x, y));
+    if (!l) return;
+    [state.x, state.y] = l;
+    this.player.setPosition(footX(state.x), footY(state.y));
   }
 
   // cartelito de pie con el nombre y "vuelvo a las 22:00"
@@ -184,10 +196,25 @@ export default class WorldScene extends Phaser.Scene {
     return this.add.image(0, 0, tinyText(this, name)).setOrigin(0.5, 1).setDepth(8500).setAlpha(0);
   }
 
+  // «A: ERIKA» encima de quien (o de lo que) va a responder a la A
+  updateTagA() {
+    const o = this.busy || this.walk || this.talk.busy || this.enFelpudo() ? null : this.objetivo();
+    this.tagA ||= addText(this, 0, 0, '', COLORS.acc).setOrigin(0.5, 1).setDepth(8600).setBackgroundColor(COLORS.dark).setPadding(3, 2, 2, 1);
+    this.tagA.setVisible(!!o);
+    this.objetivoA = o;
+    if (!o) return;
+    this.tagA.setText(`A: ${o.nombre}`);
+    const s = o.npc?.sprite, v = this.cameras.main.worldView, w = this.tagA.width / 2 + 2;
+    const x = s ? s.x : footX(o.x), y = s ? s.y - s.displayHeight + 5 : o.y * TILE + (o.y < state.y ? 0 : -14);
+    this.tagA.setPosition(Math.round(Phaser.Math.Clamp(x, v.x + w, v.right - w)), Math.round(Math.max(y, v.y + 60)));
+  }
+
   updateTags() {
+    this.updateTagA();
     // con un diálogo o una conversación en marcha se ocultan, para no tapar los bocadillos
     const hide = this.busy || this.talk.busy;
-    const placed = [];
+    const A = this.objetivoA;
+    const placed = A ? [{ x: this.tagA.x, y: this.tagA.y, w: this.tagA.width }] : [];
     // primero el más cercano: si el nombre de otro no cabe sin pisarlo, no sale hasta que te acerques a él
     const dist = (n) => Math.max(Math.abs(n.x - state.x), Math.abs(n.y - state.y));
     const near2 = (n) => dist(n) * 100 + Math.hypot(n.x - state.x - DELTA[state.dir][0], n.y - state.y - DELTA[state.dir][1]);
@@ -198,14 +225,15 @@ export default class WorldScene extends Phaser.Scene {
       const y = Math.round(s.y - s.displayHeight + 5), x = Math.round(s.x);
       t.setPosition(x, y);
       const free = !placed.some((p) => Math.abs(p.x - x) * 2 < p.w + t.width + 4 && Math.abs(p.y - y) < 9);
-      const want = !hide && s.visible && free && dist(n) <= 3 ? 1 : 0;
+      const conA = A?.npc === n; // ese ya lleva la etiqueta de la A
+      const want = !hide && !conA && s.visible && free && dist(n) <= 3 ? 1 : 0;
       if (want) placed.push({ x, y, w: t.width });
-      if (n.mark) n.mark.y = want ? y - 16 : n.y * TILE - 22; // el "!" va encima del nombre, no debajo
+      if (n.mark) n.mark.y = conA ? y - 21 : want ? y - 16 : n.y * TILE - 22; // el "!" va encima del nombre, no debajo
       if (t.want === want) return;
       t.want = want;
       this.tweens.killTweensOf(t);
       // al ocultarse por un diálogo, de golpe; al alejarte, se desvanece
-      if (!want && hide) t.setAlpha(0);
+      if (!want && (hide || conA)) t.setAlpha(0);
       else this.tweens.add({ targets: t, alpha: want, duration: 150 });
     });
   }
@@ -497,6 +525,12 @@ export default class WorldScene extends Phaser.Scene {
       .concat(state.javi.appeared && this.isActiveRival('javi') ? [{ id: 'javi', zone: state.javi.zone, x: state.javi.x, y: state.javi.y }] : []);
   }
 
+  // Joseja recién escapado va primero en la flecha, hasta que te pongas con otro
+  buscados() {
+    const w = this.wanted(), j = state.joseja.sigue && w.find((x) => x.id === 'joseja');
+    return j ? [j] : w;
+  }
+
   nearest(wanted) {
     // las zonas van una detrás de otra, de oeste a este
     const at = {};
@@ -511,7 +545,7 @@ export default class WorldScene extends Phaser.Scene {
     const t = this.busy || this.talk.busy ? null
       : state.mode === 'bus' ? this.nearest(this.busTargets())
         : state.mode === 'paella' ? this.nearest(this.paellaTargets())
-        : state.mode === 'noche' && !state.final && save.prefs.flecha !== false ? this.nearest(this.wanted()) : null;
+        : state.mode === 'noche' && !state.final && save.prefs.flecha !== false ? this.nearest(this.buscados()) : null;
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
     const seen = t && t.zone === state.zone && tx > v.x + 6 && tx < v.right - 6 && ty > v.y + 6 && ty < v.bottom - 6;
@@ -549,9 +583,18 @@ export default class WorldScene extends Phaser.Scene {
   markDoor() {
     this.doorMark?.destroy();
     this.doorMark = null;
+    this.doorMat?.destroy();
+    this.doorMat = null;
     const d = this.finalDoor();
     if (!d) return;
-    this.doorMark = addText(this, footX(d.x), (d.y - 1) * TILE - 14, '▼', COLORS.acc).setOrigin(0.5, 0).setDepth(5002);
+    // felpudo en el suelo y, encima, el letrero de ENTRAR con una flecha bien grande que bota
+    this.doorMat = this.add.image(footX(d.x), d.y * TILE + 15, 'objetos/felpudo').setOrigin(0.5, 1).setDepth(-3);
+    const t = addText(this, 0, 0, data.missions.main.final.entrar, COLORS.dark).setShadow(0, 0, '#000', 0).setOrigin(0.5, 0);
+    const w = Math.ceil(t.width) + 10, g = this.add.graphics();
+    g.fillStyle(0x14101e).fillRect(-w / 2 - 1, -4, w + 2, 16).fillTriangle(-12, 11, 12, 11, 0, 25);
+    g.fillStyle(0xffcf3f).fillRect(-w / 2, -3, w, 14).fillTriangle(-9, 10, 9, 10, 0, 22);
+    this.doorMark = this.add.container(footX(d.x), (d.y - 1) * TILE - 16, [g, t]).setDepth(8700);
+    this.tweens.add({ targets: this.doorMark, y: '-=5', duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   // en la puerta: entráis todos y a Las Rondas
@@ -612,6 +655,7 @@ export default class WorldScene extends Phaser.Scene {
     if (dist > j.vanishAt) return;
     if (state.joseja.seen >= j.stayAfter) { this.encounter('joseja'); return; }
     state.joseja.seen++;
+    state.joseja.sigue = true;
     this.emote(j.sprite);
     // se va a otro sitio que no esté al lado tuyo
     const options = j.spots.map((_, i) => i).filter((i) => i !== state.joseja.spot
@@ -661,6 +705,7 @@ export default class WorldScene extends Phaser.Scene {
 
   encounter(id) {
     const def = rivalDef(id, data);
+    state.joseja.sigue = false;
     // con las cañas no hay combates: te dejan pasar
     if (this.carrying()) { this.dialog([[def.name.toUpperCase(), data.falla.paella.franSara.rivalesPaso]]); return; }
     const npc = this.npcs.find((n) => n.id === id);
@@ -736,7 +781,8 @@ export default class WorldScene extends Phaser.Scene {
   miniRivals(partner, preferKnow) {
     const noSaben = data.truc.noSaben;
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-    const free = shuffle(data.characters.order.filter((id) => id !== state.me && !state.rec.includes(id)));
+    const free = shuffle(data.characters.order.filter((id) => id !== state.me && !state.rec.includes(id)
+      && (id !== 'javi' || state.javi.appeared))); // Javi, solo cuando ya se ha dejado ver
     let pool = preferKnow ? [...free.filter((id) => !noSaben.includes(id)), ...free.filter((id) => noSaben.includes(id))] : free;
     // si ya los has reclutado a casi todos, juegan amigos del grupo
     if (pool.length < 2) pool = [...pool, ...shuffle(state.rec.filter((id) => id !== partner))];
@@ -916,14 +962,27 @@ export default class WorldScene extends Phaser.Scene {
     return state.trail.slice(0, state.rec.length).some((t) => t.x === x && t.y === y);
   }
 
-  interact() {
-    if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
+  // quién (o qué) responde a la A desde donde estás: { npc | prop | absent | sign, nombre, x, y }, o null
+  objetivo() {
     const [dx, dy] = DELTA[state.dir];
     const fx = state.x + dx, fy = state.y + dy;
+    const N = data.npcs;
     const front = this.npcAt(fx, fy);
     // solo una cosa que coger (o alguien que aún no ha salido) justo delante va antes que la gente de al lado
     const blocked = this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
     const npc = front || (blocked ? null : this.someoneNear(fx, fy, dx, dy));
+    if (npc) return { npc, nombre: npc.nombre, x: npc.x, y: npc.y };
+    const prop = this.propAt(fx, fy);
+    if (prop) return { prop, nombre: N.etiquetas[prop.id] || N.etiquetas.mirar, x: fx, y: fy };
+    const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
+    if (absent) return { absent, nombre: N.etiquetas.cartel, x: fx, y: fy };
+    const sign = this.world.signs.find((s) => N.signs[s.id] && fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
+    return sign ? { sign, nombre: N.etiquetas[sign.id] || N.etiquetas.mirar, x: fx, y: fy } : null;
+  }
+
+  interact() {
+    if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
+    const { npc, prop, absent, sign } = this.objetivo() || {};
     if (npc) {
       // se gira hacia ti (Joseja no: el carrito se te echaría encima)
       this.hablado(npc);
@@ -937,14 +996,11 @@ export default class WorldScene extends Phaser.Scene {
       else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines);
       return;
     }
-    const prop = this.propAt(fx, fy);
     if (prop) { this.propInteract(prop); return; }
-    const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
     if (absent) { this.dialog(absent.beforeLines); return; }
-    const sign = this.world.signs.find((s) => fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
     // la carpa: el cartel de la falla (disfraces de Mario Kart muy pronto) y el futbolín
     if (sign && sign.id === 'carpa') { this.dialog([...data.falla.cartelCarpa, ...data.npcs.signs.carpa.slice(1)]); return; }
-    if (sign && data.npcs.signs[sign.id]) { this.dialog(data.npcs.signs[sign.id]); return; }
+    if (sign) { this.dialog(data.npcs.signs[sign.id]); return; }
     // nadie delante: hablar con alguien del grupo (misiones de la falla, solo en los minijuegos)
     if (state.mode !== 'noche') this.groupTalk();
     else this.nothing();
@@ -1153,7 +1209,7 @@ export default class WorldScene extends Phaser.Scene {
     // tras cada combate, compra, minijuego, objeto y cambio de zona (guardarNoche)
     if (!this.busy && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
-    this.doorMark?.setVisible(blink(time, 800, 520));
+    this.doorMark?.setVisible(!this.busy);
     this.nextToast();
     this.updatePointer(time);
     this.propTag?.setVisible(!this.busy).setY(this.propTag.y0 + (blink(time, 700, 350) ? 0 : -2));

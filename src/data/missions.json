@@ -22,6 +22,7 @@
     "final": {
       "_info": "Final (docs/fase3.md, sección 3). Cuando no queda nadie por reclutar o a las 02:00, votación en el móvil; cada amigo reclutado suelta su frase sobre el bar elegido (lines[bar][personaje]); el grupo te sigue hasta la puerta y se juega a Las Rondas. Sin nadie reclutado: final 'solo', sin minijuego.",
       "ready": [["", "Ya no queda nadie por bajar. ¡Estáis todos!"]],
+      "entrar": "ENTRAR",
       "voteTitle": "¿A dónde vamos?",
         "voteHelp": "A: votar",
       "voteNext": "A: seguir",
