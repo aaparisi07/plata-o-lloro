@@ -134,7 +134,7 @@ export class AvPauseScene extends AvList {
     if (i === 'tipos') this.sub('AvTipos', {});
     if (i === 'grupo') this.sub('AvGrupo', {});
     if (i === 'carnet') this.sub('AvCarnet', {});
-    if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? M.guardado : M.noGuardado); this.busy = false; }
+    if (i === 'guardar') { this.busy = true; await say1(this, guardar() ? tx(M.guardado, { l: U.mapas[av.mapa] || av.mapa }) : M.noGuardado); this.busy = false; }
     if (i === 'ajustes') {
       // OPCIONES: modo fácil, texto, volumen y exportar / importar
       this.busy = true;
@@ -732,19 +732,28 @@ export class AvShopScene extends AvList {
     const keep = (o) => { this.objs.push(o); return o; };
     this.plataT.setText(String(av.plata));
     const sw = Math.max(120, this.stripW);
+    const yd = H - 64;
+    // la lista se desliza si no cabe entera encima del cuadro de abajo (pantallas bajas)
+    const items = [...this.list, 'salir'];
+    const alto = items.map((k) => (k === 'salir' ? 18 : (() => { const t = kt(this, 0, -99, U.objetos[k].nombre).setWordWrapWidth(sw - 42, true); const h = t.height; t.destroy(); return h; })() + 22));
+    this.desde ??= 0;
+    if (this.sel < this.desde) this.desde = this.sel;
+    while (alto.slice(this.desde, this.sel + 1).reduce((a, b) => a + b, 0) > yd - 30 && this.desde < this.sel) this.desde++;
     let y = 26;
-    [...this.list, 'salir'].forEach((k, i) => {
+    if (this.desde > 0) keep(kt(this, sw / 2, 18, '▲', KC.soft).setOrigin(0.5, 0));
+    for (let i = this.desde; i < items.length; i++) {
+      const k = items[i];
+      if (y + alto[i] > yd - 2) { keep(kt(this, sw / 2, yd - 10, '▼', KC.soft).setOrigin(0.5, 0)); break; }
       const on = i === this.sel;
       if (on) keep(kcursor(this, 3, y + 3));
-      if (k === 'salir') { keep(kt(this, 38, y + 5, S.salir, on ? KC.acc : KC.soft)); return; }
+      if (k === 'salir') { keep(kt(this, 38, y + 5, S.salir, on ? KC.acc : KC.soft)); y += alto[i]; continue; }
       const O = AV.reglas.objetos[k];
       keep(this.add.image(24, y + 9, O.icono).setScale(0.6));
       const n = keep(kt(this, 38, y + 4, U.objetos[k].nombre, on ? KC.acc : KC.ink).setWordWrapWidth(sw - 42, true));
       keep(kt(this, 38, y + n.height + 6, tx(S.precio, { n: precio(k) }), KC.soft));
-      y += n.height + 22;
-    });
+      y += alto[i];
+    }
     const k = this.list[this.sel];
-    const yd = H - 64;
     keep(kbox(this, 4, yd, W - 8, 60, 'menu'));
     if (k) {
       const O = AV.reglas.objetos[k];
@@ -764,7 +773,7 @@ export class AvShopScene extends AvList {
       if (t > av.plata) await say1(this, S.sinPlata);
       else {
         const si = (await say1(this, tx(S.seguro, { n, o: U.objetos[k].nombre, t }), {}, Object.assign([S.si, S.no], { defecto: 1, conB: true }))) === 0; // "No" marcado: machacando A no se compra
-        if (si) { av.plata -= t; addObjeto(k, n); sfx.fanfare(); await say1(this, tx(S.comprado, { n, o: U.objetos[k].nombre })); }
+        if (si) { av.plata -= t; addObjeto(k, n); sfx.fanfare(); await say1(this, tx(S.comprado, { n, o: U.objetos[k].nombre }) + ' ' + tx(U.eventos.llevas, { n: av.bolsa[k] })); }
       }
     }
     this.t0 = this.time.now; // otra vez en la lista: la A de cerrar el mensaje no vuelve a comprar
@@ -778,7 +787,7 @@ export class AvShopScene extends AvList {
     const max = Math.max(1, Math.min(99, Math.floor(av.plata / precio(k))));
     let n = 1;
     const y = H / 2 - 40;
-    objs.push(kbox(this, 30, y, W - 60, 80, 'menu').setDepth(50));
+    objs.push(kpanel(this, 30, y, W - 60, 80).setDepth(50));
     objs.push(kt(this, W / 2, y + 12, tx(S.cuantas, { o: U.objetos[k].nombre }), KC.ink).setOrigin(0.5, 0).setDepth(51));
     const num = kt(this, W / 2, y + 34, '', KC.acc).setOrigin(0.5, 0).setDepth(51);
     const tot = kt(this, W / 2, y + 52, '', KC.soft).setOrigin(0.5, 0).setDepth(51);
@@ -928,13 +937,16 @@ export class AvInicialScene extends AvList {
     this.add.rectangle(0, 0, W, H, 0x14101e, 0.85).setOrigin(0);
     addText(this, W / 2, 8, A.elige, COLORS.acc).setOrigin(0.5, 0);
     // las tres cartas arriba (dibujo, nombre y tipo) y la ficha del marcado debajo, sin que se corte nada
-    const top = 26, ch = 104;
+    // en pantallas bajas (el ordenador en panorámico) las cartas encogen y la ficha no repite el tipo
+    this.compacta = H < 330;
+    const top = 26, ch = Phaser.Math.Clamp(H - 42 - (this.compacta ? 124 : 142), 64, 104);
+    const esc = Math.min(0.75, ((ch - 36) / 68) * 0.75);
     this.cards = this.ids.map((id, i) => {
       const x = W / 2 + (i - 1) * 104;
       const box = kbox(this, x - 50, top, 100, ch);
-      const im = this.add.image(x, top + 72, `b_frente_${id}`).setOrigin(0.5, 1).setScale(0.75);
-      const n = kt(this, x, top + 74, especie(id).nombre, KC.ink).setOrigin(0.5, 0);
-      this.add.image(x, top + 88, tipoKey(especie(id).tipos[0])).setOrigin(0.5, 0);
+      const im = this.add.image(x, top + ch - 32, `b_frente_${id}`).setOrigin(0.5, 1).setScale(esc);
+      const n = kt(this, x, top + ch - 30, especie(id).nombre, KC.ink).setOrigin(0.5, 0);
+      this.add.image(x, top + ch - 16, tipoKey(especie(id).tipos[0])).setOrigin(0.5, 0);
       return { x, im, n, box };
     });
     this.cur = this.add.image(0, top + ch + 2, 'kit_siguiente').setOrigin(0.5, 0).setFlipY(true);
@@ -959,7 +971,7 @@ export class AvInicialScene extends AvList {
       tipos.forEach((tp) => { keep(this.add.image(cx, y - 1, tipoKey(tp)).setOrigin(0)); cx += 18; });
       y += 18;
     };
-    fila(A.fichaTipo, e.tipos);
+    if (!this.compacta) fila(A.fichaTipo, e.tipos);
     fila(A.fichaFuerte, fuerte);
     fila(A.fichaDebil, debil);
     keep(kt(this, x0, y, A.fichaAtaques, KC.soft));

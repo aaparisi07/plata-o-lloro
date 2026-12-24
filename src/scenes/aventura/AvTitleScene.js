@@ -79,7 +79,7 @@ export default class AvTitleScene extends Phaser.Scene {
     this.resumen = addText(this, W / 2, logoBottom + 4, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setDepth(3);
     if (this.hay) {
       const r = resumen(av);
-      this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos) }));
+      this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos), l: U.mapas[av.mapa] || '' }));
     }
     this.sel = 0;
     this.refresh();

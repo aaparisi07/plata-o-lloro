@@ -46,7 +46,9 @@ export class TypeWriter {
   trozos(str) {
     const lines = this.text.getWrappedText(String(str ?? '')).map((l) => l.replace(/\s+$/, ''));
     const out = [];
-    for (let i = 0; i < lines.length; i += this.maxLines) out.push(lines.slice(i, i + this.maxLines).join('\n'));
+    // páginas parejas: con 4 líneas, 2 + 2 (no 3 + una página con una sola palabra)
+    const n = Math.ceil(lines.length / this.maxLines), por = Math.ceil(lines.length / Math.max(1, n));
+    for (let i = 0; i < lines.length; i += por) out.push(lines.slice(i, i + por).join('\n'));
     return out.length ? out : [''];
   }
   set(str) {

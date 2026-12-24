@@ -7,7 +7,7 @@
     "nueva": "PARTIDA NUEVA",
     "volver": "VOLVER",
     "importar": "IMPORTAR PARTIDA",
-    "resumen": "{p} · {n} medallas · {b} bichos\n{t} jugados",
+    "resumen": "{p} · {n} medallas · {b} bichos\n{t} jugados · {l}",
     "sobreescribir": "Ya tienes una partida guardada. Si empiezas otra, se pierde. ¿Seguro?",
     "sobreescribir2": "¿Seguro del todo? Se borra la partida de {p}.",
     "consejo": "Consejo: añade esta web a la pantalla de inicio del móvil (Compartir → Añadir a pantalla de inicio) para que no se borre la partida. Y de vez en cuando, expórtala en OPCIONES.",
@@ -935,7 +935,9 @@
     "encontrado": "¡Has encontrado {n} × {o}!",
     "cerrado": "Está cerrado.",
     "bancal": "¡Hop!",
-    "medallasCerrado": "Necesitas más medallas para entrar."
+    "medallasCerrado": "Necesitas más medallas para entrar.",
+    "placaPuerta": "Entrada: {l}. Empuja hacia la puerta para entrar.",
+    "llevas": "Ahora llevas {n}."
   },
   "apunta": {
     "hola": [
@@ -997,7 +999,7 @@
         }
       ]
     ],
-    "regaloObj": "¡Has recibido 5 Taronjas, 3 Horchatas y la Bichodex!",
+    "regaloObj": "¡Has recibido {t} Taronjas, {h} Horchatas y la Bichodex! En la MOCHILA llevas {tt} Taronjas y {hh} Horchatas.",
     "fichaTipo": "Tipo:",
     "fichaFuerte": "Fuerte contra:",
     "fichaDebil": "Débil contra:",
@@ -1822,7 +1824,7 @@
       "palma": "TIENDA DE PALMA"
     },
     "cuantas": "{o}: ¿cuántas quieres?",
-    "total": "Total: {t} de plata (tienes {p})",
+    "total": "Total: {t} · Tienes: {p}",
     "seguro": "¿Seguro? {n} × {o} por {t} de plata.",
     "si": "Sí, comprar",
     "no": "No",
@@ -1916,7 +1918,7 @@
       "viajes": "VIAJES (beta)",
       "salir": "SALIR"
     },
-    "guardado": "Partida guardada.",
+    "guardado": "Partida guardada en {l}. Al volver a jugar, empiezas aquí.",
     "noGuardado": "No se ha podido guardar (el navegador no deja).",
     "viajes": "Los viajes del grupo (el capítulo de Asturias) todavía son beta. ¿Quieres ir? Tu partida se guarda antes.",
     "viajesSi": "Sí, vamos",
