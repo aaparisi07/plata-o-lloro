@@ -997,7 +997,11 @@
         }
       ]
     ],
-    "regaloObj": "¡Has recibido 5 Taronjas, 3 Horchatas y la Bichodex!"
+    "regaloObj": "¡Has recibido 5 Taronjas, 3 Horchatas y la Bichodex!",
+    "fichaTipo": "Tipo:",
+    "fichaFuerte": "Fuerte contra:",
+    "fichaDebil": "Débil contra:",
+    "fichaAtaques": "Sus primeros ataques:"
   },
   "fredy2": {
     "llega": [
@@ -1671,7 +1675,7 @@
     "aparece": "¡Tú no me has visto!",
     "bloqueado": "Demasiado oscuro para seguir. Por aquí hay alguien escondido: si le ganas, se encenderán las antorchas.",
     "medalla": "¡Has recibido la MEDALLA CARETA!",
-    "mandarina": "Y Marz te da 1 Mandarina.",
+    "mandarina": "Has recibido 1 × MANDARINA (captura mejor que la Taronja). Está en tu MOCHILA, con las Taronjas.",
     "medallaTexto": [
       [
         "MARZ",
@@ -1718,6 +1722,12 @@
             "cara": "chulo"
           }
         ]
+      ]
+    ],
+    "sinBichos": [
+      [
+        "VIGILANTE",
+        "¿Sin bichos? Anda, ve primero al casal de la falla, que ahí te dan uno."
       ]
     ]
   },
@@ -1797,7 +1807,6 @@
     "titulo": "ESTANCO",
     "plata": "Plata: {n}",
     "precio": "{n} plata",
-    "cuantos": "¿Cuántos? {n}  Total: {t}",
     "sinPlata": "No te llega la plata.",
     "comprado": "Has comprado {n} × {o}.",
     "adios": [
@@ -1806,12 +1815,18 @@
         "Gracias. Ah, y no fumes, ¿eh?"
       ]
     ],
-    "ayuda": "A: comprar   B: salir   ◀ ▶ cantidad",
+    "ayuda": "A: comprar   B: salir",
     "salir": "SALIR",
     "titulos": {
       "mercadillo": "MERCADILLO",
       "palma": "TIENDA DE PALMA"
-    }
+    },
+    "cuantas": "{o}: ¿cuántas quieres?",
+    "total": "Total: {t} de plata (tienes {p})",
+    "seguro": "¿Seguro? {n} × {o} por {t} de plata.",
+    "si": "Sí, comprar",
+    "no": "No",
+    "tienes": "Llevas: {n}"
   },
   "objetos": {
     "taronja": {
@@ -1927,7 +1942,8 @@
       "viajes": "VIAJES",
       "salir": "SALIR"
     },
-    "sinBitxodex": "Todavía no tienes la Bichodex: te la da Fredy en el casal."
+    "sinBitxodex": "Todavía no tienes la Bichodex: te la da Fredy en el casal.",
+    "objetivo": "OBJETIVO"
   },
   "partida": {
     "_info": "OPCIONES > Exportar / Importar partida (docs/aventura-menus.md, sección 4)",
@@ -4776,5 +4792,10 @@
     "seguroReiniciarGym": "¿Seguro? Vuelves a la entrada. Lo que ya has abierto se queda.",
     "movil": "Abrir el móvil",
     "finalA": "A: seguir"
+  },
+  "rotulos": {
+    "_info": "Rótulos encima de los edificios del mapa (mapas_aventura.json > rotulos).",
+    "casal": "CASAL DE LA FALLA",
+    "gimnasioAlvarito": "GIMNASIO DE ALVARITO"
   }
 }

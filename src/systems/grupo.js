@@ -12,12 +12,19 @@ export function cumple(c = {}) {
   if (c.sin_flag && flagOk(c.sin_flag)) return false;
   if (c.medallas != null && av.medallas.length < c.medallas) return false;
   if (c.medalla && !av.medallas.includes(c.medalla)) return false;
+  if (c.vencido && !(av.vencidos || []).includes(c.vencido)) return false;
   return true;
 }
 
 const estado = () => (av.grupo ||= { avisados: [], leidos: [] });
 
 export const bloquesVisibles = () => (av ? AV.grupo.bloques.filter((b) => cumple(b.cond)) : []);
+
+// el objetivo actual (menú de pausa): el del último bloque visible del grupo que tenga "objetivo"
+export function objetivoActual() {
+  const b = bloquesVisibles().filter((x) => x.objetivo).pop();
+  return b ? b.objetivo : '';
+}
 
 export function sinLeer() {
   if (!av) return 0;

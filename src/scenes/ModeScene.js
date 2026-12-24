@@ -20,7 +20,10 @@ export default class ModeScene extends Phaser.Scene {
     const bh = H < 300 ? 46 : 54, gap = H < 300 ? 8 : 14;
     this.bh = bh;
     const top = Math.max(30, Math.round((H - 40 - (bh * n + gap * (n - 1))) / 2));
-    this.sel = this.registry.get('modeSel') || 0;
+    // la última modalidad jugada (también después de recargar la página)
+    let ultimo = 0;
+    try { ultimo = Number(localStorage.getItem('pol-modo')) || 0; } catch { /* nada */ }
+    this.sel = this.registry.get('modeSel') ?? ultimo;
     this.items = opts.map(([name, desc], i) => {
       const y = top + i * (bh + gap);
       const frame = this.add.graphics();
@@ -52,6 +55,7 @@ export default class ModeScene extends Phaser.Scene {
     if (input.a) {
       sfx.confirm();
       this.registry.set('modeSel', this.sel);
+      try { localStorage.setItem('pol-modo', String(this.sel)); } catch { /* nada */ }
       this.scene.start(['Select', 'Minis', 'AvTitle'][this.sel]);
     }
   }

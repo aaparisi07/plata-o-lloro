@@ -68,6 +68,15 @@ export function kbox(scene, x, y, w, h, kind = 'menu') {
   return scene.add.nineslice(x, y, `kit_caja_${kind}`, null, Math.round(w), Math.round(h), m, m, m, m).setOrigin(0);
 }
 
+// panel alto (la caja del kit se deforma si se estira mucho): crema con borde azul, dibujado
+export function kpanel(scene, x, y, w, h) {
+  const g = scene.add.graphics();
+  g.fillStyle(0xfbeed0).fillRoundedRect(x, y, w, h, 4);
+  g.lineStyle(3, 0x2a56a8).strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 4);
+  g.lineStyle(1, 0x9fb8e0).strokeRoundedRect(x + 5.5, y + 5.5, w - 11, h - 11, 2);
+  return g;
+}
+
 // texto sobre el crema: sin sombra
 // etiqueta del nombre (diálogos del mapa y combates): borde de azulejo, fondo azul liso, nombre en blanco
 // con contorno azul muy oscuro y, abajo, una franja de 2 px con el color del personaje.

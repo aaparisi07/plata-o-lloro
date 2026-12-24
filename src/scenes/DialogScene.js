@@ -27,7 +27,8 @@ export default class DialogScene extends Phaser.Scene {
     this.onEnd = onEnd;
     this.choices = choices || null;
     this.i = 0;
-    this.ci = 0;
+    this.ci = choices?.defecto ?? 0; // choices.defecto: la opción marcada al principio ("No" en lo peligroso)
+    this.eligeDesde = null;
     this.ciVisto = null;
   }
 
@@ -164,6 +165,9 @@ export default class DialogScene extends Phaser.Scene {
       if (this.choices.alMover && this.ciVisto !== this.ci) { this.ciVisto = this.ci; this.choices.alMover(this.ci); }
       this.drawChoices(true);
     }
+    // las preguntas ignoran la A los primeros 0,4 s: si vienes machacando A, no se elige nada sin verlo
+    if (choosing && this.eligeDesde == null) this.eligeDesde = time;
+    if (choosing && input.a && time - this.eligeDesde < 400) { input.consume(); return; }
     if (!(input.a || input.b)) return;
     if (!this.tw.done) {
       // en la Aventura, A mantenido acelera el texto (no lo salta); B sí lo completa

@@ -4,12 +4,12 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { enanitos } from './viajes.js';
-import { especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad, faltanPP, recargarPP } from '../../systems/bichos.js';
+import { eficacia, debilidades, todosTipos, especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad, faltanPP, recargarPP } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } from '../../systems/aventura.js';
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
-import { sinLeer } from '../../systems/grupo.js';
+import { sinLeer, objetivoActual } from '../../systems/grupo.js';
 import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes } from './avui.js';
-import { KC, kbox, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
+import { KC, kbox, kpanel, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
 // Trastero (el PC del centro) y la elección del inicial en el casal. Todos reciben onClose(resultado).
@@ -70,6 +70,15 @@ export class AvPauseScene extends AvList {
     this.cur = kcursor(this);
     // en Breslavia, el contador de enanitos (docs/aventura-viajes.md)
     if (AV.mapas.mapas[av.mapa]?.viaje === 'breslavia') kt(this, sx + 55, sy + 150, tx(U.viajes.breslavia.contador, { n: enanitos() }), KC.acc).setOrigin(0.5, 0);
+    // a la izquierda del móvil, qué toca ahora (lo mismo que dice el grupo: grupo_chat.json > objetivo)
+    const obj = objetivoActual();
+    if (obj) {
+      const ow = px - 10;
+      const t = kt(this, 14, py + 22, obj, KC.ink).setWordWrapWidth(ow - 20, true).setLineSpacing(2);
+      const oh = Math.ceil(t.height) + 30;
+      kpanel(this, 4, py + 2, ow, oh).setDepth(-1);
+      kt(this, 14, py + 9, M.objetivo, KC.acc);
+    }
     addText(this, 8, H - 13, M.ayuda, COLORS.ink);
     this.draw();
   }
@@ -142,7 +151,7 @@ export class AvPauseScene extends AvList {
     }
     if (i === 'salir') {
       this.busy = true;
-      const r = await say1(this, M.salir, {}, [M.salirSi, M.salirNo]);
+      const r = await say1(this, M.salir, {}, Object.assign([M.salirSi, M.salirNo], { defecto: 1, conB: true }));
       this.busy = false;
       if (r === 0) { guardar(); this.scene.stop('AvWorld'); this.scene.start('AvTitle'); }
     }
@@ -701,6 +710,7 @@ export class AvShopScene extends AvList {
     const L = AV.reglas.tienda[this.data_.lista] || AV.reglas.tienda.estanco;
     this.list = L.filter((k) => (AV.reglas.objetos[k].desde || 0) <= av.medallas.length);
     this.qty = 1;
+    this.t0 = this.time.now;
     this.add.rectangle(0, 0, W, H, 0xfbeed0).setOrigin(0);
     // escenas/tienda_fondo.png: la lista va en la franja crema de la izquierda (105 px del dibujo)
     const s = Math.max(1, Math.min(2, (H - 64) / 213));
@@ -739,26 +749,65 @@ export class AvShopScene extends AvList {
     if (k) {
       const O = AV.reglas.objetos[k];
       keep(kt(this, 18, yd + 14, U.objetos[k].texto, KC.ink).setWordWrapWidth(W - 36, true));
-      keep(kt(this, 18, yd + 38, tx(S.cuantos, { n: this.qty, t: this.qty * precio(k) }) + `   (${av.bolsa[k] || 0})`, KC.acc));
+      keep(kt(this, 18, yd + 38, tx(S.tienes, { n: av.bolsa[k] || 0 }), KC.acc));
     } else keep(kt(this, 18, yd + 14, S.ayuda, KC.soft).setWordWrapWidth(W - 36, true));
   }
+  // comprar: siempre "¿Cuántas?" (◀ ▶ de 1 en 1, ▲ ▼ de 10 en 10) y después "¿Seguro?"; B vuelve atrás
   async pick() {
     const S = U.tienda;
     const k = this.list[this.sel];
     if (!k) { this.close(); return; }
-    const t = this.qty * precio(k);
     this.busy = true;
-    if (t > av.plata) await say1(this, S.sinPlata);
-    else { av.plata -= t; addObjeto(k, this.qty); sfx.fanfare(); await say1(this, tx(S.comprado, { n: this.qty, o: U.objetos[k].nombre })); }
+    const n = await this.cuantas(k);
+    if (n) {
+      const t = n * precio(k);
+      if (t > av.plata) await say1(this, S.sinPlata);
+      else {
+        const si = (await say1(this, tx(S.seguro, { n, o: U.objetos[k].nombre, t }), {}, Object.assign([S.si, S.no], { defecto: 1, conB: true }))) === 0; // "No" marcado: machacando A no se compra
+        if (si) { av.plata -= t; addObjeto(k, n); sfx.fanfare(); await say1(this, tx(S.comprado, { n, o: U.objetos[k].nombre })); }
+      }
+    }
+    this.t0 = this.time.now; // otra vez en la lista: la A de cerrar el mensaje no vuelve a comprar
     this.busy = false;
-    this.qty = 1;
     this.draw();
+  }
+  // el panel de "¿Cuántas?": devuelve la cantidad, o 0 si se cancela con B
+  cuantas(k) {
+    const S = U.tienda;
+    const objs = [];
+    const max = Math.max(1, Math.min(99, Math.floor(av.plata / precio(k))));
+    let n = 1;
+    const y = H / 2 - 40;
+    objs.push(kbox(this, 30, y, W - 60, 80, 'menu').setDepth(50));
+    objs.push(kt(this, W / 2, y + 12, tx(S.cuantas, { o: U.objetos[k].nombre }), KC.ink).setOrigin(0.5, 0).setDepth(51));
+    const num = kt(this, W / 2, y + 34, '', KC.acc).setOrigin(0.5, 0).setDepth(51);
+    const tot = kt(this, W / 2, y + 52, '', KC.soft).setOrigin(0.5, 0).setDepth(51);
+    objs.push(num, tot);
+    const pinta = () => { num.setText(`◀  ${n}  ▶`); tot.setText(tx(S.total, { t: n * precio(k), p: av.plata })); };
+    pinta();
+    const t0 = this.time.now;
+    return new Promise((res) => {
+      const fin = (v) => { this.events.off('update', tick); objs.forEach((o) => o.destroy()); res(v); };
+      const tick = () => {
+        const d = input.dir;
+        const antes = n;
+        if (d === 'left') n = Math.max(1, n - 1);
+        if (d === 'right') n = Math.min(max, n + 1);
+        if (d === 'down') n = Math.max(1, n - 10);
+        if (d === 'up') n = Math.min(max, n + 10);
+        if (n !== antes) { sfx.cursor(); pinta(); }
+        if (input.b) { input.consume(); sfx.page(); fin(0); return; }
+        if (input.a) { input.consume(); if (this.time.now - t0 < 400) return; sfx.confirm(); fin(n); }
+      };
+      this.events.on('update', tick);
+    });
   }
   update() {
     if (this.busy) return;
+    // al abrir la tienda (y al volver a la lista), la A de antes no compra
+    if (input.a && this.time.now - (this.t0 ?? 0) < 400) { input.consume(); return; }
     const d = input.dir;
-    if (d === 'up' || d === 'down') { this.qty = 1; this.move(d === 'up' ? -1 : 1, this.list.length + 1); }
-    if (d === 'left' || d === 'right') { this.qty = Phaser.Math.Clamp(this.qty + (d === 'left' ? -1 : 1), 1, 99); sfx.cursor(); this.draw(); }
+    if (d === 'up' || d === 'down') this.move(d === 'up' ? -1 : 1, this.list.length + 1);
     if (input.b) { this.close(); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
@@ -873,28 +922,58 @@ export class AvTrasteroScene extends AvList {
 export class AvInicialScene extends AvList {
   constructor() { super('AvInicial'); }
   create() {
+    const A = U.apunta;
     this.ids = AV.reglas.inicio.iniciales;
+    this.t0 = this.time.now;
     this.add.rectangle(0, 0, W, H, 0x14101e, 0.85).setOrigin(0);
-    addText(this, W / 2, 14, U.apunta.elige, COLORS.acc).setOrigin(0.5, 0);
-    this.g = this.add.graphics();
-    this.cardW = 100;
-    const cy = Math.round(H * 0.42);
-    this.cy = cy;
+    addText(this, W / 2, 8, A.elige, COLORS.acc).setOrigin(0.5, 0);
+    // las tres cartas arriba (dibujo, nombre y tipo) y la ficha del marcado debajo, sin que se corte nada
+    const top = 26, ch = 104;
     this.cards = this.ids.map((id, i) => {
       const x = W / 2 + (i - 1) * 104;
-      const box = kbox(this, x - 50, cy - 70, 100, 150);
-      const im = this.add.image(x, cy + 30, `b_frente_${id}`).setOrigin(0.5, 1).setScale(0.9);
-      const n = kt(this, x, cy + 36, especie(id).nombre, KC.ink).setOrigin(0.5, 0);
-      const tipo = especie(id).tipos[0];
-      const ic = this.add.image(x, cy + 50, tipoKey(tipo)).setOrigin(0.5, 0);
-      void ic;
+      const box = kbox(this, x - 50, top, 100, ch);
+      const im = this.add.image(x, top + 72, `b_frente_${id}`).setOrigin(0.5, 1).setScale(0.75);
+      const n = kt(this, x, top + 74, especie(id).nombre, KC.ink).setOrigin(0.5, 0);
+      this.add.image(x, top + 88, tipoKey(especie(id).tipos[0])).setOrigin(0.5, 0);
       return { x, im, n, box };
     });
-    this.cur = this.add.image(0, cy - 82, 'kit_siguiente').setOrigin(0.5, 0);
-    this.tweens.add({ targets: this.cur, y: cy - 79, duration: 320, yoyo: true, repeat: -1 });
-    this.descBox = kbox(this, 8, cy + 86, W - 16, 56);
-    this.desc = kt(this, W / 2, cy + 100, '', KC.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 44, true);
+    this.cur = this.add.image(0, top + ch + 2, 'kit_siguiente').setOrigin(0.5, 0).setFlipY(true);
+    this.tweens.add({ targets: this.cur, y: top + ch + 5, duration: 320, yoyo: true, repeat: -1 });
+    this.fy = top + ch + 16;
+    this.ficha = [];
     this.draw();
+  }
+  // la ficha: tipo, fuerte contra, débil contra, los dos primeros ataques y la descripción
+  pintaFicha(id) {
+    const A = U.apunta;
+    this.ficha.forEach((o) => o.destroy());
+    const keep = (o) => { this.ficha.push(o); return o.setDepth(2); };
+    const e = especie(id), tipo = e.tipos[0];
+    const fuerte = todosTipos().filter((t) => eficacia(tipo, [t]) >= 2);
+    const debil = debilidades(e.tipos);
+    const x0 = 20, y0 = this.fy, w = W - 16;
+    let y = y0 + 12;
+    const fila = (label, tipos) => {
+      const t = keep(kt(this, x0, y, label, KC.soft));
+      let cx = x0 + t.width + 6;
+      tipos.forEach((tp) => { keep(this.add.image(cx, y - 1, tipoKey(tp)).setOrigin(0)); cx += 18; });
+      y += 18;
+    };
+    fila(A.fichaTipo, e.tipos);
+    fila(A.fichaFuerte, fuerte);
+    fila(A.fichaDebil, debil);
+    keep(kt(this, x0, y, A.fichaAtaques, KC.soft));
+    y += 13;
+    e.aprende.filter(([n]) => n <= AV.reglas.inicio.nivelInicial).slice(0, 2).forEach(([, a]) => {
+      const at = ataque(a);
+      keep(this.add.image(x0, y - 1, tipoKey(at.tipo)).setOrigin(0).setScale(0.75));
+      const t = keep(kt(this, x0 + 16, y, at.nombre, KC.ink));
+      if (at.texto) keep(kt(this, x0 + 22 + t.width, y, at.texto, KC.soft).setWordWrapWidth(w - 44 - t.width, true));
+      y += Math.max(13, this.ficha[this.ficha.length - 1].height + 3);
+    });
+    const d = keep(kt(this, x0, y + 3, e.texto, KC.ink).setWordWrapWidth(w - 20, true).setLineSpacing(2));
+    y += d.height + 12;
+    keep(kpanel(this, 8, y0, w, y - y0)).setDepth(1);
   }
   draw() {
     this.cards.forEach((c, i) => {
@@ -904,17 +983,19 @@ export class AvInicialScene extends AvList {
       c.n.setColor(on ? KC.acc : KC.ink);
       if (on) this.cur.setX(c.x);
     });
-    this.desc.setText(especie(this.ids[this.sel]).texto);
+    if (this.ficha) this.pintaFicha(this.ids[this.sel]);
   }
   async pick() {
     const id = this.ids[this.sel];
     this.busy = true;
     const r = await say1(this, U.apunta.confirma, { x: especie(id).nombre, t: especie(id).tipos.join('/') }, [U.apunta.si, U.apunta.no]);
     this.busy = false;
+    this.t0 = this.time.now;
     if (r === 0) this.close(id);
   }
   update() {
     if (this.busy) return;
+    if (input.a && this.time.now - this.t0 < 400) { input.consume(); return; }
     const d = input.dir;
     if (d === 'left' || d === 'right') this.move(d === 'left' ? -1 : 1, this.ids.length);
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }

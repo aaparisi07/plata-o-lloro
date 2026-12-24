@@ -30,6 +30,9 @@ export default class AvTitleScene extends Phaser.Scene {
   }
 
   create() {
+    // si recargas la página, el título marca HISTORIA (la última modalidad jugada)
+    try { localStorage.setItem('pol-modo', '2'); } catch { /* nada */ }
+    this.registry.set('modeSel', 2);
     makeAnims(this);
     persistir(); // que el navegador no borre la partida
     kitTactil(true);
