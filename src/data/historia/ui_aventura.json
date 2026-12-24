@@ -4728,7 +4728,7 @@
     "nadie": "alguien que aún no ha llegado"
   },
   "pausa": {
-    "_info": "Pausa de los minijuegos de la Aventura (la mochila del avión y el talaiot), con B, como en la Noche.",
+    "_info": "Pausa de los minijuegos de la Aventura (la mochila del avión, los penaltis de Ra) y de las salas con puzle (los 8 gimnasios y el talaiot), con B, como en la Noche.",
     "titulo": "PAUSA",
     "seguir": "Seguir",
     "si": "Sí",
@@ -4737,6 +4737,7 @@
     "seguroMochila": "¿Seguro? Te cobran la maleta.",
     "reiniciar": "Reiniciar la sala",
     "seguroReiniciar": "¿Vuelven las piedras a su sitio?",
+    "seguroReiniciarGym": "¿Seguro? Vuelves a la entrada. Lo que ya has abierto se queda.",
     "movil": "Abrir el móvil",
     "finalA": "A: seguir"
   }

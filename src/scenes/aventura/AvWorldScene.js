@@ -21,6 +21,7 @@ import { acto3b } from './acto3b.js';
 import { acto3c } from './acto3c.js';
 import { final, legVisible } from './final.js';
 import { viajes, textoViaje } from './viajes.js';
+import { salas } from './salas.js';
 import grupoEntero from './grupoEntero.js';
 
 // El mapa de la Aventura (docs/aventura-fase1.md, sección 2): Marxalenes, la Ruta 1 y los interiores.
@@ -87,7 +88,7 @@ export default class AvWorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(def.exterior && !def.oscuro ? '#3b6b2e' : '#000000');
     this.cameras.main.fadeIn(220, 0, 0, 0);
     music(temaDeMapa(av.mapa));
-    this.prepararViaje();
+    this.prepararSala();
     this.drawMap();
     this.buildActors();
     this.setupActo2();
@@ -1264,7 +1265,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.grupoT > 400) { this.grupoT = 0; this.revisarGrupo(); }
     // B: tocarlo (soltar sin haber dado un paso con él pulsado) abre el móvil; mantenerlo mientras andas es correr.
     // Se apunta aunque estés acabando un paso, para que no se pierda el toque (antes solo duraba un fotograma).
-    if (this.pausaSala?.update()) return; // la pausa del talaiot
+    if (this.pausaSala?.update()) return; // la pausa de las salas con puzle (salas.js)
     if (this.busy) { this.bDown = null; this.menuPend = false; return; }
     if (input.b && !this.bDown) this.bDown = { t: time, movio: false };
     if (this.bDown && !input.holdB) { if (!this.bDown.movio) this.menuPend = true; this.bDown = null; }
@@ -1293,7 +1294,7 @@ export default class AvWorldScene extends Phaser.Scene {
     if (dir) { this.tryStep(dir); if (this.bDown) this.bDown.movio = true; } // con B y una dirección (aunque sea contra la pared) no abre el móvil
   }
 
-  abrirMenuB() { this.menuPend = false; this.bDown = null; input.consume(); if (this.pausaTalaiot()) return; this.overlay('AvPause', {}); }
+  abrirMenuB() { this.menuPend = false; this.bDown = null; input.consume(); if (this.pausaPuzle()) return; this.overlay('AvPause', {}); }
 
   // ¿corre? (B mantenido; en los sitios con 'sinCorrer', como el gimnasio de Joseja, no se puede)
   corriendo() { return input.holdB && !this.def.sinCorrer && !!this.bDown?.movio; }
@@ -1307,4 +1308,4 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes, grupoEntero);
+Object.assign(AvWorldScene.prototype, acto2, acto2b, acto3, acto3b, acto3c, final, viajes, salas, grupoEntero);

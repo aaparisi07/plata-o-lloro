@@ -120,5 +120,16 @@
       ]
     ],
     "pitidoMs": 1800
+  },
+  "salas": {
+    "_info": "Los mapas de los gimnasios y su líder: mientras no le hayas ganado, B abre la pausa con Reiniciar la sala (salas.js).",
+    "gimnasio": "marz",
+    "gimnasio_felix": "felix",
+    "gimnasio_juan": "juan",
+    "gimnasio_ra": "ra",
+    "torre_joseja": "joseja",
+    "gimnasio_gregor": "gregor",
+    "gimnasio_villa": "villa",
+    "gimnasio_alvarito": "alvarito"
   }
 }
