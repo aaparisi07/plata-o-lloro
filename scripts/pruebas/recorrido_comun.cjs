@@ -37,7 +37,9 @@ function comun(T, J, nombre) {
             const ocupada = w.actorAt(nx, ny);
             // las rocas que se empujan no cuentan: se apartan (los puzles de la cueva y del talaiot)
             const roca = w.actors.some((r) => r.kind === 'roca' && r.x === nx && r.y === ny);
-            const solida = roca ? false : conActores ? w.solidAt(nx, ny) : (ocupada ? false : w.solidAt(nx, ny));
+            // en un mapa con barca, el agua navegable también cuenta (las islas de la Ruta 4 y la Ruta 7)
+            const agua = !ocupada && w.aguaNavegable?.(nx, ny);
+            const solida = roca || agua ? false : conActores ? w.solidAt(nx, ny) : (ocupada ? false : w.solidAt(nx, ny));
             if (solida) continue;
             seen.add(k); q.push([nx, ny]);
           }
