@@ -83,6 +83,8 @@ const comun = require('./recorrido_comun.cjs');
   ok('Ra: penaltis superados y medalla', (await medallas()).includes('xiulet') && await T.ev(() => !!window.__av.flags.raPenaltis), JSON.stringify(await vencidos()));
   await revisaLuego('gimnasio_ra');
   await viaja('mislata');
+  // la partida de al salir del 4º gimnasio (la base del ?tramo=3)
+  await guardaAqui(path.join(__dirname, 'partidas/tras_ra.json'));
   await J.habla('marta');
   ok('Marta da la Llimona después de Ra (una vez)', await T.ev(() => !!window.__av.flags.martaLlimona));
   // Fredy 4, en el campo, a la salida de Mislata hacia la Ruta 6

@@ -94,6 +94,9 @@ const comun = require('./recorrido_comun.cjs');
   await lider('gregorLider', 'gimnasio_gregor', 'gregor');
   ok('Gregor: Medalla Ham, la Canya y la Barca', (await medallas()).includes('ham') && !!(await flag('canya')) && !!(await flag('barca')), JSON.stringify(await vencidos()));
   await revisaLuego('gimnasio_gregor');
+  // la partida de al salir del 6º gimnasio (la base del ?tramo=4, con los viajes encima)
+  await viaja('el_saler');
+  await guardaAqui(path.join(__dirname, 'partidas/tras_gregor.json'));
   // 4. la Ruta 8 y Alboraya: la horchatera regala una vez
   await subeNivel(50);
   await viaja('horchateria');

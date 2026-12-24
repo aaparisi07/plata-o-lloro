@@ -72,7 +72,13 @@ function comun(T, J, nombre) {
     });
     ok(`mapa ${id}: ${r.npcs} NPCs y ${r.puertas} puertas en orden`, !r.malos.length, r.malos.join(' | '));
   };
+  // VOLCADO=ruta: guarda la partida (window.__av) al empezar y al acabar el tramo, para ver qué cambia al jugarlo
+  // (lo usa scripts/tramos_aventura.mjs con los viajes)
+  const volcado = process.env.VOLCADO;
+  const vuelca = async (k) => { if (volcado) require('fs').writeFileSync(`${volcado}_${k}.json`, await T.ev(() => JSON.stringify(window.__av))); };
+  const inicioVolcado = vuelca('inicio');
   const fin = async () => {
+    await inicioVolcado; await vuelca('fin');
     if (J.problemas.length) { console.log('PROBLEMAS AL JUGAR:\n  ' + J.problemas.join('\n  ')); }
     T.errs = T.errs.filter((e) => !/decode audio/.test(e)); // el Chromium de las pruebas no decodifica el audio
     console.log('ERRS', JSON.stringify(T.errs));
