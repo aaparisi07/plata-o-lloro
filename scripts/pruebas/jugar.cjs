@@ -60,6 +60,8 @@ function jugador(T) {
     for (let n = 0; n < 600; n++) {
       const e = await J.estado();
       if (e.mapa !== mapa0) {
+        // la puerta a la que vas se cruza ya al pisarla (la de cristal de la Liga, tras el "¿Seguro?")
+        if (opts.aceptaCambio) return 'cambio';
         if (e.mapa.startsWith('centro') || e.mapa === 'casa') { J.derrotas = (J.derrotas || 0) + 1; J.log.push(`derrota: de ${mapa0} al ${e.mapa}`); } else J.problemas.push(`al andar por ${mapa0} hacia ${JSON.stringify(obj[0])} has acabado en ${e.mapa}`);
         return false;
       }
@@ -186,7 +188,9 @@ function jugador(T) {
   // cruzar una puerta: ir a su casilla y empujar hacia su dirección
   J.puerta = async (x, y, dir, opts = {}) => {
     const e0 = await J.estado();
-    if (!(await J.anda(x, y, opts))) return false;
+    const r = await J.anda(x, y, { ...opts, aceptaCambio: true });
+    if (r === 'cambio') return true;
+    if (!r) return false;
     await J.paso(dir);
     for (let i = 0; i < 40; i++) { const e = await J.estado(); if (e.mapa !== e0.mapa && !e.busy) return true; if (e.esc.includes('Dialog') || e.esc.includes('AvMochila')) return 'dialogo'; await p.waitForTimeout(150); }
     return (await J.estado()).mapa !== e0.mapa;
@@ -233,9 +237,12 @@ function jugador(T) {
   // curarse: al centro más cercano (o el que se diga) y hablar con la enfermera
   J.cura = async (centro, opts = {}) => {
     const c = centro || (await T.ev(() => window.__av.centro?.mapa)) || 'centro';
+    const antes = (await J.estado()).mapa;
     if (!(await J.viaja(c, opts))) return false;
     const id = await T.ev(() => { const a = window.__game.scene.getScene('AvWorld').actors.find((r) => r.def?.accion === 'curar'); return a?.def.id; });
     const l = await J.habla(id);
+    // y de vuelta adonde estabas
+    if (antes !== c) await J.viaja(antes, opts);
     return (l || []).length > 0;
   };
   // partida nueva de verdad: borrar lo guardado, Aventura → PARTIDA NUEVA, la intro (chico, nombre por defecto, modo
