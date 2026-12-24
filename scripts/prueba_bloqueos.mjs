@@ -1272,6 +1272,20 @@ const pruebas = {
     await espera(900); await A(1, 300);
     assert.equal(await esc('Truc', 's => s.phase'), 'play');
   },
+  async 'e1 Friend\'s: está en El Cedro con Sam en la puerta, y en la falla no queda nada suyo'() {
+    await noche('ra', { zone: 'falla', x: 33, y: 9 });
+    assert.equal(await esc('World', 's => s.world.images.some((i) => /friends/.test(i.texture.key)) || s.world.doors.some((d) => d.id === "friends") || s.world.signs.some((d) => d.id === "friends") || s.npcs.some((n) => n.id === "sam")'), false);
+    await noche('ra', { zone: 'cedro', x: 22, y: 9, dir: 'up' });
+    assert.equal(await esc('World', 's => s.world.images.some((i) => /friends/.test(i.texture.key)) && s.world.doors.some((d) => d.id === "friends")'), true);
+    await A(1, 400);
+    assert.deepEqual(await esc('Dialog', 's => s.pages[0]'), ['SAM', 'Amego, ¿quiere shisha?']);
+    assert.match(await esc('Dialog', 's => s.pages[1][1]'), /carrito/);
+    await cierraDialogos();
+    // si al final se vota el Friend's, se entra por su puerta en El Cedro
+    await noche('ra', { zone: 'cedro', x: 21, y: 11, dir: 'up', final: { bar: 'friends', name: 'Friends', zone: 'cedro' } }, ['juan', 'cis']);
+    await page.keyboard.down('ArrowUp'); await hasta(() => __game.scene.isActive('Dialog'), 5000); await page.keyboard.up('ArrowUp');
+    const st = await estado(); assert.deepEqual([st.x, st.y], [21, 8]);
+  },
 };
 
 let mal = 0;

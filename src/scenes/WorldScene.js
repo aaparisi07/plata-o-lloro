@@ -982,6 +982,16 @@ export default class WorldScene extends Phaser.Scene {
     return sign ? { sign, nombre: N.etiquetas[sign.id] || N.etiquetas.mirar, x: fx, y: fy } : null;
   }
 
+  // lo que dice la gente del barrio: de noche, según quién va contigo (npcs.json > segun)
+  loQueDice(npc) {
+    if (state.mode !== 'noche') return npc.lines;
+    const va = (id) => id === state.me || state.rec.includes(id);
+    const s = (npc.segun || []).find((x) => (!x.con || va(x.con)) && (!x.sin || !va(x.sin)));
+    if (!s) return npc.noche || npc.lines;
+    // responde: alguien de los tuyos le contesta con una suya, al azar
+    return s.responde ? [...s.lines, [charName(s.con).toUpperCase(), Phaser.Utils.Array.GetRandom(s.responde)]] : s.lines;
+  }
+
   interact() {
     if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
     const { npc, prop, absent, sign } = this.objetivo() || {};
@@ -995,7 +1005,7 @@ export default class WorldScene extends Phaser.Scene {
       else if (state.mode !== 'noche' && this.fallaInteract(npc)) return;
       else if (npc.shop) this.shop(npc);
       else if (npc.minis) this.minis(npc);
-      else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines, () => this.pideFuego(npc));
+      else this.dialog(this.loQueDice(npc), () => this.pideFuego(npc));
       return;
     }
     if (prop) { this.propInteract(prop); return; }

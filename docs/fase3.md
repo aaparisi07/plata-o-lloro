@@ -20,8 +20,8 @@ Si algo choca con docs anteriores (GDD, fase2, minijuegos), manda este documento
 |---|---|---|---|
 | **1. Chalet de Juan** | Chalet con piscina y mesa de terraza | Juan, solo, en la terraza | — |
 | **2. Bares** | Teu Lloc, Bar Santi, Chino Carpa, Rioja, Tkedas | Joseja (Teu Lloc; sigue escondiéndose 3 veces, ahora por casillas de cualquier zona). Alvarito sentado (Chino Carpa). Ra (Tkedas). Villa (Rioja). Félix y Gregor con el i20 (Bar Santi, desde las 22:00). | Erika (Chino Carpa, **ofrece truc**). CAMARERA (Chino Carpa): "Hola, mi amol". Fu (Rioja, mismo mensaje, ya no ofrece truc). SANTI, camarero del Bar Santi: "¿Quiele Whisky?" (texto provisional, lo cambia Alex). |
-| **3. Falla Portugal-Fragata** | Casal de la falla con su plaza peatonal (el futbolín de la "carpa" está dentro), estanco, Friend's y la explanada con el escudo | Alex, Javi (aparece aquí) y Cis (desde las 22:00) | BORJA, calvo y muy grande: "¿Quieres cositas? Tengo cositas para ti". **Ofrece futbolín.** |
-| **4. Cedro** | Club de la Birra y el parque | — | El Club de la Birra no tiene a nadie dentro. SAM está en la puerta del Friend's, que con los gráficos nuevos pasa a la zona de la falla: "Amego, ¿quiere shisha?". |
+| **3. Falla Portugal-Fragata** | Casal de la falla con su plaza peatonal (el futbolín de la "carpa" está dentro), estanco, una placita y la explanada con el escudo | Alex, Javi (aparece aquí) y Cis (desde las 22:00) | BORJA, calvo y muy grande: "¿Quieres cositas? Tengo cositas para ti". **Ofrece futbolín.** |
+| **4. El Cedro** | Club de la Birra, Friend's y el parque | — | El Club de la Birra no tiene a nadie dentro. SAM está en la puerta del Friend's: "Amego, ¿quiere shisha?", y da una pista de alguien que falte. |
 
 - **Se quitan:** el Szaciro (ahora es el Bar Santi), el CAMARERO del Tkedas, el FALLERO y **Juan versión Valencia**. Si juegas con Alex, su misión es la normal.
 - El sprite de Borja es grande, unas 1,5 veces el de los demás.

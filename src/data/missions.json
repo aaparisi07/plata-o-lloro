@@ -34,7 +34,7 @@
         {"id": "rioja", "name": "Rioja", "zone": "bares"},
         {"id": "tkedas", "name": "Tkedas", "zone": "bares"},
         {"id": "falla", "name": "Falla", "zone": "falla"},
-        {"id": "friends", "name": "Friends", "zone": "falla"},
+        {"id": "friends", "name": "Friends", "zone": "cedro"},
         {"id": "clubbirra", "name": "Club de la Birra", "zone": "cedro"}
       ],
       "lines": {

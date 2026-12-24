@@ -127,12 +127,18 @@
     {
       "id": "sam",
       "sprite": "sam",
-      "zone": "falla",
-      "x": 32,
+      "zone": "cedro",
+      "x": 22,
       "y": 8,
       "dir": "down",
       "kind": "talk",
-      "lines": [["SAM", "Amego, ¿quiere shisha?"]]
+      "lines": [["SAM", "Amego, ¿quiere shisha?"]],
+      "_segun": "de noche dice la primera que se cumpla: con (está en tu grupo o eres tú) o sin (aún no lo has bajado)",
+      "segun": [
+        {"sin": "joseja", "lines": [["SAM", "Amego, ¿quiere shisha?"], ["SAM", "¿Buscas al del carrito? Ese se te escapa tres veces, amego. A la cuarta se cansa."]]},
+        {"sin": "javi", "lines": [["SAM", "Amego, ¿quiere shisha?"], ["SAM", "El de los músculos no sale hasta las 23:30, amego. O cuando seáis cinco. Míralo en la falla."]]},
+        {"sin": "juan", "lines": [["SAM", "Amego, ¿quiere shisha?"], ["SAM", "¿Vas al chalet de Juan? Por el camino rojo, amego. El césped, ni tocarlo."]]}
+      ]
     },
     {
       "id": "marz",
@@ -222,6 +228,6 @@
     "_info": "Las 4 zonas, de oeste a este (docs/fase3.md, sección 2). Se pasa de una a otra por el borde izquierdo o derecho. Los mapas están en public/assets/maps/<id>.json.",
     "order": ["chalet", "bares", "falla", "cedro"],
     "start": "bares",
-    "names": {"chalet": "CHALET DE JUAN", "bares": "LOS BARES", "falla": "FALLA PORTUGAL-FRAGATA", "cedro": "CEDRO"}
+    "names": {"chalet": "CHALET DE JUAN", "bares": "LOS BARES", "falla": "FALLA PORTUGAL-FRAGATA", "cedro": "EL CEDRO"}
   }
 }

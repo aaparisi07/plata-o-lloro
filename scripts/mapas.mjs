@@ -234,7 +234,7 @@ const ZONES = {};
   ZONES.bares = z;
 }
 
-// FALLA PORTUGAL-FRAGATA (zona 3): el casal con su plaza peatonal, el estanco y el Friend's; abajo la explanada.
+// FALLA PORTUGAL-FRAGATA (zona 3): el casal con su plaza peatonal, el estanco y una placita; abajo la explanada.
 {
   const z = zone('falla', 46, 24, 8);
   const { calle: c } = z;
@@ -248,7 +248,12 @@ const ZONES = {};
   z.building('casal_falla', 2, { door: 4, place: 'falla', sign: 'carpa' });
   z.sign('carpa', 2, 2, 9, 6);
   z.building('estanco', 16, { door: 3, place: 'estanco' });
-  z.building('friends', 29, { door: 2, place: 'friends' });
+  // al lado del estanco, una placita con césped y bancos
+  z.fill(28, 1, 38, c - 2, z.cesped);
+  [[28, 5], [32, 4], [36, 5]].forEach(([x, y]) => z.put('objetos/arbol', x, y, { sw: 1 }));
+  z.put('objetos/palmera', 34, c - 1, { sw: 1 });
+  z.put('objetos/banco', 30, c - 1); z.sign('banco', 30, c - 1, 2, 1);
+  z.put('objetos/banco', 37, c - 1); z.sign('banco', 37, c - 1, 2, 1);
   // la plaza peatonal: dos banquitos y una farola
   z.put('objetos/banco', 1, c + 3); z.sign('banco', 1, c + 3, 2, 1);
   z.put('objetos/banco', 9, c + 3); z.sign('banco', 9, c + 3, 2, 1);
@@ -270,7 +275,7 @@ const ZONES = {};
   ZONES.falla = z;
 }
 
-// CEDRO (zona 4): el Club de la Birra y el parque. Por el este no se sale.
+// EL CEDRO (zona 4): el Club de la Birra, el Friend's (con Sam en la puerta) y el parque. Por el este no se sale.
 {
   const z = zone('cedro', 36, 24, 8);
   const { calle: c } = z;
@@ -281,12 +286,11 @@ const ZONES = {};
   z.fill(4, c + 8, 31, c + 13, z.arena);
   z.building('club_birra', 6, { door: 4, place: 'clubbirra' });
   z.put('objetos/arbol', 2, c - 1, { sw: 1 });
-  z.put('objetos/contenedor_verde', 17, c - 1, { dy: -1 });
-  z.put('objetos/contenedor_azul', 19, c - 1, { dy: -1 });
-  z.put('objetos/palmera', 23, c - 1, { sw: 1 });
-  z.put('objetos/arbol', 27, c - 1, { sw: 1 });
+  z.building('friends', 19, { door: 2, place: 'friends' });
+  z.put('objetos/contenedor_verde', 15, c - 1, { dy: -1 });
+  z.put('objetos/contenedor_azul', 17, c - 1, { dy: -1 });
   z.put('objetos/palmera', 30, c - 1, { sw: 1 });
-  curb(z, [['farola', 3], ['papelera', 15], ['farola', 21], ['arbol', 29], ['farola', 32]]);
+  curb(z, [['farola', 4], ['papelera', 16], ['farola', 18], ['farola', 24], ['arbol', 29], ['farola', 32]]);
   car(z, 'coche_gris', 24); car(z, 'coche_blanco', 30, 'abajo');
   curbSouth(z, [['farola', 6], ['arbol', 12], ['papelera', 18], ['farola', 26], ['arbol', 31]]);
   [[1, 16], [2, 21], [31, 21], [9, 22], [26, 22]].forEach(([x, y]) => z.put('objetos/arbol', x, y, { sw: 1 }));
@@ -296,7 +300,7 @@ const ZONES = {};
   z.put('objetos/papelera', 14, 17);
   for (let y = 0; y < z.H; y++) z.mark(z.W - 1, y, z.W - 1, y); // por el este no se sale
   for (let y = 1; y < z.H; y += 3) z.put('objetos/seto', 33, y, { sw: 0, dx: 8 });
-  z.label('CEDRO', 18 * T, (c + 8) * T + 2, '#ffc9f0a8');
+  z.label('EL CEDRO', 18 * T, (c + 8) * T + 2, '#ffc9f0a8');
   ZONES.cedro = z;
 }
 
