@@ -196,7 +196,9 @@ export function createBattle(rivalId, team, data, opts = {}) {
   // el primer combate de la noche es el más fácil (balance.primerCombate): a Alvarito, más todavía
   const PC = opts.primero ? data.balance.primerCombate : null;
   const facil = PC ? PC[rivalId] || PC.otros : { hp: 1, dmg: 1 };
-  const max = Math.round(foeMaxHp(def, size, data) * facil.hp);
+  // lo duro que es cada uno (balance.rivales), ajustado con npm run sim -- combates
+  const duro = data.balance.rivales?.[rivalId] || { hp: 1, dmg: 1 };
+  const max = Math.round(foeMaxHp(def, size, data) * facil.hp * duro.hp);
   const b = {
     rivalId, def, team,
     out: new Set(), // índices que se han ido a casa en este combate
@@ -205,7 +207,7 @@ export function createBattle(rivalId, team, data, opts = {}) {
     breath: data.balance.breathUses,
     used: {}, flags: {},
     // Cis picado tras el truquet, y el rival aprieta más cuanto más grande es el equipo
-    foeDmgMult: facil.dmg * (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
+    foeDmgMult: facil.dmg * duro.dmg * (opts.foeDmgMult || 1) * (1 + (data.balance.foeDmgPerFriend || 0) * Math.max(0, size - 1)),
     // a tu favor (se pierden al cambiar de amigo)
     shield: false, guard: false, boost: false,
     // moral alta (ganar al truc o al futbolín): el primer ataque que pega hace x moralMultiplier

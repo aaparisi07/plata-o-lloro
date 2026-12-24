@@ -1,6 +1,7 @@
 // Simula miles de combates para comprobar el equilibrio (docs/fase2.md > Criterios de "hecho").
 // Uso: npm run sim            -> resumen de noches completas jugando al azar con el equipo que se va teniendo
 //      npm run sim -- combates -> tabla de cada rival con un jugador normal que no se sabe las eficacias (el primero y con equipo)
+//      npm run sim -- reloj   -> solo cuántas noches se baja a los 9 antes de las 02:00 (rápido)
 //      npm run sim -- duelos  -> tabla 1 contra 1 de cada personaje contra cada rival
 //      npm run sim -- truc    -> 1000 partidas de truc IA contra IA, con las reglas forced activas
 //      npm run sim -- rondas  -> 1000 partidas de Las Rondas con 3 a 10 jugadores al azar, con las manías activas
@@ -113,7 +114,8 @@ function combates() {
   const P = (x) => `${Math.round(x * 100)}%`.padStart(5);
   console.log(`Combates con un jugador normal que no se sabe las eficacias (${N} por casilla)\n`);
   console.log('rival       el primero   el primero al azar   con 3 amigos   con 6 amigos   turnos   golpe máximo');
-  let ok = true, primero = {};
+  let ok = true;
+  const primero = {}, grupo = {};
   rivals.forEach((r) => {
     const a = mide(r, () => otros(r, 1).map((id) => ({ id, hp: MAX })), { primero: true });
     const z = mide(r, () => otros(r, 1).map((id) => ({ id, hp: MAX })), { primero: true }, () => noSwitchAction);
@@ -121,14 +123,23 @@ function combates() {
     const b = mide(r, equipo(3), {}), c = mide(r, equipo(6), {});
     const g = Math.max(a.golpe, b.golpe, c.golpe, z.golpe);
     primero[r] = a.w;
+    grupo[r] = [b.w, c.w];
     if (g > MAX * B.maxGolpe) ok = false;
     console.log(`${r.padEnd(12)}${P(a.w)}           ${P(z.w)}             ${P(b.w)}          ${P(c.w)}         ${b.t.toFixed(1).padStart(4)}     -${g}`);
   });
   const facil = Object.entries(primero).every(([r, w]) => r === 'alvarito' || w <= primero.alvarito);
-  console.log(`\n${primero.alvarito >= 0.8 ? 'OK' : 'FUERA'}: el primero contra Alvarito se gana el ${P(primero.alvarito).trim()} (objetivo, 80% o más)`);
+  // las franjas: Alvarito el primero, ~80 %; los normales, 65-75 %; Cis, Félix y Joseja, 55-60 % (con 2 puntos de ruido).
+  // Con el grupo grande, algo más fácil, pero nunca más del 90 %
+  const DUROS = ['cis', 'felix', 'joseja'], fuera = [];
+  Object.entries(primero).forEach(([r, w]) => {
+    const [min, max] = r === 'alvarito' ? [0.77, 0.84] : DUROS.includes(r) ? [0.53, 0.62] : [0.63, 0.77];
+    if (w < min || w > max) fuera.push(`${r} el primero ${P(w).trim()}`);
+  });
+  Object.entries(grupo).forEach(([r, ws]) => ws.forEach((w) => { if (w > 0.9) fuera.push(`${r} con grupo ${P(w).trim()}`); }));
+  console.log(`\n${fuera.length ? 'FUERA' : 'OK'}: cada uno en su franja${fuera.length ? ` (${fuera.join(', ')})` : ''}`);
   console.log(`${facil ? 'OK' : 'FUERA'}: es el más fácil de todos los primeros`);
   console.log(`${ok ? 'OK' : 'FUERA'}: ningún golpe pasa del ${P(B.maxGolpe).trim()} de tu Paciencia máxima`);
-  return ok && facil && primero.alvarito >= 0.8;
+  return ok && facil && !fuera.length;
 }
 
 // ---------- noche completa ----------
@@ -179,15 +190,17 @@ function itemSmart(b) {
 let itemPolicy = itemRandom;
 let shopBuys = 1, miniPlata = 0;
 
-// Jugador normal: la mitad de las veces elige el ataque que más duele de los que ya ha probado o se imagina, y la otra
-// mitad, al azar; Respira si va justo. Además de los 9, se para a hablar con 3 personas y echa una de futbolín.
-// Jugador bueno: acierta casi siempre y no se entretiene.
+// Jugador normal (aprende): además de los 9, se para a hablar con 3 personas y echa una de futbolín.
+// Jugador bueno (smart): se sabe las eficacias, acierta casi siempre y no se entretiene.
 const smart = (acierto) => (b) => {
   const me = b.team[b.active];
-  if (me.hp <= 30 && b.breath > 0 && Math.random() < acierto) return 3;
-  if (Math.random() > acierto) return randomAction(b);
-  const mv = movesOf(b, data);
-  return [0, 1, 2].sort((i, j) => (mv[j].dmg || 0) * moveEff(b, mv[j]) - (mv[i].dmg || 0) * moveEff(b, mv[i]))[0];
+  if (me.hp <= 35 && b.breath > 0) return 3;
+  const sw = switchTargets(b).filter((i) => b.team[i].hp >= 60);
+  if (me.hp <= 20 && sw.length) return { switch: pick(sw) };
+  if (Math.random() > acierto) return pick([0, 1, 2]);
+  // el más eficaz y, a igualdad, el que más pega
+  const mv = movesOf(b, data), val = (i) => (moveEff(b, mv[i]) ?? 0) * 100 + (mv[i].dmg || 0);
+  return [0, 1, 2].sort((i, j) => val(j) - val(i))[0];
 };
 
 function night(me, policy = randomAction, beforeFight = null, shop = false, extra = 0) {
@@ -231,7 +244,8 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
     if (beforeFight) beforeFight(rival, team);
     const size = team.length;
     const t0 = turnCount.turns;
-    const won = fight(rival, team, shop ? itemPolicy : policy, opts);
+    // aprende: en cada combate empieza de cero
+    const won = fight(rival, team, shop ? itemPolicy : policy === aprende ? aprende() : policy, opts);
     fights.push({ rival, size, won, time, turns: turnCount.turns - t0 });
     time += won ? B.winMinutes : B.loseMinutes;
     if (shop) plata += (won ? P.combate : 0) + (Math.random() < miniPlata ? P.truc : 0);
@@ -245,6 +259,27 @@ function night(me, policy = randomAction, beforeFight = null, shop = false, extr
     }
   }
   return { rec, fights, ids: team.map((m) => m.id), spent, plata, time, todos: rec === missions.length && time <= end };
+}
+
+// el reloj: ¿da tiempo a bajar a los 9 antes de las 02:00?
+function reloj(N) {
+  const pct = ([w, n]) => `${String(Math.round((100 * w) / n)).padStart(3)}%`;
+  let ok = true;
+  const hhmm = (t) => `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t) % 60).padStart(2, '0')}`;
+  console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
+  const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
+  [['al azar', randomAction, 0], ['jugador normal', aprende, normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
+    let all = 0, n = 0, rec = 0, tAll = 0; const fw = [0, 0];
+    for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
+      const r = night(me, pol, null, false, extra);
+      n++; rec += r.rec; if (r.todos) { all++; tAll += r.time; }
+      r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
+    }
+    console.log(`  ${name.padEnd(15)} ${pct([all, n])} de las noches   (gana ${pct(fw)} de los combates, baja a ${(rec / n).toFixed(1)} de media${all ? `, y si baja a los 9 acaba a las ${hhmm(tAll / all)}` : ''})`);
+    if (pol === aprende) ok = all / n >= 0.33 && all / n <= 0.47;
+  });
+  console.log(`  ${ok ? 'OK' : 'FUERA'}: un jugador normal baja a los 9 a tiempo más o menos el 40% de las veces`);
+  return ok;
 }
 
 function nights() {
@@ -266,7 +301,7 @@ function nights() {
   }
   const pct = ([w, n]) => `${String(Math.round((100 * w) / n)).padStart(3)}%`;
   console.log(`Noches completas jugando al azar (${N} por personaje, ${N * ORDER.length} en total)\n`);
-  console.log(`Combates ganados: ${pct([wins, total])}  (objetivo 50-70%)\n`);
+  console.log(`Combates ganados: ${pct([wins, total])}\n`);
   console.log('Por rival:');
   Object.entries(byRival).forEach(([k, v]) => console.log(`  ${k.padEnd(14)} ${pct(v)}  (${v[1]} combates)`));
   console.log(`\nTurnos por combate de media: ${(turnCount.turns / turnCount.fights).toFixed(1)}`);
@@ -276,19 +311,7 @@ function nights() {
   Object.entries(byMe).forEach(([k, [s, n]]) => console.log(`  ${k.padEnd(14)} ${(s / n).toFixed(1)}`));
   console.log(`\nFinales (media ${(recSum / (N * ORDER.length)).toFixed(1)} reclutados):`);
   ENDS.forEach((k) => console.log(`  ${M.final.endings[k].title.padEnd(20)} ${String(Math.round((100 * (ends[k] || 0)) / (N * ORDER.length))).padStart(3)}%`));
-  // el reloj: ¿da tiempo a bajar a los 9 antes de las 02:00?
-  const hhmm = (t) => `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t) % 60).padStart(2, '0')}`;
-  console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
-  const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
-  [['al azar', randomAction, 0], ['jugador normal', aprende(), normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
-    let all = 0, n = 0, rec = 0, tAll = 0; const fw = [0, 0];
-    for (const me of ORDER) for (let k = 0; k < N / 3; k++) {
-      const r = night(me, pol, null, false, extra);
-      n++; rec += r.rec; if (r.todos) { all++; tAll += r.time; }
-      r.fights.forEach((f) => { fw[0] += f.won; fw[1]++; });
-    }
-    console.log(`  ${name.padEnd(15)} ${pct([all, n])} de las noches   (gana ${pct(fw)} de los combates, baja a ${(rec / n).toFixed(1)} de media${all ? `, y si baja a los 9 acaba a las ${hhmm(tAll / all)}` : ''})`);
-  });
+  const relojOk = reloj(N);
   // los de las 23:30 piden tirar del equipo: el mismo combate contra Javi, pero solo con el que sale primero
   const solo = [0, 0];
   for (const me of ORDER) for (let k = 0; k < N / 5; k++) {
@@ -316,8 +339,8 @@ function nights() {
   console.log(`  compras normales, objetos al azar        ${pct(fw)}  (máximo 75%) ${shopOk ? 'OK' : 'PASADO'}   gasta ${sp} de plata por noche`);
   console.log(`  compras normales, objetos bien usados    ${pct(fwSmart)}   gasta ${sp2}`);
   console.log(`  hasta 3 compras + plata de minijuegos    ${pct(fwRich)}   gasta ${sp3}`);
-  const ok = wins / total >= 0.5 && wins / total <= 0.7 && shopOk;
-  console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: ${pct([wins, total])} de combates ganados.`);
+  const ok = relojOk && shopOk;
+  console.log(`\n${ok ? 'OK' : 'FUERA DE RANGO'}: la noche entera (al azar se ganan el ${pct([wins, total]).trim()} de los combates).`);
   return ok;
 }
 
@@ -395,6 +418,7 @@ function rondasSim() {
 
 if (process.argv[2] === 'duelos') duels();
 else if (process.argv[2] === 'combates') { if (!combates()) process.exitCode = 1; }
+else if (process.argv[2] === 'reloj') { if (!reloj(Number(process.env.SIM_N) || 1500)) process.exitCode = 1; }
 else if (process.argv[2] === 'rondas') { if (!rondasSim()) process.exitCode = 1; }
 else if (process.argv[2] === 'truc') { if (!trucSim()) process.exitCode = 1; }
 else if (!nights()) process.exitCode = 1;

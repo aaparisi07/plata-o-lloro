@@ -50,7 +50,7 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - **Eficacia:** muy eficaz (×2), normal (×1) o poco eficaz (×0,5). Cada vez sale una frase que explica por qué.
 - **Especial:** cada uno tiene el suyo, siempre el mismo (`especiales.json`). Sale solo una vez por combate, cuando va por la mitad de su barra o menos, y con su nombre: «¡ALEX usa LEVANTE>VALENCIA!».
 - **Piques a medida:** los ataques cambian según a quién piques. Se dice en la ficha al elegir personaje, junto al especial y la manía.
-- **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien recuperas un 15%. Entre combates no se recupera nada más.
+- **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien el grupo recupera un 32%. Si pierdes, os vais a casa, pasan 15 minutos y volvéis todos frescos. Entre combates no se recupera nada más.
 - **Texto rápido** (pestaña de sonido del móvil, encendido de serie): los mensajes pasan solos a los 0,8 s. Lo que no cabe en la caja sigue en otra página con ▼.
 - **Variación de daño:** entre ×0,85 y ×1,15.
 - **Fallo:** un 10% de los ataques fallan ("...pero ni le ha hecho caso"), salvo los que tienen la marca "no falla".
@@ -71,25 +71,33 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 | stall | El i20 se cala: 20% de hacer 0 de daño |
 
 - **Equilibrio de referencia:** el prototipo lo dejó así y conviene mantenerlo.
-  - Atacando al azar se gana más o menos el 60% de las veces.
+  - Atacando al azar se gana más o menos el 35% de las veces.
   - Eligiendo el ataque muy eficaz se gana casi siempre.
   - Con el ataque equivocado se suele perder.
 
 ### Equilibrio (`npm run sim -- combates`)
-% de victorias de un jugador normal que no se sabe las eficacias. El primero contra Alvarito tiene que ser el más fácil y pasar del 80%.
+% de victorias de un jugador normal que no se sabe las eficacias. Franjas: Alvarito el primero, sobre el 80%; los normales, 65-75%; Cis, Félix y Joseja, 55-60%. Con el grupo grande es algo más fácil, sin pasar del 90%. Lo duro que es cada uno está en `balance.json > rivales`.
 
 | Rival | El primero de la noche | Con 3 amigos | Con 6 amigos | Turnos | Golpe máximo |
 |---|---|---|---|---|---|
-| Alex | 97% | 97% | 100% | 10.1 | -35 |
-| Alvarito | 99% | 92% | 99% | 10.9 | -35 |
-| Ra | 93% | 94% | 99% | 10.3 | -35 |
-| Villa | 95% | 94% | 99% | 9.9 | -35 |
-| Juan | 96% | 97% | 100% | 9.4 | -35 |
-| Cis | 94% | 95% | 99% | 9.9 | -35 |
-| Joseja | 88% | 92% | 98% | 10.8 | -35 |
-| Gregor | 97% | 97% | 99% | 9.4 | -35 |
-| Javi | 97% | 96% | 99% | 9.3 | -35 |
-| Felix | 89% | 92% | 98% | 9.9 | -35 |
+| Alex | 64% | 68% | 90% | 13.4 | -35 |
+| Alvarito | 81% | 70% | 89% | 12.7 | -35 |
+| Ra | 68% | 73% | 90% | 12.2 | -35 |
+| Villa | 69% | 73% | 88% | 11.5 | -35 |
+| Juan | 68% | 68% | 88% | 12.5 | -35 |
+| Cis | 58% | 64% | 87% | 12.3 | -35 |
+| Joseja | 56% | 60% | 79% | 12.5 | -35 |
+| Gregor | 72% | 68% | 86% | 12.0 | -35 |
+| Javi | 74% | 66% | 84% | 11.8 | -35 |
+| Félix | 57% | 60% | 77% | 11.9 | -35 |
+
+La noche entera (`npm run sim -- reloj`): bajar a los 9 antes de las 02:00.
+
+| Jugador | Noches completas | Combates ganados | Baja de media | Si los baja a todos, acaba |
+|---|---|---|---|---|
+| Al azar | 1% | 37% | 5.8 | 01:51 |
+| Normal | 39% | 68% | 8.5 | 01:47 |
+| Se sabe las eficacias | 100% | 96% | 9.0 | 00:46 |
 
 ## Ataques (3 por personaje)
 | Personaje | Ataque 1 | Ataque 2 | Ataque 3 |

@@ -95,5 +95,5 @@ Hay que meter a Ra, Villa, Cis, Gregor, Félix, Javi, Joseja y Alex con sus ataq
 ## Criterios de "hecho"
 - Los 10 rivales se pueden jugar con cualquiera de los 10 personajes, incluido el cambio de Alex.
 - Funcionan el cambio de amigo, el móvil con el chat, el horario y los cuatro finales.
-- `npm run sim` muestra que, jugando al azar, se gana entre el 50% y el 70% de los combates con el equipo que se tiene en ese momento.
+- `npm run sim` muestra que, un jugador normal baja a los 9 antes de las 02:00 más o menos el 40% de las noches (franjas de cada combate, en el GDD > Equilibrio).
 - La versión está desplegada en GitHub Pages.
