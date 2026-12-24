@@ -40,12 +40,14 @@ function nameColor(id) {
 export default class PhoneScene extends Phaser.Scene {
   constructor() { super('Phone'); }
 
-  init({ onClose, onUse, vote }) {
+  init({ onClose, onUse, vote, tab }) {
     this.onClose = onClose;
     this.onUse = onUse;
     this.bagSel = 0;
     this.albumSel = 0;
     this.bagMsg = null;
+    this.seguro = false; // esperar, ya tarde y con gente por bajar, se pregunta dos veces
+    this.pideTab = tab;
     this.vote = vote ? { phase: 'poll', sel: 0, onPick: vote.onPick, queue: [] } : null;
     this.tab = 0;
     this.scroll = 0;
@@ -82,6 +84,7 @@ export default class PhoneScene extends Phaser.Scene {
     this.tabIds = state.mode === 'noche' ? ['chat', 'team', 'hour', 'bag', 'album', 'sound', 'como'] : ['chat', 'team', 'falla', 'sound', 'como'];
     this.soundRow = 0;
     this.soundEdit = false;
+    this.tab = Math.max(0, this.tabIds.indexOf(this.pideTab));
     this.tabs = this.tabIds.map((id) => label[id]);
     this.tabTexts = this.tabs.map((t) => addText(this, 0, 27, t, WA.grey).setOrigin(0.5, 0).setVisible(false));
     // cada pestaña ocupa lo que su texto más un hueco igual para todas
@@ -118,7 +121,7 @@ export default class PhoneScene extends Phaser.Scene {
     const ui = this.ui;
     const priv = this.privateId;
     this.titleText.setText(priv ? charName(priv) : data.chat.group);
-    this.subText.setText(priv ? '' : fmt(ui.members, { n: 1 + state.rec.length, total: 1 + missionList().length }));
+    this.subText.setText(priv ? '' : fmt(ui.members, { n: state.rec.length, total: missionList().length }));
     this.tabTexts.forEach((t, i) => t.setVisible(!priv).setColor(i === this.tab ? WA.greenTxt : WA.grey));
     this.drawSpeaker(!priv && !this.vote);
     this.comoT.setVisible(!priv && !this.vote).setColor(this.tabIds[this.tab] === 'como' ? WA.greenTxt : WA.ink);
@@ -130,6 +133,7 @@ export default class PhoneScene extends Phaser.Scene {
       this.subText.setText('');
     }
     if (this.vote) { this.renderVote(); return; }
+    if (priv === state.me) { this.renderFicha(); this.help.setText(ui.helpFicha); return; }
     if (priv) { this.renderBubbles(this.privateMessages(priv)); this.help.setText(ui.helpPrivate); return; }
     const id = this.tabIds[this.tab];
     if (id === 'chat') { state.unread = 0; this.renderBubbles(state.chat, this.nuevos); this.help.setText(ui.helpChat); }
@@ -140,6 +144,22 @@ export default class PhoneScene extends Phaser.Scene {
     if (id === 'album') this.renderAlbum();
     if (id === 'sound') this.renderSound();
     if (id === 'como') this.renderComo();
+  }
+
+  // tu ficha: el especial, los piques y la manía (lo mismo que al elegirte)
+  renderFicha() {
+    const T = data.texts.select, id = state.me;
+    this.inicios = null;
+    this.maxScroll = 0;
+    this.content.y = 0;
+    const s = this.add.sprite(W / 2, TOP + 56, `${id}_mapa`, standFrame('down')).setOrigin(0.5, 1).setScale(1.5);
+    this.content.add(s);
+    let y = TOP + 66;
+    [data.characters.characters[id].specialDesc, T.piques, T.mania + (data.especiales.personajes[id]?.mania || '')].forEach((txt) => {
+      const t = addText(this, PX + 10, y, txt, WA.ink).setWordWrapWidth(PW - 20, true).setLineSpacing(2);
+      this.content.add(t);
+      y += t.height + 8;
+    });
   }
 
   // CÓMO SE JUEGA: A vuelve a abrir las páginas
@@ -445,8 +465,13 @@ export default class PhoneScene extends Phaser.Scene {
   // esperar un rato sin dar vueltas (el reloj, si no, solo corre al andar, en los combates y en los minijuegos)
   canWait() { return !state.final && state.time < parseClock(data.missions.main.end); }
 
+  faltan() { return missionList().filter((id) => !state.done[id]).length; }
+
   wait() {
     if (!this.canWait()) { sfx.bump(); return; }
+    // a última hora y con gente por bajar, se pregunta antes
+    if (!this.seguro && state.time >= parseClock(data.balance.esperarConfirma) && this.faltan()) { this.seguro = true; sfx.page(); this.render(); return; }
+    this.seguro = false;
     addMinutes(Math.min(data.balance.esperarMinutos, parseClock(data.missions.main.end) - state.time));
     sfx.page();
     this.waited = true;
@@ -484,8 +509,13 @@ export default class PhoneScene extends Phaser.Scene {
     });
     if (this.canWait()) {
       y += 4;
-      const b = this.add.graphics().fillStyle(WA.green).fillRoundedRect(PX + 30, y, PW - 60, 20, 4);
-      this.content.add([b, addText(this, cx, y + 6, fmt(ui.wait, { m: data.balance.esperarMinutos }), WA.ink).setOrigin(0.5, 0)]);
+      if (this.seguro) {
+        const t = addText(this, cx, y, fmt(ui.waitSure, { n: this.faltan() }), WA.red).setOrigin(0.5, 0).setWordWrapWidth(PW - 20, true).setAlign('center');
+        this.content.add(t);
+        y += t.height + 6;
+      }
+      const b = this.add.graphics().fillStyle(this.seguro ? 0xb23a3a : WA.green).fillRoundedRect(PX + 30, y, PW - 60, 20, 4);
+      this.content.add([b, addText(this, cx, y + 6, fmt(this.seguro ? ui.waitYes : ui.wait, { m: data.balance.esperarMinutos }), WA.ink).setOrigin(0.5, 0)]);
     }
     this.contentH = 0;
     this.scroll = 0;
@@ -520,7 +550,8 @@ export default class PhoneScene extends Phaser.Scene {
   }
 
   // MOCHILA: lo que has comprado en el estanco; abajo, qué hace. A usa los de mapa.
-  bagIds() { return data.estanco.items.map((i) => i.id).filter((id) => state.bag[id] > 0); }
+  // la quiniela sale también, pendiente hasta el final de la noche
+  bagIds() { return data.estanco.items.map((i) => i.id).filter((id) => state.bag[id] > 0 || (id === 'quiniela' && state.quiniela && !state.quinielaDone)); }
 
   renderBag() {
     const M = data.modos.mochila;
@@ -535,7 +566,7 @@ export default class PhoneScene extends Phaser.Scene {
     this.bagSel = Phaser.Math.Clamp(this.bagSel, 0, ids.length - 1);
     // el hueco de abajo, para la descripción más larga de lo que llevas (o el aviso)
     const probe = addText(this, 0, 0, '').setWordWrapWidth(PW - 16, true);
-    const need = Math.max(...ids.map((id) => probe.getWrappedText(itemDef(data, id).info).length), probe.getWrappedText(M.soloCombate).length);
+    const need = Math.max(...ids.map((id) => probe.getWrappedText(itemDef(data, id).info).length), probe.getWrappedText(M.soloCombate).length, probe.getWrappedText(M.quinielaEspera).length);
     probe.destroy();
     const rowH = 12, infoH = need * 10 + 6;
     const vis = Math.max(3, Math.floor((BOTTOM - TOP - infoH - 6) / rowH));
@@ -544,8 +575,8 @@ export default class PhoneScene extends Phaser.Scene {
       const i = first + k, y = TOP + 4 + k * rowH, on = i === this.bagSel;
       const def = itemDef(data, id);
       if (on) { const g = this.add.graphics().fillStyle(WA.line).fillRect(PX + 2, y - 1, PW - 4, rowH); this.content.add(g); }
-      this.content.add(fitText(addText(this, PX + 4, y + 1, def.name, on ? WA.greenTxt : usableOnMap(def) ? WA.ink : WA.grey), PW - 28));
-      this.content.add(addText(this, PX + PW - 4, y + 1, `x${state.bag[id]}`, WA.grey).setOrigin(1, 0));
+      this.content.add(fitText(addText(this, PX + 4, y + 1, id === 'quiniela' ? fmt(M.quinielaFila, { x: state.quiniela }) : def.name, on ? WA.greenTxt : usableOnMap(def) ? WA.ink : WA.grey), PW - (id === 'quiniela' ? 78 : 28)));
+      this.content.add(addText(this, PX + PW - 4, y + 1, id === 'quiniela' ? M.pendiente : `x${state.bag[id]}`, WA.grey).setOrigin(1, 0));
     });
     const def = itemDef(data, ids[this.bagSel]);
     const iy = BOTTOM - infoH;
@@ -621,7 +652,7 @@ export default class PhoneScene extends Phaser.Scene {
     const id = ids[this.bagSel];
     if (!usableOnMap(itemDef(data, id)) || !this.onUse) {
       sfx.bump();
-      this.bagMsg = data.modos.mochila.soloCombate;
+      this.bagMsg = id === 'quiniela' ? data.modos.mochila.quinielaEspera : data.modos.mochila.soloCombate;
       this.render();
       return;
     }
@@ -672,6 +703,7 @@ export default class PhoneScene extends Phaser.Scene {
       this.tab = (this.tab + (input.dir === 'right' ? 1 : n - 1)) % n;
       this.scroll = 0;
       this.stickBottom = undefined;
+      this.seguro = false;
       if (this.tabIds[this.tab] !== 'chat') this.nuevos = 0; // ya los has visto
       sfx.cursor();
       this.render();
@@ -690,7 +722,7 @@ export default class PhoneScene extends Phaser.Scene {
       }
       if (input.a) {
         const r = this.teamRows()[this.selectable[this.row]];
-        if (r && data.chat.privates[r.id] && r.id !== state.me) {
+        if (r && (data.chat.privates[r.id] || r.id === state.me)) {
           this.privateId = r.id;
           this.scroll = 0;
           sfx.confirm();

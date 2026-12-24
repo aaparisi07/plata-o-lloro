@@ -14,7 +14,7 @@
       "info": "Cura 35%. A veces: '¡Suelta el vaper!' y pierdes el turno.",
       "say": "Sabor fresa ácida. No lo saques en el bus." },
     { "id": "mechero", "name": "Mechero", "price": 5, "use": "mapa",
-      "info": "Alguien cercano te pide fuego y te da algo a cambio: plata, una pista de Joseja o un consejo.",
+      "info": "Alguien cercano te pide fuego y te da algo a cambio: plata, una pista de Joseja o un consejo. Úsalo al lado de alguien, o habla con gente de la calle.",
       "say": "Siempre hay alguien que pregunta '¿tienes fuego?'." },
     { "id": "monster", "name": "Monster de sardina ahumada", "price": 8, "use": "combate",
       "info": "Gregor o Alvarito: cura 80%. Otro: lo escupe y no cura.",

@@ -3,7 +3,7 @@
   "ui": {
     "tabs": ["CHAT", "EQUIPO", "HORA"],
     "empty": "Nadie ha escrito todavía. Raro.",
-    "members": "{n}/{total}",
+    "members": "BAJADOS {n}/{total}",
     "inGroup": "BAJADOS",
     "pending": "SIN BAJAR",
     "you": "TÚ",
@@ -16,6 +16,9 @@
     "help": "◀▶ pestaña  ▲▼ mover  B salir",
     "helpHour": "◀▶ pestaña A esperar B salir",
     "wait": "Esperar {m} min",
+    "waitSure": "{n|Te queda|Te quedan} {n} por bajar. ¿Seguro?",
+    "waitYes": "Sí, esperar {m} min",
+    "helpFicha": "B volver",
     "helpTeam": "◀▶ pestaña A abrir B salir",
     "helpPrivate": "▲▼ mover   B volver",
     "helpChat": "◀▶ pestaña  A al final  B salir",

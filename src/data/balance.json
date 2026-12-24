@@ -39,6 +39,7 @@
   "_reloj": "Andar no gasta reloj. hablarMinutos: la primera charla de la noche con cada uno. winMinutes/loseMinutes: cada combate. Ajustado con npm run sim para que un jugador normal baje a los 9 antes de las 02:00, pero justo.",
   "hablarMinutos": 5,
   "esperarMinutos": 15,
+  "esperarConfirma": "01:30",
   "winMinutes": 20,
   "loseMinutes": 15,
   "loseRestore": 50,

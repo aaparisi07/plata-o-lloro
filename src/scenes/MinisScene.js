@@ -14,7 +14,7 @@ export const LAUNCHERS = {};
 export function recordText(g) {
   const T = data.modos.minis;
   const r = save.records[g.id];
-  if (r == null || (typeof r === 'object' && r.time == null)) return T.sinRecord;
+  if (!r || (typeof r === 'object' && r.time == null)) return T.sinRecord;
   if (g.record === 'carrera') return fmt(g.unit, { t: marca(r.time, true), p: r.pos });
   if (g.record === 'min') return fmt(g.unit, { t: marca(r) });
   // Pasapalabra: aciertos, y los segundos que sobraron en los decimales (desempate)

@@ -5,7 +5,7 @@
   "title": {"name": "PLATA O LLORO", "subtitle": "El juego. Viernes en Marxalenes.", "press": "PULSA A"},
   "select": {"header": "¿CON QUIÉN JUEGAS?", "special": "ESPECIAL: ", "piques": "PIQUES: sus ataques cambian según a quién pique.", "mania": "MANÍA: "},
   "mapa": {"avisoFilas": 4, "nada": "…", "frontera": "Sigue para ir a: {zona}"},
-  "hud": {"day": "VIERNES", "group": "GRUPO", "day2": "SÁBADO", "phone": "B MÓVIL", "unread": "B {n} nuevos", "unread1": "B 1 nuevo", "_unread": "mensajes sin leer: el sobre se dibuja entre la B y el número"},
+  "hud": {"day": "VIERNES", "group": "BAJADOS", "day2": "SÁBADO", "phone": "B MÓVIL", "unread": "B {n} nuevos", "unread1": "B 1 nuevo", "_unread": "mensajes sin leer: el sobre se dibuja entre la B y el número"},
   "minis": {
     "_info": "Truc con Erika en el Chino Carpa y futbolín con Borja en la falla (docs/fase3.md, secciones 4 y 5; premios en docs/minijuegos.md, sección 3). Minutos y premios en balance.json > minis.",
     "offer": {"truc": "¿Echamos un truc?", "futbolin": "¿Una de futbolín?", "both": "¿Truc o futbolín?"},

@@ -32,7 +32,8 @@ export const save = {
     let better;
     if (kind === 'count') { r[game] = (old || 0) + (value ? 1 : 0); better = !!value; }
     else {
-      better = old == null || (kind === 'max' ? value > old : value < old);
+      // un 0 no es récord de nada
+      better = kind === 'max' ? value > (old || 0) : old == null || value < old;
       if (better) r[game] = value;
     }
     write();

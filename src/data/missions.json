@@ -145,7 +145,7 @@
         "lloro": {"title": "LLORO", "text": "{winner} gana Las Rondas en el {bar}. Y no te lo va a dejar olvidar."},
         "solo": {"title": "TE VAS A CASA SOLO", "text": "Nadie ha bajado. Peli, sofá y el grupo en silencio."}
       },
-      "endCount": "Habéis bajado {n} de {total}.",
+      "endCount": "BAJADOS {n}/{total}",
       "endChat": "En el grupo:"
     }
   }

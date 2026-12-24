@@ -282,7 +282,7 @@ export default class WorldScene extends Phaser.Scene {
     this.hudPlata.setText(noche ? String(state.plata) : '').setPosition(px + 10, py);
     this.hudClock.setText(`${state.time >= 24 * 60 ? this.hudText.day2 : this.hudText.day} ${clock()}`)
       .setColor(state.time >= parseClock(data.missions.main.lateFrom) ? '#ff5a5a' : COLORS.acc);
-    this.hudGroup.setText(`${this.hudText.group} ${1 + state.rec.length}/${1 + missionList().length}`);
+    this.hudGroup.setText(`${this.hudText.group} ${state.rec.length}/${missionList().length}`);
     if (state.final) {
       // camino del bar elegido: con flecha si está en otra zona
       const Z = data.npcs.zones.order;
@@ -344,12 +344,13 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- móvil ----------
 
-  openPhone() {
+  openPhone(tab) {
     this.busy = true;
     this.stopAnims();
     this.dropToast();
     clearToasts();
     this.scene.launch('Phone', {
+      tab,
       onClose: () => { this.busy = false; guardarNoche(); this.refreshHud(); if (state.mode === 'noche') this.timePassed(); },
       // MOCHILA: los objetos de mapa se usan desde el móvil
       onUse: (id) => { this.busy = false; this.refreshHud(); this.useBagItem(id); },
@@ -490,7 +491,7 @@ export default class WorldScene extends Phaser.Scene {
   startFinal(over) {
     const M = data.missions.main, F = M.final;
     const pages = over ? M.nightOver : F.ready;
-    if (!state.rec.length) { this.dialog([...pages, ...F.solo], () => this.endNight('solo')); return; }
+    if (!state.rec.length) { this.dialog([...pages, ...F.solo, ...this.quinielaPages()], () => this.endNight('solo')); return; }
     this.dialog(pages, () => {
       this.busy = true;
       this.stopAnims();
@@ -619,6 +620,7 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   endNight(ending, winner = null) {
+    this.quinielaPages(); // por si no se ha llegado a decir
     state.ending = ending;
     borrarNoche();
     state.winner = winner;
@@ -993,7 +995,7 @@ export default class WorldScene extends Phaser.Scene {
       else if (state.mode !== 'noche' && this.fallaInteract(npc)) return;
       else if (npc.shop) this.shop(npc);
       else if (npc.minis) this.minis(npc);
-      else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines);
+      else this.dialog(state.mode === 'noche' && npc.noche ? npc.noche : npc.lines, () => this.pideFuego(npc));
       return;
     }
     if (prop) { this.propInteract(prop); return; }

@@ -84,10 +84,18 @@ export const ShopWorld = {
     this.dialog([['', M.tabacoAlvarito]]);
   },
 
+  // hablando con alguien de la calle con un mechero encima, te pide fuego él solo
+  pideFuego(npc) {
+    if (state.mode !== 'noche' || !(state.bag.mechero > 0) || state.final || npc.kind === 'rival') return;
+    const quien = npc.lines?.[0]?.[0] || npc.nombre;
+    this.dialog([[quien, data.estanco.mechero.pide]], (ci) => { if (ci === 0) this.mechero(npc, true); }, data.modos.mochila.mecheroDar, { cancelar: 1 });
+  },
+
   // el mechero: alguien cerca pide fuego y te da algo a cambio
-  mechero() {
+  mechero(de = null, pedido = false) {
     const M = data.modos.mochila, E = data.balance.estanco;
-    const npc = this.npcs.find((n) => !n.shop && n.sprite.visible && near(n, state, E.mecheroCerca));
+    const npc = de || this.npcs.filter((n) => n.sprite.visible && near(n, state, E.mecheroCerca))
+      .sort((a, b) => Math.hypot(a.x - state.x, a.y - state.y) - Math.hypot(b.x - state.x, b.y - state.y))[0];
     const askerId = npc ? npc.id : state.rec[state.rec.length - 1];
     if (!askerId) { this.dialog([['', M.mecheroNadie]]); return; }
     const asker = npc && npc.lines?.[0]?.[0] ? npc.lines[0][0] : charName(askerId).toUpperCase();
@@ -112,7 +120,7 @@ export const ShopWorld = {
     }
     guardarNoche();
     sfx.confirm();
-    this.dialog([[asker, data.estanco.mechero.pide], [asker, text]], () => this.refreshHud());
+    this.dialog([...(pedido ? [] : [[asker, data.estanco.mechero.pide]]), [asker, text]], () => this.refreshHud());
   },
 
   // rasca y gana: tarjeta con 3 casillas que se van rascando
@@ -190,7 +198,7 @@ export const ShopWorld = {
       if (completed) { sfx.fanfare(); pages.push(['', A.completo], ['', data.minijuegos.marzSecreto.desbloqueo]); }
       const nuevos = got.filter((c) => c.nuevo).length;
       pages.unshift(['', got.map((c) => `${cromoName(c.id)}${c.nuevo ? '' : ` (${A.repe})`}`).join(', ') + (nuevos ? '.' : `. ${A.todoRepes}`)]);
-      this.dialog(pages, () => objs.forEach((o) => o.destroy()));
+      this.dialog(pages, () => { objs.forEach((o) => o.destroy()); this.openPhone('bag'); }); // de vuelta a la MOCHILA
     });
   },
 
