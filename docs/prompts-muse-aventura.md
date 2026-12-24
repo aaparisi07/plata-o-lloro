@@ -15,6 +15,24 @@ Vamos a pasar la Aventura a un tester (una IA que juega en el navegador) en 5 tr
 En cada una: equipo de 6 con el nivel y los ataques que tendría un jugador normal en ese punto (sácalos de tu sim), la inicial Brasilla en el 2 y el 4, Anguileta en el 3 y Xufeta en el 5, objetos y dinero normales, la Bitxodex con lo que habría visto, y los flags de historia de ese punto. Que sea un estado al que se llega jugando de verdad: compruébalo cargando cada tramo y jugando 5 minutos con una prueba automática. Apúntalo en docs/aventura-repaso-general.md.
 ```
 
+## Las partidas de cada tramo (hecho)
+`/historia/?tramo=N` va directo a la Aventura y carga la partida del tramo. Si ya hay una partida guardada, pregunta en pantalla antes de cambiarla («Sí, cambiar» / «No, la mía»; la de antes queda como copia, la que se recupera si la nueva se rompe). Después es una partida guardada normal: la dirección pierde el `?tramo` y recargar la página entra por CONTINUAR, sin volver a cargar el tramo.
+
+| Tramo | Dónde empieza | Medallas | Equipo (nivel) | Plata |
+|---|---|---|---|---|
+| 1 | partida nueva (intro y elegir inicial) | 0 | — | — |
+| 2 | Paterna, al salir del gimnasio de Félix | 2 | Fogueret 20, Mosquitigre 17, Rateta 18, Ratpenat 16, Petardet 15, Ninotet 14 | 5790 |
+| 3 | Mislata, al salir del gimnasio de Ra | 4 | Anguilot 26, Ratassa 26, Mosquitigre 25, Taronger 24, Llauneta 23, Ratpenat 22 | 13390 |
+| 4 | el puerto, de vuelta de Baleares (Breslavia hecho) | 6 | Cremàdrac 37, Panerolassa 35, Còdol 33, Granota 32, Pilotàs 31, Gatàs 30 | 28350 |
+| 5 | casa, campeón, después de los créditos | 8 | Orxatot 50, Panerolassa 45, Ratassa 44, Pilotàs 43, Llaunàs 42, Ratpenat Reial 41 | 32717 |
+
+De dónde sale cada cosa (`node scripts/tramos_aventura.mjs` las vuelve a hacer, en `public/aventura/tramos/`):
+- La historia (flags, entrenadores ganados, sitios, objetos clave, mochila, plata, Bitxodex, mapa y casilla) es la de las partidas que guardaron los recorridos jugados (`scripts/pruebas/partidas/`: acto1, tras_ra, tras_gregor + lo que cambian Breslavia y Baleares jugados, campeon).
+- El equipo es el de un jugador normal de la simulación (`npm run sim:aventura -- fase=9 fotos=...`): la partida típica (la de nivel medio más cerca de la mediana) en ese punto, con la inicial pedida. Ese jugador lleva 3 bichos, así que se completa hasta 6 con bichos corrientes de las zonas ya visitadas, de tipos que el equipo no tiene y un poco por debajo. Los ataques son los que tocan a su nivel.
+- La mochila es la de la partida del recorrido, con lo que lleve de más el jugador normal de la simulación.
+
+Prueba: `node scripts/pruebas/tramos.cjs` (iPhone 13). Carga cada tramo (en el 3, 4 y 5 con otra partida ya guardada, para ver la pregunta), comprueba medallas, sitio, equipo de 6 con ataques e inicial, abre el móvil (equipo y mochila), va andando a una ruta de al lado, gana un combate en la hierba, guarda, recarga y juega hasta 5 minutos.
+
 ## Antes de cada tramo, en Muse
 - Mismo navegador y perfil para todo el tramo: la partida se guarda en el navegador.
 - Al acabar cada tramo, guarda el .md con su número: `QA_AVENTURA_TRAMO_N.md`.

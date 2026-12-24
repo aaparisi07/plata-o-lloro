@@ -31,6 +31,12 @@ Pruebas sueltas nuevas:
 - `objetos_alcanzables.cjs`: se llega a los 46 objetos del suelo.
 - `revancha_felix.cjs` y `legendario_derrota.cjs`.
 
+## Partidas por tramos para el tester (`?tramo=N`)
+
+`/historia/?tramo=1..5` carga una partida preparada (pregunta antes si ya hay una guardada) y la deja guardada como una normal. Sirve para que el tester de `docs/prompts-muse-aventura.md` empiece cada tramo sin jugar los anteriores. Allí está la tabla con el sitio, las medallas y el equipo de cada tramo.
+- Se hacen con `node scripts/tramos_aventura.mjs`. La historia sale de las partidas de estos recorridos: `recorrido_acto2.cjs` guarda también `tras_ra.json` y `recorrido_acto3.cjs` guarda `tras_gregor.json`, y Breslavia y Baleares se suman con `VOLCADO=...`, que vuelca la partida al empezar y al acabar un recorrido. El equipo no es el subido a mano, sino el de un jugador normal de `sim_aventura.mjs` (`fotos=`), completado hasta 6.
+- Prueba: `tramos.cjs`. En el iPhone 13, por tramo: cargar, confirmar, andar hasta una ruta, un combate, el móvil (equipo y mochila), guardar y recargar, y 5 minutos jugando. Pasa en los 5.
+
 ## Lo que había mal (y está arreglado)
 
 1. **Fredy 2, 3, 4 y 5 se podían rodear.**
