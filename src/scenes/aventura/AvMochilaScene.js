@@ -66,12 +66,13 @@ export default class AvMochilaScene extends Phaser.Scene {
     const yb = this.oy + this.ch * this.cs + 22;
     // los dos botones de abajo: GIRAR y la bolsa de vacío (se tocan, o ABAJO desde la última fila e izquierda/derecha)
     const xg = W / 2 - 78, xb = W / 2 + 46;
-    this.girarBtn = this.add.rectangle(xg, yb + 12, 92, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a).setInteractive({ useHandCursor: true });
+    // (la entrada de Phaser va apagada: los toques se miran en update() con input.tocado)
+    this.girarBtn = this.add.rectangle(xg, yb + 12, 92, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a);
     kt(this, xg, yb + 6, M.girar, KC.ink).setOrigin(0.5, 0);
-    this.girarBtn.on('pointerdown', () => { if (!this.pausa.isOpen && !this.fin) this.girar(); });
-    this.bolsaBtn = this.add.rectangle(xb, yb + 12, 156, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a).setInteractive({ useHandCursor: true });
+    this.bolsaBtn = this.add.rectangle(xb, yb + 12, 156, 24, 0xe8eef8).setStrokeStyle(2, 0x3a4a6a);
     this.bolsaTxt = kt(this, xb, yb + 6, '', KC.ink).setOrigin(0.5, 0);
-    this.bolsaBtn.on('pointerdown', () => { if (!this.pausa.isOpen) this.usarBolsa(); });
+    this.rectGirar = [xg - 46, yb, 92, 24];
+    this.rectBolsa = [xb - 78, yb, 156, 24];
     this.ayuda = addText(this, W / 2, yb + 34, `${M.ayuda}\n${M.ayudaBotones}`, '#cfe8ff').setOrigin(0.5, 0).setWordWrapWidth(W - 20, true).setAlign('center');
     this.pausa = new AvPausa(this, { opciones: [[U.pausa.rendirse, () => this.acabar(false), U.pausa.seguroMochila]], alCambiar: (on) => { this.pausada = on; } });
     this.time.addEvent({ delay: 1000, loop: true, callback: () => { if (this.fin || this.pausada) return; this.tiempo--; if (this.tiempo <= 0) this.acabar(false); this.pinta(); } });
@@ -191,6 +192,9 @@ export default class AvMochilaScene extends Phaser.Scene {
     if (this.fin) return;
     if (this.pausa.update()) return;
     if (input.b) { input.consume(); this.pausa.open(); return; }
+    // tocar GIRAR o la bolsa (y no meter la pieza, que tocar la pantalla también es A)
+    if (input.tocado(...this.rectGirar)) { input.consume(); this.girar(); return; }
+    if (input.tocado(...this.rectBolsa)) { input.consume(); this.usarBolsa(); return; }
     if (input.a) { input.consume(); this.meter(); return; }
     const d = input.dir;
     if (d) {

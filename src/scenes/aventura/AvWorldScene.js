@@ -117,8 +117,8 @@ export default class AvWorldScene extends Phaser.Scene {
     this.revisarGrupo(true);
     // botón de la Valenbisi (cuando la tienes y estás fuera)
     if (flag('valenbisi') && def.exterior) {
-      this.bici = this.add.image(W - 36, 16, 'objetos/items/valenbisi').setScrollFactor(0).setDepth(9902).setScale(0.6).setInteractive({ useHandCursor: true });
-      this.bici.on('pointerdown', () => { if (this.busy || this.walk) return; av.flags.valenbisiOn = !flag('valenbisiOn'); sfx.confirm(); this.ponerBici(); });
+      // (se toca: la entrada de Phaser va apagada, así que se mira en update() con input.tocado)
+      this.bici = this.add.image(W - 36, 16, 'objetos/items/valenbisi').setScrollFactor(0).setDepth(9902).setScale(0.6);
       this.ponerBici();
     }
     const brillan = [...av.equipo, ...av.trastero].filter((m) => m.brillante).map((m) => m.id);
@@ -1288,6 +1288,8 @@ export default class AvWorldScene extends Phaser.Scene {
       return;
     }
     if (this.menuPend) { this.abrirMenuB(); return; }
+    // tocar la Valenbisi la saca o la guarda (y no cuenta como A)
+    if (this.bici && input.tocado(W - 52, 0, 32, 32)) { input.consume(); av.flags.valenbisiOn = !flag('valenbisiOn'); sfx.confirm(); this.ponerBici(); return; }
     if (input.a) { input.consume(); this.interact(); return; }
     if (input.b) input.consume();
     const dir = input.heldDir() || input.dir;

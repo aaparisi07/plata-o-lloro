@@ -197,6 +197,7 @@ export const acto2 = {
         this.quitarRetrato();
         for (;;) {
           const r = await new Promise((res) => { this.scene.launch('AvPenaltis', { onClose: res }); this.scene.bringToTop('AvPenaltis'); });
+          if (r.salir) { this.retrato('lider_ra'); await this.talk(U.ra.luego); return true; } // lo has dejado: la tanda, otra vez cuando le hables
           if (r.goles >= 2) break;
           this.retrato('lider_ra');
           await say(this, U.ra.repite);

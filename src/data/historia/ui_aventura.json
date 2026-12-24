@@ -2656,6 +2656,15 @@
         }
       ]
     ],
+    "luego": [
+      [
+        "RA",
+        "¿Te rajas? Vale. Cuando quieras, vuelves y tiras.",
+        {
+          "cara": "chulo"
+        }
+      ]
+    ],
     "superado": [
       [
         "RA",
@@ -2676,7 +2685,12 @@
       "marcador": "Goles: {g}",
       "izq": "IZQ.",
       "centro": "CENTRO",
-      "der": "DER."
+      "der": "DER.",
+      "dejar": "Dejarlo para luego",
+      "seguroDejar": "¿Seguro? Ra te espera aquí para repetir la tanda.",
+      "finGana": "¡DOS GOLES!",
+      "finPierde": "TANDA FALLADA",
+      "finGoles": "Goles: {g} de 3"
     }
   },
   "fredy4": {

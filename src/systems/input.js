@@ -2,6 +2,7 @@
 // Teclado: flechas/WASD, Enter/Espacio/Z = A, Esc/X/Retroceso = B.
 // Las pulsaciones (a, b, dir) duran un fotograma: main.js llama a endFrame() tras cada paso del juego.
 import { initAudio } from './sfx.js';
+import { W, H } from './dialog.js';
 
 const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -16,6 +17,9 @@ let holdA = false; // A mantenido (llenar las garrafas, acelerar en el kart)
 let holdB = false; // B mantenido (frenar en el karting del modo HISTORIA)
 let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un botón ni del teclado)
 let sinA = 0; // hasta cuándo no cuenta la A (como en la rama de la Noche: las pantallas finales la ignoran un segundo)
+// dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho). Como en la rama de la Noche: el
+// juego no usa la entrada de Phaser (main.js la apaga), así que los botones en pantalla miran esto con tocado().
+let tapAt = null;
 
 export const input = {
   held,
@@ -29,11 +33,15 @@ export const input = {
   get holdA() { return holdA; },
   get holdB() { return holdB; },
   get aTap() { return tapA && performance.now() >= sinA; },
+  // el toque de este fotograma, { x, y }, o null
+  get tap() { return tapAt; },
+  // ¿se ha tocado dentro de este rectángulo?
+  tocado(x, y, w, h) { return !!tapAt && tapAt.x >= x && tapAt.x <= x + w && tapAt.y >= y && tapAt.y <= y + h; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
-  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; },
+  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; },
   // gasta la pulsación de este fotograma para que no la reciba otra escena
-  consume() { pressA = false; pressB = false; pressDir = null; tapA = false; },
+  consume() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; },
 };
 
 export function setupInput(gameEl) {
@@ -115,7 +123,11 @@ export function setupInput(gameEl) {
   // (solo el dedo que tocó la pantalla suelta la A: levantar el dedo de la cruceta no la suelta)
   const screenIds = new Set();
   const aBtn = document.querySelector('.ab [data-k=a]');
-  gameEl.addEventListener('pointerdown', (e) => { screenIds.add(e.pointerId); pressA = true; holdA = true; tapA = true; initAudio(); });
+  const punto = (e) => {
+    const r = (gameEl.querySelector('canvas') || gameEl).getBoundingClientRect();
+    return { x: ((e.clientX - r.left) * W) / (r.width || 1), y: ((e.clientY - r.top) * H) / (r.height || 1) };
+  };
+  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); pressA = true; holdA = true; tapA = true; initAudio(); });
   const screenUp = (e) => {
     if (!screenIds.delete(e.pointerId)) return;
     if (!aBtn?.classList.contains('on')) holdA = false;

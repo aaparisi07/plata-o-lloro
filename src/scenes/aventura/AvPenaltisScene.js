@@ -6,10 +6,12 @@ import { standFrame } from '../BootScene.js';
 import { avSfx } from '../../systems/avaudio.js';
 import { U, tx } from './avui.js';
 import { kbox, kt, KC } from './kit.js';
+import { AvPausa, finalAv } from './avPausa.js';
 
 // Tanda de penaltis del gimnasio de Ra (docs/aventura-gimnasios.md §4): 3 tiros eligiendo izquierda / centro /
 // derecha con la cruceta (o tocando los botones); el portero se tira según un patrón con un poco de azar.
-// Hacen falta 2 goles. Devuelve { goles } por onClose.
+// Hacen falta 2 goles. B es la pausa (seguir o dejarlo para luego: Ra te espera para repetir). Al acabar, la pantalla
+// del final, que ignora la A el primer segundo. Devuelve { goles } por onClose ({ goles, salir: true } si lo dejas).
 const DIRS = ['izq', 'centro', 'der'];
 const PATRON = ['der', 'izq', 'centro']; // lo que hace el portero si no improvisa
 const AZAR = 0.35; // a veces se tira a otro lado
@@ -43,11 +45,12 @@ export default class AvPenaltisScene extends Phaser.Scene {
     // botones táctiles (además de la cruceta)
     this.botones = DIRS.map((d, i) => {
       const x = 52 + i * ((W - 104) / 2), y = H - 22;
-      const b = this.add.rectangle(x, y, 82, 30, 0xfff6e0).setStrokeStyle(2, 0x3a2414).setInteractive({ useHandCursor: true });
+      const b = this.add.rectangle(x, y, 82, 30, 0xfff6e0).setStrokeStyle(2, 0x3a2414);
       const t = kt(this, x, y - 6, P[d], KC.ink).setOrigin(0.5, 0);
-      b.on('pointerdown', () => this.tirar(d));
-      return [b, t];
+      return [b, t, [x - 41, y - 15, 82, 30]]; // (los toques se miran en update() con input.tocado)
     });
+    const P2 = U.ra.pen;
+    this.pausa = new AvPausa(this, { opciones: [[P2.dejar, () => this.close(true), P2.seguroDejar]] });
     this.pinta();
   }
 
@@ -57,7 +60,7 @@ export default class AvPenaltisScene extends Phaser.Scene {
   }
 
   async tirar(dir) {
-    if (this.busy || this.tiro >= 3) return;
+    if (this.busy || this.tiro >= 3 || this.pausa.isOpen) return;
     this.busy = true;
     const P = U.ra.pen;
     const sale = Math.random() < AZAR ? DIRS[Math.floor(Math.random() * 3)] : PATRON[this.tiro];
@@ -78,15 +81,24 @@ export default class AvPenaltisScene extends Phaser.Scene {
     this.balon.setPosition(W / 2, this.by).setScale(3);
     this.portero.setPosition(this.gx, this.gy + 2).setAngle(0);
     // se acaba cuando ya hay 2 goles, o cuando ya no se puede llegar
-    if (this.goles >= 2 || this.tiro >= 3 || this.goles + (3 - this.tiro) < 2) { this.close(); return; }
+    if (this.goles >= 2 || this.tiro >= 3 || this.goles + (3 - this.tiro) < 2) {
+      const gana = this.goles >= 2;
+      await finalAv(this, gana ? P.finGana : P.finPierde, [tx(P.finGoles, { g: this.goles })], gana ? KC.green : KC.red);
+      this.close();
+      return;
+    }
     this.busy = false;
   }
 
   update() {
+    if (this.pausa.update()) return;
     if (this.busy) return;
+    if (input.b) { this.pausa.open(); return; }
+    const toca = this.botones.findIndex(([, , r]) => input.tocado(...r));
+    if (toca >= 0) { input.consume(); this.tirar(DIRS[toca]); return; }
     const d = input.dir;
     if (d) { input.consume(); if (d === 'left') this.tirar('izq'); else if (d === 'right') this.tirar('der'); else if (d === 'up') this.tirar('centro'); }
   }
 
-  close() { input.consume(); const cb = this.d.onClose; const r = { goles: this.goles }; this.scene.stop(); if (cb) cb(r); }
+  close(salir = false) { input.consume(); const cb = this.d.onClose; const r = { goles: this.goles, salir }; this.scene.stop(); if (cb) cb(r); }
 }
