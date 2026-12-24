@@ -105,6 +105,27 @@ export function createZone(scene, zone, offsetY = 0) {
   const images = (map.getObjectLayer('objetos')?.objects || []).map((o) =>
     scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.name === 'objetos/felpudo' ? -3 : o.y + offsetY)); // el felpudo se pisa
 
+  // el muro de la parcela del chalet es un tile casi del color de la acera: encima va un seto, para que se vea que no se pasa
+  const ch = tilesets.find((t) => t.name === 'chalet');
+  const esMuro = (x, y) => layer.getTileAt(x, y)?.index === ch?.firstgid + 5;
+  for (let y = 0; ch && y < map.height; y++) {
+    let g = null;
+    for (let x = 0; x < map.width; x++) {
+      if (!esMuro(x, y)) continue;
+      g ||= scene.add.graphics().setDepth((y + 1) * TILE + offsetY - 1);
+      const X = x * TILE, Y = y * TILE + offsetY, izq = esMuro(x - 1, y), der = esMuro(x + 1, y), arr = esMuro(x, y - 1), aba = esMuro(x, y + 1);
+      const l = izq ? 0 : 1, w = TILE - l - (der ? 0 : 1);
+      g.fillStyle(0x14301a).fillRect(X + (izq ? 0 : 0), Y - (arr ? 0 : 5), TILE, TILE + (arr ? 0 : 5));
+      g.fillStyle(0x2f7a2f).fillRect(X + l, Y - (arr ? 0 : 4), w, TILE + (arr ? 0 : 4) - (aba ? 0 : 1));
+      if (!aba) g.fillStyle(0x24602a).fillRect(X + l, Y + 8, w, 7);
+      // hojas
+      for (let i = 0; i < 7; i++) {
+        const k = (x * 31 + y * 17 + i * 53) % 97, px = X + l + (k % (w - 3)), py = Y - (arr ? 0 : 3) + ((k * 7) % (aba ? 14 : 11));
+        g.fillStyle(i % 3 ? 0x56a83c : 0x8acb50).fillRect(px, py, 3, 1).fillRect(px + 1, py - 1, 1, 1);
+      }
+    }
+  }
+
   // rótulos sueltos del mapa (los nombres de los bares ya salen en sus letreros)
   const labels = (map.getObjectLayer('rotulos')?.objects || []).map((o) =>
     scene.add.text(o.x, o.y + offsetY, o.name, {

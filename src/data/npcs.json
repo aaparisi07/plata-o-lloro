@@ -20,7 +20,7 @@
       "spotNames": ["el parque de Marxalenes", "el jardín del chalet de Juan", "la explanada de la falla", "el parque del Cedro"],
       "vanishAt": 2,
       "stayAfter": 3,
-      "vanishLines": [["", "*PUF*"], ["", "JOSEJA se ha ido a Torrent."]]
+      "vanishLines": [["", "*PUF*"], ["", "JOSEJA se ha esfumado. Por el chat dirá dónde anda."]]
     },
     {
       "id": "erika",
@@ -73,13 +73,13 @@
       "id": "felix",
       "sprite": "felix",
       "zone": "bares",
-      "x": 11,
-      "y": 14,
-      "dir": "right",
+      "x": 20,
+      "y": 8,
+      "dir": "down",
       "kind": "rival",
       "from": "22:00",
       "beforeLines": [
-        ["", "Al lado del Bar Santi, un hueco junto al coche."],
+        ["", "Una silla del Bar Santi con una chaqueta encima."],
         ["", "Félix no sale de casa hasta las 22:00. Si sale."]
       ]
     },
@@ -120,7 +120,7 @@
       "y": 9,
       "dir": "left",
       "kind": "talk",
-      "lines": [["BORJA", "¿Quieres cositas? Tengo cositas para ti."]],
+      "lines": [["BORJA", "El futbolín lo vigilo yo. Está nivelado, así que no me vengáis con excusas."]],
       "minis": ["futbolin"],
       "venue": "falla"
     },
@@ -152,8 +152,8 @@
       "lines": [["SONIA", "¿Tú también vienes a lo de la paella? Mírale."]],
       "noche": [["SONIA", "Te lo digo yo: la derecha nos va a arruinar los próximos cuatro años."]] },
     { "id": "claudia", "sprite": "claudia", "zone": "falla", "x": 12, "y": 15, "dir": "down", "kind": "talk", "falla": "claudia",
-      "lines": [["CLAUDIA", "Aquí en la barra mando yo. ¿Qué te pongo?"]],
-      "noche": [["CLAUDIA", "Aquí en la barra mando yo."], ["CLAUDIA", "¿Quién tiene el vaso vacío? ¡Eso no puede ser!"]] },
+      "lines": [["CLAUDIA", "Aquí en la falla la comida la controlo yo. ¿Qué te hace falta?"]],
+      "noche": [["CLAUDIA", "He salido de la barra del casal a que me dé el aire, y aquí en la arena también mando yo."], ["CLAUDIA", "¿Quién tiene el vaso vacío? ¡Eso no puede ser!"]] },
     { "id": "sandra", "sprite": "sandra", "zone": "falla", "x": 6, "y": 19, "dir": "down", "kind": "talk", "falla": "sandra",
       "lines": [["SANDRA", "Shhh, que se me duerme la cobaya."]],
       "noche": [["SANDRA", "¡Mira mi cobaya nueva! ¿A que es preciosa?"]] },
@@ -190,6 +190,8 @@
     "conductor": {"hair": "#8a8a8a", "hs": "buzz", "beard": "short", "shirt": "#5a7a9a", "pants": "#2a2a3a"}
   },
   "cartel": "vuelvo a las {h}",
+  "_etiquetas": "lo que pone la etiqueta «A: …» encima de un cartel, un objeto o una puerta (con la gente, su nombre)",
+  "etiquetas": {"mirar": "MIRAR", "cartel": "CARTEL", "teu_lloc": "TEU LLOC", "bar_santi": "BAR SANTI", "chino_carpa": "CHINO CARPA", "rioja": "MINI RIOJA", "tkedas": "TKEDAS", "friends": "FRIENDS", "clubbirra": "CLUB BIRRA", "estanco": "ESTANCO", "carpa": "CASAL", "persiana": "LA CASA", "felpudo": "FELPUDO", "i20": "EL I20", "mesa": "LA MESA", "mesa_juan": "LA MESA", "piscina": "PISCINA", "banco": "BANCO", "banco_piti": "BANCO", "banco_joseja": "BANCO", "nevera": "NEVERA", "garrafas": "GARRAFAS", "bus": "EL BUS"},
   "signs": {
     "carpa": [["", "La carpa de la falla Portugal-Fragata."], ["", "Dentro hay un futbolín. Lo vigila Borja."]],
     "banco_joseja": [["", "Un banco. Hay una nota:"], ["", "\"Aquí estuvo Joseja. Hace tres meses.\""]],
@@ -198,7 +200,15 @@
       ["", "El Hyundai i20 de Gregor, aparcado delante del Bar Santi. Brilla."],
       ["", "Mejor no tocarlo."]
     ],
-    "puerta": [["", "Está lleno. El grupo siempre se queda fuera."]],
+    "teu_lloc": [["", "El Teu Lloc. Dentro no cabe un alfiler, como siempre."], ["", "Mejor en la terraza, a la sombra de la sombrilla. De noche."]],
+    "bar_santi": [["", "El Bar Santi. Está a tope: mejor en la terraza."], ["", "Santi sale él a cobrar, no hace falta ni entrar."]],
+    "chino_carpa": [["", "El Chino Carpa. Dentro hay cola hasta para mirar la carta. Mejor fuera."]],
+    "rioja": [["", "El Mini Rioja. Dentro caben cuatro y ya hay siete."], ["", "Fu os saca lo que sea a la terraza."]],
+    "tkedas": [["", "El T'kedas. Está a tope, mejor en la terraza."], ["", "Se oye a alguien cantando la alineación entera."]],
+    "friends": [["", "El Friend's. La puerta está cerrada y sale humo de shisha por debajo."]],
+    "clubbirra": [["", "El Club de la Birra. Cuarenta grifos y ni una mesa libre."], ["", "Otra noche será. Hoy hay que bajar a la gente."]],
+    "estanco": [["", "El estanco. Se compra aquí fuera: habla con el estanquero."]],
+    "felpudo": [["", "Un felpudo: \"Si vienes a la torrà, pasa. Si no, también\"."], ["", "Juan está en la terraza, según entras a mano izquierda."]],
     "mesa": [["", "Una mesa de terraza. Pegajosa."]],
     "mesa_juan": [
       ["", "La mesa de la terraza de Juan."],

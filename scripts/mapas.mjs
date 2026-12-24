@@ -81,7 +81,8 @@ function zone(id, W, H, calle) {
     if (o.door !== undefined) {
       const dx = col + o.door;
       if (o.place) doors.push([o.place, dx, base + 1]);
-      if (o.sign !== false) signs.push([o.sign || 'puerta', dx, base, 1, 1]);
+      // toda la fachada dice algo, no solo la puerta (los textos, en npcs.json > signs)
+      if (o.sign !== false) signs.push([o.sign || o.place, col, base, cols, 1]);
     }
     return { col, cols, base };
   };
@@ -152,10 +153,11 @@ const ZONES = {};
   z.fill(9, Y1, 12, Y1, G.baldosa); // la entrada, ancha para no tener que ir alineado
   z.fill(9, Y1 - 1, 12, Y1 - 1, G.baldosa);
   z.put('objetos/felpudo', 10, Y1 + 1, { sw: 0, dx: -8 }); // el felpudo, en la acera
+  z.sign('felpudo', 10, Y1 + 1, 2, 1);
   z.fill(10, 8, 11, Y1 - 2, G.baldosa); // caminito de terracota de la entrada a la casa
   // la casa arriba, en el centro (solo el exterior)
   z.building('chalet_casa', 7, { base: 8, door: 3, place: 'chalet', sign: false });
-  z.sign('persiana', 8, 7, 2, 1); // la casa está cerrada: persiana bajada, no una puerta que parezca que se abre
+  z.sign('persiana', 7, 7, 7, 1); // la casa está cerrada: persiana bajada, no una puerta que parezca que se abre
   z.put('objetos/arbol', 2, 3, { sw: 1 });
   z.put('objetos/seto', 14, 2, { sh: 1 });
   z.put('objetos/arbol', 16, 7, { sw: 1 });
@@ -202,10 +204,10 @@ const ZONES = {};
   z.building('chino_carpa', 24, { door: 4, place: 'chino_carpa' });
   z.building('mini_rioja', 35, { door: 3, place: 'rioja' });
   z.building('tkedas', 45, { door: 3, place: 'tkedas' });
-  // la terraza del Teu Lloc montada delante: mesas en la acera (en el bordillo, sin tapar la puerta)
-  z.put('objetos/mesa_sombrilla', 5, c + 1, { sh: 1, dy: 2 });
-  z.put('objetos/mesa_sombrilla', 8, c + 1, { sh: 1, dy: 2 });
-  z.sign('mesa', 5, c + 1, 6, 1);
+  // la terraza del Teu Lloc montada delante: mesas en la acera (en el bordillo, dejando delante de la puerta un hueco de cuatro casillas)
+  z.put('objetos/mesa_sombrilla', 6, c + 1, { sh: 1, dy: 2 });
+  z.put('objetos/mesa_sombrilla', 9, c + 1, { sh: 1, dy: 2 });
+  z.sign('mesa', 6, c + 1, 6, 1);
   // mobiliario de la acera de arriba
   curb(z, [['farola', 1], ['arbol', 12], ['farola', 18], ['papelera', 22], ['arbol', 23], ['farola', 30], ['arbol', 34], ['papelera', 53], ['farola', 52], ['arbol', 54]]);
   // entre los bares: contenedores y una moto
@@ -245,7 +247,7 @@ const ZONES = {};
   z.fill(0, c + 7, z.W - 1, z.H - 1, z.arena);
   z.building('casal_falla', 2, { door: 4, place: 'falla', sign: 'carpa' });
   z.sign('carpa', 2, 2, 9, 6);
-  z.building('estanco', 16, { door: 3, place: 'estanco', sign: false });
+  z.building('estanco', 16, { door: 3, place: 'estanco' });
   z.building('friends', 29, { door: 2, place: 'friends' });
   // la plaza peatonal: dos banquitos y una farola
   z.put('objetos/banco', 1, c + 3); z.sign('banco', 1, c + 3, 2, 1);
