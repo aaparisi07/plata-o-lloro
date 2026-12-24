@@ -12,6 +12,7 @@ import {
 } from '../../systems/aventura.js';
 import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
 import { escena } from './escenas.js';
+import gimnasios from '../../data/historia/gimnasios.json';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
 import { avisosNuevos, sinLeer } from '../../systems/grupo.js';
 import { acto2 } from './acto2.js';
@@ -172,6 +173,21 @@ export default class AvWorldScene extends Phaser.Scene {
       if (o.on) (this.enciende ||= []).push([img, o.on]); // candelabros: se encienden con las luces del gimnasio
       if (o.parpadea) this.tweens.add({ targets: img, alpha: 0.25, duration: 700 + (o.col * 97) % 500, yoyo: true, repeat: -1, ease: 'Sine.inOut', delay: (o.fila * 131) % 600 }); // luciérnagas
     }
+    // rótulos encima de los edificios (ui_aventura.json > rotulos): x, y en casillas (el centro del rótulo)
+    for (const r of this.def.rotulos || []) {
+      const t = addText(this, r.x * T, r.y * T, U.rotulos[r.texto], '#fff4d0', 8).setOrigin(0.5);
+      const bg = this.add.rectangle(r.x * T, r.y * T, t.width + 8, t.height + 4, Phaser.Display.Color.HexStringToColor(r.color || '#7a2a1a').color)
+        .setStrokeStyle(1, 0xf2c14e);
+      const d = ((r.fila ?? Math.ceil(r.y)) + 1) * T + 1; // por encima de su edificio
+      bg.setDepth(d); t.setDepth(d + 0.5);
+    }
+    // flecha del objetivo: rebota encima de un sitio mientras sea adonde tienes que ir (p. ej. el casal sin inicial)
+    this.flechasObjetivo = (this.def.objetivos || []).filter((o) => !(o.si_no && flag(o.si_no))).map((o) => {
+      const img = this.add.sprite(o.x * T, o.y * T, 'kit_flecha_entrada', 0).setRotation(Math.PI).setDepth(9500).setScale(1.3);
+      img.play('flecha_entrada');
+      this.tweens.add({ targets: img, y: o.y * T + 5, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      return { o, img };
+    });
     // animaciones del mapa (anim/): flores en bucle y la máquina de curar del mostrador de Cis
     for (const a of this.def.animados || []) {
       if (a.anim === 'centro_curar') {
@@ -217,6 +233,7 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   updateEntradas() {
+    for (const f of this.flechasObjetivo || []) f.img.setVisible(!(f.o.si_no && flag(f.o.si_no)));
     for (const e of this.entradas) {
       const cerca = e.casillas.some(([x, y]) => Math.max(Math.abs(x - av.x), Math.abs(y - av.y)) <= 2);
       e.img.setVisible(cerca && !(e.necesita === 'inicial' && !flag('inicial')));
@@ -322,7 +339,7 @@ export default class AvWorldScene extends Phaser.Scene {
     // aparece y desaparece de fondo con sus frases (no se le habla)
     if (this.def.marz) {
       const s = this.def.marz[0];
-      this.marz = add({ kind: 'marz', x: s.x, y: s.y, dir: s.dir, spriteId: 'marz' });
+      this.marz = add({ kind: 'marz', id: 'marz', x: s.x, y: s.y, dir: s.dir, spriteId: 'marz' });
       this.marzT = 0;
       this.marzOn = this.marzTramo() >= 3;
       this.marz.sprite.setVisible(this.marzOn);
@@ -581,6 +598,8 @@ export default class AvWorldScene extends Phaser.Scene {
       const c = U.carteles[p.cartel_flag] || [['', U.eventos.cerrado]];
       this.retrato({ BORJA: 'cameo_borja', FREDY: 'fredy' }[c[0][0]] || null); await this.talk(c); this.quitarRetrato(); return;
     }
+    // en ningún gimnasio se entra sin bichos (alguien en la puerta te manda al casal)
+    if (gimnasios.salas[p.a] && !av.equipo.length) { this.retrato('vigilant'); await this.talk(U.gimnasio.sinBichos); this.quitarRetrato(); return; }
     if (p.necesita === 'inicial' && !flag('inicial')) { this.talk(U.eventos.sinBicho); return; }
     if (p.liga) { this.busy = true; const si = await this.puertaLiga(p); this.busy = false; if (!si) return; }
     this.busy = true;

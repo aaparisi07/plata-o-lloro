@@ -835,6 +835,28 @@
      "texto": "cartelAlvarito"
     }
    ],
+   "rotulos": [
+    {
+     "x": 23.5,
+     "y": 10.35,
+     "texto": "casal",
+     "fila": 11
+    },
+    {
+     "x": 15.5,
+     "y": 37.7,
+     "texto": "gimnasioAlvarito",
+     "color": "#1e5a32",
+     "fila": 41
+    }
+   ],
+   "objetivos": [
+    {
+     "x": 23.5,
+     "y": 7.2,
+     "si_no": "inicial"
+    }
+   ],
    "npcs": [
     {
      "id": "fredyPorta",
@@ -2073,7 +2095,7 @@
     },
     {
      "id": "fallerCasal",
-     "sprite": "ruta_faller",
+     "sprite": "clase_fallero",
      "retrato": "fallero_despistado",
      "x": 8,
      "y": 4,

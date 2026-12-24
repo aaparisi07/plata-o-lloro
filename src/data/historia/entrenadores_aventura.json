@@ -78,7 +78,7 @@
     "faller": {
       "nombre": "Toni",
       "clase": "Fallero despistado",
-      "sprite": "ruta_faller",
+      "sprite": "clase_fallero",
       "equipo": [
         [
           "ninotet",
@@ -91,7 +91,7 @@
     "fallera": {
       "nombre": "Pepa",
       "clase": "Fallera de cartón",
-      "sprite": "ruta_fallera",
+      "sprite": "clase_fallera",
       "equipo": [
         [
           "fumet",

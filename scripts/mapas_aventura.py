@@ -150,6 +150,10 @@ out={
       {"x":17,"y":0,"dir":"up","a":"ruta1","ax":11,"ay":49,"dirLlegada":"up","necesita":"inicial"}
     ],
     "carteles":[{"x":15,"y":11,"texto":"cartelRuta"},{"x":22,"y":28,"texto":"cartelGimnasio"},{"x":7,"y":28,"texto":"cartelCentro"}],
+    # el casal de la falla (donde te dan el inicial): su rótulo tapa el del bajo de antes, y una flecha encima
+    # mientras no tengas inicial
+    "rotulos":[{"x":23.5,"y":10.35,"texto":"casal","fila":11}],
+    "objetivos":[{"x":23.5,"y":7.2,"si_no":"inicial"}],
     "npcs":[
       {"id":"fredyPorta","sprite":"fredy","retrato":"fredy","x":23,"y":13,"dir":"up","si":"fredyPorta"},
       {"id":"vecina","sprite":"ruta_iaia","retrato":"clase_abuela","x":27,"y":15,"dir":"left","habla":"vecina"},
@@ -207,7 +211,7 @@ out={
       O("mesa_presidente",0,5,[0,4,2,5]), O("mesa_cenas",9,6,[9,5,11,6]), O("sillas_apiladas",12,5,[12,4,12,5],dx=-4),
       O("barra_cerveza",0,8,[0,7,2,8]), O("mesa_dj",10,8,[10,8,12,8]), O("futbolin_casal",8,8,[8,8,9,8])],
     "puertas":[{"x":5,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"},{"x":6,"y":8,"dir":"down","a":"marxalenes","ax":23,"ay":12,"dirLlegada":"down"}],
-    "npcs":[{"id":"fredyCasal","sprite":"fredy","retrato":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"ruta_faller","retrato":"fallero_despistado","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
+    "npcs":[{"id":"fredyCasal","sprite":"fredy","retrato":"fredy","x":5,"y":3,"dir":"down","si_no":"inicial","accion":"apunta"},{"id":"fallerCasal","sprite":"clase_fallero","retrato":"fallero_despistado","x":8,"y":4,"dir":"left","habla":"fallerCasal"}]},
   "gimnasio":{"nombre":"gimnasio","filas":gim,"oscuro":True,"fondo":"gym_marz","objetos":[
       O("marz_telarana",1,0), O("marz_telarana",11,0), O("marz_candelabro",4,0,on="marz_candelabro_on"), O("marz_candelabro",8,0,on="marz_candelabro_on"),
       O("marz_careta",2,2,[2,2,3,2]), O("marz_cuerpo_ninot",9,2,[9,2,10,2]), O("marz_niebla",4,3,suelo=True),
@@ -1400,6 +1404,8 @@ mx["objetos"]=[o for o in mx["objetos"] if "gimnasio_alvarito" not in o["img"]]+
 mx["puertas"]=[p for p in mx["puertas"] if p.get("a")!="gimnasio_alvarito"]+[
   {"x":15,"y":42,"dir":"up","a":"gimnasio_alvarito","ax":8,"ay":34,"dirLlegada":"up","medallas":7,"cerrada_hasta":"alvaritoCerrado"}]
 mx["carteles"]=[c for c in mx["carteles"] if c.get("texto")!="cartelAlvarito"]+[{"x":13,"y":42,"texto":"cartelAlvarito"}]
+# el edificio verde (el gimnasio de Alvarito, cerrado hasta las 7 medallas) dice lo que es
+mx["rotulos"]=mx.get("rotulos",[])+[{"x":15.5,"y":37.7,"texto":"gimnasioAlvarito","color":"#1e5a32","fila":41}]
 # en Fallas (7 medallas, hasta ganar la Metxa): la falla, buñuelos, luces, falleros y lo que dicen los vecinos
 mx["fallas"]={"medallas":7,"hasta":"metxa","musica":"crema",
   # piezas de la tanda 3 (exterior/): la falla grande y la infantil, la carpa del casal, buñuelos, arcos y guirnaldas
