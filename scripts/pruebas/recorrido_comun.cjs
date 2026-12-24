@@ -57,7 +57,9 @@ function comun(T, J, nombre) {
         malos.push(`NPCs que tapan el paso a ${tapadas.length} casillas (${tapadas.slice(0, 4).join(' ')}…): ${[...new Set(culpables)].join(', ')}`);
       }
       // ¿se llega al lado de cada NPC y a cada puerta?
-      for (const r of visibles) if (!def.rocasReinicio && ![[1, 0], [-1, 0], [0, 1], [0, -1], [0, 2], [0, -2]].some(([dx, dy]) => con.has(`${r.x + dx},${r.y + dy}`))) malos.push(`no se llega a ${r.def?.id || r.kind} (${r.x},${r.y})`);
+      // un entrenador ya ganado al que no se llega no molesta (los de Gregor, tras girar las pasarelas)
+      const ganado = (r) => r.kind === 'trainer' && window.__av.vencidos.includes(r.id || r.def?.id);
+      for (const r of visibles) if (!def.rocasReinicio && !ganado(r) && ![[1, 0], [-1, 0], [0, 1], [0, -1], [0, 2], [0, -2]].some(([dx, dy]) => con.has(`${r.x + dx},${r.y + dy}`))) malos.push(`no se llega a ${r.def?.id || r.kind} (${r.x},${r.y})`);
       const abiertas = (def.puertas || []).filter((pp) => pp.a && !pp.cerrada && !pp.proximament && !w.puertaBloqueada?.(pp) && !w.puertaFalta?.(pp));
       for (const pp of abiertas) {
         // en las salas del talaiot, a la puerta de arriba se llega resolviendo las piedras
