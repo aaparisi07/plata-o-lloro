@@ -341,7 +341,7 @@ out["mapas"]["ruta2"]={"nombre":"ruta2","exterior":True,"fondo":"huerta","filas"
   "npcs":[{"id":"fran","sprite":"cameo_fran","retrato":"cameo_fran","color":"#3d8fe0","x":17,"y":5,"dir":"down","accion":"intercambioFalla","finde":True},
           {"id":"sara","sprite":"cameo_sara","retrato":"cameo_sara","color":"#e0607e","x":18,"y":5,"dir":"down","accion":"intercambioFalla","finde":True},
           {"id":"carpaNadie","x":17,"y":5,"invisible":True,"habla":"carpaVacia","sin_finde":True}],
-  "entrenadores":[{"id":"labrador_r2","x":31,"y":5,"dir":"down"},{"id":"fallero_r2","x":21,"y":5,"dir":"down"},{"id":"fallera_r2","x":16,"y":8,"dir":"up"},
+  "entrenadores":[{"id":"labrador_r2","x":31,"y":5,"dir":"down"},{"id":"fallero_r2","x":22,"y":5,"dir":"down"},{"id":"fallera_r2","x":16,"y":8,"dir":"up"},
                   {"id":"musico_r2","x":6,"y":5,"dir":"down"},{"id":"xiquet_r2","x":2,"y":9,"dir":"up"}],
   "cruce":{"desde":[39,6],"hasta":[0,6]}}
 
