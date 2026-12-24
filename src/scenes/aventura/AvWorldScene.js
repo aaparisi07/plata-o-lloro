@@ -724,6 +724,8 @@ export default class AvWorldScene extends Phaser.Scene {
     if (n.accion === 'nerea') { await this.nerea(); return; }
     if (n.accion === 'intercambioFalla') { await this.intercambioFalla(); return; }
     if (n.accion === 'felixSofa') { await this.felixSofa(a); return; }
+    // de campeón, Félix ofrece la revancha antes que su charla de siempre (si no, nunca llegaba a hablarFinal)
+    if (n.accion === 'felixLider' && flag('campeon') && (await this.revancha('felix'))) return;
     if (n.accion === 'felixLider') { await this.felixLider(a); return; }
     if (n.accion === 'trastero') { this.overlay('AvTrastero', {}); return; }
     if (n.accion === 'tienda') {
