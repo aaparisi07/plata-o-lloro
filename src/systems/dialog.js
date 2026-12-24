@@ -7,7 +7,7 @@ export const W = 320;
 export const H_MIN = 240, H_MAX = 528;
 export let H = 240;
 export function setHeight(h) { H = Math.max(H_MIN, Math.min(H_MAX, Math.round(h / 2) * 2)); return H; }
-export const FONT = '"Press Start 2P", monospace';
+export const FONT = '"Plata Enye", "Press Start 2P", monospace'; // la primera, solo la Ñ y la ñ (style.css)
 // offBg / offInk: botones que no se pueden pulsar (en gris, pero que se lean)
 export const COLORS = { ink: '#f4ead5', acc: '#ffcf3f', soft: '#b9a9e6', dark: '#14101e', fill: '#2b1f4a', offInk: '#d2ccdf' };
 export const OFF_BG = 0x3b3646;
@@ -43,18 +43,43 @@ export function pagesOf(t, str, n) {
   return out.length ? out : [''];
 }
 
-// Texto de una sola línea que, si no cabe, va pasando por trozos cada `ms` (descripciones de los menús).
+// Lo último de un registro: las frases más recientes que caben enteras en n filas (la última, siempre entera).
+export function ultimasEnteras(t, frases, n) {
+  let out = [];
+  for (let i = frases.length - 1; i >= 0; i--) {
+    const rows = t.getWrappedText(frases[i]);
+    if (out.length && out.length + rows.length > n) break;
+    out = [...rows, ...out];
+  }
+  return out;
+}
+
+// Pie con los controles: una banda oscura abajo del todo y el texto entero, centrado y en las líneas que haga falta.
+export function pie(scene, str, depth = 50) {
+  const t = addText(scene, W / 2, 0, str).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 24, true).setLineSpacing(2).setDepth(depth);
+  const h = t.height + 7;
+  t.setY(H - h + 4);
+  const g = scene.add.graphics().setDepth(depth - 1);
+  g.fillStyle(0x14101e, 0.75).fillRect(0, H - h, W, h);
+  t.alto = h;
+  t.banda = g;
+  return t;
+}
+
+// Texto de `filas` líneas que, si no cabe, va pasando por trozos cada `ms` (descripciones de los menús).
 export class LinePager {
-  constructor(t, chars, ms = 1900) { this.t = t; this.chars = chars; this.ms = ms; this.full = null; this.parts = ['']; }
+  constructor(t, chars, ms = 1900, filas = 1) { this.t = t; this.chars = chars; this.ms = ms; this.filas = filas; this.full = null; this.parts = ['']; }
   set(str) {
     if (str === this.full) return;
     this.full = str;
-    this.parts = [];
+    const rows = [];
     let cur = '';
     String(str).split(' ').forEach((w) => {
-      if (cur && cur.length + 1 + w.length > this.chars) { this.parts.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
+      if (cur && cur.length + 1 + w.length > this.chars) { rows.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
     });
-    this.parts.push(cur);
+    rows.push(cur);
+    this.parts = [];
+    for (let i = 0; i < rows.length; i += this.filas) this.parts.push(rows.slice(i, i + this.filas).join('\n'));
     this.t0 = null;
     this.k = 0;
     this.t.setText(this.parts[0]);

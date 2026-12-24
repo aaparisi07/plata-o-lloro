@@ -1,3 +1,5 @@
+/* la Ñ y la ñ con la tilde separada (scripts/fuente_enye.py) */
+@font-face { font-family: "Plata Enye"; src: url("./fuente/enye.woff2") format("woff2"); unicode-range: U+D1, U+F1; }
 :root { color-scheme: dark; --bg: #1a1230; --shell: #2b1f4a; --edge: #120c22; --ink: #f4ead5; --acc: #ffcf3f; --red: #e5484d; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
@@ -9,7 +11,7 @@ html, body, #game canvas {
 input, textarea { font-size: 16px; touch-action: manipulation; -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 body {
   margin: 0; background: radial-gradient(ellipse at top, #3a2766 0%, var(--bg) 60%); color: var(--ink);
-  font: 13px/1.5 "Press Start 2P", monospace; display: flex; flex-direction: column; align-items: center;
+  font: 13px/1.5 "Plata Enye", "Press Start 2P", monospace; display: flex; flex-direction: column; align-items: center;
   overflow-x: clip;
 }
 header { width: min(100%, 980px); padding: 14px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }

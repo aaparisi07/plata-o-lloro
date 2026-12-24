@@ -33,7 +33,7 @@ import I20Scene from './scenes/I20Scene.js';
 import MaratonScene from './scenes/MaratonScene.js';
 import PasapalabraScene from './scenes/PasapalabraScene.js';
 import { RAJARSE } from './scenes/rajarse/index.js';
-import { setupChat } from './systems/chat.js';
+import { setupChat, toasts } from './systems/chat.js';
 import { initGameAudio } from './systems/audio.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 76% de arriba entero (sin franjas);
@@ -60,7 +60,7 @@ function fitGame(parent) {
 async function start() {
   sinZoom(); // ninguna pantalla puede hacer zoom ni mover la página
   // La fuente pixelada tiene que estar cargada antes de que Phaser pinte texto.
-  try { await document.fonts.load(`8px ${FONT}`); } catch { /* seguimos con la de reserva */ }
+  try { await document.fonts.load(`8px ${FONT}`, 'AÑñ'); } catch { /* seguimos con la de reserva */ }
 
   const parent = document.getElementById('game');
   fitGame(parent);
@@ -91,7 +91,7 @@ async function start() {
   window.__game = game;
   window.__state = state;
   // para las pruebas (scripts/revisar_*.mjs)
-  Object.assign(window, { __data: data, __reset: resetState, __startAs: startAs });
+  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs });
 }
 
 start();
