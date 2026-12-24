@@ -38,13 +38,14 @@ export class AvPausa {
     this.sel = 0;
     const sc = this.sc, w = 236, x = (W - w) / 2;
     const t = kt(sc, W / 2, 0, title, KC.acc).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(w - 32, true);
-    const h = t.height + 34 + opts.length * 18, y = Math.round((H - h) / 2);
-    t.setY(y + 14);
+    // el texto, 4 px por debajo de la cenefa de arriba (si no, la primera línea la toca)
+    const h = t.height + 38 + opts.length * 18, y = Math.round((H - h) / 2);
+    t.setY(y + 18);
     const fondo = sc.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0);
     const caja = kbox(sc, x, y, w, h);
-    this.rows = opts.map(([label], i) => kt(sc, x + 30, y + t.height + 24 + i * 18, label));
+    this.rows = opts.map(([label], i) => kt(sc, x + 30, y + t.height + 28 + i * 18, label));
     this.cur = sc.add.image(x + 14, 0, 'kit_cursor').setOrigin(0, 0);
-    this.y0 = y + t.height + 22;
+    this.y0 = y + t.height + 26;
     this.box = sc.add.container(0, 0, [fondo, caja, t, ...this.rows, this.cur]).setScrollFactor(0).setDepth(20000);
     this.paint();
     input.quieta();
