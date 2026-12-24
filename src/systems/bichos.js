@@ -582,7 +582,14 @@ function comprobarKO(b, ev) {
 
 export function expPor(b, m) {
   const E = R().exp;
-  return Math.floor((E.base * m.nivel) / 7 * (b.tipo === 'entrenador' ? E.entrenador : 1));
+  return Math.floor((E.base * m.nivel) / 7 * (b.tipo === 'entrenador' ? E.entrenador : 1) * rampaExp(m.nivel));
+}
+// al principio se sube más despacio (los rivales de nivel bajo dan menos): de 'min' en el nivel 'desde' a ×1 en 'hasta'
+export function rampaExp(nivel) {
+  const r = R().exp.rampa;
+  if (!r || nivel >= r.hasta) return 1;
+  if (nivel <= r.desde) return r.min;
+  return r.min + ((1 - r.min) * (nivel - r.desde)) / (r.hasta - r.desde);
 }
 
 function repartirExp(b, ev) {

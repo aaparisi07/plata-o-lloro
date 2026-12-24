@@ -13,7 +13,25 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 5,
+      "segun_inicial": {
+        "anguileta": 3,
+        "xufeta": [
+          3,
+          [
+            "placaje",
+            "latigo_cepa",
+            "gruñido"
+          ]
+        ],
+        "brasilla": [
+          3,
+          [
+            "placaje",
+            "ascuas",
+            "gruñido"
+          ]
+        ]
+      },
       "equipo": [],
       "plata": 100,
       "ia": 0.3,
@@ -30,7 +48,10 @@
       "clase": "Presi de la falla",
       "sprite": "fredy",
       "retrato": "fredy",
-      "segun_inicial": 9,
+      "segun_inicial": {
+        "brasilla": 8,
+        "otro": 9
+      },
       "equipo": [
         [
           "colomet",

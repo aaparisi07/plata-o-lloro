@@ -901,7 +901,13 @@ export default class AvWorldScene extends Phaser.Scene {
     setFlag('miInicial', id);
     guardar();
     this.updateTaronjas();
-    await say(this, A.elegido, { x: especie(id).nombre, y: especie(suyo).nombre });
+    // con el inicial, unas Horchatas para el primer combate con Fredy (reglas > inicio > conInicial)
+    const CI = AV.reglas.inicio.conInicial || {};
+    Object.entries(CI).forEach(([k, n]) => { av.bolsa[k] = (av.bolsa[k] || 0) + n; });
+    guardar();
+    await say(this, A.elegido.slice(0, 2), { x: especie(id).nombre, y: especie(suyo).nombre });
+    if (CI.horchata) await say1(this, tx(A.conInicialObj, { h: CI.horchata, hh: av.bolsa.horchata }));
+    await say(this, A.elegido.slice(2));
     // Fredy se va a esperarte a la puerta
     a.sprite.play('av_fredy_andar_down');
     this.tweens.add({ targets: a.sprite, alpha: 0, y: a.sprite.y + 24, duration: 500, onComplete: () => { a.sprite.destroy(); this.actors = this.actors.filter((b) => b !== a); this.busy = false; } });

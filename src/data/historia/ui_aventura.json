@@ -974,6 +974,13 @@
       ],
       [
         "FREDY",
+        "Y toma dos Horchatas, que luego no quiero excusas. En combate, MOCHILA y se la das a tu bicho cuando vaya flojo.",
+        {
+          "cara": "chulo"
+        }
+      ],
+      [
+        "FREDY",
         "Sal a la puerta, que te espero. Quiero ver si vales para la falla."
       ]
     ],
@@ -1003,7 +1010,8 @@
     "fichaTipo": "Tipo:",
     "fichaFuerte": "Fuerte contra:",
     "fichaDebil": "Débil contra:",
-    "fichaAtaques": "Sus primeros ataques:"
+    "fichaAtaques": "Sus primeros ataques:",
+    "conInicialObj": "¡Has recibido {h} Horchatas! Curan 20 PS. En combate: MOCHILA. Llevas {hh}."
   },
   "fredy2": {
     "llega": [
@@ -2233,7 +2241,10 @@
       "precision": "Precisión {n}",
       "pp": "PP {n}/{m}",
       "nada": "-"
-    }
+    },
+    "pierdesPlata": "Se te caen {n} de plata con las prisas (la mitad de lo que llevabas). Te quedan {q}.",
+    "sinPlata": "No llevabas plata, así que no pierdes nada.",
+    "fredyNoPierdes": "Contra Fredy, esta vez, no pierdes plata. Tu equipo se recupera y la historia sigue."
   },
   "estados": {
     "quemado": "QUE",

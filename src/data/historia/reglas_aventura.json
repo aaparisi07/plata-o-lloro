@@ -75,7 +75,13 @@
     "entrenador": 1.5,
     "resto": 0,
     "nivelMax": 100,
-    "restoTupper": 0.5
+    "restoTupper": 0.5,
+    "rampa": {
+      "min": 0.8,
+      "desde": 5,
+      "hasta": 11
+    },
+    "_rampa": "al principio se sube más despacio: la experiencia de un rival de nivel ≤ 'desde' se multiplica por 'min', y sube en línea hasta ×1 en el nivel 'hasta' (a partir de ahí, nada cambia: Liga y viajes igual)"
   },
   "captura": {
     "_info": "prob = ((3·PSmax − 2·PS)·ratio·bola)/(3·PSmax)/255, ×estado",
@@ -275,7 +281,11 @@
     },
     "plata": 300,
     "equipoMax": 6,
-    "nombreMax": 10
+    "nombreMax": 10,
+    "conInicial": {
+      "horchata": 2
+    },
+    "_conInicial": "lo que te da Fredy con el inicial, antes de su primer combate (para poder curarte contra él)"
   },
   "derrota": {
     "_info": "si caen todos: vuelves al último centro y pierdes esta parte de la plata",
