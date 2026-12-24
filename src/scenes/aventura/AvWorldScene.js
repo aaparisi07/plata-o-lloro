@@ -291,8 +291,10 @@ export default class AvWorldScene extends Phaser.Scene {
 
   buildActors() {
     this.actors = [];
+    // detrás de un mostrador (la casilla de delante se habla por encima), el muñeco sube un poco: que se le vea el busto
+    const trasMostrador = (x, y) => { const c = this.M.cell(x, y + 1); return !!(c?.atraves || this.M.over[(y + 1) * this.M.W + x]); };
     const add = (a) => {
-      a.sprite = this.add.sprite(footX(a.x), footY(a.y), `av_${a.spriteId}`, standFrame(a.dir)).setOrigin(0.5, 1);
+      a.sprite = this.add.sprite(footX(a.x), footY(a.y) - (a.kind !== 'marz' && trasMostrador(a.x, a.y) ? AV.reglas.mostradorAlza ?? 9 : 0), `av_${a.spriteId}`, standFrame(a.dir)).setOrigin(0.5, 1);
       this.actors.push(a);
       return a;
     };
@@ -541,11 +543,22 @@ export default class AvWorldScene extends Phaser.Scene {
     const roca = this.actors.find((a) => a.kind === 'roca' && a.x === nx && a.y === ny);
     if (roca) { this.empujar(roca, dx, dy); return; }
     this.pasoBarca(nx, ny);
+    // un objeto del suelo: chocar con él también lo coge
+    const item = this.actors.find((r) => r.kind === 'item' && r.x === nx && r.y === ny);
+    if (item && !this.busy) { this.coger(item); return; }
     if (this.solidAt(nx, ny)) { sfx.bump(); return; }
-    this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0 };
+    // la puerta de un edificio también vale desde la casilla de delante: al pisarla hacia dentro, entras
+    const puerta = this.puertaDeEdificio(nx, ny, dir);
+    this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0, puerta };
     av.x = nx; av.y = ny;
     this.player.play(`av_${this.protaKey()}_andar_${dir}`, true);
     this.player.anims.timeScale = AV.reglas.pasos.msPorCasilla / this.msPaso();
+  }
+
+  // ¿en (x, y) hay una puerta de la calle a un interior que se cruza hacia dir? (las de las rutas, no)
+  puertaDeEdificio(x, y, dir) {
+    if (!this.def.exterior) return null;
+    return (this.def.puertas || []).find((p) => p.x === x && p.y === y && p.dir === dir && AV.mapas.mapas[p.a] && !AV.mapas.mapas[p.a].exterior) || null;
   }
 
   // hoja del prota: andando o en la Valenbisi (solo fuera)
@@ -687,7 +700,10 @@ export default class AvWorldScene extends Phaser.Scene {
     if (await this.interactActo3b()) return;
     if (await this.interactActo3()) return;
     const cell = this.M.cell(av.x + dx, av.y + dy);
-    if (cell?.puerta_tramo && this.marzTramo() < cell.puerta_tramo) this.talk([['', U.gimnasio.bloqueado]]);
+    if (cell?.puerta_tramo && this.marzTramo() < cell.puerta_tramo) { this.talk([['', U.gimnasio.bloqueado]]); return; }
+    // la placa de la flecha de una puerta (en su casilla o mirándola desde la de delante) se lee: dice adónde lleva
+    const p = this.puertaDeEdificio(av.x, av.y, av.dir) || this.puertaDeEdificio(av.x + dx, av.y + dy, av.dir);
+    if (p) this.talk([['', tx(U.eventos.placaPuerta, { l: U.mapas[p.a] || '' })]]);
   }
 
   face(a) {
@@ -839,7 +855,7 @@ export default class AvWorldScene extends Phaser.Scene {
     a.sprite.destroy();
     this.actors = this.actors.filter((x) => x !== a);
     jingle(this, 'jingle_objeto');
-    await this.talk([['', tx(U.eventos.encontrado, { o: U.objetos[o.objeto].nombre, n: o.n || 1 })]]);
+    await this.talk([['', tx(U.eventos.encontrado, { o: U.objetos[o.objeto].nombre, n: o.n || 1 }) + ' ' + tx(U.eventos.llevas, { n: av.bolsa[o.objeto] })]]);
   }
 
   // la máquina de horchata se llena con tantas Taronjas como bichos llevas, brilla y se vacía
@@ -1208,7 +1224,7 @@ export default class AvWorldScene extends Phaser.Scene {
       Object.entries(AV.reglas.inicio.regalo).forEach(([k, n]) => addObjeto(k, n));
       setFlag('bitxodex');
       sfx.fanfare();
-      await say1(this, U.apunta.regaloObj);
+      { const R = AV.reglas.inicio.regalo; await say1(this, tx(U.apunta.regaloObj, { t: R.taronja, h: R.horchata, tt: av.bolsa.taronja, hh: av.bolsa.horchata })); }
       if (f) {
         f.sprite.play('av_fredy_andar_up');
         await new Promise((r) => this.tweens.add({ targets: f.sprite, y: f.sprite.y - 80, alpha: 0, duration: 900, onComplete: r }));
@@ -1271,7 +1287,7 @@ export default class AvWorldScene extends Phaser.Scene {
       if (chaval && contento) { chaval.def = contento; chaval.dir = contento.dir; chaval.sprite.setFrame(standFrame(contento.dir)); }
       addObjeto('taronja', 2);
       jingle(this, 'jingle_objeto');
-      await say1(this, U.visto.regalo);
+      await say1(this, U.visto.regalo + ' ' + tx(U.eventos.llevas, { n: av.bolsa.taronja }));
       guardar();
       music(temaDeMapa(av.mapa));
     } else if (tras.id === 'camarero' && tras.resultado === 'victoria' && !flag('cremaetFelix')) {
@@ -1324,6 +1340,8 @@ export default class AvWorldScene extends Phaser.Scene {
     if (this.bDown && !input.holdB) { if (!this.bDown.movio) this.menuPend = true; this.bDown = null; }
     if (this.walk) {
       const w = this.walk;
+      // un toque corto a mitad de paso no se pierde: se da en cuanto acaba este
+      if (input.dir) this.dirPend = input.dir;
       w.t = Math.min(1, w.t + delta / this.msPaso());
       this.player.x = Math.round(Phaser.Math.Linear(footX(w.fx), footX(w.tx), w.t));
       this.player.y = Math.round(Phaser.Math.Linear(footY(w.fy), footY(w.ty), w.t));
@@ -1333,9 +1351,11 @@ export default class AvWorldScene extends Phaser.Scene {
       this.walked = true;
       this.after();
       this.walked = false;
+      if (w.puerta && !this.busy && !this.menuPend && av.x === w.puerta.x && av.y === w.puerta.y) { this.player.stop().setFrame(standFrame(av.dir)); this.dirPend = null; this.tryStep(w.puerta.dir); return; }
       if (this.busy) { this.player.stop().setFrame(standFrame(av.dir)); return; }
       if (this.menuPend) { this.player.stop().setFrame(standFrame(av.dir)); this.abrirMenuB(); return; }
-      const dir = input.heldDir();
+      const dir = input.heldDir() || this.dirPend;
+      this.dirPend = null;
       if (dir) { this.tryStep(dir); if (this.walk) { if (this.bDown) this.bDown.movio = true; return; } }
       this.player.stop().setFrame(standFrame(av.dir));
       return;

@@ -763,5 +763,7 @@
       "alex",
       "javi"
     ]
-  }
+  },
+  "mostradorAlza": 9,
+  "espaldaEscala": 1.3
 }

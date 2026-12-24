@@ -70,7 +70,9 @@ export default class AvBattleScene extends Phaser.Scene {
     this.layout();
     this.drawBackground();
     this.foeSpr = this.add.image(this.foeX, this.foeY, frenteBicho(this.b.f.el.m)).setOrigin(0.5, 1).setScale(this.k).setDepth(5);
-    this.meSpr = this.add.image(this.meX, this.meY, espaldaBicho(this.b.f.yo.m)).setOrigin(0.5, 1).setScale(this.k * 1.1).setDepth(6);
+    // el tuyo, de espaldas y más cerca: más grande que el de enfrente (reglas_aventura.json > espaldaEscala)
+    this.escalaYo = this.k * (AV.reglas.espaldaEscala ?? 1.3);
+    this.meSpr = this.add.image(this.meX, this.meY, espaldaBicho(this.b.f.yo.m)).setOrigin(0.5, 1).setScale(this.escalaYo).setDepth(6);
     // paneles del kit (160×49): nombre, nivel, icono de estado y barras dentro de los huecos
     this.foePanel = this.add.image(...this.foeBoxXY, 'kit_panel_rival').setOrigin(0).setDepth(10);
     this.mePanel = this.add.image(...this.meBoxXY, 'kit_panel_jugador').setOrigin(0).setDepth(10);
@@ -345,7 +347,8 @@ export default class AvBattleScene extends Phaser.Scene {
 
   appear(spr) {
     spr.setVisible(true).setAlpha(1);
-    const s = spr.scale;
+    // siempre a su tamaño de verdad (si no, un cambio a mitad de otra animación lo dejaba pequeño)
+    const s = spr === this.meSpr ? this.escalaYo : spr === this.foeSpr ? this.k : spr.scale;
     this.tweens.add({ targets: spr, scale: { from: s * 0.2, to: s }, duration: 260, ease: 'Back.easeOut' });
   }
 
@@ -596,7 +599,7 @@ export default class AvBattleScene extends Phaser.Scene {
       case 'cambio': {
         await this.msg(tx(c.cambio, { x: nombreDe(e.vuelve), y: nombreDe(e.sale) }), 800);
         await new Promise((r) => this.tweens.add({ targets: this.meSpr, alpha: 0, scale: 0.2, duration: 220, onComplete: r }));
-        this.meSpr.setTexture(espaldaBicho(e.sale)).setScale(this.k * 1.1);
+        this.meSpr.setTexture(espaldaBicho(e.sale)).setScale(this.escalaYo);
         this.vis.yo = e.sale;
         this.shown.yo = e.ps ?? e.sale.ps;
         if ('st' in e) this.ponSt('yo', e.st);
