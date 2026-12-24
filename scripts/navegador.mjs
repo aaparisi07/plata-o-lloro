@@ -26,7 +26,7 @@ export async function abrir({ dispositivo = 'iPhone 13' } = {}) {
   }
   const { chromium, devices } = playwright();
   nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await nav.newContext(dispositivo === 'ordenador' ? { viewport: { width: 1100, height: 760 } } : { ...devices[dispositivo], ...(args.alto ? { viewport: { width: 390, height: Number(args.alto) } } : {}) });
+  const ctx = await nav.newContext(dispositivo === 'ordenador' ? { viewport: { width: 1100, height: 760 } } : { ...devices[dispositivo], ...(args.alto || args.ancho ? { viewport: { width: Number(args.ancho || 390), height: Number(args.alto || 640) } } : {}) });
   const page = await ctx.newPage();
   const fin = { errores: [] };
   page.on('pageerror', (e) => fin.errores.push(e.message));
@@ -34,6 +34,8 @@ export async function abrir({ dispositivo = 'iPhone 13' } = {}) {
   await page.waitForFunction(() => window.__game?.scene.isActive('Title'), null, { timeout: 40000 });
   return { page, fin };
 }
+
+export const direccion = () => args.url || srv.resolvedUrls.local[0]; // dónde está servido el juego
 
 export async function cerrar() {
   await nav?.close();

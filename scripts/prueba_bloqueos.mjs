@@ -331,8 +331,7 @@ const pruebas = {
       await espera(600);
       for (let i = 0; i < 12 && await esc('Battle', 's => s.mode') !== 'root'; i++) await A(1, 200);
       await espera(500);
-      const h = await page.evaluate(() => __game.scene.getScene('Dialog') && __game.scale.gameSize.height / (__game.scale.gameSize.width / 320));
-      await toca(180, h - 44); // EQUIPO
+      await toca(180, await esc('Battle', 's => s.by + 12')); // EQUIPO
       await espera(500);
     };
     await menu([]);
@@ -1010,6 +1009,71 @@ const pruebas = {
     }
     await B(500);
     assert.equal(await activa('Minis'), true);
+  },
+  async 'b1 Chat: se abre por el primero sin leer, con su letrero, y el de arriba entero'() {
+    await noche('alvarito', { zone: 'bares', x: 28, y: 14 });
+    await page.evaluate(() => { const q = ['juan', 'cis', 'ra', 'alvarito']; __state.chat = Array.from({ length: 30 }, (_, i) => ({ from: q[i % 4], text: `Mensaje ${i}, que ocupa sus dos o tres líneas en la pantalla del móvil.`, time: 1280 + i })); __state.unread = 6; __toasts.length = 0; });
+    await esc('World', 's => s.openPhone()'); await espera(400);
+    // los seis últimos que no son míos empiezan en el 22 (23 y 27 son de Alvarito)
+    const p = await esc('Phone', 's => ({ s: s.scroll, n: s.aNuevos, ini: s.inicios, max: s.maxScroll, fin: s.alFinal.on })');
+    assert.equal(p.n, p.ini[22]); assert.equal(p.s, p.n); assert.equal(p.fin, true);
+    // mantener ▲ corre cada vez más, y al soltar no queda ninguno cortado arriba
+    await page.keyboard.down('ArrowUp'); await espera(1500); await page.keyboard.up('ArrowUp'); await espera(200);
+    const q = await esc('Phone', 's => ({ s: s.scroll, ini: s.inicios })');
+    assert.ok(p.s - q.s > 300, `solo ha subido ${p.s - q.s}`); assert.ok(q.ini.includes(q.s), `cortado en ${q.s}`);
+    // el botón redondo, con el dedo, lleva al final
+    await toca(...await esc('Phone', 's => [s.alFinal.x + 12, s.alFinal.y + 12]')); await espera(150);
+    const r = await esc('Phone', 's => ({ s: s.scroll, max: s.maxScroll, ini: s.inicios, fin: s.alFinal.on })');
+    assert.equal(r.s, r.max); assert.ok(r.ini.includes(r.s)); assert.equal(r.fin, false);
+    // y sin nada nuevo, se abre al final
+    await B(400); await esc('World', 's => s.openPhone()'); await espera(400);
+    assert.equal(await esc('Phone', 's => s.scroll === s.maxScroll && s.aNuevos === null'), true);
+  },
+  async 'b2 Combate: una frase larga se parte en dos cajas y se lee entera'() {
+    await noche('alvarito'); await escena('Battle', { rivalId: 'alex', opts: {} });
+    const larga = 'Esta frase es de las largas de verdad, de esas que en el ordenador caben y en el móvil se quedaban a medias, así que tiene que salir en dos cajas.';
+    const r = await esc('Battle', '(s, t) => { s.say([t], "menu"); return s.queue; }', larga);
+    assert.ok(r.length >= 2); assert.equal(r.join(' ').replace(/\s+/g, ' '), larga);
+    assert.ok(await esc('Battle', 's => s.dosFilas && s.by + 9 + 3 * 12 < s.cameras.main.height'));
+  },
+  async 'b2 Pasapalabra: la caja del principio no tapa ninguna letra del rosco'() {
+    await escena('Pasapalabra', { me: 'alvarito' });
+    assert.ok(await esc('Pasapalabra', 's => s.card && s.children.list.filter((o) => o.type === "Text" && /^[A-ZÑ]$/.test(o.text)).every((o) => o.getBounds().bottom <= s.qY + 1)'));
+  },
+  async 'b2 Menús: elegir personaje enseña al que está marcado, sin medio cuadro en negro'() {
+    for (const k of ['Pick', 'Select']) {
+      await escena(k, k === 'Pick' ? { title: '¿Con quién juegas?' } : {});
+      const a = await esc(k, 's => s.heroe.im && s.heroe.im.visible && s.heroe.im.texture.key');
+      await tecla('ArrowRight', 200);
+      const b = await esc(k, 's => s.heroe.im.texture.key');
+      assert.match(a, /_frente$/); assert.notEqual(a, b);
+    }
+  },
+  async 'b3 Combate: texto rápido pasa solo a los 0,8 s, y apagado espera a la A'() {
+    for (const rapido of [true, false]) {
+      await noche('alvarito');
+      await esc('World', 's => s.openPhone()'); await espera(900);
+      await esc('Phone', 's => { s.tab = s.tabIds.indexOf("sound"); s.soundRow = 4; s.render(); }');
+      if (!rapido) await A(1, 200);
+      await escena('Battle', { rivalId: 'alex', opts: {} });
+      await esc('Battle', 's => s.say(["Una.", "Dos.", "Tres."], "menu")');
+      if (rapido) await hasta(() => __game.scene.getScene('Battle').mode !== 'msg', 20000);
+      else { await espera(4000); assert.equal(await esc('Battle', 's => s.mode === "msg" && s.queue.length === 3'), true); }
+    }
+  },
+  async 'b3 Combate: el especial sale solo una vez, con su nombre, y ningún golpe pasa del 35 %'() {
+    await noche('alvarito'); await escena('Battle', { rivalId: 'alex', opts: {} });
+    await esc('Battle', 's => { s.b.foe.hp = 30; s.after = "foe"; s.next(); }'); await espera(200);
+    assert.ok((await esc('Battle', 's => s.queue')).join(' ').includes('¡ALEX usa LEVANTE>VALENCIA!'));
+    assert.ok(await esc('Battle', 's => s.foeNum.text && s.meNum.text.endsWith("/100")'));
+  },
+  async 'b4 Ficha: al elegir personaje se lee el especial, los piques a medida y su manía'() {
+    await escena('Select', {});
+    for (let i = 0; i < 10; i++) {
+      const t = await esc('Select', 's => s.partes.join(" ").replace(/\\s+/g, " ")');
+      assert.match(t, /PIQUES: sus ataques cambian según a quién pique\./); assert.match(t, /MANÍA: Si va justo/);
+      await tecla('ArrowRight', 60);
+    }
   },
 };
 

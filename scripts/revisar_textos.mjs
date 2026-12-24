@@ -1,13 +1,24 @@
+// Todo se pasa dos veces: en el iPhone 13 y en un móvil estrecho de 360 px. La parte «Frases» mete todas las frases de los
+// JSON en su cuadro (combate, diálogos, avisos, chat, estanco, truc) y falla si alguna no se lee entera.
 // Prueba automática de los textos: recorre las pantallas principales del modo noche y de los minijuegos en tamaño
 // iPhone 13 y comprueba que ningún texto se sale del lienzo ni de su caja y que no hay dos textos pisándose.
 // Uso: npm run revisar:textos            (compila, levanta una vista previa y la recorre)
 //      npm run revisar:textos -- url=http://localhost:5199/plata-o-lloro/   (contra una ya levantada)
-//      ... solo=Truc   (solo las pantallas cuyo nombre contiene "Truc")     ... fotos=carpeta (guarda capturas)   ... alto=844 (otra altura de pantalla)
+//      ... solo=Truc   (solo las pantallas cuyo nombre contiene "Truc")     ... fotos=carpeta (guarda capturas)   ... ancho=360 alto=640 (solo ese tamaño)
 // Necesita Playwright con Chromium (npm i -g playwright && npx playwright install chromium).
 // Sale con código 1 si encuentra algo.
-import { abrir, cerrar, args } from './navegador.mjs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { abrir, cerrar, args, direccion } from './navegador.mjs';
 
 const { page, fin } = await abrir({ dispositivo: args.dispositivo || 'iPhone 13' });
+// la otra pasada, a la vez: un móvil de 360 de ancho
+let estrecho = null, dicho = '';
+if (!args.ancho && !args.alto && !args.dispositivo) {
+  const p = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2).filter((a) => !/^(url|fotos)=/.test(a)), `url=${direccion()}`, 'ancho=360', 'alto=640']);
+  p.stdout.on('data', (d) => { dicho += d; }); p.stderr.on('data', (d) => { dicho += d; });
+  estrecho = new Promise((ok) => p.on('close', ok));
+}
 
 // ---------- dentro de la página: buscar textos que se salen ----------
 await page.evaluate(() => {
@@ -43,7 +54,7 @@ await page.evaluate(() => {
         const sx = cam.scrollX * (o.scrollFactorX ?? 1), sy = cam.scrollY * (o.scrollFactorY ?? 1);
         if (o.type === 'Text' && String(o.text).trim()) {
           const r = inkOf(o, m); r.x -= sx; r.y -= sy;
-          texts.push({ ...r, text: String(o.text), n, mk, fixed: o.scrollFactorX === 0 || !(cam.scrollX || cam.scrollY) });
+          texts.push({ ...r, text: String(o.text), n, mk, libre: o.enImagen, fixed: o.scrollFactorX === 0 || !(cam.scrollX || cam.scrollY) });
         }
         if (o.type === 'Graphics') {
           const c = o.commandBuffer;
@@ -54,7 +65,7 @@ await page.evaluate(() => {
               const [x, y, w, h] = c.slice(i + 1, i + 5);
               if (fa * al < 0.5 || w < 18 || h < 6) continue;
               const a = m.transformPoint(x, y);
-              rects.push({ x: a.x - sx, y: a.y - sy, w: w * o.scaleX, h: h * o.scaleY, n });
+              rects.push({ x: a.x - sx, y: a.y - sy, w: w * o.scaleX, h: h * o.scaleY, n, mk });
             }
           }
         }
@@ -68,8 +79,8 @@ await page.evaluate(() => {
         const id = `${key} · "${t.text.replace(/\n/g, ' / ').slice(0, 60)}"`;
         if (t.fixed && (t.x < -T || t.x + t.w > W + T || (!t.mk && (t.y < -T || t.y + t.h > H + T)))) out.push(`${id} se sale del lienzo`);
         // su caja: el rectángulo más pequeño pintado debajo que contiene su centro
-        const box = rects.filter((r) => r.n < t.n && has(r, t.x + t.w / 2, t.y + t.h / 2)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
-        if (box && (t.x < box.x || t.x + t.w > box.x + box.w || t.y < box.y || t.y + t.h > box.y + box.h)) {
+        const box = rects.filter((r) => r.n < t.n && r.mk === t.mk && has(r, t.x + t.w / 2, t.y + t.h / 2)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+        if (box && !t.libre && (t.x < box.x || t.x + t.w > box.x + box.w || t.y < box.y || t.y + t.h > box.y + box.h)) {
           out.push(`${id} se sale de su caja (${Math.round(t.x - box.x)}, ${Math.round(t.y - box.y)}, ${Math.round(box.x + box.w - t.x - t.w)}, ${Math.round(box.y + box.h - t.y - t.h)})`);
         }
       }
@@ -187,6 +198,118 @@ const P = {
       }
     }
     await dentro(() => window.__game.scene.stop('Dialog'));
+  },
+  // cada frase de los JSON, en su cuadro: lo que se ve (juntando las páginas) tiene que ser la frase entera
+  async Frases() {
+    await dentro(() => {
+      const VARS = { n: 3, p: 12, t: 9, x: 'Valencia', item: 'los chicles', h: '22:00', hora: '22:00' };
+      const limpia = (s) => s.replace(/\{n\|([^|}]*)\|([^}]*)\}/g, '$2').replace(/\{(\w+)\}/g, (_, k) => VARS[k] ?? 'ALVARITO');
+      window.frases = (...raices) => {
+        const out = new Set();
+        const walk = (v, k) => {
+          if (typeof v === 'string') { if (v.length > 2 && !/^_/.test(k || '')) out.add(limpia(v)); return; }
+          if (v && typeof v === 'object') Object.entries(v).forEach(([q, x]) => { if (!String(q).startsWith('_')) walk(x, q); });
+        };
+        raices.forEach((r) => walk(r));
+        return [...out];
+      };
+      const junto = (s) => s.replace(/[\s▼]/g, '');
+      // enseña(str) pone la frase y devuelve lo que se lee en cada página; tras cada una se miran los bordes
+      window.pasa = (donde, lista, ensena) => {
+        const mal = [];
+        window.cuantas = (window.cuantas || 0) + lista.length;
+        for (const f of lista) {
+          const leido = ensena(f, () => { for (const x of window.revisar()) mal.push(`${x} [${donde}]`); });
+          if (junto(leido.join('')) !== junto(f)) mal.push(`${donde}: "${f}" se corta: se lee "${leido.join(' | ')}"`);
+        }
+        return [...new Set(mal)];
+      };
+    });
+    // la propia prueba tiene que pillar un corte
+    if (!(await dentro(() => window.pasa('prueba', ['una frase que no cabe'], () => ['una frase que'])).then((l) => l.length))) throw new Error('No se detectan los cortes');
+    const apunta = (l) => l.forEach((x) => { if (!vistos.has(x)) vistos.set(x, 'Frases'); });
+    await noche('alvarito', ['juan', 'joseja'], { zone: 'bares', x: 28, y: 14 });
+    await ir('Battle', { rivalId: 'alex', opts: {} });
+    apunta(await dentro(() => {
+      const d = window.__data, s = window.esc('Battle');
+      s.tweens.killAll();
+      const l = window.frases(Object.entries(d.duels).filter(([k]) => k.includes('|')).flatMap(([, v]) => Object.values(v).flat().flatMap((m) => [m.say, m.why])), Object.values(d.rivals).map((r) => [r.appear, (r.ai || []).map((a) => [a.msg, a.failMsg])]), d.especiales.personajes, d.especiales.efectos, d.texts.battle, d.modos.objeto);
+      return window.pasa('mensaje de combate', l, (f, mira) => {
+        s.say([f], 'menu');
+        return s.queue.map((q) => { s.tw.set(q); s.tw.skip(); mira(); return s.tw.text.text; });
+      });
+    }));
+    apunta(await dentro(() => {
+      const d = window.__data, s = window.esc('Battle');
+      s.mode = 'moves'; s.showMenus();
+      const l = window.frases(Object.values(d.moves).filter(Array.isArray).flat().map((m) => m.desc), ['breatheDesc', 'medida'].map((k) => d.texts.battle[k] || ''), d.estanco.items.map((i) => i.info));
+      return window.pasa('explicación en combate', l, (f, mira) => { const P = s.menuPager; P.set(f); return P.parts.map((q) => { P.t.setText(q); mira(); return q; }); });
+    }));
+    // los avisos del chat encima del mapa
+    await ir('World', { after: 'intro' });
+    apunta(await dentro(() => {
+      const d = window.__data, s = window.esc('World');
+      s.scene.stop('Dialog'); window.paso(5);
+      const { ui, ...msgs } = d.chat; void ui;
+      return window.pasa('aviso del chat', window.frases(msgs), (f) => {
+        if (s.toast) { s.toast.timer?.remove(); s.tweens.killAll(); s.toast.items.forEach((o) => o.destroy()); s.toast = null; }
+        window.__toasts.length = 0; window.__toasts.push({ from: 'alvarito', text: f });
+        s.nextToast();
+        const caja = s.toast.items[2];
+        const alto = s.toast.partes.map((q) => { caja.setText(q); return caja.y + caja.height; });
+        if (Math.max(...alto) - caja.y > 60) return ['(caja demasiado alta)'];
+        return s.toast.partes;
+      });
+    }));
+    // diálogos: cada frase que se dice en ellos, por la caja de tres líneas
+    apunta(await dentro(() => {
+      const d = window.__data, g = window.__game;
+      const l = window.frases(d.npcs, d.missions, d.falla, d.banter, d.modos.mochila, d.modos.estanco, d.estanco.items.map((i) => [i.say, i.alex, i.juan]), Object.values(d.rivals).map((r) => [r.intro, r.win]));
+      g.scene.start('Dialog', { pages: l.map((t) => ['ALVARITO', t]), onEnd: () => {} });
+      window.paso(5);
+      const s = window.esc('Dialog');
+      const todo = s.pages.map((_, k) => { s.i = k; s.showPage(); s.tw.skip(); return s.tw.text.text; }).join('').replace(/\s/g, '');
+      const falta = l.filter((t) => !todo.includes(t.replace(/\s/g, ''))).map((t) => `diálogo: "${t}" se corta`);
+      g.scene.stop('Dialog');
+      return falta;
+    }));
+    // el chat del móvil: todos los mensajes, y ninguno cortado arriba al moverse
+    apunta(await dentro(() => {
+      const d = window.__data, st = window.__state, s0 = window.esc('World');
+      const { ui, ...msgs } = d.chat; void ui;
+      const l = window.frases(msgs);
+      st.chat = l.map((t, i) => ({ from: ['juan', 'alvarito', 'cis'][i % 3], text: t, time: 1300 }));
+      st.unread = 0;
+      s0.openPhone(); window.paso(10);
+      const s = window.esc('Phone');
+      const todo = []; const walk = (o) => { if (o.type === 'Text') todo.push(o.text.replace(/\s/g, '')); (o.list || []).forEach(walk); };
+      walk(s.content);
+      return l.filter((t) => !todo.some((q) => q.includes(t.replace(/\s/g, '')))).map((t) => `chat: "${t}" se corta`);
+    }));
+    // el truc: la frase del último que habla, el registro y los globos de los lados
+    for (const seats of [['alvarito', 'joseja', 'gregor', 'villa']]) {
+      await ir('Truc', { mode: 'game', seats });
+      apunta(await dentro(() => {
+        const d = window.__data, s = window.esc('Truc');
+        const l = window.frases(d.truc.lines, Object.values(d.truc.ai).filter((v) => v && typeof v === "object"), d.truc.ui.says, d.truc.ui.plays);
+        const mal = window.pasa('caja del truc', l, (f, mira) => {
+          s.layer.removeAll(true);
+          s.caja(s.L.logY, f);
+          const t = s.layer.list.filter((o) => o.type === 'Text').pop();
+          mira();
+          return [t.text];
+        });
+        s.refresh?.();
+        for (const quien of [0, 1, 2, 3]) mal.push(...window.pasa(`globo del truc ${quien}`, l, (f, mira) => {
+          s.bubbles.clear(); s.bubbles.say(quien, f, { wait: 'sticky' }); s.bubbles.update(s.time.now);
+          mira();
+          return [f];
+        }));
+        s.bubbles.clear();
+        return [...new Set(mal)];
+      }));
+    }
+    console.log(`  ${await dentro(() => window.cuantas)} frases pasadas por su cuadro`);
   },
   async Movil() {
     await noche('alvarito', ['juan', 'joseja', 'villa', 'ra'], { zone: 'bares', x: 28, y: 14, time: 21 * 60 + 20 });
@@ -390,5 +513,7 @@ for (const [k, fn] of Object.entries(P)) {
 console.log(`\n${pantallas} pantallas revisadas.`);
 for (const [t, d] of vistos) console.log(`  [${d}] ${t}`);
 if (fin.errores.length) console.log('Errores de la página:', [...new Set(fin.errores)]);
+const mal2 = estrecho ? await estrecho : 0;
+if (estrecho) console.log(`\n--- en 360 px ---\n${dicho}`);
 await cerrar();
-process.exit(vistos.size || fin.errores.length ? 1 : 0);
+process.exit(vistos.size || fin.errores.length || mal2 ? 1 : 0);
