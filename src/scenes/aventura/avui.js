@@ -182,7 +182,7 @@ export const prota = () => (av?.prota?.sexo === 'chica' ? 'prota_chica' : 'prota
 
 // Pone un <input> encima del canvas con un botón, como el del Pasapalabra (en el móvil sale el teclado).
 // Devuelve una promesa con el texto (o el que había por defecto si se deja vacío).
-export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', boton = 'OK' }) {
+export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', boton = 'OK', arriba = 0.18 }) {
   return new Promise((res) => {
     const canvas = scene.game.canvas;
     const wrap = document.createElement('div');
@@ -204,7 +204,7 @@ export function pedirTexto(scene, { titulo, placeholder, max = 10, valor = '', b
       const r = canvas.getBoundingClientRect();
       wrap.style.left = `${Math.round(r.left + r.width * 0.06)}px`;
       wrap.style.width = `${Math.round(r.width * 0.88)}px`;
-      wrap.style.top = `${Math.round(r.top + r.height * 0.18)}px`;
+      wrap.style.top = `${Math.round(r.top + r.height * arriba)}px`;
     };
     place();
     const t = setInterval(place, 250);

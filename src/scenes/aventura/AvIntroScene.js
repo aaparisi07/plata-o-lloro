@@ -40,6 +40,7 @@ export default class AvIntroScene extends Phaser.Scene {
     await say(this, T.bienvenida);
     // elegir fallero o fallera
     this.phase = 'sexo';
+    this.t0 = this.time.now; // la A que venías machacando no elige sin verlo
     this.sexoT = addText(this, W / 2, 20, T.sexo, COLORS.acc).setOrigin(0.5, 0);
     const cy = Math.round(H * 0.42);
     this.cards = ['chico', 'chica'].map((k, i) => {
@@ -54,7 +55,10 @@ export default class AvIntroScene extends Phaser.Scene {
     this.sexo = await new Promise((res) => { this.pickSexo = res; });
     // el nombre
     this.phase = 'nombre';
-    const nombre = await pedirTexto(this, { titulo: T.nombre, placeholder: T.placeholder, max: AV.reglas.inicio.nombreMax, boton: T.aceptar });
+    // el cuadro del nombre va arriba del todo y las cartas bajan: que no tape las cabezas
+    this.cards.forEach((c) => [c.g, c.im, c.t].forEach((o) => { o.y += 46; }));
+    this.sexoT.setVisible(false);
+    const nombre = await pedirTexto(this, { titulo: T.nombre, placeholder: T.placeholder, max: AV.reglas.inicio.nombreMax, boton: T.aceptar, arriba: 0.01 });
     const n = nombre || T.porDefecto[this.sexo];
     nuevaPartida(AV.reglas, { sexo: this.sexo, nombre: n });
     // ¿modo fácil? (se puede cambiar luego en OPCIONES)
@@ -83,6 +87,7 @@ export default class AvIntroScene extends Phaser.Scene {
     if (this.phase !== 'sexo') return;
     const d = input.dir;
     if (d === 'left' || d === 'right') { this.sel = 1 - this.sel; sfx.cursor(); this.drawCards(); }
+    if (input.a && this.time.now - this.t0 < 400) { input.consume(); return; }
     if (input.a) {
       input.consume();
       sfx.confirm();
