@@ -428,12 +428,12 @@
     "X,,,,,,,,,,,,,,,..,,,,,,,,,,,,,X",
     "T,,,,,,,,,,,,,,,..,,,,,,,,,,,,,T",
     "X,,,,,,,,,,,,,,,..,,,,,,,,,,,,,X",
-    "TssssssssssssssssssssssssssssssT",
-    "XBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX",
+    "Tsssssssssssssssssssssssssssssss",
+    "XBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
     "Taaaaaaaaaaaaaaccccaaaaaaaaaaaaa",
     "Xllallallallallccccllallallallal",
     "Taaaaaaaaaaaaaaccccaaaaaaaaaaaaa",
-    "XbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbX",
+    "Xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "TssssssssssssssssssssssssssssssT",
     "X,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,X",
     "T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T",
@@ -704,6 +704,16 @@
       22,
       41
      ]
+    },
+    {
+     "img": "objetos/farola",
+     "col": 22,
+     "fila": 28
+    },
+    {
+     "img": "objetos/farola",
+     "col": 26,
+     "fila": 28
     }
    ],
    "puertas": [
@@ -811,6 +821,42 @@
      "dirLlegada": "up",
      "medallas": 7,
      "cerrada_hasta": "alvaritoCerrado"
+    },
+    {
+     "x": 31,
+     "y": 16,
+     "dir": "right",
+     "a": "ruta8",
+     "ax": 0,
+     "ay": 6,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 31,
+     "y": 13,
+     "dir": "right",
+     "a": "ruta8",
+     "ax": 0,
+     "ay": 6,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 31,
+     "y": 12,
+     "dir": "right",
+     "a": "ruta8",
+     "ax": 0,
+     "ay": 6,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 31,
+     "y": 17,
+     "dir": "right",
+     "a": "ruta8",
+     "ax": 0,
+     "ay": 7,
+     "dirLlegada": "right"
     }
    ],
    "carteles": [
@@ -848,6 +894,13 @@
      "texto": "gimnasioAlvarito",
      "color": "#1e5a32",
      "fila": 41
+    },
+    {
+     "x": 24.5,
+     "y": 23.35,
+     "texto": "gimMarz",
+     "fila": 29,
+     "grande": true
     }
    ],
    "objetivos": [
@@ -896,6 +949,24 @@
      "habla": "erikaBus",
      "medallas": 8,
      "si_no": "campeon"
+    },
+    {
+     "id": "guia_marxalenes_ruta1",
+     "sprite": "clase_chaval",
+     "retrato": "clase_chaval",
+     "x": 16,
+     "y": 3,
+     "dir": "down",
+     "guia": true
+    },
+    {
+     "id": "guia_marxalenes_ruta8",
+     "sprite": "clase_abuela",
+     "retrato": "clase_abuela",
+     "x": 28,
+     "y": 11,
+     "dir": "left",
+     "guia": true
     }
    ],
    "eventos": [
@@ -1103,7 +1174,15 @@
      "vecina": "vecinaFallas",
      "xiquet2": "xiquetFallas"
     }
-   }
+   },
+   "alfombras": [
+    {
+     "x": 24,
+     "y": 29,
+     "w": 1,
+     "h": 1
+    }
+   ]
   },
   "ruta1": {
    "nombre": "ruta1",
@@ -2480,10 +2559,10 @@
     "X,,,,,*,,,,,,,,,,,,,,,,,,,,X",
     "T,,,,,,,,,,,,,,,,,,,,,,,,,,T",
     "X,,,,,,,,,,,,,,,,,,,,,,,,,,X",
-    "Tsssssssssssssssssssssssssss",
+    "ssssssssssssssssssssssssssss",
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "laalaalaalaalaalaalaalaalaal",
-    "Xsssssssssssssssssssssssssss",
+    "ssssssssssssssssssssssssssss",
     "T,,,,,,,,,,,saas,,,,,,,,,,,T",
     "X,,,,,,,,,,,saas,,,,,,,,,,,X",
     "T,,,,,,,,,,,saas,,,,,,,,,,,T",
@@ -2493,7 +2572,7 @@
     "T,,,,,,,,,,,saas,,,,,,,,,,,T",
     "XssssssssssssaassssssssssssX",
     "TssssssssssssaassssssssssssT",
-    "TXTXTXTXTXTXTaaXTXTXTXTXTXTX"
+    "TXTXTXTXTXTssaassXTXTXTXTXTX"
    ],
    "animados": [
     {
@@ -2661,6 +2740,41 @@
      ]
     },
     {
+     "img": "exterior/fuente",
+     "col": 12,
+     "fila": 6,
+     "dx": -8,
+     "s": [
+      12,
+      6,
+      14,
+      6
+     ]
+    },
+    {
+     "img": "objetos/banco",
+     "col": 10,
+     "fila": 6,
+     "suelo": true
+    },
+    {
+     "img": "objetos/banco",
+     "col": 15,
+     "fila": 6,
+     "suelo": true
+    },
+    {
+     "img": "exterior/kiosco_flores",
+     "col": 19,
+     "fila": 20,
+     "s": [
+      19,
+      19,
+      22,
+      20
+     ]
+    },
+    {
      "img": "exterior/cartel",
      "col": 15,
      "fila": 24,
@@ -2754,6 +2868,60 @@
      "ax": 39,
      "ay": 7,
      "dirLlegada": "left"
+    },
+    {
+     "x": 15,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta1",
+     "ax": 9,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 12,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta1",
+     "ax": 9,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 11,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta1",
+     "ax": 9,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 16,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta1",
+     "ax": 10,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 0,
+     "y": 15,
+     "dir": "left",
+     "a": "ruta2",
+     "ax": 39,
+     "ay": 6,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "dir": "left",
+     "a": "ruta2",
+     "ax": 39,
+     "ay": 6,
+     "dirLlegada": "left"
     }
    ],
    "carteles": [
@@ -2781,6 +2949,24 @@
      "y": 16,
      "dir": "down",
      "habla": "vecinaBeni"
+    },
+    {
+     "id": "guia_benicalap_ruta1",
+     "sprite": "clase_abuela",
+     "retrato": "clase_abuela",
+     "x": 16,
+     "y": 22,
+     "dir": "up",
+     "guia": true
+    },
+    {
+     "id": "guia_benicalap_ruta2",
+     "sprite": "clase_madre_parque",
+     "retrato": "clase_madre_parque",
+     "x": 3,
+     "y": 16,
+     "dir": "right",
+     "guia": true
     }
    ]
   },
@@ -4210,6 +4396,24 @@
      "ax": 7,
      "ay": 39,
      "dirLlegada": "up"
+    },
+    {
+     "x": 29,
+     "y": 28,
+     "dir": "right",
+     "a": "ruta2",
+     "ax": 0,
+     "ay": 6,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 29,
+     "y": 25,
+     "dir": "right",
+     "a": "ruta2",
+     "ax": 0,
+     "ay": 6,
+     "dirLlegada": "right"
     }
    ],
    "carteles": [
@@ -4277,6 +4481,24 @@
      "habla": "soniaBiblio",
      "medallas": 8,
      "si_no": "campeon"
+    },
+    {
+     "id": "guia_burjassot_ruta2",
+     "sprite": "clase_madre_parque",
+     "retrato": "clase_madre_parque",
+     "x": 26,
+     "y": 29,
+     "dir": "left",
+     "guia": true
+    },
+    {
+     "id": "guia_burjassot_ruta3",
+     "sprite": "clase_turista",
+     "retrato": "clase_turista",
+     "x": 14,
+     "y": 3,
+     "dir": "down",
+     "guia": true
     }
    ],
    "entrenadores": [
@@ -5264,8 +5486,6 @@
    "filas": [
     "TXTXTXTXTXTXTXTXTXTXTXTXTXTXTX",
     "XppppppppppppppppppppppppppppX",
-    "Tpp,ppppppppppppppppppppp,pppT",
-    "Xppppppppp,ppppppppppppppppppX",
     "TppppppppppppppppppppppppppppT",
     "XppppppppppppppppppppppppppppX",
     "TppppppppppppppppppppppppppppT",
@@ -5274,10 +5494,12 @@
     "XppppppppppppppppppppppppppppX",
     "TppppppppppppppppppppppppppppT",
     "XppppppppppppppppppppppppppppX",
-    "TssssssssssssssssssssssssssssT",
+    "TppppppppppppppppppppppppppppT",
+    "XppppppppppppppppppppppppppppX",
+    "sssssssssssssssssssssssssssssT",
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaX",
     "aaalaalaalaalaalaalaalaalaalaT",
-    "XssssssssssssssssssssssssssssX",
+    "sssssssssssssssssssssssssssssX",
     "TpppppppppppppaapppppppppppppT",
     "XpppppppppppppaapppppppppppppX",
     "TpppppppppppppaapppppppppppppT",
@@ -5289,7 +5511,7 @@
     "TaaaaaaaaaaaaaaaaaaaaaaaaaaaaT",
     "XssssssssssssssssssssssssssssX",
     "TpppppppppppppaapppppppppppppT",
-    "Xppppp,pppppppaapppppp,ppppppX",
+    "XpppppppppppppaapppppppppppppX",
     "TpppppppppppppaapppppppppppppT",
     "TXTXTXTXTXTXTXaaTXTXTXTXTXTXTX"
    ],
@@ -5488,6 +5710,16 @@
       17,
       22
      ]
+    },
+    {
+     "img": "objetos/farola",
+     "col": 15,
+     "fila": 12
+    },
+    {
+     "img": "objetos/farola",
+     "col": 19,
+     "fila": 12
     }
    ],
    "puertas": [
@@ -5580,6 +5812,24 @@
      "ax": 47,
      "ay": 10,
      "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 15,
+     "dir": "left",
+     "a": "ruta4",
+     "ax": 47,
+     "ay": 9,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "dir": "left",
+     "a": "ruta4",
+     "ax": 47,
+     "ay": 9,
+     "dirLlegada": "left"
     }
    ],
    "carteles": [
@@ -5623,6 +5873,41 @@
      "y": 17,
      "dir": "left",
      "habla": "vecinaPaterna"
+    },
+    {
+     "id": "guia_paterna_ruta3",
+     "sprite": "clase_turista",
+     "retrato": "clase_turista",
+     "x": 13,
+     "y": 26,
+     "dir": "up",
+     "guia": true
+    },
+    {
+     "id": "guia_paterna_ruta4",
+     "sprite": "clase_labradora",
+     "retrato": "clase_labradora",
+     "x": 3,
+     "y": 16,
+     "dir": "right",
+     "guia": true
+    }
+   ],
+   "rotulos": [
+    {
+     "x": 17.5,
+     "y": 7.35,
+     "texto": "gimFelix",
+     "fila": 13,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 17,
+     "y": 13,
+     "w": 1,
+     "h": 1
     }
    ]
   },
@@ -6537,8 +6822,8 @@
     "TXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTXTX",
     "X,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,X",
     "T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T",
-    "X~~~~~~~~~~~~~~~~~~~,,,,~~~~~~~~~~~~~~~~~~~~~~~X",
-    "T~~~~~~~~~~~~~~~~~~~,,,,~~~~~~~~~~~~~~~~~~~~~~~T",
+    "X~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~X",
+    "T~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T",
     "X~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~X",
     "T,,\"\"\"\"\"\"\",,,,,,,,,,,,,,\"\"\"\"\",,,,\"\"\"\"\"\"\"\",,,==,T",
     "X,,\"\"\"\"\"\"\",,,,,,,,,,,,,,\"\"\"\"\",,,,\"\"\"\"\"\"\"\",,,==,X",
@@ -6618,17 +6903,6 @@
       7,
       42,
       7
-     ]
-    },
-    {
-     "img": "exterior/carrizo",
-     "col": 21,
-     "fila": 4,
-     "s": [
-      21,
-      4,
-      22,
-      4
      ]
     },
     {
@@ -6809,8 +7083,8 @@
     },
     {
      "id": "r4_coca",
-     "x": 22,
-     "y": 3,
+     "x": 34,
+     "y": 8,
      "objeto": "coca_llanda",
      "n": 1
     }
@@ -7204,6 +7478,16 @@
       15
      ],
      "id": "cartelGimJuan"
+    },
+    {
+     "img": "objetos/farola",
+     "col": 23,
+     "fila": 16
+    },
+    {
+     "img": "objetos/farola",
+     "col": 27,
+     "fila": 16
     }
    ],
    "puertas": [
@@ -7290,6 +7574,42 @@
      "ax": 7,
      "ay": 0,
      "dirLlegada": "down"
+    },
+    {
+     "x": 31,
+     "y": 19,
+     "dir": "right",
+     "a": "ruta4",
+     "ax": 0,
+     "ay": 9,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 31,
+     "y": 16,
+     "dir": "right",
+     "a": "ruta4",
+     "ax": 0,
+     "ay": 9,
+     "dirLlegada": "right"
+    },
+    {
+     "x": 16,
+     "y": 32,
+     "dir": "down",
+     "a": "ruta5",
+     "ax": 6,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 13,
+     "y": 32,
+     "dir": "down",
+     "a": "ruta5",
+     "ax": 6,
+     "ay": 0,
+     "dirLlegada": "down"
     }
    ],
    "carteles": [
@@ -7348,6 +7668,41 @@
      "accion": "legendario",
      "legendario": "tirant",
      "si": "campeon"
+    },
+    {
+     "id": "guia_ribaroja_ruta4",
+     "sprite": "clase_labradora",
+     "retrato": "clase_labradora",
+     "x": 28,
+     "y": 20,
+     "dir": "left",
+     "guia": true
+    },
+    {
+     "id": "guia_ribaroja_ruta5",
+     "sprite": "clase_labrador",
+     "retrato": "clase_labrador",
+     "x": 12,
+     "y": 29,
+     "dir": "up",
+     "guia": true
+    }
+   ],
+   "rotulos": [
+    {
+     "x": 25.5,
+     "y": 11.35,
+     "texto": "gimJuan",
+     "fila": 17,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 25,
+     "y": 17,
+     "w": 1,
+     "h": 1
     }
    ]
   },
@@ -9028,6 +9383,16 @@
       18
      ],
      "id": "cartelCampo"
+    },
+    {
+     "img": "objetos/farola",
+     "col": 21,
+     "fila": 14
+    },
+    {
+     "img": "objetos/farola",
+     "col": 25,
+     "fila": 14
     }
    ],
    "puertas": [
@@ -9105,6 +9470,42 @@
      "ax": 8,
      "ay": 0,
      "dirLlegada": "down"
+    },
+    {
+     "x": 0,
+     "y": 17,
+     "dir": "left",
+     "a": "ruta5",
+     "ax": 39,
+     "ay": 15,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 14,
+     "dir": "left",
+     "a": "ruta5",
+     "ax": 39,
+     "ay": 15,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 16,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 13,
+     "y": 25,
+     "dir": "down",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 0,
+     "dirLlegada": "down"
     }
    ],
    "carteles": [
@@ -9138,6 +9539,24 @@
      "y": 17,
      "dir": "up",
      "habla": "vecinoMislata"
+    },
+    {
+     "id": "guia_mislata_ruta5",
+     "sprite": "clase_labrador",
+     "retrato": "clase_labrador",
+     "x": 3,
+     "y": 19,
+     "dir": "right",
+     "guia": true
+    },
+    {
+     "id": "guia_mislata_ruta6",
+     "sprite": "clase_chaval",
+     "retrato": "clase_chaval",
+     "x": 12,
+     "y": 22,
+     "dir": "up",
+     "guia": true
     }
    ],
    "eventos": [
@@ -9154,7 +9573,24 @@
    "fredy": {
     "x": 9,
     "y": 21
-   }
+   },
+   "rotulos": [
+    {
+     "x": 23.5,
+     "y": 9.35,
+     "texto": "gimRa",
+     "fila": 15,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 23,
+     "y": 15,
+     "w": 1,
+     "h": 1
+    }
+   ]
   },
   "centro_mislata": {
    "nombre": "centro",
@@ -11181,6 +11617,16 @@
       13
      ],
      "id": "cartelKebab"
+    },
+    {
+     "img": "objetos/farola",
+     "col": 2,
+     "fila": 26
+    },
+    {
+     "img": "objetos/farola",
+     "col": 7,
+     "fila": 26
     }
    ],
    "puertas": [
@@ -11288,6 +11734,42 @@
      "ax": 7,
      "ay": 0,
      "dirLlegada": "down"
+    },
+    {
+     "x": 17,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 43,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 14,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta6",
+     "ax": 7,
+     "ay": 43,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 17,
+     "y": 37,
+     "dir": "down",
+     "a": "ruta7",
+     "ax": 6,
+     "ay": 0,
+     "dirLlegada": "down"
+    },
+    {
+     "x": 14,
+     "y": 37,
+     "dir": "down",
+     "a": "ruta7",
+     "ax": 6,
+     "ay": 0,
+     "dirLlegada": "down"
     }
    ],
    "carteles": [
@@ -11384,6 +11866,41 @@
      "habla": "cobaya",
      "medallas": 8,
      "si_no": "campeon"
+    },
+    {
+     "id": "guia_torrent_ruta6",
+     "sprite": "clase_chaval",
+     "retrato": "clase_chaval",
+     "x": 13,
+     "y": 3,
+     "dir": "down",
+     "guia": true
+    },
+    {
+     "id": "guia_torrent_ruta7",
+     "sprite": "clase_abuela",
+     "retrato": "clase_abuela",
+     "x": 13,
+     "y": 33,
+     "dir": "up",
+     "guia": true
+    }
+   ],
+   "rotulos": [
+    {
+     "x": 5.0,
+     "y": 21.35,
+     "texto": "gimJoseja",
+     "fila": 27,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 4,
+     "y": 27,
+     "w": 2,
+     "h": 1
     }
    ]
   },
@@ -13306,6 +13823,16 @@
       19
      ],
      "id": "cartelPlaya"
+    },
+    {
+     "img": "objetos/farola",
+     "col": 23,
+     "fila": 9
+    },
+    {
+     "img": "objetos/farola",
+     "col": 27,
+     "fila": 9
     }
    ],
    "puertas": [
@@ -13421,6 +13948,42 @@
      "ax": 53,
      "ay": 13,
      "dirLlegada": "up"
+    },
+    {
+     "x": 0,
+     "y": 12,
+     "dir": "left",
+     "a": "albufera",
+     "ax": 29,
+     "ay": 10,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 0,
+     "y": 9,
+     "dir": "left",
+     "a": "albufera",
+     "ax": 29,
+     "ay": 10,
+     "dirLlegada": "left"
+    },
+    {
+     "x": 18,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta8",
+     "ax": 52,
+     "ay": 13,
+     "dirLlegada": "up"
+    },
+    {
+     "x": 15,
+     "y": 0,
+     "dir": "up",
+     "a": "ruta8",
+     "ax": 52,
+     "ay": 13,
+     "dirLlegada": "up"
     }
    ],
    "carteles": [
@@ -13488,7 +14051,24 @@
    "fredy": {
     "x": 13,
     "y": 9
-   }
+   },
+   "rotulos": [
+    {
+     "x": 25.5,
+     "y": 4.35,
+     "texto": "gimGregor",
+     "fila": 10,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 25,
+     "y": 10,
+     "w": 1,
+     "h": 1
+    }
+   ]
   },
   "centro_saler": {
    "nombre": "centro",
@@ -15718,6 +16298,16 @@
       19
      ],
      "id": "cartelClub"
+    },
+    {
+     "img": "objetos/farola",
+     "col": 25,
+     "fila": 9
+    },
+    {
+     "img": "objetos/farola",
+     "col": 29,
+     "fila": 9
     }
    ],
    "puertas": [
@@ -15855,6 +16445,23 @@
      "y": 12,
      "dir": "down",
      "habla": "iaiaBenimaclet"
+    }
+   ],
+   "rotulos": [
+    {
+     "x": 27.5,
+     "y": 4.35,
+     "texto": "gimVilla",
+     "fila": 10,
+     "grande": true
+    }
+   ],
+   "alfombras": [
+    {
+     "x": 27,
+     "y": 10,
+     "w": 1,
+     "h": 1
     }
    ]
   },

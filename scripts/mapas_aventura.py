@@ -304,7 +304,7 @@ out["mapas"]["benicalap"]={"nombre":"benicalap","exterior":True,"fondo":"ciudad"
     X("edificios/historia/centro_curacion",3,11,5), X("edificios/estanco",11,11,4), X("exterior/casa_blanca",21,11,4),
     X("exterior/casa_amarilla",2,22,4), X("exterior/casa_azul",7,22,4), X("exterior/casa_ladrillo",17,22,4),
     X("exterior/naranjo",22,22,2), X("exterior/naranjo_peq",24,19,1),
-    X("objetos/farola",10,12), X("objetos/banco",20,16), X("objetos/papelera",17,16), X("exterior/pozo",9,17,1),
+    X("objetos/farola",10,12), X("objetos/banco",20,16), X("objetos/papelera",17,16), X("exterior/pozo",9,17,1), X("exterior/fuente",12,6,1,dx=-8), X("objetos/banco",10,6,solido=False,suelo=True), X("objetos/banco",15,6,solido=False,suelo=True), X("exterior/kiosco_flores",19,20,2),
     X("exterior/cartel",15,24,1,id="cartelBenicalap")],
   "puertas":[
     {"x":6,"y":12,"dir":"up","a":"centro_benicalap","ax":5,"ay":7,"dirLlegada":"up"},
@@ -486,8 +486,7 @@ for x in range(W):
     if x%3==0: g[14][x]='l'
 rect(g,1,22,W-2,22,'s'); rect(g,1,23,W-2,24,'a'); rect(g,1,25,W-2,25,'s')
 rect(g,14,16,15,21,'a'); rect(g,14,26,15,H-1,'a')
-for (x,y) in [(3,2),(10,3),(25,2),(6,27),(22,27)]: g[y][x]=','
-pat=filas(g)
+pat=filas(g)   # (sin casillas de hierba sueltas sobre la arena: se veían como cuadrados verdes)
 out["mapas"]["paterna"]={"nombre":"paterna","exterior":True,"fondo":"ciudad","filas":pat,
   "objetos":[
     X("exterior/casa_cueva",2,10,2), X("exterior/casa_cueva_ventana",7,10,2),
@@ -591,7 +590,6 @@ pa["puertas"]+=P2(0,13,"left","ruta4",47,9)
 W,H=48,16
 g=lienzo(W,H); borde(g,{(0,9),(0,10),(W-1,9),(W-1,10)})
 rect(g,1,2,W-2,5,'~')                       # el río
-rect(g,20,3,23,4,',')                       # la isla (sin barca no se llega)
 rect(g,1,9,W-1,10,'.')                      # la senda
 rect(g,44,6,45,8,'='); rect(g,44,11,45,14,'=')   # la acequia que baja al río (pasarela por encima de la senda)
 rect(g,33,6,40,7,'"'); rect(g,3,6,9,7,'"'); rect(g,24,6,28,7,'"')            # hierba de la orilla
@@ -604,14 +602,14 @@ out["mapas"]["ruta4"]={"nombre":"ruta4","exterior":True,"fondo":"huerta","filas"
   "objetos":[
     X("exterior/pantalan",11,6,solido=False,suelo=True), X("exterior/pantalan",30,6,solido=False,suelo=True),
     X("exterior/pasos_rio",15,5,solido=False,suelo=True), X("exterior/orilla",40,6,solido=False,suelo=True),
-    X("exterior/carrizo",2,8,1), X("exterior/carrizo",10,7,1), X("exterior/carrizo",29,7,1), X("exterior/carrizo",41,7,1), X("exterior/carrizo",21,4,1),
+    X("exterior/carrizo",2,8,1), X("exterior/carrizo",10,7,1), X("exterior/carrizo",29,7,1), X("exterior/carrizo",41,7,1),
     X("exterior/alamo",19,7,1), X("exterior/alamo",31,8,1), X("exterior/sauce",14,8,1), X("exterior/sauce",42,8,1), X("exterior/sauce",21,8,1),
     X("exterior/pasarela_acequia",43,10,solido=False,suelo=True),
     X("exterior/pino",11,13,1), X("exterior/pino",33,13,1), X("exterior/pino",2,13,1), X("exterior/alamo",8,13,1),
     X("exterior/lechugas",22,13,1,cols=3), X("exterior/alcachofas",27,13,1),
     X("exterior/cartel",42,11,1,id="cartelRuta4")],
   "suelo":[suelo("r4_horchata1",35,7,"horchata"),suelo("r4_horchata2",16,12,"horchata"),suelo("r4_bunyol",29,12,"bunyol"),
-           suelo("r4_taronja1",4,6,"taronja"),suelo("r4_taronja2",40,13,"taronja"),suelo("r4_coca",22,3,"coca_llanda")],
+           suelo("r4_taronja1",4,6,"taronja"),suelo("r4_taronja2",40,13,"taronja"),suelo("r4_coca",34,8,"coca_llanda")],
   "puertas":P2(W-1,9,"right","paterna",0,13)+P2(0,9,"left","ribaroja",31,17),
   "carteles":[{"x":42,"y":11,"texto":"cartelRuta4"}],
   "entrenadores":[{"id":"runner_r4a","x":38,"y":8,"dir":"down"},{"id":"runner_r4b","x":32,"y":11,"dir":"up"},
@@ -2048,4 +2046,108 @@ for m in out["mapas"].values():
 for mid,i in (("aeropuerto","azafata"),("puerto","taquillera")):
     for n in out["mapas"].get(mid,{}).get("npcs",[]):
         if n.get("id")==i: n["sprite"]="clase_azafata"; n.pop("retrato",None)
+# Puertas de gimnasio que se ven desde lejos (QA del tramo 2): un rótulo grande encima del edificio
+# («GIMNASIO DE JUAN»), una alfombra roja en la acera de delante y dos farolas a los lados. Lo que tapaba
+# o bloqueaba la acera de delante (árboles, farolas, carteles) se quita o se aparta.
+GIMS={"gimnasio":"gimMarz","gimnasio_felix":"gimFelix","gimnasio_juan":"gimJuan","gimnasio_ra":"gimRa",
+      "torre_joseja":"gimJoseja","gimnasio_gregor":"gimGregor","gimnasio_villa":"gimVilla"}
+for mid,m in out["mapas"].items():
+    if not m.get("exterior"): continue
+    hechos=set()
+    for p in m.get("puertas",[]):
+        if p.get("a") not in GIMS or p["a"] in hechos: continue
+        hechos.add(p["a"])
+        ps=[q for q in m["puertas"] if q.get("a")==p["a"]]
+        x0=min(q["x"] for q in ps); x1=max(q["x"] for q in ps); y=p["y"]
+        # el edificio: el objeto que tapa la puerta
+        ed=next((o for o in m["objetos"] if o.get("s") and o["s"][0]<=x0<=o["s"][2] and o["s"][1]<=y<=o["s"][3]),None)
+        alto=Image.open('public/assets/'+ed["img"]+'.png').size[1] if ed else 96
+        top=(ed["fila"]+1 if ed else y+1)-alto/16
+        m.setdefault("rotulos",[]).append({"x":(x0+x1+1)/2,"y":round(max(0.7,top+0.35),2),"texto":GIMS[p["a"]],"fila":y+1,"grande":True})
+        # lo de delante: 3 casillas de ancho (más la puerta) y 3 de fondo
+        fx0,fx1,fy0,fy1=x0-1,x1+1,y+1,y+3
+        def tapa(o):
+            if o is ed or o.get("suelo"): return False
+            c=o["col"]; n=max(1,-(-ancho(o["img"])//16)); r=o.get("s") or [c,o["fila"],c+n-1,o["fila"]]
+            return not (r[2]<fx0 or r[0]>fx1 or r[3]<fy0 or r[1]>fy1)
+        quita=[o for o in m["objetos"] if tapa(o)]
+        for o in quita:
+            m["objetos"].remove(o)
+            if o.get("id"): m["carteles"]=[c for c in m.get("carteles",[]) if not (c["x"]==o["col"] and c["y"]==o["fila"])]
+        if quita: print("delante del", p["a"], "quito", [o["img"] for o in quita])
+        m.setdefault("alfombras",[]).append({"x":x0,"y":y+1,"w":x1-x0+1,"h":1})
+        for fx in (x0-2,x1+2):
+            m["objetos"].append({"img":"objetos/farola","col":fx,"fila":y})
+
+# Vecinos que orientan (QA del tramo 2): en cada pueblo del principio, alguien junto a cada entrada que dice
+# hacia dónde está lo siguiente de la historia (el texto lo calcula orientacion.js con la ruta al objetivo).
+GUIAS=["clase_chaval","clase_abuela","clase_madre_parque","clase_turista","clase_labradora","clase_labrador"]
+PISABLE=set(",p.:")
+LEY=out.get("leyenda",{})
+for gi,mid in enumerate(["marxalenes","benicalap","burjassot","paterna","ribaroja","mislata","torrent"]):
+    m=out["mapas"][mid]; rows=m["filas"]; H=len(rows); W=len(rows[0])
+    ocupado=set()
+    for o in m["objetos"]:
+        if o.get("s"):
+            for yy in range(o["s"][1],o["s"][3]+1):
+                for xx in range(o["s"][0],o["s"][2]+1): ocupado.add((xx,yy))
+        if not o.get("suelo"):
+            n=max(1,-(-ancho(o["img"])//16)); [ocupado.add((o["col"]+k,o["fila"])) for k in range(n)]
+    for n in m.get("npcs",[])+m.get("entrenadores",[]): ocupado.add((n["x"],n["y"]))
+    for q in m.get("puertas",[]): ocupado.add((q["x"],q["y"])); ocupado.add((q["x"],q["y"]+1))
+    for c in m.get("carteles",[]): ocupado.add((c["x"],c["y"]))
+    grupos={}
+    for q in m["puertas"]:
+        a2=q.get("a")
+        if not a2 or q.get("cerrada") or a2 not in out["mapas"] or not out["mapas"][a2].get("exterior"): continue
+        if not (q["x"] in (0,W-1) or q["y"] in (0,H-1)): continue
+        grupos.setdefault((a2,q["dir"]),[]).append((q["x"],q["y"]))
+    k=0
+    for (a2,d),cs in grupos.items():
+        cx=sum(c[0] for c in cs)/len(cs); cy=sum(c[1] for c in cs)/len(cs)
+        ix,iy={'left':(1,0),'right':(-1,0),'up':(0,1),'down':(0,-1)}[d]
+        mejor=None
+        for yy in range(2,H-2):
+            for xx in range(2,W-2):
+                if rows[yy][xx] not in PISABLE or (xx,yy) in ocupado: continue
+                # a 3-5 casillas hacia dentro, pegado al camino de la entrada
+                dentro=(xx-cx)*ix+(yy-cy)*iy; lado=abs((xx-cx)*iy)+abs((yy-cy)*ix)
+                if not (2<=dentro<=6): continue
+                junto=any(rows[yy+dy][xx+dx] in "sal" for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)))
+                sc=lado+abs(dentro-3)+(0 if junto else 4)
+                if mejor is None or sc<mejor[0]: mejor=(sc,xx,yy)
+        if not mejor: print("sin sitio para el guía de",mid,a2); continue
+        _,gx,gy=mejor; ocupado.add((gx,gy))
+        sp=GUIAS[(gi+k)%len(GUIAS)]; k+=1
+        m.setdefault("npcs",[]).append({"id":f"guia_{mid}_{a2}","sprite":sp,"retrato":sp,"x":gx,"y":gy,
+            "dir":{'left':'right','right':'left','up':'down','down':'up'}[d],"guia":True})
+        print("guía",mid,"←",a2,(gx,gy))
+
+# Salidas anchas (QA del tramo 2): una salida a otra ruta o ciudad funciona en todo el ancho del camino que llega
+# al borde, aceras incluidas, no solo en las 2 casillas de la calzada. Junto a cada salida del borde, si la casilla
+# del borde es un árbol y la de dentro es calle o senda, se abre y lleva al mismo sitio que la salida de al lado.
+CAMINO=set('sal.c:bB')
+abiertas={}
+for mid,m in out["mapas"].items():
+    if not m.get("exterior") or not m.get("filas") or mid=="terraza_fu": continue
+    rows=[list(r) for r in m["filas"]]; H=len(rows); W=len(rows[0]); nuevas=[]
+    for p in list(m.get("puertas",[])):
+        a=p.get("a")
+        if not a or p.get("cerrada") or p.get("flag") or a not in out["mapas"] or not out["mapas"][a].get("exterior"): continue
+        x,y,d=p["x"],p["y"],p["dir"]
+        if not ((d=='left' and x==0) or (d=='right' and x==W-1) or (d=='up' and y==0) or (d=='down' and y==H-1)): continue
+        ix,iy={'left':(1,0),'right':(-1,0),'up':(0,1),'down':(0,-1)}[d]
+        for sx,sy in ([(0,1),(0,-1)] if d in('left','right') else [(1,0),(-1,0)]):
+            for k in (1,2):
+                nx,ny=x+sx*k,y+sy*k
+                if (d in('left','right') and ny in (0,H-1)) or (d in('up','down') and nx in (0,W-1)): break
+                if any(q.get("x")==nx and q.get("y")==ny for q in m["puertas"]+nuevas): continue
+                if rows[ny+iy][nx+ix] not in CAMINO: break
+                if rows[ny][nx] in 'TX': rows[ny][nx]=rows[ny+iy][nx+ix]
+                elif rows[ny][nx] not in CAMINO: break   # (si el borde ya era acera, solo faltaba la salida)
+                nuevas.append(dict(p,x=nx,y=ny))
+    if nuevas:
+        m["filas"]=[''.join(r) for r in rows]; m["puertas"]+=nuevas
+        abiertas[mid]=[(q["x"],q["y"],q["a"]) for q in nuevas]
+print("salidas ensanchadas:", {k:len(v) for k,v in abiertas.items()})
 json.dump(out,open('src/data/historia/mapas_aventura.json','w'),ensure_ascii=False,indent=1)
