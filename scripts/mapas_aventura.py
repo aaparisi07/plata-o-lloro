@@ -116,7 +116,7 @@ out={
  "mapas":{
   "marxalenes":{"nombre":"marxalenes","exterior":True,"fondo":"ciudad","filas":marx,
     "animados":[{"anim":"flores","x":x,"y":y} for x,y in [(2,3),(7,3),(24,2),(29,4),(28,21),(30,25),(5,24),(14,26)]],
-    "suelo":[{"id":"marx_horchata","x":30,"y":26,"objeto":"horchata","n":1}],
+    "suelo":[{"id":"marx_horchata","x":29,"y":26,"objeto":"horchata","n":1}],
     "objetos":[
       {"img":"edificios/chalet_casa","col":2,"fila":11,"s":[2,5,8,11]},
       {"img":"edificios/chalet_casa","col":9,"fila":11,"s":[9,5,15,11]},
