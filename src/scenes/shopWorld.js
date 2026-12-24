@@ -94,7 +94,7 @@ export const ShopWorld = {
   // el mechero: alguien cerca pide fuego y te da algo a cambio
   mechero(de = null, pedido = false) {
     const M = data.modos.mochila, E = data.balance.estanco;
-    const npc = de || this.npcs.filter((n) => n.sprite.visible && near(n, state, E.mecheroCerca))
+    const npc = de || this.npcs.filter((n) => n.sprite.visible && n.kind !== 'lobo' && near(n, state, E.mecheroCerca))
       .sort((a, b) => Math.hypot(a.x - state.x, a.y - state.y) - Math.hypot(b.x - state.x, b.y - state.y))[0];
     const askerId = npc ? npc.id : state.rec[state.rec.length - 1];
     if (!askerId) { this.dialog([['', M.mecheroNadie]]); return; }

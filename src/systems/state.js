@@ -31,6 +31,7 @@ export function resetState(mode = 'noche') {
     time: parseClock(M.start),
     hablados: [], // con quién has hablado ya esta noche (la primera charla gasta reloj)
     joseja: { spot: 0, seen: 0 },
+    lobo: null, // el del carro: dónde anda y hasta qué hora te deja en paz (scenes/loboWorld.js)
     javi: { appeared: false, zone: null, x: null, y: null },
     chat: [], // mensajes del grupo recibidos
     fired: {}, // eventos de chat ya lanzados

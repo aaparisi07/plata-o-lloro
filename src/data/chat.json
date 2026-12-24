@@ -90,6 +90,8 @@
     {"when": "truquet:lose", "from": "cis", "text": "Os he ganado al truquet. Que conste en acta"},
     {"when": "truquet:win", "from": "cis", "text": "Ha sido suerte. Revancha luego"},
     {"when": "truquet:tie", "from": "cis", "text": "Parda. Esto no se ha acabado"},
+    {"when": "lobo_sale", "from": "alvarito", "text": "Cuidado, que ha salido el lobo con el carro"},
+    {"when": "lobo_sale", "from": "ra", "text": "Llevad tabaco, que sin piti no se pasa"},
     {"when": "javi_appears", "from": "javi", "text": "Ey"},
     {"when": "javi_appears", "from": "alvarito", "text": "¿Alguien ha visto a Javi? Me ha salido de la nada"},
     {"when": "lose", "nth": 1, "from": "ra", "text": "Hermano nadie lee el grupo"},

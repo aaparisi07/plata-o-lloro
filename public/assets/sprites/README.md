@@ -7,6 +7,7 @@ Hojas definitivas estilo Rojo Fuego (fuentes en `assets_src/personajes/`, ver `a
 |---|---|---|
 | `personajes/<id>.png` | 48×128 | 3 columnas × 4 filas de 16×32 |
 | `personajes/borja.png` | 72×192 | lo mismo, en fotogramas de 24×48 (Borja es más grande) |
+| `personajes48/lobo.png` | 144×192 | lo mismo, en fotogramas de 48×48: el lobo con el carro delante (choca como 1 casilla) |
 | `personajes/carrito.png` | 16×64 | el carrito de Joseja: 4 fotogramas de 16×16 |
 
 - Filas, de arriba abajo: **abajo, izquierda, derecha, arriba**.

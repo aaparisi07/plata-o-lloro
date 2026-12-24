@@ -16,6 +16,8 @@ export const standFrame = (dir) => Math.max(0, DIRS.indexOf(dir)) * 3;
 const WALK = [1, 0, 2, 0];
 // el carrito de Joseja: 4 fotogramas de 16x16 (abajo, izquierda, derecha, arriba)
 export const cartFrame = (dir) => Math.max(0, DIRS.indexOf(dir));
+// hojas de 48x48 (sprites/personajes48/): el lobo, con su carro
+const GRANDES = ['lobo'];
 export const hasNewSheet = (id) => !!SHEETS[id] && id !== 'carrito';
 // Gráficos de la Aventura (sprites/personajes32/noche.json): hoja de mapa de 32x32 (3 columnas x 4 filas, el
 // mismo orden), de frente (entrenadores/) y de espaldas (espaldas/). El que no está sigue con la suya.
@@ -61,6 +63,7 @@ export default class BootScene extends Phaser.Scene {
       else if (s) this.load.spritesheet(`${id}_mapa`, `sprites/personajes/${id}.png`, { frameWidth: s.fw, frameHeight: s.fh });
       else this.load.spritesheet(`${id}_mapa`, `sprites/${id}_mapa.png`, { frameWidth: 32, frameHeight: 32 });
     }
+    for (const id of GRANDES) this.load.spritesheet(`${id}_mapa`, `sprites/personajes48/${id}.png`, { frameWidth: 48, frameHeight: 48 });
     this.load.spritesheet('carrito', 'sprites/personajes/carrito.png', { frameWidth: 16, frameHeight: 16 });
     // sprites de combate: de espaldas los jugables, de frente también los rivales con sprite propio
     for (const id of FRONT_IDS) this.load.image(`${id}_frente`, frontArt(id) ? `entrenadores/${frontArt(id)}.png` : `sprites/${id}_frente.png`);
@@ -82,7 +85,7 @@ export default class BootScene extends Phaser.Scene {
   }
 
   create() {
-    for (const id of SPRITE_IDS) {
+    for (const id of [...SPRITE_IDS, ...GRANDES]) {
       DIRS.forEach((dir, row) => {
         this.anims.create({
           key: `${id}_andar_${dir}`,

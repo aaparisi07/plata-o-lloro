@@ -21,6 +21,14 @@
   "awayDamage": 26,
   "_cesped": "si pisas el césped de Juan, viene cabreado: paciencia, lo que pierde el que sale primero; correrMs, lo que tarda en cada casilla",
   "cesped": {"paciencia": 8, "correrMs": 85},
+  "_lobo": "El lobo del carro. sale: desde qué hora ronda. ve: a cuántas casillas te ve, en línea hacia donde mira (veLado: y cuántas se puede desviar la línea). pierde: a más de estas ya no te ve; rindeMs: lo que aguanta sin verte; cazaMaxMs: lo máximo que te persigue; ciegoMs: lo que tarda en volver a mirar tras rendirse. persigueMs/rondaMs: ms por casilla (tú vas a andar.casillaMs). alertaMs: la ventaja que te da al verte. castigoMin: lo que pierdes sin tabaco; pazBroncaMin: lo que te deja después; pazMin: con un piti (con mechero, toda la noche). cambiaZona: probabilidad de irse a otra zona en cada vuelta; vuelve: de tirar hacia Los bares; fueraMs: cada cuánto cambia si no está en la tuya. teBusca: probabilidad de que la vuelta tire hacia donde estás. filas: hasta cuántas filas de la calle se aleja. oye: a cuántas casillas se le oye. ratoMin: si ha pasado este rato de reloj, está en otro sitio.",
+  "lobo": {
+    "sale": "23:00", "ve": 4, "veLado": 1, "pierde": 7, "rindeMs": 2500, "cazaMaxMs": 12000, "ciegoMs": 6000,
+    "persigueMs": 135, "rondaMs": 240, "alertaMs": 700, "paraMs": 1500, "gritoCadaMs": 7000,
+    "castigoMin": 15, "pazBroncaMin": 20, "pazMin": 45,
+    "cambiaZona": 0.2, "vuelve": 0.7, "fueraMs": 20000, "ratoMin": 10,
+    "vuelta": 16, "apareceLejos": 9, "teBusca": 0.35, "filas": 5, "oye": 14, "volumen": 0.5
+  },
   "foeHpPerFriend": 21,
   "foeDmgPerFriend": 0.6,
   "recruitHeal": 0.32,

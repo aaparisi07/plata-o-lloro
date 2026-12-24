@@ -19,6 +19,7 @@ import { toasts, clearToasts } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { FallaWorld } from './fallaWorld.js';
 import { ShopWorld } from './shopWorld.js';
+import { LoboWorld } from './loboWorld.js';
 
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -52,6 +53,7 @@ export default class WorldScene extends Phaser.Scene {
 
     this.senales = ponSenales(this, state.zone, world);
     this.npcs = [];
+    this.creaLobo();
     this.buildNpcs();
     this.buildProps();
 
@@ -139,6 +141,8 @@ export default class WorldScene extends Phaser.Scene {
     if (state.mode === 'noche' && state.javi.appeared && state.javi.zone === state.zone && this.isActiveRival('javi')) {
       list.push({ id: 'javi', sprite: 'javi', x: state.javi.x, y: state.javi.y, dir: 'down', kind: 'rival' });
     }
+    const lobo = this.loboNpc();
+    if (lobo) list.push(lobo);
     return list;
   }
 
@@ -1096,6 +1100,7 @@ export default class WorldScene extends Phaser.Scene {
   interact() {
     if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
     const { npc, prop, absent, sign } = this.objetivo() || {};
+    if (npc?.kind === 'lobo') { this.loboHabla(); return; }
     if (npc) {
       // se gira hacia ti (Joseja no: el carrito se te echaría encima)
       this.hablado(npc);
@@ -1178,6 +1183,7 @@ export default class WorldScene extends Phaser.Scene {
     }
     if (this.world.solidAt(nx, ny) || this.npcAt(nx, ny) || this.propAt(nx, ny) || this.absentList().some((n) => n.x === nx && n.y === ny)) {
       this.player.stop().setFrame(standFrame(dir));
+      if (this.npcAt(nx, ny)?.kind === 'lobo') this.loboAparta();
       if (input.dir) { sfx.bump(); this.foamStep(dir, true); }
       return;
     }
@@ -1247,6 +1253,7 @@ export default class WorldScene extends Phaser.Scene {
   afterStep() {
     if (this.isGrass(state.x, state.y)) this.tileAnim('hierba_pisada', state.x, state.y, footY(state.y) - 1);
     if (this.pisaCesped()) return;
+    if (this.loboAlcanza()) return;
     this.checkBanter();
     // andar no gasta reloj: la hora pasa al hablar, en los combates, en los minijuegos, con el bonobús y esperando
     if (state.mode === 'paella') this.miniHud(); // lo que falta, según lo que tengas más cerca
@@ -1336,6 +1343,7 @@ export default class WorldScene extends Phaser.Scene {
     // si se abre un diálogo o un combate, la conversación se corta
     if (this.busy && this.talk.busy) this.talk.clear();
     this.talk.update(time);
+    this.updateLobo(time, delta);
     if (this.busy) return;
     this.foamRest(delta);
 
@@ -1379,4 +1387,4 @@ export default class WorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(WorldScene.prototype, FallaWorld, ShopWorld);
+Object.assign(WorldScene.prototype, FallaWorld, ShopWorld, LoboWorld);

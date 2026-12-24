@@ -45,6 +45,48 @@ export const motor = {
   stop() { if (!mot) return; const m = mot; mot = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); m.o.stop(ac.currentTime + 0.3); m.o2.stop(ac.currentTime + 0.3); } catch { /* ya parado */ } },
 };
 
+// el carro del lobo: ruedas y chatarra, hecho a mano con ruido y golpecitos de metal, en bucle.
+// set(v, lado, prisa): volumen (0-1), por qué lado viene (-1 a 1) y si va corriendo
+let car = null;
+function sonidoCarro() {
+  const hz = ac.sampleRate, n = Math.floor(hz * 1.6), b = ac.createBuffer(1, n, hz), d = b.getChannelData(0);
+  let s = 7, bajo = 0;
+  const azar = () => { s = (s * 16807) % 2147483647; return s / 1073741823.5 - 1; };
+  for (let i = 0; i < n; i++) { bajo += (azar() - bajo) * 0.09; d[i] = bajo * 0.55 * (0.7 + 0.3 * Math.sin((2 * Math.PI * 10 * i) / hz)); } // las ruedas por la acera
+  const golpe = (t, f, v, dura) => {
+    const i0 = Math.floor(t * hz);
+    for (let i = 0; i < dura * hz; i++) d[(i0 + i) % n] += v * Math.exp((-6 * i) / (dura * hz)) * (Math.sin((2 * Math.PI * f * i) / hz) + 0.6 * Math.sin((2 * Math.PI * f * 2.76 * i) / hz) + 0.3 * azar());
+  };
+  for (let k = 0; k < 8; k++) golpe(k * 0.2, 150 + (k % 2) * 40, 0.22, 0.05); // las juntas de las baldosas
+  [[0.07, 1900], [0.31, 2600], [0.52, 1450], [0.74, 3100], [0.93, 2100], [1.18, 1700], [1.29, 2800], [1.47, 2300]].forEach(([t, f], k) => golpe(t, f, 0.07 + (k % 3) * 0.03, 0.12)); // la chatarra
+  // una rueda que chirría
+  for (const t0 of [0.4, 1.2]) for (let i = 0; i < 0.14 * hz; i++) d[Math.floor(t0 * hz) + i] += 0.05 * Math.sin(Math.PI * i / (0.14 * hz)) * Math.sin((2 * Math.PI * (880 + 900 * (i / hz)) * i) / hz);
+  return b;
+}
+export const carro = {
+  nivel: 0, // para las pruebas
+  set(v, lado = 0, prisa = 1) {
+    carro.nivel = v;
+    if (!ac || (!car && v <= 0)) return;
+    try {
+      if (!car) {
+        const o = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner?.();
+        o.buffer = sonidoCarro(); o.loop = true; g.gain.value = 0;
+        o.connect(g); if (p) { g.connect(p); p.connect(ac.destination); } else g.connect(ac.destination);
+        o.start();
+        car = { o, g, p };
+      }
+      const t = ac.currentTime;
+      car.g.gain.setTargetAtTime(v * vol.efectos, t, 0.05);
+      car.o.playbackRate.setTargetAtTime(prisa, t, 0.05);
+      car.p?.pan.setTargetAtTime(lado * 0.8, t, 0.05);
+    } catch { /* sin sonido */ }
+  },
+  stop() { carro.nivel = 0; if (!car) return; const c = car; car = null; try { c.g.gain.setTargetAtTime(0, ac.currentTime, 0.04); c.o.stop(ac.currentTime + 0.3); } catch { /* ya parado */ } },
+};
+// con el móvil bloqueado o en otra pestaña, callado
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) carro.stop(); });
+
 // con choque: no más de un golpe contra la pared cada 250 ms (al mantener la cruceta)
 let lastBump = 0;
 export const sfx = {

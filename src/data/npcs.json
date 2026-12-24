@@ -249,6 +249,19 @@
     "_senales": "el nombre corto, para las señales de cambio de zona (dos renglones con \\n) y para el HUD",
     "senales": {"chalet": "CHALET\nDE JUAN", "bares": "LOS\nBARES", "falla": "LA\nFALLA", "cedro": "EL\nCEDRO"}
   },
+  "lobo": {
+    "_info": "El lobo del carro: ronda desde las 23:00 y va a por ti a pedirte tabaco. Cada vez dice una frase al azar de su lista: se pueden cambiar, quitar o añadir. sitio: dónde está hasta que sale (al lado del Chino Carpa). Los números, en balance.json > lobo.",
+    "nombre": "EL LOBO",
+    "sitio": {"zone": "bares", "x": 33, "y": 8, "dir": "down"},
+    "gritos": ["¡GAÑÁN!", "¡Mamarracho!", "¿Qué miras, desgraciao?", "¡Fuera de mi acera!", "¡Esto antes era un barrio decente!", "¡Tu padre en bicicleta!", "¡A la cola, que el carro va primero!"],
+    "teVe": ["¡EH, TÚ! ¡VEN AQUÍ!", "¡Ese tiene cara de llevar tabaco!", "¡No corras, que te veo!"],
+    "piti": ["Así me gusta, chaval. Eres de los buenos.", "Mira, tú puedes pasar. Los demás, ni hablar.", "Este te lo guardo en el carro, que está muy bueno."],
+    "sinPiti": ["¿Que no llevas? ¿Y pa qué sales de casa, gañán?", "Sin piti no se pasa. Esto es una aduana.", "Pues ahora te quedas aquí escuchándome un rato."],
+    "escapas": ["¡Corre, corre, que ya te pillaré!", "¡La próxima vez me traes dos!"],
+    "das": "Le das un piti. El lobo te deja en paz {m} minutos.",
+    "dasFuego": "Le das un piti y se lo enciendes. El lobo te deja en paz toda la noche.",
+    "pierdes": "Pierdes {m} minutos escuchando al lobo."
+  },
   "cesped": {
     "_info": "El césped de Juan: si lo pisas, viene corriendo. Las casillas son el césped de dentro de la parcela (map.js > esCesped).",
     "cartel": ["PROHIBIDO", "PISAR"],

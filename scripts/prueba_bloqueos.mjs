@@ -64,6 +64,7 @@ const marcaRondas = async (me) => {
   }
   assert(apuestas > 0, `${me}: no le ha tocado apostar`);
 };
+const conLobo = (cambios = {}) => noche('ra', { zone: 'bares', x: 24, y: 11, dir: 'right', time: 23 * 60 + 10, lobo: { zone: 'bares', x: 20, y: 11, dir: 'right', t: 23 * 60 + 10, paz: 0, piti: false }, ...cambios });
 const cierraDialogos = async () => { for (let i = 0; i < 30 && await activa('Dialog'); i++) await A(1, 450); };
 
 // ---- truc: una mano puesta a mano, con el rival cantando (q: { envit: seq } o { truc: nivel }) ----
@@ -1388,6 +1389,109 @@ const pruebas = {
       assert.deepEqual(u[0], ['CAMARERA', '¡Ay, Pichanueva! Ven aquí, mi amol, que hoy no te escapas…']);
       assert.equal(u[1][0], 'VILLA'); assert.ok(rimas.includes(u[1][1]));
     }
+  },
+  // el lobo del carro: en la acera de Los bares, a 4 casillas y mirándote
+  async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
+    await conLobo();
+    await hasta(() => __game.scene.getScene('World').lobo.modo === 'persigue', 4000);
+    await hasta(() => __game.scene.isActive('Dialog'), 5000);
+    const t = await page.evaluate(() => [__data.npcs.lobo, __data.balance.lobo]);
+    const p = await esc('Dialog', 's => s.pages');
+    assert.equal(p[0][0], 'EL LOBO'); assert.ok(t[0].sinPiti.includes(p[0][1].replace(/\s+/g, " ")));
+    await cierraDialogos();
+    await hasta(() => __state.time === 23 * 60 + 25, 2000);
+    assert.equal(await activa('Battle'), false);
+    // se va, y no te vuelve a parar enseguida
+    await hasta(() => Math.max(Math.abs(__state.lobo.x - __state.x), Math.abs(__state.lobo.y - __state.y)) >= 5, 6000);
+    assert.equal(await activa('Dialog'), false);
+    assert.equal((await estado()).time, 23 * 60 + 25);
+  },
+  async 'l2 Lobo: si corres te escapas, y se rinde con un insulto'() {
+    await conLobo({ x: 8, lobo: { zone: 'bares', x: 4, y: 11, dir: 'right', t: 23 * 60 + 10, paz: 0, piti: false } }); // con toda la calle por delante
+    await hasta(() => __game.scene.getScene('World').lobo.modo !== 'ronda', 3000);
+    await page.keyboard.down('ArrowRight');
+    // corriendo, el grito va con él y no se sale de la pantalla
+    await espera(500);
+    assert.equal(await esc('World', 's => { const c = s.gritos.cur, v = s.cameras.main.worldView; return !c || (c.obj.x >= v.x - 4 && c.obj.x + c.w <= v.right + 4); }'), true);
+    await hasta(() => { const s = __game.scene.getScene('World'); return s.lobo.modo === 'ronda' && __data.npcs.lobo.escapas.includes(s.gritos.cur?.text); }, 7000);
+    await page.keyboard.up('ArrowRight');
+    const st = await estado();
+    assert.equal(st.time, 23 * 60 + 10); assert.equal(await activa('Dialog'), false);
+  },
+  async 'l3 Lobo: con tabaco se lo das, se gasta uno y te deja 45 minutos; con mechero, toda la noche'() {
+    for (const [bag, paz] of [[{ tabaco: 2 }, 45], [{ tabaco: 1, mechero: 1 }, 170]]) {
+      await conLobo({ bag });
+      await hasta(() => __game.scene.isActive('Dialog'), 6000);
+      const p = await esc('Dialog', 's => s.pages');
+      assert.match(p[0][1], /^Le das un piti/); assert.ok(await page.evaluate((x) => __data.npcs.lobo.piti.includes(x), p[1][1].replace(/\s+/g, " ")));
+      await cierraDialogos();
+      const st = await estado();
+      assert.equal(st.bag.tabaco || 0, bag.tabaco - 1); assert.equal(st.bag.mechero, bag.mechero);
+      assert.equal(st.time, 23 * 60 + 10); assert.ok(st.lobo.paz >= st.time + paz);
+      // delante de él y ni caso, hasta que se acaba la tregua
+      const otra = (t) => esc('World', '(s, t) => { __state.time = t; Object.assign(__state.lobo, { x: 20, y: 11, dir: "right" }); __state.x = 24; __state.y = 11; Object.assign(s.lobo, { ciego: 0, modo: "ronda", pausa: 2000, camino: [], paso: null }); }', t);
+      await otra(st.time + 40); await espera(900);
+      assert.equal(await esc('World', 's => s.lobo.modo'), 'ronda');
+      await otra(st.time + 46); await espera(400);
+      assert.equal(await esc('World', 's => s.lobo.modo'), bag.mechero ? 'ronda' : 'alerta');
+    }
+  },
+  async 'l4 Lobo: hablarle tú no quita tiempo, y antes de las 23:00 está en su sitio y no persigue'() {
+    for (const [bag, re] of [[{}, null], [{ tabaco: 1 }, /^Le das un piti/]]) {
+      await noche('ra', { zone: 'bares', x: 33, y: 9, dir: 'up', time: 22 * 60, bag });
+      await espera(1500);
+      assert.deepEqual(await page.evaluate(() => [__state.lobo.x, __state.lobo.y, __game.scene.getScene('World').lobo.modo, __game.scene.isActive('Dialog')]), [33, 8, 'sitio', false]);
+      await A(1, 500);
+      const p = await esc('Dialog', 's => s.pages');
+      if (re) assert.match(p[0][1], re); else assert.equal(p.length, 1);
+      await cierraDialogos();
+      const st = await estado();
+      assert.equal(st.time, 22 * 60); assert.equal(st.bag.tabaco || 0, 0);
+    }
+  },
+  async 'l5 Lobo: en ningún sitio estrecho te deja encerrado (se aparta)'() {
+    let sitios = 0;
+    for (const zone of ['chalet', 'bares', 'falla', 'cedro']) {
+      await noche('ra', { zone, x: 10, y: zone === 'chalet' ? 20 : 11, time: 23 * 60 + 10 });
+      const r = await esc('World', `(s, zone) => {
+        const st = __state, V = [[1, 0], [-1, 0], [0, 1], [0, -1]], W = s.world, mal = [];
+        const libre = (x, y) => !W.solidAt(x, y) && !s.npcs.some((n) => n.id !== 'lobo' && n.x === x && n.y === y);
+        // casillas a las que puedes llegar con el lobo donde está (con 40 ya no estás encerrado)
+        const llego = (x, y, lx, ly) => { const v = new Set([x + ',' + y]), c = [[x, y]]; for (let i = 0; i < c.length && c.length < 40; i++) V.forEach(([a, b]) => { const n = [c[i][0] + a, c[i][1] + b]; if (libre(...n) && !(n[0] === lx && n[1] === ly) && !v.has(n + '')) { v.add(n + ''); c.push(n); } }); return c.length; };
+        let hechos = 0;
+        s.busy = true;
+        for (let y = 0; y < W.map.height; y++) for (let x = 0; x < W.map.width; x++) {
+          if (!libre(x, y) || llego(x, y, -9, -9) < 40) continue;
+          for (const [a, b] of V) {
+            const lx = x + a, ly = y + b;
+            if (!libre(lx, ly) || W.esCesped(lx, ly) || llego(x, y, lx, ly) >= 40) continue;
+            hechos++;
+            Object.assign(st, { x, y, trail: [] }); Object.assign(st.lobo, { zone, x: lx, y: ly });
+            const n = s.npcs.find((k) => k.id === 'lobo') || (s.buildNpcs(), s.npcs.find((k) => k.id === 'lobo'));
+            n.x = lx; n.y = ly;
+            Object.assign(s.lobo, { modo: 'ronda', camino: [], paso: null, sale: null, pausa: 5000, ciego: 1e9 });
+            s.busy = false; s.loboAparta();
+            let t = 0; while (t < 4000 && llego(x, y, st.lobo.x, st.lobo.y) < 40) { s.updateLobo(0, 60); t += 60; }
+            s.busy = true;
+            if (t >= 4000) mal.push([x, y, lx, ly]);
+          }
+        }
+        return { hechos, mal };
+      }`, zone);
+      assert.deepEqual(r.mal, [], zone);
+      sitios += r.hechos;
+    }
+    assert.ok(sitios > 0, 'no hay sitios estrechos que probar');
+  },
+  async 'l6 Lobo: se le oye antes de verle, más fuerte cuanto más cerca, y el chat avisa una vez'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 11, dir: 'right', time: 23 * 60 + 5, lobo: { zone: 'bares', x: 5, y: 11, dir: 'left', t: 23 * 60 + 5, paz: 0 } });
+    assert.equal((await estado()).chat.filter((m) => m.text.includes('el lobo con el carro')).length, 1);
+    const oye = (d) => esc('World', '(s, d) => { const l = s.lobo, n = s.npcs.find((k) => k.id === "lobo"); Object.assign(l, { suena: 0, paso: { de: { x: 24 - d, y: 11 }, t: 0, ms: 1e9 } }); Object.assign(__state.lobo, { x: 24 - d, y: 11 }); n.sprite.setPosition((24 - d) * 16 + 8, 190); s.loboSuena(n, 16); return l.suena; }', d);
+    const v = []; for (const d of [16, 12, 8, 3]) v.push(await oye(d));
+    assert.equal(v[0], 0); assert.ok(v[1] > 0 && v[2] > v[1] && v[3] > v[2], v.join());
+    // el grito, dentro de la pantalla aunque él esté fuera
+    const g = await esc('World', 's => { const n = s.npcs.find((k) => k.id === "lobo"), w = s.cameras.main.worldView; n.sprite.setPosition(s.player.x - 200, s.player.y); const p = s.ponGrito(100, 30); return p.x >= w.x && p.x + 100 <= w.right && p.tx >= w.x && p.tx <= w.right; }');
+    assert.equal(g, true);
   },
 };
 
