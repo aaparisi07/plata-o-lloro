@@ -35,7 +35,9 @@ function comun(T, J, nombre) {
             const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
             if (seen.has(k)) continue;
             const ocupada = w.actorAt(nx, ny);
-            const solida = conActores ? w.solidAt(nx, ny) : (ocupada ? false : w.solidAt(nx, ny));
+            // las rocas que se empujan no cuentan: se apartan (los puzles de la cueva y del talaiot)
+            const roca = w.actors.some((r) => r.kind === 'roca' && r.x === nx && r.y === ny);
+            const solida = roca ? false : conActores ? w.solidAt(nx, ny) : (ocupada ? false : w.solidAt(nx, ny));
             if (solida) continue;
             seen.add(k); q.push([nx, ny]);
           }
@@ -73,8 +75,37 @@ function comun(T, J, nombre) {
     console.log(fallos || T.errs.length || J.problemas.length ? `${nombre} FALLA` : `${nombre} OK`);
     process.exit(0);
   };
-  return { ok, foto, equipoFuerte, objetos, revisaMapa, fin, fallos: () => fallos };
+  // el equipo que llevas, a nivel n (los mismos bichos; lo único que no se juega en los recorridos largos: entrenar)
+  const subeNivel = (n) => T.ev((n) => {
+    const crear = window.__avCrear;
+    window.__av.equipo = window.__av.equipo.map((m) => {
+      if (m.nivel >= n) return m;
+      const nm = crear(m.id, n);
+      return Object.assign(nm, { apodo: m.apodo, brillante: m.brillante });
+    });
+  }, n);
+  // la partida guardada de ahora, a un fichero (para que el tramo siguiente empiece desde aquí)
+  // guarda desde el móvil (como un jugador) y copia la partida a un fichero para el tramo siguiente
+  const guardaAqui = async (f) => {
+    await J.guarda();
+    const s = await T.ev(() => localStorage.getItem('pol-historia-aventura'));
+    require('fs').writeFileSync(f, s);
+  };
+  return { ok, foto, equipoFuerte, subeNivel, objetos, revisaMapa, fin, guardaAqui, vistos: new Set(), fallos: () => fallos };
 }
+
+// empezar un tramo desde la partida que dejó el anterior (partidas/<f>.json): se mete en el navegador y CONTINUAR
+comun.desde = async (f) => {
+  const { open } = require('./lib.cjs');
+  const T = await open();
+  const s = require('fs').readFileSync(require('path').join(__dirname, 'partidas', f + '.json'), 'utf8');
+  await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-consejo', '1'); }, s);
+  await T.p.reload(); await T.p.waitForTimeout(1500);
+  await T.k('Enter'); await T.p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+  for (let i = 0; i < 40; i++) { const sc = await T.scenes(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await T.p.waitForTimeout(300); }
+  await T.skipDialog(); await T.p.waitForTimeout(800); await T.skipDialog();
+  return T;
+};
 
 // el minijuego de la mochila con la cruceta (abrigo, botas, bufanda girada, cargador, pierogi y enano)
 comun.mochila = async (T, J, ok, foto) => {

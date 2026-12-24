@@ -23,10 +23,26 @@ function jugador(T) {
       const [x, y] = q.shift();
       for (const [d, [dx, dy]] of Object.entries(DELTAS)) {
         if (puertas.some((pp) => pp.x === x && pp.y === y && pp.dir === d)) continue;
-        const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-        if (prev.has(k) || w.solidAt(nx, ny)) continue;
+        let nx = x + dx, ny = y + dy;
+        if (w.solidAt(nx, ny)) continue;
         if (d === 'down' && M.cell(nx, ny)?.bancal) continue;
         if (w.actors.some((r) => r.kind === 'roca' && r.x === nx && r.y === ny)) continue;
+        // los agujeros de la cueva se ven en el suelo: no se pisan salvo que sean adonde vas
+        if (!meta.has(nx + ',' + ny) && (w.def.eventos || []).some((e) => e.accion === 'agujero' && e.x === nx && e.y === ny)) continue;
+        // las flechas del suelo (la nave del Team Visto): te llevan hasta donde paran, como en pasoFlecha
+        if (M.cell(nx, ny)?.flecha) {
+          let fd = M.cell(nx, ny).flecha;
+          for (let i = 0; i < 200; i++) {
+            const [fx, fy] = DELTAS[fd];
+            if (w.solidAt(nx + fx, ny + fy)) break;
+            nx += fx; ny += fy;
+            const c = M.cell(nx, ny);
+            if (c.stop) break;
+            if (c.flecha) fd = c.flecha;
+          }
+        }
+        const k = nx + ',' + ny;
+        if (prev.has(k)) continue;
         prev.set(k, [x, y, d]);
         if (meta.has(k)) { let c = k, dir = d; while (prev.get(c) && prev.get(c)[0] + ',' + prev.get(c)[1] !== a.x + ',' + a.y) { const [px, py] = prev.get(c); c = px + ',' + py; } dir = prev.get(c)[2]; return dir; }
         q.push([nx, ny]);
@@ -43,7 +59,10 @@ function jugador(T) {
     const mapa0 = (await J.estado()).mapa;
     for (let n = 0; n < 600; n++) {
       const e = await J.estado();
-      if (e.mapa !== mapa0) { J.problemas.push(`al andar por ${mapa0} hacia ${JSON.stringify(obj[0])} has acabado en ${e.mapa}`); return false; }
+      if (e.mapa !== mapa0) {
+        if (e.mapa.startsWith('centro') || e.mapa === 'casa') { J.derrotas = (J.derrotas || 0) + 1; J.log.push(`derrota: de ${mapa0} al ${e.mapa}`); } else J.problemas.push(`al andar por ${mapa0} hacia ${JSON.stringify(obj[0])} has acabado en ${e.mapa}`);
+        return false;
+      }
       if (e.esc !== 'AvWorld' || e.busy) { await J.resuelve(opts); continue; }
       const d = await siguiente(obj);
       if (d === 'ya') return true;
@@ -63,7 +82,7 @@ function jugador(T) {
       if (e2.x !== e.x || e2.y !== e.y) { J.problemas.push(`al girarse hacia (${x},${y}) se ha movido`); }
     }
   };
-  J.pos = (id) => T.ev((id) => { const a = window.__game.scene.getScene('AvWorld').actors.find((r) => r.def?.id === id); return a ? [a.x, a.y] : null; }, id);
+  J.pos = (id) => T.ev((id) => { const a = window.__game.scene.getScene('AvWorld').actors.find((r) => (r.def?.id || r.id) === id && r.sprite?.visible !== false); return a ? [a.x, a.y] : null; }, id);
   // hablar con un NPC (por su id del mapa): ir a su lado, mirarlo y pulsar A. Devuelve las líneas que dice.
   J.habla = async (id, opts = {}) => {
     const pos = await J.pos(id);
@@ -172,8 +191,79 @@ function jugador(T) {
     for (let i = 0; i < 40; i++) { const e = await J.estado(); if (e.mapa !== e0.mapa && !e.busy) return true; if (e.esc.includes('Dialog') || e.esc.includes('AvMochila')) return 'dialogo'; await p.waitForTimeout(150); }
     return (await J.estado()).mapa !== e0.mapa;
   };
+  // ir a otro mapa cruzando puertas (el camino más corto por el grafo de puertas de mapas_aventura.json; cada puerta,
+  // andando hasta ella y empujando). opts.evita: mapas por los que no pasar. Devuelve true si llega.
+  J.viaja = async (destino, opts = {}) => {
+    for (let salto = 0; salto < 40; salto++) {
+      const e = await J.estado();
+      if (e.mapa === destino) return true;
+      const pp = await T.ev(([dest, evita]) => {
+        const M = window.__AV.mapas.mapas, w = window.__game.scene.getScene('AvWorld');
+        const prev = new Map([[window.__av.mapa, null]]), q = [window.__av.mapa];
+        while (q.length) {
+          const m = q.shift();
+          for (const d of M[m].puertas || []) {
+            if (!d.a || prev.has(d.a) || evita.includes(d.a) || !M[d.a] || d.cerrada || d.proximament) continue;
+            if (m === window.__av.mapa && (w.puertaBloqueada?.(d) || w.puertaFalta?.(d))) continue;
+            prev.set(d.a, [m, d]); q.push(d.a);
+          }
+        }
+        if (!prev.has(dest)) return null;
+        let c = dest; while (prev.get(c)[0] !== window.__av.mapa) c = prev.get(c)[0];
+        const d = prev.get(c)[1];
+        // de las puertas de este mapa a ese destino, la más cerca a la que se llegue
+        const todas = (M[window.__av.mapa].puertas || []).filter((x) => x.a === d.a);
+        return todas.map((x) => [x.x, x.y, x.dir]);
+      }, [destino, opts.evita || []]);
+      if (!pp) { J.problemas.push(`${e.mapa}: no hay camino por puertas hasta ${destino}`); return false; }
+      // la primera de esas puertas a la que se llega
+      let hecho = false;
+      for (const [x, y, dir] of pp) {
+        if ((await J.estado()).mapa !== e.mapa) { hecho = true; break; } // (un combate perdido te ha llevado al centro: se vuelve a calcular)
+        const r = await J.puerta(x, y, dir, opts);
+        if (r === true) { hecho = true; break; }
+        if (r === 'dialogo') { await J.resuelve(opts); if ((await J.estado()).mapa !== e.mapa) { hecho = true; break; } }
+      }
+      if (!hecho) { J.problemas.push(`${e.mapa}: no se cruza ninguna puerta hacia ${destino} (${JSON.stringify(pp)})`); return false; }
+      await J.resuelve(opts);
+      if (opts.alLlegar) await opts.alLlegar((await J.estado()).mapa);
+    }
+    return (await J.estado()).mapa === destino;
+  };
+  // curarse: al centro más cercano (o el que se diga) y hablar con la enfermera
+  J.cura = async (centro, opts = {}) => {
+    const c = centro || (await T.ev(() => window.__av.centro?.mapa)) || 'centro';
+    if (!(await J.viaja(c, opts))) return false;
+    const id = await T.ev(() => { const a = window.__game.scene.getScene('AvWorld').actors.find((r) => r.def?.accion === 'curar'); return a?.def.id; });
+    const l = await J.habla(id);
+    return (l || []).length > 0;
+  };
+  // partida nueva de verdad: borrar lo guardado, Aventura → PARTIDA NUEVA, la intro (chico, nombre por defecto, modo
+  // normal) y hasta que se manda en el mapa
+  J.nuevaPartida = async () => {
+    await T.ev(() => { localStorage.removeItem('pol-historia-aventura'); localStorage.setItem('pol-historia-aventura-consejo', '1'); });
+    await p.reload(); await p.waitForTimeout(1800);
+    await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
+    for (let i = 0; i < 60 && !(await escenas()).includes('AvTitle'); i++) await p.waitForTimeout(300);
+    await p.waitForTimeout(800);
+    await T.k('Enter', 1, 800); // PARTIDA NUEVA (sin partida guardada es la primera)
+    for (let i = 0; i < 200; i++) {
+      const sc = await escenas();
+      if (sc.startsWith('AvWorld') && !(await J.estado()).busy && !sc.includes('Dialog')) break;
+      if (sc.includes('AvIntro') && !sc.includes('Dialog')) {
+        // el nombre: la caja de texto del HTML (vacía → el nombre por defecto)
+        const caja = await p.$('input');
+        if (caja) { await caja.press('Enter'); await p.waitForTimeout(400); continue; }
+      }
+      if (sc.includes('Dialog')) { await J.resuelve({ elige: (t, ch) => (/fácil/i.test(t) ? ch.length - 1 : 0) }); continue; }
+      await T.k('Enter', 1, 300);
+    }
+    await J.resuelve();
+    return J.estado();
+  };
   // guardar desde el móvil (B, arriba dos veces hasta GUARDAR, A) y recargar la página con CONTINUAR
-  J.guardaYRecarga = async () => {
+  // guardar desde el móvil, como un jugador (B → GUARDAR)
+  J.guarda = async () => {
     await T.k('Escape', 1, 700);
     // en una sala del talaiot, B abre su pausa: el móvil es su última opción
     if (await T.ev(() => !!window.__game.scene.getScene('AvWorld').pausaSala?.isOpen)) { await T.k('ArrowDown', 2, 200); await T.k('Enter', 1, 900); }
@@ -184,6 +274,11 @@ function jugador(T) {
     await T.k('Enter', 1, 600);
     const t = await J.linea();
     await T.skipDialog(); await T.k('Escape', 1, 500);
+    return t;
+  };
+  J.guardaYRecarga = async () => {
+    const t = await J.guarda();
+    if (t === false) return false;
     await p.reload(); await p.waitForTimeout(1800);
     await T.k('Enter'); await p.waitForTimeout(700); await T.k('ArrowDown', 2); await T.k('Enter');
     for (let i = 0; i < 40; i++) { const sc = await escenas(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await p.waitForTimeout(300); }
