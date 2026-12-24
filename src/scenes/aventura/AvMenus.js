@@ -7,7 +7,8 @@ import { enanitos } from './viajes.js';
 import { eficacia, debilidades, todosTipos, especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad, faltanPP, recargarPP } from '../../systems/bichos.js';
 import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } from '../../systems/aventura.js';
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
-import { sinLeer, objetivoActual } from '../../systems/grupo.js';
+import { sinLeer, objetivoActual, destinoActual } from '../../systems/grupo.js';
+import { puertaHacia } from './orientacion.js';
 import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes } from './avui.js';
 import { KC, kbox, kpanel, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
@@ -326,6 +327,38 @@ export class AvMapaScene extends AvList {
       this.add.image(l.x, y0 + l.y - 2, `mapa_cabeza_${av.prota.sexo === 'chica' ? 'chica' : 'chico'}`).setOrigin(0.5, 1);
       if (!this.elegir) pinAt(l.x, l.y);
     }
+    // el objetivo de la historia: una estrella dorada (otro icono que el del pin) en su pueblo
+    const d = destinoActual();
+    const mObj = d ? (d.a ? puertaHacia(d.a)?.mapa : d.mapa) : null;
+    const obj = mObj && Object.entries(L).find(([, x]) => x.mapas.includes(mObj));
+    const ocupado = []; // cajas que las etiquetas no pueden pisar: iconos, el pin, la cabeza y la estrella
+    for (const id of av.lugares) if (L[id] && !id.startsWith('ruta')) ocupado.push([L[id].x - 6, y0 + L[id].y - 6, 12, 11]);
+    if (l) ocupado.push([l.x - 8, y0 + l.y - 34, 16, 34]);
+    if (obj && !this.elegir) {
+      const [ox, oy] = [obj[1].x + 7, y0 + obj[1].y - 7];
+      const g = this.add.graphics({ x: ox, y: oy });
+      const pts = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 2.5 : 6, a = -Math.PI / 2 + i * Math.PI / 5; pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r }); }
+      g.fillStyle(0x14101e).fillPoints(pts.map((p) => ({ x: p.x * 1.35, y: p.y * 1.35 })), true).fillStyle(0xffcf3f).fillPoints(pts, true);
+      this.tweens.add({ targets: g, scale: 1.25, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      ocupado.push([ox - 8, oy - 8, 16, 16]);
+    }
+    // los nombres (antes iban pintados en la imagen y se montaban): cada uno donde no choque con nada
+    const choca = (r) => ocupado.some((o) => r[0] < o[0] + o[2] && r[0] + r[2] > o[0] && r[1] < o[1] + o[3] && r[1] + r[3] > o[1]);
+    const E = T.etiquetas || {};
+    const orden = Object.keys(E).filter((id) => av.lugares.includes(id) || id === obj?.[0]).sort((a, b) => (a === aqui?.[0] ? -1 : b === aqui?.[0] ? 1 : 0));
+    for (const id of orden) {
+      const p = L[id];
+      if (!p) continue;
+      const t = addText(this, 0, 0, E[id], '#fff4d0', 8);
+      const w = t.width + 2, h = t.height;
+      const cands = [[p.x - w / 2, y0 + p.y - 8 - h], [p.x - w / 2, y0 + p.y + 7], [p.x + 8, y0 + p.y - h / 2], [p.x - 8 - w, y0 + p.y - h / 2],
+        [p.x - w / 2, y0 + p.y - 16 - h], [p.x - w / 2, y0 + p.y + 15], [p.x + 8, y0 + p.y - h - 4], [p.x - 8 - w, y0 + p.y + 4]];
+      let r = cands.map(([x, y]) => [Math.round(Phaser.Math.Clamp(x, 2, W - w - 2)), Math.round(y), w, h]).find((c) => !choca(c)) || [Math.round(p.x - w / 2), y0 + p.y + 7, w, h];
+      ocupado.push(r);
+      const bg = this.add.graphics().fillStyle(0x14101e, 0.8).fillRect(r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 1);
+      t.setPosition(r[0] + 1, r[1]).setDepth(2); bg.setDepth(1);
+    }
+    this.objLinea = obj && !this.elegir ? obj[1].nombre : null;
     if (this.elegir) {
       // anillo sobre el destino elegido
       this.sel = Math.max(0, this.elegir.indexOf(aqui?.[0]) + 1) % this.elegir.length;
@@ -336,6 +369,7 @@ export class AvMapaScene extends AvList {
       return;
     }
     addText(this, 8, y0 + 230, tx(T.aqui, { x: l ? l.nombre : T.fuera }), COLORS.ink);
+    if (this.objLinea && y0 + 244 < H - 16) addText(this, 8, y0 + 244, tx(T.objetivo, { x: this.objLinea }), '#ffcf3f');
     addText(this, W / 2, H - 13, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
   }
   draw() {
