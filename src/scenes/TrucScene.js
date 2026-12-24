@@ -52,6 +52,8 @@ export default class TrucScene extends Phaser.Scene {
     this.cheatMsg = null;
     this.history = null; // historial abierto con B: { scroll }
     this.raPanoliHand = -1;
+    this.camasVistas = this.camasMias = 0;
+    this.trasCanto = 0;
   }
 
   preload() { loadMini(this, 'cartas', 'truc'); }
@@ -151,12 +153,11 @@ export default class TrucScene extends Phaser.Scene {
     return best;
   }
 
-  // globo grande para un canto: espera a A si va contigo; entre máquinas se va solo (truc.json > ai.base.cantoMs)
+  // globo grande para un canto: se va solo en un momento (truc.json > ai.base.cantoMs), o antes con A
   canto(ev) {
     const C = this.U.cantos;
     const text = ev.key === 'truc' ? C.truc[ev.level - 1] : C[ev.key];
-    const withMe = ev.seat === 0 || ev.to === 0;
-    this.bubbles.say(ev.seat, text, { big: true, wait: withMe ? 'a' : this.truc.ai.base.cantoMs, maxW: this.maxW(ev.seat) });
+    this.bubbles.say(ev.seat, text, { big: true, wait: this.truc.ai.base.cantoMs, maxW: this.maxW(ev.seat) });
   }
 
   maxW(s) {
@@ -333,6 +334,7 @@ export default class TrucScene extends Phaser.Scene {
       this.cajasY = this.caja(this.cajasY - 2, say, COLORS.acc);
     }
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') this.drawEnd();
+    if (this.phase === 'cama') this.drawCama();
     if (this.phase === 'senya') this.drawSenyaPicker();
     if (this.history) this.drawHistory();
     this.bubbles.setHidden(!!this.history);
@@ -547,12 +549,47 @@ export default class TrucScene extends Phaser.Scene {
   }
 
   playerAct(action) {
+    this.toca?.destroy();
     if (!apply(this.g, 0, action)) { sfx.bump(); return; }
     this.bubbles.clearSticky();
     sfx.confirm();
     this.say = '';
     this.aiAt = this.time.now;
     this.afterMove(0, action.type === 'card');
+  }
+
+  otraMano(time) {
+    const g = this.g;
+    [this.camasMias, this.camasVistas] = [g.camas[0], g.camas[0] + g.camas[1]];
+    nextHand(g);
+    this.cheatMsg = null;
+    this.endSel = 0;
+    this.handLogStart = g.log.length;
+    this.phase = 'play';
+    this.aiAt = time;
+    this.refreshOptions();
+    this.redraw();
+  }
+
+  // la cama que acaba de caer, en grande
+  drawCama() {
+    const g = this.g, U = this.U, mia = this.camaDe === 0, [a, b] = g.camas;
+    const y0 = Math.round(this.L.c - 52);
+    this.box(24, y0, W - 48, 104);
+    this.text(W / 2, y0 + 12, mia ? U.camaTuya : U.camaSuya, mia ? '#5ad45a' : '#ff6b6b').setOrigin(0.5, 0).setFontSize(16);
+    this.text(W / 2, y0 + 38, fmt(U.camaMarca, { a, b }), COLORS.ink).setOrigin(0.5, 0).setFontSize(16);
+    this.text(W / 2 - 50, y0 + 42, U.teams[0], COLORS.acc).setOrigin(1, 0);
+    this.text(W / 2 + 50, y0 + 42, U.teams[1], COLORS.soft).setOrigin(0, 0);
+    this.text(W / 2, y0 + 64, U.camaPie[a > b ? 'gana' : a < b ? 'pierde' : 'empate']).setOrigin(0.5, 0);
+    this.text(W / 2, y0 + 86, U.camaSigue, COLORS.acc).setOrigin(0.5, 0);
+  }
+
+  // en grande y un momento: que se note que la mesa te espera a ti
+  teToca() {
+    this.toca?.destroy();
+    const t = this.toca = addText(this, W / 2, this.L.logY - 36, this.U.teToca, '#14101e', 16).setShadow(0, 0, '#000', 0).setOrigin(0.5, 1).setDepth(150).setBackgroundColor('#ffcf3f').setPadding(8, 6, 6, 5);
+    this.tweens.add({ targets: t, scale: { from: 1.25, to: 1 }, duration: 160 });
+    this.tweens.add({ targets: t, alpha: 0, delay: this.truc.ai.base.teTocaMs, duration: 180, onComplete: () => t.destroy() });
   }
 
   // salir a mitad: al menú o, en la noche, con el reto perdido
@@ -591,8 +628,18 @@ export default class TrucScene extends Phaser.Scene {
     }
     // un canto en pantalla: se quita con A (o solo, si es entre máquinas); mientras, no se mueve nada
     if (this.bubbles.blocking) {
-      if (this.bubbles.waitingA && input.a) { this.bubbles.dismiss(); sfx.cursor(); input.consume(); }
+      if (input.a) { this.bubbles.skip(); sfx.cursor(); input.consume(); }
       this.aiAt = time;
+      this.trasCanto = time + this.truc.ai.base.descansoMs;
+      return;
+    }
+    // la A con la que quitas un canto no contesta a lo que venga detrás
+    if (time < (this.trasCanto || 0)) { input.consume(); if (this.opts?.seat === 0) return; }
+    if (this.phase === 'cama') {
+      if (!input.a) return;
+      sfx.confirm();
+      input.consume();
+      this.otraMano(time);
       return;
     }
     if (this.phase === 'handEnd' || this.phase === 'gameEnd') {
@@ -625,14 +672,17 @@ export default class TrucScene extends Phaser.Scene {
         if (cb) cb(out);
         return;
       }
-      nextHand(g);
-      this.cheatMsg = null;
-      this.endSel = 0;
-      this.handLogStart = g.log.length;
-      this.phase = 'play';
-      this.aiAt = time;
-      this.refreshOptions();
-      this.redraw();
+      // si con esta mano ha caído una cama, se ve antes de repartir la siguiente
+      if (g.camas[0] + g.camas[1] > this.camasVistas) {
+        this.camaDe = g.camas[0] > this.camasMias ? 0 : 1;
+        this.phase = 'cama';
+        input.consume();
+        input.final();
+        if (this.camaDe === 0) sfx.fanfare(); else sfx.bump();
+        this.redraw();
+        return;
+      }
+      this.otraMano(time);
       return;
     }
 
@@ -672,6 +722,7 @@ export default class TrucScene extends Phaser.Scene {
     }
 
     // turno del jugador
+    if (this.tocaKey !== this.optsKey) { this.tocaKey = this.optsKey; this.teToca(); }
     const list = this.buttonList();
     let dirty = list.length !== this.buttons.length; // Gregor: cuando salen los botones
     const d = input.dir;

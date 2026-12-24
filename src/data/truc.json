@@ -61,7 +61,7 @@
   "noSaben": ["juan", "joseja", "felix"],
   "ai": {
     "_info": "Personalidades. Las reglas 'forced' se cumplen SIEMPRE; lo demás lo decide la IA base (fuerza de mano).",
-    "base": {"thinkMs": 380, "cantoMs": 1400, "bazaMs": 900, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
+    "base": {"thinkMs": 600, "cantoMs": 1000, "bazaMs": 1000, "descansoMs": 350, "teTocaMs": 900, "bluff": 0.12, "envitMin": 29, "trucMinPower": 22},
     "jocFora": {"_info": "La IA solo canta o sube a joc fora con fuerza de pareja >= fuerza, o si su pareja va perdiendo la cama por 'perdiendo' piedras o más (docs/fase4.md, 3.4).", "fuerza": 36, "perdiendo": 6},
     "alex": {
       "forced": "envitSiLiga",
@@ -166,7 +166,7 @@
     "gameLose": "Perdéis la partida. {a}-{b} en camas.",
     "nextHand": "A: siguiente mano",
     "end": "A para volver",
-    "pulsaA": "PULSA A", "pickCard": "Te toca: elige carta y pulsa A. ARRIBA: apuestas.",
+    "pulsaA": "PULSA A", "teToca": "TE TOCA", "camaTuya": "¡CAMA GANADA!", "camaSuya": "CAMA PERDIDA", "camaMarca": "{a} - {b}", "camaPie": {"_info": "según cómo van las camas: tú delante, ellos delante o empate", "gana": "Una más y la partida es vuestra.", "pierde": "Si cae otra, os vais a casa.", "empate": "Una a una. La buena."}, "camaSigue": "A: siguiente cama", "pickCard": "Te toca: elige carta y pulsa A. ARRIBA: apuestas.",
     "pickRandom": "A: tirar una carta (no eliges).",
     "pickButton": "ABAJO: volver a las cartas.",
     "waiting": "...",

@@ -79,6 +79,10 @@
     "golpeAntes": 3,
     "efectoDefensa": 0.4
   },
+  "iaBlanda": {
+    "_info": "Las primeras `partidas` de cada noche el rival va más blando: esto pisa los valores de ia (en MINIJUEGOS, las primeras de cada día).",
+    "partidas": 2, "reaccionMs": 250, "errorPx": 13, "velocidad": 1.8, "golpeProb": 0.6
+  },
   "stats": {
     "juan": {
       "chute": 75,

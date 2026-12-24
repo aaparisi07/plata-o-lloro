@@ -267,9 +267,9 @@ export function goalBanter(m, res, B, rng = Math.random) {
 
 // Partido entero sin pantalla (simulador): el equipo 0 con la IA `P0` (un jugador de mentira) y el 1 con la
 // suya. Devuelve la partida al acabar (o al pasar maxMs).
-export function playSim(fb, teams, P0, rng = Math.random, maxMs = 15 * 60 * 1000) {
+export function playSim(fb, teams, P0, rng = Math.random, maxMs = 15 * 60 * 1000, base = fb.ia) {
   const g = newGame(fb, teams, 'fwd', rng);
-  const P1 = aiParams(fb, teams, 1);
+  const P1 = aiParams(fb, teams, 1, base);
   const dt = 1000 / 60;
   while (!g.over && g.t < maxMs) {
     aiControl(g, 0, dt, P0);

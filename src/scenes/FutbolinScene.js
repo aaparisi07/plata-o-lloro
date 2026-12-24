@@ -9,6 +9,8 @@ import { standFrame } from './BootScene.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { Pausa } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
+import { state } from '../systems/state.js';
+import { save } from '../systems/save.js';
 import { newGame, step, kick, kicking, aiControl, aiParams, menY, ownerOf, goalBanter } from '../systems/futbolin.js';
 
 // Futbolín 2 contra 2 en tiempo real, en la carpa con Borja (lógica en systems/futbolin.js, números en
@@ -28,8 +30,19 @@ export default class FutbolinScene extends Phaser.Scene {
     this.U = this.fb.ui;
     this.onEnd = onEnd;
     this.g = newGame(this.fb, teams, role || 'fwd');
-    this.ai = aiParams(this.fb, teams, 1);
+    this.ai = aiParams(this.fb, teams, 1, this.ia());
     this.phase = 'intro'; // intro | play | end
+  }
+
+  // las primeras partidas de la noche (o del día, desde MINIJUEGOS), con el rival más blando
+  ia() {
+    const { ia, iaBlanda } = this.fb;
+    const hoy = new Date(Date.now() - 6 * 3600e3).toDateString(); // la noche acaba a las 6
+    const p = save.prefs.futbolin?.dia === hoy ? save.prefs.futbolin : { dia: hoy, n: 0 };
+    const n = this.noche ? (state.futbolines = (state.futbolines || 0) + 1) : p.n + 1;
+    if (!this.noche) save.pref('futbolin', { dia: hoy, n });
+    this.blanda = n <= iaBlanda.partidas;
+    return this.blanda ? { ...ia, ...iaBlanda } : ia;
   }
 
   preload() { loadMini(this, 'futbolin'); }

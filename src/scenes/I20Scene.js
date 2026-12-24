@@ -91,6 +91,7 @@ export default class I20Scene extends Phaser.Scene {
     this.roces = 0;
     this.cool = 0;
     this.t = 0;
+    this.antes = undefined;
     this.still = 0;
     this.phase = 'intro';
     const pages = [fmt(T.nivel, { n: this.level + 1 }), T.niveles[this.level]];
@@ -247,8 +248,10 @@ export default class I20Scene extends Phaser.Scene {
     });
   }
 
-  update(time, delta) {
-    const dt = Math.min(0.05, delta / 1000);
+  update() {
+    // el reloj va con la hora de verdad: en un móvil a tirones (o recién vuelto a la pestaña) no se queda parado
+    const ahora = performance.now(), real = Math.min(1, (ahora - (this.antes ?? ahora)) / 1000);
+    this.antes = ahora;
     if (this.pausa.update()) return;
     if (input.b) { input.consume(); this.pausa.open(); return; }
     if (this.card) {
@@ -263,11 +266,11 @@ export default class I20Scene extends Phaser.Scene {
       return;
     }
     if (this.phase !== 'drive') return;
-    this.t += dt;
+    this.t += real;
     const m = Math.min(60, Math.floor((this.t / SECONDS) * 60));
     this.hud.setText(`${fmt(this.T.nivel, { n: this.level + 1 })}`);
     this.hudR.setText(m >= 60 ? '22:00' : `21:${String(m).padStart(2, '0')}`).setColor(this.t > SECONDS - 10 ? '#ff6b6b' : COLORS.ink);
     if (this.t >= SECONDS) { this.endLevel(false, this.T.tiempo); return; }
-    this.drive(dt);
+    for (let r = Math.min(real, 0.25); r > 0 && this.phase === 'drive'; r -= 0.05) this.drive(Math.min(r, 0.05));
   }
 }
