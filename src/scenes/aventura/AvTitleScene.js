@@ -3,7 +3,7 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
-import { hayPartida, cargar, borrar, persistir, resumen, av } from '../../systems/aventura.js';
+import { hayPartida, cargar, borrar, persistir, resumen, av, partidaDe, aplicar } from '../../systems/aventura.js';
 import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt } from './avui.js';
 import { kbox, kt, kcursor, KC, cover, kitTactil } from './kit.js';
 import { music, prefetchTemas } from '../../systems/avaudio.js';
@@ -15,7 +15,7 @@ const KEY_CONSEJO = 'pol-historia-aventura-consejo';
 export default class AvTitleScene extends Phaser.Scene {
   constructor() { super('AvTitle'); }
 
-  init(data) { this.volver = !!data?.volver; }
+  init(data) { this.volver = !!data?.volver; this.tramo = data?.tramo || 0; }
 
   preload() {
     const T = U.titulo;
@@ -80,7 +80,34 @@ export default class AvTitleScene extends Phaser.Scene {
     }
     this.sel = 0;
     this.refresh();
-    this.consejo();
+    if (this.tramo) this.cargarTramo(this.tramo);
+    else this.consejo();
+  }
+
+  // ?tramo=N: la partida preparada de ese tramo (public/aventura/tramos/tramoN.json; scripts/tramos_aventura.mjs).
+  // Pide confirmación si ya hay una partida, la deja guardada como una normal y quita ?tramo de la dirección.
+  async cargarTramo(t) {
+    const T = this.T;
+    this.busy = true;
+    const url = new URL(location.href);
+    url.searchParams.delete('tramo');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    try { localStorage.setItem(KEY_CONSEJO, '1'); } catch { /* nada */ }
+    const d = T.tramos[t] || '';
+    if (this.hay) {
+      const r = resumen(av);
+      const q = await say1(this, t === 1 ? T.tramoNueva : T.tramo, { t, d, p: r.nombre, n: r.medallas }, [T.tramoSi, T.tramoNo]);
+      if (q !== 0) { this.busy = false; return; }
+    }
+    if (t === 1) { if (this.hay) borrar(); this.scene.start('AvIntro'); return; }
+    let s = null;
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}aventura/tramos/tramo${t}.json`, { cache: 'no-store' });
+      s = partidaDe(await res.json());
+    } catch { s = null; }
+    if (!s || !aplicar(s) || !cargar()) { await say1(this, T.tramoError, { t }); this.busy = false; return; }
+    await say1(this, T.tramoCargada, { t, d });
+    this.scene.start('AvWorld', { cargada: true });
   }
 
   // una vez: recomendar añadir la web a la pantalla de inicio (si no se ha abierto ya como app)

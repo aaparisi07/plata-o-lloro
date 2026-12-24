@@ -125,6 +125,9 @@ export async function importar(texto) {
   return valida(s) ? migrar(s) : null;
 }
 
+// una partida ya leída (las de ?tramo=N): la misma comprobación y migración que al importar
+export const partidaDe = (s) => (valida(s) ? migrar(s) : null);
+
 // sustituye la partida actual por la importada (la de antes queda como copia)
 export function aplicar(s) {
   av = s;

@@ -54,6 +54,9 @@ export default class BootScene extends Phaser.Scene {
         });
       });
     }
+    // /historia/?tramo=N (partidas preparadas para probar la Aventura por tramos): directo a la Aventura
+    const tramo = Number(new URLSearchParams(location.search).get('tramo'));
+    if (tramo >= 1 && tramo <= 5) { this.scene.start('AvTitle', { tramo }); return; }
     this.scene.start('Title');
   }
 }

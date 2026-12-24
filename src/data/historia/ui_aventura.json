@@ -14,7 +14,19 @@
     "si": "Sí, nueva",
     "no": "No",
     "cargando": "CARGANDO BICHOS...",
-    "ayuda": "A: elegir   B: volver"
+    "ayuda": "A: elegir   B: volver",
+    "tramo": "Tramo {t} de la prueba: {d}. Se cambia tu partida ({p}, {n} medallas) por la del tramo. La tuya queda como copia. ¿Seguro?",
+    "tramoNueva": "Tramo 1 de la prueba: partida nueva. Se cambia tu partida ({p}, {n} medallas). La tuya queda como copia. ¿Seguro?",
+    "tramoSi": "Sí, cambiar",
+    "tramoNo": "No, la mía",
+    "tramoCargada": "Partida del tramo {t} cargada: {d}. Se guarda como una partida normal.",
+    "tramoError": "No se ha podido cargar la partida del tramo {t}. Prueba a recargar la página.",
+    "tramos": {
+      "2": "2 medallas, al salir del gimnasio de Félix",
+      "3": "4 medallas, al salir del gimnasio de Ra",
+      "4": "6 medallas, de vuelta de Baleares",
+      "5": "campeón de la Liga, después de los créditos"
+    }
   },
   "intro": {
     "premisa": {
