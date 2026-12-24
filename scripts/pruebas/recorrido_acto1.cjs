@@ -64,30 +64,27 @@ const comun = require('./recorrido_comun.cjs');
   await subeNivel(13);
   await viaja('gimnasio');
   await foto('a1_marz_oscuro');
+  // a oscuras: hacia cada puerta de tramo, el entrenador escondido te ve y te reta; al ganarle, más luz
+  const tramo = () => T.ev(() => window.__game.scene.getScene('AvWorld').marzTramo());
   const marz = async () => {
-    for (let n = 0; n < 4; n++) {
-      const g = await T.ev(() => window.__av.gimnasio);
-      if (g >= 3) return true;
-      const m = await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); return [w.marz.x, w.marz.y]; });
-      const [x, y] = m;
-      if (!(await J.anda([[x, y + 1], [x, y - 1], [x - 1, y], [x + 1, y]]))) return false;
-      await J.mira(x, y);
-      // esperar a que se le vea y hablarle
-      for (let i = 0; i < 60 && !(await T.ev(() => window.__game.scene.getScene('AvWorld').marzOn)); i++) await p.waitForTimeout(100);
-      await T.k('Enter', 1, 400);
-      await J.resuelve();
-      if (n === 0) {
+    for (const [i, [x, y]] of [[8, 17], [5, 11], [6, 5]].entries()) {
+      await J.anda(x, y); await J.resuelve();
+      if ((await tramo()) !== i + 1) return false;
+      if (i === 0) {
         // a mitad del puzle: guardar y recargar
-        const g1 = await T.ev(() => window.__av.gimnasio);
         const pos = await J.estado();
         await J.guardaYRecarga();
         const pos2 = await J.estado();
-        ok('Marz: al recargar a mitad, el tramo sigue abierto y estás en tu sitio', (await T.ev(() => window.__av.gimnasio)) === g1 && pos2.x === pos.x && pos2.y === pos.y && pos2.mapa === 'gimnasio', JSON.stringify([g1, pos, pos2]));
+        ok('Marz: al recargar a mitad, la luz sigue y estás en tu sitio', (await tramo()) === 1 && pos2.x === pos.x && pos2.y === pos.y && pos2.mapa === 'gimnasio', JSON.stringify([pos, pos2]));
       }
+      if (i === 1) await foto('a1_marz_medio');
     }
-    return T.ev(() => window.__av.gimnasio >= 3);
+    await J.anda(6, 2); await J.mira(6, 1);
+    await T.k('Enter', 1, 400);
+    await J.resuelve();
+    return T.ev(() => window.__av.vencidos.includes('marz'));
   };
-  ok('Marz: se le pilla 3 veces y se le gana', await marz(), JSON.stringify(await T.ev(() => [window.__av.gimnasio, window.__av.medallas])));
+  ok('Marz: los 3 entrenadores a oscuras y Marz', await marz(), JSON.stringify(await T.ev(() => [window.__av.vencidos, window.__av.medallas])));
   ok('Medalla Careta', await T.ev(() => window.__av.medallas.includes('careta')));
   await revisaLuego('gimnasio');
   const lm2 = await J.habla('guia');
