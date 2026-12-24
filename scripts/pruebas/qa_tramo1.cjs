@@ -203,9 +203,10 @@ const espera = async (T, fn, ms = 4000) => { for (let t = 0; t < ms; t += 100) {
   // ---- bloque 4: al caer todo el equipo, el juego dice cuánta plata pierdes ----
   {
     const T = await partida({ plata: 200, mapa: 'ruta1', x: 10, y: 10 }, 2);
-    await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); window.__av.equipo.forEach((m) => { m.ps = 1; }); w.battle({ tipo: 'salvaje', rival: [window.__avCrear('anguileta', 30)] }); });
+    await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); window.__av.equipo.splice(1); window.__av.equipo[0].ps = 1; w.battle({ tipo: 'salvaje', rival: [window.__avCrear('anguileta', 30)] }); });
     const vistos = [];
-    for (let i = 0; i < 120 && !(await T.scenes()).match(/^AvWorld/); i++) {
+    await T.p.waitForTimeout(1500);
+    for (let i = 0; i < 160 && (await T.scenes()).includes('AvBattle'); i++) {
       const m = await T.ev(() => window.__game.scene.getScene('AvBattle')?.tw?.text?.text || '');
       if (m && vistos[vistos.length - 1] !== m) vistos.push(m);
       if (/plata/.test(m)) break;
