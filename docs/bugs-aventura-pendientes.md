@@ -20,3 +20,4 @@ Cambiar el puzle de "pillar a Marz" por un gimnasio **completamente a oscuras qu
 - Cada entrenador que ganas agranda tu círculo de luz y enciende antorchas de un tramo. Al ganar al tercero, se ve el camino hasta Marz.
 - Marz se queda con su toque "Tú no me has visto": se le ve aparecer y desaparecer de fondo mientras recorres el gimnasio, con frases suyas, pero ya no hay que pillarle. Te espera al final.
 - Con pausa en B, "Reiniciar la sala" y estado guardado, como el resto.
+- **Entrenadores (decidido):** 3. Se quedan el Fallero despistado (Ninotet 6) y la Fallera de cartón (Fumet 6, Ninotet 7), y se añade un tercero, el **Ninot sin cabeza** (Ninotet 7, Fumet 8), que es el último antes de Marz. Hace falta muñeco de 32×32 para él (Copilot) o reutilizar uno de ninot con la cabeza quitada.
