@@ -26,6 +26,9 @@ function jugador(T) {
         if (puertas.some((pp) => pp.x === x && pp.y === y && pp.dir === d)) continue;
         let nx = x + dx, ny = y + dy;
         if (w.solidAt(nx, ny)) continue;
+        // la puerta de un edificio se cruza ya al pisarla hacia dentro: solo si es adonde vas
+        const entra = !!w.puertaDeEdificio?.(nx, ny, d);
+        if (entra && !meta.has(nx + ',' + ny)) continue;
         if (d === 'down' && M.cell(nx, ny)?.bancal) continue;
         if (w.actors.some((r) => r.kind === 'roca' && r.x === nx && r.y === ny)) continue;
         // los agujeros de la cueva se ven en el suelo: no se pisan salvo que sean adonde vas
@@ -45,7 +48,7 @@ function jugador(T) {
         const k = nx + ',' + ny;
         if (prev.has(k)) continue;
         prev.set(k, [x, y, d]);
-        if (meta.has(k)) { let c = k, dir = d; while (prev.get(c) && prev.get(c)[0] + ',' + prev.get(c)[1] !== a.x + ',' + a.y) { const [px, py] = prev.get(c); c = px + ',' + py; } dir = prev.get(c)[2]; return dir; }
+        if (meta.has(k)) { let c = k, dir = d; while (prev.get(c) && prev.get(c)[0] + ',' + prev.get(c)[1] !== a.x + ',' + a.y) { const [px, py] = prev.get(c); c = px + ',' + py; } dir = prev.get(c)[2]; return c === k && entra ? dir + '!' : dir; }
         q.push([nx, ny]);
       }
     }
@@ -53,7 +56,9 @@ function jugador(T) {
   }, [objetivos, DELTAS]);
   const quieto = async () => { for (let i = 0; i < 60; i++) { const e = await J.estado(); if (!e.walk) return e; await p.waitForTimeout(40); } return J.estado(); };
   // pulsar una dirección una vez (un paso o girarse)
-  J.paso = async (dir) => { await p.keyboard.down(KEY[dir]); await p.waitForTimeout(45); await p.keyboard.up(KEY[dir]); await p.waitForTimeout(60); return quieto(); };
+  J.paso = async (dir) => {
+    if (J.entro) { const en = J.entro; J.entro = null; const e = await J.estado(); if (en.dir === dir && e.mapa === en.mapa) return e; }
+    await p.keyboard.down(KEY[dir]); await p.waitForTimeout(45); await p.keyboard.up(KEY[dir]); await p.waitForTimeout(60); return quieto(); };
   // andar hasta (x, y) o hasta cualquiera de una lista de casillas; resuelve por el camino los diálogos y combates
   J.anda = async (x, y, opts = {}) => {
     const obj = Array.isArray(x) ? x : [[x, y]];
@@ -70,6 +75,14 @@ function jugador(T) {
       const d = await siguiente(obj);
       if (d === 'ya') return true;
       if (!d) { J.problemas.push(`${e.mapa}: no hay camino de (${e.x},${e.y}) a ${JSON.stringify(obj)}`); return false; }
+      if (d.endsWith('!')) {
+        // pisar la puerta (hacia dentro) ya te mete: quien llama empujará después hacia dentro, y ese paso se salta
+        const dd = d.slice(0, -1);
+        await J.paso(dd); await J.resuelve(opts);
+        const e2 = await J.estado();
+        if (e2.mapa !== mapa0) { J.entro = { mapa: e2.mapa, dir: dd }; return true; }
+        continue;
+      }
       await J.paso(d);
     }
     J.problemas.push(`${mapa0}: demasiados pasos hacia ${JSON.stringify(obj)}`); return false;

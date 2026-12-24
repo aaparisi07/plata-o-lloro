@@ -50,7 +50,10 @@ const relleno = (s) => s.replace(/\{([a-z]+)\}/g, (_, k) => VARS[k] || 'MMMMMMMM
 (async () => {
   let malos = 0;
   console.log(process.env.TODOS ? "textos de la Aventura:" : "textos nuevos o cambiados en la fase 11:", nuevos.length);
-  for (const [nombre, dev] of [['iPhone 13', devices['iPhone 13']], ['360 px', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent }]]) {
+  const pantallas = [['iPhone 13', devices['iPhone 13']], ['360 px', { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent }],
+    // en el ordenador, con la ventana panorámica (el juego queda más bajo: entre 240 y 300 de alto)
+    ['1920×960', { viewport: { width: 1920, height: 960 } }], ['1280×720', { viewport: { width: 1280, height: 720 } }]];
+  for (const [nombre, dev] of pantallas) {
     const b = await chromium.launch();
     const p = await (await b.newContext(dev)).newPage();
     await p.goto(URL); await p.waitForTimeout(2500);

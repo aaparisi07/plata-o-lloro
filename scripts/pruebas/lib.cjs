@@ -20,7 +20,9 @@ async function aHistoria(T) {
 async function open() {
   const b = await chromium.launch();
   // MOVIL=360: un Android de 360 × 740 en vez del iPhone 13 (para mirar los textos y las pantallas a 360 px)
-  const dev = process.env.MOVIL === '360' ? { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent } : devices['iPhone 13'];
+  // VENTANA=1920x960 (o 1280x720): el navegador del ordenador, con la ventana panorámica
+  const [vw, vh] = (process.env.VENTANA || '').split('x').map(Number);
+  const dev = vw ? { viewport: { width: vw, height: vh } } : process.env.MOVIL === '360' ? { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: devices['Pixel 5'].userAgent } : devices['iPhone 13'];
   const ctx = await b.newContext({ ...dev });
   const p = await ctx.newPage();
   const errs = [];
