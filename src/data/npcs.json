@@ -45,7 +45,24 @@
       "y": 8,
       "dir": "down",
       "kind": "talk",
-      "lines": [["CAMARERA", "Hola, mi amol."]]
+      "lines": [["CAMARERA", "Hola, mi amol."]],
+      "_segun": "según si Villa (Pichanueva) va contigo o eres tú; responde: lo que le contesta él, una al azar",
+      "segun": [
+        {
+          "con": "villa",
+          "lines": [["CAMARERA", "¡Ay, Pichanueva! Ven aquí, mi amol, que hoy no te escapas…"]],
+          "responde": [
+            "¿Que no me escapo? ¡Normal, con lo guapo!",
+            "¿Mi amol? ¡Cuidado, que quemo más que el sol!",
+            "¿Pichanueva? ¡A ver quién se me lleva!",
+            "¿Que venga aquí? ¡Si llevo toda la noche pensando en ti!"
+          ]
+        },
+        {
+          "sin": "villa",
+          "lines": [["CAMARERA", "Hola, mi amol. ¿Dónde habéis dejado a Pichanueva?"], ["CAMARERA", "No le dejéis solo con una latina, que le rompe el corasaoooo"]]
+        }
+      ]
     },
     {"id": "ra", "sprite": "ra", "zone": "bares", "x": 50, "y": 8, "dir": "left", "kind": "rival"},
     {"id": "villa", "sprite": "villa", "zone": "bares", "x": 40, "y": 8, "dir": "left", "kind": "rival"},
