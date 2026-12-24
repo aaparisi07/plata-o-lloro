@@ -33,7 +33,12 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno (5 min), en los combates (20 min si ganas, 15 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
 - Los que te siguen se atraviesan: ni bloquean ni se quedan con la A. La A es siempre para la persona que tengas delante, antes que para mesas o coches.
 - Todos los minijuegos tienen pausa (B, Esc o el botón de pausa) con Seguir / Salir. En la noche, salir es perder el reto.
-- HUD con el reloj y el contador "Grupo X/10".
+- HUD con el reloj y el contador "BAJADOS X/9" (el mismo en el móvil y en el final: tú no cuentas).
+- Encima de quien va a contestar a la A sale una etiqueta «A: ERIKA» (o el nombre del cartel, el coche o la puerta). La saca el mismo código que contesta (`objetivo()` en WorldScene.js), así que nunca miente.
+- Las puertas de los bares sin interior dicen algo (`npcs.json > signs`). La del bar final lleva felpudo y un letrero de ENTRAR.
+- Joseja se escapa tres veces: cada vez el chat dice dónde ha ido y la flecha del borde lo sigue. A la cuarta se queda. Félix está en la terraza del Bar Santi desde las 22:00.
+- Desde la 01:30, "Esperar 15 min" pide confirmación si falta gente por bajar.
+- Con un mechero encima, la gente de la calle te pide fuego al hablar (o se usa desde la mochila) y te da plata, una pista de Joseja o un consejo. La quiniela sale "PENDIENTE" en la mochila y se resuelve al final de la noche, por el chat.
 - Los amigos reclutados te siguen en fila por el mapa, como en Pokémon.
 - Cuando ya no queda nadie o a las 02:00, votáis bar en el móvil, vais todos a la puerta y jugáis a Las Rondas (docs/fase3.md, sección 3).
 
@@ -43,6 +48,10 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 - Si tú te quedas a 0 de Paciencia, te vas a casa a ver una peli, vuelves al punto de inicio y el rival recupera su Pereza.
 - **Menú:** tus 3 ataques más **Respirar**, que cura 25 de Paciencia y solo se puede usar 2 veces por combate.
 - **Eficacia:** muy eficaz (×2), normal (×1) o poco eficaz (×0,5). Cada vez sale una frase que explica por qué.
+- **Especial:** cada uno tiene el suyo, siempre el mismo (`especiales.json`). Sale solo una vez por combate, cuando va por la mitad de su barra o menos, y con su nombre: «¡ALEX usa LEVANTE>VALENCIA!».
+- **Piques a medida:** los ataques cambian según a quién piques. Se dice en la ficha al elegir personaje, junto al especial y la manía.
+- **Topes:** ningún ataque rival quita más del 35% de tu Paciencia máxima, y al bajar a alguien recuperas un 15%. Entre combates no se recupera nada más.
+- **Texto rápido** (pestaña de sonido del móvil, encendido de serie): los mensajes pasan solos a los 0,8 s. Lo que no cabe en la caja sigue en otra página con ▼.
 - **Variación de daño:** entre ×0,85 y ×1,15.
 - **Fallo:** un 10% de los ataques fallan ("...pero ni le ha hecho caso"), salvo los que tienen la marca "no falla".
 - **Estados:**
@@ -65,6 +74,22 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
   - Atacando al azar se gana más o menos el 60% de las veces.
   - Eligiendo el ataque muy eficaz se gana casi siempre.
   - Con el ataque equivocado se suele perder.
+
+### Equilibrio (`npm run sim -- combates`)
+% de victorias de un jugador normal que no se sabe las eficacias. El primero contra Alvarito tiene que ser el más fácil y pasar del 80%.
+
+| Rival | El primero de la noche | Con 3 amigos | Con 6 amigos | Turnos | Golpe máximo |
+|---|---|---|---|---|---|
+| Alex | 97% | 97% | 100% | 10.1 | -35 |
+| Alvarito | 99% | 92% | 99% | 10.9 | -35 |
+| Ra | 93% | 94% | 99% | 10.3 | -35 |
+| Villa | 95% | 94% | 99% | 9.9 | -35 |
+| Juan | 96% | 97% | 100% | 9.4 | -35 |
+| Cis | 94% | 95% | 99% | 9.9 | -35 |
+| Joseja | 88% | 92% | 98% | 10.8 | -35 |
+| Gregor | 97% | 97% | 99% | 9.4 | -35 |
+| Javi | 97% | 96% | 99% | 9.3 | -35 |
+| Felix | 89% | 92% | 98% | 9.9 | -35 |
 
 ## Ataques (3 por personaje)
 | Personaje | Ataque 1 | Ataque 2 | Ataque 3 |
@@ -177,7 +202,7 @@ La eficacia es normal salvo que se indique lo contrario. Cada ataque eficaz o po
   - Ñah, yo paso (se va a pescar tan tranquilo).
   - Vídeo de animales ("¿hay peces?").
 
-### 8. Félix — puerta del Szaciro: "Ñah, yo paso. Hay que convencerle de bajar"
+### 8. Félix — terraza del Bar Santi, desde las 22:00: "Ñah, yo paso. Hay que convencerle de bajar"
 - **Te ataca con:** "Ñah, yo paso" (pierdes un turno), cinco minutos más (se cura), Toreto y "Sonia, ¿te aburres en la biblioteca?".
 - **Muy eficaz:**
   - Levante > Valencia.

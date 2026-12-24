@@ -291,9 +291,12 @@ Con los nueve detrás toda la noche se intentan rajar 2,4 de media y a un jugado
 
 - **B: menú** en truc, Las Rondas, futbolín y aparcar el i20 cuando se juegan desde MINIJUEGOS (`src/systems/pausa.js`): seguir, historial y salir, con confirmación. En LA NOCHE, B sigue siendo el historial.
 - **Los de la última vez:** se guarda la alineación de cada minijuego (`prefs.equipos`) y al volver a entrar se pregunta si jugar igual o cambiar gente. Las explicaciones largas solo salen la primera vez.
-- **Truc:** los tiempos de las máquinas están en `truc.json > ai.base` (`thinkMs`, `cantoMs`, `bazaMs`). Cuando un canto espera por ti sale "PULSA A".
+- **Truc:** los tiempos de las máquinas están en `truc.json > ai.base` (`thinkMs`, `cantoMs`, `bazaMs`). Los cantos y las jugadas pasan solos en 1 s como mucho (con A se adelantan, y esa A no contesta a lo siguiente). Cuando juegas tú sale "TE TOCA" en grande, y al caer una cama se ve su pantalla antes de repartir la siguiente.
 - **Pasapalabra:** en las respuestas de varias palabras vale la principal (la de la letra): "agua" por "Agua de Valencia". Dura 150 s.
-- **Aparcar el i20:** la cruceta táctil tiene diagonales, para girar y dar marcha atrás con un solo dedo.
+- **Futbolín:** las 2 primeras partidas de cada noche (o de cada día, desde MINIJUEGOS) el rival va más blando: `futbolin.json > iaBlanda`. Se mira con `npm run sim:futbolin -- blanda=1`.
+- **Las Rondas** se pueden jugar entre dos, si solo has bajado a uno.
+- **Récords:** un 0 no cuenta como récord.
+- **Aparcar el i20:** el reloj va con la hora de verdad, aunque el móvil vaya a tirones. La cruceta táctil tiene diagonales, para girar y dar marcha atrás con un solo dedo.
 
 ## Partida guardada, pantalla y pruebas (revisión de la noche)
 
