@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
+import { SECONDS, layout, mueve, dentro, angErr } from '../systems/i20.js';
 import { save } from '../systems/save.js';
 import { Pausa } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
@@ -14,24 +15,6 @@ import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 // init({ onEnd }) → onEnd({ kind: 'max', value: puntos, lines })
 
 const CAR = data.graficos.i20.coche; // medio ancho (hw) y medio largo (hl) de los coches
-const SECONDS = 60;
-
-// ¿Se tocan el coche (rectángulo girado) y una caja? Separación de ejes con los 4 ejes posibles.
-function hits(cx, cy, a, r) {
-  const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
-  const rx = r.x + r.w / 2, ry = r.y + r.h / 2, dx = rx - cx, dy = ry - cy;
-  const axes = [[1, 0], [0, 1], [ux, uy], [vx, vy]];
-  return axes.every(([ax, ay]) => {
-    const carR = CAR.hl * Math.abs(ux * ax + uy * ay) + CAR.hw * Math.abs(vx * ax + vy * ay);
-    const boxR = (r.w / 2) * Math.abs(ax) + (r.h / 2) * Math.abs(ay);
-    return Math.abs(dx * ax + dy * ay) <= carR + boxR;
-  });
-}
-const corners = (cx, cy, a) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, t]) => [
-  cx + Math.cos(a) * CAR.hl * s - Math.sin(a) * CAR.hw * t,
-  cy + Math.sin(a) * CAR.hl * s + Math.cos(a) * CAR.hw * t,
-]);
-
 export default class I20Scene extends Phaser.Scene {
   constructor() { super('I20'); }
 
@@ -63,21 +46,7 @@ export default class I20Scene extends Phaser.Scene {
 
   // ---------- niveles ----------
 
-  layout(n) {
-    // la calle: acera arriba, carril de aparcar debajo, la calzada y acera abajo (niveles en graficos.json > i20)
-    const N = this.G.niveles[n];
-    const top = 30, curb = top + Math.round((H - 60) * 0.28), road0 = curb + this.G.carril, bottom = H - this.help.alto - 5;
-    const hw = CAR.hw + 0.5, hl = CAR.hl;
-    const obs = N.coches.map(([x, y, c]) => (N.bateria ? { x, y: curb + y, w: hw * 2, h: hl * 2, kind: 'car', c } : { x, y: curb + y, w: hl * 2, h: hw * 2, kind: 'car', c }));
-    N.cosas.forEach((o) => obs.push({ ...o, y: curb + o.y, kind: 'pic' }));
-    if (N.carpa) obs.push({ x: N.carpa, y: top - 10, w: W - N.carpa + 10, h: curb + 26 - top, kind: 'carpa' });
-    const slot = { ...N.hueco, y: curb + N.hueco.y };
-    const start = { x: N.inicio.x, y: curb + N.inicio.y, a: Phaser.Math.DegToRad(N.inicio.a) };
-    const want = Phaser.Math.DegToRad(N.recto);
-    // los árboles y las farolas de la acera están pegados a la pared: no estorban
-    const walls = [{ x: 0, y: 0, w: W, h: top + 4 + (N.bateria ? -22 : 0) }, { x: 0, y: bottom, w: W, h: 40 }, { x: -20, y: 0, w: 20, h: H }, { x: W, y: 0, w: 20, h: H }];
-    return { top, curb, road0, bottom, obs, slot, start, want, walls, plazas: N.plazas };
-  }
+  layout(n) { return layout(this.G, n, W, H, this.help.alto); }
 
   startLevel() {
     const T = this.T, I = data.minijuegos.i20;
@@ -187,42 +156,20 @@ export default class I20Scene extends Phaser.Scene {
 
   drive(dt) {
     const c = this.car;
-    const up = input.held.up, down = input.held.down;
-    const target = (input.held.right ? 1 : 0) - (input.held.left ? 1 : 0);
-    c.steer = Phaser.Math.Linear(c.steer, target * 0.55, Math.min(1, dt * 8));
-    if (input.holdA) c.v *= Math.max(0, 1 - dt * 6);
-    else if (up) c.v = Math.min(55, c.v + 55 * dt);
-    else if (down) c.v = Math.max(-35, c.v - 55 * dt);
-    else c.v *= Math.max(0, 1 - dt * 2.2);
-    if (Math.abs(c.v) < 0.5 && !up && !down) c.v = 0;
-    const na = c.a + (c.v * Math.tan(c.steer) / CAR.batalla) * dt;
-    const nx = c.x + Math.cos(na) * c.v * dt, ny = c.y + Math.sin(na) * c.v * dt;
+    const h = input.held;
     this.cool = Math.max(0, this.cool - dt);
-    const wall = this.L.walls.some((r) => hits(nx, ny, na, r));
-    const obj = this.L.obs.find((r) => hits(nx, ny, na, r));
-    if (wall || obj) {
-      c.v = 0;
-      if (obj && this.cool <= 0) this.roce();
+    const toca = mueve(this.G, this.L, c, { up: h.up, down: h.down, left: h.left, right: h.right, freno: input.holdA }, dt);
+    if (toca) {
+      if (toca !== 'pared' && this.cool <= 0) this.roce();
       return;
     }
-    c.x = nx; c.y = ny; c.a = na;
     this.carGfx.setPosition(c.x, c.y).setRotation(c.a);
     // ¿aparcado? quieto, dentro de las líneas y recto
-    const s = this.L.slot;
-    const inside = corners(c.x, c.y, c.a).every(([x, y]) => x >= s.x - 1 && x <= s.x + s.w + 1 && y >= s.y - 1 && y <= s.y + s.h + 1);
-    const err = this.angErr();
-    if (inside && c.v === 0 && err < 10) {
+    if (c.v === 0 && dentro(this.G, this.L, c)) {
       this.still += dt;
       this.hud2.setText(this.T.rectoYa);
       if (this.still >= 1) this.endLevel(true);
     } else { this.still = 0; this.hud2.setText(fmt(this.T.roces, { n: this.roces })); }
-  }
-
-  // grados que le faltan para estar recto (da igual hacia qué lado mire)
-  angErr() {
-    let d = Math.abs(Phaser.Math.Angle.Wrap(this.car.a - this.L.want)) * (180 / Math.PI);
-    if (d > 90) d = 180 - d;
-    return d;
   }
 
   endLevel(ok, why) {
@@ -232,7 +179,7 @@ export default class I20Scene extends Phaser.Scene {
     let pts = 0;
     if (ok) {
       const left = Math.max(0, SECONDS - this.t);
-      const recto = Math.round(20 * (1 - this.angErr() / 10));
+      const recto = Math.round(20 * (1 - angErr(this.car, this.L) / this.L.grados));
       pts = Math.max(0, Math.round(left) + recto - this.roces * 10);
       sfx.fanfare();
     } else sfx.bump();

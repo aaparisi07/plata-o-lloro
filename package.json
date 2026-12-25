@@ -15,6 +15,7 @@
     "sim:carrera": "node scripts/sim_carrera.mjs",
     "prueba:bloqueos": "node scripts/prueba_bloqueos.mjs",
     "prueba:rajarse": "node scripts/prueba_rajarse.mjs",
+    "sim:i20": "node scripts/sim_i20.mjs",
     "sim:rajarse": "node scripts/sim_rajarse.mjs",
     "prueba:truc": "node scripts/prueba_truc.mjs",
     "revisar:mapa": "node scripts/revisar_mapa.mjs",
