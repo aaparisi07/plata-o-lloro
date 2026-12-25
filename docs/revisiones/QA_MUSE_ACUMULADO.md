@@ -6,6 +6,7 @@ Informes de QA acumulados de Muse (Ale). Cada informe nuevo se añade al final, 
 
 - **TRAMO 3 — 25/12**: pico de dificultad brutal tras la 5ª medalla en la Albufera (jefe Tirantàs Nv37 contra equipo Nv26–29, tres derrotas y la mitad del dinero en cada una); además, la llave del gimnasio 6 no se consiguió pescando y no se alcanzó la 6ª medalla.
 - **TRAMO 4 — 25/12**: puzle contrarreloj de la mascletà del gimnasio 8 no superado en esta sesión (las franjas rojas explotan antes de cruzarlas con pulsaciones discretas), con 7 medallas y sin llegar a la medalla 8, la Liga ni los créditos.
+- **TRAMO 5 — 25/12**: el post-juego no se explica y la primera revancha (Alvarito Nv55-60 contra equipo Nv41-50) es un muro que cuesta la mitad del dinero; solo se capturó 1 de 4 legendarios y el combate secreto quedó sin desbloquear.
 
 ---
 
@@ -187,3 +188,95 @@ No probado: superar el puzle contrarreloj del gimnasio 8; mesa y combate de Alva
 - **Partida guardada en:** «Gimnasio de Alvarito», con confirmación «Partida guardada en Gimnasio de Alvarito. Al volver a jugar, empiezas aquí.»
 - **Créditos:** no vistos.
 - **Objetivo siguiente:** «Vuelve a Marxalenes: Alvarito y la mascletà»; en el gimnasio, «¡MASCLETÀ! Llega a la mesa de Alvarito antes de la traca». Post-juego: no alcanzado.
+
+---
+
+# TRAMO 5 — 25/12
+
+> Partida probada: https://aaparisi07.github.io/plata-o-lloro/historia/?tramo=5, partida de campeón recién acabados los créditos, sin continuar ninguna anterior y sustituyendo el guardado. Sesión real: 15:03–16:49 CET del 25-12-2026, dentro del límite de 2 horas.
+>
+> **Nota de sesión:** se jugó en vertical ~540×1171 hasta perder la revancha de Alvarito y llegar a la Liga; el navegador se cayó/cambió a uno en la nube en panorámico, la partida guardada no sobrevivió al cambio de perfil y hubo que recargar `?tramo=5` aceptando sustituir otra partida. En la segunda sesión se capturó a El Micalet y se siguió en panorámico sin cruceta/táctiles. Los datos de Alvarito/Liga son de la primera sesión; el estado final, de la última. El cambio de perfil es limitación de la prueba, no fallo del juego: recargando en el mismo perfil, el guardado persistió. Los diálogos coloquiales no son un fallo.
+>
+> **Resultado:** Sala de la fama probada, revancha de Alvarito intentada y perdida, **1 de 4 legendarios capturado** (El Micalet), revanchas **0/8** y combate secreto sin desbloquear. Los otros 3 legendarios no se localizaron.
+
+## 0. Resumen: los 5 problemas más graves, por orden
+
+1. **La primera revancha disponible es un muro.** Alvarito, en el gimnasio de Marxalenes, anuncia Nv55-60 con 6 bichos contra el equipo de campeón Nv41-50: perdí con todo el equipo debilitado pese a usar las 2 Paellas (revivir a tope), y la derrota quita la mitad del dinero (32717→16358, «Has perdido 16359 de plata»). La revancha de Villa también se anuncia Nv55-60; no parece haber revanchas «bajas» entre las comprobadas. Sin farmeo previo ni aviso de nivel recomendado antes de entrar al gimnasio, el post-juego arranca con un muro.
+2. **Tras los créditos nadie explica el post-juego.** El objetivo en pausa es solo «Eres el campeón: revanchas, legendarios y viajes.», sin lista, contador (0/8, 0/4) ni lugares, y nada explica cómo se desbloquea el combate secreto. Las únicas pistas son mensajes del móvil (Fredy: «¿¿Habéis visto eso?? ¡Un bicho gigante saliendo del Micalet!») y la flecha naranja de objetivo, que a veces apunta a puertas/caminos sin decir por qué y a veces queda desactualizada (tras capturar a Micalet seguía apuntando a la puerta de la catedral/Ruta 8 de vuelta). Si no lees MENSAJES (punto rojo), no sabes ni lo del Micalet.
+3. **Capturar legendarios cuesta más objetos de los que trae la partida.** El Micalet (Nv55) en rojo (~10% PS) se escapó de 3 Llimones y 7 Taronjas seguidas; solo cayó con la Taronja d'Or, gastada sin querer porque el orden de la mochila cambió al agotarse objetos. La partida de campeón trae solo Taronja×7, Mandarina×1, Llimona×3: insuficiente para 4 legendarios a ese ratio sin comprar antes, y nada te avisa. Con dinero de sobra comprar es fácil (Llimona 120), pero hay que saberlo antes de ir.
+4. **Reaparición y guardado confusos tras perder.** Al perder contra Alvarito desperté curado, pero al salir de la «clínica» estaba en la Liga (recepción), no en Marxalenes: el punto de reaparición era `liga_recepcion`, heredado de la partida del tramo, sin que el juego lo diga. Guardar allí decía literalmente «Partida guardada en liga_recepcion. Al volver…» (ID interno), y en el campanario «Partida guardada en micalet3». Además estuve ~10 min sin encontrar la salida de la plaza de la Liga antes de resolverla: existe por el norte, pisando la casilla gris con flecha en la hierba junto al cartel RUTA_VICTORIA, confundible con decoración; sur y este están cerrados por árboles y el cartel CIUDAD_ARTES invita a buscar salida al sur, donde no la hay.
+5. **Solapes y cortes constantes de UI/textos.** «Ratpenat ReialNv41» pegado en equipo y combate; nombres que desbordan tarjetas en la Sala de la fama (Panerolassa, Ratpenat Reial); pestañas de mochila en combate solapadas («CURAR/TARONJAS/ESTADO» ilegibles) y primer objeto cortado por el marco; carteles del mundo con IDs internos (PLAZA_CATEDRAL, MARXALENES, RUTA_VICTORIA, BENIMACLET, EL SALER, CIUDAD_ARTES) y carteles BENIMACLET/ALBORAYA solapados en la misma casilla; retrato de la enfermera flotando fuera del mapa tras curar; sprite del bicho propio cortado por el borde izquierdo en combate en vertical.
+
+## 1. Bugs confirmados
+
+- **[Media] Guardado con ID interno.** Dónde: clínica de la Liga y campanario. Pasos: pausa→GUARDAR. Esperado: nombre del lugar. Real: «Partida guardada en liga_recepcion» y «…en micalet3».
+- **[Media] Carteles de zona con ID interno.** Plaza Catedral/Ruta 8/Liga: «▲ PLAZA_CATEDRAL», «◀ MARXALENES», «▲ RUTA_VICTORIA», «▲ BENIMACLET», «▼ EL SALER», CIUDAD_ARTES; nombres de ruta tipo «7·TORRENT», «RUTA6·MISLATA». Carteles BENIMACLET/ALBORAYA solapados en la misma casilla del cruce de Ruta 8.
+- **[Media] B/Esc no vuelve en submenús de combate.** En BICHOS/MOCHILA el pie dice «B: volver» pero Esc no hace nada; X sí vuelve. En el mapa Esc sí abre/cierra pausa.
+- **[Media] Flecha de objetivo desactualizada/ambigua.** Apuntaba a la puerta de casa al salir, a la catedral tras capturar a Micalet, de vuelta a Marxalenes en Ruta 8 y al este hacia Cullera en El Saler con el árbol de la playa bloqueando el paso directo, sin texto que explique el objetivo concreto ni salida clara.
+- **[Media] Viaje rápido no explicado.** Existe Bitllet de metro (50 de plata), descubierto mirando la tienda; el post-juego no lo menciona. Funciona con condición estrecha: descripción literal «Desde la entrada de un centro de curación, viajas a cualquier pueblo que ya hayas visitado. Se gasta al usarlo.» Fuera de la casilla exacta con flecha frente a la puerta del Centro sale «El metro solo sale desde la entrada de un centro de curación. Acércate a la puerta y vuelve a intentarlo.» sin gastarse; estar al lado ya da el error y no hay marcador distinto de la flecha habitual. Al usarlo bien se abre el mapa con «¿A dónde vas?» y pie «◄ ► elegir · Z viajar · X cancelar», ciclando 9 destinos: Burjassot, Benicalap, Marxalenes, El Saler, Torrent, Mislata, Manises, Riba-roja y Paterna. Alboraya, Benimaclet y Meliana se ven en el mapa pero no son destino de metro. Viajes hechos Torrent→Benicalap y Benicalap→Marxalenes, 1 Bitllet cada uno.
+- **[Media] En panorámico la caja de guardado del título se corta** por los lados («…llas · 11 bichos · 8h 5…») y desaparecen cruceta/botones táctiles; en vertical sí se veían. Texto de pesca desde la barca de la Albufera cortado por el borde inferior en panorámico («Lanzas la caña...»).
+- **[Baja] Dinero en tienda desactualizado.** Tras comprar 30 Llimones por 3600 en la Liga, el encabezado seguía «Tienes 16358 de plata» hasta salir; en pausa sí era 12758.
+- **[Baja] Solapes de texto.** Equipo «Ratpenat ReialNv41»; Sala de la fama nombres fuera de tarjeta; mochila en combate pestañas solapadas y primer ítem cortado; icono ZZZ solapa la placa de Orxatot.
+- **[Baja] Retrato de enfermera queda flotando** en la esquina tras curar/perder, sobre el mapa; reproducido en Liga, El Saler y Torrent.
+- **[Baja] Sprite propio recortado por la izquierda** en combate vertical (Llaunàs, Panerolassa, Pilotàs medio fuera de pantalla).
+- **[Baja] Sprite de El Micalet tras capturarlo.** Justo después de la captura permanecía en el campanario y al hablarle decía «El Micalet ha vuelto a su campanario»; al volver en una pasada posterior ya había desaparecido y la campana no abre diálogo ni combate: una vez capturado no se puede recombatir ni recapturar.
+- **[Baja] La Llimona lanzada se dibuja como bola naranja**, igual que la Taronja, sin distinción visual.
+- **[Baja] «Horchata» y «Orxata» coexisten** en la mochila como objetos distintos de curación (posible duplicado de nombre).
+- **[Baja] Bici dibujada dentro del agua** al noreste de la Albufera en una vista; posible colocación gráfica errónea, visto una vez. En la Torre de Joseja el personaje se dibujó sobre/tras la estructura de piedra del este y la escalera de caracol no dejó claro cómo subir; el personaje queda oculto tras árboles, carteles y edificios en varias zonas.
+
+## 2. Posibles bugs (vistos una vez o no reproducidos)
+
+- Panzazo de Ratassa contra Llaunàs rival (Nv58) hizo 0 daño sin mensaje de fallo que viera; pudo ser fallo de precisión no leído por el avance rápido de textos.
+- La salida sur de la catedral (alfombra roja con flecha) no me dejó salir en varios intentos hasta alinearme en la casilla exacta de la derecha; puede ser solo precisión de casilla.
+- El pescador Vicent de Ruta 8 me interceptó caminando y su primer bicho Polpàs Nv39 aguantó varios golpes supereficaces de Orxatot Nv50 (Tormenta de hojas apenas bajó la barra): posible desajuste de daño/efectividad, no reproducido con calma.
+- En la Ruta 1 el paso sur por la valla, con un policía y el cartel BENICALAP junto al hueco, resultó confuso: varias pulsaciones hacia el sur no movían al personaje desde la casilla norte del camino y hubo que volver a Benicalap y usar otro Bitllet. No se confirma como bloqueo; pudo ser colisión con la valla/policía mal leída por la cámara.
+- Mensajes de EXP: 6 mensajes por KO (uno por bicho) hacen los combates muy lentos; no es bug, pero cansa.
+- Un primer intento con la enfermera de la Liga no curó por no completar la interacción; repitiendo paso a paso funcionó. No se afirma que esté rota.
+
+## 3. UX y claridad
+
+- **Post-juego sin explicación:** ni lista de revanchas/legendarios, ni contador (0/8, 0/4), ni dónde están, ni qué desbloquea el combate secreto de 10 seguidos. Solo objetivo genérico, flecha y mensajes crípticos del móvil.
+- **Sala de la fama:** se entra desde CARNET pulsando ARRIBA («ARRIBA: fama» en el pie, letra pequeña). Funciona (Liga 1 de 1, equipo campeón, fecha 24/12/2026), pero es un gesto oculto.
+- **Mapa:** estático, sin cursor libre ni leyenda; no explica iconos (gimnasios rojos, gota azul en la Albufera, cuadrados en Alboraya, playa este y costa sureste, campana en Catedral, trofeo en la Liga). El viaje rápido existe con Bitllet de metro pero no se menciona; Alboraya, Benimaclet y Meliana no son destino y hay que ir andando. En la mochila también están «Billete de barco» y «Trofeo Taronja d'Or» sin que se explique para qué sirve el barco.
+- **Revancha:** Alvarito avisa «Revancha Nv 55-60» y puedes decir «Ahora no», bien; pero nada avisa antes de entrar al gimnasio ni de que perder cuesta la mitad del dinero. La oferta de Villa también anuncia Nv55-60.
+- **Avanzar diálogos con Enter/Z encadena elecciones:** al pulsar de más para pasar textos de EXP, eliges LUCHAR y el primer ataque sin querer. Falta una pausa/confirmación entre fin de textos y menú.
+- **Colisiones poco legibles:** farola+banco+árboles cierran pasos que parecen abiertos; sprites grandes ocultan al personaje tras árboles/carteles.
+- **Legendarios:** el del Micalet se encuentra siguiendo el mensaje y la flecha, con presentación propia; los otros 3 no se localizaron siguiendo la gota azul por El Saler, la Albufera (muelle, barca, pescadores, puente oeste), Torrent y la Torre de Joseja —que resultó ser una guardería sin legendario visible— ni se llegó a Alboraya ni a la costa sureste/Cullera en el tiempo.
+- Lo bueno: la flecha naranja, cuando apunta bien (escaleras a Plaza Catedral, puerta de la catedral, escalera de caracol, tienda), guía de verdad; los diálogos coloquiales se entienden y dan pistas.
+
+## 4. Equilibrio (con números)
+
+- **Equipo inicial campeón:** Orxatot Nv50 168 PS, Panerolassa 45/126, Ratassa 44/144 (subió a 45/147), Pilotàs 43/138, Llaunàs 42/112, Ratpenat Reial 41/152. Dinero 32717. Bichodex 14/83 al inicio y 15/84 al final pese a ser campeón. Tiempo ≈12h.
+- **Revancha Alvarito:** Bunyolàs 55, Gambot 56, Fumarola 56, Bengalàs 57, Llaunàs 58 y un sexto Nv59-60 no visto. Derroté 4/6 usando 2 Paellas para revivir a Orxatot; Orxatot cayó 3 veces. Fumarola con Indulto (protección) repetido y Ratassa/Pilotàs con ataques normales/lucha inmunes contra fantasma: el juego marca la inmunidad con «x» en el menú, bien, pero el nivel manda: Ratpenat (41) cayó de un golpe, Pilotàs (43) antes de atacar. Derrota total y −16359 de plata.
+- **Legendario El Micalet Nv55:** daño suyo bajo (3 PS el primer golpe, luego Empujón/Rima/Barrazo y Nana que durmió a Orxatot); lo dejé en rojo con 2 Gota fría de Orxatot. Captura: **3 Llimones + 7 Taronjas fallidas en rojo + 1 Taronja d'Or** que lo capturó. Orxatot quedó 38/168. Los otros 3 legendarios: no localizados, coste 0 en esta sesión.
+- **Objetos y dinero:** iniciales insuficientes para legendarios (Taronja×7, Mandarina×1, Llimona×3, Taronja d'Or×1). Precios: Taronja 20, Mandarina 60, Llimona 120, Bitllet de metro 50, Coca de llanda 300, Orxata 600. Con 32717 sobra dinero para comprar; el problema es no saber que hay que hacerlo antes. Compras de la sesión: 30 y 26 Llimones en la primera parte, 10 Bitllets (500) y 20 Llimones (2400) en la ampliación. Al cerrar: Llimona ×48, Bitllet ×8, Coca ×9, Paella ×2.
+- **Curaciones:** 1 derrota con curación automática en Liga; curaciones en clínicas de Marxalenes, Liga, El Saler y Torrent; Paellas usadas: 2 en la revancha perdida.
+- **Entrenadores y salvajes post-juego, curva irregular:** pescador Vicent en Ruta 8 (Polpàs 39, Clòtxina 39, Sardinot 40), Kevin (Tirantàs 38, Gatàs 38, Llaunàs 40; Orxatot cayó) y Vicent en la Albufera (Barraqueta Nv30 vista; Orxatot cayó) muy por debajo del campeón, farmeo fácil pero lento por los mensajes de EXP. En contraste, salvajes Nv46-48 en túnel/Ruta Victoria con sueño/parálisis tumbaron a Orxatot Nv50 recién curado (Granota Nv47) y dejaron KO a Panerolassa/Ratassa/Pilotàs: entrenar allí es lento y arriesgado.
+- **Combate secreto:** no desbloqueado, 0 combates; no se pudo evaluar si es justo.
+
+## 5. Lo que funciona bien
+
+- Sala de la fama desde el carnet: se abre, muestra equipo campeón y «Liga 1 de 1».
+- La revancha existe, se ofrece con diálogo claro, nivel anunciado y opción de rechazar; el puzle de vallas del gimnasio sigue funcionando y los entrenadores ya vencidos no recombaten (Amparo solo da la pista).
+- El legendario del Micalet se encuentra siguiendo el mensaje y la flecha, tiene presentación («¡El Micalet te mira desde arriba!») y combate propio; la captura, aunque dura, funciona y va al Trastero con oferta de mote. Una vez capturado no se puede recombatir, coherente.
+- Guardado: recargué la página tras guardar en la Liga y la partida persistió (8 medallas, 14 bichos, 12h10) en el mismo sitio; recargas en Ruta 8 conservaron partida (8 medallas, 15 bichos, 12h12). El problema fue el cambio de perfil del navegador, no el juego.
+- Tienda y clínica funcionan; comprar 26-30 Llimones y curar no dio errores salvo el dinero desactualizado en el encabezado.
+- Bitllet de metro: barato (50), con mapa de destinos y gasto verificado por viaje; útil una vez descubierto.
+- Indicadores de eficacia en ataques (▲▲ supereficaz, x inmune) ayudan mucho; tipos visibles en combate salvo legendario («?»).
+
+## 6. Cobertura
+
+Probado de verdad: arranque `?tramo=5` y sustitución de partida; pausa/objetivo/mensajes/mapa/mochila/carnet; Sala de la fama; revancha completa de Alvarito (derrota) y oferta de revancha de Villa rechazada; derrota y reaparición en Liga; salida norte de la plaza de la Liga y túnel Ruta Victoria; compra en tiendas de la Liga, El Saler y Torrent; guardado + recarga; salida de casa, Marxalenes, Plaza Catedral, catedral y campanario; captura de El Micalet (1/4) y comprobación de que no se puede recombatir; Benicalap, Ruta 1, Ruta 8 y pescador, entrenador Kevin, salvajes del túnel, Meliana, El Saler (playa, muelle, pesca, tienda, Centro, gimnasio de Gregor localizado), Albufera (barracas, muelle, barca/pesca, pescadores, puente oeste, entrenador Vicent), Torrent y Torre de Joseja por dentro, Ruta 6/Mislata y almacén-gimnasio con puzle de flechas entrado y salido sin resolverlo; uso completo del Bitllet de metro con 2 viajes; curaciones en Liga, Marxalenes, El Saler y Torrent.
+
+NO probado / no dio tiempo: revanchas de Villa, Gregor y resto de líderes (0/8 ganadas); los otros 3 legendarios y su coste, incluidos Alboraya y costa sureste/Cullera; uso del Billete de barco; revancha con El Micalet en el equipo; el combate secreto de 10 seguidos sin curar (no desbloqueado); salida confirmada a Cullera.
+
+## Estado final exacto
+
+- **Campeón, 8 medallas.** Objetivo textual: «Eres el campeón: revanchas, legendarios y viajes.»
+- **Equipo, a PS completos:** Orxatot Nv50 168/168, Panerolassa Nv46 128/128, Ratassa Nv45 147/147, Pilotàs Nv43 138/138, Llaunàs Nv42 112/112, Ratpenat Reial Nv41 152/152. El Micalet Nv55 sigue en el Trastero.
+- **Dinero:** 28797 de plata.
+- **Tiempo de partida:** 12h49 verificado en el carnet en la última pasada.
+- **Guardado:** en el campanario de la catedral, mensaje literal «Partida guardada en micalet3».
+- **Objetos clave:** Llimona ×48, Mandarina ×1, Bitllet de metro ×8, Coca de llanda ×9, Paella ×2.
+- **Revanchas 0/8, legendarios 1/4, combate secreto 0 combates/no alcanzado.**
+- **Objetivo siguiente:** ir andando de Benimaclet a Alboraya (sin metro) y probar el Billete de barco hacia Cullera para los legendarios restantes; sacar a El Micalet del Trastero antes de reintentar una revancha Nv55-60.
