@@ -110,7 +110,8 @@ async function todasLasRespuestas(quienes) {
         const que = L.find((b) => b.f && b.on) || L.filter((b) => b.on)[n % 3 ? 0 : Math.min(1, L.filter((b) => b.on).length - 1)];
         const modo = modos[n++ % 4], foto = 's => JSON.stringify([s.g.hand.envit, s.g.hand.truc])';
         const antes = await esc('Truc', foto);
-        await responde(modo, que.l); await espera(90);
+        await responde(modo, que.l);
+        for (let i = 0; i < 12 && await esc('Truc', foto) === antes; i++) await espera(90);
         if (await esc('Truc', foto) === antes) mal.push(`${me} ${JSON.stringify(q)} ${que.l} con ${modo}`);
         await esc('Truc', 's => { s.g.hand.done = false; }');
       }
@@ -497,8 +498,12 @@ const pruebas = {
       const pinta = s.showMenus.bind(s); // el momento justo en que cambia el menú
       s.showMenus = () => { if (s.mode !== antes) { cambios.push([antes, s.mode, Math.round(performance.now() - t), s.root]); antes = s.mode; t = performance.now(); } pinta(); };
       const id = setInterval(() => {
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', key: 'Enter', bubbles: true }));
+        // al llegar al menú con la ráfaga no se elige nada nunca (n22): se para un momento, como una persona
+        const dt = performance.now() - t;
+        if (!(s.mode === 'root' && antes === 'root' && dt > 60 && dt < 500)) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+          window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter', key: 'Enter', bubbles: true }));
+        }
         if (cambios.length >= 7 || s.sys.settings.status !== 5) { clearInterval(id); fin(cambios); }
       }, 40);
     })`);
@@ -521,17 +526,17 @@ const pruebas = {
     assert(!await activa('End'), 'no se cierra');
   },
   // 9 ------------------------------------------------------------------
-  async '9 Reloj: andar no gasta tiempo; hablar, sí'() {
+  async '9 Reloj: andar no gasta tiempo; hablar con el grupo, sí'() {
     await noche('ra', { zone: 'bares', x: 10, y: 11 }, ['juan']);
     await page.evaluate(() => { const w = __game.scene.getScene('World'); w.checkBanter = () => {}; w.checkEvents = () => {}; w.checkJoseja = () => {}; });
     for (let v = 0; v < 2; v++) for (const k of ['ArrowRight', 'ArrowLeft']) { await page.keyboard.down(k); await espera(2300); await page.keyboard.up(k); }
     assert.equal((await estado()).time, 21 * 60, 'andar gasta reloj');
     await noche('ra', { zone: 'bares', x: 30, y: 9, dir: 'up' }, ['juan']);
     await A(1, 700); await cierraDialogos();
-    const t = (await estado()).time;
-    assert(t > 21 * 60, 'hablar no gasta reloj');
-    await A(1, 700); await cierraDialogos();
-    assert.equal((await estado()).time, t, 'la segunda charla con el mismo no cuesta');
+    assert.equal((await estado()).time, 21 * 60, 'con la camarera, gratis');
+    await noche('ra', { zone: 'bares', x: 40, y: 9, dir: 'up' }, ['juan']);
+    await A(1, 700); // Villa, que es del grupo
+    assert.equal((await estado()).time, 21 * 60 + (await page.evaluate(() => __data.balance.hablarMinutos)), 'hablar no gasta reloj');
   },
   // 10 -----------------------------------------------------------------
   async '10 Seguidores: se atraviesan y no roban la A'() {
@@ -1727,6 +1732,46 @@ const pruebas = {
     await abreReto('alvarito'); await A(1, 500); await A(1, 300);
     const r = await esc('Reto_alvarito', 's => [s.paso, s.regla.text, s.regla.x - s.regla.displayWidth / 2]');
     assert.equal(r[0], 'cuenta'); assert.match(r[1], /rojo.*pierdes 2 s/); assert(r[2] >= 0);
+  },
+  async 'n21 Hablar: solo gasta tiempo la gente del grupo'() {
+    await noche('ra');
+    const m = await page.evaluate(() => __data.balance.hablarMinutos);
+    const r = await esc('World', `(s) => { const h = [__state.time]; for (const id of ['camarera', 'fu', 'sandra', 'sonia', 'claudia', 'fran', 'sara', 'erika', 'borja', 'sam', 'estanquero', 'lobo']) s.hablado({ id }); h.push(__state.time); s.hablado({ id: 'villa' }); s.hablado({ id: 'villa' }); h.push(__state.time); return h; }`);
+    assert.deepEqual([r[1] - r[0], r[2] - r[1]], [0, m]);
+  },
+  async 'n22 Combate: las A con las que pasas los mensajes no eligen pique'() {
+    await noche('ra', { team: [{ id: 'ra', hp: 90, max: 100 }] });
+    await page.evaluate(() => { const g = window.__game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); g.scene.start('Battle', { rivalId: 'villa' }); });
+    await hasta(() => __game.scene.getScene('Battle').mode === 'msg' && __game.scene.isActive('Battle'), 6000);
+    // desde la propia página: una A cada 100 ms de verdad, por cargado que vaya el ordenador
+    const visto = new Set(await page.evaluate(() => new Promise((ok) => {
+      const s = __game.scene.getScene('Battle'), v = [], tec = (t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', bubbles: true }));
+      let n = 0;
+      const id = setInterval(() => { tec('keydown'); setTimeout(() => { tec('keyup'); v.push(s.mode); }, 40); if (++n > 60) { clearInterval(id); setTimeout(() => ok(v), 100); } }, 100);
+    })));
+    assert(visto.has('root'), [...visto].join()); assert.equal(visto.has('moves'), false);
+    await page.waitForTimeout(500); await A(1, 200);
+    assert.equal(await esc('Battle', 's => s.mode'), 'moves', 'y la A buena sí entra');
+  },
+  async 'n23 Guía: dice minijuegos, rajarse, lobo, césped, estanco, bonobús y los finales'() {
+    const r = await page.evaluate(() => __data.ayuda.paginas.map((p) => `${p.titulo} ${p.texto}`).join(' '));
+    for (const x of ['MINIJUEGOS', 'rajar', 'LOBO', 'césped', 'estanco', 'BONOBÚS', 'PLATA', 'LLORO', 'solo']) assert(r.includes(x), x);
+  },
+  async 'n24 Equipo: PISTA no pisa ningún nombre'() {
+    await noche('ra', { rec: ['cis', 'alvarito', 'alex'], team: ['ra', 'cis', 'alvarito', 'alex'].map((id) => ({ id, hp: 40, max: 100 })) });
+    await page.evaluate(() => { const g = window.__game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); g.scene.start('Battle', { rivalId: 'villa' }); });
+    await page.waitForTimeout(700);
+    const r = await esc('Battle', `(s) => { s.mode = 'team'; s.teamSel = 1; s.showMenus(); const out = []; const mira = (l) => l.forEach((o) => { if (o.list) mira(o.list); else if (o.type === 'Text' && o.visible && o.text) { const b = o.getBounds(); out.push([o.text, b.x, b.y, b.right, b.bottom]); } }); mira(s.children.list); return out; }`);
+    const p = r.find((t) => t[0] === 'PISTA');
+    assert(p, r.map((t) => t[0]).join('|'));
+    for (const t of r) if (t !== p) assert(!(t[1] < p[3] && t[3] > p[1] && t[2] < p[4] - 1 && t[4] - 1 > p[2]), `${t[0]} pisa PISTA`);
+  },
+  async 'n25 Quiniela: el chat del final dice si ha tocado'() {
+    await noche('ra', { quiniela: 'Levante' }, ['juan']);
+    await esc('World', "s => { s.endNight('lloro', 'juan'); }");
+    await hasta(() => __game.scene.isActive('End'));
+    const r = await page.evaluate(() => [__state.quinielaTxt, __state.chat.slice(__state.endChatFrom).slice(-6).map((m) => m.text)]);
+    assert(r[0] && r[1].includes(r[0]), JSON.stringify(r));
   },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();

@@ -162,29 +162,29 @@ Ahí faltan "cómo acabó" y uno de los otros datos. Si Juan pregunta "¿Y cómo
 
 ## 8. Joseja: que no llore el bebé
 - Fondo `bebe/fondo` con el bebé delante de la cuna. El bebé pide cosas con las burbujas `pide_*` (biberón, chupete, sonajero, pañal). Abajo hay 6 botones con los objetos: biberón, chupete, sonajero, pañal, osito y mantita.
-- Tienes **3 s** para darle lo que pide. Si aciertas, el bebé se pone en `bebe_feliz`; si tardas o fallas, pasa por `bebe_puchero` y llora (`bebe_llora`).
+- La burbuja sale grande, en el centro y encima del bebé. Al principio tienes **4 s** para darle lo que pide (al final, 1,5 s). Si aciertas, el bebé se pone en `bebe_feliz`; si tardas o fallas, pasa por `bebe_puchero` y llora (`bebe_llora`).
 - **Trampa:** de vez en cuando hace puchero sin burbuja; eso es que quiere el **osito**.
-- Dura **35 s**. Los pedidos se aceleran: empieza con uno cada 2,5 s y acaba con uno cada 1,4 s, con 2 s para contestar. Si llora **3 veces**, Joseja se baja ("Me voy, que el crío no para").
+- Dura **35 s**. Los pedidos se aceleran: empieza con uno cada 3,2 s y acaba con uno cada 1,3 s. Si llora **3 veces**, Joseja se baja ("Me voy, que el crío no para").
 
 ## 9. Félix: despiértale
 - Félix se queda frito en la cama (`felix/fondo` con su retrato dormido encima y la `burbuja_zzz`).
-- Salen **7** de los 10 objetos al azar. Eliges **3**, se usan uno a uno con su ruido (`ruido_peque`, `ruido_medio` o `ruido_grande`, según lo que valga) y, si la suma llega a **12**, se despierta y te sigue. Si no, se da la vuelta: "Ñah…".
-- **Los valores no se ven.** La gracia es adivinar qué despierta a Félix.
+- Salen **7** de los 10 objetos al azar. Eliges **3**, se usan uno a uno con su ruido (`ruido_peque`, `ruido_medio` o `ruido_grande`, según lo que valga) y, si la suma llega a **16**, se despierta y te sigue. Si no, se da la vuelta: "Ñah…".
+- **Los valores son fijos y se deducen:** lo que más ruido hace, más despierta. Lo dice la ayuda, y una barra enseña cuánto le falta.
 
 | objeto | valor | comentario al usarlo |
 | --- | --- | --- |
 | almohada | 0 | "Encima le has dado más sueño" |
-| pluma | 1 | |
-| despertador | 2 | "Ese ya lo tiene superado" |
-| gallo | 3 | |
-| aspiradora | 3 | |
-| cacerola | 4 | |
-| trompeta | 4 | |
-| movil | 6 | "Le ha escrito alguien…" (sorpresa: vale más de lo que parece) |
-| masclet | 6 | |
-| cubo_agua | 7 | |
+| pluma | 0 | |
+| cubo_agua | 2 | "Mojado y dormido. Ruido, poco" |
+| movil | 3 | |
+| gallo | 4 | |
+| despertador | 4 | |
+| aspiradora | 5 | |
+| cacerola | 5 | |
+| trompeta | 6 | |
+| masclet | 8 | |
 
-- Al sacar los 7 hay que comprobar que hay alguna combinación de 3 que llega a 12. Si no la hay, se vuelven a sacar.
+- Al sacar los 7 hay que comprobar que hay alguna combinación de 3 que llega a 16, y no más de 6. Si no, se vuelven a sacar.
 
 ## 10. Cis: ¿real o inventado?
 - Fondo `cis/fondo` con el concurso en la tele. **4 preguntas** con 3 respuestas, solo 1 correcta; aciertas 2 y te sigue.

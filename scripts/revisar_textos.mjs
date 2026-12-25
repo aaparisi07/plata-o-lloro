@@ -1,4 +1,4 @@
-// Todo se pasa dos veces: en el iPhone 13 y en un móvil estrecho de 360 px. La parte «Frases» mete todas las frases de los
+// Todo se pasa tres veces: en el iPhone 13, en un móvil estrecho de 360 px y en un ordenador apaisado de 1920×960. La parte «Frases» mete todas las frases de los
 // JSON en su cuadro (combate, diálogos, avisos, chat, estanco, truc) y falla si alguna no se lee entera.
 // Prueba automática de los textos: recorre las pantallas principales del modo noche y de los minijuegos en tamaño
 // iPhone 13 y comprueba que ningún texto se sale del lienzo ni de su caja y que no hay dos textos pisándose.
@@ -17,7 +17,11 @@ let estrecho = null, dicho = '';
 if (!args.ancho && !args.alto && !args.dispositivo) {
   const p = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2).filter((a) => !/^(url|fotos)=/.test(a)), `url=${direccion()}`, 'ancho=360', 'alto=640']);
   p.stdout.on('data', (d) => { dicho += d; }); p.stderr.on('data', (d) => { dicho += d; });
-  estrecho = new Promise((ok) => p.on('close', ok));
+  // y otra, en un ordenador apaisado
+  const q = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2).filter((a) => !/^(url|fotos)=/.test(a)), `url=${direccion()}`, 'dispositivo=ordenador', 'ancho=1920', 'alto=960']);
+  let dq = '';
+  q.stdout.on('data', (d) => { dq += d; }); q.stderr.on('data', (d) => { dq += d; });
+  estrecho = Promise.all([new Promise((ok) => p.on('close', ok)), new Promise((ok) => q.on('close', ok))]).then(([a, b]) => { dicho += `\n--- en un ordenador de 1920×960 ---\n${dq}`; return a || b; });
 }
 
 // ---------- dentro de la página: buscar textos que se salen ----------
@@ -54,7 +58,7 @@ await page.evaluate(() => {
         const sx = cam.scrollX * (o.scrollFactorX ?? 1), sy = cam.scrollY * (o.scrollFactorY ?? 1);
         if (o.type === 'Text' && String(o.text).trim()) {
           const r = inkOf(o, m); r.x -= sx; r.y -= sy;
-          texts.push({ ...r, text: String(o.text), n, mk, libre: o.enImagen, fixed: o.scrollFactorX === 0 || !(cam.scrollX || cam.scrollY) });
+          texts.push({ ...r, text: String(o.text), n, mk, libre: o.enImagen, fugaz: o.fugaz, fixed: o.scrollFactorX === 0 || !(cam.scrollX || cam.scrollY) });
         }
         if (o.type === 'Graphics') {
           const c = o.commandBuffer;
@@ -87,7 +91,7 @@ await page.evaluate(() => {
       for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
         const a = live[i], b = live[j];
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (a.mk !== b.mk) continue; // el chat del móvil va recortado y pasa por debajo de la cabecera
+        if (a.mk !== b.mk || a.fugaz || b.fugaz) continue; // el chat del móvil va recortado y pasa por debajo de la cabecera
         if (ox > 2 && oy > 2) out.push(`${key} · "${a.text.slice(0, 40)}" y "${b.text.slice(0, 40)}" se pisan`);
       }
     }

@@ -26,7 +26,7 @@ export async function abrir({ dispositivo = 'iPhone 13' } = {}) {
   }
   const { chromium, devices } = playwright();
   nav = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await nav.newContext(dispositivo === 'ordenador' ? { viewport: { width: 1100, height: 760 } } : { ...devices[dispositivo], ...(args.alto || args.ancho ? { viewport: { width: Number(args.ancho || 390), height: Number(args.alto || 640) } } : {}) });
+  const ctx = await nav.newContext(dispositivo === 'ordenador' ? { viewport: { width: Number(args.ancho || 1100), height: Number(args.alto || 760) } } : { ...devices[dispositivo], ...(args.alto || args.ancho ? { viewport: { width: Number(args.ancho || 390), height: Number(args.alto || 640) } } : {}) });
   const page = await ctx.newPage();
   const fin = { errores: [] };
   page.on('pageerror', (e) => fin.errores.push(e.message));

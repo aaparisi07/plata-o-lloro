@@ -105,7 +105,7 @@ export default class TrucScene extends Phaser.Scene {
     if (this.g.hand.done) r.push({ x: 8, y: 62, w: W - 16, h: 136 }); // el resumen de la mano
     r.push(...(this.nameRects || []), { x: 2, y: Math.min(this.cajasY ?? H, this.L.logY - 30), w: 216, h: this.L.logY + 28 - Math.min(this.cajasY ?? H, this.L.logY - 30) }); // y los avisos y el registro
     const t = this.senyaT;
-    if (t) r.push({ x: t.x - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, k: 50 });
+    if (t) r.push({ x: t.x - t.width * t.originX - 2, y: t.y - 2, w: t.width + 4, h: t.height + 4, k: 50 });
     return r;
   }
 
@@ -288,11 +288,13 @@ export default class TrucScene extends Phaser.Scene {
         let str = this.truc.senyes[sg.card]?.text || '';
         if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
         if (s === 2) {
-          this.senyaT = this.text(p.x + 34, p.y + 11, str, COLORS.acc).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2).setWordWrapWidth(118, true);
+          const izq = H < 320 && h.spied[1] && h.sent[1] && !(h.spied[3] && h.sent[3]); // en pantallas bajas, al lado contrario de la que has pillado
+          this.senyaT = this.text(p.x + (izq ? -34 : 34), H < 320 ? p.y + 1 : p.y + 11, str, COLORS.acc).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2).setOrigin(izq ? 1 : 0, 0).setWordWrapWidth(118, true);
         } else if (this.phase !== 'senya') {
           // debajo de sus cartas si hay sitio (móvil); si no, encima de su nombre
           const low = H >= 320;
-          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(124, true).setAlign(align === 1 ? 'right' : 'left');
+          const sp = this.text(p.x, low ? p.y + 14 + this.L.back[1] : p.y - 2, `${str} ${U.spied}`, '#c9c4d6').setBackgroundColor('#14101ecc').setOrigin(align, low ? 0 : 1).setWordWrapWidth(low ? 124 : 138, true).setAlign(align === 1 ? 'right' : 'left');
+          if (!low && sp.height > 46) sp.setLineSpacing(1); // dos señas largas: que no suba hasta los marcadores
           this.nameRects.push({ x: p.x - sp.width * align, y: low ? sp.y : sp.y - sp.height, w: sp.width, h: sp.height, k: 20 });
         }
       }
@@ -588,6 +590,7 @@ export default class TrucScene extends Phaser.Scene {
   teToca() {
     this.toca?.destroy();
     const t = this.toca = addText(this, W / 2, Math.round((this.L.midTop + 34 + this.L.c - this.L.card[1]) / 2), this.U.teToca, '#14101e', 16).setShadow(0, 0, '#000', 0).setOrigin(0.5).setDepth(150).setBackgroundColor('#ffcf3f').setPadding(8, 6, 6, 5);
+    t.fugaz = true; // un momento y encima de todo a propósito: revisar:textos no lo cuenta
     this.tweens.add({ targets: t, scale: { from: 1.25, to: 1 }, duration: 160 });
     this.tweens.add({ targets: t, alpha: 0, delay: this.truc.ai.base.teTocaMs, duration: 180, onComplete: () => t.destroy() });
   }
