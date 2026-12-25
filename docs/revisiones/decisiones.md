@@ -11,3 +11,4 @@ Se juntarán las dos revisiones (la del amigo y la de Alex) en un solo prompt pa
   - Aviso emergente de quién sale a las 22:00 y a las 23:30.
   - Karts: pausa y salir, marcador encima de tu coche y el comisario te deja más adelante si te atascas (va en el Gran Premi 2).
 - **Ataques:** manda el juego. Los ataques son "piques a medida" según el rival y no 3 fijos por personaje. Hay que corregir la guía del PDF y la ficha de personaje para que expliquen el sistema (con ejemplos), en el prompt de después de rajarse.
+- **25/12, tras QA_NOCHE_2:** hablar con gente de fuera del grupo (camarera, Fu, Sandra, Sonia, Claudia, Fran, Sara, Erika, Borja, Sam, el estanquero…) ya no gasta tiempo; solo cuesta hablar con los 10 del grupo. Entran todas las propuestas de diálogos y de vida de la sección 7 del informe (en los JSON, para que Alex quite o cambie lo que no le suene).
