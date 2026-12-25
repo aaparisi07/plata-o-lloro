@@ -50,6 +50,7 @@ export function resetState(mode = 'noche') {
     plata: data.modos.plata.inicio, // la moneda: cada noche empieza en 20 (docs/fase5.md, sección 3)
     bag: {}, // mochila: { idDelEstanco: cuántos }
     futbolines: 0, // partidas de futbolín de esta noche (las primeras, con el rival más blando)
+    vida: null, // la vida del barrio: frases dichas, lo que ha pasado y dónde está el gato (systems/vida.js)
     quinielaTxt: null, // lo que dirá el chat al final
     quiniela: null, // 'Valencia' | 'Levante' si has echado la quiniela
     tabacoAlvarito: false, // le has dado el tabaco a Alvarito antes de su combate

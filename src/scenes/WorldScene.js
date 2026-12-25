@@ -17,6 +17,8 @@ import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
 import { worldMusic } from '../systems/audio.js';
 import { openDialog } from './DialogScene.js';
 import { toasts, clearToasts, notify } from '../systems/chat.js';
+import { VidaWorld } from './vidaWorld.js';
+import { conVida, frase, paginas, pasa, chat, caben, unaDe, nombre } from '../systems/vida.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { FallaWorld } from './fallaWorld.js';
 import { ShopWorld } from './shopWorld.js';
@@ -61,6 +63,7 @@ export default class WorldScene extends Phaser.Scene {
     this.creaLobo();
     this.buildNpcs();
     this.buildProps();
+    this.creaVida(this.params.after === 'zone');
 
     // una sombra a los pies de cada uno, para que se despeguen del suelo
     this.shadows = this.add.graphics().setDepth(-2.5);
@@ -510,7 +513,7 @@ export default class WorldScene extends Phaser.Scene {
   startFinal(over) {
     const M = data.missions.main, F = M.final;
     const pages = over ? M.nightOver : F.ready;
-    if (!state.rec.length) { this.dialog([...pages, ...F.solo, ...this.quinielaPages()], () => this.endNight('solo')); return; }
+    if (!state.rec.length) { this.dialog([...pages, ...F.solo, ...paginas(frase('final:solo')), ...this.quinielaPages()], () => this.endNight('solo')); return; }
     this.dialog(pages, () => {
       this.busy = true;
       this.stopAnims();
@@ -688,7 +691,7 @@ export default class WorldScene extends Phaser.Scene {
     j.sprite.setVisible(false);
     j.mark?.setVisible(false);
     emit(`joseja_seen:${state.joseja.seen}`);
-    this.dialog(j.vanishLines, () => this.buildNpcs());
+    this.dialog(j.vanishLines, () => { this.buildNpcs(); this.vidaDi('joseja_puf'); });
   }
 
   // el "!" de la Aventura encima de la cabeza (ui/emotes/emote_exclamacion) cuando alguien te ve o te para
@@ -732,8 +735,9 @@ export default class WorldScene extends Phaser.Scene {
     const juan = this.npcs.find((n) => n.id === 'juan');
     if (juan && this.isActiveRival('juan') && !state.final) this.juanCorre(juan);
     else {
-      const B = data.npcs.cesped.bronca;
+      const B = [...data.npcs.cesped.bronca, ...caben('cesped', { dentro: false }).map((f) => [['JUAN', f.texto]])];
       this.broncas = (this.broncas ?? -1) + 1;
+      pasa('cesped');
       sfx.exclamacion();
       this.dialog(B[this.broncas % B.length], () => this.saleDelCesped());
     }
@@ -776,6 +780,8 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   juanCorre(juan) {
+    pasa('cesped');
+    chat('cesped');
     const C = data.npcs.cesped, ms = data.balance.cesped.correrMs, spr = juan.sprite;
     this.busy = true;
     this.stopAnims();
@@ -826,7 +832,7 @@ export default class WorldScene extends Phaser.Scene {
     // con las cañas no hay combates: te dejan pasar
     if (this.carrying()) { this.dialog([[def.name.toUpperCase(), data.falla.paella.franSara.rivalesPaso]]); return; }
     const npc = this.npcs.find((n) => n.id === id);
-    const go = () => this.dialog(def.intro, () => {
+    const go = () => this.dialog([...paginas(frase(`habla:${id}`, { dentro: false })), ...def.intro], () => {
       if (def.special === 'truquet') this.truquet(id);
       else this.startBattle(id);
     });
@@ -879,15 +885,15 @@ export default class WorldScene extends Phaser.Scene {
     if (state.mode === 'paella' && npc.id === 'erika') { this.erikaPaella(); return; }
     if (state.mode !== 'noche') { this.dialog(npc.lines); return; }
     const T = data.texts.minis;
-    const who = npc.lines[0][0];
+    const who = npc.lines[0][0], suyo = conVida(`habla:${npc.id}`, npc.lines);
     const games = npc.minis.filter((g) => !state.minis[g === 'futbolin' ? 'futbolin' : `truc:${npc.venue}`]);
-    if (!state.rec.length) { this.dialog([...npc.lines, [who, T.noFriends]]); return; }
-    if (!games.length) { this.dialog([...npc.lines, [who, T.played]]); return; }
+    if (!state.rec.length) { this.dialog([...suyo, [who, T.noFriends]]); return; }
+    if (!games.length) { this.dialog([...suyo, [who, T.played]]); return; }
     const offer = games.length > 1 ? T.offer.both : T.offer[games[0]];
     const opts = [...games.map((g) => T.choices[g]), T.choices.no];
-    this.dialog([...npc.lines, [who, offer]], (ci) => {
+    this.dialog([...suyo, [who, offer]], (ci) => {
       const game = games[ci];
-      if (!game) return;
+      if (!game) { const p = paginas(frase(`cancela:${npc.id}`, { una: true })); if (p.length) this.dialog(p); return; }
       this.choose(['', T.pickPartner], state.rec, (id) => charName(id), (partner) => {
         if (game === 'truc') this.playTruc(npc, partner);
         else this.dialog([['', T.pickRole]], (r) => { if (r < 2) this.playFutbolin(partner, r === 1 ? 'gk' : 'fwd'); }, [...T.roles, T.choices.no], { cancelar: 2 });
@@ -955,6 +961,7 @@ export default class WorldScene extends Phaser.Scene {
         mode: 'game',
         seats: [state.me, r1, partner, r2],
         onEnd: (out) => {
+          pasa('truc');
           this.apuntaMini('truc', out);
           this.gastaMini(out, data.balance.minis.trucMinutes);
           this.afterMini(this.miniPrize('truc', out, { partner, rival: r1, rival2: r2 }));
@@ -968,13 +975,14 @@ export default class WorldScene extends Phaser.Scene {
     const [r1, r2] = this.miniRivals(partner, false);
     state.minis.futbolin = true;
     const mine = role === 'fwd' ? { fwd: state.me, gk: partner } : { fwd: partner, gk: state.me };
-    this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })]], () => {
+    this.dialog([['', fmt(data.texts.minis.rivals, { a: charName(r1), b: charName(r2) })], ...paginas(frase('reta:borja'))], () => {
       this.busy = true;
       this.scene.launch('Futbolin', {
         noche: true,
         teams: [mine, { fwd: r1, gk: r2 }],
         role,
         onEnd: (out) => {
+          pasa('futbolin');
           this.apuntaMini('futbolin', out);
           this.gastaMini(out, data.balance.minis.futbolinMinutes);
           this.afterMini(this.miniPrize('futbolin', out, { partner, rival: r1, rival2: r2 }));
@@ -1103,9 +1111,11 @@ export default class WorldScene extends Phaser.Scene {
     const N = data.npcs;
     const front = this.npcAt(fx, fy);
     // solo una cosa que coger (o alguien que aún no ha salido) justo delante va antes que la gente de al lado
-    const blocked = this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
+    const cosa = this.vidaEn(fx, fy); // un cartel o el gato, justo delante
+    const blocked = cosa || this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
     const npc = front || (blocked ? null : this.someoneNear(fx, fy, dx, dy));
     if (npc) return { npc, nombre: npc.nombre, x: npc.x, y: npc.y };
+    if (cosa) return { cosa, nombre: cosa.nombre, x: fx, y: fy };
     // las garrafas (o la nevera) a un paso van antes que el banco o la mesa que tengas delante
     const prop = this.propAt(fx, fy) || this.propList().find((p) => !p.puerta && Math.abs(p.x - state.x) <= 1 && Math.abs(p.y - state.y) <= 1);
     if (prop) return { prop, nombre: N.etiquetas[prop.id] || N.etiquetas.mirar, x: fx, y: fy };
@@ -1118,6 +1128,10 @@ export default class WorldScene extends Phaser.Scene {
   // lo que dice la gente del barrio: de noche, según quién va contigo (npcs.json > segun)
   loQueDice(npc) {
     if (state.mode !== 'noche') return npc.lines;
+    return conVida(`habla:${npc.id}`, this.loSuyo(npc));
+  }
+
+  loSuyo(npc) {
     const va = (id) => id === state.me || state.rec.includes(id);
     const s = (npc.segun || []).find((x) => (!x.con || va(x.con)) && (!x.sin || !va(x.sin)));
     if (!s) return npc.noche || npc.lines;
@@ -1127,7 +1141,7 @@ export default class WorldScene extends Phaser.Scene {
 
   interact() {
     if (this.enFelpudo()) { this.saraBus(); return; } // delante de la puerta del bus
-    const { npc, prop, absent, sign } = this.objetivo() || {};
+    const { npc, cosa, prop, absent, sign } = this.objetivo() || {};
     if (npc?.kind === 'lobo') { this.loboHabla(); return; }
     if (npc) {
       // se gira hacia ti (Joseja no: el carrito se te echaría encima)
@@ -1142,11 +1156,16 @@ export default class WorldScene extends Phaser.Scene {
       else this.dialog(this.loQueDice(npc), () => this.pideFuego(npc));
       return;
     }
+    if (cosa) { this.vidaMira(cosa); return; }
     if (prop) { this.propInteract(prop); return; }
     if (absent) { this.dialog(absent.beforeLines); return; }
     // la carpa: el cartel de la falla (disfraces de Mario Kart muy pronto) y el futbolín
     if (sign && sign.id === 'carpa') { this.dialog([...data.falla.cartelCarpa, ...data.npcs.signs.carpa.slice(1)]); return; }
-    if (sign) { this.dialog(data.npcs.signs[sign.id]); return; }
+    if (sign) {
+      const de = sign.id.split('_')[0], que = de === 'banco' ? de : sign.id; // todos los bancos, igual
+      this.dialog(state.mode === 'noche' ? conVida(`mira:${que}`, data.npcs.signs[sign.id]) : [...data.npcs.signs[sign.id], ...paginas(state.mode === 'bus' ? frase(`bus:${que}`) : null)]);
+      return;
+    }
     // nadie delante: hablar con alguien del grupo (misiones de la falla, solo en los minijuegos)
     if (state.mode !== 'noche') this.groupTalk();
     else this.nothing();
@@ -1248,8 +1267,11 @@ export default class WorldScene extends Phaser.Scene {
 
   spriteOf(id) {
     if (id === state.me) return this.player;
-    return this.followers[state.rec.indexOf(id)] || null;
+    return this.followers[state.rec.indexOf(id)] || this.npcs.find((n) => n.id === id)?.sprite || null;
   }
+
+  // el nombre que sale en su globo
+  nombreDe(id) { return id === state.me || state.rec.includes(id) ? charName(id) : nombre(id); }
 
   placeTalk(it, w, h) {
     const s = this.spriteOf(it.who.id) || this.player;
@@ -1284,6 +1306,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.pisaCesped()) return;
     if (this.loboAlcanza()) return;
     this.checkBanter();
+    this.vidaPaso();
     // andar no gasta reloj: la hora pasa al hablar, en los combates, en los minijuegos, con el bonobús y esperando
     if (state.mode === 'paella') this.miniHud(); // lo que falta, según lo que tengas más cerca
     const door = this.finalDoor();
@@ -1316,17 +1339,18 @@ export default class WorldScene extends Phaser.Scene {
   }
 
   seRaja(id) {
-    const F = data.rajarse.frases[id], uno = Phaser.Utils.Array.GetRandom, quien = charName(id);
+    const F = data.rajarse.frases[id], quien = charName(id);
     this.busy = true;
     this.stopAnims();
     this.emote(this.spriteOf(id) || this.player, () => {
-      this.dialog([[quien, uno(F.aviso)]], () => {
+      this.dialog([[quien, unaDe(`rajarse:${id}:aviso`, F.aviso)]], () => {
         if (!data.rajarse.juegos[id]) { guardarNoche(); return; } // Javi solo lo dice
         this.busy = true;
         const key = `Reto_${id}`;
         this.scene.launch(key, { noche: true, me: state.me, onEnd: ({ win }) => {
           this.busy = false;
           if (!win) this.seBaja(id);
+          chat(win ? 'rajarse_gana' : 'rajarse_pierde', { siempre: true, el: id });
           guardarNoche();
           this.refreshHud();
         } });
@@ -1377,6 +1401,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.busy && this.talk.busy) this.talk.clear();
     this.talk.update(time);
     this.updateLobo(time, delta);
+    this.vidaUpdate(time, delta);
     if (this.busy) return;
     this.foamRest(delta);
 
@@ -1420,4 +1445,4 @@ export default class WorldScene extends Phaser.Scene {
   }
 }
 
-Object.assign(WorldScene.prototype, FallaWorld, ShopWorld, LoboWorld);
+Object.assign(WorldScene.prototype, FallaWorld, ShopWorld, LoboWorld, VidaWorld);

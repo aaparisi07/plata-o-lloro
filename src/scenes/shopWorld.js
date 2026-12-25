@@ -12,6 +12,7 @@ import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
 import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
 import { standFrame } from './BootScene.js';
+import { pasa } from '../systems/vida.js';
 
 const near = (a, b, d) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= d;
 
@@ -169,6 +170,7 @@ export const ShopWorld = {
     if (!spend(state, 'cromos')) return;
     const A = data.modos.album;
     const { got, completed } = openPack(data.balance.estanco.cromosPorSobre);
+    if (got.some((c) => !c.nuevo)) pasa('cromos_repe');
     guardarNoche();
     this.busy = true;
     this.stopAnims();

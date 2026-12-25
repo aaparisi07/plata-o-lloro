@@ -35,6 +35,7 @@ import MaratonScene from './scenes/MaratonScene.js';
 import PasapalabraScene from './scenes/PasapalabraScene.js';
 import { RAJARSE } from './scenes/rajarse/index.js';
 import { setupChat, toasts } from './systems/chat.js';
+import * as vida from './systems/vida.js';
 import { empiezaCurso, acabaCurso } from './systems/encurso.js';
 import { initGameAudio } from './systems/audio.js';
 
@@ -68,6 +69,7 @@ async function start() {
   fitGame(parent);
   setupInput(parent);
   setupChat();
+  vida.setupVida();
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -97,7 +99,7 @@ async function start() {
   window.__game = game;
   window.__state = state;
   // para las pruebas (scripts/revisar_*.mjs)
-  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs, __save: save });
+  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs, __save: save, __vida: vida });
 }
 
 start();

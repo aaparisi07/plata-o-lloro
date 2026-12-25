@@ -12,6 +12,7 @@ import { emit } from '../systems/events.js';
 import { state, parseClock, addMinutes } from '../systems/state.js';
 import { guardarNoche } from '../systems/noche.js';
 import { fmt } from '../systems/battle.js';
+import { pasa, chat, unaDe } from '../systems/vida.js';
 import { spend } from '../systems/shop.js';
 import { W } from '../systems/dialog.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -176,7 +177,7 @@ export const LoboWorld = {
     if (o.modo === 'sitio') return;
     if (o.modo === 'alerta') {
       o.pausa -= delta;
-      if (o.pausa <= 0) { o.modo = 'persigue'; o.perdido = 0; o.caza = 0; }
+      if (o.pausa <= 0) { o.modo = 'persigue'; o.perdido = 0; o.caza = 0; this.vidaDi('lobo_ve'); pasa('lobo_ve'); }
       return;
     }
     if (o.modo === 'ronda' && !o.ciego && !this.loboEnPaz() && this.loboTeVe()) { this.loboAlerta(spr); return; }
@@ -206,6 +207,8 @@ export const LoboWorld = {
     this.loboQuieto(spr);
     this.gritos.clear();
     this.gritos.say({ follow: true }, uno(L().escapas), { wait: 1900 });
+    pasa('lobo_escapa');
+    chat('lobo_escapa');
   },
 
   loboRonda(spr, delta) {
@@ -323,12 +326,16 @@ export const LoboWorld = {
       spend(state, 'tabaco');
       Object.assign(s, { piti: true, paz: fuego ? parseClock(data.missions.main.end) + 24 * 60 : state.time + B().pazMin });
       sfx.objeto();
-      this.dialog([['', fmt(fuego ? F.dasFuego : F.das, { m: B().pazMin })], [quien, uno(F.piti)]], seVa);
+      pasa('lobo_tabaco');
+      this.dialog([['', fmt(fuego ? F.dasFuego : F.das, { m: B().pazMin })], [quien, unaDe('lobo:piti', F.piti)]], seVa);
       return;
     }
-    if (!alcanzado) { this.dialog([[quien, uno(F.sinPiti)]], seVa); return; }
+    // sin piti: con mechero, a veces tira por ahí
+    const nada = state.bag.mechero > 0 && Math.random() < 0.5 ? unaDe('lobo:mechero', []) : unaDe('lobo:sinPiti', F.sinPiti);
+    if (!alcanzado) { this.dialog([[quien, nada || uno(F.sinPiti)]], seVa); return; }
+    pasa('lobo_pilla');
     Object.assign(s, { piti: false, paz: state.time + B().castigoMin + B().pazBroncaMin });
-    this.dialog([[quien, uno(F.sinPiti)], ['', fmt(F.pierdes, { m: B().castigoMin })]], () => {
+    this.dialog([[quien, nada || uno(F.sinPiti)], ['', fmt(F.pierdes, { m: B().castigoMin })]], () => {
       addMinutes(B().castigoMin);
       seVa();
       this.timePassed();

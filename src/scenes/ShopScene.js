@@ -8,6 +8,7 @@ import { buy } from '../systems/shop.js';
 import { guardarNoche } from '../systems/noche.js';
 import { W, H, addBox, addText, COLORS, drawCoin } from '../systems/dialog.js';
 import { openDialog } from './DialogScene.js';
+import { frase, paginas } from '../systems/vida.js';
 
 // El menú del estanco (docs/fase5.md, sección 4): productos con su precio y, abajo, qué es y qué hace.
 // A → "¿Qué es esto?" / Comprar / Nada. B sale.
@@ -83,13 +84,13 @@ export default class ShopScene extends Phaser.Scene {
     if (it.id === 'quiniela') {
       if (state.quiniela) { this.dialog([[who, fmt(M.quinielaApuesta, { x: state.quiniela })]]); return; }
       // Alex y Juan te dicen lo contrario el uno del otro
-      this.dialog([['ALEX', it.alex], ['JUAN', it.juan], ['', M.quinielaElige]], (ci) => {
+      this.dialog([...paginas(frase('compra:quiniela')), ['ALEX', it.alex], ['JUAN', it.juan], ['', M.quinielaElige]], (ci) => {
         buy(state, data, 'quiniela');
         state.quiniela = M.quinielaOpc[ci];
         guardarNoche();
         sfx.confirm();
         this.refresh();
-        this.dialog([['', fmt(M.quinielaApuesta, { x: state.quiniela })]]);
+        this.dialog([['', fmt(M.quinielaApuesta, { x: state.quiniela })], ...paginas(frase(`compra:quiniela:${state.quiniela}`))]);
       }, M.quinielaOpc);
       return;
     }
@@ -97,7 +98,7 @@ export default class ShopScene extends Phaser.Scene {
     guardarNoche();
     sfx.confirm();
     this.refresh();
-    this.dialog([['', fmt(T.comprado, { item: it.name })]]);
+    this.dialog([['', fmt(T.comprado, { item: it.name })], ...paginas(frase(`compra:${it.id}`, { una: true }))]);
   }
 
   update() {

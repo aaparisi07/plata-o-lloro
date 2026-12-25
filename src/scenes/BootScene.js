@@ -72,6 +72,7 @@ export default class BootScene extends Phaser.Scene {
     }
     // retratos de los diálogos: el sprite de frente de cada uno
     for (const [id, v] of Object.entries(NOCHE)) if (v.frente) this.load.image(`ret_${id}`, `entrenadores/${v.frente}.png`);
+    this.load.image('gato', 'minis/rajarse/animales/gato.png'); // el gato del barrio
     this.load.image('emote_exclamacion', 'ui/emotes/emote_exclamacion.png');
     for (const k of ANIM16) this.load.spritesheet(`anim_${k}`, `anim/${k}.png`, { frameWidth: 16, frameHeight: 16 });
     for (const k of EFECTOS) this.load.spritesheet(`fx_${k}`, `efectos/${k}.png`, { frameWidth: 64, frameHeight: 64 });

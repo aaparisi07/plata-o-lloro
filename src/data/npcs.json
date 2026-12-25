@@ -141,6 +141,8 @@
       "minis": ["futbolin"],
       "venue": "falla"
     },
+    { "id": "iaia", "sprite": "iaia", "tagName": "LA IAIA", "zone": "cedro", "x": 15, "y": 19, "dir": "down", "kind": "talk", "modes": ["noche"],
+      "lines": [["LA IAIA", "Voy tirando, que el carrito pesa y la cuesta no perdona."]] },
     {
       "id": "sam",
       "sprite": "sam",
@@ -210,6 +212,9 @@
     "fran": {"hair": "#1d1410", "hs": "short", "beard": "stubble", "shirt": "#d93b3b", "pants": "#222222"},
     "sara": {"hair": "#8a4a2a", "hs": "long", "beard": "none", "shirt": "#3b6e8f", "pants": "#222222"},
     "estanquero": {"hair": "#b8b8b8", "hs": "short", "beard": "short", "shirt": "#5a3a2a", "pants": "#2a2a3a", "glasses": true},
+    "iaia": {"hair": "#c8b8d8", "hs": "short", "beard": "none", "shirt": "#d9738a", "pants": "#6a5a8a", "glasses": true},
+    "vecina": {"hair": "#6b3a1f", "hs": "long", "beard": "none", "shirt": "#e8a08a", "pants": "#5a4a3a"},
+    "repartidor": {"hair": "#2a1d14", "hs": "short", "beard": "none", "shirt": "#d93b3b", "pants": "#222222"},
     "conductor": {"hair": "#8a8a8a", "hs": "buzz", "beard": "short", "shirt": "#5a7a9a", "pants": "#2a2a3a"}
   },
   "cartel": "vuelvo a las {h}",

@@ -30,6 +30,8 @@
     "cambiaZona": 0.2, "vuelve": 0.7, "fueraMs": 20000, "ratoMin": 10,
     "vuelta": 16, "apareceLejos": 9, "teBusca": 0.35, "filas": 5, "oye": 14, "volumen": 0.5
   },
+  "_vida": "la vida del barrio (vida.json). pasos: casillas entre frase y frase de los que te siguen; chatProb: probabilidad de que alguien comente en el chat que ganas o pierdes; gatoMin: lo que cuesta acariciar al gato (una vez por noche); repartidorPasos: casillas en la falla antes de que pase el de la bici; repartidorMs: lo que tarda por casilla; miniProb: probabilidad de cada comentario suelto en los minijuegos",
+  "vida": {"pasos": 22, "chatProb": 0.6, "gatoMin": 2, "repartidorPasos": 14, "repartidorMs": 95, "miniProb": 0.6},
   "foeHpPerFriend": 21,
   "foeDmgPerFriend": 0.6,
   "recruitHeal": 0.32,

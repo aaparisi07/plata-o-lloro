@@ -24,8 +24,9 @@ import carrera from './carrera.json';
 import ayuda from './ayuda.json';
 import rajarse from './rajarse.json';
 import especiales from './especiales.json';
+import vida from './vida.json';
 
-export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra, audio, graficos, carrera, ayuda, rajarse, especiales };
+export const data = { characters, moves, effectiveness, rivals, npcs, missions, texts, balance, truc, futbolin, chat, duels, rondas, banter, falla, estanco, minijuegos, modos, pasapalabra, audio, graficos, carrera, ayuda, rajarse, especiales, vida };
 
 export const charName = (id) => characters.characters[id]?.name || rivals[id]?.name || id.toUpperCase();
 

@@ -1,6 +1,15 @@
 {
  "_info": "Para el modo noche (rama main): id del personaje de la noche -> archivos nuevos. mapa: sprites/personajes32/<mapa>.png (32x32, 3x4). frente: entrenadores/<frente>.png (96x96). espalda: espaldas/<id>.png (96x96) si existe.",
  "personajes": {
+  "iaia": {
+   "mapa": "ruta_iaia"
+  },
+  "vecina": {
+   "mapa": "ruta_madre"
+  },
+  "repartidor": {
+   "mapa": "clase_runner"
+  },
   "alex": {
    "mapa": "campeon_alex",
    "frente": "campeon_alex",
