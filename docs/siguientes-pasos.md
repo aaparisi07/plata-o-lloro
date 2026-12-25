@@ -1,13 +1,17 @@
-# Siguientes pasos (plan de Alex, 24/12)
+# Siguientes pasos (25/12, al quedarse sin límite semanal)
 
-1. **Acabar los dos prompts en marcha:** el pulido de la Noche (`docs/prompt-pulido-noche.md`) y el repaso general de la Aventura.
-2. **Arreglar lo que salga** de los dos.
-3. **Aventura con Muse, un par de días:**
-   - Antes, el prompt 0 para el chat de la Aventura: las partidas `?tramo=N`.
-   - Después, los 5 tramos de Muse (`docs/prompts-muse-aventura.md` en modo-historia) y arreglar lo que vaya saliendo.
-   - **En paralelo, la Noche:** las cosillas de `docs/pendientes-noche.md` (Friend's a El Cedro, señales de cambio de zona y el lobo cuando Alex lo cuente), ajustar rajarse y el reloj según cómo le vaya al grupo y revisar otra vez la guía del PDF.
-4. **Mientras Muse juega, se monta la noche de ellas** (rescatar a los chicos). Primero el diseño, con lo que cuente Alex: quiénes son ellas, cómo es cada una, dónde salen y a qué juegan. Luego Copilot y Code.
+## Si un chat de Code se queda a medias
+Los dos chats van en commits pequeños y despliegan por bloques, así que lo que haya subido funciona. Al volver, en el mismo chat: «Sigue donde lo dejaste con la tarea anterior: mira git log y lo que ya está hecho, y acaba lo que falte sin repetirlo», y debajo el prompt original.
 
-5. **Al final, cuando esté todo lo anterior: la noche de discoteca, todos juntos.** Una modalidad nueva con los chicos y las chicas a la vez. Diseño pendiente.
+- **Noche (main):** en marcha, el prompt del QA_NOCHE_2 (27 puntos en 5 bloques). El texto completo está en el chat con Claude del 25/12; el informe, en `docs/revisiones/QA_NOCHE_2.md`, y las decisiones en `docs/revisiones/decisiones.md`.
+- **Aventura (modo-historia):** en marcha, buscar con bisect los tres fallos de la batería (Breslavia (19,31), las Llimones de la Liga y el post-juego), sospechando de los vecinos que orientan, la tienda nueva y el autoguardado.
 
-Más adelante: las voces (`src/data/voces.json`), los iconos y la cuidadora de la fase 11 con Copilot, y que Muse vuelva a pasar por los minijuegos de la noche que no pudo completar.
+## Muse, en este orden
+1. Tramo 3 (ya se le puede pasar).
+2. Tramo 4 y tramo 5.
+3. Repaso de los tramos 1 y 2, cuando el chat de la Aventura haya acabado.
+4. Pasada vertical y táctil de la noche (QA_NOCHE_3), cuando el chat de la Noche haya acabado.
+Los prompts completos están en el chat con Claude del 25/12. Los informes van a `docs/revisiones/`.
+
+## Después
+La noche de ellas (rescatar a los chicos) y, al final, la noche de discoteca todos juntos. Las voces, más adelante.
