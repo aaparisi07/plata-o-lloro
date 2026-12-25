@@ -65,7 +65,6 @@ worker) y `node scripts/pruebas/medir_carga.cjs`. Del arranque al primer mapa, c
 ## 5. Pruebas
 - `scripts/pruebas/texturas_atlas.cjs`: recorre título, mapas, el móvil y sus pantallas y un combate sin
   ningún cuadro de "falta textura", y compara píxel a píxel cada textura salida de un atlas con su PNG.
-- La batería de siempre (recorridos, tramos, textos) sigue igual que antes del cambio. Tres fallos que ya
-  estaban (se repiten con la versión anterior): en Breslavia el jugador de prueba se atasca yendo a (19,31), en
-  la Liga la prueba no llega a comprar las Llimones y se le acaba el tiempo, y algún tramo pierde un combate al
-  azar.
+- La batería de siempre (recorridos, tramos, textos) sigue igual que antes del cambio. Los tres fallos que se
+  veían entonces no eran de los atlas ni del juego: eran de las pruebas, que no se habían puesto al día con los
+  cambios de los QA de los tramos 1 y 2. Están explicados y arreglados en `docs/aventura-fallos-bateria.md`.
