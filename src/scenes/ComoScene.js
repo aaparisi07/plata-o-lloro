@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, addBox, drawBox, drawCoin, COLORS, OFF_BG } from '../systems/dialog.js';
+import { W, H, addText, addBox, drawBox, drawCoin, fitText, COLORS, OFF_BG } from '../systems/dialog.js';
 import { fitCam } from '../systems/minigfx.js';
 import { standFrame } from './BootScene.js';
 
@@ -40,7 +40,7 @@ export default class ComoScene extends Phaser.Scene {
   show() {
     const pages = this.A.paginas, p = pages[this.i], B = data.balance;
     this.title.setText(p.titulo);
-    this.body.setText(this.body.getWrappedText(fmt(p.texto, { hablar: B.hablarMinutos, pique: B.winMinutes })).join('\n'));
+    this.body.setText(this.body.getWrappedText(fmt(p.texto, { hablar: B.hablarMinutos, pique: B.winMinutes, lobo: B.lobo.sale, castigo: B.lobo.castigoMin })).join('\n'));
     const textY = this.y0 + this.h - 26 - this.body.height;
     this.body.setY(textY);
     this.count.setText(`${this.i + 1}/${pages.length}`);
@@ -92,6 +92,25 @@ export default class ComoScene extends Phaser.Scene {
       drawCoin(g, cx + 48, cy - 42);
       this.label(cx + 72, cy - 42, `+${P.combate}`, COLORS.acc);
     }
+    if (kind === 'minis') {
+      const nombre = (id) => data.npcs.npcs.find((n) => n.id === id).name;
+      this.who('erika', 62, cy + 30); this.who('borja', W - 62, cy + 30);
+      this.put(this.add.image(cx, cy + 34, 'objetos/futbolin').setOrigin(0.5, 1).setScale(1.5));
+      this.label(62, cy + 33, nombre('erika') || 'ERIKA', COLORS.soft); this.label(W - 62, cy + 33, nombre('borja') || 'BORJA', COLORS.soft);
+    }
+    if (kind === 'rajarse') {
+      this.who('alvarito', cx + 50, cy + 40, 2, 'left'); this.who('ra', cx - 80, cy + 40, 2, 'right'); this.who('juan', cx - 40, cy + 40, 2, 'right');
+      this.put(g);
+      drawBox(g, cx - 66, cy - 46, 150, 26);
+      this.put(fitText(addText(this, cx + 9, cy - 37, this.A.piro, COLORS.ink).setOrigin(0.5, 0), 134));
+    }
+    if (kind === 'lobo') {
+      this.put(this.add.sprite(cx - 70, cy + 40, 'lobo_mapa', standFrame('right')).setOrigin(0.5, 1).setScale(1.8));
+      this.who('juan', cx + 76, cy + 40, 2, 'left');
+      this.put(g);
+      g.fillStyle(0x2f7a2f).fillRect(cx + 22, cy + 24, 34, 16).fillStyle(0x56a83c);
+      for (let i = 0; i < 12; i++) g.fillRect(cx + 24 + ((i * 11) % 30), cy + 26 + ((i * 7) % 12), 3, 1);
+    }
     if (kind === 'manias') {
       this.who('gregor', 64, cy + 34);
       this.put(g);
@@ -107,7 +126,8 @@ export default class ComoScene extends Phaser.Scene {
     }
     if (kind === 'final') {
       ['alex', 'juan', 'villa', 'ra', 'joseja', 'alvarito'].forEach((id, k) => this.who(id, 60 + k * 40, cy + 40, 1.5));
-      this.label(cx, cy - 42, data.missions.main.end, COLORS.acc).setScale(2);
+      const E = data.missions.main.final.endings;
+      this.label(cx - 60, cy - 42, E.plata.title, '#ffd84a').setScale(2); this.label(cx + 60, cy - 42, E.lloro.title, '#7fb2ff').setScale(2);
     }
   }
 

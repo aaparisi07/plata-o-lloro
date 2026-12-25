@@ -174,7 +174,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   showMenus() {
-    if (this.mode !== this.modoAntes) { this.modoAntes = this.mode; if (this.mode !== 'msg') input.quieta(); }
+    if (this.mode !== this.modoAntes) { const venia = this.modoAntes; this.modoAntes = this.mode; if (venia === 'msg') input.sinRafaga(data.balance.combateAMs); else if (this.mode !== 'msg') input.quieta(); }
     const TB = data.texts.battle;
     const m = this.mode;
     this.tw.text.setVisible(m === 'msg');
@@ -258,7 +258,7 @@ export default class BattleScene extends Phaser.Scene {
       const on = this.teamSel === i;
       const name = addText(this, x, y, (on ? '▶' : ' ') + charName(t.id), out ? COLORS.soft : on ? COLORS.acc : COLORS.ink);
       const tag = out ? data.texts.battle.tagHome : i === this.b.active ? data.texts.battle.tagActive : '';
-      const tagText = addText(this, x + 146, y, tag, COLORS.soft).setOrigin(1, 0);
+      const tagText = addText(this, name.x + name.width + 5, y, tag, out ? COLORS.soft : '#5ad45a'); // pegado a su nombre, no al de al lado
       const bar = this.add.graphics();
       bar.fillStyle(0x14101e).fillRect(x + 8, y + 11, 82, 5);
       bar.fillStyle(hpColor(t.hp, max)).fillRect(x + 9, y + 12, Math.round((80 * t.hp) / max), 3);

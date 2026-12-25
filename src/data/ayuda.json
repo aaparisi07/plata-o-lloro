@@ -1,5 +1,5 @@
 {
-  "_info": "CÓMO SE JUEGA (src/scenes/ComoScene.js): páginas cortas, con un dibujo cada una. {pasos} y {min} salen de balance.json. 'dibujo' elige la ilustración. Editable.",
+  "_info": "CÓMO SE JUEGA (src/scenes/ComoScene.js): páginas cortas, con un dibujo cada una. {hablar}, {pique}, {lobo} y {castigo} salen de balance.json. 'dibujo' elige la ilustración. Editable.",
   "menu": "CÓMO SE JUEGA",
   "menuDesc": "Lo básico, en un minuto",
   "movil": {
@@ -11,18 +11,25 @@
   "pie": "A: seguir   B: saltar",
   "pieFin": "A: ¡vamos!",
   "obligado": "OBLIGADO",
+  "piro": "Yo me piro, eh",
   "paginas": [
     { "titulo": "NADIE QUIERE BAJAR", "dibujo": "pique",
       "texto": "Háblales y convénceles a piques: es un combate. Cada pique les baja la PEREZA. Cuando se les acaba, bajan contigo. Ojo, que ellos también pican y te gastan la PACIENCIA." },
     { "titulo": "A CADA UNO, LO SUYO", "dibujo": "marcas",
       "texto": "Lo que a uno le mata, a otro le da igual. Cuando pruebas un pique se queda la marca al lado: ▲ le duele mucho, = normal y ▼ casi nada. Y los de tu grupo también pueden salir a picar." },
-    { "titulo": "PLATA Y ESTANCO", "dibujo": "estanco",
-      "texto": "Convencer a la gente y ganar minijuegos da plata. En el estanco, en la zona de la falla, hay cosas para aguantar. Se usan en combate (OBJETO) o desde la MOCHILA del móvil." },
+    { "titulo": "EL RELOJ CORRE", "dibujo": "reloj",
+      "texto": "Andar no gasta tiempo, y hablar con el barrio tampoco. La hora pasa al hablar con los del grupo ({hablar} min, la primera vez), en cada pique ({pique} min) y en los minijuegos. A las 22:00 llegan Gregor, Cis y Félix. A Javi se le ve sobre las 23:30." },
+    { "titulo": "EL ESTANCO", "dibujo": "estanco",
+      "texto": "Convencer a la gente y ganar minijuegos da plata. En el estanco, en la zona de la falla, hay cosas para los piques (OBJETO) y para la calle (la MOCHILA del móvil). El BONOBÚS te lleva de una zona a otra sin andar." },
+    { "titulo": "MINIJUEGOS", "dibujo": "minis",
+      "texto": "Con alguien del grupo puedes echar un truc con Erika en el Chino Carpa o un futbolín con Borja en el casal: dan plata, pero gastan reloj. Y en el menú de inicio, en MINIJUEGOS, están todos sueltos." },
     { "titulo": "CADA UNO CON SUS MANÍAS", "dibujo": "manias",
       "texto": "En el truc y Las Rondas tienes que cumplir la manía de tu personaje. Por eso hay botones en gris (no te dejan) y otros que ponen OBLIGADO (te toca sí o sí)." },
-    { "titulo": "EL RELOJ CORRE", "dibujo": "reloj",
-      "texto": "Andar no gasta tiempo. La hora pasa cuando hablas con alguien ({hablar} min), en cada pique ({pique} min) y en los minijuegos. A las 22:00 llegan Gregor, Cis y Félix. A Javi se le ve sobre las 23:30." },
+    { "titulo": "¡YO ME PIRO!", "dibujo": "rajarse",
+      "texto": "Por el camino, alguno de los que te siguen se puede rajar. Gánale su reto (Gregor, a pescar; Juan, a que se entere de la historia...) y se queda. Si pierdes, se vuelve a su sitio y hay que bajarle otra vez." },
+    { "titulo": "OJO POR LA CALLE", "dibujo": "lobo",
+      "texto": "Desde las {lobo} ronda EL LOBO pidiendo un piti: sin tabaco, te pilla y pierdes {castigo} min. Y en el chalet, por el camino rojo: si pisas el césped, viene Juan corriendo." },
     { "titulo": "Y A LAS 02:00...", "dibujo": "final",
-      "texto": "Se acabó: con los que hayan bajado votáis bar y os jugáis Las Rondas. Si no baja nadie, a casa solo. Con B miras el móvil: ahí están las pistas de quién falta." }
+      "texto": "Con los que hayan bajado votáis bar y os jugáis Las Rondas. Si ganas, PLATA. Si gana otro, LLORO. Y si no ha bajado nadie, no hay Rondas: te vas a casa solo. Con B miras el móvil: ahí están las pistas de quién falta." }
   ]
 }

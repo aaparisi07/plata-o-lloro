@@ -20,7 +20,8 @@ let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un
 let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
 let sinA = 0; // hasta cuándo no cuenta la A
-let enFinal = false; // pantalla final: además, la A solo vale si has parado de machacarla
+let rafaga = 400; // ms sin tocar la A para que la siguiente no cuente como ráfaga
+let enFinal = false; // pantalla final (o menú del combate): además, la A solo vale si has parado de machacarla
 let ultimaA = -1e9; // cuándo se pulsó la A por última vez
 let buenaA = true; // la A de este fotograma no viene de una ráfaga
 let tapAt = null; // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho)
@@ -33,9 +34,11 @@ export const input = {
   held,
   get a() { return pressA && buenaA && performance.now() >= sinA; },
   // al cambiar de pantalla o de menú, la A no cuenta un momento: machacándola no se elige lo que aún no has visto
-  quieta(ms = data.balance.sinAMs) { sinA = Math.max(sinA, performance.now() + ms); },
+  quieta(ms = data.balance.sinAMs) { if (pressA && buenaA && performance.now() >= sinA) enFinal = false; sinA = Math.max(sinA, performance.now() + ms); },
   // en las pantallas finales, un segundo entero; y después, una pulsación nueva, no la siguiente de una ráfaga
-  final(ms = data.balance.finalAMs) { this.quieta(ms); enFinal = true; ultimaA = performance.now(); },
+  final(ms = data.balance.finalAMs) { this.quieta(ms); enFinal = true; rafaga = data.balance.rafagaAMs; ultimaA = performance.now(); },
+  // al volver a un menú después de unos mensajes: la ráfaga con la que los pasabas no elige nada
+  sinRafaga(ms) { sinA = Math.max(sinA, performance.now() + ms); enFinal = true; rafaga = ms; },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
@@ -56,7 +59,7 @@ export const input = {
 
 function pulsaA() {
   const t = performance.now();
-  buenaA = !enFinal || t - ultimaA >= data.balance.rafagaAMs;
+  buenaA = (pressA && buenaA) || !enFinal || t - ultimaA >= rafaga; // una buena sin atender aún sigue siendo buena
   ultimaA = t;
   pressA = true;
   holdA = true;
