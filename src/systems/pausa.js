@@ -2,6 +2,7 @@
 // Opciones: seguir, historial (si la escena lo tiene) y salir, que pide confirmación.
 // Uso: this.pausa = new Pausa(this, { historial, salir, noche, mapa, boton: { x, y } });
 //      noche: dentro de LA NOCHE, salir es perder el reto; mapa: salir devuelve al mapa (los textos cambian)
+//      acciones: () => [[texto, alElegir]], cosas que cierran la pausa y se hacen (saltar una fase)
 //      opciones: [[() => texto, alElegir]], ajustes que se cambian sin cerrar la pausa
 //      boton: además, un botón de pausa en la pantalla (donde B hace otra cosa o no se ve, con el teclado del móvil)
 //      en update(): if (this.pausa.update()) return;   abrir: this.pausa.open()
@@ -11,7 +12,8 @@ import { sfx } from './sfx.js';
 import { W, H, addText, drawBox, COLORS } from './dialog.js';
 
 export class Pausa {
-  constructor(scene, { historial = null, salir = null, noche = false, mapa = false, boton = null, alCambiar = null, opciones = [] } = {}) {
+  constructor(scene, { historial = null, salir = null, noche = false, mapa = false, boton = null, alCambiar = null, opciones = [], acciones = null } = {}) {
+    this.acciones = acciones;
     this.sc = scene;
     this.salir = salir;
     this.opciones = opciones;
@@ -34,6 +36,7 @@ export class Pausa {
   open() {
     const T = data.modos.pausa;
     const opts = [[T.seguir, () => this.close()]];
+    (this.acciones?.() || []).forEach(([texto, hacer]) => opts.push([texto, () => { this.close(); hacer(); }]));
     this.opciones.forEach(([texto, hacer]) => opts.push([texto, () => { hacer(); this.paint(); }]));
     if (this.historial) opts.push([T.historial, () => { this.close(); this.historial(); }]);
     if (this.salir) {

@@ -16,8 +16,8 @@ Sustituye al karting de flotadores del menú de MINIJUEGOS (la KartScene de flot
 - Sin objetos, sin plátanos, sin turbos.
 
 ## 3. La sesión
-1. **Vuelta de calentamiento:** una vuelta tranquila (sin tiempo) para aprender el circuito. Los rivales van despacio detrás de ti. Se puede saltar con B.
-2. **Clasificación:** una vuelta lanzada contra el reloj. Tu tiempo decide tu puesto en la **parrilla**; los de los rivales salen de su IA con algo de azar. También se puede saltar (B en la tarjeta, o B con el coche parado): entonces sales el 6º.
+1. **Vuelta de calentamiento:** una vuelta tranquila (sin tiempo) para aprender el circuito. Los rivales van despacio detrás de ti. Se puede saltar desde la pausa (B o Esc) con «Saltar».
+2. **Clasificación:** una vuelta lanzada contra el reloj. Tu tiempo decide tu puesto en la **parrilla**; los de los rivales salen de su IA con algo de azar. Se salta igual, desde la pausa: entonces sales el 6º. Se frena con ▼; B siempre es la pausa.
 3. **Carrera a 2 vueltas:** salida con el semáforo (5 luces que se encienden y se apagan de golpe; si sales antes, «¡Salida nula!» y +3 s). **Marcador en directo** con las posiciones y la diferencia con el de delante, vuelta X/2 y tu mejor vuelta.
 4. **Podio** con los 3 primeros y frase de cada uno. Récord: mejor vuelta y mejor puesto.
 

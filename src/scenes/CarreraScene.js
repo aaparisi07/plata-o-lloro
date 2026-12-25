@@ -106,8 +106,8 @@ export default class CarreraScene extends Phaser.Scene {
     this.onTecla = (e) => { if (e.code === 'KeyC' && !e.repeat) this.chuta = true; };
     this.game.canvas.addEventListener('pointerdown', this.onTap); addEventListener('keydown', this.onTecla);
     this.events.once('shutdown', () => { this.game.canvas.removeEventListener('pointerdown', this.onTap); removeEventListener('keydown', this.onTecla); });
-    // B es el freno: la pausa, con Esc, con el botón de arriba o con B y el coche parado en carrera
-    this.pausa = new Pausa(this, { boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
+    // la pausa, con B, con Esc o con el botón de arriba; y desde ahí se sale o se salta la fase (se frena con ▼)
+    this.pausa = new Pausa(this, { acciones: () => this.saltos(), boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
     // con un dedo en la diagonal de la cruceta, gas o freno y volante a la vez
     input.diagonales(true);
     this.events.once('shutdown', () => input.diagonales(false));
@@ -168,7 +168,7 @@ export default class CarreraScene extends Phaser.Scene {
       this.balI.setScale(20 / this.balI.width);
       this.balT = this.texto(b.x, b.y + 11, this.T.balon, COLORS.ink, 0.5);
     }
-    // cómo se salta el calentamiento o la clasificación, y lo que llevas mantenido
+    // cómo se salta el calentamiento o la clasificación
     this.salG = this.fijo(this.add.graphics());
     this.salT = this.texto(W / 2, 34, this.T.saltarPista, COLORS.ink, 0.5);
     this.verHud(false);
@@ -177,7 +177,7 @@ export default class CarreraScene extends Phaser.Scene {
   pintaSaltar() {
     const on = this.R.fase !== 'carrera' && this.modo === 'corre', g = this.salG.clear(), w = this.salT.width + 12;
     this.salT.setVisible(on);
-    if (on) g.fillStyle(0x14101e, 0.8).fillRect(W / 2 - w / 2, 30, w, 16).fillStyle(0xffcf3f).fillRect(W / 2 - w / 2, 44, w * Math.min(1, (this.saltar || 0) / this.D.sesion.saltarS), 2);
+    if (on) g.fillStyle(0x14101e, 0.8).fillRect(W / 2 - w / 2, 30, w, 16);
   }
 
   // un aviso arriba, en cola
@@ -236,7 +236,7 @@ export default class CarreraScene extends Phaser.Scene {
   }
 
   // tarjeta entre fases: título, texto y qué hace cada botón
-  tarjeta(titulo, cuerpo, pie, onA, onB = null) {
+  tarjeta(titulo, cuerpo, pie, onA) {
     this.modo = 'tarjeta';
     this.verHud(false);
     const t = addText(this, W / 2, 0, cuerpo).setWordWrapWidth(W - 56, true).setAlign(cuerpo.includes('\n') ? 'left' : 'center').setOrigin(0.5, 0);
@@ -244,7 +244,7 @@ export default class CarreraScene extends Phaser.Scene {
     t.setY(y + 34);
     const cosas = [addBox(this, 14, y, W - 28, h), addText(this, W / 2, y + 14, titulo, COLORS.acc).setOrigin(0.5, 0), t, addText(this, W / 2, y + h - 20, pie, COLORS.soft).setOrigin(0.5, 0)];
     cosas.forEach((o, i) => { this.fijo(o, HUD + 10 + (i ? 1 : 0)); if (o.type === 'Text' && o.width > W - 40) o.setScale((W - 40) / o.width); });
-    this.tj = { cosas, onA, onB };
+    this.tj = { cosas, onA };
   }
 
   cierraTarjeta(fn) { this.verHud(true); this.tj.cosas.forEach((o) => o.destroy()); this.tj = null; this.modo = 'corre'; this.acc = 0; this.gracia = this.time.now + 900; fn?.(); }
@@ -263,13 +263,13 @@ export default class CarreraScene extends Phaser.Scene {
   calentamiento() {
     const T = this.T;
     this.arranca('calentamiento', this.ids);
-    this.tarjeta(T.calentamiento, T.calentamientoTxt, T.saltar, () => { sfx.confirm(); }, () => { sfx.confirm(); this.clasificacion(); });
+    this.tarjeta(T.calentamiento, T.calentamientoTxt, T.saltar, () => { sfx.confirm(); });
   }
 
   clasificacion() {
     const T = this.T;
     this.arranca('clasificacion');
-    this.tarjeta(T.clasificacion, T.clasificacionTxt, T.saltar, () => sfx.confirm(), () => { sfx.confirm(); this.parrilla(); });
+    this.tarjeta(T.clasificacion, T.clasificacionTxt, T.saltar, () => sfx.confirm());
   }
 
   parrilla() {
@@ -284,24 +284,28 @@ export default class CarreraScene extends Phaser.Scene {
   oculto(id) { return id !== this.me && !!this.D.manias[id]?.oculto && !(this.R.fase === 'carrera' && Math.max(...this.R.vivos.map((c) => c.vuelta)) >= this.D.vueltas - 1 && this.modo !== 'tarjeta'); }
   nombre(id) { return this.oculto(id) ? '???' : charName(id); }
 
-  // ¿B abre la pausa ahora? (no cuando es el freno, ni cuando salta una fase o pasa el podio)
-  puedePausar() {
-    if (this.modo === 'tarjeta') return !this.tj.onB;
-    if (this.modo === 'ppt') return true;
-    return this.modo === 'corre' && this.R.fase === 'carrera' && Math.abs(this.R.player.v) < 5;
+  // el calentamiento y la clasificación se saltan desde la pausa, los dos igual
+  saltos() {
+    const f = this.R?.fase, T = this.T;
+    if (f !== 'calentamiento' && f !== 'clasificacion') return [];
+    return [[T.salta[f], () => {
+      sfx.confirm();
+      if (this.tj) this.cierraTarjeta(null);
+      if (f === 'calentamiento') this.clasificacion(); else this.parrilla();
+    }]];
   }
 
   // ---------- cada fotograma ----------
 
   update(time, delta) {
-    // en las tarjetas que se saltan con B, Escape también es B
-    const salta = this.modo === 'tarjeta' && this.tj.onB && input.esc && !this.pausa.isOpen;
-    if (this.modo !== 'podio' && this.modo !== 'fin' && !salta && this.pausa.update()) return;
-    if (input.b && this.puedePausar()) { this.pausa.open(); return; }
+    if (this.modo !== 'podio' && this.modo !== 'fin') {
+      if (this.pausa.update()) return;
+      if (input.b) { this.pausa.open(); return; }
+    }
     if (this.modo === 'tarjeta') {
       motor.set(0, 0);
       const t = this.tj;
-      if (input.a) { input.consume(); this.cierraTarjeta(t.onA); } else if (input.b && t.onB) { input.consume(); this.cierraTarjeta(null); t.onB(); }
+      if (input.a) { input.consume(); this.cierraTarjeta(t.onA); }
       return;
     }
     if (this.modo === 'podio') { this.updatePodio(); return; }
@@ -312,7 +316,7 @@ export default class CarreraScene extends Phaser.Scene {
     // en la parrilla, el dedo que cerró la tarjeta no cuenta como salida nula
     if (R.sem && !R.sem.fuera && !(input.holdA || input.held.up)) this.gracia = 0;
     const listo = !(R.sem && !R.sem.fuera && time < this.gracia);
-    const inp = { left: input.held.left, right: input.held.right, gas: listo && (input.holdA || input.held.up), brake: input.holdB || input.held.down, balon: this.chuta };
+    const inp = { left: input.held.left, right: input.held.right, gas: listo && (input.holdA || input.held.up), brake: input.held.down, balon: this.chuta };
     this.chuta = false;
     while (this.acc >= DT) { this.acc -= DT; C.step(R, DT, inp); }
     const ev = R.ev;
@@ -320,11 +324,6 @@ export default class CarreraScene extends Phaser.Scene {
     ev.forEach((e) => this.evento(e));
     if (this.modo === 'podio' || this.modo === 'tarjeta') return;
     if (this.modo === 'ppt') return;
-    // el calentamiento y la clasificación se saltan manteniendo B con el coche parado
-    if (R.fase !== 'carrera' && this.modo === 'corre') {
-      this.saltar = inp.brake && p.v < 5 ? this.saltar + delta / 1000 : 0;
-      if (this.saltar > this.D.sesion.saltarS) { sfx.confirm(); if (R.fase === 'calentamiento') this.clasificacion(); else this.parrilla(); return; }
-    }
     this.pinta(delta / 1000);
     const cel = R.sem && !R.sem.fuera;
     // el chirrido al frenar fuerte o al derrapar
@@ -617,7 +616,7 @@ export default class CarreraScene extends Phaser.Scene {
     if (Math.random() < D.sesion.javiProb) this.guion.push({ id: 'javi', txt: F.javi.podio });
     this.resto = this.orden.slice(3).map((c, i) => `${i + 4} ${charName(c.id)}`).join('   ');
     // el récord se guarda al llegar al podio, aunque luego no se pase de ahí
-    const nuevo = save.recordCarrera(p.mejor, pos);
+    const nuevo = save.recordCarrera(p.fin, p.mejor, pos);
     this.resultado = { kind: 'carrera', nuevo, time: p.mejor, pos, win: pos <= 3, lines: [fmt(T.fin, { p: pos, t: marca(p.fin, true) }), fmt(T.finVuelta, { t: marca(p.mejor, true) })] };
     this.podioAt = { x: f.at(0, 0)[0], y: f.at(0, 205)[1], E };
     if (this.orden[0] === p) sfx.fanfare();
