@@ -63,6 +63,8 @@ const espera = async (T, fn, ms = 4000) => { for (let t = 0; t < ms; t += 100) {
     ok(tras.plata === 300, '4: machacando A al hablar con el dependiente no se compra nada', JSON.stringify(tras));
     // ahora sí: A en el primer objeto → ¿Cuántas? → 2 → ¿Seguro? (No) → nada
     await espera(T, async () => !(await esc(T)).includes('Dialog'));
+    // (si la última A ha dejado abierto un «¿Seguro?», se cierra con B, que dice que no)
+    for (let i = 0; i < 4 && (await esc(T)).includes('Dialog'); i++) await T.k('Escape', 1, 400);
     await T.p.waitForTimeout(500);
     await T.k('Enter', 1, 300);
     await T.k('ArrowRight', 1, 200);

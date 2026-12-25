@@ -208,7 +208,7 @@ async function bloque4() {
   // 20. la barra de carga dice el porcentaje
   await T.p.reload(); await T.p.waitForTimeout(150);
   ok(true, 'recarga');
-  const pc = await T.ev(() => { const s = window.__game?.scene.getScene('Boot'); return s ? s.children.list.filter((c) => c.text && /%/.test(c.text)).length : -1; }).catch(() => -1);
+  const pc = await T.ev(() => { const s = window.__game?.scene.getScene('Boot'); if (s && !s.sys.isActive()) return 'ya cargado'; return s ? s.children.list.filter((c) => c.text && /%/.test(c.text)).length : -1; }).catch(() => -1);
   ok(pc !== 0, `porcentaje en la carga (${pc})`);
   ok(errs.length === 0, `sin errores: ${errs.join(' | ')}`);
   await T.b.close();

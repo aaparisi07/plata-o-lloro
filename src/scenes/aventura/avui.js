@@ -60,10 +60,50 @@ export function preloadAventura(scene, grupos = ['inicio']) {
   try { preloadTodo(scene); } finally { L.__filtro = null; }
 }
 
+// lo que está bajando AvFondo por detrás: key → { g, p } (p: promesa que se cumple al acabar, bien o mal)
+const enCurso = new Map();
+
+// fichero de mentira para el cargador de una pantalla: espera a que AvFondo acabe de bajar esa textura (así la
+// pantalla espera con su barra de carga en vez de bajarla otra vez)
+class EsperaFile extends Phaser.Loader.File {
+  constructor(loader, key, p) { super(loader, { type: 'espera', key: `espera_${key}`, url: `espera:${key}` }); this.tex = key; this.p = p; }
+  load() {
+    this.state = Phaser.Loader.FILE_LOADING;
+    this.p.then(() => { const ok = this.loader.textureManager.exists(this.tex); this.state = ok ? Phaser.Loader.FILE_LOADED : Phaser.Loader.FILE_ERRORED; this.loader.nextFile(this, ok); });
+  }
+  onProcess() { this.state = Phaser.Loader.FILE_PROCESSING; this.onProcessComplete(); }
+  addToCache() {}
+}
+
+// AvFondo baja por detrás lo apuntado de estos grupos (las ilustraciones sueltas); se cumple al acabar
+function bajarDetras(scene, grupos) {
+  const F = scene.scene.get('AvFondo');
+  const L = F.load;
+  const nuevas = [];
+  for (const [key, d] of diferidos) {
+    if (!grupos.includes(d.g)) continue;
+    diferidos.delete(key);
+    if (F.textures.exists(key)) continue;
+    L.setPath(d.path);
+    if (d.tipo === 'spritesheet') L.spritesheet(key, d.url, d.config); else L.image(key, d.url);
+    const p = new Promise((res) => { L.once(`filecomplete-${d.tipo}-${key}`, res); L.once('complete', res); });
+    enCurso.set(key, { g: d.g, p });
+    nuevas.push(p);
+  }
+  if (nuevas.length && !L.isLoading()) L.start();
+  return Promise.all(nuevas);
+}
+
 // mete en la cola del cargador de la escena lo apuntado de estos grupos que aún no está; true si hay algo
 function encolar(scene, grupos) {
   const L = scene.load;
   let n = 0;
+  for (const [key, e] of enCurso) {
+    if (!grupos.includes(e.g)) continue;
+    if (scene.textures.exists(key)) { enCurso.delete(key); continue; }
+    L.addFile(new EsperaFile(L, key, e.p));
+    n++;
+  }
   for (const [key, d] of diferidos) {
     if (!grupos.includes(d.g)) continue;
     diferidos.delete(key);
@@ -106,14 +146,13 @@ export function cargarGrupos(scene, grupos = PARA_TODO) {
 
 // por detrás, desde el título: los sonidos cortos y las hojas de los atlas, primero lo del mapa
 export function cargaPorDetras(scene, primero = []) {
-  // por orden: lo del mapa; las ilustraciones sueltas (intro, tienda, evolución), a la caché del navegador; y lo del
-  // combate y los brillantes (con red lenta, bajar varias cosas a la vez solo retrasa la primera)
-  precargarGrupos([...primero, 'inicio', 'mundo', 'noche', 'caras'])
-    .then(() => Promise.all([...diferidos.values()].filter((d) => /^(intro|tienda|evolucion)$/.test(d.g))
-      .map((d) => fetch(`${d.path}${d.url}`).catch(() => {}))))
-    .then(() => precargarGrupos(['combate', 'brillante']));
   const f = scene.scene.get('AvFondo');
   if (!f.sys.isActive() && !f.sys.isSleeping()) scene.scene.launch('AvFondo');
+  // por orden: lo del mapa; las ilustraciones sueltas (intro, tienda, evolución); y lo del combate y los brillantes
+  // (con red lenta, bajar varias cosas a la vez solo retrasa la primera)
+  precargarGrupos([...primero, 'inicio', 'mundo', 'noche', 'caras'])
+    .then(() => bajarDetras(scene, ['intro', 'tienda', 'evolucion']))
+    .then(() => precargarGrupos(['combate', 'brillante']));
 }
 
 function preloadTodo(scene) {
