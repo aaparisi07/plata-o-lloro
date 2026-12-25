@@ -20,6 +20,9 @@ export function grupoDe(rel) {
   if (/^escenas\/tienda_/.test(rel)) return 'tienda';
   if (/^escenas\/evolucion_/.test(rel)) return 'evolucion';
   if (/^escenas\//.test(rel)) return 'escenas';
+  // los tres iniciales de frente salen en el título de la Aventura (saltando en la plaza): van con lo del título
+  // (QA Muse, tramo 3: con la caché vacía eran tres cuadrados negros junto a «Continuar»)
+  if (/^bichos\/frente\/(brasilla|anguileta|xufeta)\.png$/.test(rel)) return 'inicio';
   if (/^(retratos|entrenadores)\//.test(rel)) return 'caras';
   if (/^bichos\/brillante\//.test(rel)) return 'brillante';
   if (/^(bichos\/(frente|espalda)|fondos_combate)\//.test(rel)) return 'combate';

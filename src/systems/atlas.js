@@ -61,6 +61,16 @@ export async function recorte(rel) {
   } finally { cerrar(n); }
 }
 
+// el PNG suelto de la ruta (por si su hoja no llega)
+function suelto(rel) {
+  return new Promise((ok, mal) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => mal(new Error(`no llega ${rel}`));
+    im.src = RAIZ + rel;
+  });
+}
+
 // un "fichero" del cargador de Phaser que sale de un atlas: cuenta en la barra de progreso como los demás
 class TrozoFile extends Phaser.Loader.File {
   constructor(loader, tipo, key, rel, config) {
@@ -69,7 +79,10 @@ class TrozoFile extends Phaser.Loader.File {
   }
   load() {
     this.state = Phaser.Loader.FILE_LOADING;
-    recorte(this.rel).then((c) => { this.data = c; this.state = Phaser.Loader.FILE_LOADED; this.loader.nextFile(this, true); })
+    // si la hoja no llega (sin red un momento, o una página vieja de la caché que pide las hojas de la versión
+    // anterior, que ya no están publicadas), el PNG suelto, que sigue en assets/: nunca un cuadro de "falta textura"
+    recorte(this.rel).catch(() => suelto(this.rel))
+      .then((c) => { this.data = c; this.state = Phaser.Loader.FILE_LOADED; this.loader.nextFile(this, true); })
       .catch(() => { this.state = Phaser.Loader.FILE_ERRORED; this.loader.nextFile(this, false); });
   }
   onProcess() { this.state = Phaser.Loader.FILE_PROCESSING; this.onProcessComplete(); }

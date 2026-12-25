@@ -31,7 +31,13 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   const fija = await caches.open(FIJA);
-  for (const r of await fija.keys()) if (!GUARDAR.includes(new URL(r.url).pathname.slice(scope.pathname.length))) await fija.delete(r);
+  // se guardan también los de la versión anterior: una página vieja que aún esté abierta (o la que sale de la caché
+  // en la primera visita tras publicar) sigue pidiendo sus hojas, que ya no están en la web (QA Muse, tramo 3)
+  const meta = await caches.open('pol-meta');
+  const previa = await meta.match('guardar').then((r) => (r ? r.json() : [])).catch(() => []);
+  const quedan = new Set([...GUARDAR, ...(previa.version === VERSION ? previa.antes || [] : previa.lista || [])]);
+  for (const r of await fija.keys()) if (!quedan.has(new URL(r.url).pathname.slice(scope.pathname.length))) await fija.delete(r);
+  if (previa.version !== VERSION) await meta.put('guardar', new Response(JSON.stringify({ version: VERSION, lista: GUARDAR, antes: previa.lista || [] })));
   await self.clients.claim();
   await recoger();
 })()));

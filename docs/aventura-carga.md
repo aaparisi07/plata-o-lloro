@@ -38,6 +38,12 @@ primer mapa, y la segunda vez sale casi todo de la caché del service worker.
   detrás las ilustraciones sueltas, el combate y los brillantes. De una en una: con red lenta, bajar varias
   cosas a la vez solo retrasa la primera.
 
+- Si una hoja no llega (sin red un momento, una página vieja de la caché que pide las hojas de la versión
+  anterior, o un móvil sin memoria para recortarla), cada gráfico se baja de su PNG suelto: nunca un cuadro negro
+  con la diagonal verde de "falta textura" (QA Muse, tramo 3).
+- Los tres iniciales de frente salen en el título: van en la hoja de `inicio`, no en la del combate (con la caché
+  vacía eran los tres cuadrados negros junto a «Continuar»).
+
 ## 3. Service worker (scripts/sw.js → dist/sw.js)
 - Solo en la web construida (`?sinSW` lo salta). Se registra al arrancar.
 - Hojas de atlas, JS, CSS y fuente (llevan huella): se guardan para siempre y se sirven sin preguntar a la red.
@@ -45,6 +51,8 @@ primer mapa, y la segunda vez sale casi todo de la caché del service worker.
 - La página y los demás ficheros (mapas JSON, sonidos, fotos...): de la caché enseguida y se refrescan por
   detrás. Una versión nueva cambia `sw.js`, que al instalarse guarda la página nueva y borra las hojas viejas.
 - No toca las peticiones `no-store` (las partidas de `?tramo`).
+- Al llegar una versión nueva guarda también las hojas de la anterior (y borra las de antes): la primera visita
+  tras publicar sale de la página guardada, que aún pide las hojas viejas, y ya no están en la web.
 
 ## 4. Medidas (iPhone 13 simulado, red "3G rápido": 1,44 Mbit/s y 562 ms de latencia)
 `node scripts/pruebas/red_lenta.cjs` (proxy con esa red delante del preview, que también frena al service
@@ -64,7 +72,10 @@ worker) y `node scripts/pruebas/medir_carga.cjs`. Del arranque al primer mapa, c
 
 ## 5. Pruebas
 - `scripts/pruebas/texturas_atlas.cjs`: recorre título, mapas, el móvil y sus pantallas y un combate sin
-  ningún cuadro de "falta textura", y compara píxel a píxel cada textura salida de un atlas con su PNG.
+  ningún cuadro de "falta textura", y compara píxel a píxel cada textura salida de un atlas con su PNG. Al final
+  lanza `texturas_lentas.cjs`: con la red lenta (3G rápido) y la caché vacía abre continuar en cuanto sale, el mapa
+  y, sin esperar a lo que baja por detrás, el móvil y todas sus pantallas, la mochila con todos los objetos y el
+  equipo; mira también qué texturas se piden antes de tenerlas, y lo repite sin dejar llegar ninguna hoja de atlas.
 - La batería de siempre (recorridos, tramos, textos) sigue igual que antes del cambio. Los tres fallos que se
   veían entonces no eran de los atlas ni del juego: eran de las pruebas, que no se habían puesto al día con los
   cambios de los QA de los tramos 1 y 2. Están explicados y arreglados en `docs/aventura-fallos-bateria.md`.

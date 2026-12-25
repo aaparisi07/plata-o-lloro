@@ -3,7 +3,9 @@
 //     pantallas, un combate y la Bitxodex, y en cada una se miran todos los objetos que se ven;
 //  2. ningún gráfico sale en blanco ni cambiado: con todo cargado, cada textura que ha salido de un atlas se compara
 //     píxel a píxel con su PNG original de public/assets;
-//  3. sin avisos de Phaser de texturas que no existen.
+//  3. sin avisos de Phaser de texturas que no existen;
+//  4. lo mismo con la red lenta y la caché vacía, y sin las hojas de los atlas (texturas_lentas.cjs: continuar,
+//     todos los menús, la mochila con todos los objetos y el equipo). RAPIDO=1 se lo salta.
 // node scripts/pruebas/texturas_atlas.cjs
 const { partida } = require('./lib.cjs');
 const fallos = [];
@@ -76,7 +78,12 @@ const ok = (c, m) => { console.log(c ? '  ok ' : '  MAL', m); if (!c) fallos.pus
   ok(r.comparadas > 400 && r.distintas.length === 0, `${r.comparadas} texturas de atlas iguales a su PNG original ${r.distintas.slice(0, 8).join(', ')}`);
   ok(avisos.length === 0, `sin avisos de texturas: ${avisos.slice(0, 3).join(' | ')}`);
   ok(T.errs.length === 0, `sin errores: ${T.errs.slice(0, 3).join(' | ')}`);
-  console.log(fallos.length ? `FALLOS (${fallos.length})` : 'TEXTURAS OK');
   await T.b.close();
+  if (!process.env.RAPIDO) {
+    const r4 = require('child_process').spawnSync('node', [require('path').join(__dirname, 'texturas_lentas.cjs')], { encoding: 'utf8', timeout: 2400000 });
+    process.stdout.write((r4.stdout || '').split('\n').filter((l) => /MAL|ok /.test(l)).map((l) => `  (lenta)${l}`).join('\n') + '\n');
+    ok(r4.status === 0, 'con la red lenta, la caché vacía y sin hojas de atlas: sin cuadros negros (texturas_lentas.cjs)');
+  }
+  console.log(fallos.length ? `FALLOS (${fallos.length})` : 'TEXTURAS OK');
   process.exit(fallos.length ? 1 : 0);
 })();
