@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { SPRITE_IDS, FRONT_IDS, data } from '../data/index.js';
-import { loadPhotos } from '../systems/photos.js';
 import SHEETS from 'virtual:personajes';
 import { TILESETS, MAP_IMAGES } from '../systems/map.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
@@ -38,8 +37,7 @@ export default class BootScene extends Phaser.Scene {
     // sprites de combate: de espaldas los jugables, de frente también los rivales con sprite propio
     for (const id of FRONT_IDS) this.load.image(`${id}_frente`, `sprites/${id}_frente.png`);
     for (const id of [...data.characters.order, 'marz']) this.load.image(`${id}_espalda`, `sprites/${id}_espalda.png`); // Marz: secreto del álbum
-    // fotos reales de los combates, si las hay (systems/photos.js)
-    loadPhotos(this);
+    // (las fotos reales de los combates se bajan por detrás después: AvFondo y BattleScene)
     for (const n of TILESETS) this.load.image(`tiles_${n}`, `tiles/${n}_tiles.png`);
     for (const k of MAP_IMAGES) this.load.image(k, `${k}.png`);
     for (const z of data.npcs.zones.order) this.load.tilemapTiledJSON(`mapa_${z}`, `maps/${z}.json`);
@@ -56,6 +54,8 @@ export default class BootScene extends Phaser.Scene {
         });
       });
     }
+    // lo de la Aventura (el título, el mapa y las caras), los sonidos y las fotos, por detrás (docs/aventura-carga.md)
+    this.scene.launch('AvFondo');
     // /historia/?tramo=N (partidas preparadas para probar la Aventura por tramos): directo a la Aventura
     const tramo = Number(new URLSearchParams(location.search).get('tramo'));
     if (tramo >= 1 && tramo <= 5) { this.scene.start('AvTitle', { tramo }); return; }

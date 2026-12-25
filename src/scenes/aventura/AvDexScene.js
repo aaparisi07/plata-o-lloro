@@ -4,12 +4,14 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { av } from '../../systems/aventura.js';
-import { U, tx, typeChip, debilChip, frenteBicho, iconoBicho, cargarBrillantes } from './avui.js';
+import { U, tx, typeChip, debilChip, frenteBicho, iconoBicho, cargarBrillantes, cargarGrupos, PARA_TODO } from './avui.js';
 
 // La Bitxodex en el móvil (docs/aventura-fase1.md): los 110 bichos de bichos.json en orden, con los vistos y los
 // capturados. Los no vistos salen como ??? y con la silueta en negro. A abre la ficha con sprite, tipos, zona, habilidad y texto.
 export default class AvDexScene extends Phaser.Scene {
   constructor() { super('AvDex'); }
+
+  preload() { cargarGrupos(this, PARA_TODO); }
 
   init(data) { this.d = data || {}; this.sel = this.d.sel || 0; this.ficha = false; }
 

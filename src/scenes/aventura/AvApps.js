@@ -8,7 +8,7 @@ import { av, guardar } from '../../systems/aventura.js';
 import { vol, setVolume } from '../../systems/avaudio.js';
 import { kbox, kt, kcursor, KC } from './kit.js';
 import { bloquesVisibles, marcarLeidos } from '../../systems/grupo.js';
-import { U, tx, say1, flujoExportar, flujoImportar } from './avui.js';
+import { U, tx, say1, flujoExportar, flujoImportar, cargarGrupos, PARA_MAPA } from './avui.js';
 import { tipoKey } from './kit.js';
 
 // Apps nuevas del móvil de la Aventura: TIPOS (tabla de eficacias) y GRUPO (el chat con las pistas).
@@ -49,6 +49,8 @@ export function caraTex(scene, sprite) {
 
 export class AvTiposScene extends Phaser.Scene {
   constructor() { super('AvTipos'); }
+
+  preload() { cargarGrupos(this, PARA_MAPA); }
   init(d) { this.d = d || {}; this.sel = 0; }
   create() {
     const T = U.appTipos;
@@ -124,6 +126,8 @@ export class AvTiposScene extends Phaser.Scene {
 
 export class AvGrupoScene extends Phaser.Scene {
   constructor() { super('AvGrupo'); }
+
+  preload() { cargarGrupos(this, PARA_MAPA); }
   init(d) { this.d = d || {}; }
   create() {
     const G = U.appGrupo;
@@ -251,6 +255,8 @@ export function iconosApps(scene) {
 
 export class AvOpcionesScene extends Phaser.Scene {
   constructor() { super('AvOpciones'); }
+
+  preload() { cargarGrupos(this, PARA_MAPA); }
   init(d) { this.d = d || {}; this.sel = 0; this.busy = false; }
   create() {
     const O = U.opciones;

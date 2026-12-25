@@ -10,7 +10,7 @@ import {
   av, guardar, flag, setFlag, vencido, tieneMedalla, addObjeto, quitaObjeto, regalarInicial, curarTodo, visto, capturado,
   fallasOn,
 } from '../../systems/aventura.js';
-import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante } from './avui.js';
+import { U, say, say1, prota, tx, jingle, cargarBrillantes, forzarBrillante, cargarGrupos, PARA_MAPA } from './avui.js';
 import { escena } from './escenas.js';
 import gimnasios from '../../data/historia/gimnasios.json';
 import { music, temaDeMapa, avSfx } from '../../systems/avaudio.js';
@@ -47,6 +47,9 @@ function colorDe(retrato) {
 
 export default class AvWorldScene extends Phaser.Scene {
   constructor() { super('AvWorld'); }
+
+  // lo del mapa, si aún no ha llegado (con la barra de carga); docs/aventura-carga.md
+  preload() { cargarGrupos(this, PARA_MAPA); }
 
   init(params) {
     this.params = params || {};

@@ -17,7 +17,7 @@ const photoFile = (id) => (data.characters.order.includes(id) ? FOTOS[id] : null
 export function loadPhotos(scene) {
   data.characters.order.forEach((id) => {
     const f = photoFile(id);
-    if (f) scene.load.image(`foto_${id}`, `fotos/${f}`);
+    if (f && !scene.textures.exists(`foto_${id}`)) scene.load.image(`foto_${id}`, `fotos/${f}`);
   });
 }
 

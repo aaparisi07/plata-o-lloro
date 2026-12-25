@@ -4,7 +4,7 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText } from '../../systems/dialog.js';
 import { standFrame } from '../BootScene.js';
 import { avSfx } from '../../systems/avaudio.js';
-import { U, tx } from './avui.js';
+import { U, tx, cargarGrupos, PARA_TODO } from './avui.js';
 import { kbox, kt, KC } from './kit.js';
 import { AvPausa, finalAv } from './avPausa.js';
 
@@ -18,6 +18,8 @@ const AZAR = 0.35; // a veces se tira a otro lado
 
 export default class AvPenaltisScene extends Phaser.Scene {
   constructor() { super('AvPenaltis'); }
+
+  preload() { cargarGrupos(this, PARA_TODO); }
   init(d) { this.d = d || {}; this.tiro = 0; this.goles = 0; this.busy = false; }
 
   create() {

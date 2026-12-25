@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { hayPartida, cargar, borrar, persistir, resumen, av, partidaDe, aplicar } from '../../systems/aventura.js';
-import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt } from './avui.js';
+import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt, cargaPorDetras } from './avui.js';
 import { kbox, kt, kcursor, KC, cover, kitTactil } from './kit.js';
 import { music, prefetchTemas } from '../../systems/avaudio.js';
 
@@ -39,6 +39,7 @@ export default class AvTitleScene extends Phaser.Scene {
     try { localStorage.setItem('pol-modo', '2'); } catch { /* nada */ }
     this.registry.set('modeSel', 2);
     makeAnims(this);
+    cargaPorDetras(this); // lo del mapa y lo demás, bajando por detrás mientras miras el título
     persistir(); // que el navegador no borre la partida
     kitTactil(true);
     music(AV.audio.titulo);

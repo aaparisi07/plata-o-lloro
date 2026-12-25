@@ -3,7 +3,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText } from '../../systems/dialog.js';
 import { AV } from '../../data/aventura.js';
-import { U, tx } from './avui.js';
+import { U, tx, cargarGrupos, PARA_TODO } from './avui.js';
 import { kbox, kt, KC } from './kit.js';
 import { AvPausa, finalAv } from './avPausa.js';
 
@@ -30,6 +30,8 @@ export const cabe = (grid, cells, px, py, cw, ch) => cells.every(([x, y]) => px 
 
 export default class AvMochilaScene extends Phaser.Scene {
   constructor() { super('AvMochila'); }
+
+  preload() { cargarGrupos(this, PARA_TODO); }
   init(d) {
     this.d = d || {};
     const R = AV.reglas.mochila;

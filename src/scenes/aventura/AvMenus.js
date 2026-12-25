@@ -9,7 +9,7 @@ import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } fro
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
 import { sinLeer, objetivoActual, destinoActual } from '../../systems/grupo.js';
 import { puertaHacia } from './orientacion.js';
-import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes } from './avui.js';
+import { U, tx, hpColor, say1, typeChip, debilChip, tiempoTxt, prota, panelCodigoBicho, panelRecibirBicho, jingle, iconoBicho, frenteBicho, cargarBrillantes, cargarGrupos, PARA_MAPA, PARA_TODO } from './avui.js';
 import { KC, kbox, kpanel, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js';
 
 // Menús de la Aventura que se abren encima del mapa o del combate: pausa, equipo, mochila, tienda (estanco),
@@ -17,6 +17,9 @@ import { KC, kbox, kpanel, kt, kcursor, kbar, tipoKey, MEDALLAS } from './kit.js
 
 // Escena base: lista con cursor que se mueve con la cruceta. Las hijas pintan sus filas en draw().
 class AvList extends Phaser.Scene {
+  // lo que le falte de sus grupos (las listas con bichos grandes, también lo del combate)
+  get grupos() { return PARA_TODO; }
+  preload() { cargarGrupos(this, this.grupos); }
   init(data) { this.data_ = data || {}; this.sel = 0; this.closing = false; }
   close(r) {
     if (this.closing) return;
@@ -38,6 +41,7 @@ class AvList extends Phaser.Scene {
 
 export class AvPauseScene extends AvList {
   constructor() { super('AvPause'); }
+  get grupos() { return PARA_MAPA; }
   create() {
     const M = U.menu;
     // el móvil (ui/kit/movil.png, pantalla de 111×178 en 17,27): 6 apps arriba y la lista debajo
@@ -179,6 +183,7 @@ export function nivelCarnet() {
 
 export class AvCarnetScene extends AvList {
   constructor() { super('AvCarnet'); }
+  get grupos() { return PARA_MAPA; }
   create() {
     const C = U.carnet;
     this.add.rectangle(0, 0, W, H, 0x14101e, 0.88).setOrigin(0);
@@ -302,6 +307,7 @@ export class AvFamaScene extends AvList {
 
 export class AvMapaScene extends AvList {
   constructor() { super('AvMapa'); }
+  get grupos() { return PARA_MAPA; }
   create() {
     const T = U.mapa, L = AV.mapaMovil.lugares;
     this.elegir = this.data_.elegir || null; // metro: los pueblos a los que se puede ir
@@ -393,6 +399,7 @@ export class AvMapaScene extends AvList {
 
 export class AvPartyScene extends AvList {
   constructor() { super('AvParty'); }
+  get grupos() { return PARA_MAPA; }
   create() {
     this.d = this.data_;
     this.cameras.main.setBackgroundColor('rgba(20,16,30,0.96)');
@@ -549,6 +556,7 @@ export class AvFichaScene extends AvList {
 
 export class AvBagScene extends AvList {
   constructor() { super('AvBag'); }
+  get grupos() { return PARA_MAPA; }
   create() {
     this.d = this.data_;
     const M = U.mochila;
@@ -743,6 +751,7 @@ const precio = (k) => Math.max(1, Math.ceil(AV.reglas.objetos[k].precio * (av.fa
 
 export class AvShopScene extends AvList {
   constructor() { super('AvShop'); }
+  get grupos() { return [...PARA_MAPA, 'tienda']; }
   create() {
     const S = U.tienda;
     // lo que vende depende de las medallas ('desde' en reglas_aventura.json > objetos)

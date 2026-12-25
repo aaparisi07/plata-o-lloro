@@ -4,7 +4,7 @@ import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
 import { nuevaPartida, guardar, av } from '../../systems/aventura.js';
-import { U, say, say1, pedirTexto } from './avui.js';
+import { U, say, say1, pedirTexto, cargarGrupos, PARA_MAPA } from './avui.js';
 import { cover, kbox, kt, KC } from './kit.js';
 import { music } from '../../systems/avaudio.js';
 
@@ -12,6 +12,8 @@ import { music } from '../../systems/avaudio.js';
 // con una caja de texto HTML como la del Pasapalabra). Luego te despiertas en tu casa de Marxalenes.
 export default class AvIntroScene extends Phaser.Scene {
   constructor() { super('AvIntro'); }
+
+  preload() { cargarGrupos(this, [...PARA_MAPA, 'intro']); }
 
   create() {
     this.T = U.intro;

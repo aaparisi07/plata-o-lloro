@@ -9,7 +9,7 @@ import {
   expDeNivel, plataPremio, inicio, multPlata, eficaciaContra,
 } from '../../systems/bichos.js';
 import { av, visto, capturado, recibir, flag, quitaObjeto, curarTodo } from '../../systems/aventura.js';
-import { U, tx, hpColor, pedirTexto, prota, say1, frenteBicho, espaldaBicho, cargarBrillantes } from './avui.js';
+import { U, tx, hpColor, pedirTexto, prota, say1, frenteBicho, espaldaBicho, cargarBrillantes, cargarGrupos, PARA_TODO } from './avui.js';
 import { KC, kbox, kt, kcursor, kbar, tipoKey, cover, nameTag } from './kit.js';
 import { music, temaDeCombate, avJingle, avSfx, musicKey } from '../../systems/avaudio.js';
 
@@ -21,6 +21,8 @@ import { music, temaDeCombate, avJingle, avSfx, musicKey } from '../../systems/a
 const C = () => U.combate;
 export default class AvBattleScene extends Phaser.Scene {
   constructor() { super('AvBattle'); }
+
+  preload() { cargarGrupos(this, [...PARA_TODO, 'evolucion']); } // bichos, fondos y la evolución
 
   init(opts) {
     this.opts = opts;

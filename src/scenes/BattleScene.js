@@ -8,7 +8,7 @@ import {
   createBattle, playerTurn, foeTurn, forceSwitch, canSwitchTo, activeMember, movesOf, moveEff, fmt, bagBattleItems,
 } from '../systems/battle.js';
 import { W, H, addBox, addText, drawBox, TypeWriter, COLORS, blink } from '../systems/dialog.js';
-import { hasPhoto, photoFighter } from '../systems/photos.js';
+import { hasPhoto, photoFighter, loadPhotos } from '../systems/photos.js';
 
 const hpColor = (hp, max) => (hp > max / 2 ? 0x5fd068 : hp > max / 5 ? 0xffcf3f : 0xe5484d);
 
@@ -56,6 +56,12 @@ export default class BattleScene extends Phaser.Scene {
     const x = slot.x;
     slot.x = from;
     this.tweens.add({ targets: slot, x, duration: 420, ease: 'Cubic.easeOut' });
+  }
+
+  // las fotos se bajan por detrás después de arrancar (docs/aventura-carga.md): si alguna no ha llegado, se espera
+  preload() {
+    this.load.setPath(`${import.meta.env.BASE_URL}assets/`);
+    loadPhotos(this);
   }
 
   create() {

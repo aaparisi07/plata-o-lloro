@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { AV } from '../../data/aventura.js';
 import { fmt } from '../../systems/battle.js';
-import { W, FONT } from '../../systems/dialog.js';
+import { W, FONT, addText, COLORS } from '../../systems/dialog.js';
 import { openDialog } from '../DialogScene.js';
 import { DIRS } from '../BootScene.js';
 import { debilidades } from '../../systems/bichos.js';
@@ -14,6 +14,8 @@ import { preloadKit, makeKitAnims, tipoKey } from './kit.js';
 import { iconosApps } from './AvApps.js';
 import { sfx } from '../../systems/sfx.js';
 import { preloadAvAudio, avJingle } from '../../systems/avaudio.js';
+import { loadPhotos } from '../../systems/photos.js';
+import { grupoDeRuta, precargarGrupos } from '../../systems/atlas.js';
 
 // NPC de un mapa, también los que solo salen en Fallas (Marxalenes, fase 7)
 const npcsDe = (m) => [...(m.npcs || []), ...(m.fallas?.npcs || [])];
@@ -38,8 +40,83 @@ const IMGS = ['edificios/historia/centro_curacion', 'edificios/historia/gimnasio
   'edificios/chalet_casa', 'objetos/arbol', 'objetos/banco', 'objetos/farola', 'objetos/papelera', 'objetos/seto', 'objetos/contenedor_verde',
   'objetos/bolas/taronja', 'interiores/marz_antorcha', 'interiores/marz_antorcha_on'];
 
-// todo lo de la Aventura, una sola vez (al abrir la pantalla de título)
-export function preloadAventura(scene) {
+// Lo que necesita cada pantalla (grupos de src/systems/atlasGrupos.js). El mapa: lo del título, las piezas y los
+// personajes, y las caras de los diálogos; los combates y las pantallas con bichos grandes, además lo del combate.
+export const PARA_MAPA = ['inicio', 'mundo', 'noche', 'caras'];
+export const PARA_TODO = ['inicio', 'mundo', 'noche', 'caras', 'combate'];
+const diferidos = new Map(); // key → { tipo, url, config, g, path }: lo apuntado para cuando haga falta
+
+// Todo lo de la Aventura (al abrir la pantalla de título): se carga ya solo lo de los grupos que se piden
+// (lo del título) y lo demás se apunta, para cargarlo cuando entre la pantalla que lo use (cargarGrupos) o por
+// detrás (cargaPorDetras). Las hojas de los atlas se van bajando por detrás desde el título.
+export function preloadAventura(scene, grupos = ['inicio']) {
+  const L = scene.load;
+  L.__filtro = (rel, tipo, key, url, config) => {
+    const g = grupoDeRuta(rel);
+    if (grupos.includes(g)) return true;
+    if (!scene.textures.exists(key)) diferidos.set(key, { tipo, url, config, g, path: L.path });
+    return false;
+  };
+  try { preloadTodo(scene); } finally { L.__filtro = null; }
+}
+
+// mete en la cola del cargador de la escena lo apuntado de estos grupos que aún no está; true si hay algo
+function encolar(scene, grupos) {
+  const L = scene.load;
+  let n = 0;
+  for (const [key, d] of diferidos) {
+    if (!grupos.includes(d.g)) continue;
+    diferidos.delete(key);
+    if (scene.textures.exists(key)) continue;
+    L.setPath(d.path);
+    if (d.tipo === 'spritesheet') L.spritesheet(key, d.url, d.config); else L.image(key, d.url);
+    n++;
+  }
+  return n > 0;
+}
+
+// en el preload de cada pantalla: lo que le falte de sus grupos, con la barra de carga (y su porcentaje) si tarda
+export function cargarGrupos(scene, grupos = PARA_TODO) {
+  if (!encolar(scene, grupos)) return;
+  const L = scene.load;
+  let objs = null;
+  const pinta = (p) => {
+    if (!objs) {
+      const c = scene.cameras.main;
+      const g = scene.add.graphics().setScrollFactor(0).setDepth(99999);
+      const t = addText(scene, c.width / 2, c.height / 2 - 16, U.titulo.cargando, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(99999);
+      const pc = addText(scene, c.width / 2, c.height / 2 + 12, '', COLORS.soft).setOrigin(0.5, 0).setScrollFactor(0).setDepth(99999);
+      objs = { g, t, pc, w: c.width, h: c.height };
+    }
+    const { g, pc, w, h } = objs;
+    g.clear().fillStyle(0x1a1230, 0.94).fillRect(0, 0, w, h).fillStyle(0x3d2c66).fillRect(40, h / 2, w - 80, 8).fillStyle(0xffcf3f).fillRect(40, h / 2, (w - 80) * p, 8);
+    pc.setText(`${Math.floor(p * 100)} %`);
+  };
+  const t0 = Date.now();
+  const onP = (p) => { if (objs || Date.now() - t0 > 150) pinta(p); };
+  L.on('progress', onP);
+  L.once('complete', () => {
+    L.off('progress', onP);
+    if (objs) { objs.g.destroy(); objs.t.destroy(); objs.pc.destroy(); }
+    makeAnims(scene); // las animaciones de los personajes que acaban de llegar
+  });
+  // fuera del preload (p. ej. tras el create), arranca el cargador; en el preload lo arranca Phaser al acabar
+  if (scene.sys.settings.status !== Phaser.Scenes.LOADING && !L.isLoading()) L.start();
+}
+
+// por detrás, desde el título: los sonidos cortos y las hojas de los atlas, primero lo del mapa
+export function cargaPorDetras(scene, primero = []) {
+  // por orden: lo del mapa; las ilustraciones sueltas (intro, tienda, evolución), a la caché del navegador; y lo del
+  // combate y los brillantes (con red lenta, bajar varias cosas a la vez solo retrasa la primera)
+  precargarGrupos([...primero, 'inicio', 'mundo', 'noche', 'caras'])
+    .then(() => Promise.all([...diferidos.values()].filter((d) => /^(intro|tienda|evolucion)$/.test(d.g))
+      .map((d) => fetch(`${d.path}${d.url}`).catch(() => {}))))
+    .then(() => precargarGrupos(['combate', 'brillante']));
+  const f = scene.scene.get('AvFondo');
+  if (!f.sys.isActive() && !f.sys.isSleeping()) scene.scene.launch('AvFondo');
+}
+
+function preloadTodo(scene) {
   const L = scene.load;
   L.setPath(`${import.meta.env.BASE_URL}assets/`);
   const once = (key, fn) => { if (!scene.textures.exists(key)) fn(); };
@@ -86,7 +163,6 @@ export function preloadAventura(scene) {
   for (const k of retratos) once(`ent_${k}`, () => L.image(`ent_${k}`, `entrenadores/${k}.png`));
   // retratos con expresión (public/assets/retratos/, reglas.caras)
   for (const id of AV.reglas.caras.ids) for (const c of AV.reglas.caras.expresiones) once(`cara_${id}_${c}`, () => L.image(`cara_${id}_${c}`, `retratos/${id}_${c}.png`));
-  preloadAvAudio(scene); // jingles y efectos; los temas se bajan por detrás después del título
   for (const o of Object.values(AV.reglas.objetos)) {
     if (!o.icono.startsWith('av_')) once(o.icono, () => L.image(o.icono, `${o.icono}.png`)); // av_*: se dibujan en el juego
     if (o.grande) once(o.grande, () => L.image(o.grande, `${o.grande}.png`));
@@ -100,6 +176,7 @@ export function preloadAventura(scene) {
 export function makeAnims(scene) {
   const WALK = [1, 0, 2, 0];
   for (const id of [...SHEETS, ...BICIS]) {
+    if (!scene.textures.exists(`av_${id}`)) continue; // aún no ha llegado: cargarGrupos vuelve a llamar al acabar
     DIRS.forEach((dir, row) => {
       const key = `av_${id}_andar_${dir}`;
       if (scene.anims.exists(key)) return;
@@ -426,3 +503,25 @@ export function cargarBrillantes(scene, ids) {
 export const forzarBrillante = () => !!window.__avBrillante || new URLSearchParams(location.search).get('brillante') === '1';
 
 export const centerX = (w) => Math.round((W - w) / 2);
+
+// Escena invisible que se queda abierta desde el arranque para bajar por detrás lo que no hace falta para empezar:
+// las hojas de los atlas del título, el mapa y las caras; después, los jingles y los efectos de sonido (si algo pide un
+// sonido que no ha llegado, esa vez no suena); y al final las fotos de los combates de la noche (BattleScene las
+// espera si aún no están).
+export class AvFondoScene extends Phaser.Scene {
+  constructor() { super('AvFondo'); }
+  create() {
+    const L = this.load;
+    // se duerme enseguida (no cuenta como escena abierta) y su cargador avanza con el bucle del juego
+    this.scene.sleep();
+    this.game.events.on(Phaser.Core.Events.STEP, () => { if (L.isLoading()) L.update(); });
+    // primero las hojas (el ancho de banda es lo que manda con red lenta), luego sonidos y fotos
+    precargarGrupos(['inicio', 'mundo', 'noche', 'caras']).then(() => {
+      navigator.serviceWorker?.controller?.postMessage('recoger'); // (que el service worker se las quede)
+      L.setPath(`${import.meta.env.BASE_URL}assets/`);
+      preloadAvAudio(this);
+      loadPhotos(this);
+      if (!L.isLoading()) L.start();
+    });
+  }
+}
