@@ -68,9 +68,8 @@ const comun = require('./recorrido_comun.cjs');
   await viaja('liga_recepcion');
   await J.habla('recepcionista', { overlay: async (s) => {
     if (s !== 'AvShop') return 'salir';
-    for (let i = 0; i < 12; i++) { const it = await T.ev(() => { const s = window.__game.scene.getScene('AvShop'); return s.list[s.sel]; }); if (it === 'llimona') break; await T.k('ArrowDown', 1, 150); }
-    await T.k('ArrowRight', 9, 40); await T.k('Enter', 1, 600);
-    for (let i = 0; i < 6 && (await T.scenes()).includes('Dialog'); i++) await T.k('Enter', 1, 300);
+    // (la tienda nueva: «¿Cuántas?» y «¿Seguro?», con J.compra)
+    await J.compra('llimona', 10);
     await T.k('Escape', 1, 500);
   } });
   ok('la recepcionista vende Llimones', (await T.ev(() => window.__av.bolsa.llimona || 0)) >= 5, JSON.stringify(await objetos()));

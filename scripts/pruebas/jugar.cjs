@@ -116,6 +116,34 @@ function jugador(T) {
     await J.resuelve(opts);
     return J.lineas.slice(antes);
   };
+  // comprar en la tienda abierta (AvShop) como un jugador: ir al objeto, A, «¿Cuántas?» (▲ de 10 en 10, ▶ de 1 en 1), A, «¿Seguro?»
+  // (viene marcado No: se va a Sí salvo opts.no), A y cerrar el mensaje. Devuelve cuántas se han comprado.
+  J.compra = async (k, n = 1, opts = {}) => {
+    const tienda = () => T.ev(() => { const s = window.__game.scene.getScene('AvShop'); return s.sys.isActive() ? { it: s.list[s.sel], busy: s.busy } : null; });
+    for (let i = 0; i < 40 && !(await tienda()); i++) await p.waitForTimeout(100);
+    const b0 = await T.ev((k) => window.__av.bolsa[k] || 0, k);
+    for (let i = 0; i < 20; i++) { const t = await tienda(); if (!t || t.it === k) break; await T.k('ArrowDown', 1, 150); }
+    if ((await tienda())?.it !== k) { J.problemas.push(`la tienda no vende ${k}`); return 0; }
+    await p.waitForTimeout(450); // al abrir la tienda la A de antes no compra (0,4 s)
+    await T.k('Enter', 1, 500); // «¿Cuántas?»
+    if (n > 10) await T.k('ArrowUp', Math.floor((n - 1) / 10), 90); // ▲ de 10 en 10
+    if ((n - 1) % 10) await T.k('ArrowRight', (n - 1) % 10, 90);
+    await p.waitForTimeout(200);
+    await T.k('Enter', 1, 400);
+    for (let i = 0; i < 30 && !(await escenas()).includes('Dialog'); i++) await p.waitForTimeout(100);
+    const d = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return { ci: d.ci, ch: d.choices ? [...d.choices] : null, txt: d.pages[d.i]?.[1] }; });
+    J.log.push(`tienda: ${(d.txt || '').replace(/\n/g, ' ')}`);
+    if (d.ch) {
+      const quiero = opts.no ? d.ch.length - 1 : 0;
+      const mov = (quiero - d.ci + d.ch.length) % d.ch.length;
+      if (mov) await T.k('ArrowDown', mov, 150);
+      await p.waitForTimeout(450); // las preguntas ignoran la A los primeros 0,4 s
+      await T.k('Enter', 1, 500);
+    }
+    for (let i = 0; i < 10 && (await escenas()).includes('Dialog'); i++) await T.k('Enter', 1, 400);
+    for (let i = 0; i < 20 && (await tienda())?.busy; i++) await p.waitForTimeout(100);
+    return (await T.ev((k) => window.__av.bolsa[k] || 0, k)) - b0;
+  };
   // pasar diálogos (A), elegir opciones (opts.elige(texto, opciones) → índice; por defecto la primera) y pelear
   J.resuelve = async (opts = {}) => {
     for (let n = 0; n < 400; n++) {
