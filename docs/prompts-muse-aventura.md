@@ -83,3 +83,6 @@ TRAMO 4. Entra en https://aaparisi07.github.io/plata-o-lloro/historia/?tramo=4 (
 ```
 TRAMO 5. Entra en https://aaparisi07.github.io/plata-o-lloro/historia/?tramo=5 (te carga una partida de campeón) y juega el post-juego: las revanchas de los 8 líderes, la Sala de la fama, buscar y capturar a los legendarios, y el combate secreto que se desbloquea al final. Fíjate especialmente en si sabes qué hacer en el post-juego y en si los legendarios se encuentran.
 ```
+
+## Actualización 25/12
+Los tramos 4 y 5 van con 2 horas, en vertical todo el rato y usando la flecha de objetivo. Los prompts completos están en el chat con Claude del 25/12 (y son el prompt común de arriba con esos cambios). También hay un prompt de repaso de los tramos 1 y 2 tras los arreglos, y uno de pasada vertical de la noche.
