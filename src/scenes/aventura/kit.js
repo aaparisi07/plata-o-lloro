@@ -47,7 +47,8 @@ export function preloadKit(scene) {
 
 export function makeKitAnims(scene) {
   const A = scene.anims;
-  const mk = (key, tex, frames, fps, repeat = 0) => { if (!A.exists(key)) A.create({ key, frames: A.generateFrameNumbers(tex, { frames }), frameRate: fps, repeat }); };
+  // (solo si ya ha llegado su hoja: si no, se crea al llegar, desde cargarGrupos)
+  const mk = (key, tex, frames, fps, repeat = 0) => { if (!A.exists(key) && scene.textures.exists(tex)) A.create({ key, frames: A.generateFrameNumbers(tex, { frames }), frameRate: fps, repeat }); };
   for (const t of [...TIPOS.filter((t) => t !== 'normal'), 'golpe']) mk(`fx_${t}`, `fx_${t}`, [0, 1, 2, 3], 10);
   mk('taronja_vuelo', 'an_taronja_vuelo', [0, 1, 2, 3], 14, -1);
   mk('taronja_abre', 'an_taronja_abre', [0, 1, 2, 3], 10);

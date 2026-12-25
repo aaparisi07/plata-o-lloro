@@ -45,6 +45,8 @@ import AlpacasScene from './scenes/historia/AlpacasScene.js';
 import MuseoScene from './scenes/historia/MuseoScene.js';
 import PasapalabraScene from './scenes/PasapalabraScene.js';
 import AvTitleScene from './scenes/aventura/AvTitleScene.js';
+import { AvFondoScene } from './scenes/aventura/avui.js';
+import { instalarAtlas } from './systems/atlas.js';
 import AvIntroScene from './scenes/aventura/AvIntroScene.js';
 import AvWorldScene from './scenes/aventura/AvWorldScene.js';
 import AvBattleScene from './scenes/aventura/AvBattleScene.js';
@@ -87,6 +89,12 @@ async function start() {
   setupInput(parent);
   setupChat();
 
+  instalarAtlas(); // los PNG pequeños salen de unas pocas hojas (docs/aventura-carga.md)
+  // la segunda vez, las hojas y el juego salen de la caché del service worker (solo en la web construida)
+  if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(location.search).has('sinSW')) {
+    // (pronto: así ya pasan por él las hojas que se piden al arrancar)
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  }
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -97,7 +105,7 @@ async function start() {
     backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, HPausaMiniScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene, AvTiposScene, AvGrupoScene, AvOpcionesScene, AvPenaltisScene, AvMochilaScene, DialogScene, EndScene],
+    scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, HPausaMiniScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene, AvTiposScene, AvGrupoScene, AvOpcionesScene, AvPenaltisScene, AvMochilaScene, AvFondoScene, DialogScene, EndScene],
   });
   document.getElementById('precarga')?.remove(); // el texto de antes de que llegue el juego
   initAvAudio(game);

@@ -74,14 +74,7 @@ export function frameZone(scene, map, W, H) {
 
 // Texturas que usa el mapa: tilesets y las imágenes de edificios y objetos (public/assets/edificios, objetos)
 export const TILESETS = ['calle', 'chalet', 'piscina'];
-export const MAP_IMAGES = [
-  'edificios/teu_lloc', 'edificios/bar_santi', 'edificios/chino_carpa', 'edificios/mini_rioja', 'edificios/tkedas',
-  'edificios/casal_falla', 'edificios/escudo_falla', 'edificios/estanco', 'edificios/friends', 'edificios/club_birra',
-  'edificios/chalet_casa',
-  'objetos/arbol', 'objetos/banco', 'objetos/barbacoa', 'objetos/coche_blanco', 'objetos/coche_gris', 'objetos/coche_rojo',
-  'objetos/contenedor_azul', 'objetos/contenedor_verde', 'objetos/farola', 'objetos/futbolin', 'objetos/i20',
-  'objetos/mesa_sombrilla', 'objetos/moto', 'objetos/palmera', 'objetos/papelera', 'objetos/seto', 'objetos/tumbonas',
-];
+export { MAP_IMAGES } from './atlasGrupos.js'; // (la lista vive allí: esas piezas van en la hoja de la noche)
 
 export function createZone(scene, zone, offsetY = 0) {
   const map = scene.make.tilemap({ key: `mapa_${zone}` });
