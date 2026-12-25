@@ -10,7 +10,6 @@ import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
 import { walkableIn, zoneWidth, streetRow } from '../systems/map.js';
 import { itemDef, spend, rasca, bestMove, quinielaResult } from '../systems/shop.js';
-import { notify } from '../systems/chat.js';
 import { openPack, cromoName, hasSprite, drawCromoIcon } from '../systems/album.js';
 import { standFrame } from './BootScene.js';
 
@@ -212,7 +211,7 @@ export const ShopWorld = {
     const win = r === state.quiniela;
     if (win) state.plata += data.balance.estanco.quinielaPremio;
     const text = fmt(win ? M.quinielaGana : M.quinielaPierde, { x: r });
-    notify('alex', text);
+    state.quinielaTxt = text; // y se dice en el chat del final (endNight)
     return [['', text]];
   },
 };

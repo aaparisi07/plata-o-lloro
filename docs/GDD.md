@@ -30,7 +30,7 @@ Zonas para más adelante: el Cedro (Club de la Birra y Friend's), la playa de Po
 Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas.
 
 ## Bucle principal: "¿Quién baja?"
-- Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno (5 min), en los combates (20 min si ganas, 12 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
+- Reloj en pantalla: empieza el viernes a las 21:00. **Andar no gasta tiempo**: la hora avanza al hablar por primera vez con cada uno **del grupo** (7 min; con el resto del barrio, gratis), en los combates (20 min si ganas, 12 si pierdes), en los minijuegos, con el bonobús y con "Esperar 15 min". Números en `balance.json`; con `npm run sim` se ve si da tiempo a bajar a los 9 antes de las 02:00.
 - Los que te siguen se atraviesan: ni bloquean ni se quedan con la A. La A es siempre para la persona que tengas delante, antes que para mesas o coches.
 - Todos los minijuegos tienen pausa (B, Esc o el botón de pausa) con Seguir / Salir. En la noche, salir es perder el reto.
 - HUD con el reloj y el contador "BAJADOS X/9" (el mismo en el móvil y en el final: tú no cuentas).

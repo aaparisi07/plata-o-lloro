@@ -279,7 +279,7 @@ function reloj(N) {
   let ok = true;
   const hhmm = (t) => `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.round(t) % 60).padStart(2, '0')}`;
   console.log(`\nEl reloj (charla ${B.hablarMinutos} min, combate ganado ${B.winMinutes}, perdido ${B.loseMinutes}): bajar a los 9 antes de las 02:00`);
-  const normalExtra = 3 * B.hablarMinutos + B.minis.futbolinMinutes;
+  const normalExtra = B.minis.futbolinMinutes; // hablar con el barrio no gasta: solo un futbolín
   [['al azar', randomAction, 0], ['jugador normal', aprende, normalExtra], ['jugador bueno', smart(0.9), 0]].forEach(([name, pol, extra]) => {
     let all = 0, n = 0, rec = 0, tAll = 0, lobos = 0; const fw = [0, 0];
     for (const me of ORDER) for (let k = 0; k < N / 3; k++) {

@@ -16,7 +16,7 @@ import { nuevoRajarse, nuevoTramo, pasoRajarse } from '../systems/rajarse.js';
 import { standFrame, cartFrame, cartInSheet } from './BootScene.js';
 import { worldMusic } from '../systems/audio.js';
 import { openDialog } from './DialogScene.js';
-import { toasts, clearToasts } from '../systems/chat.js';
+import { toasts, clearToasts, notify } from '../systems/chat.js';
 import { Bubbles } from '../systems/bubbles.js';
 import { FallaWorld } from './fallaWorld.js';
 import { ShopWorld } from './shopWorld.js';
@@ -646,6 +646,7 @@ export default class WorldScene extends Phaser.Scene {
     state.endChatFrom = state.chat.length;
     clearToasts();
     if (ending !== 'solo') emit(`final_${ending}`, { ids: { winner }, bar: state.final?.name });
+    if (state.quinielaTxt) notify(state.me === 'alex' ? 'juan' : 'alex', state.quinielaTxt); // en el chat del final
     if (ending === 'plata') sfx.fanfare();
     this.scene.start('End');
   }
@@ -1151,9 +1152,10 @@ export default class WorldScene extends Phaser.Scene {
     else this.nothing();
   }
 
-  // la primera charla de la noche con cada uno gasta unos minutos (si es a las 22:00 cuando llega alguien, aparece)
+  // la primera charla de la noche con cada uno del grupo gasta unos minutos; el resto del barrio (Fu, Sandra, la
+  // camarera, el lobo...) no gasta (si es a las 22:00 cuando llega alguien, aparece)
   hablado(npc) {
-    if (state.mode !== 'noche' || state.final || (state.hablados ||= []).includes(npc.id)) return;
+    if (state.mode !== 'noche' || state.final || !data.characters.order.includes(npc.id) || (state.hablados ||= []).includes(npc.id)) return;
     state.hablados.push(npc.id);
     addMinutes(data.balance.hablarMinutos);
     this.refreshHud();
