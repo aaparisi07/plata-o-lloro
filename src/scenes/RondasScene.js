@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta } from '../systems/vida.js';
 import { emit } from '../systems/events.js';
 import { W, H, addText, drawBox, COLORS, OFF_BG, blink, ultimasEnteras, fitText } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
@@ -382,6 +383,8 @@ export default class RondasScene extends Phaser.Scene {
         this.outSaid.add(s);
         this.caidas.push({ name: g.names[s], n: g.dealNo });
         this.anuncia(s);
+        const cm = comenta('rondas:fuera', [g.chars[s]], { siempre: true });
+        if (cm) this.bubbles.say(s, cm.texto, { wait: 2600, name: g.names[s] });
         const alive = g.chars.map((_, k) => k).filter((k) => isAlive(g, k) && k !== 0);
         const mocker = alive.length ? g.chars[alive[Math.floor(Math.random() * alive.length)]] : null;
         emit('rondas_out', { ids: { out: g.chars[s], ...(mocker ? { mocker } : {}) } });

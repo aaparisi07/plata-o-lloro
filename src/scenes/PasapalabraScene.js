@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta, V } from '../systems/vida.js';
 import { W, H, addText, addBox, COLORS, FONT } from '../systems/dialog.js';
 import { fitTo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { Pausa } from '../systems/pausa.js';
@@ -222,6 +223,9 @@ export default class PasapalabraScene extends Phaser.Scene {
 
   say(text, color) {
     this.msg.setText(text).setColor(color).setAlpha(1);
+    // si ocupa varias líneas, crece hacia arriba, con fondo para que se lea sobre la pregunta
+    const varias = this.msg.height > 16;
+    this.msg.setBackgroundColor(varias ? '#14101e' : null).setY(varias ? this.boxY - this.msg.height - 3 : this.msgY);
     this.tweens.killTweensOf(this.msg);
     this.tweens.add({ targets: this.msg, alpha: 0, delay: 1100, duration: 300 });
   }
@@ -239,14 +243,15 @@ export default class PasapalabraScene extends Phaser.Scene {
       this.advance();
     } else {
       q.estado = 'fallo';
-      this.say(fmt(this.T.fallo, { respuesta: q.respuestas[0] }), '#ff6b6b');
+      const cm = comenta(V().internas.some((x) => q.pista.toLowerCase().includes(x)) ? 'pasapalabra:interna' : 'pasapalabra:fallo', null, { una: true });
+      this.say([fmt(this.T.fallo, { respuesta: q.respuestas[0] }), ...(cm ? [`${cm.nombre}: ${cm.texto}`] : [])].join('\n'), '#ff6b6b');
       this.msg.setAlpha(1);
       this.tweens.killTweensOf(this.msg);
       beep(220, 0.15, 'triangle', 0.06); this.time.delayedCall(140, () => beep(165, 0.2, 'triangle', 0.06));
       this.cameras.main.shake(120, 0.004);
       // el reloj se para mientras sale la respuesta buena
       this.phase = 'reveal';
-      this.hold = REVEAL;
+      this.hold = REVEAL * (cm ? 1.7 : 1);
     }
   }
 

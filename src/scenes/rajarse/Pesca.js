@@ -119,7 +119,7 @@ export class RetoGregor extends Reto {
     });
     this.dib.forEach((im, p) => im.setPosition(p.x, p.y + Math.sin(time / 260 + p.k) * 2));
     this.ponTiempo(1 - S.t / J.segundos);
-    if (S.fin) { this.acaba(ganaPesca(S), [fmt(J.marcador, { a: S.yo, b: S.el }), ...(S.yo === S.el ? [`«${J.empate}»`] : [])]); return; }
+    if (S.fin) { this.tanteo = { a: S.yo, b: S.el }; this.acaba(ganaPesca(S), [fmt(J.marcador, { a: S.yo, b: S.el }), ...(S.yo === S.el ? [`«${J.empate}»`] : [])]); return; }
     const h = input.held, v = J.anzuelo.v * dt;
     this.anz.x = Phaser.Math.Clamp(this.anz.x + ((h.right ? 1 : 0) - (h.left ? 1 : 0)) * v, 10, W - 10);
     this.anz.y = Phaser.Math.Clamp(this.anz.y + ((h.down ? 1 : 0) - (h.up ? 1 : 0)) * v, M.y0 - 10, M.y1 + 6);

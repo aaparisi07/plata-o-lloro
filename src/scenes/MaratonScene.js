@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta } from '../systems/vida.js';
 import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
 import { Pausa } from '../systems/pausa.js';
 import { marca } from './MinisScene.js';
@@ -32,6 +33,7 @@ export default class MaratonScene extends Phaser.Scene {
   constructor() { super('Maraton'); }
 
   init({ me, onEnd, onExit }) {
+    this.dichos = new Set();
     this.onExit = onExit;
     this.me = me;
     this.mate = me === 'ra' ? 'alex' : 'ra';
@@ -166,6 +168,13 @@ export default class MaratonScene extends Phaser.Scene {
         this.msg.setText(this.T.agua);
         if (input.a) { this.agua[i] = true; this.drink(); this.energy = Math.min(100, this.energy + 35); sfx.confirm(); this.feedback(this.T.aguaOk, '#5ad45a'); this.msg.setText(''); }
       } else if (d >= this.aguaKm && d < this.aguaKm * 1.3) this.msg.setText('');
+    });
+    // lo que se dice por el camino (vida.json), en su kilómetro y si no hay otro aviso puesto
+    [['maraton:15', PAJARA - 0.5], ['maraton:turia', PAJARA + 2.6], ['maraton:meta', KM - 0.7]].forEach(([k, at]) => {
+      if (this.km < at || this.dichos.has(k)) return;
+      this.dichos.add(k);
+      const c = comenta(k, k === 'maraton:meta' ? null : [this.me, this.mate], { siempre: true });
+      if (c && !(this.pull && !this.pulled && !this.dropped)) this.msg.setText(`${c.nombre}: ${c.texto}`);
     });
     // la pájara del km 15: tirar de él con A mantenido PULL_SECONDS
     const M = data.minijuegos.maraton;

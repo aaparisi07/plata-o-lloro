@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta } from '../systems/vida.js';
 import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink, ultimasEnteras } from '../systems/dialog.js';
 import { drawCard, addSuit, cardBack } from '../systems/cards.js';
 import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
@@ -165,6 +166,13 @@ export default class TrucScene extends Phaser.Scene {
     return s === 0 ? 136 : p.x === 160 ? 128 : 124;
   }
 
+  // lo que dice alguien de la mesa en un momento suyo (vida.json)
+  comenta(cuando, vale = () => true, op) {
+    if (this.bubbles.busy) return; // ya está hablando alguien
+    const f = comenta(cuando, this.g.chars, op), s = f ? this.g.chars.findIndex((id, i) => id === f.id && vale(i)) : -1;
+    if (s >= 0) this.pique(s, f.texto);
+  }
+
   pique(seat, text) {
     this.bubbles.say(seat, text, { maxW: this.maxW(seat) });
   }
@@ -177,6 +185,7 @@ export default class TrucScene extends Phaser.Scene {
       if (ev.type === 'canto') { this.canto(ev); return; }
       if (ev.type === 'baza' && ev.winner !== null) {
         const wt = teamOf(ev.winner);
+        if (ch(ev.winner) === 'cis') this.comenta('truc:cis_baza', (s) => s === ev.winner);
         // Cis le gana una baza a Villa
         if (ch(ev.winner) === 'cis' && ev.plays.some((pl) => ch(pl.seat) === 'villa' && teamOf(pl.seat) !== wt)) this.pique(ev.winner, pick(B.cisGanaVilla));
         // Villa o Javi pierden una baza: su compañero se enfada (una vez por mano cada uno)
@@ -191,6 +200,7 @@ export default class TrucScene extends Phaser.Scene {
         }
       }
       if (ev.type === 'envit') {
+        this.comenta('truc:alex_envit', (s) => teamOf(s) !== ev.team);
         // Alex o Alvarito pierden un envit: un rival se ríe y el que pierde promete la falta
         const losers = [];
         for (let s = 0; s < g.n; s++) if (teamOf(s) !== ev.team && ['alex', 'alvarito'].includes(ch(s))) losers.push(s);
@@ -564,6 +574,10 @@ export default class TrucScene extends Phaser.Scene {
     const g = this.g;
     [this.camasMias, this.camasVistas] = [g.camas[0], g.camas[0] + g.camas[1]];
     nextHand(g);
+    if (this.phase === 'cama') { // empieza otra cama: alguien lo comenta
+      const de = this.camaDe, cis = g.chars.findIndex((id, s) => id === 'cis' && teamOf(s) === de);
+      this.comenta(cis >= 0 && Math.random() < 0.5 ? 'truc:cis_cama' : 'truc:segunda');
+    }
     this.cheatMsg = null;
     this.endSel = 0;
     this.handLogStart = g.log.length;

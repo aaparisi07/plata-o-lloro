@@ -1,6 +1,7 @@
 // Las misiones de la falla en el mapa (docs/misiones-falla.md): lo que pasa al hablar con Erika, Sandra,
 // Irene, Sonia, Claudia, Fran y Sara, Fu y el grupo; la nevera del Club de la Birra; las cañas; y el bus fallero.
 // Son métodos de WorldScene (se mezclan con Object.assign al final de WorldScene.js).
+import { frase, paginas } from '../systems/vida.js';
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
 import { sfx } from '../systems/sfx.js';
@@ -224,7 +225,7 @@ export const FallaWorld = {
       this.dialog([...F.erikaIntro, ...J.erikaMovil], () => this.refreshHud());
       return;
     }
-    if (!hasAll(p)) { this.dialog(F.erikaBLV); return; }
+    if (!hasAll(p)) { this.dialog([...F.erikaBLV, ...paginas(frase('paella:erika'))]); return; }
     this.dialog(F.erikaCocinar, () => this.cook());
   },
 
@@ -300,7 +301,7 @@ export const FallaWorld = {
     const { list, umbral } = soniaOptions(S);
     const pick = (n, left, pts) => {
       if (n === 3 || !left.length) {
-        if (pts >= umbral) this.gotItem('bajoqueta', S.rabia);
+        if (pts >= umbral) this.gotItem('bajoqueta', [...S.rabia, ...paginas(frase('paella:sonia'))]);
         else this.dialog(S.charla);
         return;
       }
@@ -326,7 +327,7 @@ export const FallaWorld = {
   franSara(npc) {
     const F = data.falla.paella.franSara;
     const p = P();
-    if (p.got.conejo || p.stage === 'none') { this.dialog(npc.lines); return; }
+    if (p.got.conejo || p.stage === 'none') { this.dialog([...npc.lines, ...(p.got.conejo && p.stage !== 'done' ? paginas(frase('paella:fran')) : [])]); return; }
     if (p.canas) {
       p.canas = null;
       this.foamHud(false);
@@ -528,7 +529,7 @@ export const FallaWorld = {
     const bu = BU();
     const J = data.falla.juego.bus;
     if (bu.stage !== 'mezcla') { this.dialog(J.garrafasYa); return; }
-    this.dialog(J.garrafas, () => {
+    this.dialog([...J.garrafas, ...paginas(frase('bus:garrafas'))], () => {
       this.busy = true;
       this.stopAnims();
       this.scene.launch('Mezcla', {
@@ -544,6 +545,7 @@ export const FallaWorld = {
           const pages = [];
           if (state.rec.includes('juan') || state.me === 'juan') pages.push(['JUAN', data.falla.bus.mezcla.juan]);
           pages.push(...(state.mode === 'bus' ? data.modos.minis.busYa : J.gregorYa).map(([n, t]) => [state.me === 'gregor' ? upMe() : n, t]));
+          if (out.vasos) pages.push(...paginas(frase('bus:llenas')));
           this.dialog(pages, () => this.checkEvents());
         },
       });

@@ -7,7 +7,7 @@ import { fmt } from '../../systems/battle.js';
 import { Pausa } from '../../systems/pausa.js';
 import { W, H, addText, drawBox, fitText, COLORS } from '../../systems/dialog.js';
 import { loadMini, hiRes, mk, fitPic } from '../../systems/minigfx.js';
-import { uno } from '../../systems/rajarse.js';
+import { unaDe } from '../../systems/vida.js';
 
 export const P = (p) => `rajarse/${p}`;
 export const D = () => data.rajarse;
@@ -177,7 +177,7 @@ export class Reto extends Phaser.Scene {
     const boton = new Marco(this, 'kit/boton_naranja', 60, by, W - 120, bh);
     const et = tinta(this, W / 2, by + bh / 2, this.T.empezar).setOrigin(0.5);
     c.add([g, tit, fig, nombre, reglas, ayuda, ...boton.imgs, et]);
-    const gl = this.globo(uno(this.fr.aviso), { x: W - 92, y: Math.min(y - 24, 24 + (y - 24) * 0.55), w: 190, min: 22 });
+    const gl = this.globo(unaDe(`rajarse:${this.id}:aviso`, this.fr.aviso), { x: W - 92, y: Math.min(y - 24, 24 + (y - 24) * 0.55), w: 190, min: 22 });
     this.elGlobo = null;
     c.add(gl);
     input.quieta();
@@ -193,7 +193,7 @@ export class Reto extends Phaser.Scene {
     this.figuras.forEach((f) => f.setVisible(false));
     if (!this.noche) save.record(`rajarse_${this.id}`, win, 'count');
     const c = this.add.container(0, 0).setDepth(2000);
-    const txt = [`«${uno(this.fr[win ? 'gana' : 'pierde'])}»`, ...lineas, ...(this.noche && !win ? [fmt(this.T.seBaja, { name: charName(this.id) })] : [])];
+    const txt = [`«${unaDe(`rajarse:${this.id}:${win ? 'gana' : 'pierde'}`, this.fr[win ? 'gana' : 'pierde'], { vars: this.tanteo })}»`, ...lineas, ...(this.noche && !win ? [fmt(this.T.seBaja, { name: charName(this.id) })] : [])];
     const g = this.add.graphics().fillStyle(0x14101e, 0.72).fillRect(0, 0, W, H);
     const ts = txt.map((l, i) => addText(this, W / 2, 0, l, i ? COLORS.soft : COLORS.ink).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(W - 44, true));
     const alto = 40 + ts.reduce((a, t) => a + t.height + 8, 0) + 18, fh = Math.min(120, H - alto - 40), y0 = Math.round((H - alto - fh) / 2);

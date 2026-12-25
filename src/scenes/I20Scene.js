@@ -3,6 +3,7 @@ import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta, unaDe } from '../systems/vida.js';
 import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
 import { SECONDS, layout, mueve, dentro, angErr } from '../systems/i20.js';
 import { save } from '../systems/save.js';
@@ -147,7 +148,7 @@ export default class I20Scene extends Phaser.Scene {
     this.cool = 0.7;
     sfx.bump();
     this.cameras.main.shake(140, 0.008);
-    const t = addText(this, this.car.x, this.car.y - 24, `GREGOR: ${I.roce[(this.roces - 1) % I.roce.length]}`, '#ff6b6b').setOrigin(0.5).setDepth(70);
+    const t = addText(this, this.car.x, this.car.y - 24, `GREGOR: ${unaDe('i20:roce', I.roce)}`, '#ff6b6b').setOrigin(0.5).setDepth(70);
     if (t.x - t.width / 2 < 2) t.x = t.width / 2 + 2;
     if (t.x + t.width / 2 > W - 2) t.x = W - 2 - t.width / 2;
     this.tweens.add({ targets: t, y: t.y - 10, alpha: 0, delay: 700, duration: 600, onComplete: () => t.destroy() });
@@ -185,7 +186,8 @@ export default class I20Scene extends Phaser.Scene {
     } else sfx.bump();
     this.scores.push(pts);
     input.final();
-    this.showCard([ok ? `GREGOR: ${I.perfecto}` : why, fmt(T.puntosNivel, { n: this.level + 1, p: pts })], () => {
+    const cm = ok ? null : comenta('i20:cero', null, { siempre: true });
+    this.showCard([ok ? `GREGOR: ${I.perfecto}` : why, ...(cm ? [`${cm.nombre.toUpperCase()}: ${cm.texto}`] : []), fmt(T.puntosNivel, { n: this.level + 1, p: pts })], () => {
       this.level++;
       if (this.level < 3) { this.startLevel(); return; }
       const total = this.scores.reduce((a, b) => a + b, 0);

@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx, beep, motor } from '../systems/sfx.js';
 import { albumComplete } from '../systems/album.js';
 import { fmt } from '../systems/battle.js';
+import { comenta } from '../systems/vida.js';
 import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { fondo, hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 import { tinyText } from '../systems/tinyfont.js';
@@ -28,6 +29,7 @@ export default class CarreraScene extends Phaser.Scene {
   constructor() { super('Carrera'); }
 
   init({ me, nivel = 'normal', onEnd, onExit }) {
+    this.dichos = new Set(); this.mira = 0;
     this.nivel = nivel;
     this.onExit = onExit;
     this.me = me;
@@ -277,7 +279,8 @@ export default class CarreraScene extends Phaser.Scene {
     this.sale = C.clasificar(this.R, this.R.player.fin);
     const lista = this.sale.map((x, i) => `${i + 1}  ${this.nombre(x.id).padEnd(9)}${x.t === Infinity ? T.sinTiempo : marca(x.t, true)}`.replace(/ /g, '\u00a0')).join('\n');
     this.arranca('carrera', this.sale.map((x) => x.id));
-    this.tarjeta(T.parrilla, fmt(T.parrillaTxt, { lista }), T.seguir, () => { sfx.confirm(); this.sem[0].setVisible(true); });
+    const sin = this.sale.some((x) => x.id === this.me && x.t === Infinity) && comenta('premi:sinTiempo', [this.me], { siempre: true });
+    this.tarjeta(T.parrilla, fmt(T.parrillaTxt, { lista }) + (sin ? `\n\n${sin.nombre}: ${sin.texto}` : ''), T.seguir, () => { sfx.confirm(); this.sem[0].setVisible(true); });
   }
 
   // Marz no sale en ningún sitio hasta la última vuelta
@@ -322,6 +325,7 @@ export default class CarreraScene extends Phaser.Scene {
     const ev = R.ev;
     R.ev = [];
     ev.forEach((e) => this.evento(e));
+    this.comentan(time);
     if (this.modo === 'podio' || this.modo === 'tarjeta') return;
     if (this.modo === 'ppt') return;
     this.pinta(delta / 1000);
@@ -404,6 +408,7 @@ export default class CarreraScene extends Phaser.Scene {
   abrePpt(con) {
     const T = this.T.ppt, h = 196, y = Math.round((H - h) / 2), D = HUD + 20;
     this.modo = 'ppt';
+    this.globo = null; this.gloG.clear(); this.gloT.setVisible(false); // ningún globo a medias detrás
     motor.set(0, 0);
     sfx.page();
     const f = (o, d = 1) => { this.fijo(o, D + d); return o; };
@@ -581,6 +586,24 @@ export default class CarreraScene extends Phaser.Scene {
     }
   }
 
+  // lo que sueltan los pilotos cuando les pasa algo (vida.json): cada cosa, una vez por carrera
+  comentan(time) {
+    const R = this.R;
+    if (R.fase !== 'carrera' || this.modo !== 'corre' || time < (this.mira || 0)) return;
+    this.mira = time + 400;
+    const orden = C.ranking(R), dichos = this.dichos;
+    R.vivos.forEach((c) => {
+      const pos = orden.indexOf(c), era = c.posEra ?? pos;
+      c.posEra = pos;
+      const k = c.sup === C.BOXES ? 'boxes' : c.sup === C.HIERBA ? 'hierba' : pos < era && c.dist > 300 ? 'adelanta' : null;
+      if (!k || this.globo || dichos.has(k + c.id) || this.oculto(c.id)) return;
+      const f = comenta(`premi:${k}`, [c.id], { siempre: true });
+      if (!f) return;
+      dichos.add(k + c.id);
+      this.habla(c.id, f.texto, 3200);
+    });
+  }
+
   // ---------- el podio ----------
 
   podio() {
@@ -613,6 +636,9 @@ export default class CarreraScene extends Phaser.Scene {
     this.cajaT = addText(this, 14, caja + 12, '').setWordWrapWidth(W - 28, true).setDepth(94);
     const L = ['primero', 'segundo', 'tercero'];
     this.guion = [2, 1, 0].map((i) => ({ id: this.orden[i].id, txt: F[this.orden[i].id][L[i]] }));
+    const ult = this.orden[this.orden.length - 1], lento = pos > 3 ? comenta('premi:lento', [this.me], { siempre: true, vars: { t: marca(p.fin, true) } }) : null;
+    const cola = comenta('premi:ultimo', [ult.id], { siempre: true }) || lento;
+    if (cola) this.guion.push({ id: cola.id, txt: cola.texto });
     if (Math.random() < D.sesion.javiProb) this.guion.push({ id: 'javi', txt: F.javi.podio });
     this.resto = this.orden.slice(3).map((c, i) => `${i + 4} ${charName(c.id)}`).join('   ');
     // el récord se guarda al llegar al podio, aunque luego no se pase de ahí

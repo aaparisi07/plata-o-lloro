@@ -4,6 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { playSfx, jingle } from '../systems/audio.js';
 import { fmt } from '../systems/battle.js';
+import { comenta } from '../systems/vida.js';
 import { W, H, addText, drawBox, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { Bubbles } from '../systems/bubbles.js';
@@ -24,6 +25,7 @@ export default class FutbolinScene extends Phaser.Scene {
   constructor() { super('Futbolin'); }
 
   init({ teams, role, onEnd, onExit, noche }) {
+    this.dichoMira = false;
     this.noche = !!noche; // dentro de LA NOCHE, dejarlo es perder
     this.onExit = onExit;
     this.fb = data.futbolin;
@@ -239,6 +241,9 @@ export default class FutbolinScene extends Phaser.Scene {
         const L = this.fb.lines;
         const pick = (a) => a[Math.floor(Math.random() * a.length)];
         this.show([e.team === 0 ? (e.shooter === 'juan' ? pick(L.golJuan) : `${pick(L.gol)} ${charName(e.shooter)}.`) : pick(L.encajas)]);
+        const mira = !this.dichoMira && Math.random() < 0.35 ? 'mira' : null, cm = comenta(`futbolin:${mira || 'rodillo'}`, null);
+        if (mira) this.dichoMira = true;
+        if (e.team === 0 && (mira || e.rol === 'fwd') && cm) { this.show([this.lines.text, `${cm.nombre}: ${cm.texto}`]); this.hideAt += 1400; }
         const bt = goalBanter(g, e, data.banter?.futbolin);
         if (bt) this.bubbles.say(bt.who, bt.text, { name: charName(bt.who), wait: 2600 });
       }

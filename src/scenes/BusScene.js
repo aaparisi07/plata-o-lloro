@@ -3,6 +3,7 @@ import { data, charName } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
+import { comenta, frase, paginas } from '../systems/vida.js';
 import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
 import { standFrame } from './BootScene.js';
 import { openDialog } from './DialogScene.js';
@@ -268,6 +269,8 @@ export default class BusScene extends Phaser.Scene {
     this.promesa = this.aboard.includes('juan') && Math.random() < 0.75 ? { at: 3000 + Math.random() * (this.rideLen - 6000), state: 'wait' } : null;
     this.irenePending = this.leg === 1 && !this.ireneAsked;
     this.updateHud();
+    const cm = !this.leg && comenta('bus:sale', null, { siempre: true });
+    if (cm) this.say(cm.id, cm.texto);
   }
 
   updateHud() {
@@ -826,7 +829,7 @@ export default class BusScene extends Phaser.Scene {
     const back = pic(this, W / 2, H * 0.72, 'rondas/bus_detras', 1.6).setOrigin(0.5, 1);
     L.add([g, back]);
     this.tweens.add({ targets: back, scale: 0.16, y: hor + 8, duration: 4200, ease: 'Cubic.out' });
-    openDialog(this, this.J.andando, () => this.finish());
+    openDialog(this, [...paginas(frase('bus:perdido', { hay: this.aboard, vars: { t: this.aboard.length } })), ...this.J.andando], () => this.finish());
   }
 
   finishRoute() {
