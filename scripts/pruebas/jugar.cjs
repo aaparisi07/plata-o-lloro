@@ -218,13 +218,16 @@ function jugador(T) {
         }
         await T.k('Enter', 1, 250); continue;
       }
-      // en la lista de ataques: el de más potencia que aún tenga PP (la lista es de 2 × 2)
+      // en la lista de ataques (2 × 2), como un jugador que mira los tipos: el que más daño hace al de enfrente (con el
+      // cálculo del juego: potencia, eficacia, STAB, habilidades); si ninguno hace daño, el de más potencia con PP
       const mv = await T.ev(() => {
         const b = window.__game.scene.getScene('AvBattle');
         if (b.mode !== 'moves' || b.busy) return null;
         const A = window.__AV.ataques.ataques, ats = b.b.f.yo.m.ataques;
-        let best = -1;
-        ats.forEach((a, i) => { if (a.pp > 0 && (best < 0 || (A[a.id].potencia || 0) > (A[ats[best].id].potencia || 0))) best = i; });
+        const dano = (a) => { try { return (A[a.id].potencia || 0) > 0 ? window.__avDano(b.b.f.yo, b.b.f.el, a.id).dano : 0; } catch { return 0; } };
+        let best = -1, bd = 0;
+        ats.forEach((a, i) => { const d = a.pp > 0 ? dano(a) : 0; if (d > bd) { bd = d; best = i; } });
+        if (best < 0) ats.forEach((a, i) => { if (a.pp > 0 && (best < 0 || (A[a.id].potencia || 0) > (A[ats[best].id].potencia || 0))) best = i; });
         return { msel: b.msel, best };
       });
       if (mv && mv.best >= 0 && mv.best !== mv.msel) {

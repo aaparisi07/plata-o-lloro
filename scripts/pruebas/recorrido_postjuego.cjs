@@ -13,6 +13,7 @@ const { jugador } = require('./jugar.cjs');
 const comun = require('./recorrido_comun.cjs');
 (async () => {
   // DESDE=legendarios empieza en la partida guardada tras las revanchas y hace solo los legendarios
+  // (y SOLO=dama_elx, solo ese legendario)
   const soloLeg = process.env.DESDE === 'legendarios';
   const T = await comun.desde(soloLeg ? 'postjuego_revanchas' : 'campeon');
   const p = T.p, J = jugador(T);
@@ -82,10 +83,8 @@ const comun = require('./recorrido_comun.cjs');
     const l0 = await T.ev(() => window.__av.bolsa.llimona || 0);
     await J.habla(id, { overlay: async (s) => {
       if (s !== 'AvShop') return 'salir';
-      for (let i = 0; i < 12; i++) { const it = await T.ev(() => { const s = window.__game.scene.getScene('AvShop'); return s.list[s.sel]; }); if (it === 'llimona') break; await T.k('ArrowDown', 1, 150); }
-      await T.k('ArrowRight', Math.min(n, 99) - 1, 40);
-      await T.k('Enter', 1, 600);
-      for (let i = 0; i < 6 && (await escenas()).includes('Dialog'); i++) await T.k('Enter', 1, 300);
+      // (la tienda nueva: «¿Cuántas?» y «¿Seguro?», con J.compra)
+      await J.compra('llimona', Math.min(n, 99));
       await T.k('Escape', 1, 500);
     } });
     return (await T.ev(() => window.__av.bolsa.llimona || 0)) - l0;
@@ -110,15 +109,22 @@ const comun = require('./recorrido_comun.cjs');
       }
     }],
   ];
-  for (const [id, mapa, abre] of LEG) {
+  for (const [id, mapa, abre] of LEG.filter(([id]) => !process.env.SOLO || process.env.SOLO === id)) {
     let tumbado = 0;
     for (let v = 0; v < 8 && (await flag(`leg_${id}`)) !== 'capturado'; v++) {
       if ((await T.ev(() => window.__av.bolsa.llimona || 0)) < 30) await compra(99);
       await J.guarda();
+      // desde el QA del tramo 2 el juego se guarda solo al acabar cada combate: la partida de antes del combate ya no
+      // está en el móvil, así que la prueba se queda una copia (lo que haría quien exporta la partida antes)
+      const copia = await T.ev(() => localStorage.getItem('pol-historia-aventura'));
       await captura(abre);
       // si se debilita (por un golpe de más, o por el retroceso cuando se queda sin PP), se va hasta la próxima Liga:
-      // como haría un jugador, cargar la partida de antes del combate y volver a intentarlo
-      if (typeof (await flag(`leg_${id}`)) === 'number') { tumbado++; await J.recargaGuardada(); }
+      // volver a la partida de antes del combate y volver a intentarlo
+      if (typeof (await flag(`leg_${id}`)) === 'number') {
+        tumbado++;
+        await T.ev((c) => localStorage.setItem('pol-historia-aventura', c), copia);
+        await J.recargaGuardada();
+      }
     }
     if (tumbado) console.log(`      (${id}: debilitado ${tumbado} vez/veces; recargada la partida y vuelta a intentar)`);
     ok(`legendario ${id}: encontrado y capturado`, (await flag(`leg_${id}`)) === 'capturado' && (await T.ev((id) => window.__av.capturados.includes(id), id)), JSON.stringify([await flag(`leg_${id}`), J.lineas.slice(-2)]));
