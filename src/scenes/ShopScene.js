@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { data } from '../data/index.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
-import { state } from '../systems/state.js';
+import { state, clock } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
 import { buy } from '../systems/shop.js';
 import { guardarNoche } from '../systems/noche.js';
@@ -26,6 +26,8 @@ export default class ShopScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0);
     addBox(this, 4, 4, W - 8, bottom - 4);
     addText(this, 14, 12, T.titulo, COLORS.acc);
+    // la hora, la misma que fuera
+    this.hora = addText(this, W / 2, 12, '', COLORS.soft).setOrigin(0.5, 0);
     drawCoin(this.add.graphics(), W - 50, 12);
     this.plata = addText(this, W - 40, 12, '', COLORS.ink);
     this.rowH = 11;
@@ -46,6 +48,7 @@ export default class ShopScene extends Phaser.Scene {
 
   refresh() {
     this.plata.setText(String(state.plata));
+    this.hora.setText(clock());
     const first = Phaser.Math.Clamp(this.sel - Math.floor(this.visible / 2), 0, Math.max(0, this.items.length - this.visible));
     this.rows.forEach((r, i) => {
       const it = this.items[first + i];

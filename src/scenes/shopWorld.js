@@ -20,10 +20,11 @@ export const ShopWorld = {
   shop(npc) {
     const E = data.estanco;
     const hello = E.saludo[Math.floor(Math.random() * E.saludo.length)];
+    guardarNoche(); // la hora de aquí dentro es la de fuera: si se recarga en la tienda, no vuelve atrás
     this.dialog([[E.npc, hello]], () => {
       this.busy = true;
       this.stopAnims();
-      this.scene.launch('Shop', { onClose: () => { this.busy = false; this.refreshHud(); } });
+      this.scene.launch('Shop', { onClose: () => { this.busy = false; guardarNoche(); this.refreshHud(); this.timePassed(); } });
       this.scene.bringToTop('Shop');
     });
   },

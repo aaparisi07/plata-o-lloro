@@ -234,7 +234,8 @@ async function apuestaRondas(me) {
 // ---- machacar A durante 900 ms: la pantalla tiene que seguir ahí ----
 async function aguantaA(k, sigue, nombre) {
   const t0 = Date.now();
-  while (Date.now() - t0 < 800) { await page.keyboard.press('Enter'); await espera(60); }
+  // bastante más del segundo que la A no cuenta
+  while (Date.now() - t0 < 2600) { await page.keyboard.press('Enter'); await espera(60); }
   assert(await activa(k) && await esc(k, sigue), `${nombre}: machacando A se salta el final`);
 }
 
@@ -445,13 +446,13 @@ const pruebas = {
       assert.equal(await opciones(), null, `${id}: B no cancela la oferta`);
       await abre();
       const n = await esc('Dialog', 's => s.ci');
-      if (n) await tecla('ArrowDown'); // de "Ahora no" al primero
+      for (let i = 0; i < n; i++) await tecla('ArrowUp'); // de "Ahora no" al primero
       await A(1, 600);
       assert((await opciones())?.includes('JUAN') || (await opciones())?.includes('Juan'), `${id}: no pide pareja (${await opciones()})`);
       await A(1, 60); await espera(600);
       if (id === 'erika') { assert(!await activa('Truc')); }
       await abre();
-      if (n) await tecla('ArrowDown');
+      for (let i = 0; i < n; i++) await tecla('ArrowUp');
       await A(1, 900);
       await B(500);
       assert.equal(await opciones(), null, `${id}: B no cancela la pareja`);
@@ -1391,6 +1392,111 @@ const pruebas = {
     }
   },
   // el lobo del carro: en la acera de Los bares, a 4 casillas y mirándote
+  // QA_NOCHE_2, bloque 1 -----------------------------------------------------------
+  async 'n1 Erika y Borja: bajando hasta «Ahora no», las dos veces, no se juega ni cuesta nada'() {
+    for (const [zone, x, y, id] of [['bares', 26, 9, 'erika'], ['falla', 7, 9, 'borja']]) {
+      await noche('ra', { zone, x, y, dir: id === 'borja' ? 'right' : 'up', time: 21 * 60 + 30, hablados: [id] }, ['juan', 'cis', 'alex', 'villa']);
+      const opciones = () => esc('Dialog', 's => s.sys.isActive() ? s.choices : null');
+      const elige = async () => { for (let i = 0; i < 12 && !await esc('Dialog', 's => s.sys.isActive() && !!s.choices && s.last && s.tw.done'); i++) await A(1, 450); await espera(500); };
+      await A(1, 600); await elige();
+      for (let i = 0; i < 5; i++) await tecla('ArrowDown');
+      await A(1, 700);
+      assert.equal(await opciones(), null, `${id}: «Ahora no» no cancela`);
+      await A(1, 600); await elige();
+      for (let i = 0; i < 4; i++) await tecla('ArrowUp');
+      await A(1, 700); await elige();
+      assert.equal((await opciones()).at(-1), 'Ahora no');
+      for (let i = 0; i < 5; i++) await tecla('ArrowDown');
+      await A(1, 900);
+      const s = await estado();
+      assert(!await activa('Truc') && !await activa('Futbolin') && !await activa('Dialog'), `${id}: se juega igual`);
+      assert.deepEqual([s.minis, s.time], [{}, 21 * 60 + 30]);
+    }
+  },
+  async 'n1 Truc y futbolín de la noche: no juega nadie que no haya llegado'() {
+    await noche('ra', { zone: 'bares', x: 26, y: 9, time: 21 * 60 + 42 }, ['juan']);
+    const mira = (t, javi) => page.evaluate(([t, javi]) => { __state.time = t; __state.javi.appeared = javi; const v = new Set(); for (let i = 0; i < 300; i++) __game.scene.getScene('World').miniRivals('juan', false).forEach((x) => v.add(x)); return [...v].sort(); }, [t, javi]);
+    assert.deepEqual(await mira(21 * 60 + 42, false), ['alex', 'alvarito', 'joseja', 'villa']);
+    assert.deepEqual(await mira(22 * 60, false), ['alex', 'alvarito', 'cis', 'felix', 'gregor', 'joseja', 'villa']);
+    assert((await mira(23 * 60 + 30, true)).includes('javi'));
+  },
+  async 'n1 Dejar el truc o el futbolín a medias en la noche cuesta 12 minutos; jugarlo entero, lo suyo'() {
+    for (const [k, f, entero] of [['Truc', 's => s.playTruc({ venue: "x" }, "juan")', 30], ['Futbolin', 's => s.playFutbolin("juan", "fwd")', 15]]) {
+      for (const deja of [true, false]) {
+        await noche('ra', { zone: 'bares', x: 24, y: 11, time: 21 * 60 + 30 }, ['juan']);
+        await esc('World', `s => { (${f})(s); }`);
+        await espera(500); await cierraDialogos();
+        await hasta((x) => __game.scene.isActive(x), 12000, k); await espera(500);
+        await esc(k, deja ? 's => { s.deja(); }' : 's => { const f = s.onEnd; s.scene.stop(); f({ win: false, score: [0, 2] }); }');
+        await espera(300);
+        assert.equal((await estado()).time, 21 * 60 + 30 + (deja ? 12 : entero), `${k} ${deja}`);
+      }
+    }
+  },
+  async 'n2 Estanco: la hora es la misma dentro, fuera y al recargar dentro'() {
+    await noche('ra', { zone: 'falla', x: 18, y: 9, dir: 'up', time: 22 * 60 + 40, plata: 60 });
+    await A(1, 600); await cierraDialogos();
+    await hasta(() => __game.scene.isActive('Shop')); await espera(500);
+    const t = (await estado()).time, hhmm = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    assert.equal(await esc('Shop', 's => s.hora.text'), hhmm);
+    await tecla('ArrowDown'); await A(1, 700); await A(1, 500); await tecla('ArrowDown'); await A(1, 700); await cierraDialogos();
+    const g = await guardada();
+    assert.equal(g.time, t); assert.equal(g.plata, (await estado()).plata); assert(g.plata < 60, 'no ha comprado');
+    await B(500);
+    assert.equal((await estado()).time, t);
+    assert((await esc('World', 's => s.hudClock.text')).includes(hhmm));
+    await espera(500); await A(1, 600); await cierraDialogos();
+    await hasta(() => __game.scene.isActive('Shop'));
+    await recarga();
+    assert.deepEqual([(await guardada()).time, (await guardada()).plata], [t, g.plata]);
+  },
+  async 'n4 Césped de Juan: por el camino, con el grupo entero detrás, no pasa nada; ni al pararse se ponen encima'() {
+    await noche('alex', { zone: 'chalet', x: 10, y: 17, dir: 'up', time: 22 * 60 }, ['ra', 'villa', 'alvarito', 'cis']);
+    for (let k = 0; k < 2; k++) {
+      for (const [d, eje, fin] of [['ArrowUp', 'y', 12], ['ArrowRight', 'x', 16], ['ArrowLeft', 'x', 10], ['ArrowDown', 'y', 17]]) {
+        for (let i = 0; i < 20 && (await estado())[eje] !== fin; i++) {
+          await page.keyboard.press(d, { delay: 40 }); await espera(330);
+          assert.deepEqual(await esc('World', 's => [s.busy, __state.trail.filter((t) => s.world.esCesped(t.x, t.y)).length]'), [false, 0], `${d} ${i}: ${JSON.stringify(await page.evaluate(() => [__state.x, __state.y]))}`);
+        }
+      }
+    }
+    assert.deepEqual([(await estado()).x, (await estado()).y], [10, 17]);
+    // aunque uno de los que te siguen esté puesto en el césped, solo cuenta el protagonista
+    await page.evaluate(() => { const s = __game.scene.getScene('World'); __state.trail[0] = { x: 9, y: 9, dir: 'up' }; __state.x = 10; __state.y = 14; s.afterStep(); });
+    assert.equal(await esc('World', 's => s.busy'), false);
+  },
+  async 'n6 Recargar en las paellas: se sigue donde estabas'() {
+    await paella();
+    await page.evaluate(() => { Object.assign(__state.falla.paella.got, { paella: true, pollo: true }); });
+    await espera(1500);
+    const antes = await estado();
+    await recarga(); await espera(600);
+    await A(1, 900);
+    assert.match(await esc('Dialog', 's => s.pages[0][1]'), /a medias/);
+    await espera(500); await A(1, 500); await A(1, 500);
+    await hasta(() => __game.scene.isActive('World')); await espera(600);
+    const s = await estado();
+    assert.deepEqual([s.mode, s.me, s.zone, s.x, s.y, s.falla.paella.got], ['paella', antes.me, antes.zone, antes.x, antes.y, antes.falla.paella.got]);
+  },
+  async 'n6 Recargar en el truc: en la noche vuelves a ella como estaba; suelto, al menú, y lo dice'() {
+    await noche('ra', { zone: 'bares', x: 24, y: 11, time: 21 * 60 + 30, plata: 33 }, ['juan']);
+    await espera(1200);
+    await esc('World', 's => { s.playTruc({ venue: "x" }, "juan"); }');
+    await espera(500); await cierraDialogos();
+    await hasta(() => __game.scene.isActive('Truc')); await espera(700);
+    await recarga(); await espera(600); await A(1, 1200);
+    assert.match((await esc('Dialog', 's => s.pages[0][1]')).replace(/\s+/g, ' '), /La partida de .+ se ha perdido/);
+    let s = await estado();
+    assert.deepEqual([s.mode, s.zone, s.x, s.time, s.plata, s.minis, s.rec], ['noche', 'bares', 24, 21 * 60 + 30, 33, {}, ['juan']]);
+    await page.evaluate(() => { __game.scene.getScenes(true).forEach((x) => __game.scene.stop(x.sys.settings.key)); });
+    await escena('Futbolin', { teams: [{ fwd: 'alex', gk: 'juan' }, { fwd: 'ra', gk: 'villa' }], role: 'fwd' });
+    await recarga(); await espera(600); await A(1, 1000);
+    assert(await activa('Minis'));
+    assert.match((await esc('Dialog', 's => s.pages[0][1]')).replace(/\s+/g, ' '), /La partida de .+ se ha perdido/);
+    await espera(500); await A(1, 500); await A(1, 500);
+    await recarga(); await espera(500); await A(1, 800);
+    assert(await activa('Mode'), 'lo repite cada vez');
+  },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();
     await hasta(() => __game.scene.getScene('World').lobo.modo === 'persigue', 4000);
@@ -1436,17 +1542,30 @@ const pruebas = {
       assert.equal(await esc('World', 's => s.lobo.modo'), bag.mechero ? 'ronda' : 'alerta');
     }
   },
-  async 'l4 Lobo: hablarle tú no quita tiempo, y antes de las 23:00 está en su sitio y no persigue'() {
+  async 'l4 Lobo: hasta las 23:00 no está; entonces sale al lado del Chino Carpa y lo dice el chat'() {
+    const hay = () => esc('World', 's => s.npcs.filter((n) => n.id === "lobo").length');
+    for (const time of [21 * 60, 22 * 60 + 59]) {
+      await noche('ra', { zone: 'bares', x: 36, y: 11, dir: 'left', time });
+      await espera(1200);
+      assert.equal(await hay(), 0, `está a las ${time / 60}`);
+      assert(!(await estado()).fired.lobo_sale);
+    }
+    await page.evaluate(() => { __state.time = 23 * 60; });
+    await espera(600);
+    assert.equal(await hay(), 1);
+    const s = await estado();
+    assert.deepEqual([s.lobo.zone, !!s.fired.lobo_sale, s.chat.some((m) => /lobo/i.test(m.text))], ['bares', true, true]);
+  },
+  async 'l4 Lobo: hablarle tú no quita tiempo'() {
     for (const [bag, re] of [[{}, null], [{ tabaco: 1 }, /^Le das un piti/]]) {
-      await noche('ra', { zone: 'bares', x: 33, y: 9, dir: 'up', time: 22 * 60, bag });
-      await espera(1500);
-      assert.deepEqual(await page.evaluate(() => [__state.lobo.x, __state.lobo.y, __game.scene.getScene('World').lobo.modo, __game.scene.isActive('Dialog')]), [33, 8, 'sitio', false]);
-      await A(1, 500);
+      await conLobo({ x: 21, y: 11, dir: 'left', bag, lobo: { zone: 'bares', x: 20, y: 11, dir: 'left', t: 23 * 60 + 10, paz: 0, piti: false } });
+      await esc('World', 's => { s.loboHabla(); }');
+      await espera(500);
       const p = await esc('Dialog', 's => s.pages');
       if (re) assert.match(p[0][1], re); else assert.equal(p.length, 1);
       await cierraDialogos();
       const st = await estado();
-      assert.equal(st.time, 22 * 60); assert.equal(st.bag.tabaco || 0, 0);
+      assert.equal(st.time, 23 * 60 + 10); assert.equal(st.bag.tabaco || 0, 0);
     }
   },
   async 'l5 Lobo: en ningún sitio estrecho te deja encerrado (se aparta)'() {

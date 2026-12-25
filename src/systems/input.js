@@ -20,6 +20,9 @@ let tapA = false; // la A de este fotograma viene de tocar la pantalla (no de un
 let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotograma, en fracción del alto (el futbolín)
 
 let sinA = 0; // hasta cuándo no cuenta la A
+let enFinal = false; // pantalla final: además, la A solo vale si has parado de machacarla
+let ultimaA = -1e9; // cuándo se pulsó la A por última vez
+let buenaA = true; // la A de este fotograma no viene de una ráfaga
 let tapAt = null; // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho)
 let pressEsc = false; // Esc: además de B, abre la pausa en los minijuegos en los que B hace otra cosa
 
@@ -28,16 +31,16 @@ let diag = false; // cruceta en 8 direcciones (Aparcar el i20: girar y dar march
 export const input = {
   diagonales(v) { diag = v; },
   held,
-  get a() { return pressA && performance.now() >= sinA; },
+  get a() { return pressA && buenaA && performance.now() >= sinA; },
   // al cambiar de pantalla o de menú, la A no cuenta un momento: machacándola no se elige lo que aún no has visto
   quieta(ms = data.balance.sinAMs) { sinA = Math.max(sinA, performance.now() + ms); },
-  // en las pantallas finales, un segundo entero
-  final() { this.quieta(data.balance.finalAMs); },
+  // en las pantallas finales, un segundo entero; y después, una pulsación nueva, no la siguiente de una ráfaga
+  final(ms = data.balance.finalAMs) { this.quieta(ms); enFinal = true; ultimaA = performance.now(); },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
   get holdB() { return holdB; },
-  get aTap() { return tapA && performance.now() >= sinA; },
+  get aTap() { return tapA && buenaA && performance.now() >= sinA; },
   get esc() { return pressEsc; },
   // el toque de este fotograma, { x, y }, o null
   get tap() { return tapAt; },
@@ -46,10 +49,18 @@ export const input = {
   get dragY() { return dragY; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
-  endFrame() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; dragY = 0; },
+  endFrame() { if ((pressA && buenaA && performance.now() >= sinA) || pressB) enFinal = false; pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; dragY = 0; },
   // gasta la pulsación de este fotograma para que no la reciba otra escena
-  consume() { pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; },
+  consume() { if ((pressA && buenaA && performance.now() >= sinA) || pressB) enFinal = false; pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; },
 };
+
+function pulsaA() {
+  const t = performance.now();
+  buenaA = !enFinal || t - ultimaA >= data.balance.rafagaAMs;
+  ultimaA = t;
+  pressA = true;
+  holdA = true;
+}
 
 export function setupInput(gameEl) {
   // escribiendo en una caja de texto (el Pasapalabra), las teclas son letras, no mandos
@@ -58,7 +69,7 @@ export function setupInput(gameEl) {
     if (typing(e)) return;
     const k = KEYS[e.code];
     if (k) { held[k] = true; if (!e.repeat) pressDir = k; e.preventDefault(); }
-    if (A_KEYS.includes(e.code)) { if (!e.repeat) pressA = true; holdA = true; e.preventDefault(); }
+    if (A_KEYS.includes(e.code)) { if (!e.repeat) pulsaA(); holdA = true; e.preventDefault(); }
     if (B_KEYS.includes(e.code)) { if (!e.repeat) { pressB = true; if (e.code === 'Escape') pressEsc = true; } holdB = true; e.preventDefault(); }
     initAudio();
   });
@@ -113,7 +124,7 @@ export function setupInput(gameEl) {
       try { btn.setPointerCapture(e.pointerId); } catch { /* nada */ }
       ids.add(e.pointerId);
       btn.classList.add('on');
-      if (k === 'a') { pressA = true; holdA = true; } else { pressB = true; holdB = true; }
+      if (k === 'a') pulsaA(); else { pressB = true; holdB = true; }
     };
     const up = (e) => {
       ids.delete(e.pointerId);
@@ -135,7 +146,7 @@ export function setupInput(gameEl) {
     const r = (gameEl.querySelector('canvas') || gameEl).getBoundingClientRect();
     return { x: ((e.clientX - r.left) * W) / (r.width || 1), y: ((e.clientY - r.top) * H) / (r.height || 1) };
   };
-  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); lastY.set(e.pointerId, e.clientY); pressA = true; holdA = true; tapA = true; initAudio(); });
+  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); lastY.set(e.pointerId, e.clientY); pulsaA(); tapA = true; initAudio(); });
   addEventListener('pointermove', (e) => {
     if (!lastY.has(e.pointerId)) return;
     const h = gameEl.getBoundingClientRect().height || 1;

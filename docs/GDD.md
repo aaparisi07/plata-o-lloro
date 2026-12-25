@@ -93,7 +93,7 @@ Es de noche, así que hay que meter luz cálida de farolas y ventanas encendidas
 
 **El césped de Juan:** si lo pisas viene corriendo y el combate empieza con 8 de Paciencia menos (`balance.json > cesped`): se gana el 68% siendo el primero de la noche y el 67% con 3 amigos. Con Juan ya bajado, solo te echa la bronca y te saca.
 
-**El lobo del carro** (`src/scenes/loboWorld.js`, números en `balance.json > lobo`, frases en `npcs.json > lobo`): está al lado del Chino Carpa y desde las 23:00 ronda por la calle, sobre todo por Los bares. Se le oye el carro antes de verle. Si te ve (4 casillas, hacia donde mira), va a por ti un poco más lento que tú; corriendo te escapas. Si te alcanza: con tabaco le das un piti y te deja 45 min (con mechero, toda la noche; el mechero no se gasta); sin tabaco, bronca, 15 min menos y 20 de tregua. No es un combate. La sim cuenta con él: ve al jugador en el 15% de los trayectos y pilla a la mitad.
+**El lobo del carro** (`src/scenes/loboWorld.js`, números en `balance.json > lobo`, frases en `npcs.json > lobo`): no aparece hasta las 23:00, al lado del Chino Carpa, y desde entonces ronda por la calle, sobre todo por Los bares. Se le oye el carro antes de verle. Si te ve (4 casillas, hacia donde mira), va a por ti un poco más lento que tú; corriendo te escapas. Si te alcanza: con tabaco le das un piti y te deja 45 min (con mechero, toda la noche; el mechero no se gasta); sin tabaco, bronca, 15 min menos y 20 de tregua. No es un combate. La sim cuenta con él: ve al jugador en el 15% de los trayectos y pilla a la mitad.
 
 La noche entera (`npm run sim -- reloj`): bajar a los 9 antes de las 02:00.
 

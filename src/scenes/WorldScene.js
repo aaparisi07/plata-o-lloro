@@ -8,6 +8,7 @@ import { fmt, rivalDef } from '../systems/battle.js';
 import { W, H, addBox, addText, COLORS, blink, drawCoin, pagesOf } from '../systems/dialog.js';
 import { save } from '../systems/save.js';
 import { guardarNoche, borrarNoche } from '../systems/noche.js';
+import { guardaMapa, olvidaCurso } from '../systems/encurso.js';
 import { tinyText } from '../systems/tinyfont.js';
 import { createZone, walkableIn, zoneWidth, frameZone, streetRow, TILE } from '../systems/map.js';
 import { ponSenales } from '../systems/senales.js';
@@ -341,13 +342,14 @@ export default class WorldScene extends Phaser.Scene {
     const T = data.modos.minis;
     this.dialog([['', T.pausa]], (ci) => {
       if (ci === 0) this.openPhone();
-      if (ci === 1) this.scene.start('Minis');
+      if (ci === 1) { olvidaCurso(); this.scene.start('Minis'); }
     }, [T.movil, T.salir, T.seguir], { cancelar: 2 });
   }
 
   // final de los minijuegos del mapa: al resultado del MiniHost
   miniEnd(result) {
     this.busy = true;
+    olvidaCurso();
     this.scene.stop('Dialog');
     this.scene.start('MiniHost', { game: state.mode, result });
   }
@@ -466,6 +468,8 @@ export default class WorldScene extends Phaser.Scene {
         if (vista) sale();
         else this.dialog(T.busIntro.map(([n, t]) => [state.me === 'gregor' ? charName(state.me).toUpperCase() : n, t]), sale);
       }
+    } else if (this.params.perdida) { // se ha recargado a mitad de un minijuego
+      this.dialog([['', fmt(data.texts.perdida, { x: this.params.perdida })]], () => this.checkEvents());
     } else if (after === 'lose') {
       this.dialog(M.lose, () => this.checkEvents());
     } else {
@@ -848,8 +852,9 @@ export default class WorldScene extends Phaser.Scene {
 
   // ---------- truc y futbolín (Rioja, Tkedas y carpa) ----------
 
-  // elegir de una lista larga con el diálogo: de 3 en 3 con "Más…"; con `no`, se puede decir "Ahora no" (o B)
-  choose(page, items, labels, cb, { from = 0, no = false } = {}) {
+  // elegir de una lista larga con el diálogo: de 3 en 3 con "Más…"; con `no`, se puede decir "Ahora no" (o B);
+  // con `gasta`, la marca empieza en "Ahora no"
+  choose(page, items, labels, cb, { from = 0, no = false, gasta = false } = {}) {
     const T = data.texts.minis;
     const slice = items.slice(from, from + 3);
     const more = from + 3 < items.length;
@@ -858,9 +863,9 @@ export default class WorldScene extends Phaser.Scene {
     if (no) opts.push(T.choices.no);
     this.dialog([page], (ci) => {
       if (no && ci === opts.length - 1) return;
-      if (more && ci === slice.length) this.choose(page, items, labels, cb, { from: from + 3, no });
+      if (more && ci === slice.length) this.choose(page, items, labels, cb, { from: from + 3, no, gasta });
       else cb(slice[ci]);
-    }, opts, no ? { cancelar: opts.length - 1 } : undefined);
+    }, opts, no ? { cancelar: opts.length - 1, empieza: gasta ? opts.length - 1 : 0 } : undefined);
   }
 
   minis(npc, fromMenu) {
@@ -880,16 +885,26 @@ export default class WorldScene extends Phaser.Scene {
       this.choose(['', T.pickPartner], state.rec, (id) => charName(id), (partner) => {
         if (game === 'truc') this.playTruc(npc, partner);
         else this.dialog([['', T.pickRole]], (r) => { if (r < 2) this.playFutbolin(partner, r === 1 ? 'gk' : 'fwd'); }, [...T.roles, T.choices.no], { cancelar: 2 });
-      }, { no: true });
+      }, { no: true, gasta: true });
     }, opts, { cancelar: opts.length - 1, empieza: opts.length - 1 }); // gasta reloj: machacando A no se acepta
   }
+
+  // ¿ha llegado ya a la noche? Gregor, Cis y Félix, desde su hora; Javi, cuando se ha dejado ver
+  yaEsta(id) {
+    if (id === 'javi') return state.javi.appeared;
+    const n = data.npcs.npcs.find((x) => x.id === id && x.from);
+    return !n || state.time >= parseClock(n.from);
+  }
+
+  // lo que gasta un minijuego; dejarlo a medias, como mucho lo que perder un combate
+  gastaMini(out, minutos) { addMinutes(out.dejado ? Math.min(minutos, data.balance.minis.dejarMinutes) : minutos); }
 
   // pareja rival: dos que aún no has reclutado, mejor de los que saben jugar al truc
   miniRivals(partner, preferKnow) {
     const noSaben = data.truc.noSaben;
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
     const free = shuffle(data.characters.order.filter((id) => id !== state.me && !state.rec.includes(id)
-      && (id !== 'javi' || state.javi.appeared))); // Javi, solo cuando ya se ha dejado ver
+      && this.yaEsta(id)));
     let pool = preferKnow ? [...free.filter((id) => !noSaben.includes(id)), ...free.filter((id) => noSaben.includes(id))] : free;
     // si ya los has reclutado a casi todos, juegan amigos del grupo
     if (pool.length < 2) pool = [...pool, ...shuffle(state.rec.filter((id) => id !== partner))];
@@ -931,7 +946,7 @@ export default class WorldScene extends Phaser.Scene {
         mode: 'game',
         seats: [state.me, r1, partner, r2],
         onEnd: (out) => {
-          addMinutes(data.balance.minis.trucMinutes);
+          this.gastaMini(out, data.balance.minis.trucMinutes);
           this.afterMini(this.miniPrize('truc', out, { partner, rival: r1, rival2: r2 }));
         },
       });
@@ -950,7 +965,7 @@ export default class WorldScene extends Phaser.Scene {
         teams: [mine, { fwd: r1, gk: r2 }],
         role,
         onEnd: (out) => {
-          addMinutes(data.balance.minis.futbolinMinutes);
+          this.gastaMini(out, data.balance.minis.futbolinMinutes);
           this.afterMini(this.miniPrize('futbolin', out, { partner, rival: r1, rival2: r2 }));
         },
       });
@@ -1044,7 +1059,7 @@ export default class WorldScene extends Phaser.Scene {
   makeWay() {
     const [fx, fy] = [state.x + DELTA[state.dir][0], state.y + DELTA[state.dir][1]];
     const trail = state.trail.slice(0, state.rec.length);
-    const bad = (x, y) => (x === fx && y === fy) || this.tapaProp(x, y) || this.world.doors.some((d) => d.x === x && d.y === y)
+    const bad = (x, y) => (x === fx && y === fy) || this.world.esCesped(x, y) || this.tapaProp(x, y) || this.world.doors.some((d) => d.x === x && d.y === y)
       || this.npcs.some((n) => n.sprite.visible && n.x === x && (n.y === y || n.y === y - 1));
     const taken = (x, y, i) => (x === state.x && y === state.y) || trail.some((t, j) => j !== i && t.x === x && t.y === y);
     trail.forEach((t, i) => {
@@ -1329,7 +1344,7 @@ export default class WorldScene extends Phaser.Scene {
     this.senales.tapa([this.player, ...this.followers, ...this.npcs.map((n) => n.sprite)]);
     // la partida se guarda sola, también andando (state lleva ya la casilla a la que vas); y además, en el momento,
     // tras cada combate, compra, minijuego, objeto y cambio de zona (guardarNoche)
-    if (!this.busy && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); }
+    if (!this.busy && time - this.savedAt > 1000) { this.savedAt = time; guardarNoche(); guardaMapa(); }
     this.npcs.forEach((n) => n.mark && n.sprite.visible && n.mark.setVisible(blink(time, 1000, 660)));
     this.doorMark?.setVisible(!this.busy);
     this.nextToast();

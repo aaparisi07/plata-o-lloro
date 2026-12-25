@@ -1,4 +1,4 @@
-// El lobo del carro (docs/pendientes-noche.md): está al lado del Chino Carpa y, desde las 23:00, ronda por la noche.
+// El lobo del carro (docs/pendientes-noche.md): a las 23:00 sale del lado del Chino Carpa y ronda por la noche; antes no está.
 // Si te ve, va a por ti; con tabaco se queda contento y sin tabaco pierdes un rato. No es un combate.
 // Son métodos de WorldScene (se mezclan con Object.assign al final de WorldScene.js).
 // Frases en npcs.json > lobo; números en balance.json > lobo.
@@ -33,10 +33,11 @@ export const LoboWorld = {
   loboSuelto() { return state.mode === 'noche' && !state.final && state.time >= parseClock(B().sale); },
   loboEnPaz() { return state.time < (state.lobo?.paz || 0); },
 
-  // lo que ve npcList: está en el mapa si es de noche y anda por esta zona
+  // lo que ve npcList: está en el mapa si ya ha salido y anda por esta zona
   loboNpc() {
-    if (state.mode !== 'noche') return null;
-    const s = (state.lobo ||= { ...L().sitio, t: state.time, paz: 0, piti: false });
+    if (state.mode !== 'noche' || state.time < parseClock(B().sale)) return null;
+    const s = state.lobo;
+    if (!s) return null;
     return s.zone === state.zone ? { id: 'lobo', sprite: 'lobo', kind: 'lobo', tagName: L().nombre, x: s.x, y: s.y, dir: s.dir } : null;
   },
 
@@ -45,7 +46,7 @@ export const LoboWorld = {
     this.lobo = null;
     this.events.once('shutdown', () => { carro.stop(); });
     if (state.mode !== 'noche') return;
-    this.loboNpc();
+    state.lobo ||= { ...L().sitio, t: state.time, paz: 0, piti: false };
     this.lobo = { modo: 'sitio', camino: [], paso: null, pausa: 0, ciego: 0, perdido: 0, caza: 0, grito: B().gritoCadaMs * (0.4 + Math.random()), fuera: 0 };
     this.loboHueco = null;
     this.gritos = new Bubbles(this, { depth: 9400, scroll: true, place: (it, w, h) => this.ponGrito(w, h) });
@@ -154,7 +155,7 @@ export const LoboWorld = {
     }
     this.gritos.update(time);
     if (!this.loboSuelto()) { o.modo = 'sitio'; if (!o.paso) { spr?.sprite.stop().setFrame(standFrame(state.lobo.dir)); return; } }
-    else if (!state.fired.lobo_sale) emit('lobo_sale');
+    else if (!state.fired.lobo_sale) { emit('lobo_sale'); this.buildNpcs(); return; }
     if (!spr) { this.loboFuera(delta); return; }
     if (o.modo === 'sitio' && this.loboSuelto()) o.modo = 'ronda';
     state.lobo.t = state.time;

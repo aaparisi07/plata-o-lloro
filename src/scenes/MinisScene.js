@@ -6,6 +6,8 @@ import { save } from '../systems/save.js';
 import { fmt } from '../systems/battle.js';
 import { W, H, addText, COLORS, fitText } from '../systems/dialog.js';
 import { hiRes } from '../systems/minigfx.js';
+import { openDialog } from './DialogScene.js';
+import { olvidaCurso } from '../systems/encurso.js';
 
 // Menú del modo MINIJUEGOS (docs/fase5.md, sección 5): cuadrícula con icono, nombre y récord.
 // Los minijuegos se arrancan desde minis/launch.js.
@@ -33,7 +35,10 @@ export function marca(s, tenths = false) {
 export default class MinisScene extends Phaser.Scene {
   constructor() { super('Minis'); }
 
+  init({ perdida = null } = {}) { this.perdida = perdida; } // se ha recargado a mitad de este
+
   create() {
+    olvidaCurso();
     hiRes(this);
     const T = data.modos.minis;
     this.games = T.juegos;
@@ -60,6 +65,7 @@ export default class MinisScene extends Phaser.Scene {
     this.cells.push({ g: { id: 'rajarse' }, x: gx, y: ry, w: cw * 3 + 8, h: 24, frame: rf, name: fitText(addText(this, W / 2, ry + 8, T.rajarse.boton).setOrigin(0.5, 0), W - 32) });
     addText(this, W / 2, H - 12, T.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.refresh();
+    if (this.perdida) openDialog(this, [['', fmt(data.texts.perdida, { x: this.perdida })]]);
   }
 
   refresh() {
@@ -72,6 +78,7 @@ export default class MinisScene extends Phaser.Scene {
   }
 
   update() {
+    if (this.scene.isActive('Dialog')) return;
     const n = this.games.length, d = input.dir, s = this.sel; // la última casilla (n) es la de Rajarse, a lo ancho
     if (d) {
       if (d === 'left') this.sel = (s + n) % (n + 1);

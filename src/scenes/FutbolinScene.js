@@ -249,7 +249,7 @@ export default class FutbolinScene extends Phaser.Scene {
   deja() {
     this.scene.stop();
     if (!this.noche) { this.onExit?.(); return; }
-    this.onEnd?.({ win: false, score: [this.g.goals[0], this.fb.golesParaGanar] });
+    this.onEnd?.({ dejado: true, win: false, score: [this.g.goals[0], this.fb.golesParaGanar] });
   }
 
   finish() {

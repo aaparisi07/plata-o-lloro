@@ -597,7 +597,7 @@ export default class TrucScene extends Phaser.Scene {
     this.scene.stop();
     if (!this.noche) { this.onExit?.(); return; }
     const cs = this.g.camas;
-    this.onEnd?.({ win: false, jocFora: false, result: 'lose', score: [cs[0], Math.max(cs[1], this.truc.rules.camasParaGanar)], seats: this.g.chars, cheatsOk: this.cheatsOk || 0 });
+    this.onEnd?.({ dejado: true, win: false, jocFora: false, result: 'lose', score: [cs[0], Math.max(cs[1], this.truc.rules.camasParaGanar)], seats: this.g.chars, cheatsOk: this.cheatsOk || 0 });
   }
 
   blocked(reason) {

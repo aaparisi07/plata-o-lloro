@@ -118,8 +118,9 @@ export default class DialogScene extends Phaser.Scene {
     this.arrow.setVisible(this.tw.done && !choosing && blink(time));
     if (choosing) {
       if (!this.eligiendo) { this.eligiendo = true; input.quieta(); } // que dé tiempo a ver las opciones
-      if (input.dir === 'up') { this.ci = (this.ci + this.choices.length - 1) % this.choices.length; sfx.cursor(); }
-      if (input.dir === 'down') { this.ci = (this.ci + 1) % this.choices.length; sfx.cursor(); }
+      // sin dar la vuelta: bajando del todo se queda en la última ("Ahora no"), no salta a la primera
+      if (input.dir === 'up' && this.ci > 0) { this.ci--; sfx.cursor(); }
+      if (input.dir === 'down' && this.ci < this.choices.length - 1) { this.ci++; sfx.cursor(); }
       this.drawChoices(true);
     }
     if (choosing && input.b && this.cancelar !== null) this.ci = this.cancelar;

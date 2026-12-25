@@ -35,6 +35,7 @@ import MaratonScene from './scenes/MaratonScene.js';
 import PasapalabraScene from './scenes/PasapalabraScene.js';
 import { RAJARSE } from './scenes/rajarse/index.js';
 import { setupChat, toasts } from './systems/chat.js';
+import { empiezaCurso, acabaCurso } from './systems/encurso.js';
 import { initGameAudio } from './systems/audio.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 76% de arriba entero (sin franjas);
@@ -85,7 +86,11 @@ async function start() {
   game.events.once(Phaser.Core.Events.READY, () => {
     document.getElementById('carga')?.remove();
     // al abrirse o cerrarse cualquier pantalla, la A descansa un momento
-    game.scene.scenes.forEach((s) => { s.sys.events.on('create', () => input.quieta()); s.sys.events.on('shutdown', () => input.quieta()); });
+    game.scene.scenes.forEach((s) => {
+      const k = s.sys.settings.key;
+      s.sys.events.on('create', () => { input.quieta(); empiezaCurso(k, state.mode === 'noche' && game.scene.isActive('World')); });
+      s.sys.events.on('shutdown', () => { input.quieta(); acabaCurso(k); });
+    });
   });
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
   // útiles para depurar desde la consola

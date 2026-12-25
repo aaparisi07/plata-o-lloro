@@ -17,6 +17,7 @@ export default class EndScene extends Phaser.Scene {
 
   create() {
     hiRes(this);
+    input.final();
     const lineas = []; // lo que va saliendo, en orden
     clearToasts();
     const M = data.missions.main, F = M.final;

@@ -10,6 +10,7 @@ import { W, H, addText, addBox, COLORS } from '../systems/dialog.js';
 import { openDialog } from './DialogScene.js';
 import { LAUNCHERS, recordText, cartelJuego } from './MinisScene.js';
 import { hiRes, loadMini, fondoMenu } from '../systems/minigfx.js';
+import { olvidaCurso } from '../systems/encurso.js';
 
 // Lleva un minijuego suelto del modo MINIJUEGOS (docs/fase5.md, sección 5): elegir jugadores, jugar,
 // guardar el récord y enseñar el resultado. init({ game }) para empezar o init({ game, result }) al acabar.
@@ -151,6 +152,7 @@ export default class MiniHostScene extends Phaser.Scene {
   }
 
   showResult() {
+    olvidaCurso();
     input.final();
     const T = data.modos.minis;
     const r = this.result;
