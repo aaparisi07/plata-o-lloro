@@ -182,6 +182,7 @@ export class AvCarnetScene extends AvList {
   create() {
     const C = U.carnet;
     this.add.rectangle(0, 0, W, H, 0x14101e, 0.88).setOrigin(0);
+    this.add.rectangle(0, H - 30, W, 30, 0x14101e).setOrigin(0); // tapa la ayuda del móvil, que se montaba con la suya
     const nivel = nivelCarnet(), key = `kit_carnet_${nivel}`;
     const ch = this.textures.get(key).getSourceImage().height || 157;
     const x0 = Math.round((W - 224) / 2), y0 = Math.max(18, Math.round(H / 2 - ch / 2 - 46));
@@ -606,7 +607,7 @@ export class AvBagScene extends AvList {
     const nL = descL ? descL.getWrappedText(descTxt).length : 2;
     descL?.destroy();
     const descH = Math.max(52, 28 + nL * 12);
-    const descY = H - 14 - descH, rows = Math.max(1, Math.floor((descY - y0 - 4) / 24));
+    const descY = H - 14 - descH, rows = Math.max(1, Math.floor((descY - y0 - 10) / 24));
     if (!list.length) {
       keep(kbox(this, 4, y0, W - 8, 40));
       keep(kt(this, 18, y0 + 16, k === 'clave' ? '' : M.vacia, KC.soft));
@@ -615,7 +616,7 @@ export class AvBagScene extends AvList {
     }
     this.sel = Math.min(this.sel, list.length - 1);
     const top = Math.max(0, Math.min(this.sel - rows + 1, list.length - rows));
-    keep(kbox(this, 4, y0, W - 8, Math.min(rows, list.length) * 24 + 16));
+    keep(kbox(this, 4, y0, W - 8, Math.min(rows, list.length) * 24 + 22)); // (+6: la última fila se cortaba)
     list.slice(top, top + rows).forEach((id, j) => {
       const i = top + j, y = y0 + 8 + j * 24, on = i === this.sel;
       if (on) keep(kcursor(this, 14, y + 6));

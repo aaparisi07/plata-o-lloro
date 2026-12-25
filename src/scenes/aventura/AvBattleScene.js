@@ -424,7 +424,7 @@ export default class AvBattleScene extends Phaser.Scene {
     for (let i = 0; i < 4; i++) {
       const t = this.menuT[i].setVisible(true).setLetterSpacing(-1);
       const a = m.ataques[i];
-      const x = 22 + (i % 2) * 140, y = y0 + 13 + Math.floor(i / 2) * 14;
+      const x = 22 + (i % 2) * 140, y = y0 + 12 + Math.floor(i / 2) * 13;
       const ic = this.menuIc[i];
       if (a) ic.setTexture(tipoKey(ataque(a.id).tipo)).setPosition(x + 10, y - 2).setVisible(true);
       else ic.setVisible(false);
@@ -437,10 +437,15 @@ export default class AvBattleScene extends Phaser.Scene {
     if (a) {
       const at = ataque(a.id);
       const c = C();
-      this.infoT.setVisible(true).setPosition(22, y0 + 42).setLetterSpacing(-1)
+      this.infoT.setVisible(true).setPosition(22, y0 + 38).setLetterSpacing(-1)
         .setText(tx(c.infoAtaque, { t: at.tipo.toUpperCase(), p: at.potencia || '-', a: at.precision, n: a.pp, m: at.pp })).setColor(KC.soft);
-      this.atBox.setPosition(4, y0 - 54).setVisible(true);
-      this.atT.setPosition(14, y0 - 45).setText(at.texto || '').setVisible(true);
+      // la caja del texto del ataque crece con el texto y queda justo encima del menú, a la izquierda (sin pisar la
+      // placa del bicho, que va a la derecha)
+      this.atT.setText(at.texto || '');
+      const n = this.atT.getWrappedText(at.texto || '').length;
+      const h = 24 + n * 10;
+      this.atBox.setPosition(4, y0 - h - 2).setSize(150, h).setVisible(true);
+      this.atT.setPosition(14, y0 - h - 2 + 11).setVisible(true);
     }
     this.tw.text.setText('');
   }
@@ -783,17 +788,18 @@ export default class AvBattleScene extends Phaser.Scene {
     const una = (y, id, pp, etiqueta, color) => {
       const at = ataque(id);
       const n = (x) => (x ? x : F.nada);
-      keep(kbox(this, 6, y, W - 12, 96));
-      keep(kt(this, 18, y + 15, etiqueta, color));
-      const tt = keep(kt(this, W - 18, y + 15, at.tipo.toUpperCase(), KC.ink)).setOrigin(1, 0);
-      keep(this.add.image(tt.x - tt.width - 4, y + 11, tipoKey(at.tipo)).setOrigin(1, 0));
-      keep(kt(this, 18, y + 29, at.nombre, KC.acc));
-      keep(kt(this, W - 18, y + 29, tx(F.pp, { n: pp, m: at.pp }), KC.ink)).setOrigin(1, 0);
-      keep(kt(this, 18, y + 43, `${tx(F.potencia, { n: n(at.potencia) })}   ${tx(F.precision, { n: n(at.precision) })}`, KC.soft));
-      keep(kt(this, 18, y + 57, at.texto || '', KC.ink).setWordWrapWidth(W - 36, true).setLineSpacing(2));
+      // (QA tramo 2: «NUEVO» y «EL QUE OLVIDA» quedaban pegados al marco: todo 4 px más abajo y 4 px más adentro)
+      keep(kbox(this, 6, y, W - 12, 100));
+      keep(kt(this, 22, y + 22, etiqueta, color));
+      const tt = keep(kt(this, W - 22, y + 22, at.tipo.toUpperCase(), KC.ink)).setOrigin(1, 0);
+      keep(this.add.image(tt.x - tt.width - 4, y + 18, tipoKey(at.tipo)).setOrigin(1, 0));
+      keep(kt(this, 22, y + 34, at.nombre, KC.acc));
+      keep(kt(this, W - 22, y + 34, tx(F.pp, { n: pp, m: at.pp }), KC.ink)).setOrigin(1, 0);
+      keep(kt(this, 22, y + 46, `${tx(F.potencia, { n: n(at.potencia) })}   ${tx(F.precision, { n: n(at.precision) })}`, KC.soft));
+      keep(kt(this, 22, y + 58, at.texto || '', KC.ink).setWordWrapWidth(W - 44, true).setLineSpacing(1));
     };
     una(4, a, ataque(a).pp, F.nuevo, KC.green);
-    if (k != null && k >= 0 && k < m.ataques.length) una(102, m.ataques[k].id, m.ataques[k].pp, F.marcado, KC.red);
+    if (k != null && k >= 0 && k < m.ataques.length) una(106, m.ataques[k].id, m.ataques[k].pp, F.marcado, KC.red);
   }
 
 

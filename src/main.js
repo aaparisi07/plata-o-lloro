@@ -99,6 +99,7 @@ async function start() {
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     scene: [BootScene, TitleScene, ModeScene, HubScene, ChapterScene, HDayScene, HChatScene, HMapScene, HCochesScene, HCuentasScene, HFinalScene, MinisScene, MiniHostScene, SelectScene, WorldScene, BattleScene, TrucScene, FutbolinScene, RondasScene, CocinaScene, MezclaScene, BusScene, ShopScene, PickScene, KartScene, I20Scene, MaratonScene, PasapalabraScene, CaravanaScene, SellaScene, SidraScene, AlpacasScene, MuseoScene, HPausaMiniScene, PhoneScene, HPhoneScene, AvTitleScene, AvIntroScene, AvWorldScene, AvBattleScene, AvInicialScene, AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTrasteroScene, AvDexScene, AvCarnetScene, AvMapaScene, AvFamaScene, AvDiplomaScene, AvTiposScene, AvGrupoScene, AvOpcionesScene, AvPenaltisScene, AvMochilaScene, DialogScene, EndScene],
   });
+  document.getElementById('precarga')?.remove(); // el texto de antes de que llegue el juego
   initAvAudio(game);
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());

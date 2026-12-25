@@ -131,8 +131,8 @@ export class AvGrupoScene extends Phaser.Scene {
     this.s = S;
     // cabecera: icono del grupo, nombre y miembros
     this.add.image(S.x + 12, S.y + 9, 'av_grupo_icono');
-    addText(this, S.x + 24, S.y + 2, G.titulo, '#ffffff');
-    addText(this, S.x + 24, S.y + 11, G.sub, '#bfe8dc').setFontSize(6);
+    addText(this, S.x + 24, S.y, G.titulo, '#ffffff');
+    addText(this, S.x + 24, S.y + 9, G.sub, '#bfe8dc').setFontSize(6); // (2 px más arriba: se cortaba por abajo)
     addText(this, W / 2, H - 17, G.ayuda, '#fff6e0').setOrigin(0.5, 0);
     // mensajes de todos los bloques que se cumplen, el último abajo del todo
     this.cont = this.add.container(0, 0);

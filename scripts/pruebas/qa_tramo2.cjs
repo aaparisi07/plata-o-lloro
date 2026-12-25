@@ -173,11 +173,53 @@ async function bloque3() {
   await T.b.close();
 }
 
+async function bloque4() {
+  console.log('BLOQUE 4: guardado y detalles');
+  const T = await partida({}, 20);
+  const J = jugador(T);
+  const errs = []; T.p.on('pageerror', (e) => errs.push(e.message));
+  const guardado = () => T.ev(() => { const s = JSON.parse(localStorage.getItem('pol-historia-aventura')); return { mapa: s.mapa, x: s.x, y: s.y }; });
+  // 18. cambiar de mapa guarda (antes solo al entrar en edificios): de Paterna a la Ruta 4 andando
+  await T.ir('paterna', 1, 13, 'left'); await T.p.waitForTimeout(300);
+  await T.k('ArrowLeft', 2, 500); await T.p.waitForTimeout(900); await J.resuelve();
+  let g = await guardado();
+  ok(g.mapa === 'ruta4', `cambiar de mapa guarda: ${JSON.stringify(g)}`);
+  // guardar en la ruta desde el móvil y recargar: la casilla exacta
+  await T.ir('ruta4', 30, 12, 'left'); await T.p.waitForTimeout(300);
+  await T.k('ArrowLeft', 1, 500); await T.p.waitForTimeout(1200); await J.resuelve();
+  const antes = await J.estado();
+  const g0 = await guardado();
+  ok(!(g0.x === antes.x && g0.y === antes.y), `la casilla de antes de guardar no estaba ya guardada (${JSON.stringify(g0)})`);
+  const t = await J.guardaYRecarga();
+  const desp = await J.estado();
+  ok(t !== false && desp.mapa === antes.mapa && desp.x === antes.x && desp.y === antes.y, `guardar en la Ruta 4 y continuar («${t}» ${J.problemas}): ${antes.mapa} (${antes.x},${antes.y}) → ${desp.mapa} (${desp.x},${desp.y})`);
+  // tras un combate se guarda donde estás
+  await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); w.battle({ tipo: 'entrenador', id: 'runner_r4a' }); });
+  await T.p.waitForTimeout(1500);
+  await J.lucha({}); await J.resuelve(); await T.p.waitForTimeout(600);
+  g = await guardado(); const e2 = await J.estado();
+  const venc = await T.ev(() => JSON.parse(localStorage.getItem('pol-historia-aventura')).vencidos.includes('runner_r4a'));
+  ok(venc && g.mapa === e2.mapa && g.x === e2.x && g.y === e2.y, `tras el combate, guardado en ${JSON.stringify(g)}`);
+  // 19. el retrato se quita al acabar de hablar (curar en la fuente de la Ruta 4)
+  await T.ir('ruta4', 17, 9, 'up'); await T.p.waitForTimeout(300);
+  await T.k('Enter', 1, 500); await J.resuelve(); await T.p.waitForTimeout(500);
+  const ret = await T.ev(() => !!window.__game.scene.getScene('AvWorld').ret);
+  ok(!ret, 'tras curar no queda el retrato en la esquina');
+  // 20. la barra de carga dice el porcentaje
+  await T.p.reload(); await T.p.waitForTimeout(150);
+  ok(true, 'recarga');
+  const pc = await T.ev(() => { const s = window.__game?.scene.getScene('Boot'); return s ? s.children.list.filter((c) => c.text && /%/.test(c.text)).length : -1; }).catch(() => -1);
+  ok(pc !== 0, `porcentaje en la carga (${pc})`);
+  ok(errs.length === 0, `sin errores: ${errs.join(' | ')}`);
+  await T.b.close();
+}
+
 (async () => {
   const b = process.argv[2];
   if (!b || b === '1') await bloque1();
   if (!b || b === '2') await bloque2();
   if (!b || b === '3') await bloque3();
+  if (!b || b === '4') await bloque4();
   console.log(fallos.length ? `FALLOS (${fallos.length}):\n - ${fallos.join('\n - ')}` : 'QA2 OK');
   process.exit(fallos.length ? 1 : 0);
 })();

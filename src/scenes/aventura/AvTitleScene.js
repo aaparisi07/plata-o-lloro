@@ -21,11 +21,16 @@ export default class AvTitleScene extends Phaser.Scene {
     const T = U.titulo;
     this.cameras.main.setBackgroundColor('#1a1230');
     const t = addText(this, W / 2, H / 2 - 16, T.cargando, COLORS.acc).setOrigin(0.5);
+    // barra de carga con porcentaje (QA tramo 2: en el móvil eran unos 12 s sin saber si cargaba)
     const bar = this.add.graphics();
-    this.load.on('progress', (p) => {
-      bar.clear().fillStyle(0x3d2c66).fillRect(60, H / 2, 200, 6).fillStyle(0xffcf3f).fillRect(60, H / 2, 200 * p, 6);
-    });
-    this.load.once('complete', () => { t.destroy(); bar.destroy(); });
+    const pc = addText(this, W / 2, H / 2 + 12, '0 %', COLORS.soft).setOrigin(0.5, 0);
+    const pinta = (p) => {
+      bar.clear().fillStyle(0x3d2c66).fillRect(40, H / 2, W - 80, 8).fillStyle(0xffcf3f).fillRect(40, H / 2, (W - 80) * p, 8);
+      pc.setText(`${Math.floor(p * 100)} %`);
+    };
+    pinta(0);
+    this.load.on('progress', pinta);
+    this.load.once('complete', () => { t.destroy(); bar.destroy(); pc.destroy(); });
     preloadAventura(this);
   }
 

@@ -129,7 +129,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const brillan = [...av.equipo, ...av.trastero].filter((m) => m.brillante).map((m) => m.id);
     if (brillan.length) cargarBrillantes(this, brillan);
     // al volver de un combate, primero lo que pasa después; si no, lo de la casilla en la que apareces
-    if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else if (!this.llegadaViaje()) this.after();
+    if (this.params.metro) { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.time.delayedCall(450, () => this.talk([['', tx(U.metro.llegas, { x: this.params.metro })]])); } else if (this.params.tras) { this.guardarAlAcabar = true; this.busy = true; this.time.delayedCall(260, () => this.afterBattle(this.params.tras)); } else if (!this.llegadaViaje()) this.after();
   }
 
   // ---------- el mapa ----------
@@ -637,8 +637,9 @@ export default class AvWorldScene extends Phaser.Scene {
     Object.assign(av, { mapa: p.a, x: p.ax, y: p.ay, dir: p.dirLlegada || av.dir });
     // al entrar en un edificio te bajas de la bici
     if (!dest.exterior) av.flags.valenbisiOn = false;
-    // se guarda solo al entrar en un edificio
-    if (!dest.exterior) guardar();
+    // se guarda en cada cambio de mapa (antes solo al entrar en un edificio: al continuar aparecías en la última
+    // puerta, p. ej. la del gimnasio, aunque hubieras seguido por la ruta)
+    guardar();
     this.cameras.main.fadeOut(180, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ porPuerta: true }));
   }
@@ -705,7 +706,12 @@ export default class AvWorldScene extends Phaser.Scene {
     // por encima de los mostradores
     if ((this.M.cell(x, y)?.atraves || this.M.over[y * this.M.W + x]) && !this.actorAt(x, y)) { x += dx; y += dy; }
     const a = this.actorAt(x, y);
-    if (a) { await this.talkTo(a); return; }
+    if (a) {
+      await this.talkTo(a);
+      // al acabar de hablar, el retrato fuera siempre (QA tramo 2: tras curar se quedaba en la esquina sin caja)
+      if (this.ret && this.sys.isActive() && !this.scene.isActive('Dialog') && !this.busy) this.quitarRetrato();
+      return;
+    }
     const c = (this.def.carteles || []).find((s) => s.x === av.x + dx && s.y === av.y + dy && (!s.si || flag(s.si)) && !(s.si_no && flag(s.si_no)));
     if (c) { this.talk([['', U.carteles[c.texto]]]); return; }
     if (await this.interactActo3b()) return;
@@ -1360,6 +1366,8 @@ export default class AvWorldScene extends Phaser.Scene {
     // Se apunta aunque estés acabando un paso, para que no se pierda el toque (antes solo duraba un fotograma).
     if (this.pausaSala?.update()) return; // la pausa de las salas con puzle (salas.js)
     if (this.busy) { this.bDown = null; this.menuPend = false; return; }
+    // tras un combate (y sus evoluciones), en cuanto acaba lo que pasa después, se guarda donde estás
+    if (this.guardarAlAcabar && !this.walk) { this.guardarAlAcabar = false; guardar(); }
     if (input.b && !this.bDown) this.bDown = { t: time, movio: false };
     if (this.bDown && !input.holdB) { if (!this.bDown.movio) this.menuPend = true; this.bDown = null; }
     if (this.walk) {
