@@ -255,7 +255,7 @@ const P = {
       const d = window.__data, s = window.esc('World');
       s.scene.stop('Dialog'); window.paso(5);
       const { ui, ...msgs } = d.chat; void ui;
-      return window.pasa('aviso del chat', window.frases(msgs), (f) => {
+      return window.pasa('aviso del chat', window.frases(msgs, d.vida.frases.filter((x) => /^chat:/.test(x.cuando)).map((x) => x.texto)), (f) => {
         if (s.toast) { s.toast.timer?.remove(); s.tweens.killAll(); s.toast.items.forEach((o) => o.destroy()); s.toast = null; }
         window.__toasts.length = 0; window.__toasts.push({ from: 'alvarito', text: f });
         s.nextToast();
@@ -268,7 +268,7 @@ const P = {
     // diálogos: cada frase que se dice en ellos, por la caja de tres líneas
     apunta(await dentro(() => {
       const d = window.__data, g = window.__game;
-      const l = window.frases(d.npcs, d.missions, d.falla, d.banter, d.modos.mochila, d.modos.estanco, d.estanco.items.map((i) => [i.say, i.alex, i.juan]), Object.values(d.rivals).map((r) => [r.intro, r.win]));
+      const l = window.frases(d.vida.frases.map((x) => x.texto || (x.lineas || []).map((l) => l[1])), d.vida.carteles.map((c) => (c.lineas || c.segun.flatMap((q) => q.lineas)).map((l) => l[1])), d.vida.eventos.gato, d.npcs, d.missions, d.falla, d.banter, d.modos.mochila, d.modos.estanco, d.estanco.items.map((i) => [i.say, i.alex, i.juan]), Object.values(d.rivals).map((r) => [r.intro, r.win]));
       g.scene.start('Dialog', { pages: l.map((t) => ['ALVARITO', t]), onEnd: () => {} });
       window.paso(5);
       const s = window.esc('Dialog');

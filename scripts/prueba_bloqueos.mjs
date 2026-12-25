@@ -65,6 +65,8 @@ const marcaRondas = async (me) => {
   assert(apuestas > 0, `${me}: no le ha tocado apostar`);
 };
 const conLobo = (cambios = {}) => noche('ra', { zone: 'bares', x: 24, y: 11, dir: 'right', time: 23 * 60 + 10, lobo: { zone: 'bares', x: 20, y: 11, dir: 'right', t: 23 * 60 + 10, paz: 0, piti: false }, ...cambios });
+// los textos de vida.json de un momento
+const frasesDe = (c) => page.evaluate((k) => __data.vida.frases.filter((f) => f.cuando === k).map((f) => f.texto), c);
 const cierraDialogos = async () => { for (let i = 0; i < 30 && await activa('Dialog'); i++) await A(1, 450); };
 
 // ---- truc: una mano puesta a mano, con el rival cantando (q: { envit: seq } o { truc: nivel }) ----
@@ -1416,7 +1418,7 @@ const pruebas = {
       await cierraDialogos();
       return p;
     };
-    assert.match((await habla('ra', ['juan', 'cis'])).map((p) => p[1]).join(' ').replace(/\s+/g, ' '), /^Hola, mi amol\. ¿Dónde habéis dejado a Pichanueva\? .*le rompe el corasaoooo$/);
+    assert.match((await habla('ra', ['juan', 'cis'])).map((p) => p[1]).join(' ').replace(/\s+/g, ' '), /^Hola, mi amol\. ¿Dónde habéis dejado a Pichanueva\? .*le rompe el corasaoooo/);
     const rimas = await page.evaluate(() => __data.npcs.npcs.find((n) => n.id === 'camarera').segun.find((s) => s.con).responde);
     for (const [me, rec] of [['ra', ['villa', 'cis']], ['villa', []]]) {
       const p = await habla(me, rec);
@@ -1773,13 +1775,112 @@ const pruebas = {
     const r = await page.evaluate(() => [__state.quinielaTxt, __state.chat.slice(__state.endChatFrom).slice(-6).map((m) => m.text)]);
     assert(r[0] && r[1].includes(r[0]), JSON.stringify(r));
   },
+  async 'v1 Vida: las frases salen con su condición, primero las no dichas y sin repetir seguidas'() {
+    await noche('ra', { time: 22 * 60 }, ['villa', 'alex']);
+    const r = await page.evaluate(() => {
+      const V = __vida, mal = [];
+      // todas se entienden: momento, quién y texto, y sitios y condiciones que existen
+      const C = ['desde', 'hasta', 'bajados', 'con', 'sigue', 'sin', 'soy', 'zona', 'sitio', 'lleva', 'noLleva', 'cromo', 'ha', 'noHa', 'reciente'];
+      __data.vida.frases.forEach((f) => {
+        if (!f.cuando) return;
+        if (!f.lineas && (f.quien === undefined || !f.texto)) mal.push(f);
+        Object.keys(f.si || {}).forEach((k) => { if (!C.includes(k)) mal.push([k, f]); });
+        if (f.si?.sitio && !__data.vida.sitios[f.si.sitio]) mal.push(f);
+      });
+      const dice = (n) => Array.from({ length: n }, () => V.frase('habla:fu', { dentro: false })?.lineas[0][1]);
+      const fu = dice(40);
+      const caben = () => V.caben('habla:sandra', { dentro: false }).length;
+      const uno = caben(); __state.rec = []; const cero = caben(); __state.time = 20 * 60; const pronto = caben();
+      return { mal, fu, uno, cero, pronto, n: __data.vida.frases.filter((f) => f.cuando).length };
+    });
+    assert.deepEqual(r.mal, []);
+    assert.ok(r.n >= 110, r.n);
+    assert.ok(new Set(r.fu).size >= 1 && !r.fu.some((x) => /A esta hora|Cinco minutos|Pipas/.test(x)), r.fu.join('|')); // ni la hora, ni sin Villa, ni pipas
+    assert.deepEqual([r.uno, r.cero, r.pronto], [0, 1, 0]);
+    // con varias, nunca dos veces seguidas la misma
+    const s = await page.evaluate(() => Array.from({ length: 60 }, () => __vida.frase('truc:cis_baza', { dentro: false }) && __vida.frase('chat:pierde', { dentro: false }).lineas[0][1]));
+    s.forEach((x, i) => assert.ok(!i || x !== s[i - 1], x));
+  },
+  async 'v2 Vida: el gato gasta 2 minutos una sola vez, no se pisa y se guarda dónde está'() {
+    await noche('ra', { zone: 'bares', x: 42, y: 18, dir: 'right', time: 22 * 60, vida: { dichas: [], ult: {}, ha: {}, hora: {}, pasos: 0, gato: { z: 'bares', x: 43, y: 18 } } }, ['juan']);
+    await tecla('ArrowRight', 400);
+    assert.equal((await estado()).x, 42);
+    await A(1, 600); await cierraDialogos();
+    assert.equal((await estado()).time, 22 * 60 + 2);
+    await A(1, 600); await cierraDialogos();
+    assert.equal((await estado()).time, 22 * 60 + 2);
+    assert.deepEqual((await guardada()).vida.gato, { z: 'bares', x: 43, y: 18 });
+  },
+  async 'v3 Vida: nada tapa el paso (gato, carteles e iaia, en sus sitios)'() {
+    for (const z of ['bares', 'falla', 'cedro', 'chalet']) {
+      await noche('ra', { zone: z, x: { bares: 28, falla: 20, cedro: 16, chalet: 10 }[z], y: { bares: 14, falla: 12, cedro: 12, chalet: 19 }[z], time: 22 * 60, vida: { dichas: [], ult: {}, ha: {}, hora: {}, pasos: 0, gato: { z: 'x', x: 0, y: 0 } } });
+      const r = await esc('World', `(s, z) => {
+        const M = s.world.map, mira = () => { // todo lo que se alcanza andando
+          const ya = new Set([__state.x + ',' + __state.y]), cola = [[__state.x, __state.y]];
+          while (cola.length) { const [x, y] = cola.pop(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a, b]) => { const u = x + a, v = y + b, k = u + ',' + v; if (u < 0 || v < 0 || u >= M.width || v >= M.height || ya.has(k) || s.world.solidAt(u, v) || s.npcs.some((n) => n.x === u && n.y === v)) return; ya.add(k); cola.push([u, v]); }); }
+          return ya;
+        };
+        const cosas = s.vidaCosas, con = mira(); s.vidaCosas = []; const sin = mira(); s.vidaCosas = cosas;
+        const fuera = [...sin].filter((k) => !con.has(k) && !cosas.some((c) => c.x + ',' + c.y === k));
+        const gatos = __data.vida.eventos.gato.sitios.filter((g) => g[0] === z).map(([, x, y]) => {
+          const libre = sin.has(x + ',' + y); s.vidaCosas = [...cosas, { x, y, solido: true }]; const n = mira().size; s.vidaCosas = cosas;
+          return [x, y, libre, con.size - n];
+        });
+        const carteles = cosas.map((c) => [c.id, [[0,1],[0,-1],[1,0],[-1,0]].some(([a, b]) => con.has((c.x + a) + ',' + (c.y + b)))]);
+        return { fuera, gatos, carteles };
+      }`, z);
+      assert.deepEqual(r.fuera, [], z);
+      r.gatos.forEach((g) => assert.ok(g[2] && g[3] === 1, `${z} gato ${g}`));
+      r.carteles.forEach((c) => assert.ok(c[1], `${z} cartel ${c}`));
+    }
+  },
+  async 'v4 Vida: los tuyos hablan andando sin parar la noche, y el cartel cambia con los bajados'() {
+    await noche('ra', { zone: 'bares', x: 38, y: 11, time: 22 * 60, banter: { steps: -99, used: [] } }, ['villa', 'alex', 'cis']);
+    await page.evaluate(() => { __vida.mem().pasos = 99; });
+    await anda(['left'], true); await espera(250);
+    const g = await esc('World', 's => [s.talk.cur?.text, s.busy, s.talk.cur && s.talk.cur.obj.x >= s.cameras.main.worldView.x && s.talk.cur.obj.x + s.talk.cur.w <= s.cameras.main.worldView.right]');
+    assert.ok((await frasesDe('paso')).includes(g[0]), String(g[0])); assert.equal(g[1], false); assert.equal(g[2], true);
+    const x = (await estado()).x;
+    await anda(['left'], true);
+    assert.notEqual((await estado()).x, x);
+    assert.equal((await estado()).time, 22 * 60);
+    const l = await page.evaluate(() => { const s = __game.scene.getScene('World'), c = __data.vida.carteles.find((q) => q.segun), o = [], d = s.dialog, r = __state.rec; s.dialog = (p) => o.push(p[0][1]); [0, 2, 5, 9].forEach((n) => { __state.rec = Array(n).fill('juan'); s.vidaMira(c); }); s.dialog = d; __state.rec = r; return o; });
+    assert.equal(new Set(l).size, 4); assert.match(l[1], /2/); assert.match(l[3], /Plata o lloro/);
+  },
+  async 'v5 Vida: medianoche, confeti, vecina y repartidor salen una vez y no gastan reloj'() {
+    for (const [k, c, rec] of [['medianoche', { zone: 'cedro', x: 16, y: 20, time: 24 * 60 + 2 }, ['villa', 'cis', 'juan', 'felix', 'alex']], ['confeti', { zone: 'falla', x: 11, y: 17, time: 23 * 60 + 20 }, ['villa']], ['vecina', { zone: 'falla', x: 8, y: 10, time: 25 * 60 }, ['villa']], ['repartidor', { zone: 'falla', x: 20, y: 12, time: 22 * 60 }, ['villa']]]) {
+      await noche('ra', c, rec);
+      await page.evaluate(() => { __vida.mem().enZona = 99; });
+      await hasta((q) => __state.vida.ha[q], 5000, k);
+      await espera(700);
+      const e = await estado();
+      assert.equal(e.vida.ha[k], 1); assert.equal(e.time, c.time, k); assert.equal(await activa('Dialog'), false, k);
+      if (k === 'repartidor') { await hasta(() => __game.scene.getScene('World').sueltos.cur, 8000); assert.equal(await esc('World', 's => s.busy'), false); }
+    }
+  },
+  async 'v6 Vida: al hablar otra vez cambia lo que dicen, y sigue sin costar tiempo'() {
+    await noche('ra', { zone: 'bares', x: 28, y: 14, time: 24 * 60 + 10 }, ['villa', 'alex']);
+    const r = await page.evaluate(() => { const s = __game.scene.getScene('World'), n = { id: 'fu', lines: [['FU', 'base']], kind: 'talk' }, t = __state.time; return { v: Array.from({ length: 8 }, () => __vida.conVida('habla:fu', n.lines).map((l) => l[1])), t: __state.time - t, s: !!s }; });
+    assert.equal(r.v[0][0], 'base'); assert.equal(r.v[0].length, 2); // la primera vez, lo suyo y algo que venga a cuento
+    r.v.slice(1).forEach((x, i) => assert.ok(!i || x[0] !== r.v[i][0], JSON.stringify(r.v)));
+    assert.equal(r.t, 0);
+  },
+  async 'v7 Vida: los comentarios de los minijuegos salen también sueltos, sin noche'() {
+    const r = await page.evaluate(() => {
+      __reset('noche'); __state.me = null; // desde MINIJUEGOS no hay protagonista
+      return [...new Set(__data.vida.frases.map((f) => f.cuando))].filter((c) => /^(truc|futbolin|rondas|i20|maraton|pasapalabra|premi):/.test(c))
+        .map((c) => [c, __vida.comenta(c, null, { siempre: true, vars: { t: '1:00' } })]);
+    });
+    assert.ok(r.length >= 15, r.length);
+    r.forEach(([c, f]) => assert.ok(f && f.nombre && !/[{}$]|undefined/.test(f.texto + f.nombre), `${c} ${JSON.stringify(f)}`));
+  },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();
     await hasta(() => __game.scene.getScene('World').lobo.modo === 'persigue', 4000);
     await hasta(() => __game.scene.isActive('Dialog'), 5000);
     const t = await page.evaluate(() => [__data.npcs.lobo, __data.balance.lobo]);
     const p = await esc('Dialog', 's => s.pages');
-    assert.equal(p[0][0], 'EL LOBO'); assert.ok(t[0].sinPiti.includes(p[0][1].replace(/\s+/g, " ")));
+    assert.equal(p[0][0], 'EL LOBO'); assert.ok([...t[0].sinPiti, ...await frasesDe('lobo:sinPiti')].includes(p[0][1].replace(/\s+/g, " ")));
     await cierraDialogos();
     await hasta(() => __state.time === 23 * 60 + 25, 2000);
     assert.equal(await activa('Battle'), false);
@@ -1805,7 +1906,7 @@ const pruebas = {
       await conLobo({ bag });
       await hasta(() => __game.scene.isActive('Dialog'), 6000);
       const p = await esc('Dialog', 's => s.pages');
-      assert.match(p[0][1], /^Le das un piti/); assert.ok(await page.evaluate((x) => __data.npcs.lobo.piti.includes(x), p[1][1].replace(/\s+/g, " ")));
+      assert.match(p[0][1], /^Le das un piti/); assert.ok([...await page.evaluate(() => __data.npcs.lobo.piti), ...await frasesDe('lobo:piti')].includes(p[1][1].replace(/\s+/g, " ")));
       await cierraDialogos();
       const st = await estado();
       assert.equal(st.bag.tabaco || 0, bag.tabaco - 1); assert.equal(st.bag.mechero, bag.mechero);

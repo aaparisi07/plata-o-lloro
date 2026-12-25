@@ -252,6 +252,16 @@ La eficacia es normal salvo que se indique lo contrario. Cada ataque eficaz o po
 ### 11. Final — votación y Las Rondas
 Sustituido por docs/fase3.md, sección 3: votación "¿A dónde vamos?" con los 8 bares, el grupo va en fila a la puerta y se juega a Las Rondas. Finales: PLATA (ganas tú), LLORO (gana otro y vacila en el chat) y TE VAS A CASA SOLO (no has bajado a nadie).
 
+## La vida del barrio
+
+Frases sueltas, carteles y pequeños eventos para que Marxalenes no esté muerto. Todo sale de `src/data/vida.json` (los números, en `balance.json > vida`):
+
+- **Frases** con su condición (`si`: la hora, quién te sigue, cuántos han bajado, la zona o el sitio, lo que ya ha pasado). Las dicen los que te siguen al andar, los secundarios al volver a hablar con ellos, el estanquero, el lobo, el chat del grupo y la gente de los minijuegos. Primero salen las que no se han dicho esa noche; luego, al azar y nunca la misma dos veces seguidas. Para quitar una, se borra su línea.
+- **Carteles** que se miran con la A: el menú del T'Kedas, el de Los Bares (cambia con los bajados), los del chalet y la nota de la falla.
+- **Eventos**, una vez por noche: el gato del barrio (cada noche en un sitio; acariciarlo cuesta 2 min), los móviles a medianoche, la farola que parpadea desde la 01:00, el reparto en bici, el confeti, la vecina del balcón y la iaia del carrito.
+
+Nada de esto para la noche ni tapa el paso (pruebas `v1`-`v7` de `prueba_bloqueos.mjs`). Lógica: `src/systems/vida.js` y `src/scenes/vidaWorld.js`.
+
 ## Misiones secundarias (carpa de la falla)
 1. **Concurso de paellas.** Nadie quiere cocinar. Hay que conseguir la paella de la madre de Juan (de 55 cm: "el Nacho Vidal de las paellas"), el trébede y la leña, y repartir tareas. Alex "ayuda desde la silla con la cerveza en la mano". Los ingredientes los marca la Denominación de Origen: arroz, pollo, conejo, bajoqueta, garrofó, aceite, agua, tomate, azafrán y sal.
 2. **Bus fallero.** Preparar el agua de Valencia (zumo, cava, vodka y ginebra) y llegar a tiempo, porque "EL BUS NO ESPERA A NADIE". Es una carrera contra reloj por el barrio.
