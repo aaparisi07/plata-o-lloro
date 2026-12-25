@@ -1,6 +1,7 @@
 // Pruebas del QA del tramo 2 (docs/revisiones/QA_AVENTURA_TRAMO_2.md) en el iPhone 13 simulado.
 // node scripts/pruebas/qa_tramo2.cjs [bloque]   (sin bloque: todos)
 const { partida } = require('./lib.cjs');
+const { jugador } = require('./jugar.cjs');
 const fs = require('fs');
 const OUT = '/tmp/pruebas-aventura/qa2';
 fs.mkdirSync(OUT, { recursive: true });
@@ -66,9 +67,117 @@ async function bloque1() {
   await T.b.close();
 }
 
+async function bloque2() {
+  console.log('BLOQUE 2: gimnasio de Juan');
+  const T = await partida({}, 35);
+  const J = jugador(T);
+  const errs = []; T.p.on('pageerror', (e) => errs.push(e.message));
+  const linea = () => T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return d?.scene.isActive() ? { t: d.pages[d.i]?.[1], ch: d.choices ? [...d.choices] : null, last: d.i === d.pages.length - 1, done: d.tw.done } : null; });
+  const hastaOpciones = async () => { for (let i = 0; i < 40; i++) { const l = await linea(); if (l?.ch && l.last && l.done) return l; await T.k('Enter', 1, 250); } return null; };
+  // pisa la casilla de la pregunta de la sala 1 (7,21) desde abajo
+  await T.ir('gimnasio_juan', 7, 22, 'up'); await T.p.waitForTimeout(400);
+  await T.k('ArrowUp', 1, 600);
+  let l = await hastaOpciones();
+  ok(l && l.ch.length === 3, `sale la pregunta de Juan con 3 opciones: ${JSON.stringify(l)}`);
+  await T.p.waitForTimeout(500);
+  await T.p.screenshot({ path: `${OUT}/10_pregunta_juan.png` });
+  // 10. las opciones caben y no las tapa la etiqueta del nombre
+  const caja = await T.ev(() => { const d = window.__game.scene.getScene('Dialog'); const b = d.choiceBg; const tag = d.nameTag; return { y: b.y, h: b.height, boxY: d.boxY, ts: d.choiceTexts.map((t) => [t.x, t.y, t.width, t.height]) }; });
+  ok(caja.y + caja.h <= caja.boxY - 19 && caja.ts.every(([x, , w]) => x + w <= 320 - 8) && caja.y >= 0, `opciones enteras y por encima del nombre: ${JSON.stringify(caja)}`);
+  // 9b. B cancela: un paso atrás, sin pelea
+  await T.k('Escape', 1, 700);
+  let e = await J.estado();
+  ok(e.y === 22 && !(await T.scenes()).includes('AvBattle') && !e.busy, `B cancela la pregunta y das un paso atrás: ${JSON.stringify(e)}`);
+  // 9. fallar: pelea con el vecino con premio la primera vez
+  await T.k('ArrowUp', 1, 600);
+  await hastaOpciones();
+  // la opción buena de la sala 1 en la pregunta 0 es la 1: elige la 0 (mal)
+  await T.p.waitForTimeout(450); await T.k('Enter', 1, 600);
+  for (let i = 0; i < 30 && !(await T.scenes()).includes('AvBattle'); i++) await T.k('Enter', 1, 300);
+  const o1 = await T.ev(() => window.__game.scene.getScene('AvBattle').opts?.sinPremio || false);
+  const plata0 = await T.ev(() => window.__av.plata);
+  await J.lucha({}); await J.resuelve();
+  const plata1 = await T.ev(() => window.__av.plata);
+  ok(!o1 && plata1 > plata0, `primera victoria contra el vecino: con premio (${plata0} → ${plata1})`);
+  // otra vez mal: sin premio
+  await T.ir('gimnasio_juan', 7, 22, 'up'); await T.p.waitForTimeout(300);
+  await T.k('ArrowUp', 1, 600);
+  l = await hastaOpciones();
+  const bien = await T.ev(() => { const k = window.__av.flags.juan_q1 || 0; return k; });
+  await T.p.waitForTimeout(450);
+  // elige una mala: la pregunta k de la sala 1
+  const okIdx = [1, 2, 0][bien % 3];
+  const mala = okIdx === 0 ? 1 : 0;
+  if (mala) await T.k('ArrowDown', mala, 150);
+  await T.k('Enter', 1, 600);
+  let txt = '';
+  for (let i = 0; i < 30 && !(await T.scenes()).includes('AvBattle'); i++) { const x = await linea(); if (x?.t) txt += x.t + ' | '; await T.k('Enter', 1, 300); }
+  const o2 = await T.ev(() => window.__game.scene.getScene('AvBattle').opts?.sinPremio || false);
+  const exp0 = await T.ev(() => window.__av.equipo.map((m) => m.exp).join());
+  const p2 = await T.ev(() => window.__av.plata);
+  await J.lucha({}); await J.resuelve();
+  const p3 = await T.ev(() => window.__av.plata), exp1 = await T.ev(() => window.__av.equipo.map((m) => m.exp).join());
+  ok(o2 && p3 === p2 && exp0 === exp1 && /sin premio/i.test(txt), `segunda vez: sin premio ni experiencia (${p2} → ${p3}; «${txt.slice(0, 90)}»)`);
+  ok(errs.length === 0, `sin errores: ${errs.join(' | ')}`);
+  await T.b.close();
+}
+
+async function bloque3() {
+  console.log('BLOQUE 3: equilibrio y combate');
+  const T = await partida({}, 20);
+  const J = jugador(T);
+  const errs = []; T.p.on('pageerror', (e) => errs.push(e.message));
+  const linea = () => T.ev(() => { const d = window.__game.scene.getScene('Dialog'); return d?.scene.isActive() ? d.pages.map((x) => x[1]).join(' | ') : ''; });
+  // 11. a la Ruta 8 (Raquel y su Pilotàs Nv33) no se entra desde Marxalenes sin 5 medallas
+  await T.ir('marxalenes', 30, 14, 'right'); await T.p.waitForTimeout(300);
+  await T.k('ArrowRight', 2, 500); await T.p.waitForTimeout(600);
+  const t11 = await linea();
+  ok((await J.estado()).mapa === 'marxalenes' && /medallas/.test(t11), `Ruta 8 cerrada sin 5 medallas: «${t11.slice(0, 80)}»`);
+  await J.resuelve();
+  // 12. la fuente de la Ruta 4 cura
+  await T.ev(() => { window.__av.equipo.forEach((m) => { m.ps = 1; }); });
+  await T.ir('ruta4', 17, 9, 'up'); await T.p.waitForTimeout(300);
+  await T.k('Enter', 1, 500); await J.resuelve();
+  const llenos = await T.ev(() => window.__av.equipo.every((m) => m.ps > 1));
+  ok(llenos, 'la labradora de la fuente de la Ruta 4 cura al equipo');
+  // 13. combate contra entrenador: placa con su nombre al empezar; HUIR explica por qué
+  await T.ev(() => { const w = window.__game.scene.getScene('AvWorld'); w.battle({ tipo: 'entrenador', id: 'runner_r4a' }); });
+  let placa = null;
+  for (let i = 0; i < 30 && !placa; i++) {
+    await T.p.waitForTimeout(150);
+    placa = await T.ev(() => { const b = window.__game.scene.getScene('AvBattle'); return b?.scene.isActive() ? b.children.list.filter((c) => c.text && /RUNNER SERGIO/.test(c.text)).map((c) => c.text)[0] || null : null; });
+  }
+  await T.p.screenshot({ path: `${OUT}/13_placa_entrenador.png` });
+  ok(!!placa, `placa con el nombre del entrenador: ${placa}`);
+  // esperar al menú
+  for (let i = 0; i < 60; i++) { const m = await T.ev(() => window.__game.scene.getScene('AvBattle').mode); if (m === 'root') break; await T.k('Enter', 1, 200); }
+  // 14. la A del último texto no confirma LUCHAR: al volver al menú, 0,3 s sin A
+  await T.p.waitForTimeout(500);
+  await T.k('ArrowDown', 1, 150); await T.k('ArrowRight', 1, 150); // HUIR
+  await T.k('Enter', 1, 400);
+  let txt = await T.ev(() => window.__game.scene.getScene('AvBattle').tw.full || window.__game.scene.getScene('AvBattle').tw.text.text);
+  ok(/huir/i.test(txt), `HUIR explica por qué: «${txt}»`);
+  for (let i = 0; i < 30; i++) { const m = await T.ev(() => window.__game.scene.getScene('AvBattle').mode); if (m === 'root') break; await T.p.waitForTimeout(100); }
+  await T.k('Enter', 1, 30); // una A justo al volver al menú: no tiene que entrar en LUCHAR
+  const modo = await T.ev(() => window.__game.scene.getScene('AvBattle').mode);
+  ok(modo === 'root', `la A de justo al volver al menú no cuenta (modo ${modo})`);
+  await T.p.waitForTimeout(400); await T.k('ArrowUp', 1, 150); await T.k('ArrowLeft', 1, 150); // otra vez en LUCHAR
+  await J.lucha({}); await J.resuelve();
+  // 15. subir de nivel dice los PS que sube; la siestecita dice lo que cura
+  const ui = await T.ev(() => [window.__UAV.combate.nivelPs, window.__UAV.combate.curaPs, window.__AV.reglas.habilidades.migdiada]);
+  ok(/PS/.test(ui[0]) && /PS/.test(ui[1]) && ui[2] >= 0.1, `nivel y curas con sus PS: ${JSON.stringify(ui)}`);
+  // 16. objetos: todos con descripción; usar un Fartó con los PS llenos dice por qué no hace nada
+  const sinTexto = await T.ev(() => Object.keys(window.__AV.reglas.objetos).filter((k) => k !== '_info' && !window.__UAV.objetos[k]?.texto));
+  ok(sinTexto.length === 0, `todos los objetos con descripción (${sinTexto})`);
+  ok(errs.length === 0, `sin errores: ${errs.join(' | ')}`);
+  await T.b.close();
+}
+
 (async () => {
   const b = process.argv[2];
   if (!b || b === '1') await bloque1();
+  if (!b || b === '2') await bloque2();
+  if (!b || b === '3') await bloque3();
   console.log(fallos.length ? `FALLOS (${fallos.length}):\n - ${fallos.join('\n - ')}` : 'QA2 OK');
   process.exit(fallos.length ? 1 : 0);
 })();

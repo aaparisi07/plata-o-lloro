@@ -81,10 +81,11 @@ export function ganarExp(m, exp) {
   while (m.nivel < nuevo) {
     const antes = maxPs(m);
     m.nivel++;
-    m.ps += maxPs(m) - antes;
+    const gana = maxPs(m) - antes;
+    m.ps += gana;
     const aprende = especie(m.id).aprende.filter(([n]) => n === m.nivel).map(([, a]) => a)
       .filter((a) => !m.ataques.some((x) => x.id === a));
-    out.push({ nivel: m.nivel, aprende });
+    out.push({ nivel: m.nivel, aprende, gana }); // gana: PS que sube con el nivel (el combate lo dice)
   }
   return out;
 }
@@ -331,6 +332,7 @@ function cambiar(b, i, ev) {
     const c = Math.min(maxPs(sale.m) - sale.m.ps, Math.floor(maxPs(sale.m) * HAB.ple));
     sale.m.ps += c;
     anuncia(ev, 'yo', sale);
+    ev.push({ t: 'cura', lado: null, m: sale.m, n: c, k: 'curaPs', v: { x: nombreDe(sale.m), n: c } }); // que se diga cuánto
   }
   if (tiene(sale, 'vitamina_c') && sale.m.estado) { sale.m.estado = null; sale.m.sueno = 0; anuncia(ev, 'yo', sale); }
   b.yo = i;
@@ -593,7 +595,7 @@ export function rampaExp(nivel) {
 }
 
 function repartirExp(b, ev) {
-  const total = Math.floor(expPor(b, b.f.el.m) * (b.expMult || 1));
+  const total = Math.floor(expPor(b, b.f.el.m) * (b.expMult ?? 1)); // expMult 0: combate sin premio
   const luchan = [...b.participantes].filter((i) => vivo(b.equipo[i]));
   b.equipo.forEach((m, i) => {
     if (!vivo(m) || m.nivel >= R().exp.nivelMax) return;
@@ -606,7 +608,7 @@ function repartirExp(b, ev) {
     // nivel0/exp0/exp1: para que la barra se llene nivel a nivel (el motor ya ha subido todos de golpe)
     ev.push({ t: 'exp', m, n, nivel0, exp0, exp1: m.exp, resto: !luchan.includes(i), lado: m === b.f.yo.m ? 'yo' : null });
     sube.forEach((s) => {
-      ev.push({ t: 'nivel', m, nivel: s.nivel, lado: m === b.f.yo.m ? 'yo' : null });
+      ev.push({ t: 'nivel', m, nivel: s.nivel, gana: s.gana, lado: m === b.f.yo.m ? 'yo' : null });
       s.aprende.forEach((a) => ev.push({ t: 'aprende', m, a }));
     });
   });
@@ -633,7 +635,7 @@ function finDeTurno(b, ev, rng) {
       const c = Math.min(maxPs(f.m) - f.m.ps, Math.max(1, Math.floor(maxPs(f.m) * HAB.migdiada)));
       f.m.ps += c;
       anuncia(ev, quien, f);
-      ev.push({ t: 'cura', lado: quien, m: f.m, n: c });
+      ev.push({ t: 'cura', lado: quien, m: f.m, n: c, k: 'curaPs', v: { x: nombreDe(f.m), n: c } });
     }
     if (vivo(f.m) && f.bostezo > 0) {
       f.bostezo--;

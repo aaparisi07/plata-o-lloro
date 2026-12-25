@@ -800,7 +800,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 6,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     },
     {
      "x": 31,
@@ -809,7 +811,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 7,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     },
     {
      "x": 15,
@@ -829,7 +833,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 6,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     },
     {
      "x": 31,
@@ -838,7 +844,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 6,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     },
     {
      "x": 31,
@@ -847,7 +855,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 6,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     },
     {
      "x": 31,
@@ -856,7 +866,9 @@
      "a": "ruta8",
      "ax": 0,
      "ay": 7,
-     "dirLlegada": "right"
+     "dirLlegada": "right",
+     "medallas": 5,
+     "cerrada_hasta": "ruta8Cerrada"
     }
    ],
    "carteles": [
@@ -7043,6 +7055,17 @@
       11
      ],
      "id": "cartelRuta4"
+    },
+    {
+     "img": "exterior/fuente",
+     "col": 16,
+     "fila": 7,
+     "s": [
+      16,
+      7,
+      18,
+      7
+     ]
     }
    ],
    "suelo": [
@@ -7132,6 +7155,18 @@
      "x": 42,
      "y": 11,
      "texto": "cartelRuta4"
+    }
+   ],
+   "npcs": [
+    {
+     "id": "fuenteR4",
+     "sprite": "clase_labradora",
+     "retrato": "clase_labradora",
+     "x": 17,
+     "y": 8,
+     "dir": "down",
+     "habla": "fuenteR4",
+     "cura": true
     }
    ],
    "entrenadores": [

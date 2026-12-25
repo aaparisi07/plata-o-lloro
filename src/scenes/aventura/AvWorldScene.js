@@ -854,6 +854,8 @@ export default class AvWorldScene extends Phaser.Scene {
     }
     if (n.id === 'guardia' && tieneMedalla('careta')) { await this.talk(U.npcs.guardiaOk); return; }
     if (n.guia) { await this.talk([[U.guia.nombre, this.textoGuia()]]); return; }
+    // los que curan por el camino (la fuente de la Ruta 4)
+    if (n.cura) { await this.talk(U.npcs[n.habla]); curarTodo(); guardar(); jingle(this, 'jingle_curar'); return; }
     await this.talk(U.npcs[n.habla] || [['', '...']]);
   }
 

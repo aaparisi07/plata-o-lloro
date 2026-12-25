@@ -668,7 +668,12 @@ export class AvBagScene extends AvList {
     if (en == null) return;
     const m = av.equipo[en];
     const sirve = O.tipo === 'revive' ? !vivo(m) : O.tipo === 'cura' ? vivo(m) && m.ps < maxPs(m) : O.tipo === 'pp' ? faltanPP(m) : !!m.estado;
-    if (!sirve) { this.busy = true; await say1(this, U.mochila.noHace); this.busy = false; return; }
+    if (!sirve) {
+      // por qué no hace nada (antes solo decía «No hace nada»)
+      const M = U.mochila, x = nombreDe(m);
+      const por = O.tipo === 'revive' ? M.noHaceVivo : O.tipo === 'cura' ? (vivo(m) ? M.noHaceLleno : M.noHaceKo) : O.tipo === 'pp' ? M.noHacePP : M.noHaceEstado;
+      this.busy = true; await say1(this, tx(por || M.noHace, { x })); this.busy = false; return;
+    }
     if (this.d.modo === 'combate') { this.close({ id: k, en }); return; }
     quitaObjeto(k);
     this.busy = true;

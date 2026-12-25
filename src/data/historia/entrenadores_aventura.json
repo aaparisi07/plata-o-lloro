@@ -33,7 +33,7 @@
         ]
       },
       "equipo": [],
-      "plata": 100,
+      "plata": 60,
       "ia": 0.3,
       "caras": {
         "reto": "chulo",
@@ -58,7 +58,7 @@
           7
         ]
       ],
-      "plata": 300,
+      "plata": 180,
       "ia": 0.4,
       "caras": {
         "reto": "chulo",
@@ -166,7 +166,7 @@
         ]
       ],
       "ia": 0.85,
-      "plata": 600,
+      "plata": 360,
       "premio": {
         "medalla": "careta",
         "objetos": {
@@ -195,7 +195,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 180
+      "plata": 110
     },
     "fallero_r2": {
       "nombre": "Pepe",
@@ -213,7 +213,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallero",
-      "plata": 200
+      "plata": 120
     },
     "fallera_r2": {
       "nombre": "Rosa",
@@ -227,7 +227,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallera",
-      "plata": 220
+      "plata": 130
     },
     "musico_r2": {
       "nombre": "Quique",
@@ -245,7 +245,7 @@
       ],
       "vista": 3,
       "retrato": "clase_musico",
-      "plata": 220
+      "plata": 130
     },
     "xiquet_r2": {
       "nombre": "Jaume",
@@ -259,7 +259,7 @@
       ],
       "vista": 3,
       "retrato": "clase_chaval",
-      "plata": 150
+      "plata": 90
     },
     "recluta_burjassot": {
       "nombre": "Recluta",
@@ -278,7 +278,7 @@
       "vista": 0,
       "retrato": "clase_recluta_visto",
       "color": "#f08a2a",
-      "plata": 300,
+      "plata": 180,
       "musica": "team_visto"
     },
     "estudiante1": {
@@ -293,7 +293,7 @@
       ],
       "vista": 4,
       "retrato": "clase_estudiante",
-      "plata": 260
+      "plata": 160
     },
     "estudiante2": {
       "nombre": "Marc",
@@ -311,7 +311,7 @@
       ],
       "vista": 4,
       "retrato": "clase_estudiante",
-      "plata": 260
+      "plata": 160
     },
     "fredy3": {
       "vs": "lider",
@@ -331,7 +331,7 @@
           13
         ]
       ],
-      "plata": 600,
+      "plata": 360,
       "ia": 0.3,
       "caras": {
         "reto": "chulo",
@@ -351,7 +351,7 @@
       ],
       "vista": 4,
       "retrato": "clase_runner",
-      "plata": 280
+      "plata": 170
     },
     "dormido_cueva": {
       "nombre": "Dani",
@@ -369,7 +369,7 @@
       ],
       "vista": 0,
       "retrato": "clase_estudiante_dormido",
-      "plata": 300
+      "plata": 180
     },
     "camarero": {
       "nombre": "Paco",
@@ -383,7 +383,7 @@
       ],
       "vista": 0,
       "retrato": "clase_camarero",
-      "plata": 260
+      "plata": 160
     },
     "dormido_gym": {
       "nombre": "Rubén",
@@ -397,7 +397,7 @@
       ],
       "vista": 3,
       "retrato": "clase_estudiante_dormido",
-      "plata": 260
+      "plata": 160
     },
     "pijama_gym": {
       "nombre": "Lucía",
@@ -415,7 +415,7 @@
       ],
       "vista": 4,
       "retrato": "clase_estudiante_pijama",
-      "plata": 280
+      "plata": 170
     },
     "felix": {
       "vs": "lider",
@@ -439,7 +439,7 @@
         ]
       ],
       "ia": 0.4,
-      "plata": 1200,
+      "plata": 720,
       "premio": {
         "medalla": "coixi",
         "objetos": {}
@@ -462,7 +462,7 @@
       ],
       "vista": 4,
       "retrato": "clase_runner",
-      "plata": 300
+      "plata": 180
     },
     "runner_r4b": {
       "nombre": "Nuria",
@@ -480,7 +480,7 @@
       ],
       "vista": 4,
       "retrato": "clase_runner",
-      "plata": 320
+      "plata": 190
     },
     "labrador_r4": {
       "nombre": "Toni",
@@ -498,7 +498,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 320
+      "plata": 190
     },
     "pescador_r4": {
       "nombre": "Ximo",
@@ -507,16 +507,16 @@
       "equipo": [
         [
           "granoteta",
-          19
+          18
         ],
         [
           "musclet",
-          19
+          18
         ]
       ],
       "vista": 3,
       "retrato": "clase_pescador",
-      "plata": 340
+      "plata": 200
     },
     "labradora_r4": {
       "nombre": "Pepa",
@@ -525,16 +525,16 @@
       "equipo": [
         [
           "taronjeta",
-          20
+          19
         ],
         [
           "abelleta",
-          20
+          19
         ]
       ],
       "vista": 3,
       "retrato": "clase_labradora",
-      "plata": 360
+      "plata": 220
     },
     "labrador_juan": {
       "nombre": "Vicent",
@@ -552,7 +552,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 340
+      "plata": 200
     },
     "labradora_juan": {
       "nombre": "Amparo",
@@ -566,7 +566,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labradora",
-      "plata": 340
+      "plata": 200
     },
     "futbolin_juan": {
       "nombre": "Rafa",
@@ -584,7 +584,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador_futbolin",
-      "plata": 360
+      "plata": 220
     },
     "vecino_juan": {
       "nombre": "Salva",
@@ -602,7 +602,7 @@
       ],
       "vista": 0,
       "retrato": "clase_labrador",
-      "plata": 200
+      "plata": 120
     },
     "juan": {
       "vs": "lider",
@@ -638,7 +638,7 @@
       "nombre": "Juan",
       "sprite": "lider_juan",
       "retrato": "lider_juan",
-      "plata": 1500,
+      "plata": 900,
       "caras": {
         "reto": "chulo",
         "pierde": "triste",
@@ -661,7 +661,7 @@
       ],
       "vista": 3,
       "retrato": "clase_abuela",
-      "plata": 360
+      "plata": 220
     },
     "labrador_r5": {
       "nombre": "Batiste",
@@ -675,7 +675,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 360
+      "plata": 220
     },
     "futbolista_r5a": {
       "nombre": "Iker",
@@ -689,7 +689,7 @@
       ],
       "vista": 4,
       "retrato": "clase_futbolista",
-      "plata": 380
+      "plata": 230
     },
     "futbolista_r5b": {
       "nombre": "Rubén",
@@ -707,7 +707,7 @@
       ],
       "vista": 4,
       "retrato": "clase_futbolista",
-      "plata": 400
+      "plata": 240
     },
     "estudiante_r5": {
       "nombre": "Carles",
@@ -725,7 +725,7 @@
       ],
       "vista": 4,
       "retrato": "clase_estudiante",
-      "plata": 400
+      "plata": 240
     },
     "fredy4": {
       "vs": "lider",
@@ -749,7 +749,7 @@
           24
         ]
       ],
-      "plata": 1200,
+      "plata": 720,
       "ia": 0.45,
       "fondo": "gym_ra",
       "caras": {
@@ -770,7 +770,7 @@
       ],
       "vista": 0,
       "retrato": "clase_benjamin_delantero",
-      "plata": 300,
+      "plata": 180,
       "fondo": "gym_ra"
     },
     "benjamin_defensa": {
@@ -789,7 +789,7 @@
       ],
       "vista": 0,
       "retrato": "clase_benjamin_defensa",
-      "plata": 300,
+      "plata": 180,
       "fondo": "gym_ra"
     },
     "benjamin_portero": {
@@ -804,7 +804,7 @@
       ],
       "vista": 0,
       "retrato": "clase_benjamin_portero",
-      "plata": 320,
+      "plata": 190,
       "fondo": "gym_ra"
     },
     "ra": {
@@ -851,7 +851,7 @@
       "nombre": "Ra",
       "sprite": "lider_ra",
       "retrato": "lider_ra",
-      "plata": 1800,
+      "plata": 1080,
       "fondo": "gym_ra",
       "caras": {
         "reto": "chulo",
@@ -875,7 +875,7 @@
       ],
       "vista": 3,
       "retrato": "clase_padre_carrito",
-      "plata": 400
+      "plata": 240
     },
     "labrador_r6": {
       "nombre": "Nelo",
@@ -893,7 +893,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 420
+      "plata": 250
     },
     "recluta_n1": {
       "nombre": "Recluta",
@@ -907,7 +907,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 400,
+      "plata": 240,
       "color": "#f08a2a",
       "musica": "team_visto",
       "fondo": "nave_visto"
@@ -924,7 +924,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 400,
+      "plata": 240,
       "color": "#f08a2a",
       "musica": "team_visto",
       "fondo": "nave_visto"
@@ -945,7 +945,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 440,
+      "plata": 260,
       "color": "#f08a2a",
       "musica": "team_visto",
       "fondo": "nave_visto",
@@ -963,7 +963,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 460,
+      "plata": 280,
       "color": "#f08a2a",
       "musica": "team_visto",
       "fondo": "nave_visto",
@@ -985,7 +985,7 @@
       ],
       "vista": 3,
       "retrato": "clase_padre_carrito",
-      "plata": 420,
+      "plata": 250,
       "fondo": "gym_joseja"
     },
     "madre_torre": {
@@ -1000,7 +1000,7 @@
       ],
       "vista": 3,
       "retrato": "clase_madre_parque",
-      "plata": 420,
+      "plata": 250,
       "fondo": "gym_joseja"
     },
     "joseja": {
@@ -1057,7 +1057,7 @@
       "nombre": "Joseja",
       "sprite": "lider_joseja",
       "retrato": "lider_joseja",
-      "plata": 2200,
+      "plata": 1320,
       "fondo": "gym_joseja",
       "caras": {
         "reto": "chulo",
@@ -1081,7 +1081,7 @@
       ],
       "vista": 3,
       "retrato": "clase_labrador",
-      "plata": 600
+      "plata": 360
     },
     "pescador_r7a": {
       "nombre": "Quique",
@@ -1099,7 +1099,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescador",
-      "plata": 580
+      "plata": 350
     },
     "pescador_r7b": {
       "nombre": "Batiste",
@@ -1113,7 +1113,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescador",
-      "plata": 600
+      "plata": 360
     },
     "pescadora_r7": {
       "nombre": "Amparo",
@@ -1131,7 +1131,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescadora",
-      "plata": 620
+      "plata": 370
     },
     "recluta_r7a": {
       "nombre": "Recluta",
@@ -1145,7 +1145,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 620,
+      "plata": 370,
       "fondo": "albufera",
       "color": "#f08a2a",
       "musica": "team_visto"
@@ -1162,7 +1162,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 640,
+      "plata": 380,
       "fondo": "albufera",
       "color": "#f08a2a",
       "musica": "team_visto"
@@ -1180,7 +1180,7 @@
           37
         ]
       ],
-      "plata": 2000,
+      "plata": 1200,
       "ia": 0.75,
       "fondo": "albufera",
       "musica": "team_visto",
@@ -1233,7 +1233,7 @@
           33
         ]
       ],
-      "plata": 1500,
+      "plata": 900,
       "ia": 0.45,
       "fondo": "playa",
       "caras": {
@@ -1258,7 +1258,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescador",
-      "plata": 600,
+      "plata": 360,
       "fondo": "gym_gregor"
     },
     "pescador_bota": {
@@ -1273,7 +1273,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescador_bota",
-      "plata": 620,
+      "plata": 370,
       "fondo": "gym_gregor"
     },
     "pescadora_gregor": {
@@ -1292,7 +1292,7 @@
       ],
       "vista": 3,
       "retrato": "clase_pescadora",
-      "plata": 620,
+      "plata": 370,
       "fondo": "gym_gregor"
     },
     "gregor": {
@@ -1345,7 +1345,7 @@
       "nombre": "Gregor",
       "sprite": "lider_gregor",
       "retrato": "lider_gregor",
-      "plata": 2400,
+      "plata": 1440,
       "fondo": "gym_gregor",
       "caras": {
         "reto": "chulo",
@@ -1369,7 +1369,7 @@
       ],
       "vista": 3,
       "retrato": "clase_turista",
-      "plata": 640,
+      "plata": 380,
       "fondo": "playa"
     },
     "turista_cullera_b": {
@@ -1388,7 +1388,7 @@
       ],
       "vista": 3,
       "retrato": "clase_turista",
-      "plata": 660,
+      "plata": 400,
       "fondo": "playa"
     },
     "socorrista_cullera": {
@@ -1407,7 +1407,7 @@
       ],
       "vista": 3,
       "retrato": "clase_socorrista",
-      "plata": 700,
+      "plata": 420,
       "fondo": "playa"
     },
     "runner_r8a": {
@@ -1422,7 +1422,7 @@
       ],
       "vista": 3,
       "retrato": "clase_runner",
-      "plata": 660
+      "plata": 400
     },
     "runner_r8b": {
       "nombre": "Lucía",
@@ -1440,7 +1440,7 @@
       ],
       "vista": 3,
       "retrato": "clase_runner",
-      "plata": 660
+      "plata": 400
     },
     "musico_r8a": {
       "nombre": "Pep",
@@ -1458,7 +1458,7 @@
       ],
       "vista": 3,
       "retrato": "clase_musico",
-      "plata": 680
+      "plata": 410
     },
     "musico_r8b": {
       "nombre": "Xavi",
@@ -1472,7 +1472,7 @@
       ],
       "vista": 3,
       "retrato": "clase_musico",
-      "plata": 700
+      "plata": 420
     },
     "estudiante_r8": {
       "nombre": "Martí",
@@ -1490,7 +1490,7 @@
       ],
       "vista": 3,
       "retrato": "clase_estudiante",
-      "plata": 680
+      "plata": 410
     },
     "turista_r8": {
       "nombre": "Jean",
@@ -1508,7 +1508,7 @@
       ],
       "vista": 3,
       "retrato": "clase_turista",
-      "plata": 700
+      "plata": 420
     },
     "musico_villa": {
       "nombre": "Toni",
@@ -1526,7 +1526,7 @@
       ],
       "vista": 3,
       "retrato": "clase_director_banda",
-      "plata": 660,
+      "plata": 400,
       "fondo": "gym_villa"
     },
     "dj_villa": {
@@ -1541,7 +1541,7 @@
       ],
       "vista": 3,
       "retrato": "clase_dj",
-      "plata": 680,
+      "plata": 410,
       "fondo": "gym_villa"
     },
     "rapero_villa": {
@@ -1556,7 +1556,7 @@
       ],
       "vista": 3,
       "retrato": "clase_rapero",
-      "plata": 680,
+      "plata": 410,
       "fondo": "gym_villa",
       "equipo_si": {
         "capitulo": "asturias",
@@ -1624,7 +1624,7 @@
       "nombre": "Villa",
       "sprite": "lider_villa",
       "retrato": "lider_villa",
-      "plata": 2600,
+      "plata": 1560,
       "fondo": "gym_villa",
       "musica": "villa_ritmo",
       "caras": {
@@ -1649,7 +1649,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallero_directiva",
-      "plata": 760,
+      "plata": 460,
       "fondo": "gym_alvarito"
     },
     "fallera_alvarito": {
@@ -1664,7 +1664,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallera_mayor",
-      "plata": 780,
+      "plata": 470,
       "fondo": "gym_alvarito"
     },
     "alvarito": {
@@ -1737,7 +1737,7 @@
       "nombre": "Alvarito",
       "sprite": "lider_alvarito",
       "retrato": "lider_alvarito",
-      "plata": 3000,
+      "plata": 1800,
       "fondo": "gym_alvarito",
       "musica": "mascleta",
       "caras": {
@@ -1766,7 +1766,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallero_directiva",
-      "plata": 720
+      "plata": 430
     },
     "fallera_marx": {
       "nombre": "Lola",
@@ -1788,7 +1788,7 @@
       ],
       "vista": 3,
       "retrato": "clase_fallera",
-      "plata": 740
+      "plata": 440
     },
     "recluta_m1a": {
       "nombre": "Recluta",
@@ -1806,7 +1806,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 900,
+      "plata": 540,
       "fondo": "micalet",
       "color": "#f08a2a",
       "musica": "team_visto",
@@ -1828,7 +1828,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 900,
+      "plata": 540,
       "fondo": "micalet",
       "color": "#f08a2a",
       "musica": "team_visto",
@@ -1855,7 +1855,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 950,
+      "plata": 570,
       "fondo": "micalet",
       "color": "#f08a2a",
       "musica": "team_visto",
@@ -1887,7 +1887,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_visto",
-      "plata": 950,
+      "plata": 570,
       "fondo": "micalet",
       "color": "#f08a2a",
       "musica": "team_visto",
@@ -1929,7 +1929,7 @@
           ]
         ]
       ],
-      "plata": 5000,
+      "plata": 3000,
       "ia": 0.3,
       "fondo": "micalet",
       "musica": "team_visto",
@@ -1980,7 +1980,7 @@
       ],
       "vista": 4,
       "retrato": "clase_fallera_mayor",
-      "plata": 1400,
+      "plata": 840,
       "fondo": "ruta",
       "ia": 0.3
     },
@@ -2019,7 +2019,7 @@
       ],
       "vista": 4,
       "retrato": "clase_pescador_veterano",
-      "plata": 1400,
+      "plata": 840,
       "fondo": "ruta",
       "ia": 0.3
     },
@@ -2060,7 +2060,7 @@
       ],
       "vista": 4,
       "retrato": "clase_runner_medalla",
-      "plata": 1450,
+      "plata": 870,
       "fondo": "ruta",
       "ia": 0.3
     },
@@ -2101,7 +2101,7 @@
       ],
       "vista": 4,
       "retrato": "clase_musico",
-      "plata": 1450,
+      "plata": 870,
       "fondo": "ruta",
       "ia": 0.3
     },
@@ -2142,7 +2142,7 @@
       ],
       "vista": 4,
       "retrato": "clase_recluta_reformado",
-      "plata": 1500,
+      "plata": 900,
       "fondo": "ruta",
       "color": "#f08a2a",
       "ia": 0.3
@@ -2238,7 +2238,7 @@
           ]
         ]
       ],
-      "plata": 3000,
+      "plata": 1800,
       "ia": 0.3,
       "fondo": "liga",
       "caras": {
@@ -3281,7 +3281,7 @@
       ],
       "ia": 0.3,
       "fondo": "breslavia",
-      "plata": 3000
+      "plata": 1800
     },
     "ra_pinguino": {
       "nombre": "Ra",
@@ -3290,7 +3290,7 @@
       "retrato": "lider_ra",
       "vs": "entrenador",
       "fondo": "baleares",
-      "plata": 1500,
+      "plata": 900,
       "ia": 0.4,
       "equipo": [
         [
@@ -3322,7 +3322,7 @@
       "retrato": "enfermero_cis",
       "vs": "entrenador",
       "fondo": "baleares",
-      "plata": 1500,
+      "plata": 900,
       "ia": 0.4,
       "equipo": [
         [
@@ -3354,7 +3354,7 @@
       "retrato": "clase_dj",
       "vs": "entrenador",
       "fondo": "gym_villa",
-      "plata": 3400,
+      "plata": 2040,
       "ia": 0.3,
       "equipo": [
         [

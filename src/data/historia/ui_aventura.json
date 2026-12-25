@@ -782,6 +782,16 @@
           "cara": "sorpresa"
         }
       ]
+    ],
+    "fuenteR4": [
+      [
+        "LABRADORA",
+        "¿Vienes de pelearte con todos los de la ruta? Anda, que traes a los bichos hechos polvo."
+      ],
+      [
+        "LABRADORA",
+        "Agua de la fuente, fresquita. Ya están como nuevos. ¡Y a por Riba-roja!"
+      ]
     ]
   },
   "carteles": {
@@ -912,6 +922,16 @@
       [
         "",
         "El bar de Fu. Está cerrado. Por la ventana se ve a Fu limpiando la barra."
+      ]
+    ],
+    "ruta8Cerrada": [
+      [
+        "VECINO",
+        "Por ahí se va a la Ruta 8, hacia Benimaclet. Hoy hay carrera popular y está cortada."
+      ],
+      [
+        "VECINO",
+        "Y los que corren por ahí llevan unos bichos que dan miedo. Vuelve cuando tengas 5 medallas, que para entonces ya habrán acabado."
       ]
     ]
   },
@@ -2108,7 +2128,12 @@
     "repelente": "Te echas {o}. Durante {n} pasos no te saldrá ningún bicho.",
     "repelenteFin": "Se ha acabado el Antimosquits.",
     "sudaderaOn": "Te pones la Sudadera Rinoseronte. Ahora sí que se nota que eres del grupo.",
-    "sudaderaOff": "Te quitas la sudadera. Que tampoco hace tanto frío."
+    "sudaderaOff": "Te quitas la sudadera. Que tampoco hace tanto frío.",
+    "noHaceLleno": "No hace nada: {x} ya tiene todos los PS.",
+    "noHaceKo": "{x} está debilitado: para levantarlo hace falta un Cremaet (o el centro).",
+    "noHaceVivo": "No hace nada: {x} no está debilitado.",
+    "noHacePP": "No hace nada: {x} tiene todos los PP.",
+    "noHaceEstado": "No hace nada: {x} no tiene nada que curar."
   },
   "dex": {
     "titulo": "BICHODEX",
@@ -2245,7 +2270,10 @@
     },
     "pierdesPlata": "Se te caen {n} de plata con las prisas (la mitad de lo que llevabas). Te quedan {q}.",
     "sinPlata": "No llevabas plata, así que no pierdes nada.",
-    "fredyNoPierdes": "Contra Fredy, esta vez, no pierdes plata. Tu equipo se recupera y la historia sigue."
+    "fredyNoPierdes": "Contra Fredy, esta vez, no pierdes plata. Tu equipo se recupera y la historia sigue.",
+    "sinPremio": "Esta vez no hay premio: ya le habías ganado.",
+    "curaPs": "{x} recupera {n} PS.",
+    "nivelPs": "¡{x} sube al nivel {n}! (+{p} PS)"
   },
   "estados": {
     "quemado": "QUE",
@@ -2629,7 +2657,7 @@
           "p": "¿Dónde habéis quedado el viernes?",
           "o": [
             "En el casal",
-            "En el Mercadona",
+            "En el súper",
             "En el Rioja"
           ],
           "ok": 2
@@ -2702,7 +2730,8 @@
           "ok": 0
         }
       ]
-    }
+    },
+    "vecinoOtra": "¿Otra vez tú…? Venga, va. Pero esta vez sin premio, ¿eh?"
   },
   "ra": {
     "noBenjamines": [

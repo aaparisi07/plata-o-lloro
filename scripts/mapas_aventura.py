@@ -607,11 +607,13 @@ out["mapas"]["ruta4"]={"nombre":"ruta4","exterior":True,"fondo":"huerta","filas"
     X("exterior/pasarela_acequia",43,10,solido=False,suelo=True),
     X("exterior/pino",11,13,1), X("exterior/pino",33,13,1), X("exterior/pino",2,13,1), X("exterior/alamo",8,13,1),
     X("exterior/lechugas",22,13,1,cols=3), X("exterior/alcachofas",27,13,1),
-    X("exterior/cartel",42,11,1,id="cartelRuta4")],
+    X("exterior/cartel",42,11,1,id="cartelRuta4"), X("exterior/fuente",16,7,1)],
   "suelo":[suelo("r4_horchata1",35,7,"horchata"),suelo("r4_horchata2",16,12,"horchata"),suelo("r4_bunyol",29,12,"bunyol"),
            suelo("r4_taronja1",4,6,"taronja"),suelo("r4_taronja2",40,13,"taronja"),suelo("r4_coca",34,8,"coca_llanda")],
   "puertas":P2(W-1,9,"right","paterna",0,13)+P2(0,9,"left","ribaroja",31,17),
   "carteles":[{"x":42,"y":11,"texto":"cartelRuta4"}],
+  # (QA del tramo 2) a mitad de la ruta, la fuente de la labradora: te cura el equipo
+  "npcs":[{"id":"fuenteR4","sprite":"clase_labradora","retrato":"clase_labradora","x":17,"y":8,"dir":"down","habla":"fuenteR4","cura":True}],
   "entrenadores":[{"id":"runner_r4a","x":38,"y":8,"dir":"down"},{"id":"runner_r4b","x":32,"y":11,"dir":"up"},
                   {"id":"labrador_r4","x":25,"y":12,"dir":"up"},{"id":"pescador_r4","x":12,"y":8,"dir":"down"},
                   {"id":"labradora_r4","x":6,"y":11,"dir":"up"}],
@@ -1224,6 +1226,10 @@ for p in out["mapas"]["casa_saler"]["puertas"]: p.update({"ax":13})
 mx=out["mapas"]["marxalenes"]; f=[list(r) for r in mx["filas"]]
 f[14][31]='a'; f[15][31]='l'; f[16][31]='a'; mx["filas"]=filas(f)
 mx["puertas"]=[p for p in mx["puertas"] if p.get("a")!="ruta8"]+P2(31,14,"right","ruta8",0,6)
+# (QA del tramo 2) la Ruta 8 tiene entrenadores de nivel 33-36: desde Marxalenes no se entra hasta las 5 medallas
+# (se llega a ella desde El Saler, como manda la historia)
+for p in mx["puertas"]:
+    if p.get("a")=="ruta8": p.update({"medallas":5,"cerrada_hasta":"ruta8Cerrada"})
 
 # ---------- RUTA 8 60x14: el cauce del Turia ----------
 W,H=60,14

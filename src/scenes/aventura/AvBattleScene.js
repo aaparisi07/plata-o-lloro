@@ -61,7 +61,7 @@ export default class AvBattleScene extends Phaser.Scene {
     music(o.musica || temaDeCombate(o.tipo, this.E)); // los legendarios traen su música
     this.b = crearCombate({
       equipo: av.equipo, rival, tipo: o.tipo, ia: this.E?.ia,
-      expMult: av.facil ? AV.reglas.facil.exp : 1, // modo fácil
+      expMult: o.sinPremio ? 0 : av.facil ? AV.reglas.facil.exp : 1, // modo fácil; sinPremio: revancha sin experiencia
       resto: av.flags.tupperOn ? AV.reglas.exp.restoTupper : 0, // Tupper de la iaia: los que no luchan se llevan su parte
     });
     // los tipos del rival solo se ven si esa especie ya estaba vista o capturada ANTES del combate
@@ -263,8 +263,10 @@ export default class AvBattleScene extends Phaser.Scene {
       foeTr = this.trainerImg('reto');
       this.tweens.add({ targets: foeTr, x: { from: W + 60, to: this.foeX }, duration: 400, ease: 'Cubic.easeOut' });
       await this.wait(420);
+      // con quién peleas: su nombre en una placa debajo del retrato, mientras te reta
+      const placa = this.placaEntrenador(`${E.clase} ${E.nombre}`.toUpperCase());
       await this.msg(tx(C().reta, { e: `${E.clase} ${E.nombre}` }));
-      this.tweens.add({ targets: foeTr, x: W + 80, duration: 300 });
+      this.tweens.add({ targets: [foeTr, ...placa], x: `+=${W}`, duration: 300, onComplete: () => placa.forEach((o) => o.destroy()) });
       await this.msg(tx(C().saca, { e: E.nombre, x: nombreDe(this.b.f.el.m) }), 900);
       this.appear(this.foeSpr);
       this.boxes('el', true);
@@ -328,6 +330,16 @@ export default class AvBattleScene extends Phaser.Scene {
 
   // modo: 'reto' (al empezar), 'pierde' (le has ganado) o 'gana' (te ha ganado). Con retratos con expresión
   // (reglas.caras) sale la cara de E.caras[modo] (por defecto chulo / triste / feliz); si no, el dibujo de entrenadores/.
+  // la placa con el nombre del entrenador (al empezar el combate), debajo de su retrato
+  placaEntrenador(texto) {
+    const t = kt(this, this.foeX, 0, texto, KC.ink).setOrigin(0.5, 0).setDepth(7);
+    const w = Math.min(W - 8, t.width + 26), h = t.height + 16; // el marco del kit es grueso: el texto, dentro
+    const x = Phaser.Math.Clamp(Math.round(this.foeX - w / 2), 4, W - w - 4);
+    const b = kbox(this, x, this.foeY + 2, w, h).setDepth(6);
+    t.setPosition(x + w / 2, this.foeY + 2 + 8);
+    return [b, t];
+  }
+
   trainerImg(modo) {
     const E = this.E, C = AV.reglas.caras;
     const id = E.retrato && (C.alias[E.retrato] || E.retrato);
@@ -362,6 +374,8 @@ export default class AvBattleScene extends Phaser.Scene {
     if (this.b.debeCambiar) { this.forceSwitch(); return; }
     this.mode = 'root';
     this.busy = false;
+    // la A que pasa el último texto del turno no confirma también LUCHAR (ni reabre la mochila): 0,3 s sin A
+    input.consume(); input.quieta(300);
     this.tw.set(tx(C().pregunta, { x: nombreDe(this.b.f.yo.m) }));
     this.tw.skip();
     this.drawRoot();
@@ -553,6 +567,7 @@ export default class AvBattleScene extends Phaser.Scene {
         if (l) { this.fxStat('curar', l); await this.hp(l, e.ps ?? e.m.ps); }
         if (e.objeto) await this.msg(tx(c.cura, { x: nombreDe(e.m), n: e.n }), 900);
         else if (e.k) await this.msg(tx(c[e.k], v), 900);
+        else await this.msg(tx(c.curaPs, { x: nombreDe(e.m), n: e.n }), 900); // ninguna cura sin decirlo
         break;
       }
       case 'limpia': { const l = this.lado(e); if (l) this.ponSt(l, e.st); } this.refreshBoxes(); await this.msg(tx(c.limpia, { x: nombreDe(e.m) }), 900); break;
@@ -629,7 +644,7 @@ export default class AvBattleScene extends Phaser.Scene {
           if (this.expVis?.m === e.m) this.expVis.nivel = e.nivel;
           this.shown.yo = e.ps ?? e.m.ps; this.shown.exp = 0; this.refreshBoxes();
         }
-        await this.msg(tx(c.nivel, { x: nombreDe(e.m), n: e.nivel }), 1200);
+        await this.msg(tx(e.gana > 0 ? c.nivelPs : c.nivel, { x: nombreDe(e.m), n: e.nivel, p: e.gana }), 1200);
         if (mio) await this.expBar(e.m);
         break;
       }
@@ -867,11 +882,11 @@ export default class AvBattleScene extends Phaser.Scene {
       this.tweens.add({ targets: tr, x: { from: W + 60, to: this.foeX }, duration: 400 });
       await this.msg(tx(c.victoria, { e: `${E.clase} ${E.nombre}` }), 1100);
       await this.msg(`${E.nombre.toUpperCase()}: ${U.entrenadores[this.opts.id].gana}`, 2200);
-      const n = plataPremio(E, this.eqDef) * multPlata(this.b);
+      const n = this.opts.sinPremio ? 0 : plataPremio(E, this.eqDef) * multPlata(this.b);
       av.plata += n;
       if (!av.vencidos.includes(this.opts.id)) av.vencidos.push(this.opts.id);
       sfx.fanfare();
-      await this.msg(tx(c.plata, { n }), 1100);
+      await this.msg(this.opts.sinPremio ? c.sinPremio : tx(c.plata, { n }), 1100);
     }
     if (fin === 'captura') await this.afterCatch(this.caught);
     if (fin === 'derrota') {

@@ -46,6 +46,7 @@ const ORXATA = OBJ && args.orxata !== '0'; // fase 11: la Orxata (2 de regalo en
 const TUPPER = args.tupper !== '0'; // la iaia es inevitable: todo el mundo tiene el Tupper (tupper=0: lo desactiva)
 // fase=1: solo hasta Fredy 2; 2: hasta Félix; 3: hasta Ra y Fredy 4; 4 (por defecto): hasta Joseja. h2, h3, cueva: pasos por la hierba de la Ruta 2, la Ruta 3 y la cueva
 const FASE = Number(args.fase || 4);
+const CURA_R4 = args.curaR4 !== '0';
 const HV11 = Number(args.hv11 || 30); // fase 11: pasos por la hierba de Breslavia y de Mallorca
 const GRUPO_NV = (args.grupoNv || '60-65').split('-').map(Number); // el equipo de campeón para el grupo entero
 const H2 = Number(args.h2 || 10);
@@ -351,6 +352,7 @@ function fase3(p) {
   centro(p); tienda(p); // Paterna
   pasos(p, 'ruta4', 'hierba', H4);
   for (const id of ['runner_r4a', 'runner_r4b', 'labrador_r4']) entrenadorHasta(p, id);
+  if (CURA_R4) centro(p); // la fuente de la labradora a mitad de la Ruta 4 (QA del tramo 2); curaR4=0: sin ella
   pasos(p, 'ruta4', 'pinar', Math.round(H4 / 2));
   for (const id of ['pescador_r4', 'labradora_r4']) entrenadorHasta(p, id);
   centro(p); tienda(p); // Riba-roja

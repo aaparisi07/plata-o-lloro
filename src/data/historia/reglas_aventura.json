@@ -292,8 +292,8 @@
     "pierdes": 0.5
   },
   "plataPremio": {
-    "_info": "plata al ganar a un entrenador = nivel del último bicho × base",
-    "base": 20
+    "_info": "plata al ganar a un entrenador = nivel del último bicho × base (o su campo 'plata'). QA del tramo 2: sobraba plata; premios ×0,6 salvo la Liga y el post-juego",
+    "base": 12
   },
   "pasos": {
     "msPorCasilla": 93,
@@ -311,7 +311,7 @@
     },
     "aguanteMult": 1.5,
     "aguanteUmbral": 0.3333,
-    "migdiada": 0.0625,
+    "migdiada": 0.1,
     "petardeig": 0.3,
     "closcaDura": 1.2,
     "pesat": 1.2,

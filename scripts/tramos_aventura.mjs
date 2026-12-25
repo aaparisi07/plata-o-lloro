@@ -62,6 +62,8 @@ function prepara(t, base, ini, punto, cambios = {}) {
   s.trastero = [];
   // la mochila: la de la partida, con lo que lleva el jugador normal de la simulación si es más
   for (const [k, n] of Object.entries(f.bag)) if (n > 0 && R.objetos[k]) s.bolsa[k] = Math.max(s.bolsa[k] || 0, n);
+  // la plata, como mucho la del jugador normal (QA del tramo 2: la de los recorridos sobraba y no se gastaba)
+  s.plata = Math.min(s.plata, f.plata);
   const ids = eq.flatMap((m) => [...linea(m.id)].filter((x) => x === m.id || especie(x).etapa < especie(m.id).etapa));
   s.vistos = [...new Set([...s.vistos, ...f.vistos, ...ids])];
   s.capturados = [...new Set([...s.capturados, ...eq.map((m) => m.id), ...f.capturas.filter((x) => s.vistos.includes(x))])];
