@@ -106,8 +106,8 @@ export function historiaJuan(J, rng = Math.random) {
 export function nuevaPesca(J, mundo, rng = Math.random) {
   const n = Math.floor(entre([J.dorado.cuantos[0], J.dorado.cuantos[1] + 1], rng));
   return {
-    J, mundo, t: 0, yo: 0, el: 0, peces: [], sig: 0.2, n: 0, ev: [], fin: false,
-    sigRival: J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng),
+    J, mundo, t: 0, yo: 0, el: 0, peces: [], sig: J.primero.despues, primero: true, n: 0, ev: [], fin: false,
+    sigRival: J.rival.espera + J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng),
     dorados: Array.from({ length: n }, () => entre([4, J.segundos - 6], rng)).sort((a, b) => a - b),
   };
 }
@@ -122,6 +122,8 @@ export function pasoPesca(P, dt, rng = Math.random) {
     P.peces.push(pez);
     P.ev.push({ t: 'sale', pez });
   };
+  // el primero, despacio y para aprender
+  if (P.primero) { P.primero = false; sale(J.primero.tipo, [J.primero.v, J.primero.v]); P.peces[0].y = (M.y0 * 2 + M.y1) / 3; P.peces[0].x += P.peces[0].dir * 40; }
   P.sig -= dt;
   if (P.sig <= 0) {
     P.sig += entre(J.cada, rng);

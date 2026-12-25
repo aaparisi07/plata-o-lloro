@@ -2,6 +2,7 @@
 import { input } from '../../systems/input.js';
 
 import { sfx, beep } from '../../systems/sfx.js';
+import { fmt } from '../../systems/battle.js';
 import { charName } from '../../data/index.js';
 import { W, H, addText, drawBox, fitText, COLORS } from '../../systems/dialog.js';
 import { mk, pic, fitPic } from '../../systems/minigfx.js';
@@ -92,18 +93,23 @@ export class RetoAlvarito extends Reto {
     this.aviso = addText(this, 218, cy - 6, '', COLORS.acc, hp > 140 ? 16 : 8).setOrigin(0.5).setAlign('center').setWordWrapWidth(76, true).setDepth(50);
     this.sud = fitPic(this, 84 - fh * 0.24, ah - fh * 0.9, P('monster/sudor'), 14, 22).setVisible(false);
     this.mar = [this.yo, this.el].map((f) => fitPic(this, f.x, Math.max(16, f.y - fh - 4), P('monster/mareo'), 26, 28).setVisible(false).setDepth(60));
+    // la regla de la barra, antes de empezar
+    this.regla = addText(this, W / 2, ah - 14, fmt(J.barra, { s: J.monster.eructo }), COLORS.ink).setOrigin(0.5).setDepth(70).setBackgroundColor('#b02a2a').setPadding(7, 5, 7, 4);
+    fitText(this.regla, W - 10);
     this.S = nuevoMonster(J.monster);
     this.paso = 'cuenta';
-    this.t = 0;
+    this.t = -J.barraS;
     this.n = -1;
   }
 
   cuenta(dt) {
     this.t += dt;
+    if (this.t < 0) return;
     const n = Math.floor(this.t / 0.65), C = this.J.cuenta;
     if (n !== this.n && n < C.length) { this.n = n; this.aviso.setText(C[n]); beep(n === C.length - 1 ? 990 : 660, 0.08); }
     if (this.t < 0.65 * (C.length - 1) + 0.15) return;
     this.paso = 'bebe';
+    this.time.delayedCall(2500, () => this.regla.destroy());
     this.time.delayedCall(600, () => this.aviso.setText(this.J.machaca).setFontSize(8));
   }
 

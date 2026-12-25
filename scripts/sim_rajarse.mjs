@@ -34,8 +34,8 @@ const JUGADORES = {
   },
 };
 
-// lo que parece que despierta cada cosa si no conoces a Félix
-const PARECE = { almohada: 0, pluma: 1, despertador: 6, gallo: 5, aspiradora: 5, cacerola: 5, trompeta: 6, movil: 3, masclet: 7, cubo_agua: 7 };
+// el ruido que parece que hace cada cosa, a ojo
+const PARECE = { almohada: 0, pluma: 0, cubo_agua: 4, movil: 2, gallo: 4, despertador: 5, aspiradora: 5, cacerola: 5, trompeta: 6, masclet: 8 };
 
 const preguntas = (lista, p, need) => lista.filter((q) => azar() < p(q)).length >= need;
 const JUEGOS = {
@@ -52,6 +52,30 @@ const JUEGOS = {
       if (!a) continue;
       libre = P.t + j.tarda * (0.75 + azar() * 0.5);
       if (azar() < j.atina * (a.puntos === 3 ? 0.75 : 1)) R.pesca(P, a);
+    }
+    return R.ganaPesca(P);
+  },
+  // la misma pesca, con el teclado o la cruceta: hay que llevar el anzuelo hasta el pez
+  gregorCruceta(j) {
+    const G = J.gregor, M = { x0: -30, x1: 350, y0: 90, y1: 300 }, P = R.nuevaPesca(G, M), dt = 1 / 30, anz = { x: 160, y: 130 };
+    let libre = 0.8, va = null, listo = 0;
+    while (!P.fin) {
+      R.pasoPesca(P, dt);
+      if (va && !P.peces.includes(va)) va = null;
+      if (!va && P.t >= libre) { // el que antes alcanza (el dorado, si se ve capaz)
+        const cuesta = (p) => { const x = p.x + p.dir * p.v * 0.5, d = Math.max(Math.abs(x - anz.x), Math.abs(p.y - anz.y)) / G.anzuelo.v; return (x < 5 || x > 315 ? 9 : 0) + d - (p.puntos === 3 ? 0.4 : 0); };
+        const buenos = P.peces.filter((p) => p.puntos > 0 && p.x > 0 && p.x < 320).sort((a, b) => cuesta(a) - cuesta(b));
+        va = buenos[0] || null; listo = P.t + j.ve + 0.3;
+      }
+      if (!va || P.t < listo) continue;
+      const dx = va.x - anz.x, dy = va.y - anz.y, paso = G.anzuelo.v * dt;
+      if (Math.abs(dx) > 10) anz.x += Math.sign(dx) * paso;
+      if (Math.abs(dy) > 8) anz.y += Math.sign(dy) * paso;
+      const lejos = Math.hypot(Math.max(0, Math.abs(dx) - 16), Math.max(0, Math.abs(dy) - 9));
+      if (lejos > G.anzuelo.radio * 0.8) continue;
+      // marcado: pulsa A (a veces tarde, o se lleva la bota de al lado)
+      if (azar() < j.atina) { const mala = P.peces.find((p) => p.puntos < 0 && Math.hypot(p.x - anz.x, p.y - anz.y) < G.anzuelo.radio); R.pesca(P, mala && azar() < j.basura * 3 ? mala : va); }
+      va = null; libre = P.t + j.tarda * 0.75;
     }
     return R.ganaPesca(P);
   },
@@ -92,14 +116,14 @@ const JUEGOS = {
   },
   cis: (j) => preguntas(R.preguntasCis(J.cis), () => j, J.cis.aciertos),
 };
-const CLAVE = { gregor: 'pesca', alvarito: 'monster', joseja: 'bebe' };
+const CLAVE = { gregor: 'pesca', gregorCruceta: 'pesca', alvarito: 'monster', joseja: 'bebe' };
 
 console.log(`Se gana (${N} partidas de cada):\n  ${''.padEnd(34)}torpe  normal  bueno`);
 const media = { torpe: 0, normal: 0, bueno: 0 }, fuera = [];
 for (const [id, f] of Object.entries(JUEGOS)) {
-  const r = Object.entries(JUGADORES).map(([k, j]) => { let n = 0; for (let i = 0; i < N; i++) if (f(j[CLAVE[id] || id])) n++; const p = (n / N) * 100; media[k] += p / 9; return p; });
+  const r = Object.entries(JUGADORES).map(([k, j]) => { let n = 0; for (let i = 0; i < N; i++) if (f(j[CLAVE[id] || id])) n++; const p = (n / N) * 100; if (J[id]) media[k] += p / 9; return p; });
   if (r[1] < 58 || r[1] > 72) fuera.push(id);
-  console.log(`  ${id.padEnd(10)}${J[id].nombre.padEnd(24)}${r.map((p) => `${Math.round(p)} %`.padStart(5)).join('   ')}`);
+  console.log(`  ${(J[id] ? id : '').padEnd(10)}${(J[id]?.nombre || 'La pesca, con cruceta').padEnd(24)}${r.map((p) => `${Math.round(p)} %`.padStart(5)).join('   ')}`);
 }
 console.log(`  ${'media'.padEnd(34)}${Object.values(media).map((p) => `${Math.round(p)} %`.padStart(5)).join('   ')}`);
 

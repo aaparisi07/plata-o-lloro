@@ -15,16 +15,22 @@ export class RetoJoseja extends Reto {
     this.ty = y0 - 20;
     this.ah = this.ty - 4;
     this.fondo('bebe/fondo_2x', { x: 0, y: 0, w: W, h: this.ah }, [0.5, 1]);
-    const bs = Math.min(104, this.ah * 0.58);
-    this.bebe = fitPic(this, W / 2, this.ah - bs / 2 - 4, P('bebe/bebe_tranquilo'), bs, bs);
+    const bs = Math.min(104, this.ah * 0.46);
+    this.bebe = fitPic(this, W / 2, this.ah - bs / 2 - 9, P('bebe/bebe_tranquilo'), bs, bs);
     this.figura('joseja', W - 40, this.ah + 5, Math.min(120, this.ah - 8));
     this.boca = [W - 66, Math.max(54, this.ah - 92)];
     this.add.graphics().fillStyle(0x22173f).fillRect(0, this.ah, W, H).fillStyle(0xffcf3f).fillRect(0, this.ah, W, 1);
     this.ponTiempo = this.barraTiempo(8, this.ty, W - 14 - J.lloros * 20);
     this.llantos = Array.from({ length: J.lloros }, (_, i) => fitPic(this, W - 12 - (J.lloros - 1 - i) * 19, this.ty + 8, P('kit/punto_vacio'), 16, 16));
-    // la burbuja de lo que pide y el tiempo que queda para dárselo
-    this.pideY = Math.max(24, this.ah - bs - 22);
-    this.bur = fitPic(this, W / 2 - bs * 0.62, this.pideY, P('bebe/pide_biberon'), 54, Math.min(46, this.ah * 0.42)).setVisible(false).setDepth(50);
+    // lo que pide: una burbuja grande encima del bebé, en el centro, con el objeto dentro
+    const alto = Math.min(100, this.ah - bs - 9), an = alto * 1.2, by = this.ah - bs - 9 - alto + 3;
+    const g0 = this.add.graphics();
+    [[2, 0x14101e], [0, 0xffffff]].forEach(([m, c]) => g0.fillStyle(c)
+      .fillRoundedRect(-an / 2 - m, 2 - m, an + m * 2, alto - 14 + m * 2, 14).fillTriangle(-9 - m, alto - 14, 9 + m, alto - 14, 0, alto - 3 + m * 1.5));
+    this.cosa = fitPic(this, 0, 2 + (alto - 14) / 2, P('bebe/biberon'), an - 16, alto - 24);
+    this.cosaT = [an - 16, alto - 24];
+    this.burT = [an, alto];
+    this.bur = this.add.container(W / 2, by, [g0, this.cosa]).setVisible(false).setDepth(50);
     this.plazo = this.add.graphics().setDepth(60);
     const bw = (W - 8 - g * 2) / 3;
     this.botones = J.botones.map((k, i) => {
@@ -66,7 +72,12 @@ export class RetoJoseja extends Reto {
       if (e === 'pide') {
         this.cara('puchero');
         this.bur.setVisible(!S.trampa);
-        if (!S.trampa) this.bur.setTexture(mk(P(`bebe/pide_${S.pide}`)), '__BASE');
+        if (!S.trampa) {
+          this.cosa.setTexture(mk(P(`bebe/${S.pide}`)), '__BASE');
+          this.cosa.setScale(Math.min(this.cosaT[0] / this.cosa.width, this.cosaT[1] / this.cosa.height));
+          this.tweens.killTweensOf(this.bur);
+          this.tweens.add({ targets: this.bur.setScale(0.6), scale: 1, duration: 160, ease: 'Back.easeOut' });
+        }
         sfx.page();
       } else if (e === 'feliz') { this.cara('feliz', 700); sfx.confirm(); } else {
         this.cara('llora', 900);

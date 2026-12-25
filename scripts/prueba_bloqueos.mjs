@@ -901,9 +901,11 @@ const pruebas = {
   async 'r2 Rajarse: Juan (la historia) y Félix (con sus tres cosas)'() {
     for (const gana of [true, false]) {
       await retoEntero('juan', gana, async () => {
+        assert.equal(await esc('Reto_juan', 's => s.paso'), 'ejemplo'); assert(await esc('Reto_juan', 's => s.perg.list.some((o) => /Ya te lo he dicho[^]*Pues/.test(o.text || ""))'));
+        await hasta(() => __game.scene.getScene("Reto_juan").leido > 0.6, 6000); await toca(160, 200); await espera(300);
         const leer = await esc('Reto_juan', 's => [s.paso, s.h_.dichos.every((k) => s.perg.list.some((o) => o.text && o.text.replace(/\\s+/g, " ").toLowerCase().replace(/\\bal /g, "a el ").includes(s.h_.datos[k].toLowerCase())))]');
         assert.deepEqual(leer, ['lee', true], 'la historia no enseña sus datos');
-        await espera(600); await toca(160, 200); await espera(300);
+        await hasta(() => __game.scene.getScene('Reto_juan').leido > 1.1, 6000); await toca(160, 200); await espera(300);
         await preguntasDe('juan', gana)();
       });
       await retoEntero('felix', gana, async () => {
@@ -950,7 +952,7 @@ const pruebas = {
         const p = await esc('Reto_alvarito', 's => { const r = s.huecos[7]; return [r.x + r.w / 2, r.y + r.h / 2, s.J.latas[7]]; }');
         await toca(p[0], p[1]);
         assert.equal(await esc('Reto_alvarito', 's => s.lata'), p[2]);
-        await hasta(() => __game.scene.getScene('Reto_alvarito').paso === 'bebe', 6000);
+        await hasta(() => __game.scene.getScene('Reto_alvarito').paso === 'bebe', 12000);
         if (gana) {
           await esc('Reto_alvarito', 's => { s.S.tragos = 66; s.S.el.tragos = 20; }');
           for (let i = 0; i < 40 && await esc('Reto_alvarito', 's => s.fase') === 'juego'; i++) { if (await esc('Reto_alvarito', 's => s.S.barra < 0.7')) await toca(160, 300); else await espera(40); }
@@ -1644,6 +1646,87 @@ const pruebas = {
     assert.equal(await val(), 'ho');
     await page.keyboard.press('Escape'); await espera(600); await page.keyboard.press('x'); await espera(500);
     assert.equal(await val(), 'ho');
+  },
+  async 'n14 Pesca: con la cruceta también se pesca, y el primero es lento'() {
+    await abreReto('gregor'); await A(1, 300);
+    const p0 = await esc('Reto_gregor', 's => [s.S.peces[0].v, s.S.peces[0].puntos, s.como.visible, s.como.text]');
+    assert(p0[0] <= 30 && p0[1] > 0 && p0[2], p0.join());
+    const K = { x: ['ArrowLeft', 'ArrowRight'], y: ['ArrowUp', 'ArrowDown'] };
+    for (let i = 0; i < 160 && await esc('Reto_gregor', 's => s.fase === "juego" && s.S.yo < 4'); i++) {
+      const p = await esc('Reto_gregor', 's => { const q = s.S.peces.filter((f) => f.puntos > 0 && f.x > 20 && f.x < 300).sort((a, b) => Math.hypot(a.x - s.anz.x, a.y - s.anz.y) - Math.hypot(b.x - s.anz.x, b.y - s.anz.y))[0]; const m = s.alcance(); return [q ? [q.x + q.dir * q.v * 0.25 - s.anz.x, q.y - s.anz.y] : null, m ? m.puntos : 0]; }');
+      if (p[1] > 0) { await A(1, 60); continue; }
+      if (!p[0]) { await espera(120); continue; }
+      const eje = Math.abs(p[0][0]) > Math.abs(p[0][1]) ? 0 : 1, d = p[0][eje], k = K[eje ? 'y' : 'x'][d > 0 ? 1 : 0];
+      await page.keyboard.down(k); await espera(Math.max(20, Math.min(450, (Math.abs(d) / 190) * 1000 - 20))); await page.keyboard.up(k);
+    }
+    assert(await esc('Reto_gregor', 's => s.S.yo') >= 4, 'con la cruceta no se pesca');
+    assert.equal(await esc('Reto_gregor', 's => s.como.visible'), false);
+  },
+  async 'n15 Bebé: la burbuja es grande y va en el centro, encima'() {
+    await abreReto('joseja'); await A(1, 300);
+    await esc('Reto_joseja', 's => { s.J = s.J; s.S.J = { ...s.S.J, trampa: 0 }; }');
+    await hasta(() => !!__game.scene.getScene('Reto_joseja').S.pide, 6000); await espera(400);
+    const b = await esc('Reto_joseja', 's => { const r = { centerX: s.bur.x, width: s.burT[0], height: s.burT[1], y: s.bur.y, bottom: s.bur.y + s.burT[1] }, n = s.bebe.getBounds(); return { v: s.bur.visible, cx: r.centerX, w: r.width, h: r.height, y: r.y, abajo: r.bottom, bebe: n.top, cosa: s.cosa.displayHeight, k: s.cosa.texture.key, pide: s.S.pide }; }');
+    assert(b.v && Math.abs(b.cx - 160) < 6 && b.w >= 90 && b.h >= 80 && b.y >= 0 && b.abajo <= b.bebe + 12, JSON.stringify(b));
+    assert(b.cosa >= 40 && b.k.includes(b.pide), JSON.stringify(b));
+  },
+  async 'n16 Juan: al fallar dice por qué'() {
+    await abreReto('juan'); await A(1, 500);
+    for (const t of [0.6, 1.1]) { await hasta((x) => __game.scene.getScene('Reto_juan').leido > x, 6000, t); await A(1, 200); }
+    await hasta(() => __game.scene.getScene('Reto_juan').paso === 'pregunta', 5000); await espera(450);
+    const q = await esc('Reto_juan', 's => { s.responde(1 - s.q.ok); return [s.q.ok, s.q.valor, s.texto.text.replace(/\\s+/g, " ")]; }');
+    assert.match(q[2], q[0] ? /no salía/ : /sí se lo habías contado/); if (!q[0]) assert(q[2].includes(q[1]), q.join(' | '));
+  },
+  async 'n17 Alex: salen las preguntas que dice la tarjeta, aunque las aciertes'() {
+    await abreReto('alex');
+    const dice = Number((await esc('Reto_alex', 's => s.tarjeta.list.find((o) => /preguntas de/.test(o.text || "")).text')).match(/(\d+) preguntas/)[1]);
+    await A(1, 500);
+    let n = 0;
+    for (let i = 0; i < 12 && await esc('Reto_alex', 's => s.fase') === 'juego'; i++) {
+      await hasta(() => { const s = __game.scene.getScene('Reto_alex'); return s.fase === 'fin' || s.paso === 'pregunta'; }, 5000);
+      if (await esc('Reto_alex', 's => s.fase') === 'fin') break;
+      await esc('Reto_alex', 's => { s.responde(s.q.ok); s.espera = 0.2; }'); n++; await espera(350);
+    }
+    assert.equal(n, dice);
+  },
+  async 'n18 Ra: ◀ es el de la izquierda, ▶ el de la derecha, y se evalúa el marcado'() {
+    await abreReto('ra'); await A(1, 500);
+    for (const [k, i] of [['ArrowLeft', 0], ['ArrowRight', 1], ['ArrowRight', 1], ['ArrowLeft', 0]]) {
+      await espera(430); await tecla(k, 100);
+      assert.equal(await esc('Reto_ra', 's => s.sel'), i, k);
+      const r = await esc('Reto_ra', 's => { const m = s.marcoB.commandBuffer.length, ok = s.q.ok, b = s.bien; return [m, ok, b]; }');
+      assert(r[0] > 0, 'no se ve cuál está elegido');
+      await A(1, 200);
+      const d = await esc('Reto_ra', 's => [s.paso, s.bien, s.fase]');
+      if (d[2] === 'fin') break;
+      assert.equal(d[1] - r[2], r[1] === i ? 1 : 0, 'se ha evaluado otro');
+      await esc('Reto_ra', 's => { s.espera = 0; }'); await espera(200);
+      if (await esc('Reto_ra', 's => s.fase') === 'fin') break;
+    }
+  },
+  async 'n19 Rajarse: X y Esc abren la pausa en los nueve, y no gastan nada'() {
+    for (const id of ['gregor', 'ra', 'alex', 'villa', 'juan', 'alvarito', 'joseja', 'felix', 'cis']) {
+      await abreReto(id); await A(1, 350);
+      for (const k of ['x', 'Escape']) {
+        await tecla(k, 200);
+        assert(await esc(`Reto_${id}`, 's => s.pausa.isOpen'), `${id}: ${k} no abre la pausa`);
+        await tecla(k, 200);
+        assert.equal(await esc(`Reto_${id}`, 's => s.pausa.isOpen'), false, `${id}: ${k} no la cierra`);
+      }
+    }
+    // Félix, también mientras mira lo que ha hecho cada cosa; y no se gasta otra
+    await abreReto('felix'); await A(1, 500); await A(1, 200);
+    assert.equal(await esc('Reto_felix', 's => s.paso'), 'mira');
+    await tecla('x', 200); assert(await esc('Reto_felix', 's => s.pausa.isOpen && s.usados.length === 1'));
+    // lo que más ruido hace, más despierta
+    const o = await page.evaluate(() => __data.rajarse.juegos.felix.objetos);
+    const v = ['pluma', 'movil', 'despertador', 'trompeta', 'masclet'].map((k) => o[k].valor);
+    assert.deepEqual(v, [...v].sort((a, b) => a - b));
+  },
+  async 'n20 Monster: la regla de la barra sale antes de empezar'() {
+    await abreReto('alvarito'); await A(1, 500); await A(1, 300);
+    const r = await esc('Reto_alvarito', 's => [s.paso, s.regla.text, s.regla.x - s.regla.displayWidth / 2]');
+    assert.equal(r[0], 'cuenta'); assert.match(r[1], /rojo.*pierdes 2 s/); assert(r[2] >= 0);
   },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();

@@ -44,6 +44,14 @@ export class RetoFelix extends Reto {
     this.botones = [...fila(this.ids.slice(0, 4), y0, 0), ...fila(this.ids.slice(4), y0 + bh + g, 4)];
     this.marcaSel();
     this.quedan();
+    this.pintaDespierto(0);
+  }
+
+  // lo despierto que está: hay que llenarla
+  pintaDespierto(f) {
+    const g = this.desp ||= this.add.graphics().setDepth(40), w = 120;
+    g.clear().fillStyle(0x14101e, 0.9).fillRoundedRect(4, 4, w + 8, 27, 4).fillStyle(0x2b1f4a).fillRect(8, 19, w, 8).fillStyle(f >= 1 ? 0x5ad45a : 0xffcf3f).fillRect(8, 19, Math.round(w * Math.min(1, f)), 8);
+    this.despT ||= fitText(addText(this, 8, 8, this.J.despierto, COLORS.ink).setDepth(41), w);
   }
 
   quedan() { this.msg.setText(fmt(this.J.elige, { n: this.J.usas - this.usados.length })); }
@@ -82,6 +90,7 @@ export class RetoFelix extends Reto {
     this.tweens.add({ targets: im, x: ox, y: oy, duration: 260, onComplete: () => {
       this.destello(`felix/${ruidoDe(o.valor, J)}`, ox + 40 * s, oy - 26 * s, 64 * s, 54 * s, 1100);
       beep(220 + o.valor * 90, 0.12 + o.valor * 0.02, 'square', 0.03 + o.valor * 0.006);
+      this.pintaDespierto(this.suma / J.llega);
       if (o.valor >= 6) { sfx.petardo(); this.cameras.main.shake(180, 0.006); }
       if (o.valor) this.tweens.add({ targets: this.felix, y: this.felix.y - 1 - o.valor, duration: 90, yoyo: true, repeat: o.valor >= 6 ? 3 : 1 });
       this.globo(o.txt, { x: cx + 6 * s, y: cy - 14 * s, izq: true, w: 176, ms: 1600 });

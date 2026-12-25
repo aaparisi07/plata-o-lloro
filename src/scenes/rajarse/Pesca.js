@@ -2,7 +2,7 @@
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { fmt } from '../../systems/battle.js';
-import { W, H, addText, drawBox, COLORS } from '../../systems/dialog.js';
+import { W, H, addText, drawBox, fitText, COLORS } from '../../systems/dialog.js';
 import { mk, pic } from '../../systems/minigfx.js';
 import { standFrame } from '../BootScene.js';
 import { nuevaPesca, pasoPesca, pesca, ganaPesca } from '../../systems/rajarse.js';
@@ -45,6 +45,10 @@ export class RetoGregor extends Reto {
     this.children.list.slice(antes).forEach((o) => o.setDepth(202));
     this.mundo = { x0: -30, x1: W + 30, y0: this.agua + 20, y1: H - 22 };
     this.anz = { x: W / 2, y: this.agua + 60 };
+    // el pez que se lleva la A, marcado; y al principio, cómo se pesca
+    this.mira = this.add.graphics().setDepth(130);
+    this.como = addText(this, W / 2, H - 14, this.J.como, COLORS.ink).setOrigin(0.5).setDepth(210).setBackgroundColor('#14101e').setPadding(6, 4, 6, 3).setVisible(false);
+    fitText(this.como, W - 10);
     this.marcador(0, 0);
     this.pintaSedal();
   }
@@ -54,6 +58,7 @@ export class RetoGregor extends Reto {
   empieza() {
     this.S = nuevaPesca(this.J, this.mundo);
     this.dib = new Map();
+    this.como.setVisible(true);
     this.children.bringToTop(this.capa);
     input.quieta(200);
   }
@@ -76,8 +81,19 @@ export class RetoGregor extends Reto {
     return mejor;
   }
 
+  // con la cruceta: el que está al alcance del anzuelo
+  alcance() { return this.pezEn(this.anz.x, this.anz.y, this.J.anzuelo.radio); }
+
+  pintaMira() {
+    const p = this.alcance(), im = p && this.dib.get(p), g = this.mira.clear();
+    if (!im) return;
+    const w = im.displayWidth / 2 + 5, h = im.displayHeight / 2 + 5;
+    g.lineStyle(2, p.puntos > 0 ? 0xffcf3f : 0xff6b6b).strokeRoundedRect(im.x - w, im.y - h, w * 2, h * 2, 5);
+  }
+
   saca(pez) {
     if (!pez) { this.destello('pesca/onda', this.anz.x, this.anz.y, 30, 12, 160); sfx.nada(); return; }
+    if (pez.puntos > 0) this.como.setVisible(false);
     const pts = pesca(this.S, pez), im = this.dib.get(pez);
     this.dib.delete(pez);
     this.destello('pesca/salpicadura', pez.x, pez.y, 40, 34, 220);
@@ -111,8 +127,10 @@ export class RetoGregor extends Reto {
       const { x, y } = input.tap;
       input.consume();
       if (y > this.agua - 6) { this.anz.x = x; this.anz.y = Math.max(M.y0 - 10, y); this.saca(this.pezEn(x, y, J.margen)); }
-    } else if (input.a) { input.consume(); this.saca(this.pezEn(this.anz.x, this.anz.y, J.anzuelo.radio - 12)); }
+    } else if (input.a) { input.consume(); this.saca(this.alcance()); }
+    if (S.t > J.comoS) this.como.setVisible(false);
     this.pintaSedal();
+    this.pintaMira();
   }
 }
 

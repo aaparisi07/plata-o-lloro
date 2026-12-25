@@ -51,7 +51,8 @@ export class Preguntas extends Reto {
   siguiente() {
     this.sinGlobo();
     const q = this.lista[++this.i], mal = this.i - this.bien;
-    if (!q || this.bien >= this.J.aciertos || this.total - mal < this.J.aciertos) { this.acaba(this.bien >= this.J.aciertos, [fmt(this.T.aciertos, { n: this.bien, t: Math.min(this.i, this.total) })]); return; }
+    // se hacen todas las que dice la tarjeta; solo se corta si ya no se puede ganar
+    if (!q || this.total - mal < this.J.aciertos) { this.acaba(this.bien >= this.J.aciertos, [fmt(this.T.aciertos, { n: this.bien, t: Math.min(this.i, this.total) })]); return; }
     this.q = q;
     this.paso = 'pregunta';
     this.t = this.J.segundos;
@@ -67,11 +68,21 @@ export class Preguntas extends Reto {
 
   alPreguntar() {}
 
-  pintaBotones() { this.botones.forEach((b, k) => { b.marco.pon(k === this.sel ? 'kit/boton_naranja' : 'kit/boton_azul'); b.t.setColor(k === this.sel ? '#2a1a10' : '#ffffff'); }); }
+  // el marco amarillo del botón elegido
+  pintaCursor(b) {
+    this.cursor ||= this.add.graphics().setDepth(250);
+    this.cursor.clear();
+    if (b) this.cursor.lineStyle(2, 0xffcf3f).strokeRoundedRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2, 6).fillStyle(0xffcf3f).fillTriangle(b.x + 5, b.y + b.h / 2 - 5, b.x + 5, b.y + b.h / 2 + 5, b.x + 11, b.y + b.h / 2);
+  }
+
+  botonEn() { return this.botones.findIndex((b) => input.tocado(b.x, b.y - 1, b.w, b.h + 2)); }
+
+  pintaBotones() { this.pintaCursor(this.botones[this.sel]); this.botones.forEach((b, k) => { b.marco.pon(k === this.sel ? 'kit/boton_naranja' : 'kit/boton_azul'); b.t.setColor(k === this.sel ? '#2a1a10' : '#ffffff'); }); }
 
   responde(k) {
     const { q } = this, bien = k === q.ok;
     this.paso = 'respuesta';
+    this.pintaCursor(null);
     if (bien) this.bien++;
     this.puntos[this.i].setTexture(mk(P(bien ? 'kit/punto_oro' : 'kit/fallo'))).setDisplaySize(16, 16);
     this.botones.forEach((b, j) => { b.marco.pon(j === q.ok ? 'kit/boton_verde' : j === k ? 'kit/boton_rojo' : 'kit/boton_pulsado'); b.t.setColor('#ffffff'); });
@@ -98,9 +109,10 @@ export class Preguntas extends Reto {
     }
     if (this.paso !== 'pregunta') { this.otro?.(dt); return; }
     const d = input.dir, n = this.botones.length;
-    if (d) { this.sel = (this.sel + (d === 'down' || d === 'right' ? 1 : n - 1)) % n; sfx.cursor(); this.pintaBotones(); }
+    // en fila, ◀ es siempre el de la izquierda y ▶ el de la derecha
+    if (d) { this.sel = this.forma.cols > 1 ? (d === 'left' || d === 'up' ? 0 : n - 1) : (this.sel + (d === 'down' || d === 'right' ? 1 : n - 1)) % n; sfx.cursor(); this.pintaBotones(); }
     if (input.aTap) {
-      const k = this.botones.findIndex((b) => input.tocado(b.x, b.y - 1, b.w, b.h + 2));
+      const k = this.botonEn();
       input.consume();
       if (k >= 0) this.responde(k);
       return;

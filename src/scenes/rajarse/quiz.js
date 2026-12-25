@@ -30,17 +30,34 @@ export class RetoRa extends Preguntas {
     this.figuras.push(pic(this, this.vs.x, this.vs.y, P('kit/panel_vs'), s)); // no se ve detrás de la tarjeta
     this.boca = [W - 44, Math.max(54, h - 78)];
     this.bichos = [];
+    this.marcoB = this.add.graphics().setDepth(18);
+  }
+
+  // el bicho que tienes elegido, con su marco y su flecha; y tocar el bicho es elegirlo
+  pintaBotones() {
+    super.pintaBotones();
+    if (!this.sitio) return;
+    const { s } = this.vs, g = this.marcoB.clear(), [x, y] = this.sitio[this.sel], w = 62 * s, h = 46 * s;
+    g.lineStyle(5, 0x14101e).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 6).lineStyle(3, 0xffcf3f).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 6)
+      .fillStyle(0x14101e).fillTriangle(x - 10, y - h / 2 - 13, x + 10, y - h / 2 - 13, x, y - h / 2 + 1).fillStyle(0xffcf3f).fillTriangle(x - 7, y - h / 2 - 11, x + 7, y - h / 2 - 11, x, y - h / 2 - 3);
+  }
+
+  botonEn() {
+    const k = super.botonEn(), { s } = this.vs;
+    return k >= 0 ? k : this.sitio.findIndex(([x, y]) => input.tocado(x - 34 * s, y - 26 * s, 68 * s, 52 * s));
   }
 
   alPreguntar(q) {
     this.bichos.forEach((b) => b.destroy());
     const { s, x, y } = this.vs;
     this.sitio = [-40, 38.5].map((d) => [x + d * s, y + 0.5 * s]);
+    this.pintaBotones();
     this.bichos = q.par.map((a, i) => fitPic(this, ...this.sitio[i], P(`animales/${a.id}`), 41 * s, 34 * s));
   }
 
   alResponder(q, bien) {
     const { s } = this.vs;
+    this.marcoB.clear();
     q.par.forEach((a, i) => {
       const [x, y] = this.sitio[i];
       const t = addText(this, x, y - 29 * s - 6, `${kmTxt(a.km)} km/h`, i === q.ok ? COLORS.acc : COLORS.ink).setOrigin(0.5);
@@ -141,13 +158,22 @@ export class RetoJuan extends Preguntas {
   empieza() {
     this.lista = this.genera();
     this.i = -1; this.bien = 0;
-    // el pergamino con la historia: se lee y se quita
+    // primero, un ejemplo de cómo se contesta; luego, el pergamino con la historia: se lee y se quita
+    this.paso = 'ejemplo';
+    this.pergamino(this.J.ejemploTitulo, this.J.ejemplo, this.J.ejemploSeguir);
+  }
+
+  lee() {
     this.paso = 'lee';
     this.t = this.J.leer;
+    this.pergamino(this.J.titulo, this.h_.texto, this.J.pasar);
+  }
+
+  pergamino(titulo, texto, seguir) {
     this.leido = 0;
     const c = this.perg = this.add.container(0, 0).setDepth(600);
-    const t = tinta(this, 34, 0, this.h_.texto, W - 68);
-    const tit = tinta(this, W / 2, 0, this.J.titulo, 0, '#a83a1a').setOrigin(0.5, 0), pie = tinta(this, W / 2, 0, this.J.pasar, 0, '#7a4a2a').setOrigin(0.5, 0);
+    const t = tinta(this, 34, 0, texto, W - 68);
+    const tit = tinta(this, W / 2, 0, titulo, 0, '#a83a1a').setOrigin(0.5, 0), pie = tinta(this, W / 2, 0, seguir, 0, '#7a4a2a').setOrigin(0.5, 0);
     const al = Math.min(H - 8, t.height + 76), y = H - al - 4;
     c.add(this.add.graphics().fillStyle(0x22173f).fillRect(0, this.arte.h + 1, W, H));
     new Marco(this, 'juan/pergamino', 4, y, W - 8, al, c);
@@ -159,7 +185,16 @@ export class RetoJuan extends Preguntas {
   }
 
   otro(dt) {
-    this.t -= dt; this.leido += dt;
+    this.leido += dt;
+    if (this.paso === 'ejemplo') { // sin reloj: hasta que le des a la A
+      if (!(input.a && this.leido > 0.5)) return;
+      input.consume();
+      sfx.page();
+      this.perg.destroy();
+      this.lee();
+      return;
+    }
+    this.t -= dt;
     const { x, y, w } = this.pergT;
     this.pergG.clear().fillStyle(0x7a4a2a).fillRect(x, y, w, 4).fillStyle(0xffb300).fillRect(x, y, Math.max(0, (w * this.t) / this.J.leer), 4);
     if (this.t > 0 && !(input.a && this.leido > 1)) return;
@@ -172,6 +207,8 @@ export class RetoJuan extends Preguntas {
 
   alResponder(q, bien, k) {
     if (bien) this.destello('juan/bombilla', this.cabeza[0] + 22, Math.max(18, this.cabeza[1] + 4), 34, 34, 1500);
+    // en el panel, por qué: si salía o no en la historia
+    this.texto.setText(fmt(this.J.porque[q.ok ? 'pues' : 'dicho'], { x: q.valor }));
     const J = this.J, tipo = k < 0 ? (q.ok ? 'dicho' : 'pues') : k ? 'pues' : 'dicho';
     return fmt(uno(J[bien ? 'bien' : 'mal'][tipo]), { x: q.valor });
   }
