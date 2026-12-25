@@ -156,7 +156,15 @@ export const acto2 = {
     const P = lista[k % lista.length];
     this.retrato('lider_juan');
     await say(this, [[J.altavoz, J.pregunta]]);
-    const r = await say1(this, P.p, {}, P.o, J.altavoz);
+    // B cancela la pregunta: das un paso atrás y puedes ir a leer la pizarra antes de contestar
+    const r = await say1(this, P.p, {}, Object.assign([...P.o], { conB: true }), J.altavoz);
+    if (r === -1) {
+      this.quitarRetrato();
+      if (!this.solidAt(av.x, av.y + 1)) { av.y += 1; this.player.setPosition(footX(av.x), footY(av.y)); this.sortDepths(); }
+      av.dir = 'down'; this.player.setFrame(standFrame('down'));
+      this.busy = false;
+      return;
+    }
     if (r === P.ok) {
       await say(this, J.bien);
       setFlag(`juan_p${q.sala}`);
@@ -171,8 +179,11 @@ export const acto2 = {
     await say(this, J.mal);
     av.flags[`juan_q${q.sala}`] = k + 1;
     this.retrato('clase_labrador', true);
-    await say(this, [[AV.entrenadores.entrenadores.vecino_juan.nombre.toUpperCase(), U.entrenadores.vecino_juan.reto]]);
-    this.battle({ tipo: 'entrenador', id: 'vecino_juan' });
+    // el vecino de cada sala solo da experiencia y plata la primera vez que le ganas (si no, fallar servía para farmear)
+    const yaGanado = flag(`juan_vecino${q.sala}`);
+    this.salaVecino = q.sala;
+    await say(this, [[AV.entrenadores.entrenadores.vecino_juan.nombre.toUpperCase(), yaGanado ? J.vecinoOtra : U.entrenadores.vecino_juan.reto]]);
+    this.battle({ tipo: 'entrenador', id: 'vecino_juan', sinPremio: yaGanado });
   },
 
   // ---------- hablar ----------
@@ -237,6 +248,7 @@ export const acto2 = {
     if (tras.id === 'vecino_juan') {
       // vuelves a la casilla de antes de la puerta: al pisarla otra vez, otra pregunta
       if (!this.solidAt(av.x, av.y + 1)) { av.y += 1; this.player.setPosition(footX(av.x), footY(av.y)); this.sortDepths(); }
+      if (gana && this.salaVecino) { setFlag(`juan_vecino${this.salaVecino}`); guardar(); }
       if (gana) { this.retrato('lider_juan'); await say(this, U.juan.otra); }
       return true;
     }

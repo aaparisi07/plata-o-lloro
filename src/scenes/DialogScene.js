@@ -87,21 +87,24 @@ export default class DialogScene extends Phaser.Scene {
       const w = 24 + Math.max(...this.choices.map((c) => c.length)) * 8 + 20;
       // con retrato a la derecha (Aventura), las opciones van a la izquierda, por encima del nombre
       const ret = this.registry.get('retrato');
-      const h = 24 + n * 16, x = ret ? 8 : W - w - 8, y = this.boxY - h - (ret ? 20 : 2);
+      const h = 30 + n * 16, x = ret ? 8 : W - w - 8, y = this.boxY - h - (ret || this.conNombre() ? 20 : 2);
       this.choiceBg.setPosition(x, y).setSize(w, h);
-      this.choiceTexts.forEach((t, i) => t.setPosition(x + 27, y + 13 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
-      this.cur.setPosition(x + 13, y + 11 + this.ci * 16);
+      this.choiceTexts.forEach((t, i) => t.setPosition(x + 27, y + 16 + i * 16).setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'));
+      this.cur.setPosition(x + 13, y + 14 + this.ci * 16);
       return;
     }
     // opciones largas: a todo el ancho, una debajo de otra
-    let h = 13;
+    let h = 17; // (el marco de azulejos es grueso: la primera opción no puede tocarlo)
     const ys = this.choiceTexts.map((t, i) => { t.setText(this.choices[i]).setColor(i === this.ci ? '#c8501a' : '#3a2414'); const yy = h; h += t.height + 6; return yy; });
-    h += 6;
-    const y = this.boxY - h - (this.registry.get('retrato') ? 20 : 2); // por encima de la etiqueta del nombre
+    h += 9;
+    const y = this.boxY - h - (this.registry.get('retrato') || this.conNombre() ? 20 : 2); // por encima de la etiqueta del nombre
     this.choiceBg.setPosition(8, y).setSize(W - 16, h);
     this.choiceTexts.forEach((t, i) => t.setPosition(32, y + ys[i]));
     this.cur.setPosition(18, y + ys[this.ci] - 1);
   }
+
+  // ¿la línea de ahora lleva nombre? (su etiqueta va encima de la caja y las opciones no la pueden tapar)
+  conNombre() { return !!this.pages[this.i]?.[0]; }
 
   showPage() {
     const [name, text, o] = this.pages[this.i];
