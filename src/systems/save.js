@@ -44,11 +44,15 @@ export const save = {
     write();
     return better;
   },
-  // Gran Premi: la mejor vuelta y el mejor puesto, cada uno por su lado
-  recordCarrera(time, pos) {
-    const r = load().records, old = r.carrera || {};
-    const nuevo = old.time == null || old.pos == null || time < old.time || pos < old.pos;
-    r.carrera = { time: Math.min(time, old.time ?? Infinity), pos: Math.min(pos, old.pos ?? Infinity) };
+  // partidas acabadas de cada minijuego (ganadas o no)
+  jugada(game) { const j = (load().jugadas ||= {}); j[game] = (j[game] || 0) + 1; write(); },
+  get jugadas() { return load().jugadas || {}; },
+  // Gran Premi: tu tiempo de carrera, tu mejor vuelta y tu mejor puesto
+  // (los récords de antes solo tenían { time, pos }, sin saber de quién era el tiempo: no cuentan)
+  recordCarrera(total, vuelta, pos) {
+    const r = load().records, old = r.carrera?.total ? r.carrera : {};
+    const nuevo = old.total == null || total < old.total || vuelta < old.vuelta || pos < old.pos;
+    r.carrera = { total: Math.min(total, old.total ?? Infinity), vuelta: Math.min(vuelta, old.vuelta ?? Infinity), pos: Math.min(pos, old.pos ?? Infinity) };
     write();
     return nuevo;
   },

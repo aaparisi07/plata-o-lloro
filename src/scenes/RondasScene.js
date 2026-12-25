@@ -4,7 +4,7 @@ import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { emit } from '../systems/events.js';
-import { W, H, addText, drawBox, COLORS, OFF_BG, blink, ultimasEnteras } from '../systems/dialog.js';
+import { W, H, addText, drawBox, COLORS, OFF_BG, blink, ultimasEnteras, fitText } from '../systems/dialog.js';
 import { drawCard } from '../systems/cards.js';
 import { fitPic, fondo, hiRes, loadMini } from '../systems/minigfx.js';
 import { Pausa } from '../systems/pausa.js';
@@ -33,6 +33,7 @@ export default class RondasScene extends Phaser.Scene {
     this.U = this.rd.ui;
     this.B = data.banter?.rondas || {};
     this.onEnd = onEnd;
+    chars = [...new Set(chars)]; // el protagonista nunca sale repetido como rival
     this.g = newGame(this.rd, chars, { names: chars.map((c) => charName(c)) });
     this.phase = 'play'; // play | summary | sim | end
     this.sel = 0;
@@ -40,6 +41,7 @@ export default class RondasScene extends Phaser.Scene {
     this.aiAt = 0;
     this.fast = false;
     this.outSaid = new Set();
+    this.caidas = []; // quién ha caído y en qué reparto, en orden
     this.history = null;
     this.dealLogStart = 0;
     this.dealSeen = this.g.dealNo;
@@ -276,11 +278,15 @@ export default class RondasScene extends Phaser.Scene {
 
   drawEnd() {
     const g = this.g;
-    const y0 = Math.floor(this.L.handY / 2) - 20;
-    this.layer.add(drawBox(this.add.graphics(), 40, y0, W - 80, 40));
+    const caidas = this.caidas, alto = 40 + (caidas.length ? 16 + caidas.length * 10 : 0);
+    const y0 = Math.max(4, Math.floor((this.L.handY - alto) / 2));
+    this.layer.add(drawBox(this.add.graphics(), 24, y0, W - 48, alto));
     this.text(W / 2, y0 + 8, fmt(this.U.winner, { name: g.names[g.winner] }), COLORS.acc).setOrigin(0.5, 0);
-    this.text(W / 2, y0 + 22, this.U.end).setOrigin(0.5, 0);
-    if (blink(this.time.now)) this.text(W - 50, y0 + 30, '▼', COLORS.acc);
+    // el orden en que han ido cayendo
+    if (caidas.length) this.text(W / 2, y0 + 22, this.U.caidas, COLORS.soft).setOrigin(0.5, 0);
+    caidas.forEach((c, i) => this.text(W / 2, y0 + 34 + i * 10, fmt(this.U.caida, c), '#ff9a9a').setOrigin(0.5, 0));
+    this.text(W / 2, y0 + alto - 16, this.U.end).setOrigin(0.5, 0);
+    if (blink(this.time.now)) this.text(W - 34, y0 + alto - 12, '▼', COLORS.acc);
   }
 
   // B: todo lo que se ha dicho y echado en este reparto
@@ -374,6 +380,8 @@ export default class RondasScene extends Phaser.Scene {
       g.deal.summary.out.forEach((s) => {
         if (this.outSaid.has(s)) return;
         this.outSaid.add(s);
+        this.caidas.push({ name: g.names[s], n: g.dealNo });
+        this.anuncia(s);
         const alive = g.chars.map((_, k) => k).filter((k) => isAlive(g, k) && k !== 0);
         const mocker = alive.length ? g.chars[alive[Math.floor(Math.random() * alive.length)]] : null;
         emit('rondas_out', { ids: { out: g.chars[s], ...(mocker ? { mocker } : {}) } });
@@ -388,6 +396,17 @@ export default class RondasScene extends Phaser.Scene {
     }
     this.refreshOptions();
     this.redraw();
+  }
+
+  // en grande: quién se ha quedado sin vidas (también cuando la partida ya se juega sola)
+  anuncia(s) {
+    const g = this.g, n = (this.carteles = (this.carteles || []).filter((c) => c.active)).length;
+    const t = addText(this, W / 2, 16 + n * 20, s === 0 ? this.U.outTu : fmt(this.U.out, { name: g.names[s] }), '#ffffff')
+      .setOrigin(0.5, 0).setDepth(140).setBackgroundColor(s === 0 ? '#b02a2a' : '#8a2a2a').setPadding(8, 5, 8, 4);
+    fitText(t, W - 16);
+    this.carteles.push(t);
+    sfx.baja();
+    this.tweens.add({ targets: t, alpha: 0, delay: this.rd.ai.eliminadoMs, duration: 250, onComplete: () => t.destroy() });
   }
 
   playerAct(a) {
@@ -419,7 +438,7 @@ export default class RondasScene extends Phaser.Scene {
     this.scene.stop();
     if (!this.noche) { this.onExit?.(); return; }
     const g = this.g, vivos = g.chars.map((_, s) => s).filter((s) => s !== 0 && isAlive(g, s));
-    this.onEnd?.({ win: false, winner: g.chars[this.pick(vivos)] || g.chars[1] });
+    this.onEnd?.({ dejado: true, win: false, winner: g.chars[this.pick(vivos)] || g.chars[1] });
   }
 
   finish() {

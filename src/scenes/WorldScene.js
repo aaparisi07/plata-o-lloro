@@ -24,6 +24,9 @@ import { LoboWorld } from './loboWorld.js';
 
 const DELTA = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const CERCA = [];
+for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x || y) CERCA.push([x, y]);
+CERCA.sort((a, b) => Math.hypot(...a) - Math.hypot(...b) || Math.abs(a[1]) - Math.abs(b[1]));
 const isPlayable = (id) => !!data.characters.characters[id];
 
 // Un personaje de 32x32 se pinta con los pies en su casilla de 16x16 (como en Blanco/Negro).
@@ -38,6 +41,7 @@ export default class WorldScene extends Phaser.Scene {
     this.busy = false;
     this.walk = null; // paso en curso
     this.pointer = null; this.propTag = null; this.tagA = null; this.objetivoA = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
+    this.busAntes = 0;
     this.sitio = null; this.grito = null; // el césped de Juan
     this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
     this.groupCart = null;
@@ -80,15 +84,16 @@ export default class WorldScene extends Phaser.Scene {
 
     // HUD
     this.hudText = data.texts.hud;
-    this.hudBox = addBox(this, 4, 4, this.hudWidth(), 52).setScrollFactor(0).setDepth(9001);
+    const extra = state.mode === 'paella' ? 11 : 0; // en las paellas, una línea más: quién tiene lo que falta
+    this.hudBox = addBox(this, 4, 4, this.hudWidth(), 52 + extra).setScrollFactor(0).setDepth(9001);
     // la zona en la que estás
-    this.hudZona = addText(this, 10, 43, data.npcs.zones.senales[state.zone].replace('\n', ' '), '#8fd0ff').setScrollFactor(0).setDepth(9002);
+    this.hudZona = addText(this, 10, 43 + extra, data.npcs.zones.senales[state.zone].replace('\n', ' '), '#8fd0ff').setScrollFactor(0).setDepth(9002);
     this.hudClock = addText(this, 10, 10, '', COLORS.acc).setScrollFactor(0).setDepth(9002);
     // la plata, junto a la hora (docs/fase5.md, sección 3)
     this.hudCoin = this.add.graphics().setScrollFactor(0).setDepth(9002);
     this.hudPlata = addText(this, 0, 0, '', COLORS.ink).setScrollFactor(0).setDepth(9002);
-    this.hudGroup = addText(this, 10, 21, '').setScrollFactor(0).setDepth(9002);
-    this.hudPhone = addText(this, 10, 32, '').setScrollFactor(0).setDepth(9002);
+    this.hudGroup = addText(this, 10, 21, '').setLineSpacing(3).setScrollFactor(0).setDepth(9002);
+    this.hudPhone = addText(this, 10, 32 + extra, '').setScrollFactor(0).setDepth(9002);
     this.hudMail = this.add.graphics().setScrollFactor(0).setDepth(9003);
     this.refreshHud();
     this.foam = null;
@@ -324,10 +329,10 @@ export default class WorldScene extends Phaser.Scene {
     this.hudPlata.setText('');
     if (state.mode === 'paella') {
       const got = Object.values(state.falla.paella.got).filter(Boolean).length;
-      // lo que falta: el ingrediente que tienes más cerca (y la flecha lleva a quien lo tiene)
-      const t = this.nearest(this.paellaTargets());
+      // lo que falta y quién lo tiene (y la flecha lleva solo a ese)
+      const t = this.paellaMeta();
       this.hudClock.setText(fmt(T.paellaHud, { n: got })).setColor(COLORS.acc);
-      this.hudGroup.setText(t ? t.falta.toUpperCase() : '').setColor(COLORS.ink);
+      this.hudGroup.setText(t ? `${t.falta}\n${t.quien}` : '').setColor(COLORS.ink);
     } else {
       const left = state.busEndsAt ? Math.max(0, Math.ceil((state.busEndsAt - Date.now()) / 1000)) : 180;
       const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
@@ -559,7 +564,7 @@ export default class WorldScene extends Phaser.Scene {
     const v = this.cameras.main.worldView;
     const t = this.busy || this.talk.busy ? null
       : state.mode === 'bus' ? this.nearest(this.busTargets())
-        : state.mode === 'paella' ? this.nearest(this.paellaTargets())
+        : state.mode === 'paella' ? this.paellaMeta()
         : state.mode === 'noche' && !state.final && save.si('flecha') ? this.nearest(this.buscados()) : null;
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
@@ -626,7 +631,7 @@ export default class WorldScene extends Phaser.Scene {
         this.scene.launch('Rondas', {
           noche: true,
           chars: [state.me, ...state.rec],
-          onEnd: ({ win, winner }) => this.endNight(win ? 'plata' : 'lloro', winner),
+          onEnd: ({ win, winner, dejado }) => { this.apuntaMini('rondas', { win, dejado }); this.endNight(win ? 'plata' : 'lloro', winner); },
         });
         this.scene.bringToTop('Rondas');
       });
@@ -896,6 +901,9 @@ export default class WorldScene extends Phaser.Scene {
     return !n || state.time >= parseClock(n.from);
   }
 
+  // los de la noche también cuentan para el récord de MINIJUEGOS (dejarlo a medias, no)
+  apuntaMini(id, { win, dejado }) { if (!dejado) { save.jugada(id); save.record(id, win, 'count'); } }
+
   // lo que gasta un minijuego; dejarlo a medias, como mucho lo que perder un combate
   gastaMini(out, minutos) { addMinutes(out.dejado ? Math.min(minutos, data.balance.minis.dejarMinutes) : minutos); }
 
@@ -946,6 +954,7 @@ export default class WorldScene extends Phaser.Scene {
         mode: 'game',
         seats: [state.me, r1, partner, r2],
         onEnd: (out) => {
+          this.apuntaMini('truc', out);
           this.gastaMini(out, data.balance.minis.trucMinutes);
           this.afterMini(this.miniPrize('truc', out, { partner, rival: r1, rival2: r2 }));
         },
@@ -965,6 +974,7 @@ export default class WorldScene extends Phaser.Scene {
         teams: [mine, { fwd: r1, gk: r2 }],
         role,
         onEnd: (out) => {
+          this.apuntaMini('futbolin', out);
           this.gastaMini(out, data.balance.minis.futbolinMinutes);
           this.afterMini(this.miniPrize('futbolin', out, { partner, rival: r1, rival2: r2 }));
         },
@@ -1066,7 +1076,8 @@ export default class WorldScene extends Phaser.Scene {
       const f = this.followers[i];
       if (!f) return;
       if (!bad(t.x, t.y)) { f.setAlpha(1); return; }
-      const spot = [[-1, 0], [1, 0], [0, 1], [0, -1], [-1, 1], [1, 1], [-1, -1], [1, -1]].map(([dx, dy]) => [t.x + dx, t.y + dy])
+      // lo más cerca que haya, hasta 4 casillas
+      const spot = CERCA.map(([dx, dy]) => [t.x + dx, t.y + dy])
         .find(([x, y]) => !this.world.solidAt(x, y) && !this.npcAt(x, y) && !this.propAt(x, y) && !bad(x, y) && !taken(x, y, i));
       if (!spot) { f.setAlpha(0.45); return; }
       f.setAlpha(1);
@@ -1094,7 +1105,8 @@ export default class WorldScene extends Phaser.Scene {
     const blocked = this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
     const npc = front || (blocked ? null : this.someoneNear(fx, fy, dx, dy));
     if (npc) return { npc, nombre: npc.nombre, x: npc.x, y: npc.y };
-    const prop = this.propAt(fx, fy);
+    // las garrafas (o la nevera) a un paso van antes que el banco o la mesa que tengas delante
+    const prop = this.propAt(fx, fy) || this.propList().find((p) => !p.puerta && Math.abs(p.x - state.x) <= 1 && Math.abs(p.y - state.y) <= 1);
     if (prop) return { prop, nombre: N.etiquetas[prop.id] || N.etiquetas.mirar, x: fx, y: fy };
     const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
     if (absent) return { absent, nombre: N.etiquetas.cartel, x: fx, y: fy };
@@ -1352,6 +1364,10 @@ export default class WorldScene extends Phaser.Scene {
     this.propTag?.setVisible(!this.busy).setY(this.propTag.y0 + (blink(time, 700, 350) ? 0 : -2));
     // cuenta atrás del bus fallero (minijuego)
     if (state.mode === 'bus' && state.busEndsAt) {
+      // con un diálogo (o el móvil) abierto, el reloj no corre
+      const ya = Date.now();
+      if (this.busAntes && (this.scene.isActive('Dialog') || this.scene.isActive('Phone'))) state.busEndsAt += ya - this.busAntes;
+      this.busAntes = ya;
       const sec = Math.ceil((state.busEndsAt - Date.now()) / 1000);
       if (sec !== this.lastSec) { this.lastSec = sec; this.refreshHud(); if (sec <= 0 && !this.busy) this.checkBus(); }
     }

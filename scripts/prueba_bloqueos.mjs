@@ -469,7 +469,7 @@ const pruebas = {
     await espera(1200);
     await cierraDialogos();
     const hud = () => esc('World', 's => [s.hudClock.text, s.hudGroup.text]');
-    assert.match((await hud()).join(' '), /1\/6.*FALTA/);
+    assert.match((await hud()).join(' '), /1\/6[^]*Falta: [^]*(lo tiene|ve con|en la nevera)/);
     await esc('World', 's => { __state.zone = "falla"; __state.x = 6; __state.y = 20; __state.dir = "up"; s.scene.restart({}); }');
     await espera(1500);
     const frases = ['Es la cosa', 'Mira qué carita', 'Tiene el pelo', 'Deberías hacerle', 'Si un día'];
@@ -695,16 +695,42 @@ const pruebas = {
     await hasta(() => __game.scene.isActive('Carrera'), 20000);
     await page.unroute('**/minis/carrera/*.png');
   },
-  async 'u5 Gran Premi: el calentamiento se salta como dice el texto'() {
-    await escena('Carrera', { me: 'cis' });
+  async 'u5 Gran Premi: el calentamiento y la clasificación se saltan igual, desde la pausa, y lo dicen'() {
     const T = await page.evaluate(() => __data.carrera.textos);
-    assert.match(T.calentamientoTxt, /mant[eé]n B/i); assert(T.saltarPista, 'en la pista no se dice cómo se salta');
-    await A(1, 500);
-    await page.keyboard.down('x'); await hasta(() => __game.scene.getScene('Carrera').R.fase !== 'calentamiento', 8000).catch(() => {}); await page.keyboard.up('x');
-    assert.equal(await esc('Carrera', 's => s.R.fase'), 'clasificacion', 'mantener B no lo salta');
+    for (const t of [T.calentamientoTxt, T.clasificacionTxt]) assert.match(t, /pausa.*Saltar/i);
+    const fase = () => esc('Carrera', 's => [s.R.fase, s.modo]');
+    const salta = async (tecla_) => {
+      await tecla(tecla_, 300);
+      assert(await esc('Carrera', 's => s.pausa.isOpen'), `${tecla_} no abre la pausa`);
+      const k = await esc('Carrera', 's => s.pausa.opts.findIndex((o) => /^Saltar/.test(o[0]))'); assert(k > 0, 'no se puede saltar');
+      await espera(300); for (let i = 0; i < k; i++) await tecla('ArrowDown', 120);
+      await espera(450); await A(1, 500);
+    };
+    // en la tarjeta y en la pista, con X y con Escape
+    for (const enPista of [false, true]) {
+      await escena('Carrera', { me: 'cis' });
+      if (enPista) await A(1, 600);
+      await salta(enPista ? 'Escape' : 'x'); assert.deepEqual(await fase(), ['clasificacion', 'tarjeta']);
+      await espera(450); if (enPista) await A(1, 600);
+      await salta(enPista ? 'x' : 'Escape'); assert.equal(await esc('Carrera', 's => s.modo'), 'tarjeta');
+    }
+    // B repetida ni salta ni sale: abre y cierra la pausa
     await escena('Carrera', { me: 'cis' });
-    await B(500);
-    assert.equal(await esc('Carrera', 's => s.R.fase'), 'clasificacion', 'B en la tarjeta no lo salta');
+    for (let i = 0; i < 6; i++) await B(150);
+    assert.equal((await fase())[0], 'calentamiento');
+  },
+  async 'u5 Gran Premi: en carrera, X abre la pausa y se sale'() {
+    await page.evaluate(() => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); window.__sale = 0; __game.scene.start('Carrera', { me: 'cis', nivel: 'facil', onExit: () => { window.__sale = 1; } }); });
+    await hasta(() => __game.scene.getScene('Carrera').modo === 'tarjeta', 15000); await espera(400);
+    await esc('Carrera', 's => { s.cierraTarjeta(null); s.parrilla(); }'); await espera(500); await A(1, 400);
+    await page.keyboard.down('ArrowUp'); await espera(600);
+    await tecla('x', 300); await page.keyboard.up('ArrowUp');
+    assert(await esc('Carrera', 's => s.pausa.isOpen'));
+    const k = await esc('Carrera', 's => s.pausa.opts.findIndex((o) => o[0] === __data.modos.minis.salir || /^Salir/.test(o[0]))'); assert(k > 0);
+    await espera(300); for (let i = 0; i < k; i++) await tecla('ArrowDown', 120);
+    await espera(450); await A(1, 500);
+    for (let i = 0; i < 2 && !await page.evaluate(() => window.__sale); i++) { await espera(450); await tecla('ArrowUp', 120); await A(1, 500); }
+    assert.equal(await page.evaluate(() => window.__sale), 1);
   },
   async 'u6 Dos dedos: acelerar con A y girar con la cruceta a la vez'() {
     await escena('Carrera', { me: 'cis' });
@@ -1271,7 +1297,7 @@ const pruebas = {
     await page.evaluate(() => { const g = __game; g.scene.getScenes(true).forEach((s) => g.scene.stop(s.sys.settings.key)); localStorage.removeItem('pol-save'); g.scene.start('MiniHost', { game: 'pasapalabra', result: { kind: 'max', value: 0, lines: ['0'] } }); });
     await espera(900);
     const t = await esc('MiniHost', 's => s.children.list.map((o) => o.text || "").join("|")');
-    assert.ok(!/NUEVO|NUEVA/i.test(t.replace(/r.cord:.*/i, '')) && /sin r/i.test(t), t);
+    assert.ok(!/NUEVO|NUEVA/i.test(t.replace(/r.cord:.*/i, '')) && /1 jugada/i.test(t), t);
   },
   async 'd3 Las Rondas con un solo amigo: se juega entera entre dos'() {
     await noche('ra', { zone: 'bares', x: 28, y: 14, final: { bar: 'teu_lloc', name: 'Teu Lloc', zone: 'bares' } }, ['juan']);
@@ -1280,6 +1306,7 @@ const pruebas = {
     const t0 = Date.now();
     while (!(await page.evaluate(() => !!window.__fin)) && Date.now() - t0 < 80000) {
       await page.evaluate(() => { const s = __game.scene.getScene('Rondas'); if (s?.sys.isActive()) { s.aiAt = 0; s.bubbles.clear(); if (s.phase === 'play' && s.opts?.seat === 0) { const o = s.opts, v = o.kind === 'bid' ? (s.g.deal.frente ? [...o.values].reverse() : o.values) : o.cards; const k = v.findIndex((x) => x.enabled); if (k >= 0) s.sel = k; } } });
+      if (await esc('Rondas', 's => s.sys.isActive() && (s.phase === "end" || s.g.over)')) await espera(700); // la A del final, sin prisas
       await A(1, 45);
     }
     assert.ok(await page.evaluate(() => ['ra', 'juan'].includes(window.__fin?.winner)));
@@ -1496,6 +1523,127 @@ const pruebas = {
     await espera(500); await A(1, 500); await A(1, 500);
     await recarga(); await espera(500); await A(1, 800);
     assert(await activa('Mode'), 'lo repite cada vez');
+  },
+  async 'n7 Las Rondas: no sales repetido, y se anuncia cada eliminado'() {
+    await escena('Rondas', { chars: ['alvarito', 'juan', 'alvarito', 'villa'] });
+    assert.deepEqual((await esc('Rondas', 's => s.g.ids || s.g.names')).map((n) => n.toLowerCase()), ['alvarito', 'juan', 'villa']);
+    // una mesa guardada en la que ya salías
+    await page.evaluate(() => { __save.pref('equipos', { rondas: { me: 'alvarito', others: ['alvarito', 'juan', 'ra', 'villa'] } }); __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('MiniHost', { game: 'rondas' }); });
+    await espera(700); await A(1, 900);
+    if (await activa('Rondas')) assert.equal((await esc('Rondas', 's => s.g.names')).filter((n) => /alvarito/i.test(n)).length, 1);
+    await escena('Rondas', { chars: ['alvarito', 'juan', 'villa'] });
+    await esc('Rondas', 's => { s.g.deal.summary = { out: [1], rows: [] }; s.g.deal.phase = "done"; s.outSaid.clear(); s.anuncia(1); s.anuncia(2); }');
+    const c = await esc('Rondas', 's => s.carteles.map((t) => [t.text, t.x - t.displayWidth / 2, t.x + t.displayWidth / 2, t.y])');
+    assert.match(c[0][0], /Juan/i); assert.match(c[1][0], /Villa/i); assert(c[1][3] > c[0][3]);
+    c.forEach((t) => assert(t[1] >= 0 && t[2] <= 320, t.join()));
+  },
+  async 'n8 Récords: cada minijuego apunta el suyo al acabar, también si pierdes'() {
+    const casos = [
+      ['truc', { win: false, kind: 'count', value: false }, /0\/1 ganadas/], ['futbolin', { win: true, kind: 'count', value: true }, /1 ganada/],
+      ['rondas', { win: false, kind: 'count', value: false }, /0\/1 ganadas/], ['paella', { win: false, kind: 'max', value: 41 }, /41/],
+      ['bus', { win: false, kind: 'max', value: 0 }, /1 jugada$/], ['i20', { win: false, kind: 'max', value: 0 }, /1 jugada$/],
+      ['pasapalabra', { win: false, kind: 'max', value: 0 }, /1 jugada$/],
+    ];
+    await page.evaluate(() => __save.reset());
+    for (const [game, res, re] of casos) {
+      await page.evaluate(([g, r]) => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('MiniHost', { game: g, result: { ...r, lines: [] } }); }, [game, res]);
+      await espera(400);
+      assert.match((await esc('MiniHost', 's => s.children.list.map((o) => o.text || "")')).find((t) => /R.CORD: ?/i.test(t)) || '', re, game);
+    }
+    // el Gran Premi: tu tiempo y tu mejor vuelta
+    await page.evaluate(() => { __save.set('carrera', { time: 200, pos: 6 }); __save.recordCarrera(903.8, 404, 6); __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('Minis'); });
+    await espera(600);
+    const m = await esc('Minis', 's => s.children.list.filter((o) => o.text).map((o) => o.text)');
+    assert(m.includes('6º · 15:03.8'), m.join(' | '));
+    assert.equal(m.filter((t) => /sin r.cord/i.test(t)).length, 1, m.join(' | ')); // solo el maratón, que no se ha jugado
+  },
+  async 'n9 Paellas: el HUD dice quién lo tiene, la flecha va a ese y salen los 6'() {
+    await paella();
+    await page.evaluate(() => Object.assign(__state.falla.paella, { franAsked: false }));
+    const mira = async () => {
+      await espera(120);
+      const h = await esc('World', 's => { s.miniHud(); s.updatePointer(); const t = s.paellaMeta(); return { txt: s.hudGroup.text, meta: t, w: s.hudGroup.width, caja: s.hudWidth(), n: s.hudClock.text }; }');
+      if (h.meta && h.meta.id !== 'erika') assert(h.txt.includes(h.meta.name || 'nevera') && /^Falta: /.test(h.txt), h.txt);
+      assert(h.w <= h.caja - 10, `no cabe: ${h.txt}`);
+      return h;
+    };
+    const sigue = async (elige) => { // el diálogo entero, contestando lo bueno
+      for (let i = 0; i < 90 && await activa('Dialog'); i++) {
+        const ch = await esc('Dialog', 's => (s.choices && s.last && s.tw.done ? s.choices : null)');
+        if (!ch) { await A(1, 160); continue; }
+        await espera(430);
+        const k = Math.max(0, await page.evaluate(elige, ch));
+        for (let j = 0; j < 5 && await esc('Dialog', 's => s.ci') !== k; j++) await tecla('ArrowDown', 90);
+        await A(1, 250);
+      }
+    };
+    const habla = async (falla, elige = () => 0) => { await esc('World', `(s) => { s.busy = false; s.${falla}; }`); await espera(300); await sigue(elige); };
+    const vistos = [];
+    vistos.push((await mira()).txt);
+    await habla('gotItem("paella", __data.falla.paella.juan)');
+    await habla('sandra()', (ch) => ch.findIndex((c) => __data.falla.paella.sandra.turnos.some((t) => t.buena === c.replace(/\s+/g, ' ')))); vistos.push((await mira()).txt);
+    await habla('irene()', (ch) => ch.findIndex((c) => __data.falla.paella.irene.preguntas.some((t) => t.ok === c.replace(/\s+/g, ' ')))); vistos.push((await mira()).txt);
+    for (let i = 0; i < 6 && !(await estado()).falla.paella.got.bajoqueta; i++) await habla('sonia({ lines: [["", "x"]] })', (ch) => { const p = ch.map((c) => __data.falla.paella.sonia.comentarios.find((t) => t.text === c.replace(/\s+/g, ' '))?.pts ?? 4); return p.indexOf(Math.max(...p)); });
+    vistos.push((await mira()).txt);
+    await habla('claudia({ lines: [] })'); vistos.push((await mira()).txt);
+    await habla('propInteract({ id: "nevera" })'); await habla('claudia({ lines: [] })'); vistos.push((await mira()).txt);
+    await habla('franSara({ lines: [] })'); vistos.push((await mira()).txt);
+    await habla('fu()'); vistos.push((await mira()).txt);
+    await habla('franSara({ lines: [] })');
+    const got = (await estado()).falla.paella.got;
+    assert.equal(Object.values(got).filter(Boolean).length, 6, JSON.stringify(got));
+    const f = await mira(); assert.equal(f.meta.id, 'erika'); assert.match(f.n, /6\/6/);
+    assert(vistos.some((v) => /conejo\nlo tiene Fran/i.test(v)), vistos.join(' | '));
+    await habla('erikaPaella()');
+    await hasta(() => __game.scene.isActive('Cocina'), 8000);
+    await espera(500);
+    await esc('Cocina', 's => { s.pausa.isOpen && s.pausa.close(); s.results = s.order.map(() => "ok"); s.inGreen = s.total = 1; s.soc = 0.76; s.phase = "socarrat"; }');
+    await A(1, 500);
+    for (let i = 0; i < 25 && !(await activa('MiniHost')); i++) await A(1, 700);
+    assert(await activa('MiniHost'), 'no llega al resultado');
+  },
+  async 'n10 Bus: con un diálogo abierto el reloj no corre; junto a las garrafas, GARRAFA'() {
+    await bus('mezcla', 'bares', 21, 15, [[22, 15], [21, 14], [23, 15], [22, 16], [20, 15], [21, 16], [23, 14], [23, 13], [22, 13]]);
+    await page.evaluate(() => { __state.busEndsAt = Date.now() + 3000; });
+    await esc('World', 's => s.dialog([["", "Uno"], ["", "Dos"]])');
+    await espera(4500);
+    const q = await page.evaluate(() => [__game.scene.isActive('Dialog'), __state.busEndsAt - Date.now()]);
+    assert(q[0] && q[1] > 1500, `quedan ${q[1]} ms`);
+    await page.evaluate(() => { __state.busEndsAt = Date.now() + 160000; }); await cierraDialogos();
+    // mires adonde mires a su lado, la etiqueta es GARRAFA
+    for (const [x, y] of [[21, 14], [23, 14], [22, 15], [21, 15], [23, 13]]) for (const dir of ['up', 'down', 'left', 'right']) {
+      const l = await esc('World', '(s, [x, y, d]) => { if (s.world.solidAt(x, y) || s.npcAt(x, y)) return "GARRAFA"; Object.assign(__state, { x, y, dir: d }); return JSON.stringify(s.objetivo()); }', [x, y, dir]);
+      assert.match(l, /GARRAFA/, `${x},${y} ${dir}: ${l}`);
+    }
+    // y ninguno de los nueve se queda pegado
+    await page.evaluate(() => Object.assign(__state, { x: 22, y: 15, dir: 'up' }));
+    await espera(900);
+    const cerca = await esc('World', 's => __state.trail.filter((t, i) => (s.followers[i]?.alpha ?? 0) > 0.6 && Math.abs(t.x - 22) <= 1 && t.y >= 13 && t.y <= 14).length');
+    assert.equal(cerca, 0);
+  },
+  async 'n12 i20: en el primer nivel se aparca sin afinar mucho'() {
+    await escena('I20', {}); await espera(300);
+    const r = await esc('I20', `s => { s.card.items.forEach((o) => o.destroy()); s.card = null; s.phase = "drive"; const h = s.L.slot;
+      Object.assign(s.car, { x: h.x + h.w / 2, y: h.y + h.h / 2 + 3, a: 12 * Math.PI / 180, v: 0, steer: 0 }); return s.L.obs.length; }`);
+    assert(r > 0); await espera(1700);
+    assert.equal(await esc('I20', 's => s.phase'), 'done');
+    assert(await esc('I20', 's => s.scores[0] > 0'));
+  },
+  async 'n13 Pasapalabra: en la pausa, Z y X no escriben'() {
+    await escena('Pasapalabra', { me: 'ra' });
+    await espera(500); await A(1, 700);
+    await page.evaluate(() => { const e = document.querySelector('input'); e.focus(); }); await espera(150);
+    await page.keyboard.type('ho'); await espera(100);
+    const val = () => page.evaluate(() => document.querySelector('input').value);
+    assert.equal(await val(), 'ho');
+    await page.keyboard.press('Escape'); await espera(600);
+    assert(await esc('Pasapalabra', 's => s.pausa.isOpen'));
+    await page.keyboard.press('a'); await espera(60); assert.equal(await val(), 'ho');
+    await page.keyboard.press('z'); await espera(500);
+    assert.equal(await esc('Pasapalabra', 's => s.pausa.isOpen'), false, 'Z no cierra la pausa');
+    assert.equal(await val(), 'ho');
+    await page.keyboard.press('Escape'); await espera(600); await page.keyboard.press('x'); await espera(500);
+    assert.equal(await val(), 'ho');
   },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();

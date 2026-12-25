@@ -214,7 +214,7 @@
   },
   "cartel": "vuelvo a las {h}",
   "_etiquetas": "lo que pone la etiqueta «A: …» encima de un cartel, un objeto o una puerta (con la gente, su nombre)",
-  "etiquetas": {"mirar": "MIRAR", "cartel": "CARTEL", "teu_lloc": "TEU LLOC", "bar_santi": "BAR SANTI", "chino_carpa": "CHINO CARPA", "rioja": "MINI RIOJA", "tkedas": "TKEDAS", "friends": "FRIENDS", "clubbirra": "CLUB BIRRA", "estanco": "ESTANCO", "carpa": "CASAL", "persiana": "LA CASA", "felpudo": "FELPUDO", "i20": "EL I20", "mesa": "LA MESA", "mesa_juan": "LA MESA", "piscina": "PISCINA", "banco": "BANCO", "banco_piti": "BANCO", "banco_joseja": "BANCO", "nevera": "NEVERA", "garrafas": "GARRAFAS", "bus": "EL BUS"},
+  "etiquetas": {"mirar": "MIRAR", "cartel": "CARTEL", "teu_lloc": "TEU LLOC", "bar_santi": "BAR SANTI", "chino_carpa": "CHINO CARPA", "rioja": "MINI RIOJA", "tkedas": "TKEDAS", "friends": "FRIENDS", "clubbirra": "CLUB BIRRA", "estanco": "ESTANCO", "carpa": "CASAL", "persiana": "LA CASA", "felpudo": "FELPUDO", "i20": "EL I20", "mesa": "LA MESA", "mesa_juan": "LA MESA", "piscina": "PISCINA", "banco": "BANCO", "banco_piti": "BANCO", "banco_joseja": "BANCO", "nevera": "NEVERA", "garrafas": "GARRAFA", "bus": "EL BUS"},
   "signs": {
     "carpa": [["", "La carpa de la falla Portugal-Fragata."], ["", "Dentro hay un futbolín. Lo vigila Borja."]],
     "banco_joseja": [["", "Un banco. Hay una nota:"], ["", "\"Aquí estuvo Joseja. Hace tres meses.\""]],

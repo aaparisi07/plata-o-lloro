@@ -43,18 +43,27 @@ export const FallaWorld = {
     if (p.stage !== 'listed') return out;
     const quien = (id, falta) => {
       const n = data.npcs.npcs.find((x) => x.id === id && (!x.modes || x.modes.includes('paella')));
-      if (n) out.push({ id, name: n.name || charName(id), zone: n.zone, x: n.x, y: n.y, falta });
+      const name = n && (n.name || charName(id));
+      if (n) out.push({ id, name, zone: n.zone, x: n.x, y: n.y, falta, quien: fmt(id === 'erika' ? T.paellaCon : T.paellaQuien, { quien: name }) });
     };
-    const falta = (k) => fmt(T.paellaFalta, { item: data.falla.juego.ingredientes[k] });
+    const falta = (k) => fmt(T.paellaFalta, { item: data.falla.juego.ingredientes[k].toLowerCase() });
     if (!p.got.garrofo) quien('sandra', falta('garrofo'));
     if (!p.got.azafran) quien('irene', falta('azafran'));
     if (!p.got.bajoqueta) quien('sonia', falta('bajoqueta'));
     if (!p.got.pollo) {
-      if (p.claudiaAsked && !p.tofu) { const v = PROPS.find((x) => x.id === 'nevera'); out.push({ id: 'nevera', name: T.paellaNevera, zone: v.zone, x: v.x, y: v.y, falta: T.paellaTofu }); } else quien('claudia', falta('pollo'));
+      if (p.claudiaAsked && !p.tofu) { const v = PROPS.find((x) => x.id === 'nevera'); out.push({ id: 'nevera', name: T.paellaNevera, zone: v.zone, x: v.x, y: v.y, falta: T.paellaTofu, quien: T.paellaEnNevera }); } else quien('claudia', falta('pollo'));
     }
-    if (!p.got.conejo) quien(p.franAsked && !p.canas ? 'fu' : 'fran', falta('conejo'));
+    if (!p.got.conejo) { if (p.franAsked && !p.canas) quien('fu', T.paellaCanas); else quien('fran', falta('conejo')); }
     if (!out.length) quien('erika', T.paellaTodo);
     return out;
+  },
+
+  // de lo que falta, lo que toca ahora: lo más cercano, y no cambia hasta que lo tienes. El HUD y la flecha van a uno
+  paellaMeta() {
+    const l = this.paellaTargets(), p = P();
+    const t = l.find((x) => x.id === p.meta) || this.nearest(l);
+    p.meta = t?.id || null;
+    return t ? this.nearest([t]) : null; // con lo que hay hasta él
   },
 
   // cartelito con flecha encima de lo que hay que coger
@@ -85,8 +94,9 @@ export const FallaWorld = {
   },
 
   // casillas donde uno del grupo taparía lo que hay que coger o la puerta del bus
+  // (también las de al lado: con nueve detrás, se apartan a otro sitio)
   tapaProp(x, y) {
-    return this.propList().some((p) => (p.puerta ? x === p.puerta.x && (y === p.puerta.y || y === p.puerta.y + 1) : x === p.x && (y === p.y || y === p.y + 1)));
+    return this.propList().some((p) => { const c = p.puerta || p; return Math.abs(x - c.x) <= 1 && y >= c.y - 1 && y <= c.y + 2; });
   },
 
   propList() {
@@ -350,7 +360,7 @@ export const FallaWorld = {
     if (!this.foam) {
       this.foam = {
         box: this.add.graphics().setScrollFactor(0).setDepth(9001),
-        label: addText(this, 10, 61, data.falla.juego.canas, COLORS.acc).setScrollFactor(0).setDepth(9002),
+        label: addText(this, 10, 72, data.falla.juego.canas, COLORS.acc).setScrollFactor(0).setDepth(9002),
       };
     }
     this.foam.box.setVisible(show);
@@ -362,11 +372,11 @@ export const FallaWorld = {
     const c = P().canas;
     if (!c || !this.foam) return;
     const g = this.foam.box.clear();
-    g.fillStyle(0x14101e).fillRect(4, 57, 124, 16);
-    g.fillStyle(0x2b1f4a).fillRect(6, 59, 120, 12);
-    g.fillStyle(0x14101e).fillRect(56, 62, 66, 6);
+    g.fillStyle(0x14101e).fillRect(4, 68, 124, 16);
+    g.fillStyle(0x2b1f4a).fillRect(6, 70, 120, 12);
+    g.fillStyle(0x14101e).fillRect(56, 73, 66, 6);
     const f = this.canasQueda();
-    g.fillStyle(f < 0.25 ? 0xff5a3a : f < 0.55 ? 0xffcf3f : 0x5ad45a).fillRect(57, 63, Math.round(64 * f), 4);
+    g.fillStyle(f < 0.25 ? 0xff5a3a : f < 0.55 ? 0xffcf3f : 0x5ad45a).fillRect(57, 74, Math.round(64 * f), 4);
   },
 
   // al dar un paso (o chocar) con las cañas

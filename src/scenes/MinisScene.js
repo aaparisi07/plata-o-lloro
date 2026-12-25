@@ -13,11 +13,14 @@ import { olvidaCurso } from '../systems/encurso.js';
 // Los minijuegos se arrancan desde minis/launch.js.
 export const LAUNCHERS = {};
 
-export function recordText(g) {
+// corto: en la casilla del menú, lo que cabe
+export function recordText(g, corto = false) {
   const T = data.modos.minis;
   const r = save.records[g.id];
-  if (!r || (typeof r === 'object' && r.time == null)) return T.sinRecord;
-  if (g.record === 'carrera') return fmt(g.unit, { t: marca(r.time, true), p: r.pos });
+  const j = Math.max(save.jugadas[g.id] || 0, g.record === 'ganadas' ? r || 0 : 0);
+  if (g.record === 'ganadas' && j > (r || 0)) return fmt(T.ganadasDe, { n: r || 0, j });
+  if (!r || (g.record === 'carrera' && !r.total)) return j ? fmt(T.jugadas, { n: j }) : T.sinRecord;
+  if (g.record === 'carrera') return fmt(corto ? g.corto : g.unit, { t: marca(r.total, true), v: marca(r.vuelta, true), p: r.pos });
   if (g.record === 'min') return fmt(g.unit, { t: marca(r) });
   // Pasapalabra: aciertos, y los segundos que sobraron en los decimales (desempate)
   if (g.record === 'rosco') { const n = Math.floor(r); return fmt(g.unit, { n, t: Math.round((r - n) * 1000) }); }
@@ -55,7 +58,7 @@ export default class MinisScene extends Phaser.Scene {
       if (g.soon) icon.setAlpha(0.35);
       const ny = y + ch - (apretado ? 25 : 30);
       const name = addText(this, x + cw / 2, ny, g.name, g.soon ? '#6b5f8a' : COLORS.ink).setOrigin(0.5, 0);
-      const rec = addText(this, x + cw / 2, ny + (apretado ? 10 : 12), g.soon ? T.pronto : recordText(g), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
+      const rec = addText(this, x + cw / 2, ny + (apretado ? 10 : 12), g.soon ? T.pronto : recordText(g, true), g.soon ? '#6b5f8a' : COLORS.soft).setOrigin(0.5, 0);
       fitText(rec, cw - 10);
       fitText(name, cw - 10);
       return { g, x, y, w: cw, h: ch - 4, frame, name, rec };

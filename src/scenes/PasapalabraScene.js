@@ -83,7 +83,19 @@ export default class PasapalabraScene extends Phaser.Scene {
     // con la pausa abierta la caja de texto se quita (y con ella el teclado del móvil)
     this.pausa = new Pausa(this, {
       boton: { x: W - 26, y: 6 }, salir: () => { this.scene.stop(); this.onExit?.(); },
-      alCambiar: (abierta) => { this.el?.blur(); this.placeInput(); if (!abierta && this.phase === 'play' && !window.matchMedia('(pointer: coarse)').matches) this.el?.focus(); },
+      alCambiar: (abierta) => {
+        if (!this.el) return;
+        // con la pausa abierta, la caja no escucha: la Z y la X son A y B. Y al cerrarla, la tecla que la ha cerrado no escribe
+        this.el.blur();
+        this.el.disabled = true;
+        this.placeInput();
+        if (abierta) return;
+        this.time.delayedCall(180, () => {
+          if (!this.el || this.pausa.isOpen) return;
+          this.el.disabled = false;
+          if (this.phase === 'play' && !window.matchMedia('(pointer: coarse)').matches) this.el.focus();
+        });
+      },
     });
     // la intro
     this.card = [
@@ -137,7 +149,12 @@ export default class PasapalabraScene extends Phaser.Scene {
       // el body lleva user-select: none y en iOS eso impide escribir en la caja: aquí se vuelve a permitir
       userSelect: 'text', webkitUserSelect: 'text', touchAction: 'manipulation', pointerEvents: 'auto',
     });
+    // una tecla que ya venía apretada de antes (de un menú) tampoco escribe
+    const apretadas = new Set();
+    el.addEventListener('keyup', (e) => apretadas.delete(e.code));
     el.addEventListener('keydown', (e) => {
+      if (e.repeat && !apretadas.has(e.code)) { e.preventDefault(); return; }
+      apretadas.add(e.code);
       if (e.key === 'Enter') { e.preventDefault(); this.answer(); }
       if (e.key === 'Escape') { e.preventDefault(); if (this.phase !== 'end') this.pausa.open(); }
     });

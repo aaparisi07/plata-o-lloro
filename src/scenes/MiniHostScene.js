@@ -48,7 +48,10 @@ export default class MiniHostScene extends Phaser.Scene {
   async lineup(choose) {
     const T = data.modos.minis, g = this.game_;
     const P = save.prefs, solo = !['truc', 'futbolin', 'rondas'].includes(g);
-    const last = P.equipos?.[g] || (solo && P.miniMe ? { me: P.miniMe } : null);
+    let last = P.equipos?.[g] || (solo && P.miniMe ? { me: P.miniMe } : null);
+    // tú no sales también de rival, aunque una mesa guardada lo tuviera
+    if (last?.others) last = { ...last, others: last.others.filter((id) => id !== last.me) };
+    if (last?.others && last.others.length < 2) last = null;
     if (last) {
       const N = (id) => charName(id);
       const quien = last.partner ? fmt(T.parejas, { a: N(last.me), b: N(last.partner), c: N(last.r1), d: N(last.r2) })
@@ -158,6 +161,7 @@ export default class MiniHostScene extends Phaser.Scene {
     const r = this.result;
     const g = this.def();
     let nuevo = false;
+    save.jugada(g.id);
     if (r.kind === 'count') nuevo = save.record(g.id, r.value, 'count');
     else if (r.kind === 'carrera') nuevo = r.nuevo; // ya guardado al llegar al podio
     else if (r.value != null && !r.noRecord) nuevo = save.record(g.id, r.value, r.kind || 'max');
@@ -171,7 +175,7 @@ export default class MiniHostScene extends Phaser.Scene {
     });
     y += 6;
     if (nuevo) { addText(this, W / 2, y, T.nuevoRecord, COLORS.acc).setOrigin(0.5, 0); y += 14; sfx.fanfare(); }
-    addText(this, W / 2, y, fmt(T.record, { r: recordText(g) }), COLORS.soft).setOrigin(0.5, 0);
+    addText(this, W / 2, y, fmt(T.record, { r: recordText(g) }), COLORS.soft).setOrigin(0.5, 0).setAlign('center').setLineSpacing(3);
     addText(this, W / 2, H - 30, T.volver, COLORS.soft).setOrigin(0.5, 0);
   }
 
