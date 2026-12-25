@@ -78,7 +78,12 @@ function jugador(T) {
       if (d.endsWith('!')) {
         // pisar la puerta (hacia dentro) ya te mete: quien llama empujará después hacia dentro, y ese paso se salta
         const dd = d.slice(0, -1);
-        await J.paso(dd); await J.resuelve(opts);
+        await J.paso(dd);
+        // la puerta abre algo sin cambiar de mapa (la mochila de la vuelta de un viaje, una pregunta): ya has llegado,
+        // y lo que salga lo resuelve quien llama
+        const e1 = await J.estado();
+        if (e1.mapa === mapa0 && (e1.busy || e1.esc !== 'AvWorld')) { J.entro = { mapa: mapa0, dir: dd }; return true; }
+        await J.resuelve(opts);
         const e2 = await J.estado();
         if (e2.mapa !== mapa0) { J.entro = { mapa: e2.mapa, dir: dd }; return true; }
         continue;
