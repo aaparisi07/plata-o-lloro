@@ -55,8 +55,12 @@ worker) y `node scripts/pruebas/medir_carga.cjs`. Del arranque al primer mapa, c
 | primera carga | 167 s (2.748 peticiones, 12,1 MB) | 42 s (31 peticiones, ~5 MB) |
 | segunda carga (un minuto después) | 135 s | 2,5 s |
 
-(El título de la noche sale a los 8 s en vez de 20.) En la web publicada, la primera carga cambia igual; la
-segunda antes dependía de los 10 minutos de caché de GitHub Pages y ahora no.
+| web publicada, primera | 185 s (2.746 peticiones) | 42 s (30 peticiones) |
+| web publicada, segunda | 5,3 s (solo durante los 10 minutos de caché de GitHub Pages) | 1,5 s (siempre) |
+
+(El título de la noche sale a los 8-9 s en vez de 20.) Para medir la web publicada con la misma red:
+`NODE_USE_ENV_PROXY=1 node scripts/pruebas/red_lenta.cjs 5186 https://<usuario>.github.io` y
+`node scripts/pruebas/medir_carga.cjs http://localhost:5186/plata-o-lloro/historia/`.
 
 ## 5. Pruebas
 - `scripts/pruebas/texturas_atlas.cjs`: recorre título, mapas, el móvil y sus pantallas y un combate sin
