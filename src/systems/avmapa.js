@@ -28,6 +28,8 @@ export function readMap(def, all) {
     }
   }
   for (const [x, y] of def.antorchas || []) solid[y * W + x] = 1;
+  // casillas tapadas por tejados, fachadas y muebles (QA final; scripts/pruebas/colisiones_mapas.cjs)
+  for (const [x, y] of def.tapados || []) solid[y * W + x] = 1;
   const m = { def, W, H, rows, cell, solid, grass, trees, over };
   // cuántas casillas de hierba hay que pisar como mínimo para cruzar (para la simulación de equilibrio)
   if (def.cruce) m.hierbaMinima = minGrass(m, def.cruce.desde, def.cruce.hasta);

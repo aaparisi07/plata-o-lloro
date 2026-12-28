@@ -60,7 +60,14 @@ export default class AvIntroScene extends Phaser.Scene {
     // el cuadro del nombre va arriba del todo y las cartas bajan: que no tape las cabezas
     this.cards.forEach((c) => [c.g, c.im, c.t].forEach((o) => { o.y += 46; }));
     this.sexoT.setVisible(false);
-    const nombre = await pedirTexto(this, { titulo: T.nombre, placeholder: T.placeholder, max: AV.reglas.inicio.nombreMax, boton: T.aceptar, arriba: 0.01 });
+    let nombre = '';
+    for (;;) {
+      nombre = await pedirTexto(this, { titulo: T.nombre, placeholder: T.placeholder, max: AV.reglas.inicio.nombreMax, boton: T.aceptar, arriba: 0.01 });
+      if (nombre) break;
+      // QA final: VALE sin nombre ya no pasa en silencio: se avisa del nombre que te toca
+      const r = await say1(this, T.sinNombre, { n: T.porDefecto[this.sexo] }, [T.sinNombreSi, T.sinNombreNo]);
+      if (r === 0) break;
+    }
     const n = nombre || T.porDefecto[this.sexo];
     nuevaPartida(AV.reglas, { sexo: this.sexo, nombre: n });
     // ¿modo fácil? (se puede cambiar luego en OPCIONES)

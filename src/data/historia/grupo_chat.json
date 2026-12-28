@@ -230,6 +230,44 @@
       }
     },
     {
+      "id": "joseja_carritos",
+      "cond": {
+        "flag": "javiNave",
+        "medallas": 4
+      },
+      "mensajes": [
+        [
+          "Joseja",
+          "He perdido el carrito. Bueno, los carritos. Tres. No preguntes."
+        ],
+        [
+          "Sara",
+          "¿¿Cómo se pierden tres carritos??"
+        ]
+      ],
+      "objetivo": "Busca los 3 carritos de Joseja por Torrent ({carritos}/3): la torre, el kebab y el parque.",
+      "destino": {
+        "carritos": true
+      }
+    },
+    {
+      "id": "joseja_torre",
+      "cond": {
+        "flag": "josejaVisto",
+        "medallas": 4
+      },
+      "mensajes": [
+        [
+          "Joseja",
+          "Vale, ya estoy en la torre. Sube por la escalera, pero sin correr."
+        ]
+      ],
+      "objetivo": "Sube a la torre de Joseja (por la escalera, sin correr) y gánale.",
+      "destino": {
+        "a": "torre_joseja"
+      }
+    },
+    {
       "id": "medalla5",
       "cond": {
         "medallas": 5
@@ -455,7 +493,37 @@
           "Visto. Y contestado."
         ]
       ],
-      "objetivo": "Eres el campeón: revanchas, legendarios y viajes."
+      "objetivo": "Eres el campeón: revanchas, legendarios y viajes.",
+      "lista": "campeon",
+      "listaTextos": {
+        "titulo": "Eres el campeón. Lo que te queda:",
+        "revanchas": "Revanchas de líderes: {n}/8 (en sus gimnasios; ahora: {l})",
+        "revanchasYa": "Revanchas de líderes: 8/8",
+        "legendarios": "Legendarios: {n}/4 (pista: {p})",
+        "legendariosYa": "Legendarios: 4/4",
+        "viajes": "Viajes: {n}/2 (aeropuerto de Manises)",
+        "viajesYa": "Viajes: 2/2",
+        "secreto": "Combate secreto: se abre con las 8 revanchas ganadas",
+        "secretoYa": "Combate secreto: la terraza de Fu te espera",
+        "pistas": {
+          "micalet": "campanario de la Catedral",
+          "senyora_albufera": "barca de L'Albufera",
+          "tirant": "castillo de Riba-roja",
+          "dama_elx": "Palmeral, al oeste de la Ruta 1"
+        },
+        "lideres": {
+          "marz": "Marz",
+          "felix": "Félix",
+          "juan": "Juan",
+          "ra": "Ra",
+          "joseja": "Joseja",
+          "gregor": "Gregor",
+          "villa": "Villa",
+          "alvarito": "Alvarito"
+        },
+        "flecha": "▶ ",
+        "punto": "· "
+      }
     },
     {
       "id": "breslavia",

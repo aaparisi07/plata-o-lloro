@@ -1,7 +1,7 @@
 {
  "_info": "Mapas de la Aventura (docs/aventura-fase1.md, sección 2). 'filas' es un dibujo con un carácter por casilla de 16 px (ver 'leyenda'). objetos: imágenes apoyadas por abajo (col = primera columna, fila = fila de la base, dx = píxeles a mover en horizontal; s = casillas sólidas [x0,y0,x1,y1]). puertas: si estás en (x,y) y empujas hacia dir, pasas al mapa 'a' en (ax,ay). npcs: personajes con 'habla' (id de ui_aventura.json > npcs) o 'accion'; 'retrato' (opcional) = imagen de entrenadores/ que sale en grande al hablar (si existe <retrato>_reto.png se usa al retar); 'color' (opcional) = franja de su etiqueta de nombre. puertas con 'a' = entrables (felpudo si llevan de fuera a un interior, y flecha al acercarte); con 'cerrada' (true o id de cartel) o 'proximament' = no entrables, sin felpudo ni flecha. entrenadores: id de entrenadores_aventura.json. eventos: casillas que lanzan algo al pisarlas. carteles: texto al mirar la casilla. animados: animaciones de public/assets/anim/ (x,y casilla o px,py en píxeles, apoyadas por abajo). suelo: objetos brillando en el suelo que se cogen con A (una vez). fondo: fondo de combate (una zona de fondos_combate.json > por_zona o el id de un fondo).",
  "leyenda": {
-  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json). Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección). Fase 5: tileset 'sext' = tiles/suelos_exterior.png. 'A' arrozal (hierba de la zona albufera), 'n' arena, 'N' arena mojada, 'd' arena de la playa con encuentros (sin animación), 'Z' agua poco profunda, 'Y' agua profunda, 'j' tablones (pantalanes y muelles), 'Q' adoquín, 'R' losas. Con la Barca se navega por las casillas de agua de los mapas con 'barca': true. 'pesca' en encuentros.json = lo que sale con la Canya mirando al agua; 'barca' = lo que sale navegando. Fase 6: 'G' césped alto del cauce y de la huerta (tabla 'hierba' del mapa), 'e' pista de running (roja), 'M' césped con flores, 'y' suelo del club de Villa. Fase 7: 'ç' losas con valla (no se pisa), en la mascletà de Alvarito. Fase 8: 'ï' suelo de piedra del Micalet, 'Ï' muro de piedra. Fase 9: 'Ú' suelo de los túneles bajo los puentes de la Ruta Victòria (encuentros 'tunel', ocultos), 'Ŵ' pared de ladrillo, suelos de las salas de la Liga: 'ê' Erika, 'ŝ'/'ś' Sonia, 'ĉ' y 'ā' (agua) Claudia, 'š'/'ş' Sandra, 'ī'/'ĩ' Irene, 'č' Alex. Fase 11: 'ñ' nieve, 'Ñ' hierba alta del parque de Breslavia, 'ä' vía del tranvía (sólida). 'ğ' suelo de piedra del talaiot, 'Ğ' su pared.",
+  "_info": "tileset: frame. 'solido' = no se pisa. 'hierba' = tipo de encuentro (encuentros.json). 'pared' = pared (la fila de arriba se pinta sin zócalo). Interiores: tiles/interior_tiles.png. Muebles: objetos con img interiores/<id> ('suelo' = se pinta por debajo de los personajes; 'atraves' = se habla por encima, como en un mostrador). Fase 2: tileset 'ext' = tiles/exterior_tiles.png (0 tierra ocre, 1 suelo de cueva, 2 losas de los Silos, 3 pared de cueva, 4 tierra labrada). 'bancal' = se salta hacia abajo (dos casillas, sfx bancal) y no se sube. 'oculta' = encuentros sin animación de hierba (el suelo de la cueva). 'alfombra' = gimnasio de Félix: si te quedas quieto 3 s, te duermes. 'sobre' = imagen que se pinta encima del suelo en esa casilla. Fase 3: 'P' hierba del pinar, 'D' hierba del descampado, 'F' hierba junto al campo (cada una con su tabla en encuentros.json). Fase 4: '^' '>' '_' '<' flechas del suelo de la nave (al pisarlas te deslizan en esa dirección hasta una casilla '0' de stop o hasta chocar; otra flecha te cambia la dirección). Fase 5: tileset 'sext' = tiles/suelos_exterior.png. 'A' arrozal (hierba de la zona albufera), 'n' arena, 'N' arena mojada, 'd' arena de la playa con encuentros (sin animación), 'Z' agua poco profunda, 'Y' agua profunda, 'j' tablones (pantalanes y muelles), 'Q' adoquín, 'R' losas. Con la Barca se navega por las casillas de agua de los mapas con 'barca': true. 'pesca' en encuentros.json = lo que sale con la Canya mirando al agua; 'barca' = lo que sale navegando. Fase 6: 'G' césped alto del cauce y de la huerta (tabla 'hierba' del mapa), 'e' pista de running (roja), 'M' césped con flores, 'y' suelo del club de Villa. Fase 7: 'ç' losas con valla (no se pisa), en la mascletà de Alvarito. Fase 8: 'ï' suelo de piedra del Micalet, 'Ï' muro de piedra. Fase 9: 'Ú' suelo de los túneles bajo los puentes de la Ruta Victòria (encuentros 'tunel', ocultos), 'Ŵ' pared de ladrillo, suelos de las salas de la Liga: 'ê' Erika, 'ŝ'/'ś' Sonia, 'ĉ' y 'ā' (agua) Claudia, 'š'/'ş' Sandra, 'ī'/'ĩ' Irene, 'č' Alex. Fase 11: 'ñ' nieve, 'Ñ' hierba alta del parque de Breslavia, 'ä' vía del tranvía (sólida). 'ğ' suelo de piedra del talaiot, 'Ğ' su pared. QA final: 'tapados' = casillas tapadas por tejados, fachadas o muebles (sólidas); 'pisable' = casillas tapadas que se dejan pisar porque son el único paso (scripts/pruebas/colisiones_mapas.cjs).",
   ",": {
    "t": "ruta",
    "f": 0
@@ -1194,6 +1194,20 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     14,
+     18
+    ],
+    [
+     30,
+     9
+    ],
+    [
+     20,
+     18
+    ]
    ]
   },
   "ruta1": {
@@ -1461,7 +1475,13 @@
    "fredy": {
     "x": 10,
     "y": 6
-   }
+   },
+   "tapados": [
+    [
+     13,
+     40
+    ]
+   ]
   },
   "casa": {
    "nombre": "casa",
@@ -1653,6 +1673,46 @@
     2,
     4,
     "up"
+   ],
+   "pisable": [
+    [
+     1,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
    ]
   },
   "centro": {
@@ -1844,6 +1904,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco": {
@@ -2013,6 +2087,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "casal": {
@@ -2205,6 +2301,48 @@
      "medallas": 8,
      "si_no": "campeon"
     }
+   ],
+   "tapados": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ]
    ]
   },
   "gimnasio": {
@@ -2357,19 +2495,34 @@
      "id": "faller",
      "x": 10,
      "y": 17,
-     "dir": "left"
+     "dir": "left",
+     "aparta": {
+      "x": 1,
+      "y": 3,
+      "dir": "right"
+     }
     },
     {
      "id": "fallera",
      "x": 2,
      "y": 11,
-     "dir": "right"
+     "dir": "right",
+     "aparta": {
+      "x": 11,
+      "y": 3,
+      "dir": "left"
+     }
     },
     {
      "id": "ninot_sin_cabeza",
      "x": 9,
      "y": 5,
-     "dir": "left"
+     "dir": "left",
+     "aparta": {
+      "x": 11,
+      "y": 1,
+      "dir": "left"
+     }
     }
    ],
    "marz": [
@@ -2382,37 +2535,37 @@
    "marzSombras": [
     [
      [
-      6,
-      23
-     ],
-     [
       1,
-      17
-     ],
-     [
-      11,
-      21
+      23
      ],
      [
       3,
       19
+     ],
+     [
+      1,
+      21
+     ],
+     [
+      2,
+      21
      ]
     ],
     [
      [
-      6,
-      13
+      1,
+      11
      ],
      [
       11,
       12
      ],
      [
-      1,
-      15
+      9,
+      13
      ],
      [
-      3,
+      10,
       11
      ]
     ],
@@ -2426,12 +2579,12 @@
       9
      ],
      [
-      7,
+      1,
       5
      ],
      [
-      1,
-      5
+      9,
+      7
      ]
     ]
    ],
@@ -2552,6 +2705,73 @@
     5,
     25,
     "up"
+   ],
+   "caminoLuz": [
+    [
+     5,
+     9
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     6,
+     2
+    ]
+   ],
+   "bordesPared": true,
+   "tapados": [
+    [
+     1,
+     24
+    ],
+    [
+     10,
+     24
+    ],
+    [
+     11,
+     24
+    ]
+   ],
+   "pisable": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     9,
+     1
+    ]
    ]
   },
   "benicalap": {
@@ -2980,6 +3200,162 @@
      "dir": "right",
      "guia": true
     }
+   ],
+   "tapados": [
+    [
+     4,
+     6
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     15,
+     7
+    ],
+    [
+     16,
+     7
+    ],
+    [
+     17,
+     7
+    ],
+    [
+     18,
+     7
+    ],
+    [
+     19,
+     7
+    ],
+    [
+     21,
+     7
+    ],
+    [
+     22,
+     7
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     24,
+     7
+    ],
+    [
+     25,
+     7
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     3,
+     18
+    ],
+    [
+     4,
+     18
+    ],
+    [
+     5,
+     18
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     18
+    ],
+    [
+     8,
+     18
+    ],
+    [
+     9,
+     18
+    ],
+    [
+     10,
+     18
+    ],
+    [
+     11,
+     18
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     9,
+     16
+    ],
+    [
+     10,
+     16
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     13,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     19,
+     18
+    ]
    ]
   },
   "centro_benicalap": {
@@ -3171,6 +3547,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_benicalap": {
@@ -3340,6 +3730,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "casa_benicalap": {
@@ -3526,6 +3938,46 @@
      "dir": "left",
      "habla": "senoraBeni"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
    ]
   },
   "ruta2": {
@@ -3915,7 +4367,33 @@
      0,
      6
     ]
-   }
+   },
+   "tapados": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     22,
+     3
+    ],
+    [
+     23,
+     3
+    ]
+   ]
   },
   "burjassot": {
    "nombre": "burjassot",
@@ -4576,7 +5054,189 @@
    "recluta": {
     "x": 15,
     "y": 8
-   }
+   },
+   "tapados": [
+    [
+     13,
+     11
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     18,
+     3
+    ],
+    [
+     19,
+     3
+    ],
+    [
+     8,
+     15
+    ],
+    [
+     9,
+     15
+    ],
+    [
+     17,
+     15
+    ],
+    [
+     18,
+     15
+    ],
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     16
+    ],
+    [
+     23,
+     14
+    ],
+    [
+     24,
+     14
+    ],
+    [
+     3,
+     19
+    ],
+    [
+     4,
+     19
+    ],
+    [
+     5,
+     19
+    ],
+    [
+     6,
+     19
+    ],
+    [
+     7,
+     19
+    ],
+    [
+     12,
+     20
+    ],
+    [
+     13,
+     20
+    ],
+    [
+     14,
+     20
+    ],
+    [
+     15,
+     20
+    ],
+    [
+     16,
+     20
+    ],
+    [
+     17,
+     20
+    ],
+    [
+     18,
+     20
+    ],
+    [
+     19,
+     20
+    ],
+    [
+     22,
+     20
+    ],
+    [
+     23,
+     20
+    ],
+    [
+     24,
+     20
+    ],
+    [
+     25,
+     20
+    ],
+    [
+     26,
+     20
+    ]
+   ]
   },
   "centro_burjassot": {
    "nombre": "centro",
@@ -4767,6 +5427,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_burjassot": {
@@ -4936,6 +5610,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "ruta3": {
@@ -5212,7 +5908,53 @@
      6,
      0
     ]
-   }
+   },
+   "tapados": [
+    [
+     8,
+     21
+    ],
+    [
+     9,
+     21
+    ],
+    [
+     10,
+     21
+    ],
+    [
+     11,
+     21
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     3,
+     24
+    ],
+    [
+     4,
+     24
+    ],
+    [
+     5,
+     24
+    ],
+    [
+     9,
+     27
+    ],
+    [
+     10,
+     27
+    ],
+    [
+     11,
+     27
+    ]
+   ]
   },
   "cueva1": {
    "nombre": "cueva1",
@@ -5367,6 +6109,12 @@
     9,
     12,
     "up"
+   ],
+   "pisable": [
+    [
+     3,
+     8
+    ]
    ]
   },
   "cueva2": {
@@ -5489,6 +6237,12 @@
      "y": 5,
      "dir": "left"
     }
+   ],
+   "tapados": [
+    [
+     12,
+     6
+    ]
    ]
   },
   "paterna": {
@@ -5921,6 +6675,160 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     18,
+     4
+    ],
+    [
+     15,
+     5
+    ],
+    [
+     17,
+     5
+    ],
+    [
+     18,
+     5
+    ],
+    [
+     14,
+     6
+    ],
+    [
+     15,
+     6
+    ],
+    [
+     16,
+     6
+    ],
+    [
+     17,
+     6
+    ],
+    [
+     18,
+     6
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     20,
+     6
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     24,
+     7
+    ],
+    [
+     25,
+     7
+    ],
+    [
+     26,
+     7
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     16
+    ],
+    [
+     9,
+     17
+    ],
+    [
+     10,
+     17
+    ],
+    [
+     11,
+     17
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     13,
+     17
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     17
+    ],
+    [
+     25,
+     17
+    ],
+    [
+     26,
+     17
+    ]
    ]
   },
   "centro_paterna": {
@@ -6112,6 +7020,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_paterna": {
@@ -6281,6 +7203,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "bar_paterna": {
@@ -6376,6 +7320,32 @@
      "y": 5,
      "dir": "down"
     }
+   ],
+   "tapados": [
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ]
    ]
   },
   "casa_paterna": {
@@ -6562,6 +7532,46 @@
      "dir": "left",
      "habla": "abueloPaterna"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
    ]
   },
   "gimnasio_felix": {
@@ -6824,6 +7834,38 @@
     7,
     21,
     "up"
+   ],
+   "pisable": [
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "tapados": [
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     3,
+     20
+    ]
    ]
   },
   "ruta4": {
@@ -7211,7 +8253,13 @@
      9
     ]
    },
-   "barca": true
+   "barca": true,
+   "tapados": [
+    [
+     17,
+     6
+    ]
+   ]
   },
   "ribaroja": {
    "nombre": "ribaroja",
@@ -7739,6 +8787,158 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "pisable": [
+    [
+     23,
+     21
+    ],
+    [
+     24,
+     21
+    ]
+   ],
+   "tapados": [
+    [
+     17,
+     3
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     10
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     11
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     14,
+     11
+    ],
+    [
+     15,
+     11
+    ],
+    [
+     16,
+     11
+    ],
+    [
+     17,
+     11
+    ],
+    [
+     22,
+     9
+    ],
+    [
+     24,
+     9
+    ],
+    [
+     25,
+     9
+    ],
+    [
+     26,
+     9
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     23,
+     10
+    ],
+    [
+     24,
+     10
+    ],
+    [
+     25,
+     10
+    ],
+    [
+     26,
+     10
+    ],
+    [
+     27,
+     10
+    ],
+    [
+     28,
+     10
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     20,
+     21
+    ],
+    [
+     21,
+     21
+    ],
+    [
+     25,
+     21
+    ],
+    [
+     26,
+     21
+    ],
+    [
+     27,
+     21
+    ],
+    [
+     9,
+     28
+    ],
+    [
+     10,
+     28
+    ],
+    [
+     11,
+     28
+    ]
    ]
   },
   "centro_ribaroja": {
@@ -7930,6 +9130,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_ribaroja": {
@@ -8099,6 +9313,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "chalet_juan": {
@@ -8286,6 +9522,50 @@
      "dir": "down",
      "habla": "isa"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     7,
+     4
+    ]
    ]
   },
   "gimnasio_juan": {
@@ -9110,7 +10390,253 @@
      39,
      15
     ]
-   }
+   },
+   "tapados": [
+    [
+     30,
+     2
+    ],
+    [
+     35,
+     2
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     27,
+     3
+    ],
+    [
+     28,
+     3
+    ],
+    [
+     29,
+     3
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     34,
+     3
+    ],
+    [
+     35,
+     3
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     25,
+     4
+    ],
+    [
+     26,
+     4
+    ],
+    [
+     27,
+     4
+    ],
+    [
+     28,
+     4
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     25,
+     5
+    ],
+    [
+     26,
+     5
+    ],
+    [
+     27,
+     5
+    ],
+    [
+     28,
+     5
+    ],
+    [
+     29,
+     5
+    ],
+    [
+     30,
+     5
+    ],
+    [
+     31,
+     5
+    ],
+    [
+     32,
+     5
+    ],
+    [
+     33,
+     5
+    ],
+    [
+     34,
+     5
+    ],
+    [
+     35,
+     5
+    ],
+    [
+     36,
+     5
+    ],
+    [
+     25,
+     6
+    ],
+    [
+     26,
+     6
+    ],
+    [
+     27,
+     6
+    ],
+    [
+     28,
+     6
+    ],
+    [
+     29,
+     6
+    ],
+    [
+     30,
+     6
+    ],
+    [
+     31,
+     6
+    ],
+    [
+     32,
+     6
+    ],
+    [
+     33,
+     6
+    ],
+    [
+     34,
+     6
+    ],
+    [
+     35,
+     6
+    ],
+    [
+     36,
+     6
+    ],
+    [
+     17,
+     6
+    ],
+    [
+     18,
+     6
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     16,
+     7
+    ],
+    [
+     17,
+     7
+    ],
+    [
+     18,
+     7
+    ],
+    [
+     19,
+     7
+    ],
+    [
+     20,
+     7
+    ],
+    [
+     21,
+     8
+    ],
+    [
+     22,
+     8
+    ],
+    [
+     23,
+     8
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     20,
+     19
+    ],
+    [
+     21,
+     19
+    ],
+    [
+     22,
+     19
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     20,
+     18
+    ]
+   ]
   },
   "taller_ceramica": {
    "nombre": "taller_ceramica",
@@ -9206,6 +10732,48 @@
      "dir": "down",
      "habla": "ceramista"
     }
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ]
    ]
   },
   "mislata": {
@@ -9625,6 +11193,208 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     15,
+     9
+    ],
+    [
+     16,
+     9
+    ],
+    [
+     17,
+     9
+    ],
+    [
+     18,
+     9
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     27,
+     6
+    ],
+    [
+     20,
+     7
+    ],
+    [
+     21,
+     7
+    ],
+    [
+     22,
+     7
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     24,
+     7
+    ],
+    [
+     25,
+     7
+    ],
+    [
+     26,
+     7
+    ],
+    [
+     27,
+     7
+    ],
+    [
+     19,
+     8
+    ],
+    [
+     20,
+     8
+    ],
+    [
+     21,
+     8
+    ],
+    [
+     22,
+     8
+    ],
+    [
+     23,
+     8
+    ],
+    [
+     24,
+     8
+    ],
+    [
+     25,
+     8
+    ],
+    [
+     26,
+     8
+    ],
+    [
+     27,
+     8
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     6,
+     17
+    ],
+    [
+     7,
+     17
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     3,
+     17
+    ],
+    [
+     4,
+     17
+    ],
+    [
+     18,
+     17
+    ],
+    [
+     22,
+     17
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     25,
+     16
+    ],
+    [
+     26,
+     16
+    ],
+    [
+     27,
+     16
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     24,
+     17
+    ],
+    [
+     25,
+     17
+    ],
+    [
+     26,
+     17
+    ],
+    [
+     27,
+     17
+    ]
    ]
   },
   "centro_mislata": {
@@ -9816,6 +11586,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_mislata": {
@@ -9985,6 +11769,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "gimnasio_ra": {
@@ -10203,6 +12009,48 @@
     7,
     19,
     "up"
+   ],
+   "tapados": [
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     11,
+     16
+    ],
+    [
+     12,
+     16
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     4,
+     17
+    ]
    ]
   },
   "ruta6": {
@@ -10650,7 +12498,45 @@
      7,
      43
     ]
-   }
+   },
+   "tapados": [
+    [
+     8,
+     23
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     3,
+     30
+    ],
+    [
+     4,
+     30
+    ],
+    [
+     10,
+     33
+    ],
+    [
+     11,
+     33
+    ],
+    [
+     12,
+     33
+    ],
+    [
+     3,
+     40
+    ],
+    [
+     4,
+     40
+    ]
+   ]
   },
   "nave1": {
    "nombre": "nave1",
@@ -10940,6 +12826,60 @@
     8,
     16,
     "up"
+   ],
+   "tapados": [
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     13,
+     10
+    ],
+    [
+     14,
+     10
+    ],
+    [
+     15,
+     10
+    ],
+    [
+     16,
+     10
+    ],
+    [
+     5,
+     15
+    ]
    ]
   },
   "nave2": {
@@ -11316,6 +13256,44 @@
     14,
     14,
     "up"
+   ],
+   "tapados": [
+    [
+     8,
+     10
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     13,
+     11
+    ],
+    [
+     14,
+     11
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ]
    ]
   },
   "torrent": {
@@ -11759,7 +13737,9 @@
      "a": "ruta7",
      "ax": 6,
      "ay": 0,
-     "dirLlegada": "down"
+     "dirLlegada": "down",
+     "medallas": 5,
+     "cerrada_hasta": "ruta7Cerrada"
     },
     {
      "x": 16,
@@ -11768,7 +13748,9 @@
      "a": "ruta7",
      "ax": 7,
      "ay": 0,
-     "dirLlegada": "down"
+     "dirLlegada": "down",
+     "medallas": 5,
+     "cerrada_hasta": "ruta7Cerrada"
     },
     {
      "x": 17,
@@ -11795,7 +13777,9 @@
      "a": "ruta7",
      "ax": 6,
      "ay": 0,
-     "dirLlegada": "down"
+     "dirLlegada": "down",
+     "medallas": 5,
+     "cerrada_hasta": "ruta7Cerrada"
     },
     {
      "x": 14,
@@ -11804,7 +13788,9 @@
      "a": "ruta7",
      "ax": 6,
      "ay": 0,
-     "dirLlegada": "down"
+     "dirLlegada": "down",
+     "medallas": 5,
+     "cerrada_hasta": "ruta7Cerrada"
     }
    ],
    "carteles": [
@@ -11937,6 +13923,216 @@
      "w": 2,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     3,
+     7
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     21,
+     8
+    ],
+    [
+     22,
+     8
+    ],
+    [
+     23,
+     8
+    ],
+    [
+     24,
+     8
+    ],
+    [
+     25,
+     8
+    ],
+    [
+     26,
+     8
+    ],
+    [
+     27,
+     8
+    ],
+    [
+     28,
+     8
+    ],
+    [
+     3,
+     18
+    ],
+    [
+     4,
+     18
+    ],
+    [
+     5,
+     18
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     18
+    ],
+    [
+     8,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     3,
+     19
+    ],
+    [
+     4,
+     19
+    ],
+    [
+     5,
+     19
+    ],
+    [
+     6,
+     19
+    ],
+    [
+     7,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     3,
+     20
+    ],
+    [
+     4,
+     20
+    ],
+    [
+     5,
+     20
+    ],
+    [
+     6,
+     20
+    ],
+    [
+     7,
+     20
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     3,
+     29
+    ],
+    [
+     4,
+     29
+    ],
+    [
+     5,
+     29
+    ],
+    [
+     6,
+     29
+    ],
+    [
+     8,
+     28
+    ],
+    [
+     9,
+     28
+    ],
+    [
+     11,
+     28
+    ],
+    [
+     12,
+     28
+    ],
+    [
+     8,
+     29
+    ],
+    [
+     12,
+     29
+    ],
+    [
+     20,
+     29
+    ],
+    [
+     21,
+     29
+    ],
+    [
+     22,
+     29
+    ],
+    [
+     23,
+     29
+    ],
+    [
+     24,
+     29
+    ],
+    [
+     26,
+     29
+    ],
+    [
+     27,
+     29
+    ],
+    [
+     28,
+     29
+    ],
+    [
+     29,
+     29
+    ],
+    [
+     30,
+     29
+    ]
    ]
   },
   "centro_torrent": {
@@ -12128,6 +14324,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_torrent": {
@@ -12297,6 +14507,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "kebab_sam": {
@@ -12420,6 +14652,40 @@
       5
      ]
     }
+   ],
+   "tapados": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     5
+    ]
    ]
   },
   "torre_joseja": {
@@ -12627,6 +14893,24 @@
      "dir": "down",
      "habla": "carritoGym",
      "si": "josejaVisto"
+    },
+    {
+     "id": "escalera10",
+     "invisible": true,
+     "x": 10,
+     "y": 16,
+     "dir": "down",
+     "accion": "escaleraJoseja",
+     "alChocar": true
+    },
+    {
+     "id": "escalera11",
+     "invisible": true,
+     "x": 11,
+     "y": 16,
+     "dir": "down",
+     "accion": "escaleraJoseja",
+     "alChocar": true
     }
    ],
    "entrenadores": [
@@ -12647,6 +14931,60 @@
     6,
     18,
     "up"
+   ],
+   "tapados": [
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     10,
+     10
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     10,
+     11
+    ],
+    [
+     11,
+     11
+    ]
    ]
   },
   "aeropuerto": {
@@ -12814,6 +15152,16 @@
     7,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ]
    ]
   },
   "ruta7": {
@@ -13173,7 +15521,41 @@
      49,
      11
     ]
-   }
+   },
+   "tapados": [
+    [
+     22,
+     5
+    ],
+    [
+     37,
+     5
+    ],
+    [
+     38,
+     5
+    ],
+    [
+     39,
+     5
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     37,
+     12
+    ],
+    [
+     38,
+     12
+    ],
+    [
+     39,
+     12
+    ]
+   ]
   },
   "albufera": {
    "nombre": "albufera",
@@ -13521,6 +15903,36 @@
    "luzSenyora": [
     14,
     2
+   ],
+   "tapados": [
+    [
+     12,
+     14
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     25,
+     16
+    ],
+    [
+     4,
+     17
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     6,
+     17
+    ]
    ]
   },
   "el_saler": {
@@ -14103,6 +16515,224 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     33,
+     4
+    ],
+    [
+     34,
+     4
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     36,
+     4
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     20,
+     12
+    ],
+    [
+     21,
+     12
+    ],
+    [
+     22,
+     12
+    ],
+    [
+     23,
+     12
+    ],
+    [
+     33,
+     14
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     35,
+     14
+    ],
+    [
+     36,
+     14
+    ],
+    [
+     37,
+     14
+    ],
+    [
+     5,
+     22
+    ],
+    [
+     6,
+     22
+    ],
+    [
+     4,
+     23
+    ],
+    [
+     5,
+     23
+    ],
+    [
+     6,
+     23
+    ],
+    [
+     7,
+     23
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     12,
+     24
+    ],
+    [
+     14,
+     25
+    ],
+    [
+     20,
+     24
+    ],
+    [
+     21,
+     24
+    ],
+    [
+     26,
+     22
+    ],
+    [
+     27,
+     22
+    ],
+    [
+     26,
+     23
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     8,
+     27
+    ],
+    [
+     9,
+     27
+    ],
+    [
+     10,
+     27
+    ],
+    [
+     21,
+     27
+    ],
+    [
+     22,
+     27
+    ],
+    [
+     23,
+     27
+    ]
    ]
   },
   "centro_saler": {
@@ -14294,6 +16924,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_saler": {
@@ -14463,6 +17107,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "casa_saler": {
@@ -14649,6 +17315,46 @@
      "dir": "left",
      "habla": "iaiaSaler"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
    ]
   },
   "gimnasio_gregor": {
@@ -14857,6 +17563,12 @@
     7,
     21,
     "up"
+   ],
+   "tapados": [
+    [
+     13,
+     20
+    ]
    ]
   },
   "puerto": {
@@ -15013,6 +17725,24 @@
     7,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     13,
+     7
+    ]
    ]
   },
   "cullera": {
@@ -15270,6 +18000,78 @@
      "y": 18,
      "dir": "left"
     }
+   ],
+   "tapados": [
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     4
+    ],
+    [
+     12,
+     4
+    ],
+    [
+     13,
+     4
+    ],
+    [
+     20,
+     4
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     19,
+     12
+    ],
+    [
+     20,
+     12
+    ],
+    [
+     22,
+     15
+    ],
+    [
+     23,
+     15
+    ],
+    [
+     24,
+     15
+    ],
+    [
+     23,
+     16
+    ],
+    [
+     24,
+     16
+    ]
+   ],
+   "pisable": [
+    [
+     15,
+     13
+    ]
    ]
   },
   "ruta8": {
@@ -15739,7 +18541,37 @@
      42,
      0
     ]
-   }
+   },
+   "tapados": [
+    [
+     31,
+     1
+    ],
+    [
+     32,
+     1
+    ],
+    [
+     33,
+     1
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     32,
+     2
+    ],
+    [
+     33,
+     2
+    ]
+   ]
   },
   "alboraya": {
    "nombre": "alboraya",
@@ -15948,6 +18780,48 @@
      "dir": "down",
      "habla": "vecinoAlboraya"
     }
+   ],
+   "tapados": [
+    [
+     15,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     21,
+     4
+    ],
+    [
+     22,
+     4
+    ],
+    [
+     23,
+     4
+    ],
+    [
+     24,
+     4
+    ],
+    [
+     25,
+     4
+    ],
+    [
+     18,
+     6
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     20,
+     6
+    ]
    ]
   },
   "horchateria": {
@@ -16105,6 +18979,46 @@
     5,
     7,
     "up"
+   ],
+   "pisable": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "tapados": [
+    [
+     4,
+     4
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     9,
+     5
+    ],
+    [
+     10,
+     5
+    ]
    ]
   },
   "benimaclet": {
@@ -16498,6 +19412,188 @@
      "w": 1,
      "h": 1
     }
+   ],
+   "tapados": [
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     24,
+     1
+    ],
+    [
+     25,
+     1
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     27,
+     2
+    ],
+    [
+     28,
+     2
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     2
+    ],
+    [
+     31,
+     2
+    ],
+    [
+     3,
+     14
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     5,
+     14
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     8,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     10,
+     14
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     14,
+     13
+    ],
+    [
+     15,
+     13
+    ],
+    [
+     11,
+     14
+    ],
+    [
+     12,
+     14
+    ],
+    [
+     13,
+     14
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     21,
+     14
+    ],
+    [
+     22,
+     14
+    ],
+    [
+     23,
+     14
+    ],
+    [
+     24,
+     14
+    ],
+    [
+     25,
+     14
+    ],
+    [
+     27,
+     14
+    ],
+    [
+     28,
+     14
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     30,
+     14
+    ],
+    [
+     31,
+     14
+    ]
    ]
   },
   "centro_benimaclet": {
@@ -16689,6 +19785,20 @@
     5,
     4,
     "up"
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
    ]
   },
   "estanco_benimaclet": {
@@ -16858,6 +19968,28 @@
      "dir": "down",
      "accion": "tienda"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "casa_benimaclet": {
@@ -17044,6 +20176,46 @@
      "dir": "left",
      "habla": "rockeraBenimaclet"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     6,
+     4
+    ],
+    [
+     8,
+     4
+    ]
    ]
   },
   "gimnasio_villa": {
@@ -17411,6 +20583,40 @@
     7,
     24,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     13,
+     8
+    ]
    ]
   },
   "meliana": {
@@ -17579,6 +20785,24 @@
      "dir": "down",
      "habla": "apicultora"
     }
+   ],
+   "tapados": [
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     13,
+     17
+    ],
+    [
+     14,
+     17
+    ]
    ]
   },
   "casa_meliana": {
@@ -17786,6 +21010,38 @@
      "medallas": 8,
      "si_no": "campeon"
     }
+   ],
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     9,
+     5
+    ]
+   ],
+   "pisable": [
+    [
+     7,
+     4
+    ]
    ]
   },
   "gimnasio_alvarito": {
@@ -18345,6 +21601,28 @@
     8,
     34,
     "up"
+   ],
+   "pisable": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     13,
+     3
+    ]
    ]
   },
   "plaza_catedral": {
@@ -18738,6 +22016,296 @@
     11,
     20,
     "up"
+   ],
+   "tapados": [
+    [
+     7,
+     3
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     6
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     8,
+     7
+    ],
+    [
+     9,
+     7
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     12,
+     7
+    ],
+    [
+     13,
+     7
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     20,
+     16
+    ],
+    [
+     19,
+     17
+    ],
+    [
+     20,
+     17
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     17,
+     18
+    ],
+    [
+     18,
+     18
+    ],
+    [
+     19,
+     18
+    ],
+    [
+     20,
+     18
+    ],
+    [
+     21,
+     18
+    ],
+    [
+     22,
+     18
+    ],
+    [
+     29,
+     4
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     25,
+     5
+    ],
+    [
+     26,
+     5
+    ],
+    [
+     27,
+     5
+    ],
+    [
+     28,
+     5
+    ],
+    [
+     29,
+     5
+    ],
+    [
+     30,
+     5
+    ],
+    [
+     31,
+     5
+    ],
+    [
+     32,
+     5
+    ],
+    [
+     33,
+     5
+    ],
+    [
+     34,
+     5
+    ],
+    [
+     25,
+     10
+    ],
+    [
+     26,
+     10
+    ],
+    [
+     25,
+     11
+    ],
+    [
+     26,
+     11
+    ],
+    [
+     33,
+     10
+    ],
+    [
+     34,
+     10
+    ],
+    [
+     32,
+     11
+    ],
+    [
+     33,
+     11
+    ],
+    [
+     34,
+     11
+    ],
+    [
+     35,
+     11
+    ],
+    [
+     25,
+     15
+    ],
+    [
+     24,
+     16
+    ],
+    [
+     25,
+     16
+    ],
+    [
+     29,
+     16
+    ],
+    [
+     28,
+     17
+    ],
+    [
+     29,
+     17
+    ],
+    [
+     30,
+     17
+    ],
+    [
+     31,
+     17
+    ],
+    [
+     32,
+     17
+    ],
+    [
+     24,
+     19
+    ],
+    [
+     26,
+     19
+    ],
+    [
+     33,
+     19
+    ],
+    [
+     35,
+     19
+    ]
    ]
   },
   "micalet1": {
@@ -18908,6 +22476,24 @@
     6,
     12,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     3
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     3,
+     10
+    ]
    ]
   },
   "micalet2": {
@@ -19144,6 +22730,28 @@
     3,
     9,
     "up"
+   ],
+   "tapados": [
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     11,
+     10
+    ]
    ]
   },
   "micalet3": {
@@ -19343,6 +22951,56 @@
     7,
     8,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     12,
+     6
+    ],
+    [
+     13,
+     6
+    ]
    ]
   },
   "ruta_victoria": {
@@ -20898,6 +24556,32 @@
     12,
     2,
     "down"
+   ],
+   "tapados": [
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     13,
+     5
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     15,
+     5
+    ]
    ]
   },
   "liga_recepcion": {
@@ -21108,7 +24792,21 @@
     4,
     "up"
    ],
-   "musica": "liga"
+   "musica": "liga",
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
+   ]
   },
   "liga_erika": {
    "nombre": "liga_erika",
@@ -21278,6 +24976,52 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     10,
+     6
+    ]
    ]
   },
   "liga_sonia": {
@@ -21443,6 +25187,36 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     2,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ]
    ]
   },
   "liga_claudia": {
@@ -21596,6 +25370,20 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     10,
+     6
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     11,
+     9
+    ]
    ]
   },
   "liga_sandra": {
@@ -21761,6 +25549,56 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     11,
+     9
+    ]
    ]
   },
   "liga_irene": {
@@ -21920,6 +25758,64 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     3,
+     9
+    ]
    ]
   },
   "liga_campeon": {
@@ -22071,6 +25967,104 @@
     6,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     7,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     9,
+     8
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     10,
+     9
+    ]
    ]
   },
   "palmeral": {
@@ -22580,6 +26574,32 @@
     2,
     7,
     "right"
+   ],
+   "tapados": [
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     16,
+     8
+    ],
+    [
+     17,
+     8
+    ]
    ]
   },
   "breslavia": {
@@ -23280,7 +27300,455 @@
     29,
     "up"
    ],
-   "fase11": true
+   "fase11": true,
+   "tapados": [
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     13,
+     1
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     16,
+     1
+    ],
+    [
+     17,
+     1
+    ],
+    [
+     15,
+     2
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     17,
+     2
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     16,
+     3
+    ],
+    [
+     17,
+     3
+    ],
+    [
+     18,
+     1
+    ],
+    [
+     19,
+     1
+    ],
+    [
+     20,
+     1
+    ],
+    [
+     18,
+     2
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     20,
+     2
+    ],
+    [
+     18,
+     3
+    ],
+    [
+     19,
+     3
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     21,
+     1
+    ],
+    [
+     22,
+     1
+    ],
+    [
+     23,
+     1
+    ],
+    [
+     21,
+     2
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     21,
+     3
+    ],
+    [
+     22,
+     3
+    ],
+    [
+     23,
+     3
+    ],
+    [
+     24,
+     1
+    ],
+    [
+     25,
+     1
+    ],
+    [
+     26,
+     1
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     24,
+     3
+    ],
+    [
+     25,
+     3
+    ],
+    [
+     26,
+     3
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     15,
+     8
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     14,
+     9
+    ],
+    [
+     15,
+     9
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     3,
+     12
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     23,
+     7
+    ],
+    [
+     24,
+     7
+    ],
+    [
+     25,
+     7
+    ],
+    [
+     26,
+     7
+    ],
+    [
+     24,
+     12
+    ],
+    [
+     4,
+     23
+    ],
+    [
+     5,
+     23
+    ],
+    [
+     6,
+     23
+    ],
+    [
+     7,
+     23
+    ],
+    [
+     8,
+     23
+    ],
+    [
+     24,
+     23
+    ],
+    [
+     23,
+     24
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     25,
+     24
+    ],
+    [
+     24,
+     25
+    ],
+    [
+     25,
+     25
+    ],
+    [
+     24,
+     26
+    ],
+    [
+     25,
+     26
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     26,
+     24
+    ],
+    [
+     27,
+     24
+    ],
+    [
+     28,
+     24
+    ],
+    [
+     26,
+     25
+    ],
+    [
+     27,
+     25
+    ],
+    [
+     28,
+     25
+    ],
+    [
+     26,
+     26
+    ],
+    [
+     27,
+     26
+    ],
+    [
+     28,
+     26
+    ]
+   ],
+   "pisable": [
+    [
+     23,
+     26
+    ]
+   ]
   },
   "centro_breslavia": {
    "nombre": "centro",
@@ -23473,7 +27941,21 @@
     "up"
    ],
    "centroTextos": "enfermera",
-   "fase11": true
+   "fase11": true,
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
+   ]
   },
   "palma": {
    "nombre": "palma",
@@ -23702,6 +28184,216 @@
     15,
     18,
     "up"
+   ],
+   "tapados": [
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     6,
+     2
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     4
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     4
+    ],
+    [
+     7,
+     4
+    ],
+    [
+     8,
+     4
+    ],
+    [
+     9,
+     4
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     22,
+     2
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     24,
+     2
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     23,
+     10
+    ],
+    [
+     24,
+     10
+    ],
+    [
+     23,
+     11
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     22,
+     12
+    ],
+    [
+     23,
+     12
+    ],
+    [
+     24,
+     12
+    ],
+    [
+     25,
+     12
+    ],
+    [
+     19,
+     11
+    ],
+    [
+     20,
+     11
+    ]
    ]
   },
   "centro_palma": {
@@ -23894,7 +28586,21 @@
     4,
     "up"
    ],
-   "centroTextos": "enfermera"
+   "centroTextos": "enfermera",
+   "tapados": [
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ]
+   ]
   },
   "estanco_palma": {
    "nombre": "estanco",
@@ -24066,6 +28772,28 @@
      "hola": "baleares.tienda",
      "adios": "baleares.tiendaAdios"
     }
+   ],
+   "tapados": [
+    [
+     8,
+     2
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     11,
+     5
+    ]
    ]
   },
   "piso_fran_sara": {
@@ -24263,6 +28991,20 @@
     5,
     6,
     "up"
+   ],
+   "tapados": [
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ]
    ]
   },
   "menorca": {
@@ -24475,6 +29217,16 @@
     15,
     18,
     "up"
+   ],
+   "tapados": [
+    [
+     14,
+     7
+    ],
+    [
+     15,
+     7
+    ]
    ]
   },
   "talaiot1": {
@@ -24591,6 +29343,16 @@
     5,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     10,
+     2
+    ]
    ]
   },
   "talaiot2": {
@@ -24696,6 +29458,16 @@
      "objeto": "coca_llanda",
      "n": 3
     }
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     10,
+     2
+    ]
    ]
   },
   "ibiza": {
@@ -25018,6 +29790,50 @@
     15,
     18,
     "up"
+   ],
+   "tapados": [
+    [
+     14,
+     10
+    ],
+    [
+     6,
+     10
+    ],
+    [
+     7,
+     10
+    ],
+    [
+     21,
+     10
+    ],
+    [
+     26,
+     10
+    ],
+    [
+     17,
+     11
+    ],
+    [
+     18,
+     11
+    ],
+    [
+     17,
+     12
+    ],
+    [
+     18,
+     12
+    ]
+   ],
+   "pisable": [
+    [
+     15,
+     11
+    ]
    ]
   },
   "pinguino": {
@@ -25400,6 +30216,40 @@
     7,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     7
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     14,
+     8
+    ],
+    [
+     7,
+     6
+    ]
    ]
   },
   "oblit": {
@@ -25546,6 +30396,40 @@
     7,
     10,
     "up"
+   ],
+   "tapados": [
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     13,
+     6
+    ],
+    [
+     14,
+     6
+    ],
+    [
+     15,
+     6
+    ]
    ]
   },
   "terraza_fu": {
@@ -25871,6 +30755,76 @@
     10,
     13,
     "up"
+   ],
+   "tapados": [
+    [
+     8,
+     1
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     10,
+     1
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     3
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     4,
+     11
+    ]
    ]
   }
  },

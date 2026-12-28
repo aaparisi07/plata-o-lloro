@@ -57,6 +57,8 @@ import { AvPauseScene, AvPartyScene, AvFichaScene, AvBagScene, AvShopScene, AvTr
 import { AvTiposScene, AvGrupoScene, AvOpcionesScene } from './scenes/aventura/AvApps.js';
 import { setupChat } from './systems/chat.js';
 import { initAvAudio } from './systems/avaudio.js';
+import { av as avViva } from './systems/aventura.js';
+const avPartida = () => avViva;
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
@@ -111,6 +113,10 @@ async function start() {
   initAvAudio(game);
   // las pulsaciones duran un fotograma
   game.events.on(Phaser.Core.Events.POST_STEP, () => input.endFrame());
+  // el tiempo de juego de la Aventura cuenta en cualquier escena suya (QA final: solo contaba andando por el mapa)
+  game.events.on(Phaser.Core.Events.STEP, (t, d) => {
+    if (avPartida() && game.scene.getScenes(true).some((sc) => sc.sys.settings.key.startsWith('Av'))) avPartida().segundos += Math.min(d, 250) / 1000;
+  });
   // útiles para depurar desde la consola
   window.__game = game;
   window.__state = state;

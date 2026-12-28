@@ -59,7 +59,7 @@ export default class AvTitleScene extends Phaser.Scene {
     const bh = 28 + this.opts.length * 16;
     const oy = H - bh - 6;
     this.boxY = oy;
-    kbox(this, 56, oy, W - 112, bh).setAlpha(0.93);
+    this.caja = kbox(this, 56, oy, W - 112, bh).setAlpha(0.93);
     this.items = this.opts.map((k, i) => kt(this, 88, oy + 15 + i * 16, T[k]));
     this.cur = kcursor(this, 72, 0).setDepth(5);
     // el logo cae desde arriba con un rebote; la naranja brilla de vez en cuando
@@ -82,7 +82,7 @@ export default class AvTitleScene extends Phaser.Scene {
     } });
     // fuegos artificiales en el cielo
     this.time.addEvent({ delay: 1100, loop: true, callback: () => this.fuego(Phaser.Math.Between(30, W - 30), Phaser.Math.Between(20, Math.max(60, pies - 120))) });
-    this.resumen = addText(this, W / 2, logoBottom + 4, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setDepth(3);
+    this.resumen = addText(this, W / 2, logoBottom + 4, '', COLORS.ink).setOrigin(0.5, 0).setAlign('center').setDepth(3).setWordWrapWidth(W - 24, true); // QA final: «8 h 2 min» se cortaba
     if (this.hay) {
       const r = resumen(av);
       this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos), l: U.mapas[av.mapa] || '' }));
@@ -103,10 +103,13 @@ export default class AvTitleScene extends Phaser.Scene {
     history.replaceState(null, '', url.pathname + url.search + url.hash);
     try { localStorage.setItem(KEY_CONSEJO, '1'); } catch { /* nada */ }
     const d = T.tramos[t] || '';
+    // QA final: mientras se pregunta, el menú y el resumen no se ven (se solapaban con el cuadro)
+    const menu = (v) => [this.caja, ...this.items, this.cur, this.resumen].forEach((o) => o?.setVisible(v));
+    menu(false);
     if (this.hay) {
       const r = resumen(av);
       const q = await say1(this, t === 1 ? T.tramoNueva : T.tramo, { t, d, p: r.nombre, n: r.medallas }, [T.tramoSi, T.tramoNo]);
-      if (q !== 0) { this.busy = false; return; }
+      if (q !== 0) { menu(true); this.busy = false; return; }
     }
     if (t === 1) { if (this.hay) borrar(); this.scene.start('AvIntro'); return; }
     let s = null;
@@ -114,7 +117,7 @@ export default class AvTitleScene extends Phaser.Scene {
       const res = await fetch(`${import.meta.env.BASE_URL}aventura/tramos/tramo${t}.json`, { cache: 'no-store' });
       s = partidaDe(await res.json());
     } catch { s = null; }
-    if (!s || !aplicar(s) || !cargar()) { await say1(this, T.tramoError, { t }); this.busy = false; return; }
+    if (!s || !aplicar(s) || !cargar()) { await say1(this, T.tramoError, { t }); menu(true); this.busy = false; return; }
     await say1(this, T.tramoCargada, { t, d });
     this.scene.start('AvWorld', { cargada: true });
   }

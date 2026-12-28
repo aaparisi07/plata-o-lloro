@@ -23,12 +23,50 @@ export const bloquesVisibles = () => (av ? AV.grupo.bloques.filter((b) => cumple
 // el objetivo actual (menú de pausa): el del último bloque visible del grupo que tenga "objetivo"
 export function objetivoActual() {
   const b = bloquesVisibles().filter((x) => x.objetivo).pop();
-  return b ? b.objetivo : '';
+  if (b?.lista === 'campeon') return listaCampeon(b).texto;
+  return b ? b.objetivo.replace('{carritos}', carritosVistos().length) : '';
 }
 
-// adónde lleva ese objetivo (la flecha de objetivo, orientacion.js): { a: interior } o { mapa: ciudad }
+// QA final: de campeón, la lista de lo que queda (revanchas x/8, legendarios x/4 con pista, viajes, combate secreto);
+// la flecha ▶ va en lo siguiente que toca, y la flecha de objetivo del mapa lleva allí
+const LIDERES = [['marz', 'gimnasio'], ['felix', 'gimnasio_felix'], ['juan', 'gimnasio_juan'], ['ra', 'gimnasio_ra'], ['joseja', 'torre_joseja'], ['gregor', 'gimnasio_gregor'], ['villa', 'gimnasio_villa'], ['alvarito', 'gimnasio_alvarito']];
+const LEGENDARIOS = [['micalet', 'micalet3'], ['senyora_albufera', 'albufera'], ['tirant', 'ribaroja'], ['dama_elx', 'palmeral']];
+function listaCampeon(b) {
+  const L = b.listaTextos, tx = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+  const revFalta = LIDERES.filter(([l]) => !av.flags[`rev_${l}_veces`] && !av.flags[`rev_${l}`]);
+  const legFalta = LEGENDARIOS.filter(([id]) => av.flags[`leg_${id}`] !== 'capturado' && !(av.capturados || []).includes(id));
+  const viajes = ['breslavia', 'baleares'].filter((v) => av.flags[`viaje_${v}`]).length;
+  const items = [
+    revFalta.length ? { t: tx(L.revanchas, { n: 8 - revFalta.length, l: L.lideres[revFalta[0][0]] }), d: { a: revFalta[0][1] } } : { t: L.revanchasYa },
+    legFalta.length ? { t: tx(L.legendarios, { n: 4 - legFalta.length, p: L.pistas[legFalta[0][0]] }), d: { a: legFalta[0][1] } } : { t: L.legendariosYa },
+    viajes < 2 ? { t: tx(L.viajes, { n: viajes }), d: { a: 'aeropuerto' } } : { t: L.viajesYa },
+    revFalta.length ? { t: L.secreto } : { t: L.secretoYa, d: { a: 'terraza_fu' } },
+  ];
+  const sig = items.findIndex((x) => x.d);
+  const texto = [L.titulo, ...items.map((x, i) => (i === sig ? L.flecha : L.punto) + x.t)].join('\n');
+  return { texto, destino: sig >= 0 ? items[sig].d : null };
+}
+
+// los carritos de Joseja (Torrent): sitios en orden y dónde está cada uno (mapas_aventura.json, accion 'carrito')
+const SITIOS_CARRITO = ['torre', 'kebab', 'parque'];
+export const carritosVistos = () => SITIOS_CARRITO.filter((s) => av.flags[`josejaCarrito_${s}`]);
+function carritoQueFalta() {
+  for (const s of SITIOS_CARRITO) {
+    if (av.flags[`josejaCarrito_${s}`]) continue;
+    for (const [id, m] of Object.entries(AV.mapas.mapas)) {
+      const n = (m.npcs || []).find((q) => q.accion === 'carrito' && q.sitio === s);
+      if (n) return m.exterior ? { mapa: id, x: n.x, y: n.y + 1, texto: 'carrito' } : { a: id };
+    }
+  }
+  return { a: 'torre_joseja' };
+}
+
+// adónde lleva ese objetivo (la flecha de objetivo, orientacion.js): { a: interior }, { mapa: ciudad } o
+// { mapa, x, y, texto }: una casilla de la ciudad (el carrito de Joseja que falta, con 'carritos')
 export function destinoActual() {
   const b = bloquesVisibles().filter((x) => x.objetivo).pop();
+  if (b?.lista === 'campeon') return listaCampeon(b).destino;
+  if (b?.destino?.carritos) return carritoQueFalta();
   return b?.destino || null;
 }
 

@@ -87,6 +87,17 @@ export default class AvWorldScene extends Phaser.Scene {
     this.M = readMap(def, AV.mapas);
     // gimnasio de Marz con una partida de antes del laberinto nuevo: si te quedas dentro de una pared, a la entrada
     if (def.marz && this.M.solid[av.y * this.M.W + av.x] && def.inicio) [av.x, av.y, av.dir] = def.inicio;
+    // partida guardada encima de una casilla que ahora está tapada (tejados, muebles): a la libre más cercana
+    if (av.x != null && this.M.solid[av.y * this.M.W + av.x]) {
+      let mejor = null;
+      for (let r = 1; r < 6 && !mejor; r++) {
+        for (let dy = -r; dy <= r && !mejor; dy++) for (let dx = -r; dx <= r && !mejor; dx++) {
+          const x = av.x + dx, y = av.y + dy;
+          if (x >= 0 && y >= 0 && x < this.M.W && y < this.M.H && !this.M.solid[y * this.M.W + x]) mejor = [x, y];
+        }
+      }
+      if (mejor) [av.x, av.y] = mejor;
+    }
     if (av.x == null) {
       const [x, y, d] = def.inicio || [Math.floor(this.M.W / 2), this.M.H - 2, 'up'];
       Object.assign(av, { x, y, dir: d });
@@ -181,7 +192,9 @@ export default class AvWorldScene extends Phaser.Scene {
     // rótulos encima de los edificios (ui_aventura.json > rotulos): x, y en casillas (el centro del rótulo)
     for (const r of this.def.rotulos || []) {
       const t = addText(this, r.x * T, r.y * T, U.rotulos[r.texto], '#fff4d0', r.grande ? 10 : 8).setOrigin(0.5);
-      const bg = this.add.rectangle(r.x * T, r.y * T, t.width + (r.grande ? 12 : 8), t.height + (r.grande ? 6 : 4), Phaser.Display.Color.HexStringToColor(r.color || '#7a2a1a').color)
+      // QA final: dentro del mapa (en Torrent se cortaba «RRE DE JOSEJA» contra el borde)
+      t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 6, this.M.W * T - t.width / 2 - 6);
+      const bg = this.add.rectangle(t.x, r.y * T, t.width + (r.grande ? 12 : 8), t.height + (r.grande ? 6 : 4), Phaser.Display.Color.HexStringToColor(r.color || '#7a2a1a').color)
         .setStrokeStyle(1, 0xf2c14e);
       const d = ((r.fila ?? Math.ceil(r.y)) + 1) * T + 1; // por encima de su edificio
       bg.setDepth(d); t.setDepth(d + 0.5);
@@ -360,7 +373,8 @@ export default class AvWorldScene extends Phaser.Scene {
       this.marz.sprite.setVisible(this.marzOn);
       this.sombra = this.add.sprite(0, 0, 'av_marz', standFrame('down')).setOrigin(0.5, 1).setAlpha(0.75).setVisible(false);
       this.sombraOn = false;
-      this.marzText = addText(this, 0, 0, U.gimnasio.aparece, COLORS.acc).setOrigin(0.5, 1).setDepth(9600).setVisible(false);
+      this.marzText = addText(this, 0, 0, U.gimnasio.aparece, COLORS.acc).setOrigin(0.5, 1).setDepth(9600).setScrollFactor(0).setVisible(false);
+      this.marzText.setWordWrapWidth(W - 24, true).setAlign('center');
     }
   }
 
@@ -430,7 +444,7 @@ export default class AvWorldScene extends Phaser.Scene {
     const L = AV.mapaMovil.lugares, M = U.metro;
     const centros = Object.values(L).map((l) => l.metro?.centro).filter(Boolean);
     const enCentro = centros.includes(av.mapa) || (this.def.exterior && (this.def.puertas || [])
-      .some((p) => centros.includes(p.a) && Math.abs(p.x - av.x) + Math.abs(p.y - av.y) <= 2));
+      .some((p) => centros.includes(p.a) && Math.abs(p.x - av.x) <= 2 && Math.abs(p.y - av.y) <= 2)); // QA final: cualquier casilla junto a la puerta
     if (!enCentro) return M.soloCentro;
     const d = this.metroDestinos();
     if (d.length <= 1) return tx(M.nadaDonde, { x: d.map((id) => L[id].nombre).join(', ') || U.mapas[av.mapa] || '' });
@@ -469,6 +483,27 @@ export default class AvWorldScene extends Phaser.Scene {
     this.torches = (this.def.antorchas || []).map(([x, y, k]) => ({ x, y, k,
       img: this.add.image(x * T + 8, (y + 1) * T, 'interiores/marz_antorcha').setOrigin(0.5, 1).setDepth((y + 1) * T - 1) }));
     if (!flag('gimnasioVisto')) { setFlag('gimnasioVisto'); this.time.delayedCall(300, () => this.talk(U.gimnasio.entrar)); }
+    // QA final: las paredes apenas se distinguían del suelo. Borde claro en cada lado de pared que da al suelo (se ve
+    // donde llega la luz) y, con los 3 entrenadores ganados, alfombra encendida hasta Marz (caminoLuz)
+    if (this.def.bordesPared) {
+      const g = this.add.graphics().setDepth(-7), M = this.M;
+      const pared = (x, y) => x < 0 || y < 0 || x >= M.W || y >= M.H || (M.solid[y * M.W + x] && !M.cell(x, y)?.puerta_tramo);
+      g.lineStyle(2, 0xd8c8a0, 0.9);
+      for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) {
+        if (!pared(x, y)) continue;
+        if (!pared(x, y - 1)) g.lineBetween(x * T, y * T + 1, (x + 1) * T, y * T + 1);
+        if (!pared(x, y + 1)) g.lineBetween(x * T, (y + 1) * T - 1, (x + 1) * T, (y + 1) * T - 1);
+        if (!pared(x - 1, y)) g.lineBetween(x * T + 1, y * T, x * T + 1, (y + 1) * T);
+        if (!pared(x + 1, y)) g.lineBetween((x + 1) * T - 1, y * T, (x + 1) * T - 1, (y + 1) * T);
+      }
+    }
+    if (this.def.caminoLuz) {
+      this.alfombraLuz = this.add.graphics().setDepth(-7).setVisible(false);
+      for (const [x, y] of this.def.caminoLuz) {
+        this.alfombraLuz.fillStyle(0x8a1a1a, 1).fillRect(x * T + 2, y * T + 1, T - 4, T - 2);
+        this.alfombraLuz.fillStyle(0xe0b040, 1).fillRect(x * T + 3, y * T + 1, 1, T - 2).fillRect(x * T + T - 4, y * T + 1, 1, T - 2);
+      }
+    }
   }
 
   updateDark(time) {
@@ -501,6 +536,11 @@ export default class AvWorldScene extends Phaser.Scene {
     const r = [24, 40, 56, 72][Math.min(n, 3)];
     this.dark.erase(`av_luz${r}`, sx(this.player.x) - r, sy(this.player.y - 8) - r);
     for (const t of this.torches) if (n > 0 && t.k <= n) this.dark.erase('av_luz36', sx(t.x * T + 8) - 36, sy(t.y * T - 2) - 36);
+    // con los 3 ganados, la alfombra hasta Marz se ve encendida entera
+    if (this.alfombraLuz) {
+      this.alfombraLuz.setVisible(n >= 3);
+      if (n >= 3) for (const [x, y] of this.def.caminoLuz) this.dark.erase('av_luz24', sx(x * T + 8) - 24, sy(y * T + 8) - 24);
+    }
     if (this.marz && this.marzOn) this.dark.erase('av_luz36', sx(this.marz.sprite.x) - 36, sy(this.marz.sprite.y - 12) - 36);
     if (this.sombraOn) this.dark.erase('av_luz24', sx(this.sombra.x) - 24, sy(this.sombra.y - 12) - 24);
   }
@@ -527,8 +567,9 @@ export default class AvWorldScene extends Phaser.Scene {
       this.sombra.setPosition(footX(x), footY(y)).setFrame(standFrame(['down', 'left', 'right'][Math.floor(Math.random() * 3)])).setDepth(footY(y)).setVisible(true);
       this.marzText.setText(fr[Math.floor(Math.random() * fr.length)]).setVisible(true);
       // la frase, entera dentro de la pantalla
-      const v = this.cameras.main.worldView, hw = this.marzText.width / 2 + 4;
-      this.marzText.setPosition(Phaser.Math.Clamp(footX(x), v.x + hw, v.x + v.width - hw), Math.max(footY(y) - 34, v.y + 30));
+      // (fija en la pantalla, no en el mapa: si no, al andar la cámara la sacaba por un lado)
+      const v = this.cameras.main.worldView, hw = Math.min(this.marzText.width, W - 16) / 2 + 4;
+      this.marzText.setPosition(Phaser.Math.Clamp(footX(x) - v.x, hw, W - hw), Math.max(footY(y) - 34 - v.y, 30));
       this.sombraOn = true;
       sfx.cursor();
     } else if (t >= on && this.sombraOn) {
@@ -560,7 +601,17 @@ export default class AvWorldScene extends Phaser.Scene {
     // un objeto del suelo: chocar con él también lo coge
     const item = this.actors.find((r) => r.kind === 'item' && r.x === nx && r.y === ny);
     if (item && !this.busy) { this.coger(item); return; }
-    if (this.solidAt(nx, ny)) { sfx.bump(); return; }
+    // lo que se activa al chocar (la escalera de la torre de Joseja): con una pulsación nueva, no manteniendo
+    const choca = this.actorAt(nx, ny);
+    if (choca?.def?.alChocar && input.dir === dir && !this.busy) { this.hablarCon(choca); return; }
+    if (this.solidAt(nx, ny)) {
+      // QA final: empujando la fachada justo al lado de la puerta (la otra casilla del felpudo) también se entra
+      // (las puertas se cruzan desde su casilla mirando hacia dentro: aquí, la casilla de al lado de la tuya)
+      const lado = (dir === 'up' || dir === 'down') ? [[av.x - 1, av.y], [av.x + 1, av.y]] : [[av.x, av.y - 1], [av.x, av.y + 1]];
+      const pl = this.def.exterior && !this.busy && lado.map(([x, y]) => (this.def.puertas || []).find((p) => p.x === x && p.y === y && p.dir === dir && AV.mapas.mapas[p.a] && !AV.mapas.mapas[p.a].exterior)).find(Boolean);
+      if (pl && !this.actorAt(pl.x, pl.y)) { this.useDoor(pl); return; }
+      sfx.bump(); return;
+    }
     // la puerta de un edificio también vale desde la casilla de delante: al pisarla hacia dentro, entras
     const puerta = this.puertaDeEdificio(nx, ny, dir);
     this.walk = { fx: av.x, fy: av.y, tx: nx, ty: ny, t: 0, puerta };
@@ -753,9 +804,11 @@ export default class AvWorldScene extends Phaser.Scene {
     this.retInfo = { key, reto, id };
     this.retAuto = false;
     this.registry.set('retrato', true);
-    if (this.ret) { this.ret.setTexture(k); return; }
+    // QA final: los retratos grandes se escalan para que no tapen media pantalla
+    const cabe = (im) => im.setScale(Math.min(1, Math.max(60, H - 120) / im.height, 120 / im.width));
+    if (this.ret) { cabe(this.ret.setTexture(k)); return; }
     const x = W - 6;
-    this.ret = this.add.image(x + 28, H - 66, k).setOrigin(1, 1).setScrollFactor(0).setDepth(9800).setAlpha(0);
+    this.ret = cabe(this.add.image(x + 28, H - 66, k).setOrigin(1, 1).setScrollFactor(0).setDepth(9800).setAlpha(0));
     this.tweens.add({ targets: this.ret, x, alpha: 1, duration: 180, ease: 'Cubic.easeOut' });
   }
 
@@ -805,7 +858,9 @@ export default class AvWorldScene extends Phaser.Scene {
     this.face(a);
     if (a.kind === 'trainer') {
       const L = U.entrenadores[a.id];
-      if (vencido(a.id)) { await this.talk([[a.E.nombre.toUpperCase(), L.despues || L.gana]]); return; }
+      // 'despuesAntes': lo que dice mientras no se cumpla 'despuesSi' (Marc, en la torre, hasta que aparece Joseja)
+      const desp = L.despuesSi && !flag(L.despuesSi) ? L.despuesAntes : L.despues;
+      if (vencido(a.id)) { await this.talk([[a.E.nombre.toUpperCase(), desp || L.gana]]); return; }
       this.trainerBattle(a);
       return;
     }
@@ -1195,6 +1250,8 @@ export default class AvWorldScene extends Phaser.Scene {
   }
 
   battle(opts) {
+    // QA final: dos combates a la vez (hierba + entrenador que te ve) arrancaban la escena dos veces y se mezclaban
+    if (this.enCombate) return;
     this.busy = true;
     this.enCombate = true;
     this.time.delayedCall(250, () => this.quitarRetrato());
@@ -1348,7 +1405,11 @@ export default class AvWorldScene extends Phaser.Scene {
   // ---------- bucle ----------
 
   update(time, delta) {
-    av.segundos += delta / 1000;
+    // QA final: un retrato sin nadie hablando (la enfermera tras curar) se quita solo
+    if (this.ret && !this.scene.isActive('Dialog') && !this.busy && !this.enCombate) {
+      this.retSolo = (this.retSolo || 0) + delta;
+      if (this.retSolo > 600) this.quitarRetrato();
+    } else this.retSolo = 0;
     this.updateMarz(delta);
     this.updateDormir(delta);
     this.updateActo2(time, delta);

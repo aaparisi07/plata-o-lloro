@@ -38,7 +38,7 @@ export default class AvBattleScene extends Phaser.Scene {
       let eq = this.E.equipo.slice();
       // equipo distinto si ya jugaste un capítulo del modo historia (el rapero de Villa y Asturias)
       if (this.E.equipo_si && capProgreso(this.E.equipo_si.capitulo)?.done) eq = this.E.equipo_si.equipo.slice();
-      const menos = av.facil ? AV.reglas.facil.nivelesMenos : 0; // modo fácil
+      const menos = (av.facil ? AV.reglas.facil.nivelesMenos : 0) + (o.menos || 0); // modo fácil; o.menos: revanchas (final.js)
       let menosEq = 0;
       if (this.E.equipo_por_inicial) { // otro equipo según tu inicial (Alex contra Xufeta: menos Fuego y Volador)
         const V = AV.entrenadores.ventaja, suyo = av.flags.fredyEligio;
@@ -146,19 +146,28 @@ export default class AvBattleScene extends Phaser.Scene {
     return Phaser.Math.Clamp((m.exp - a) / (b - a), 0, 1);
   }
 
+  // «DJ Nando», no «DJ DJ Nando»; «Recluta del Team Visto», no «Recluta del Team Visto Recluta» (QA final)
+  quien() {
+    const E = this.E, pal = (E.clase || '').split(' ')[0].toLowerCase();
+    if (!E.clase) return E.nombre;
+    if (E.nombre.toLowerCase().startsWith(pal)) return E.nombre.length <= pal.length + 1 ? E.clase : E.nombre;
+    return `${E.clase} ${E.nombre}`;
+  }
+
   refreshBoxes() {
     const el = this.vis.el, yo = this.vis.yo;
     const [fx, fy] = this.foeBoxXY, [mx, my] = this.meBoxXY;
     const fg = this.foeBox.clear();
     this.foeName.setPosition(fx + 27, fy + 7).setText(nombreDe(el));
+    this.foeName.setScale(Math.min(1, 80 / Math.max(1, this.foeName.width)), 1); // QA final: «Ratpenat Reial» se pegaba al «Nv41»
     this.foeLv.setPosition(fx + 112, fy + 17).setText(tx(U.equipo.nivel, { n: el.nivel }));
     const fe = this.shown.el / maxPs(el);
     kbar(fg, fx + 28, fy + 35, 98, 5, fe, hpColor(fe));
     this.estado(this.foeSt, fx + 126, fy - 1, this.stDe('el'), this.foePanel.visible);
     // ya lo tienes: una Taronja pequeñita al lado del nombre
     const own = av.capturados.includes(el.id) && this.opts.tipo === 'salvaje';
-    this.foeOwn.setPosition(fx + 29 + this.foeName.width, fy + 5).setVisible(own && this.foePanel.visible);
-    this.foeStar.setPosition(fx + 28 + this.foeName.width + (own ? 14 : 0), fy + 6).setVisible(!!el.brillante && this.foePanel.visible);
+    this.foeOwn.setPosition(fx + 29 + this.foeName.displayWidth, fy + 5).setVisible(own && this.foePanel.visible);
+    this.foeStar.setPosition(fx + 28 + this.foeName.displayWidth + (own ? 14 : 0), fy + 6).setVisible(!!el.brillante && this.foePanel.visible);
     const tipos = this.conocidos.has(el.id) ? especie(el.id).tipos : [];
     this.foeTipos.forEach((im, i) => {
       if (tipos[i]) im.setTexture(tipoKey(tipos[i])).setPosition(fx + 27 + i * 17, fy + 16).setVisible(this.foePanel.visible);
@@ -167,7 +176,8 @@ export default class AvBattleScene extends Phaser.Scene {
     this.foeQ.setPosition(fx + 29, fy + 19).setVisible(!tipos.length && this.foePanel.visible);
     const mg = this.meBox.clear();
     this.meName.setPosition(mx + 27, my + 7).setText(nombreDe(yo));
-    this.meStar.setPosition(mx + 28 + this.meName.width, my + 6).setVisible(!!yo.brillante && this.mePanel.visible);
+    this.meName.setScale(Math.min(1, 80 / Math.max(1, this.meName.width)), 1);
+    this.meStar.setPosition(mx + 28 + this.meName.displayWidth, my + 6).setVisible(!!yo.brillante && this.mePanel.visible);
     this.meLv.setPosition(mx + 112, my + 17).setText(tx(U.equipo.nivel, { n: this.expVis?.m === yo ? this.expVis.nivel : yo.nivel }));
     const me = this.shown.yo / maxPs(yo);
     kbar(mg, mx + 27, my + 31, 102, 4, me, hpColor(me));
@@ -267,7 +277,7 @@ export default class AvBattleScene extends Phaser.Scene {
       await this.wait(420);
       // con quién peleas: su nombre en una placa debajo del retrato, mientras te reta
       const placa = this.placaEntrenador(`${E.clase} ${E.nombre}`.toUpperCase());
-      await this.msg(tx(C().reta, { e: `${E.clase} ${E.nombre}` }));
+      await this.msg(tx(C().reta, { e: this.quien() }));
       this.tweens.add({ targets: [foeTr, ...placa], x: `+=${W}`, duration: 300, onComplete: () => placa.forEach((o) => o.destroy()) });
       await this.msg(tx(C().saca, { e: E.nombre, x: nombreDe(this.b.f.el.m) }), 900);
       this.appear(this.foeSpr);
@@ -376,8 +386,11 @@ export default class AvBattleScene extends Phaser.Scene {
     if (this.b.debeCambiar) { this.forceSwitch(); return; }
     this.mode = 'root';
     this.busy = false;
-    // la A que pasa el último texto del turno no confirma también LUCHAR (ni reabre la mochila): 0,3 s sin A
-    input.consume(); input.quieta(300);
+    // cada turno empieza en LUCHAR, y la A que pasa los textos no elige nada: solo una A pulsada 350 ms después de
+    // salir el menú y de la A anterior (machacándola no cuenta nunca; QA final de Muse)
+    this.sel = 0;
+    this.menuT0 = performance.now();
+    input.consume();
     this.tw.set(tx(C().pregunta, { x: nombreDe(this.b.f.yo.m) }));
     this.tw.skip();
     this.drawRoot();
@@ -416,6 +429,15 @@ export default class AvBattleScene extends Phaser.Scene {
     if (ef >= 2) { tri(x - 5, true, 0x45c04a); tri(x + 4, true, 0x45c04a); return; }
     if (ef <= 0.5) { tri(x, false, 0xf08a1a); return; }
     tri(x, true, 0xffffff);
+  }
+
+  // la lista de ataques: recuerda el último, pero nunca uno sin PP; la A, como en el menú (aCalma)
+  abreAtaques() {
+    const ats = this.b.f.yo.m.ataques;
+    if (!ats[this.msel] || (ats[this.msel].pp <= 0 && ats.some((x) => x.pp > 0))) this.msel = Math.max(0, ats.findIndex((x) => x.pp > 0));
+    this.mode = 'moves';
+    this.menuT0 = performance.now();
+    this.drawMoves();
   }
 
   drawMoves() {
@@ -482,7 +504,7 @@ export default class AvBattleScene extends Phaser.Scene {
 
   async choose() {
     if (this.mode === 'root') {
-      if (this.sel === 0) { this.mode = 'moves'; this.drawMoves(); return; }
+      if (this.sel === 0) { this.abreAtaques(); return; }
       if (this.sel === 1) {
         this.mode = 'overlay';
         const r = await this.bag();
@@ -501,7 +523,7 @@ export default class AvBattleScene extends Phaser.Scene {
         return;
       }
       if (this.sel === 3) {
-        if (this.opts.tipo !== 'salvaje') { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(C().noHuir); this.root(); return; }
+        if (this.opts.tipo !== 'salvaje') { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(this.E ? tx(C().noHuirDe, { e: this.quien() }) : C().noHuir); this.root(); return; }
         this.doTurn({ tipo: 'huir' });
       }
       return;
@@ -509,7 +531,7 @@ export default class AvBattleScene extends Phaser.Scene {
     if (this.mode === 'moves') {
       const a = this.b.f.yo.m.ataques[this.msel];
       if (!a) return;
-      if (a.pp <= 0 && this.b.f.yo.m.ataques.some((x) => x.pp > 0)) { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(C().sinPP, 900); this.mode = 'moves'; this.busy = false; this.drawMoves(); return; }
+      if (a.pp <= 0 && this.b.f.yo.m.ataques.some((x) => x.pp > 0)) { this.busy = true; this.tw.text.setWordWrapWidth(W - 68, true); await this.msg(C().sinPP, 900); this.busy = false; this.abreAtaques(); return; }
       this.doTurn({ tipo: 'ataque', i: a.pp > 0 ? this.msel : -1 });
     }
   }
@@ -753,7 +775,7 @@ export default class AvBattleScene extends Phaser.Scene {
       } else if (paso === 'cual') {
         // arriba la ficha del nuevo y debajo la del que tengas marcado, para comparar
         this.fichasAtaque(m, a, 0);
-        k = await pregunta(c.olvidaCual, [...m.ataques.map((x) => ataque(x.id).nombre), c.aprendeNo], (ci) => this.fichasAtaque(m, a, ci));
+        k = await pregunta(c.olvidaCual, [...m.ataques.map((x) => ataque(x.id).nombre), c.aprendeNinguno || c.aprendeNo], (ci) => this.fichasAtaque(m, a, ci));
         if (k === -1) paso = 'quiere';
         else if (k >= m.ataques.length) { antes = 'cual'; paso = 'seguroNo'; } else paso = 'confirma';
       } else if (paso === 'confirma') {
@@ -838,6 +860,9 @@ export default class AvBattleScene extends Phaser.Scene {
   // la Taronja vuela, se abre y absorbe al bicho, cae, tiembla 1-3 veces y... ¡capturado! (o revienta y se escapa)
   async ball(e) {
     const bola = await this.lanzar();
+    // QA final: la Llimona no se dibuja como una Taronja: el mismo dibujo con el tono girado (reglas > objetos > tono)
+    const tono = AV.reglas.objetos[e.bola]?.tono;
+    if (tono) bola.preFX?.addColorMatrix().hue(tono);
     const tx0 = this.foeX, ty0 = this.foeY - 40 * this.k;
     await this.vuelo(bola, tx0, ty0);
     bola.stop();
@@ -914,6 +939,7 @@ export default class AvBattleScene extends Phaser.Scene {
         const antes = av.plata;
         av.plata = Math.floor(av.plata * (1 - AV.reglas.derrota.pierdes));
         await this.msg(antes > 0 ? tx(c.pierdesPlata, { n: antes - av.plata, q: av.plata }) : c.sinPlata, 2000);
+        if (c.derrotaFrase) await this.msg(tx(c.derrotaFrase), 1500);
         curarTodo();
         const R = AV.mapas.mapas[av.centro?.mapa || 'centro'];
         const [x, y, d] = R.respawn;
@@ -1010,7 +1036,7 @@ export default class AvBattleScene extends Phaser.Scene {
         sfx.cursor();
         this.drawRoot();
       }
-      if (input.a) { input.consume(); sfx.confirm(); this.choose(); }
+      if (input.aCalma(this.menuT0)) { input.consume(); sfx.confirm(); this.choose(); } else if (input.a) input.consume();
       return;
     }
     if (this.mode === 'moves') {
@@ -1021,7 +1047,7 @@ export default class AvBattleScene extends Phaser.Scene {
         sfx.cursor();
         this.drawMoves();
       }
-      if (input.a) { input.consume(); sfx.confirm(); this.choose(); }
+      if (input.aCalma(this.menuT0)) { input.consume(); sfx.confirm(); this.choose(); } else if (input.a) input.consume();
       if (input.b) { input.consume(); this.root(); }
     }
   }

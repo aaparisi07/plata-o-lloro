@@ -72,7 +72,8 @@ export function objetivoEnMapa(mapa = av.mapa, px = av.x, py = av.y) {
     if (!p) return null;
     dest = p.mapa; casillas = p.casillas;
   }
-  const texto = d.a ? nombre(d.a) : nombre(dest);
+  const texto = d.texto ? (U.guia.textos?.[d.texto] || d.texto) : d.a ? nombre(d.a) : nombre(dest);
+  if (d.x != null && !d.a) casillas = [[d.x, d.y]]; // una casilla concreta de la ciudad (el carrito de Joseja)
   if (mapa === dest) {
     if (!casillas) return null; // ya has llegado a la ciudad
     const [x, y] = cerca(casillas, px, py);
@@ -122,6 +123,7 @@ export const orientacion = {
         if (g) g.casillas.push([p.x, p.y]); else grupos.push({ a: p.a, lado, casillas: [[p.x, p.y]] });
       }
       const g0 = this.add.graphics().setDepth(-7);
+      const puestas = []; // cajas de las señales ya puestas (BENIMACLET y ALBORAYA no se pisan)
       for (const g of grupos) {
         const texto = textoSalida(av.mapa, g.a, g.lado);
         // flechas pintadas en el suelo, en cada casilla de salida
@@ -144,6 +146,7 @@ export const orientacion = {
             if (M.solid[yy * M.W + xx] && !'TX'.includes(def.filas[yy][xx])) n++;
             if ((def.puertas || []).some((q) => q.x === xx && q.y === yy && !q.cerrada)) n += 5;
           }
+          for (const [qx, qy, qw, qh] of puestas) if (Math.abs(cx - qx) < (bw + qw) / 2 + 2 && Math.abs(cy - qy) < (bh + qh) / 2 + 2) n += 20;
           return n;
         };
         let cands;
@@ -154,9 +157,12 @@ export const orientacion = {
           const sy0 = g.lado === 'up' ? 2 * T + bh / 2 : M.H * T - 2 * T - bh / 2;
           cands = [[(x1 + 1) * T + bw / 2 + 4, sy0], [x0 * T - bw / 2 - 4, sy0], [(x1 + 1) * T + bw / 2 + 4, sy0 + (g.lado === 'up' ? T : -T)], [x0 * T - bw / 2 - 4, sy0 + (g.lado === 'up' ? T : -T)]];
         }
+        if (g.lado === 'left' || g.lado === 'right') cands.push([cands[0][0], y0 * T - bh / 2 - 2 * T - 2], [cands[0][0], (y1 + 3) * T + bh / 2 + 2]);
+        else cands.push([(x1 + 3) * T + bw / 2 + 4, cands[0][1]], [x0 * T - bw / 2 - 2 * T - 4, cands[0][1]]);
         let [sx, sy] = cands.reduce((b, c) => (libre(...c) < libre(...b) ? c : b));
         sx = Phaser.Math.Clamp(sx, bw / 2 + 2, M.W * T - bw / 2 - 2);
         sy = Phaser.Math.Clamp(sy, bh / 2 + 2, M.H * T - bh / 2 - 2);
+        puestas.push([sx, sy, bw, bh]);
         const bg = this.add.graphics();
         bg.fillStyle(0x3a2414).fillRect(sx - 1, sy + bh / 2, 2, 6); // el poste
         bg.fillStyle(0x5a3a1e).fillRoundedRect(sx - bw / 2, sy - bh / 2, bw, bh, 2).lineStyle(1, 0xf2c14e).strokeRoundedRect(sx - bw / 2, sy - bh / 2, bw, bh, 2);
@@ -216,7 +222,8 @@ export const orientacion = {
     if (!this.objCache || this.objCache.k !== k || time - this.objCache.t > 1000) this.objCache = { k, t: time, o: objetivoEnMapa() };
     const o = this.objCache.o;
     const ver = !apagada && !!o;
-    [this.objFlecha, this.objTexto, this.objFondo].forEach((x) => x.setVisible(ver));
+    this.objFlecha.setVisible(ver);
+    [this.objTexto, this.objFondo].forEach((x) => x.setVisible(false));
     if (!ver) return;
     const cam = this.cameras.main;
     const tx0 = o.x * T + 8 - cam.scrollX, ty0 = o.y * T + 8 - cam.scrollY;
@@ -237,6 +244,10 @@ export const orientacion = {
       dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
     }
     this.objFlecha.setPosition(ax, ay).setRotation(rot);
+    // QA final: el nombre solo cuando la flecha está en el borde (si se ve el sitio, ya lleva su rótulo; así no se
+    // duplica «CASAL DE LA FALLA» ni tapa la puerta o al prota) y nunca dentro de un interior
+    if (dir === 'down' && rot === Math.PI || !this.def.exterior) return;
+    [this.objTexto, this.objFondo].forEach((x) => x.setVisible(true));
     const texto = dir === 'left' ? `${FLECHA.left} ${o.texto}` : `${o.texto} ${FLECHA[dir]}`;
     if (this.objTexto.text !== texto) this.objTexto.setText(texto);
     const tw = this.objTexto.width, th = this.objTexto.height;

@@ -5,7 +5,7 @@ import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, addBox, drawBox, COLORS, drawCoin } from '../../systems/dialog.js';
 import { enanitos } from './viajes.js';
 import { eficacia, debilidades, todosTipos, especie, ataque, maxPs, vivo, nombreDe, statsDe, expDeNivel, curar, habilidad, faltanPP, recargarPP } from '../../systems/bichos.js';
-import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave } from '../../systems/aventura.js';
+import { av, guardar, quitaObjeto, addObjeto, resumen, recibir, tieneClave, cuentaDex } from '../../systems/aventura.js';
 import { codigoDe, leerCodigo } from '../../systems/intercambio.js';
 import { sinLeer, objetivoActual, destinoActual } from '../../systems/grupo.js';
 import { puertaHacia } from './orientacion.js';
@@ -115,6 +115,9 @@ export class AvPauseScene extends AvList {
     } else {
       if (d === 'up') s = s === n ? n - c : s - 1;
       if (d === 'down') s = s === this.len - 1 ? 0 : s + 1;
+      // QA final: en la lista de abajo (interiores y gimnasios llevan más filas), izquierda/derecha vuelven a las apps
+      if (d === 'left') s = n - 1;
+      if (d === 'right') s = 0;
     }
     if (s === this.sel) return;
     this.sel = s;
@@ -166,6 +169,13 @@ export class AvPauseScene extends AvList {
     const d = input.dir;
     if (d) this.nav(d);
     if (input.b) { this.close(); return; }
+    // QA final: tocar (o hacer clic en) un icono o una línea abre eso, no lo que estaba marcado
+    if (input.a && input.tap) {
+      const i = this.appIm.findIndex((im) => input.tocado(im.x - 14, im.y - 14, 28, 28));
+      const j = this.listT.findIndex((t) => input.tocado(t.x - 16, t.y - 3, 100, 16));
+      const s = i >= 0 ? i : j >= 0 ? this.apps.length + j : -1;
+      if (s >= 0 && s !== this.sel) { this.sel = s; this.draw(); }
+    }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
 }
@@ -201,7 +211,7 @@ export class AvCarnetScene extends AvList {
     foto.setMask(m.createGeometryMask());
     // datos encima de las 3 líneas
     const r = resumen(av);
-    [tx(C.nombre, { p: av.prota.nombre, f: C.falla }), tx(C.dex, { c: av.capturados.length, v: av.vistos.length }), tx(C.plata, { n: av.plata })]
+    [tx(C.nombre, { p: av.prota.nombre, f: C.falla }), tx(C.dex, cuentaDex(AV.bichos.bichos)), tx(C.plata, { n: av.plata })]
       .forEach((t, j) => kt(this, x0 + 94, y0 + top + [0, 23, 45][j], t, j ? KC.ink : KC.acc));
     // medallas en los 8 círculos
     MEDALLAS.forEach((id, i) => {
@@ -220,6 +230,12 @@ export class AvCarnetScene extends AvList {
     const A = C.ayudas, ay = [A.compartir, this.hayFama && A.fama, this.hayDiploma && A.diploma, A.volver].filter(Boolean);
     const ayuda = ay.length > 3 ? `${ay.slice(0, 2).join('   ')}\n${ay.slice(2).join('   ')}` : ay.join('   ');
     addText(this, W / 2, H - (ay.length > 3 ? 24 : 13), ayuda, COLORS.soft).setOrigin(0.5, 0).setAlign('center');
+    // QA final: la primera vez que hay fama, se explica qué es «ARRIBA: fama»
+    if (this.hayFama && !av.flags.famaExplicada) {
+      av.flags.famaExplicada = true;
+      this.busy = true;
+      this.time.delayedCall(200, async () => { await say1(this, C.famaExplica); this.busy = false; this.t0 = this.time.now; });
+    }
   }
   // PNG del carnet (foto, nombre, medallas, Bichodex y tiempo) a ×3: Web Share con archivo o, si no, descarga
   compartir() {
@@ -291,7 +307,9 @@ export class AvFamaScene extends AvList {
       const im = this.add.image(cx, cy + 52, frenteBicho({ id: m.id })).setOrigin(0.5, 1);
       im.setScale(Math.min(1, 42 / Math.max(im.width, im.height)));
       this.cont.add(im);
-      this.cont.add(kt(this, cx, cy + 54, m.mote || especie(m.id).nombre, KC.acc).setOrigin(0.5, 0));
+      const nom = kt(this, cx, cy + 54, m.mote || especie(m.id).nombre, KC.acc).setOrigin(0.5, 0);
+      nom.setScale(Math.min(1, 84 / Math.max(1, nom.width)), 1); // QA final: «Panerolassa» y «Ratpenat Reial» desbordaban
+      this.cont.add(nom);
       this.cont.add(kt(this, cx, cy + 64, tx(F.nivel, { n: m.nivel }), KC.ink).setOrigin(0.5, 0));
     });
   }
@@ -411,7 +429,13 @@ export class AvPartyScene extends AvList {
     this.moving = null;
     this.helpT = addText(this, W / 2, H - 12, U.equipo.ayuda, COLORS.soft).setOrigin(0.5, 0);
     this.title2 = addText(this, W - 8, 6, '', COLORS.soft).setOrigin(1, 0);
-    if (this.d.modo === 'cambio') this.title2.setText(U.equipo.cambiaA);
+    if (this.d.modo === 'cambio') {
+      this.title2.setText(U.equipo.cambiaA);
+      // el cursor empieza en el primero que puede salir (ni debilitado ni el que ya está fuera)
+      const i = av.equipo.findIndex((m, j) => vivo(m) && j !== this.d.actual);
+      if (i >= 0) this.sel = i;
+      this.t0A = performance.now(); // la A machacada del combate no elige bicho (input.aCalma)
+    }
     if (this.d.modo === 'usar') this.title2.setText(U.mochila.usarEn);
     this.draw();
   }
@@ -472,6 +496,7 @@ export class AvPartyScene extends AvList {
     const d = input.dir;
     if (d === 'up' || d === 'down') this.move(d === 'up' ? -1 : 1, this.len);
     if (input.b && !(this.d.modo === 'cambio' && this.d.forzado)) { if (this.moving != null) { this.moving = null; this.draw(); input.consume(); return; } this.close(null); return; }
+    if (this.d.modo === 'cambio' && !input.aCalma(this.t0A)) { if (input.a) input.consume(); return; }
     if (input.a) { input.consume(); sfx.confirm(); this.pick(); }
   }
 }
@@ -602,7 +627,7 @@ export class AvBagScene extends AvList {
       keep(this.add.image(ex, y0 + 8, 'kit_estuche_medallas').setOrigin(0));
       MEDALLAS.forEach((id, i) => {
         if (!av.medallas.includes(id)) return;
-        keep(this.add.image(ex + [41, 77.5, 114, 152][i % 4], y0 + 8 + (i < 4 ? 42 : 57), `medalla_${id}`).setScale(0.75));
+        keep(this.add.image(ex + [41, 77.5, 114, 152][i % 4], y0 + 8 + (i < 4 ? 44 : 59), `medalla_${id}`).setScale(0.5)); // QA final: a 0,75 la 2ª fila tapaba la 1ª (8/8 parecían 4)
       });
       keep(addText(this, W / 2, y0 + 104, tx(M.medallasTxt, { n: av.medallas.length }), COLORS.ink).setOrigin(0.5, 0));
       return;
@@ -663,6 +688,7 @@ export class AvBagScene extends AvList {
       if (this.d.modo === 'combate') { await say1(this, U.mochila.soloFuera); this.busy = false; return; }
       quitaObjeto(k);
       av.flags.repelente = O.pasos;
+      this.draw();
       await say1(this, tx(U.mochila.repelente, { o: U.objetos[k].nombre, n: O.pasos }));
       this.busy = false;
       this.draw();
@@ -686,6 +712,8 @@ export class AvBagScene extends AvList {
     if (this.d.modo === 'combate') { this.close({ id: k, en }); return; }
     quitaObjeto(k);
     this.busy = true;
+    this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
+    this.draw(); // QA final: la cantidad baja ya, antes del mensaje
     if (O.tipo === 'revive') { m.ps = Math.max(1, Math.ceil(maxPs(m) * O.ps)); m.estado = null; await say1(this, tx(U.mochila.revive, { x: nombreDe(m) })); } else if (O.tipo === 'cura') { const n = Math.min(O.ps, maxPs(m) - m.ps); m.ps += n; await say1(this, tx(U.mochila.curado, { x: nombreDe(m), n })); } else if (O.tipo === 'pp') { recargarPP(m); await say1(this, tx(U.combate.ppLlenos, { x: nombreDe(m) })); } else { m.estado = null; m.sueno = 0; await say1(this, tx(U.mochila.limpio, { x: nombreDe(m) })); }
     this.busy = false;
     this.sel = Math.min(this.sel, Math.max(0, this.items.length - 1));
@@ -784,7 +812,7 @@ export class AvShopScene extends AvList {
     const yd = H - 64;
     // la lista se desliza si no cabe entera encima del cuadro de abajo (pantallas bajas)
     const items = [...this.list, 'salir'];
-    const alto = items.map((k) => (k === 'salir' ? 18 : (() => { const t = kt(this, 0, -99, U.objetos[k].nombre).setWordWrapWidth(sw - 42, true); const h = t.height; t.destroy(); return h; })() + 22));
+    const alto = items.map((k) => (k === 'salir' ? 18 : (() => { const t = kt(this, 0, -99, U.objetos[k].nombre).setWordWrapWidth(sw - 42, false); const h = t.height; t.destroy(); return h; })() + 22));
     this.desde ??= 0;
     if (this.sel < this.desde) this.desde = this.sel;
     while (alto.slice(this.desde, this.sel + 1).reduce((a, b) => a + b, 0) > yd - 30 && this.desde < this.sel) this.desde++;
@@ -798,7 +826,7 @@ export class AvShopScene extends AvList {
       if (k === 'salir') { keep(kt(this, 38, y + 5, S.salir, on ? KC.acc : KC.soft)); y += alto[i]; continue; }
       const O = AV.reglas.objetos[k];
       keep(this.add.image(24, y + 9, O.icono).setScale(0.6));
-      const n = keep(kt(this, 38, y + 4, U.objetos[k].nombre, on ? KC.acc : KC.ink).setWordWrapWidth(sw - 42, true));
+      const n = keep(kt(this, 38, y + 4, U.objetos[k].nombre, on ? KC.acc : KC.ink).setWordWrapWidth(sw - 42, false));
       keep(kt(this, 38, y + n.height + 6, tx(S.precio, { n: precio(k) }), KC.soft));
       y += alto[i];
     }
@@ -822,7 +850,13 @@ export class AvShopScene extends AvList {
       if (t > av.plata) await say1(this, S.sinPlata);
       else {
         const si = (await say1(this, tx(S.seguro, { n, o: U.objetos[k].nombre, t }), {}, Object.assign([S.si, S.no], { defecto: 1, conB: true }))) === 0; // "No" marcado: machacando A no se compra
-        if (si) { av.plata -= t; addObjeto(k, n); sfx.fanfare(); await say1(this, tx(S.comprado, { n, o: U.objetos[k].nombre }) + ' ' + tx(U.eventos.llevas, { n: av.bolsa[k] })); }
+        if (si) {
+          av.plata -= t; addObjeto(k, n); sfx.fanfare();
+          this.draw(); // QA final: la plata y lo que llevas cambian ya, no al salir
+          await say1(this, tx(S.comprado, { n, o: U.objetos[k].nombre }) + ' ' + tx(U.eventos.llevas, { n: av.bolsa[k] }));
+          // el primer Bitllet de metro: cómo se usa
+          if (AV.reglas.objetos[k]?.tipo === 'metro' && !av.flags.metroExplicado) { av.flags.metroExplicado = true; for (const l of U.metro.explica) await say1(this, l); }
+        }
       }
     }
     this.t0 = this.time.now; // otra vez en la lista: la A de cerrar el mensaje no vuelve a comprar
@@ -1018,6 +1052,8 @@ export class AvInicialScene extends AvList {
       const t = keep(kt(this, x0, y, label, KC.soft));
       let cx = x0 + t.width + 6;
       tipos.forEach((tp) => { keep(this.add.image(cx, y - 1, tipoKey(tp)).setOrigin(0)); cx += 18; });
+      // QA final: además de los iconos, el nombre de los tipos en texto
+      keep(kt(this, cx + 2, y, tipos.join(', '), KC.ink).setWordWrapWidth(Math.max(60, x0 + w - 24 - cx), true));
       y += 18;
     };
     if (!this.compacta) fila(A.fichaTipo, e.tipos);
@@ -1049,10 +1085,12 @@ export class AvInicialScene extends AvList {
   async pick() {
     const id = this.ids[this.sel];
     this.busy = true;
+    // QA final: mientras preguntas, fuera la ficha: la caja del Sí/No no tapa la carta
+    this.ficha.forEach((o) => o.setVisible(false));
     const r = await say1(this, U.apunta.confirma, { x: especie(id).nombre, t: especie(id).tipos.join('/') }, [U.apunta.si, U.apunta.no]);
     this.busy = false;
     this.t0 = this.time.now;
-    if (r === 0) this.close(id);
+    if (r === 0) this.close(id); else this.ficha.forEach((o) => o.setVisible(true));
   }
   update() {
     if (this.busy) return;
@@ -1081,7 +1119,7 @@ export class AvDiplomaScene extends AvList {
       T(60, D.otorga),
       T(72, av.prota.nombre.toUpperCase(), '#1f3f8a', 16),
       T(93, D.por),
-      T(105, tx(D.bichos, { n: av.capturados.length })),
+      T(105, tx(D.bichos, { n: cuentaDex(AV.bichos.bichos).c })),
       T(121, tx(D.fecha, { d: `${d}/${m}/${a}` }), '#6a4a2a'),
       T(133, D.firma, '#6a4a2a'),
     ];

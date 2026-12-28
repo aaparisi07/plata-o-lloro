@@ -154,6 +154,14 @@ export function quitaObjeto(id, n = 1) { av.bolsa[id] = Math.max(0, (av.bolsa[id
 
 export function visto(id) { if (!av.vistos.includes(id)) av.vistos.push(id); }
 export function capturado(id) { visto(id); if (!av.capturados.includes(id)) av.capturados.push(id); }
+// QA final: las cuentas de la Bichodex con un solo denominador (la lista entera) y sin ids que no son de la lista;
+// todo lo capturado cuenta como visto
+export function cuentaDex(lista) {
+  const ids = new Set(lista.map((b) => b.id));
+  const c = new Set(av.capturados.filter((id) => ids.has(id)));
+  const v = new Set([...av.vistos, ...c].filter((id) => ids.has(id)));
+  return { c: c.size, v: v.size, n: ids.size };
+}
 
 // un bicho nuevo: al equipo si cabe; si no, al Trastero. Devuelve 'equipo' o 'trastero'
 export function recibir(m, max) {

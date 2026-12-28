@@ -3,7 +3,7 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
-import { av } from '../../systems/aventura.js';
+import { av, cuentaDex } from '../../systems/aventura.js';
 import { U, tx, typeChip, debilChip, frenteBicho, iconoBicho, cargarBrillantes, cargarGrupos, PARA_TODO } from './avui.js';
 
 // La Bitxodex en el móvil (docs/aventura-fase1.md): los 110 bichos de bichos.json en orden, con los vistos y los
@@ -31,7 +31,7 @@ export default class AvDexScene extends Phaser.Scene {
     g.fillStyle(0xf4ead5).fillRect(this.sx, this.sy, this.sw, this.sh);
     g.fillStyle(0xd93b3b).fillRect(this.sx, this.sy, this.sw, 18);
     addText(this, this.sx + 6, this.sy + 5, this.D.titulo, '#ffffff');
-    this.sub = addText(this, this.sx + 6, this.sy + 22, tx(this.D.cuenta, { v: av.vistos.length, c: av.capturados.length, n: this.list.length }), '#5a4a86');
+    this.sub = addText(this, this.sx + 6, this.sy + 22, tx(this.D.cuenta, cuentaDex(this.list)), '#5a4a86');
     this.help = addText(this, W / 2, H - 17, '', '#fff6e0').setOrigin(0.5, 0);
     this.layer = this.add.container(0, 0);
     this.rowH = 18;

@@ -10,7 +10,7 @@ const { partida, DIR } = require('./lib.cjs');
   // 1. la recepcionista
   await T.k('Enter', 1, 700);
   let vista = false;
-  for (let i = 0; i < 12 && !(await T.scenes()).includes('AvShop'); i++) { if (/dos Orxatas/.test(await linea())) { vista = true; await p.screenshot({ path: DIR + 'f11_orxata_regalo.png' }); } await T.k('Enter', 1, 450); }
+  for (let i = 0; i < 12 && !(await T.scenes()).includes('AvShop'); i++) { if (/dos (Orxatas|Granissats)/.test(await linea())) { vista = true; await p.screenshot({ path: DIR + 'f11_orxata_regalo.png' }); } await T.k('Enter', 1, 450); }
   ok('la recepcionista regala 2 Orxatas', vista && (await orx()) === 2, `orxatas ${await orx()}`);
   ok('y se venden en su tienda', await T.ev(() => window.__game.scene.getScene('AvShop').list.includes('orxata')));
   await p.screenshot({ path: DIR + 'f11_orxata_tienda.png' });

@@ -36,7 +36,9 @@ export default class AvPenaltisScene extends Phaser.Scene {
     g.fillStyle(0xffffff).fillCircle(W / 2, this.by + 4, 3);
     // la portería (interiores/ra_porteria a ×4) y el portero
     this.add.image(this.gx, this.gy, 'interiores/ra_porteria').setScale(k).setOrigin(0.5, 1);
-    this.portero = this.add.sprite(this.gx, this.gy + 2, 'av_ruta_benjamin_portero', standFrame('down')).setOrigin(0.5, 1).setScale(big ? 2.5 : 2);
+    // QA final: la hoja que se carga es la del entrenador (clase_benjamin_portero); 'ruta_benjamin_portero' no se
+    // cargaba nunca y salía el cuadrado negro de textura que falta
+    this.portero = this.add.sprite(this.gx, this.gy + 2, 'av_clase_benjamin_portero', standFrame('down')).setOrigin(0.5, 1).setScale(big ? 2.5 : 2);
     this.balon = this.add.image(W / 2, this.by, 'interiores/ra_balon').setScale(3);
     this.dx = big ? 70 : 52;
     kbox(this, 6, 4, W - 12, 26);

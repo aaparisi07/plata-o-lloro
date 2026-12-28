@@ -67,7 +67,8 @@ export class AvPausa {
     if (!this.box) return false;
     const n = this.opts.length;
     const d = input.dir;
-    if (d === 'up' || d === 'down') { input.consume(); this.sel = (this.sel + (d === 'down' ? 1 : n - 1)) % n; sfx.cursor(); this.paint(); return true; }
+    // QA final: izquierda/derecha también mueven (en interiores y gimnasios se buscaba con las flechas de lado)
+    if (d) { input.consume(); this.sel = (this.sel + (d === 'down' || d === 'right' ? 1 : n - 1)) % n; sfx.cursor(); this.paint(); return true; }
     if (input.b) { input.consume(); sfx.cursor(); this.close(); return true; }
     if (!input.a) return true;
     input.consume();

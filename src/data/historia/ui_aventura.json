@@ -103,7 +103,10 @@
         "",
         "¡Así me gusta! Modo normal. Si se te atraganta, en OPCIONES puedes poner el modo fácil cuando quieras."
       ]
-    ]
+    ],
+    "sinNombre": "No has puesto nombre. Si sigues, te llamarás {n}. ¿Vale?",
+    "sinNombreSi": "Vale, así",
+    "sinNombreNo": "Escribir uno"
   },
   "mapas": {
     "marxalenes": "MARXALENES",
@@ -183,7 +186,21 @@
     "oblit": "L'OBLIT",
     "centro_palma": "CENTRO DE BICHOS",
     "estanco_palma": "TIENDA DE PALMA",
-    "terraza_fu": "TERRAZA DEL BAR DE FU"
+    "terraza_fu": "TERRAZA DEL BAR DE FU",
+    "plaza_catedral": "PLAZA DE LA CATEDRAL",
+    "micalet1": "EL MICALET",
+    "micalet2": "EL MICALET (ESCALERA)",
+    "micalet3": "CAMPANARIO DEL MICALET",
+    "ruta_victoria": "RUTA VICTÒRIA",
+    "ciudad_artes": "CIUDAD DE LAS ARTES",
+    "liga_recepcion": "RECEPCIÓN DE LA LIGA",
+    "liga_erika": "LIGA: SALA DE ERIKA",
+    "liga_sonia": "LIGA: SALA DE SONIA",
+    "liga_claudia": "LIGA: SALA DE CLAUDIA",
+    "liga_sandra": "LIGA: SALA DE SANDRA",
+    "liga_irene": "LIGA: SALA DE IRENE",
+    "liga_campeon": "LIGA: SALA DEL CAMPEÓN",
+    "palmeral": "PALMERAL"
   },
   "npcs": {
     "mare": [
@@ -472,6 +489,10 @@
       [
         "PESCADOR",
         "Con una caña aquí pica de todo: Musclets, Sardinetas... Yo llevo desde las seis y solo he sacado una lata."
+      ],
+      [
+        "PESCADOR",
+        "—Aquí el que no pesca, se moja. Literal."
       ]
     ],
     "vecinaSaler": [
@@ -565,6 +586,14 @@
       [
         "PORTERO",
         "Cuatro puertas. Pulsa A cuatro veces con el bombo, ni antes ni después. Si fallas, la puerta te echa."
+      ],
+      [
+        "PORTERO",
+        "Ojo: cada puerta va un poco más rápida que la anterior. Pero el margen es el mismo en las cuatro."
+      ],
+      [
+        "PORTERO",
+        "Y sin sonido también se puede: el círculo se cierra justo en el golpe y las baldosas brillan."
       ]
     ],
     "labradorMeliana": [
@@ -932,6 +961,16 @@
       [
         "VECINO",
         "Y los que corren por ahí llevan unos bichos que dan miedo. Vuelve cuando tengas 5 medallas, que para entonces ya habrán acabado."
+      ]
+    ],
+    "ruta7Cerrada": [
+      [
+        "VECINO",
+        "Por la Ruta 7 no se pasa: están inundando los arrozales para plantar y aquello es un barrizal."
+      ],
+      [
+        "VECINO",
+        "Gana antes a Joseja, en la torre. Con 5 medallas ya estará seco, y los de la Ruta 7 no te comerán vivo."
       ]
     ]
   },
@@ -1314,12 +1353,16 @@
     "padre_torre": {
       "reto": "Bajito, ¿eh? Que aquí todos tenemos uno durmiendo.",
       "gana": "Shhh... sí, sí, has ganado. Pero no lo celebres.",
-      "despues": "Joseja está arriba. Sube despacito."
+      "despues": "Sube despacito, que el crío duerme y Joseja hace como que no.",
+      "despuesAntes": "¿Joseja? Ha salido con el carrito y no ha vuelto. Mira por Torrent: la puerta de la torre, el kebab, el parque.",
+      "despuesSi": "josejaVisto"
     },
     "madre_torre": {
       "reto": "¿Vienes a por Joseja? Primero, yo. Y sin correr.",
       "gana": "Bien jugado. Y sin despertar a nadie. Así me gusta.",
-      "despues": "Arriba, con la cuna. No hagas ruido."
+      "despues": "Arriba, con la cuna. No hagas ruido.",
+      "despuesAntes": "Joseja no está. Se ha dejado el carrito por ahí, como siempre. Cuando lo encuentres, sube por la escalera.",
+      "despuesSi": "josejaVisto"
     },
     "joseja": {
       "reto": "Hola otra vez. Vale, peleamos. Pero bajito, que se ha dormido.",
@@ -1831,8 +1874,12 @@
   "tienda": {
     "hola": [
       [
+        "{p}",
+        "—Xe, ¿tenéis horchata fría o de la de sufrir?"
+      ],
+      [
         "ESTANQUERO",
-        "Buenas. Tabaco no te voy a vender, pero para los bichos tengo de todo."
+        "Fría, fría. Tabaco no te voy a vender, pero para los bichos tengo de todo."
       ]
     ],
     "titulo": "ESTANCO",
@@ -1933,8 +1980,8 @@
       "texto": "+200 PS. Recién hecha en Palma. Cara, pero cura un montón."
     },
     "orxata": {
-      "nombre": "Orxata",
-      "texto": "Orxata de Alboraya. Llena los PP de un bicho. Fuera del combate."
+      "nombre": "Granissat",
+      "texto": "Granissat de Alboraya. Llena los PP de un bicho. Fuera del combate."
     }
   },
   "menu": {
@@ -2262,7 +2309,7 @@
     "ppLlenos": "¡{x} tiene todos los PP llenos!",
     "fichaAtaque": {
       "nuevo": "NUEVO",
-      "marcado": "EL QUE OLVIDA",
+      "marcado": "OLVIDA",
       "potencia": "Potencia {n}",
       "precision": "Precisión {n}",
       "pp": "PP {n}/{m}",
@@ -2273,7 +2320,12 @@
     "fredyNoPierdes": "Contra Fredy, esta vez, no pierdes plata. Tu equipo se recupera y la historia sigue.",
     "sinPremio": "Esta vez no hay premio: ya le habías ganado.",
     "curaPs": "{x} recupera {n} PS.",
-    "nivelPs": "¡{x} sube al nivel {n}! (+{p} PS)"
+    "nivelPs": "¡{x} sube al nivel {n}! (+{p} PS)",
+    "noSubeMas": "¡{x} ya no puede subir más!",
+    "noHuirDe": "¡No se puede huir de un entrenador! Esto es contra {e}.",
+    "respiro": "¡{x} está muy espabilado ahora mismo! No le pilla.",
+    "derrotaFrase": "{p}: —Nada, a curar y a fingir que ha sido estrategia.",
+    "aprendeNinguno": "Ninguno"
   },
   "estados": {
     "quemado": "QUE",
@@ -2298,7 +2350,7 @@
   "carnet": {
     "titulo": "CARNET DE FALLERO",
     "falla": "Marxalenes",
-    "dex": "Bichodex {c}/{v}",
+    "dex": "Bichodex: {c} de {n} (vistos {v})",
     "plata": "Plata {n}",
     "tiempo": "Jugado: {t}",
     "ayuda": "A: compartir   B: volver",
@@ -2323,7 +2375,8 @@
       "diploma": "ABAJO: diploma",
       "volver": "B: volver"
     },
-    "tiempoFalla": "Falla {f} · Jugado: {t}"
+    "tiempoFalla": "Falla {f} · Jugado: {t}",
+    "famaExplica": "ARRIBA: la SALA DE LA FAMA. Cada vez que ganas la Liga, tu equipo se queda apuntado allí. Pulsa ARRIBA para verla."
   },
   "mapa": {
     "titulo": "MAPA",
@@ -2391,13 +2444,17 @@
     "ayudaFlecha": "La flecha del borde de la pantalla apunta al siguiente objetivo de la historia (el de la pausa)."
   },
   "metro": {
-    "soloCentro": "El metro solo se coge desde la entrada de un centro de curación.",
+    "soloCentro": "El metro solo se coge en la puerta de un centro de curación o en una casilla de al lado (MOCHILA → CLAVE → Bitllet).",
     "nadaDonde": "Todavía no hay a dónde ir: de momento solo conoces {x}.",
     "titulo": "METRO: ¿A DÓNDE VAS?",
     "destino": "Viajar a: {x}",
     "ayuda": "◀ ▶ elegir   A: viajar   B: cancelar",
     "yaAqui": "Ya estás en {x}.",
-    "llegas": "Llegas a {x} en metro."
+    "llegas": "Llegas a {x} en metro.",
+    "explica": [
+      "Con el Bitllet de metro viajas a cualquier pueblo con centro de curación que ya conozcas.",
+      "Ponte en la puerta de un centro de curación (o en una casilla de al lado), abre la MOCHILA, pestaña CLAVE, y usa el Bitllet."
+    ]
   },
   "intercambio": {
     "aviso": "Ojo: para intercambiar a {x}, se va de tu partida YA y te doy un código para tu colega. Si pierdes el código, lo pierdes. ¿Seguro?",
@@ -2731,7 +2788,8 @@
         }
       ]
     },
-    "vecinoOtra": "¿Otra vez tú…? Venga, va. Pero esta vez sin premio, ¿eh?"
+    "vecinoOtra": "¿Otra vez tú…? Venga, va. Pero esta vez sin premio, ¿eh?",
+    "pizarraAviso": "Las respuestas están en la PIZARRA de cada sala. Si no la has leído, pulsa B: das un paso atrás y vas a mirarla."
   },
   "ra": {
     "noBenjamines": [
@@ -2919,7 +2977,20 @@
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA COTXET!",
-    "premio": "Y Joseja te da 2 Cremaets. «Para cuando no puedas más. Créeme, llega.»"
+    "premio": "Y Joseja te da 2 Cremaets. «Para cuando no puedas más. Créeme, llega.»",
+    "escaleraSin": "Joseja no baja hasta que le encuentres el carrito. Ha perdido tres: {x}.",
+    "pistas": {
+      "torre": "uno en la puerta de esta torre",
+      "kebab": "otro dentro del kebab de Sam",
+      "parque": "y otro en el parque, junto a los bancos"
+    },
+    "escaleraSube": [
+      [
+        "",
+        "Subes de puntillas por la escalera de caracol. Joseja está arriba, al lado de la cuna."
+      ]
+    ],
+    "escaleraYa": "La escalera de caracol. Arriba duerme el crío. Mejor no subir."
   },
   "sam": {
     "hola": [
@@ -3079,6 +3150,12 @@
         "GREGOR",
         "Me voy al gimnasio, que hoy toca abrir. Está en El Saler, aquí al lado."
       ]
+    ],
+    "curaGregor": [
+      [
+        "GREGOR",
+        "Espera, que vas con los bichos hechos un trapo. Agua de la Albufera, fresquita: ya están como nuevos."
+      ]
     ]
   },
   "fredy5": {
@@ -3176,13 +3253,14 @@
   },
   "pesca": {
     "lanzas": "Lanzas la caña...",
-    "pica": "¡Ha picado!",
+    "pica": "¡Ha picado! Pulsa A",
     "escapa": "Se ha escapado...",
     "pronto": "Has tirado demasiado pronto. Se ha escapado...",
     "nada": "Aquí no pica nada.",
     "noAgua": "Aquí no hay agua para pescar.",
     "titulo": "PESCA",
-    "pulsa": "¡A!"
+    "pulsa": "¡A!",
+    "ahora": "¡AHORA!"
   },
   "barca": {
     "pregunta": "¿Subir a la barca?",
@@ -3272,7 +3350,7 @@
         "Una puerta con altavoces. Por el suelo, las baldosas se encienden al ritmo."
       ]
     ],
-    "empieza": "Pulsa A con el bombo: 4 veces seguidas.",
+    "empieza": "Pulsa A con el bombo, cuando el círculo se cierra: 4 veces seguidas.",
     "golpe": "¡{n}!",
     "abre": [
       [
@@ -3352,7 +3430,17 @@
       ]
     ],
     "medalla": "¡Has recibido la MEDALLA MICRO!",
-    "premio": "Y Villa te da 1 LLIMONA. «Para la garganta, que esto no se aguanta.»"
+    "premio": "Y Villa te da 1 LLIMONA. «Para la garganta, que esto no se aguanta.»",
+    "empiezaRapida": "Esta va un poco más rápida. A cuando el círculo se cierra: 4 veces.",
+    "pista": [
+      [
+        "VILLA",
+        "Si no oyes el bombo, mira las baldosas, figura, que para eso brillan.",
+        {
+          "cara": "chulo"
+        }
+      ]
+    ]
   },
   "alvarito": {
     "empieza": "¡MASCLETÀ! Llega a la mesa de Alvarito antes de la traca.",
@@ -3412,7 +3500,11 @@
         "",
         "Silencio. Ni una campanada."
       ]
-    ]
+    ],
+    "pumCorto": "¡PUM!",
+    "pumVuelves": "Vuelves al principio con los oídos pitando.",
+    "tracaCorto": "¡TRACA FINAL!",
+    "rojo": "No te metas en lo rojo: va a explotar."
   },
   "micalet": {
     "fredy": [
@@ -3652,7 +3744,7 @@
     "orxata": [
       [
         "RECEPCIONISTA",
-        "Toma, dos Orxatas de regalo. Llenan los PP de un bicho entre combate y combate."
+        "Toma, dos Granissats de regalo. Llenan los PP de un bicho entre combate y combate."
       ]
     ]
   },
@@ -3665,11 +3757,21 @@
     "grupo": "Del grupo"
   },
   "revancha": {
-    "pregunta": "{n}: ¿Una revancha? Equipo nuevo, nivel 55 a 60.",
+    "pregunta": "{n}: ¿Una revancha? Equipo nuevo, nivel {a} a {b}.",
     "si": "Venga",
     "no": "Otro día",
     "hoy": "Por hoy ya está, que me tengo que recuperar. Vuelve mañana.",
-    "nada": "Pues nada, cuando quieras."
+    "nada": "Pues nada, cuando quieras.",
+    "aviso": [
+      [
+        "{n}",
+        "—Aviso: si pierdes, Cis te cura y te deja la cartera a dieta."
+      ],
+      [
+        "",
+        "Si pierdes la revancha, pierdes la mitad de tu plata, como en cualquier combate."
+      ]
+    ]
   },
   "legendarios": {
     "micalet": [
@@ -4893,6 +4995,9 @@
       "up": "el norte (arriba)",
       "down": "el sur (abajo)"
     },
-    "nombre": "VECINO"
+    "nombre": "VECINO",
+    "textos": {
+      "carrito": "CARRITO DE JOSEJA"
+    }
   }
 }

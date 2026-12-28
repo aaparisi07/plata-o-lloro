@@ -1,10 +1,11 @@
 import { AV } from '../../data/aventura.js';
 import gimnasios from '../../data/historia/gimnasios.json';
 import { input } from '../../systems/input.js';
-import { addText, COLORS } from '../../systems/dialog.js';
+import { addText, COLORS, W, H } from '../../systems/dialog.js';
+import { sfx } from '../../systems/sfx.js';
 import { standFrame, DIRS } from '../BootScene.js';
 import { crearBicho } from '../../systems/bichos.js';
-import { av, guardar, flag, setFlag, vencido } from '../../systems/aventura.js';
+import { av, guardar, flag, setFlag, vencido, curarTodo } from '../../systems/aventura.js';
 import { U, say, say1, tx, jingle, prota } from './avui.js';
 import { avSfx, music, temaDeMapa } from '../../systems/avaudio.js';
 import { premioLider } from './acto2.js';
@@ -156,12 +157,15 @@ export const acto3 = {
       corcho.fillStyle(0xe5484d).fillCircle(footX(cx), cy * T + 9 + dy, 2.5).fillStyle(0xffffff).fillCircle(footX(cx), cy * T + 7 + dy, 1.5);
     };
     pinta();
-    const info = addText(this, footX(av.x), footY(av.y) - 40, U.pesca.lanzas, COLORS.ink).setOrigin(0.5, 1).setDepth(9700);
+    // el texto, fijo arriba en la pantalla (al lado del prota se salía por abajo desde la barca, en panorámico)
+    const info = addText(this, W / 2, 34, U.pesca.lanzas, COLORS.ink).setOrigin(0.5, 0).setDepth(9700).setScrollFactor(0);
     info.setBackgroundColor?.('#fbeed0');
+    info.setPadding?.(4, 2, 4, 2);
     const espera = P.esperaMin + Math.random() * (P.esperaMax - P.esperaMin);
     const ventana = av.facil ? P.ventanaFacil : P.ventana;
     // fases: 'espera' (si pulsas A, se escapa), 'pica' (tienes 'ventana' ms para pulsar A)
     const res = await new Promise((resolve) => { this.pesca = { fase: 'espera', t: 0, espera, ventana, resolve, pinta, info }; });
+    this.pesca?.ahora?.destroy();
     this.pesca = null;
     corcho.destroy();
     info.destroy();
@@ -181,12 +185,17 @@ export const acto3 = {
     p.t += delta;
     if (p.fase === 'espera') {
       p.pinta(Math.sin(p.t / 260) * 0.8);
-      if (input.a) { input.consume(); p.resolve('pronto'); return; }
+      // una A justo antes de que pique (margenPronto) no cuenta: el que se adelanta un pelín no pierde el bicho
+      if (input.a) { input.consume(); if (p.espera - p.t > (G.pesca.margenPronto ?? 500)) { p.resolve('pronto'); return; } }
       if (p.t >= p.espera) {
         p.fase = 'pica'; p.t = 0;
         avSfx('picada');
+        sfx.confirm?.();
         this.cameras.main.shake(120, 0.004);
         p.info.setText(U.pesca.pica).setColor(COLORS.acc);
+        // «¡AHORA!» en grande en medio de la pantalla, mientras dura la ventana
+        p.ahora = addText(this, W / 2, H / 2 - 30, U.pesca.ahora, '#ffd23a', 24).setOrigin(0.5).setDepth(9800).setScrollFactor(0).setStroke('#3a1a0a', 6);
+        this.tweens.add({ targets: p.ahora, scale: { from: 1.4, to: 1 }, duration: 180 });
       }
     } else if (p.fase === 'pica') {
       p.pinta(3 + Math.sin(p.t / 40) * 2);
@@ -275,7 +284,12 @@ export const acto3 = {
     const javi = this.actors.find((a) => a.def?.id === 'javiLago');
     if (javi) {
       await say(this, A.llegas);
-      if (gregor) { this.face(gregor); this.retrato('lider_gregor'); await say(this, A.gregor); this.quitarRetrato(); }
+      if (gregor) {
+        this.face(gregor); this.retrato('lider_gregor'); await say(this, A.gregor);
+        // QA final: Javi llega justo detrás de los reclutas de la Ruta 7; Gregor te cura antes (A.curaGregor)
+        await say(this, A.curaGregor); curarTodo(); jingle(this, 'jingle_curar');
+        this.quitarRetrato();
+      }
       music('team_visto');
       // escenas/senyora_rodeada: el Team Visto rodea a la Senyora al atardecer
       await escena(this, 'senyora_rodeada', A.senyora);
