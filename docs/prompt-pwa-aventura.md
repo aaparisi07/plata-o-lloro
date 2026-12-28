@@ -1,5 +1,7 @@
 Eres la sesión de la Aventura: trabajas solo en la rama `modo-historia` (desplegada en `/historia/`). Antes de nada, `git pull --rebase` y lee CLAUDE.md.
 
+Sobre el `asturias.json` suelto en la raíz que no subiste: bien hecho. No lo subas; bórralo de tu copia local. El bueno es `src/data/historia/asturias.json`.
+
 ## Tarea: convertir la Aventura en una app instalable (PWA)
 
 Queremos que mis amigos instalen la Aventura en el móvil desde el enlace de `/historia/` (Android: «Instalar app»; iPhone: Compartir → «Añadir a pantalla de inicio»), con su icono, a pantalla completa y jugable sin conexión después de la primera carga. Nada de tiendas de apps.
