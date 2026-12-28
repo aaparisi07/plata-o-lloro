@@ -148,51 +148,42 @@ const comun = require('./recorrido_comun.cjs');
   await J.cura('centro', { alLlegar: llega });
   await viaja('gimnasio_alvarito');
   for (const t of ['fallero_alvarito', 'fallera_alvarito']) if (!(await vencidos()).includes(t)) await J.habla(t);
+  // el mismo jugador que mascleta_discreta.cjs: hacia la meta por el mapa; si lo de delante está en rojo o con humo,
+  // espera; si está en rojo, sale de ahí (en una franja roja ya no se entra, QA final)
   const mascleta = async () => {
     for (let n = 0; n < 900; n++) {
       const d = await T.ev(() => {
-        const w = window.__game.scene.getScene('AvWorld'), a = window.__av, A = w.def.alvarito, G = window.__AV.gimnasios?.alvarito || w.constructor.G;
+        const w = window.__game.scene.getScene('AvWorld'), a = window.__av, A = w.def.alvarito;
         if (w.busy) return 'busy';
+        if (!A) return 'fuera:' + a.mapa; // (te ha sacado del gimnasio: derrota contra un fallero, p. ej.)
         if (a.y <= A.meta) return 'ya';
-        const ms = 300; // lo que tarda la prueba en dar un paso
+        if (w.walk) return 'espera';
         const m = w.masc;
-        const franja = (x, y) => A.franjas.findIndex((f) => f.y.includes(y) && x >= f.x[0] && x <= f.x[1]);
-        // cuándo explota cada franja la próxima vez (la secuencia es fija)
-        const Gx = window.__galv;
-        const explota = (i) => {
-          if (!m) return Infinity;
-          if (m.estados[i].aviso >= 0) return Gx.avisoMs - (m.t - m.estados[i].aviso);
-          for (let k = Math.max(0, m.paso + 1); k < m.paso + 20; k++) if (Gx.secuencia[k % Gx.secuencia.length].includes(i)) return Gx.primeraMs - Gx.avisoMs + k * Gx.cadaMs + Gx.avisoMs - m.t;
-          return Infinity;
-        };
-        // camino hasta la meta (el humo no se cruza)
+        const rojo = (x, y) => !!m && m.estados.some((e, i) => e.aviso >= 0 && w.enFranja(i, x, y));
+        const huye = rojo(a.x, a.y);
+        const meta = huye ? (x, y) => !rojo(x, y) : (x, y) => y <= A.meta;
+        const libre = (x, y) => { if (huye) return !w.solidAt(x, y); const mm = w.masc; w.masc = null; const r = !w.solidAt(x, y); w.masc = mm; return r; };
         const prev = new Map([[a.x + ',' + a.y, null]]), q = [[a.x, a.y]];
         let fin = null;
         while (q.length && !fin) {
           const [x, y] = q.shift();
-          for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1]]) {
+          for (const [d, dx, dy] of [['up', 0, -1], ['left', -1, 0], ['right', 1, 0], ['down', 0, 1]]) {
             const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-            if (prev.has(k) || w.solidAt(nx, ny)) continue;
-            prev.set(k, x + ',' + y);
-            if (ny <= A.meta) { fin = k; break; }
+            if (prev.has(k) || !libre(nx, ny)) continue;
+            prev.set(k, [x + ',' + y, d]);
+            if (meta(nx, ny)) { fin = k; break; }
             q.push([nx, ny]);
           }
         }
         if (!fin) return 'espera';
-        const camino = [];
-        for (let k = fin; k && k !== a.x + ',' + a.y; k = prev.get(k)) camino.unshift(k.split(',').map(Number));
-        const [nx, ny] = camino[0];
-        const fi = franja(nx, ny), aqui = franja(a.x, a.y);
-        if (fi >= 0 && fi !== aqui) {
-          // ¿cuántos pasos dentro de la franja? entra solo si sale antes de que explote (y con margen)
-          let pasos = 0;
-          for (const [cx, cy] of camino) { if (franja(cx, cy) !== fi) break; pasos++; }
-          if (explota(fi) < (pasos + 2) * ms + 400) return 'espera';
-          // y que no le toque justo después de salir y ya esté el humo de la siguiente (eso se mira al llegar)
-        }
-        return nx > a.x ? 'right' : nx < a.x ? 'left' : ny < a.y ? 'up' : 'down';
+        let k = fin, paso = null, d = null;
+        while (prev.get(k)) { paso = k; [k, d] = prev.get(k); }
+        const [nx, ny] = paso.split(',').map(Number);
+        if (w.solidAt(nx, ny)) return 'espera';
+        return d;
       });
       if (d === 'ya') return true;
+      if (String(d).startsWith('fuera:')) { console.log('      (mascletà: ' + d + ')'); return false; }
       if (d === 'busy') { await J.resuelve(); continue; }
       if (d === 'espera') { await p.waitForTimeout(120); continue; }
       await J.paso(d);
