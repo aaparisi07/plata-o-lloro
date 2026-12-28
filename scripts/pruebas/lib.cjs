@@ -30,7 +30,25 @@ async function open() {
   p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
   await p.goto(URL);
   await p.waitForTimeout(2000);
-  const k = async (key, n = 1, wait = 140) => { for (let i = 0; i < n; i++) { await p.keyboard.down(key); await p.waitForTimeout(50); await p.keyboard.up(key); await p.waitForTimeout(wait); } };
+  // los menús de combate (LUCHAR…, ataques, bichos) solo aceptan una A que llega 350 ms después de la anterior
+  // (input.aCalma, QA final): si uno está abierto y la última A fue hace menos, se espera lo que falte. Así las
+  // pruebas que pasan textos a 220 ms siguen eligiendo. La prueba a_machacada pasa CALMA=0 para machacar de verdad.
+  let ultA = 0;
+  const esA = (key) => ['Enter', 'Space', 'z', 'KeyZ', 'NumpadEnter'].includes(key);
+  const enMenuCalma = () => p.evaluate(() => {
+    const g = window.__game; if (!g) return false;
+    const b = g.scene.getScene('AvBattle'), pa = g.scene.getScene('AvParty');
+    if (pa?.sys.isActive() && pa.d?.modo === 'cambio' && !pa.busy) return true;
+    return !!(b?.sys.isActive() && !b.busy && !b.msgDone && (b.mode === 'root' || b.mode === 'moves'));
+  }).catch(() => false);
+  const k = async (key, n = 1, wait = 140, calma = true) => {
+    for (let i = 0; i < n; i++) {
+      if (calma && esA(key) && performance.now() - ultA < 380 && (await enMenuCalma())) await p.waitForTimeout(380 - (performance.now() - ultA));
+      await p.keyboard.down(key);
+      if (esA(key)) ultA = performance.now();
+      await p.waitForTimeout(50); await p.keyboard.up(key); await p.waitForTimeout(wait);
+    }
+  };
   const scenes = () => p.evaluate(() => window.__game.scene.getScenes(true).map((s) => s.scene.key).join(','));
   const ev = (fn, a) => p.evaluate(fn, a);
   const skipDialog = async (max = 40) => { for (let i = 0; i < max; i++) { const s = await scenes(); if (!s.includes('Dialog')) return; await k('Enter', 1, 250); } };

@@ -140,8 +140,10 @@ export const acto2b = {
       this.battle({ tipo: 'entrenador', id: 'joseja' });
       return true;
     }
-    if (n.accion === 'sam') { await this.kebab(); return true; }
-    if (n.accion === 'aeropuerto') { await this.mostrador(); return true; }
+    // (con say, no talk: al acabar hay que soltar al jugador, si no se quedaba quieto junto al mostrador del kebab)
+    if (n.accion === 'sam') { await this.kebab(); this.busy = false; return true; }
+    if (n.accion === 'aeropuerto') { await this.mostrador(); if (this.sys.isActive() && !this.cameras.main.fadeEffect.isRunning) this.busy = false; return true; }
+    if (n.accion === 'escaleraJoseja') { await this.escaleraJoseja(); return true; }
     return false;
   },
 
@@ -172,6 +174,30 @@ export const acto2b = {
     a.sprite.destroy();
     this.actors = this.actors.filter((q) => q !== a);
     setFlag('josejaVisto');
+    guardar();
+    this.busy = false;
+  },
+
+  // la escalera de caracol de la torre: sin los 3 carritos, Joseja no está y te dice cuáles faltan (con pista);
+  // con los 3, te sube a su lado. Se dispara al chocar con ella o con A (mapas_aventura.json: escalera10/11).
+  async escaleraJoseja() {
+    const J = U.joseja;
+    this.busy = true;
+    this.player.stop().setFrame(standFrame(av.dir));
+    if (vencido('joseja')) { await this.talk([['', J.escaleraYa]]); return; }
+    if (!av.flags.josejaVisto) {
+      const faltan = SITIOS.filter((s) => !av.flags[`josejaCarrito_${s}`]).map((s) => J.pistas[s]);
+      await this.talk([['', tx(J.escaleraSin, { x: faltan.join(', ') })]]);
+      return;
+    }
+    await say(this, J.escaleraSube);
+    const j = this.actors.find((a) => a.def?.accion === 'josejaLider');
+    const [x, y] = j ? [j.x, j.y + 1] : this.def.inicio;
+    await new Promise((r) => { this.cameras.main.fadeOut(200, 0, 0, 0); this.cameras.main.once('camerafadeoutcomplete', r); });
+    Object.assign(av, { x, y, dir: 'up' });
+    this.player.setPosition(footX(x), footY(y)).setFrame(standFrame('up'));
+    this.sortDepths();
+    this.cameras.main.fadeIn(250, 0, 0, 0);
     guardar();
     this.busy = false;
   },

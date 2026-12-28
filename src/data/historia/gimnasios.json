@@ -1,11 +1,12 @@
 {
   "_info": "Parámetros de los puzles de los gimnasios del acto 3 (docs/aventura-gimnasios.md §6–§8): nada escrito a fuego en las escenas. Casillas en coordenadas del mapa del gimnasio (mapas_aventura.json).",
   "pesca": {
-    "_info": "La pesca (la Canya y la caña vieja del gimnasio de Gregor): lanzas, esperas entre esperaMin y esperaMax ms, pica y tienes 'ventana' ms para pulsar A ('ventanaFacil' en el modo fácil).",
+    "_info": "La pesca (la Canya y la caña vieja del gimnasio de Gregor): lanzas, esperas entre esperaMin y esperaMax ms, pica (sale «¡AHORA!» en grande, con sonido) y tienes 'ventana' ms para pulsar A ('ventanaFacil' en el modo fácil). Una A en los 'margenPronto' ms de antes de que pique no cuenta (ni para bien ni para mal); antes de eso, se escapa.",
     "esperaMin": 1200,
     "esperaMax": 3200,
-    "ventana": 700,
-    "ventanaFacil": 1100
+    "ventana": 1200,
+    "ventanaFacil": 1600,
+    "margenPronto": 500
   },
   "gregor": {
     "_info": "Pesca la llave: 3 puntos con burbujas (en el orden en que los pruebes salen 'hallazgos': la llave siempre en el tercero). probBicho = probabilidad de que en un punto pique antes un bicho de agua (encuentros.json > gimnasio_gregor > pesca). Pasarelas de 3 casillas que giran 90° con su palanca (estado par = horizontal, impar = vertical); 'inicio' = estado de cada una al entrar. Comprobado con scratchpad/gregor.py: palancas 3, 2 y 1 (58 pasos) y sin bloqueos.",
@@ -65,12 +66,12 @@
     "msGiro": 380
   },
   "villa": {
-    "_info": "Pon el flow: villa_ritmo va a 'bpm' (el primer golpe del bombo, en 'desfaseMs' del principio del tema). En cada puerta hay que pulsar A 'golpes' veces seguidas, cada una a menos de 'margenMs' de un golpe del bombo (margenAmplioMs con la opción MARGEN DE RITMO). Cada puerta va un poco más rápida: el tema se acelera a 'velocidad'[i]. Si fallas, la puerta te empuja 'empuje' casillas hacia atrás.",
+    "_info": "Pon el flow: villa_ritmo va a 'bpm' (el primer golpe del bombo, en 'desfaseMs' del principio del tema). En cada puerta hay que pulsar A 'golpes' veces seguidas, cada una a menos de 'margenMs' (en tiempo real, el mismo en las 4 puertas aunque se acelere) de un golpe del bombo (margenAmplioMs con la opción MARGEN DE RITMO). Cada puerta va un poco más rápida: el tema se acelera a 'velocidad'[i]. Si fallas, la puerta te empuja 'empuje' casillas hacia atrás. En pantalla, un círculo se cierra en cada golpe (se ve sin sonido).",
     "bpm": 100,
     "desfaseMs": 0,
     "golpes": 4,
-    "margenMs": 120,
-    "margenAmplioMs": 250,
+    "margenMs": 160,
+    "margenAmplioMs": 260,
     "velocidad": [
       1.0,
       1.06,
@@ -81,10 +82,10 @@
     "esperaMaxGolpes": 3
   },
   "alvarito": {
-    "_info": "Mascletà de Alvarito (docs/aventura-fase7.md). Al cruzar la salida (mapa: alvarito.salida) empieza la cuenta atrás de 'segundos'. Cada 'cadaMs' le toca a un grupo de 'secuencia' (índices de mapa > alvarito.franjas): parpadea en rojo 'avisoMs' y explota (si estás dentro: ¡PUM!, vuelves a 'inicio'); deja humo 'humoMs' que no se puede cruzar. La primera, a los 'primeraMs'. Si se acaba el tiempo, suena la traca y también vuelves al inicio. Sin daño a los bichos.",
+    "_info": "Mascletà de Alvarito (docs/aventura-fase7.md). Al cruzar la salida (mapa: alvarito.salida) empieza la cuenta atrás de 'segundos'. Cada 'cadaMs' le toca a un grupo de 'secuencia' (índices de mapa > alvarito.franjas): parpadea en rojo 'avisoMs' (en rojo no se puede entrar, como en el humo: solo salir) y explota (si estás dentro: ¡PUM!, vuelves a 'inicio'); deja humo 'humoMs' que no se puede cruzar. La primera, a los 'primeraMs'. Si se acaba el tiempo, suena la traca y también vuelves al inicio. Sin daño a los bichos. El ¡PUM! sale en grande 'pumMs' y te devuelve al inicio sin diálogo (no se come pulsaciones).",
     "segundos": 60,
     "cadaMs": 4000,
-    "avisoMs": 1000,
+    "avisoMs": 1600,
     "humoMs": 3000,
     "primeraMs": 2500,
     "secuencia": [
@@ -119,7 +120,8 @@
         5
       ]
     ],
-    "pitidoMs": 1800
+    "pitidoMs": 1800,
+    "pumMs": 1100
   },
   "salas": {
     "_info": "Los mapas de los gimnasios y su líder: mientras no le hayas ganado, B abre la pausa con Reiniciar la sala (salas.js).",

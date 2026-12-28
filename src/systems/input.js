@@ -20,6 +20,9 @@ let sinA = 0; // hasta cuándo no cuenta la A (como en la rama de la Noche: las 
 // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho). Como en la rama de la Noche: el
 // juego no usa la entrada de Phaser (main.js la apaga), así que los botones en pantalla miran esto con tocado().
 let tapAt = null;
+// cuándo se pulsó la A por última vez y la anterior (para los menús que no aceptan una A machacada)
+let aAhora = 0, aAntes = 0;
+const marcaA = () => { aAntes = aAhora; aAhora = performance.now(); };
 
 export const input = {
   held,
@@ -28,6 +31,10 @@ export const input = {
   quieta(ms = 300) { sinA = Math.max(sinA, performance.now() + ms); },
   // en las pantallas finales de los minijuegos, un segundo entero
   final() { this.quieta(1000); },
+  // A «tranquila», para los menús de combate (QA final: machacar A elegía ataque): solo cuenta si se pulsa al menos
+  // ms después de abrirse el menú (desde) y después de la A anterior, o sea, tras soltarla un rato. Machacándola
+  // (aunque sea a golpes sueltos de 60 ms) no cuenta nunca; en cuanto paras ms, la siguiente sí.
+  aCalma(desde, ms = 350) { return this.a && aAhora - desde >= ms && aAhora - aAntes >= ms; },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
@@ -51,7 +58,7 @@ export function setupInput(gameEl) {
     if (typing(e)) return;
     const k = KEYS[e.code];
     if (k) { held[k] = true; if (!e.repeat) pressDir = k; e.preventDefault(); }
-    if (A_KEYS.includes(e.code)) { if (!e.repeat) pressA = true; holdA = true; e.preventDefault(); }
+    if (A_KEYS.includes(e.code)) { if (!e.repeat) { pressA = true; marcaA(); } holdA = true; e.preventDefault(); }
     if (B_KEYS.includes(e.code)) { if (!e.repeat) pressB = true; holdB = true; e.preventDefault(); }
     initAudio();
   });
@@ -102,7 +109,7 @@ export function setupInput(gameEl) {
       try { btn.setPointerCapture(e.pointerId); } catch { /* nada */ }
       ids.add(e.pointerId);
       btn.classList.add('on');
-      if (k === 'a') { pressA = true; holdA = true; } else { pressB = true; holdB = true; }
+      if (k === 'a') { pressA = true; holdA = true; marcaA(); } else { pressB = true; holdB = true; }
     };
     const up = (e) => {
       ids.delete(e.pointerId);
@@ -127,7 +134,7 @@ export function setupInput(gameEl) {
     const r = (gameEl.querySelector('canvas') || gameEl).getBoundingClientRect();
     return { x: ((e.clientX - r.left) * W) / (r.width || 1), y: ((e.clientY - r.top) * H) / (r.height || 1) };
   };
-  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); pressA = true; holdA = true; tapA = true; initAudio(); });
+  gameEl.addEventListener('pointerdown', (e) => { tapAt = punto(e); screenIds.add(e.pointerId); pressA = true; holdA = true; tapA = true; marcaA(); initAudio(); });
   const screenUp = (e) => {
     if (!screenIds.delete(e.pointerId)) return;
     if (!aBtn?.classList.contains('on')) holdA = false;

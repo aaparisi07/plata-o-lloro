@@ -1,5 +1,6 @@
 import gimnasios from '../../data/historia/gimnasios.json';
 import { W, addText } from '../../systems/dialog.js';
+import { input } from '../../systems/input.js';
 import { av, guardar, flag, setFlag, vencido } from '../../systems/aventura.js';
 import { U, say } from './avui.js';
 import { avSfx, avSfxCorto, music } from '../../systems/avaudio.js';
@@ -46,10 +47,12 @@ export const acto3c = {
   },
 
   // ¿hay humo en esta casilla? (no se puede pasar)
+  // y en una franja en rojo tampoco se entra (QA final: entrabas en una que ya iba a explotar); si ya estás dentro,
+  // sí puedes moverte por ella para salir
   humoEn(x, y) {
     const m = this.masc;
     if (!m) return false;
-    return m.estados.some((e, i) => e.humo >= 0 && this.enFranja(i, x, y));
+    return m.estados.some((e, i) => (e.humo >= 0 || (e.aviso >= 0 && !this.enFranja(i, av.x, av.y))) && this.enFranja(i, x, y));
   },
 
   pintarFranja(i, tipo) {
@@ -104,7 +107,8 @@ export const acto3c = {
         e.aviso = -1;
         e.humo = m.t;
         avSfx('pum');
-        this.cameras.main.shake(180, 0.008);
+        // temblor flojito: con el fuerte las filas bailaban y no se sabía cuál era cuál
+        this.cameras.main.shake(140, 0.0025);
         this.pintarFranja(i, 'pum');
         this.time.delayedCall(260, () => { if (this.masc === m && m.estados[i].humo >= 0) this.pintarFranja(i, 'humo'); });
         if (this.protaEn(i)) { this.pumMascleta('pum'); return; }
@@ -129,7 +133,13 @@ export const acto3c = {
     this.walk = null;
     if (tipo === 'traca') { avSfx('traca'); this.cameras.main.shake(900, 0.014); } else { avSfx('pum'); this.cameras.main.shake(420, 0.016); }
     this.cameras.main.flash(300, 255, 240, 200);
-    await say(this, tipo === 'traca' ? U.alvarito.traca : U.alvarito.pum);
+    // sin diálogo (antes la A para pasarlo se comía la siguiente pulsación): «¡PUM!» en grande un momento
+    const t1 = addText(this, W / 2, 96, tipo === 'traca' ? U.alvarito.tracaCorto : U.alvarito.pumCorto, '#ffd23a', 24).setOrigin(0.5).setDepth(9800).setScrollFactor(0).setStroke('#5a1a10', 6);
+    const t2 = addText(this, W / 2, 124, U.alvarito.pumVuelves, '#ffffff').setOrigin(0.5).setDepth(9800).setScrollFactor(0);
+    t2.setBackgroundColor?.('#5a1a10'); t2.setPadding?.(6, 3, 6, 3);
+    await new Promise((r) => this.time.delayedCall(G.pumMs ?? 1100, r));
+    t1.destroy(); t2.destroy();
+    input.consume();
     // vuelves al inicio con los oídos pitando (sin daño a los bichos)
     await new Promise((r) => { this.cameras.main.fadeOut(200, 0, 0, 0); this.cameras.main.once('camerafadeoutcomplete', r); });
     const [x, y, d] = this.def.inicio;

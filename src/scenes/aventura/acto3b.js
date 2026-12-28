@@ -79,13 +79,16 @@ export const acto3b = {
     musicRate(V.velocidad[i] || 1);
     const margen = av.opciones?.ritmoAmplio ? V.margenAmplioMs : V.margenMs;
     // el aviso, arriba y fijo en la pantalla (en el móvil no cabe al lado del prota)
-    const cartel = addText(this, W / 2, 34, U.villa.empieza, '#ffffff').setOrigin(0.5, 0).setDepth(9700).setScrollFactor(0);
+    const cartel = addText(this, W / 2, 34, i > 0 ? U.villa.empiezaRapida : U.villa.empieza, '#ffffff').setOrigin(0.5, 0).setDepth(9700).setScrollFactor(0);
     cartel.setWordWrapWidth?.(W - 40, true);
     cartel.setBackgroundColor?.('#5a2a8a');
     cartel.setPadding?.(6, 4, 6, 4);
-    const res = await new Promise((resolve) => { this.ritmo = { i, golpes: 0, ultimo: null, margen, resolve, cartel, inicio: this.golpeAhora().n }; });
+    // el golpe, a la vista (sin sonido también): un círculo que se cierra sobre el prota y destella en cada golpe
+    const aro = this.add.graphics().setDepth(9650).setScrollFactor(0);
+    const res = await new Promise((resolve) => { this.ritmo = { i, golpes: 0, ultimo: null, margen, resolve, cartel, aro, inicio: this.golpeAhora().n }; });
     this.ritmo = null;
     cartel.destroy();
+    aro.destroy();
     if (res === 'ok') {
       avSfx('puerta');
       setFlag(k);
@@ -111,6 +114,7 @@ export const acto3b = {
     const L = res === 'lento' ? U.villa.lento : U.villa.fallos[Math.floor(Math.random() * U.villa.fallos.length)];
     this.retrato('lider_villa');
     await say(this, L);
+    if (!flag('villaPista')) { setFlag('villaPista'); await say(this, U.villa.pista); }
     this.quitarRetrato();
     this.sortDepths();
     this.busy = false;
@@ -119,6 +123,15 @@ export const acto3b = {
   updateRitmo(b, n) {
     const R = this.ritmo;
     if (!R) return;
+    // el aro: de 34 px a 8 px entre un golpe y el siguiente; en el golpe (dentro del margen) se rellena
+    const cam = this.cameras.main, px = this.player.x - cam.worldView.x, py = this.player.y - 12 - cam.worldView.y;
+    const fr = b - Math.floor(b); // 0 = golpe, sube hasta el siguiente
+    const r = 8 + 26 * (1 - fr);
+    const largo = 60000 / V.bpm / (musicRate() || 1);
+    const cerca = Math.abs(b - n) * largo <= R.margen;
+    R.aro.clear().lineStyle(3, cerca ? 0xffe14a : 0xffffff, 0.95).strokeCircle(px, py, r);
+    R.aro.lineStyle(2, 0x5a2a8a, 0.9).strokeCircle(px, py, 8);
+    if (cerca) R.aro.fillStyle(0xffe14a, 0.55).fillCircle(px, py, 10);
     if (input.b) { input.consume(); R.resolve('lento'); return; }
     // te quedas parado después de empezar
     if (R.ultimo != null && b > R.ultimo + 1 + 0.5) { R.resolve('lento'); return; }
