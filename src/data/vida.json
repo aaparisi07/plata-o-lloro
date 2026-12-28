@@ -25,7 +25,7 @@
  ],
  "_eventos": "los números (cada cuántas casillas habla alguien, a qué hora pasa cada cosa, lo que gasta el gato) están en balance.json > vida",
  "eventos": {
-  "gato": {"nombre": "EL GATO", "sitios": [["bares", 43, 18], ["bares", 10, 20], ["falla", 36, 21], ["falla", 11, 21], ["cedro", 7, 20], ["cedro", 27, 19], ["chalet", 14, 24]], "miau": "Miau.", "caricia": "El gato del barrio se te restriega por las piernas. Os quedáis mirándolo {m} minutos.", "otra": "El gato ya ha tenido bastante. Bosteza."},
+  "gato": {"nombre": "EL GATO", "sitios": [["bares", 43, 18], ["bares", 10, 20], ["falla", 36, 21], ["falla", 11, 21], ["cedro", 7, 20], ["cedro", 27, 19], ["chalet", 14, 24]], "miau": "Miau.", "caricia": "El gato del barrio se te restriega por las piernas. Os quedáis {m} minutos mirándolo.", "otra": "El gato ya ha tenido bastante. Bosteza."},
   "medianoche": {"bajados": 5, "desde": "00:00", "hasta": "00:45"},
   "farola": {"zona": "bares", "x": 30, "y": 9, "desde": "01:00"},
   "repartidor": {"zona": "falla", "fila": 11, "desde": "21:20", "hasta": "00:00"},

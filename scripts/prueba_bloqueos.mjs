@@ -943,7 +943,7 @@ const pruebas = {
     await retoEntero('gregor', false, async () => { await esc('Reto_gregor', 's => { s.S.el = s.S.yo = 2; s.S.sigRival = 99; s.S.t = 29.8; }'); }, 'Pa\' empatar no me quedo.');
     await retoEntero('joseja', true, async () => {
       for (let i = 0; i < 5; i++) {
-        await hasta(() => !!__game.scene.getScene('Reto_joseja').S.pide, 5000);
+        await hasta(() => { const S = __game.scene.getScene('Reto_joseja').S; return !!S?.pide && S.visto > (S.n > 1 ? 0.3 : 1.05); }, 8000);
         const p = await esc('Reto_joseja', 's => { const b = s.botones.find((x) => x.k === s.S.pide); return [b.x + b.w / 2, b.y + b.h / 2, s.S.hechos, s.bur.visible, s.S.trampa]; }');
         await toca(p[0], p[1]);
         assert.equal(await esc('Reto_joseja', 's => s.S.hechos'), p[2] + 1);
@@ -952,7 +952,7 @@ const pruebas = {
       await esc('Reto_joseja', 's => { s.S.t = 34.8; }');
     });
     await retoEntero('joseja', false, async () => {
-      for (let i = 0; i < 3; i++) { await hasta(() => !!__game.scene.getScene('Reto_joseja').S?.pide, 5000); const p = await esc('Reto_joseja', 's => { const b = s.botones[5]; return [b.x + b.w / 2, b.y + b.h / 2]; }'); await toca(...p); }
+      for (let i = 0; i < 3; i++) { await hasta(() => { const S = __game.scene.getScene('Reto_joseja').S; return !!S?.pide && S.visto > (S.n > 1 ? 0.3 : 1.05); }, 8000); const p = await esc('Reto_joseja', 's => { const b = s.botones[5]; return [b.x + b.w / 2, b.y + b.h / 2]; }'); await toca(...p); }
     });
   },
   async 'r4 Rajarse: el Monster, machacando A en la pantalla; sin ritmo se eructa'() {
@@ -1147,11 +1147,12 @@ const pruebas = {
     await A(1, 200);
     assert.equal(await page.evaluate(() => __save.si('rapido')), false);
   },
-  async 'b3 Combate: el especial sale solo una vez, con su nombre, y ningún golpe pasa del 35 %'() {
+  async 'b3 Combate: el especial sale solo una vez, con su nombre, y ningún golpe normal pasa del 25 %'() {
     await noche('alvarito'); await escena('Battle', { rivalId: 'alex', opts: {} });
     await esc('Battle', 's => { s.b.foe.hp = 30; s.after = "foe"; s.next(); }'); await espera(200);
     assert.ok((await esc('Battle', 's => s.queue')).join(' ').includes('¡ALEX usa LEVANTE>VALENCIA!'));
     assert.ok(await esc('Battle', 's => s.foeNum.text && s.meNum.text.endsWith("/100")'));
+    assert.equal(await page.evaluate(() => __data.balance.maxGolpe), 0.25); // que se cumple lo mide npm run sim -- combates
   },
   async 'b4 Ficha: al elegir personaje se lee el especial, los piques a medida y su manía'() {
     await escena('Select', {});
@@ -2019,6 +2020,96 @@ const pruebas = {
       await cierraDialogos();
       await hasta(() => __game.scene.isActive('Rondas'), 8000);
     }
+  },
+  async 'q8 Combate: se ven las respiraciones que quedan y las marcas se explican una vez'() {
+    await noche('ra', {}, ['juan']); await escena('Battle', { rivalId: 'villa', opts: {} });
+    const raiz = async () => { for (let i = 0; i < 40 && await esc('Battle', 's => s.mode') !== 'root'; i++) await A(1, 300); await espera(350); };
+    const boton = () => esc('Battle', 's => s.rootTexts[2].text.trim()');
+    await raiz(); assert.equal(await boton(), 'RESPIRAR ×2');
+    await esc('Battle', 's => { s.b.breath = 0; s.showMenus(); }'); assert.equal(await boton(), 'RESPIRAR ×0');
+    // sin marcas todavía, los ataques salen directos; con la primera, antes se explica
+    await page.evaluate(() => { __save.eff = {}; delete __save.prefs.marcas; });
+    await A(1, 300); assert.equal(await esc('Battle', 's => s.mode'), 'moves'); await B(300);
+    await esc('Battle', 's => { const m = s.moveTexts[0].text.replace("▶", "").trim(); __save.eff[`ra>villa>${m}`] = 2; s.root = 0; s.showMenus(); }');
+    await A(1, 300);
+    assert.equal(await esc('Battle', 's => s.mode'), 'msg');
+    assert.match(await esc('Battle', 's => s.queue.join(" ")'), /▲[^]*=[^]*▼/);
+    for (let i = 0; i < 12 && await esc('Battle', 's => s.mode') === 'msg'; i++) await A(1, 350);
+    assert.equal(await esc('Battle', 's => s.mode'), 'moves', 'tras explicarlo no salen los ataques');
+    await B(300); await A(1, 300);
+    assert.equal(await esc('Battle', 's => s.mode'), 'moves', 'lo explica dos veces');
+  },
+  async 'q9 Preguntas: el reloj se para con el acierto o el fallo, y salen siempre todas'() {
+    for (const id of ['villa', 'juan']) {
+      await abreReto(id); await A(1, 500);
+      if (id === 'juan') for (const t of [0.6, 1.1]) { await hasta((x) => __game.scene.getScene('Reto_juan').leido > x, 6000, t); await A(1, 200); }
+      const k = `Reto_${id}`, seg = await esc(k, 's => s.J.segundos');
+      assert(id === 'villa' ? seg === 10 : seg === 12);
+      let n = 0;
+      for (; n < 9; n++) { // todas mal: salen igual
+        await hasta((x) => { const s = __game.scene.getScene(x); return s.fase === 'fin' || s.paso === 'pregunta'; }, 6000, k);
+        if (await esc(k, 's => s.fase') === 'fin') break;
+        if (id === 'juan') assert.match(await esc(k, 's => s.texto.text.replace(/\\s+/g, " ")'), /¿Me lo has dicho\?$/);
+        await esc(k, 's => s.responde((s.q.ok + 1) % 2)');
+        const a = await esc(k, 's => s.t'); await espera(700); assert.equal(await esc(k, 's => s.t'), a, 'el reloj no se para');
+        await esc(k, 's => { s.espera = 0.1; }'); await espera(300);
+      }
+      assert.equal(n, await esc(k, 's => s.J.preguntas'), id);
+    }
+  },
+  async 'q10 El bebé: la petición es grande y se ve antes de poder fallar, aunque machaques'() {
+    await abreReto('joseja'); await A(1, 100);
+    await page.evaluate(() => { window.__mach = setInterval(() => ['keydown', 'keyup'].forEach((t) => window.dispatchEvent(new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }))), 90); });
+    await hasta(() => __game.scene.getScene('Reto_joseja').S?.pide, 6000);
+    await espera(400);
+    const r = await esc('Reto_joseja', 's => ({ ll: s.S.lloros, plazo: s.S.plazo, ve: s.bur.visible, burT: s.burT, dx: Math.abs(s.bur.x - s.bebe.x), bebe: s.bebe.displayWidth })');
+    await page.evaluate(() => clearInterval(window.__mach));
+    assert.equal(r.ll, 0, 'ha llorado antes de poder ver lo que pide'); assert(r.ve); assert(r.plazo >= 6);
+    assert(r.burT[1] >= 105 && r.dx < 150, JSON.stringify(r));
+  },
+  async 'q11 Truc: las señas no tapan ni cartas ni mesa, y el marcador se entiende'() {
+    await escena('Truc', { mode: 'game', seats: ['ra', 'juan', 'villa', 'alvarito'] });
+    await espera(400);
+    const mal = await esc('Truc', `s => {
+      const h = s.g.hand, malas = [];
+      s.bubbles.clear();
+      for (const c of ['1espadas', '7espadas', '7oros', 'tres', 'cec']) for (const e of [null, 'envit', '33']) {
+        for (const p of [1, 2, 3]) { h.sent[p] = { card: c, envit: e }; h.spied[p] = true; }
+        h.table = [0, 1, 2, 3].map((seat) => ({ seat, card: h.dealt[seat][0] }));
+        s.redraw();
+        const cortas = Object.values(__data.truc.senyes).map((x) => x.corta).filter(Boolean);
+        const señas = s.layer.list.filter((o) => o.type === 'Text' && cortas.some((x) => o.text.replace(/\\s+/g, ' ').startsWith(x)));
+        if (señas.length !== 3) malas.push('señas: ' + señas.length);
+        const [cw, ch] = s.L.card, [bw, bh] = s.L.back;
+        const cartas = [0, 1, 2, 3].map((q) => { const p = s.tablePos(q); return [p.x - cw / 2, p.y, cw, ch, 'mesa ' + q]; });
+        for (const q of [1, 2, 3]) { const p = s.seatPos(q), w = (bw - 2) * 2 + bw; cartas.push([p.x > 200 ? 316 - w : p.x < 100 ? p.x : p.x - w / 2, p.y + 11, w, bh, 'dorso ' + q]); }
+        señas.forEach((o) => { const b = o.getBounds(); cartas.forEach(([x, y, w, a, n]) => { if (b.x < x + w - 1 && b.right > x + 1 && b.y < y + a - 1 && b.bottom > y + 1) malas.push(c + '+' + e + ' tapa ' + n); }); if (b.x < 0 || b.right > 320) malas.push('se sale'); });
+      }
+      return [...new Set(malas)];
+    }`);
+    assert.deepEqual(mal, []);
+    const m = await esc('Truc', 's => { s.g.camas = [0, 1]; s.g.piedras = [0, 0]; s.redraw(); return s.layer.list.filter((o) => o.type === "Text" && o.y < 32 && o.x < 136).map((o) => o.text); }');
+    assert.deepEqual(m, ['NOSOTROS', '0', 'ELLOS', '0']);
+  },
+  async 'q12 Bus: la A recoge las garrafas hechas, y el aviso solo sale al lado'() {
+    await bus('ready', 'bares', 22, 15, []);
+    await page.evaluate(() => { __state.dir = 'up'; });
+    await espera(300);
+    const foto = await esc('World', 's => { const a = __state.x, b = __state.y; const pon = (x, y) => { __state.x = x; __state.y = y; return s.objetivo()?.prop?.id === "garrafas"; }; const r = [pon(22, 15), pon(22, 18), pon(25, 15)]; __state.x = a; __state.y = b; return r; }');
+    assert.deepEqual(foto, [true, false, false]);
+    await A(1, 400); await cierraDialogos(); await espera(300);
+    assert.equal(await esc('World', 's => s.propList().length'), 0, 'siguen en el banco');
+    assert.equal(await page.evaluate(() => __state.falla.bus.cogidas), true);
+  },
+  async 'q12 Bus: en la guerra de cosas el pasillo se queda libre'() {
+    await escena('Bus', { aboard: ['ra', 'juan', 'cis'] });
+    await esc('Bus', 's => s.startGuerra()'); await espera(900);
+    const r = await esc('Bus', 's => [s.victimSpr, s.meSpr].map((o) => o.x + 32)'); // el dibujo ocupa la mitad de su recuadro
+    assert(r[0] <= 140 && r[1] <= 126, `tapan el pasillo: ${r}`);
+  },
+  async 'q13 El gato avisa de los 2 minutos, y son 2'() {
+    const c = await page.evaluate(() => [__data.vida.eventos?.gato || __data.vida.gato, __data.balance.vida.gatoMin]);
+    assert.match(c[0].caricia, /Os quedáis \{m\} minutos mirándolo/); assert.equal(c[1], 2);
   },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();

@@ -434,20 +434,27 @@ export default class BusScene extends Phaser.Scene {
     for (let x = -4; x < W; x += 106) win.fillStyle(0x3a3f55).fillRect(x, V.y, 14, wb - V.y).fillStyle(0x5d6b8a).fillRect(x + 12, V.y, 2, wb - V.y);
     L.add(win);
     // la víctima de espaldas en el asiento de delante, grande
+    // (en los asientos de la izquierda: el pasillo, en el centro, se queda libre)
     this.vy = Math.round(H * 0.62);
-    this.victimSpr = this.add.sprite(W / 2, this.vy, `${this.victim}_mapa`, standFrame('up')).setOrigin(0.5, 1).setScale(4);
+    const pas = this.add.graphics();
+    pas.fillStyle(0x4b526d).fillTriangle(W / 2 - 14, wb + 5, W / 2 + 14, wb + 5, W / 2 - 34, H).fillTriangle(W / 2 + 14, wb + 5, W / 2 + 34, H, W / 2 - 34, H);
+    pas.fillStyle(0x2c3044).fillRect(W / 2 - 1, wb + 8, 2, H - wb - 8);
+    pas.fillStyle(0x8a2a2a).fillRect(232, this.vy - 70, W - 232, 90).fillStyle(0xb23a3a).fillRect(232, this.vy - 78, W - 232, 12);
+    L.add(pas);
+    this.vx = 66;
+    this.victimSpr = this.add.sprite(this.vx, this.vy, `${this.victim}_mapa`, standFrame('up')).setOrigin(0.5, 1).setScale(4);
     const seat = this.add.graphics();
-    seat.fillStyle(0x8a2a2a).fillRect(W / 2 - 80, this.vy - 70, 160, 90);
-    seat.fillStyle(0xb23a3a).fillRect(W / 2 - 80, this.vy - 78, 160, 12);
+    seat.fillStyle(0x8a2a2a).fillRect(0, this.vy - 70, 118, 90);
+    seat.fillStyle(0xb23a3a).fillRect(0, this.vy - 78, 118, 12);
     L.add(seat);
     L.add(this.victimSpr);
     this.victimSpr.setDepth(1);
     // tu asiento (detrás del que te escondes) y tu cabeza
-    this.meSpr = this.add.sprite(W / 2 + 70, H + 40, `${this.me}_mapa`, standFrame('up')).setOrigin(0.5, 1).setScale(4);
+    this.meSpr = this.add.sprite(92, H + 40, `${this.me}_mapa`, standFrame('up')).setOrigin(0.5, 1).setScale(4);
     L.add(this.meSpr);
     const mySeat = this.add.graphics();
-    mySeat.fillStyle(0x6e1f1f).fillRect(0, H - 46, W, 46);
-    mySeat.fillStyle(0x9a3030).fillRect(0, H - 52, W, 8);
+    mySeat.fillStyle(0x6e1f1f).fillRect(0, H - 46, 126, 46).fillRect(W - 100, H - 46, 100, 46);
+    mySeat.fillStyle(0x9a3030).fillRect(0, H - 52, 126, 8).fillRect(W - 100, H - 52, 100, 8);
     L.add(mySeat);
     this.help = addText(this, W / 2, H - 30, this.J.guerraAyuda, COLORS.ink).setOrigin(0.5, 0);
     L.add(this.help);
@@ -477,8 +484,8 @@ export default class BusScene extends Phaser.Scene {
       this.vstate = 'warn'; this.vtimer = 650;
       if (Math.random() < 0.5) this.say(this.victim, this.J.eh, { wait: 650 });
     } else if (this.vstate === 'warn') {
-      v.x = W / 2 + (Math.floor(this.t / 60) % 2 ? 2 : -2);
-      if (this.vtimer <= 0) { this.vstate = 'look'; this.vtimer = 1150; v.x = W / 2; v.setFrame(standFrame('down')); this.seen = false; }
+      v.x = this.vx + (Math.floor(this.t / 60) % 2 ? 2 : -2);
+      if (this.vtimer <= 0) { this.vstate = 'look'; this.vtimer = 1150; v.x = this.vx; v.setFrame(standFrame('down')); this.seen = false; }
     } else if (this.vstate === 'look') {
       if (!hid && !this.seen) this.caught();
       if (this.vtimer <= 0) { this.vstate = 'back'; this.vtimer = this.turnDelay(); v.setFrame(standFrame('up')); }
@@ -500,7 +507,7 @@ export default class BusScene extends Phaser.Scene {
     this.layers.guerra.add(o);
     sfx.type();
     this.tweens.add({
-      targets: o, x: W / 2 + Phaser.Math.Between(-10, 10), y: this.vy - 100, duration: 330, ease: 'Quad.out',
+      targets: o, x: this.vx + Phaser.Math.Between(-10, 10), y: this.vy - 100, duration: 330, ease: 'Quad.out',
       onComplete: () => {
         o.destroy();
         if (this.phase !== 'guerra' || this.vstate === 'look') return;
@@ -531,7 +538,7 @@ export default class BusScene extends Phaser.Scene {
     this.say(this.victim, G.pillado, { big: true, wait: 1200 });
     sfx.hitMe();
     // te lo devuelve
-    const o = fitPic(this, W / 2, this.vy - 90, 'rondas/vaso_plastico', 18, 20).setDepth(5);
+    const o = fitPic(this, this.vx, this.vy - 90, 'rondas/vaso_plastico', 18, 20).setDepth(5);
     this.layers.guerra.add(o);
     this.tweens.add({ targets: o, x: this.meSpr.x, y: H - 60, duration: 300, onComplete: () => { o.destroy(); this.cameras.main.shake(140, 0.006); } });
     if (this.caughtTotal >= 3) {

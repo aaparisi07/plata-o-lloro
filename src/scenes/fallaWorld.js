@@ -21,7 +21,7 @@ const STRANDED_SPOTS = [[4, 20], [20, 20], [27, 16], [8, 21], [24, 21], [30, 20]
 // cosas que no son personas pero se pueden mirar (y no se pueden pisar)
 const PROPS = [
   { id: 'nevera', zone: 'cedro', x: 12, y: 8, when: () => state.mode === 'paella' && P().claudiaAsked && !P().tofu && !P().got.pollo },
-  { id: 'garrafas', zone: 'bares', x: 22, y: 14, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) },
+  { id: 'garrafas', zone: 'bares', x: 22, y: 14, when: () => state.mode === 'bus' && ['mezcla', 'ready', 'done', 'left'].includes(BU().stage) && !BU().cogidas },
   // el bus, en la calle de la falla, hasta que sale (solo en el minijuego del bus)
   // (puerta: la casilla de delante, con el felpudo)
   { id: 'bus', zone: 'falla', x: 16, y: 10, w: 8, h: 2, puerta: { x: 23, y: 12 }, when: () => state.mode === 'bus' && !['done', 'left', 'missed'].includes(BU().stage) },
@@ -528,7 +528,13 @@ export const FallaWorld = {
   garrafas() {
     const bu = BU();
     const J = data.falla.juego.bus;
-    if (bu.stage !== 'mezcla') { this.dialog(J.garrafasYa); return; }
+    if (bu.stage !== 'mezcla') { // ya están hechas: os las lleváis
+      bu.cogidas = true;
+      sfx.confirm();
+      this.buildProps();
+      this.dialog(J.garrafasYa, () => this.refreshHud());
+      return;
+    }
     this.dialog([...J.garrafas, ...paginas(frase('bus:garrafas'))], () => {
       this.busy = true;
       this.stopAnims();
@@ -573,6 +579,7 @@ export const FallaWorld = {
   boardBus() {
     const B = data.balance.falla;
     const bu = BU();
+    bu.cogidas = true; // si no las habíais recogido, alguien las trae
     this.busy = true;
     this.stopAnims();
     if (state.time < parseClock(B.busSale)) addMinutes(parseClock(B.busSale) - state.time); // el bus sale a las 23:00

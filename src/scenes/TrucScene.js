@@ -6,6 +6,7 @@ import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
 import { comenta } from '../systems/vida.js';
 import { W, H, addText, drawBox, COLORS, OFF_BG, fitText, blink, ultimasEnteras } from '../systems/dialog.js';
+import { tinyText } from '../systems/tinyfont.js';
 import { drawCard, addSuit, cardBack } from '../systems/cards.js';
 import { fondo, hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { Pausa } from '../systems/pausa.js';
@@ -264,19 +265,23 @@ export default class TrucScene extends Phaser.Scene {
 
     // marcador: piedras y camas (palitos)
     if (this.modeGame === 'game') {
-      this.box(2, 2, 116, 30);
+      // el número son las piedras; las camas ganadas, bolitas llenas (nada de palitos: «0 |» parecía un 0 1)
+      this.box(2, 2, 134, 31);
+      [[U.piedras, 104], [U.camas, 132]].forEach(([s, x]) => this.layer.add(this.add.image(x, 4, tinyText(this, s, 0xb9a9e6)).setOrigin(1, 0)));
       [0, 1].forEach((t) => {
-        const y = 7 + t * 11;
+        const y = 12 + t * 9;
         this.text(8, y, U.teams[t], t === 0 ? COLORS.acc : COLORS.ink);
-        this.text(88, y, String(g.piedras[t]), t === 0 ? COLORS.acc : COLORS.ink).setOrigin(1, 0);
-        this.text(94, y, '|'.repeat(g.camas[t]), COLORS.acc);
+        this.text(100, y, String(g.piedras[t]), t === 0 ? COLORS.acc : COLORS.ink).setOrigin(1, 0);
+        const gr = this.add.graphics(), hacen = this.truc.rules.camasParaGanar;
+        for (let k = 0; k < hacen; k++) gr.lineStyle(1, 0xffcf3f).strokeCircle(116 + k * 10, y + 4, 3).fillStyle(0xffcf3f, k < g.camas[t] ? 1 : 0).fillCircle(116 + k * 10, y + 4, 3);
+        this.layer.add(gr);
       });
     } else {
       this.text(4, 4, this.truc.cisTruquet.texts.title, COLORS.acc);
     }
 
     // pista del historial
-    if (!h.done) this.text(124, this.modeGame === 'game' ? 4 : 18, data.modos.pausa.pista, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
+    if (!h.done) this.text(142, this.modeGame === 'game' ? 4 : 18, data.modos.pausa.pista, COLORS.soft).setBackgroundColor('#14101ecc').setPadding(2, 1, 2, 1);
     this.drawBets();
 
     // los demás jugadores: nombre, cartas boca abajo y seña
@@ -296,8 +301,9 @@ export default class TrucScene extends Phaser.Scene {
       // señas: la de tu compañero, al lado de su nombre; las rivales que has pillado, encima de su nombre
       const sg = h.sent[s];
       if (sg && (s === 2 || h.spied[s])) {
-        let str = this.truc.senyes[sg.card]?.text || '';
-        if (sg.envit && this.truc.senyes[sg.envit]) str += `, ${this.truc.senyes[sg.envit].text}`;
+        // en corto, para que no tape ni cartas ni mesa: el gesto entero sale en el historial
+        let str = this.truc.senyes[sg.card]?.corta || '';
+        if (sg.envit && this.truc.senyes[sg.envit]) str += ` + ${this.truc.senyes[sg.envit].corta}`;
         if (s === 2) {
           const izq = H < 320 && h.spied[1] && h.sent[1] && !(h.spied[3] && h.sent[3]); // en pantallas bajas, al lado contrario de la que has pillado
           this.senyaT = this.text(p.x + (izq ? -34 : 34), H < 320 ? p.y + 1 : p.y + 11, str, COLORS.acc).setBackgroundColor('#14101e').setPadding(3, 2, 3, 2).setOrigin(izq ? 1 : 0, 0).setWordWrapWidth(118, true);
