@@ -14,10 +14,13 @@ export const lista = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recurs
   .map((d) => path.relative(dir, path.join(d.parentPath, d.name)).split(path.sep).join('/'))
   .filter((f) => !NO_VA.test(f)).sort();
 
+// los de un atlas que además se piden sueltos fuera de Phaser (el CSS de la cruceta y los botones: src/scenes/aventura/kit.js)
+const SUELTOS = ['assets/ui/kit/cruceta.png', 'assets/ui/kit/boton_a.png', 'assets/ui/kit/boton_b.png'];
+
 export function hazSW(dist) {
   const atlas = path.join(dist, 'atlas/atlas.json');
   const enAtlas = new Set(fs.existsSync(atlas) ? Object.keys(JSON.parse(fs.readFileSync(atlas, 'utf8')).trozos || {}).map((k) => `assets/${k}`) : []);
-  const todo = lista(dist).filter((f) => f !== 'sw.js' && !enAtlas.has(f))
+  const todo = lista(dist).filter((f) => f !== 'sw.js' && (!enAtlas.has(f) || SUELTOS.includes(f)))
     .map((f) => [f === 'index.html' ? '' : f, huella(path.join(dist, f)), fs.statSync(path.join(dist, f)).size]);
   const sw = fs.readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
   const version = crypto.createHash('sha256').update(JSON.stringify(todo) + sw).digest('hex').slice(0, 10);
