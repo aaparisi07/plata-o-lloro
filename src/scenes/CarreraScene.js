@@ -14,7 +14,7 @@ import { save } from '../systems/save.js';
 import { marca } from './MinisScene.js';
 import { pintaMano } from '../systems/manos.js';
 import * as C from '../systems/carrera.js';
-import { Pausa } from '../systems/pausa.js';
+import { Pausa, opcionSolo } from '../systems/pausa.js';
 
 // Gran Premi de Marxalenes (docs/karts.md), visto desde arriba con la cámara siguiendo a tu coche.
 // Aquí solo se pinta y se escucha: coches, manías, choques y vueltas están en systems/carrera.js, y los
@@ -110,7 +110,7 @@ export default class CarreraScene extends Phaser.Scene {
     this.game.canvas.addEventListener('pointerdown', this.onTap); addEventListener('keydown', this.onTecla);
     this.events.once('shutdown', () => { this.game.canvas.removeEventListener('pointerdown', this.onTap); removeEventListener('keydown', this.onTecla); });
     // la pausa, con B, con Esc o con el botón de arriba; y desde ahí se sale o se salta la fase (se frena con ▼)
-    this.pausa = new Pausa(this, { acciones: () => this.saltos(), boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
+    this.pausa = new Pausa(this, { acciones: () => this.saltos(), opciones: opcionSolo(), boton: { x: W / 2 - 10, y: 4 }, salir: () => { this.scene.stop(); this.onExit?.(); }, alCambiar: () => { motor.set(0, 0); this.acc = 0; this.gracia = this.time.now + 900; } });
     // con un dedo en la diagonal de la cruceta, gas o freno y volante a la vez
     input.diagonales(true);
     this.events.once('shutdown', () => input.diagonales(false));
@@ -320,7 +320,9 @@ export default class CarreraScene extends Phaser.Scene {
     // en la parrilla, el dedo que cerró la tarjeta no cuenta como salida nula
     if (R.sem && !R.sem.fuera && !(input.holdA || input.held.up)) this.gracia = 0;
     const listo = !(R.sem && !R.sem.fuera && time < this.gracia);
-    const inp = { left: input.held.left, right: input.held.right, gas: listo && (input.holdA || input.held.up), brake: input.held.down, balon: this.chuta };
+    // «Acelerar solo» (se elige en la pausa): gas puesto menos al frenar; en la parrilla espera a que se apaguen las luces
+    const solo = save.si('gasSolo') && !(R.sem && !R.sem.fuera) && !input.held.down;
+    const inp = { left: input.held.left, right: input.held.right, gas: solo || (listo && (input.holdA || input.held.up)), brake: input.held.down, balon: this.chuta };
     this.chuta = false;
     while (this.acc >= DT) { this.acc -= DT; C.step(R, DT, inp); }
     const ev = R.ev;

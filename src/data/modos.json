@@ -12,7 +12,7 @@
     "ayuda": "A: elegir   B: atrás"
   },
   "pausa": {"titulo": "PAUSA", "seguir": "Seguir jugando", "historial": "Historial", "salir": "Salir al menú", "seguro": "¿Seguro? Se pierde lo que llevas de partida.", "si": "Sí, me voy", "no": "No, sigo", "pista": "B: menú",
-    "salirNoche": "Dejarlo", "seguroNoche": "¿Seguro? Si lo dejas, cuenta como que has perdido.", "salirMapa": "Volver al mapa"},
+    "salirNoche": "Dejarlo", "seguroNoche": "¿Seguro? Si lo dejas, cuenta como que has perdido.", "salirMapa": "Volver al mapa", "gasSolo": "Acelerar solo: {v}"},
   "minis": {
     "titulo": "MINIJUEGOS",
     "ayuda": "A: jugar   B: atrás",
@@ -193,7 +193,7 @@
   "i20": {
     "nivel": "NIVEL {n}/3",
     "niveles": ["Hueco con cono, en línea.", "En batería, entre dos que aparcan fatal.", "Junto a la carpa. Hueco mínimo."],
-    "diagonal": "Con la cruceta en diagonal giras y andas (o das marcha atrás) a la vez.",
+    "diagonal": "Con la cruceta en diagonal giras y andas (o das marcha atrás) a la vez.\n\n¿Con una mano? B y «Acelerar solo»: ▲ o ▼ ponen la marcha y la A frena.",
     "ayuda": "▲ adelante   ▼ atrás   A frena\n◀ ▶ volante   B pausa",
     "roces": "ROCES {n}/3",
     "tiempo": "Se acabó: las 22:00 y el i20 en medio de la calle.",

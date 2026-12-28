@@ -9,7 +9,12 @@
 import { data } from '../data/index.js';
 import { input } from './input.js';
 import { sfx } from './sfx.js';
+import { save } from './save.js';
+import { fmt } from './battle.js';
 import { W, H, addText, drawBox, COLORS } from './dialog.js';
+
+// el ajuste «Acelerar solo» del Gran Premi y del i20: para conducir con una mano
+export const opcionSolo = () => [[() => fmt(data.modos.pausa.gasSolo, { v: save.si('gasSolo') ? data.audio.ui.si : data.audio.ui.no }), () => save.cambia('gasSolo')]];
 
 export class Pausa {
   constructor(scene, { historial = null, salir = null, noche = false, mapa = false, boton = null, alCambiar = null, opciones = [], acciones = null } = {}) {

@@ -8,7 +8,7 @@ import { comenta, unaDe } from '../systems/vida.js';
 import { W, H, addText, addBox, COLORS, pie } from '../systems/dialog.js';
 import { SECONDS, layout, mueve, dentro, angErr } from '../systems/i20.js';
 import { save } from '../systems/save.js';
-import { Pausa } from '../systems/pausa.js';
+import { Pausa, opcionSolo } from '../systems/pausa.js';
 import { hiRes, loadMini, mk, pic } from '../systems/minigfx.js';
 
 // Aparcar el i20 (docs/fase5.md, sección 5.3): siempre Gregor. Vista desde arriba de la calle del Bar Santi.
@@ -40,7 +40,7 @@ export default class I20Scene extends Phaser.Scene {
     this.hudR = addText(this, W - 6, 4, '', COLORS.ink).setOrigin(1, 0).setDepth(50);
     this.hud2 = addText(this, 6, 15, '', COLORS.soft).setDepth(50);
     this.help = pie(this, this.T.ayuda);
-    this.pausa = new Pausa(this, { salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
+    this.pausa = new Pausa(this, { opciones: opcionSolo(), salir: this.onExit ? () => { this.scene.stop(); this.onExit(); } : null });
     input.diagonales(true);
     this.events.once('shutdown', () => input.diagonales(false));
     this.startLevel();
@@ -63,6 +63,7 @@ export default class I20Scene extends Phaser.Scene {
     this.cool = 0;
     this.t = 0;
     this.antes = undefined;
+    this.marcha = 0;
     this.still = 0;
     this.phase = 'intro';
     const pages = [fmt(T.nivel, { n: this.level + 1 }), T.niveles[this.level]];
@@ -160,7 +161,11 @@ export default class I20Scene extends Phaser.Scene {
     const c = this.car;
     const h = input.held;
     this.cool = Math.max(0, this.cool - dt);
-    const toca = mueve(this.G, this.L, c, { up: h.up, down: h.down, left: h.left, right: h.right, freno: input.holdA }, dt);
+    // «Acelerar solo»: ▲ o ▼ ponen la marcha y el coche sigue; la A frena y lo deja quieto
+    if (h.up || h.down) this.marcha = h.up ? 1 : -1;
+    if (input.holdA) this.marcha = 0;
+    const solo = save.si('gasSolo') ? this.marcha : 0;
+    const toca = mueve(this.G, this.L, c, { up: h.up || (solo > 0 && !h.down), down: h.down || (solo < 0 && !h.up), left: h.left, right: h.right, freno: input.holdA }, dt);
     if (toca) {
       if (toca !== 'pared' && this.cool <= 0) this.roce();
       return;

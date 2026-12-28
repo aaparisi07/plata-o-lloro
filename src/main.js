@@ -41,9 +41,10 @@ import { initGameAudio } from './systems/audio.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 76% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
+const vertical = () => window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
 function fitGame(parent) {
-  const portrait = window.matchMedia('(orientation: portrait) and (max-width: 820px)').matches;
-  if (portrait) {
+  parent.style.width = parent.style.aspectRatio = '';
+  if (vertical()) {
     const r = parent.getBoundingClientRect();
     setHeight((W * r.height) / r.width);
     return;
@@ -51,19 +52,40 @@ function fitGame(parent) {
   const availW = Math.min(window.innerWidth, 980) - 50;
   const availH = window.innerHeight - parent.getBoundingClientRect().top - 24;
   setHeight((W * availH) / availW);
-  const size = () => {
-    const w = Math.min(Math.min(window.innerWidth, 980) - 50, ((window.innerHeight - parent.getBoundingClientRect().top - 24) * W) / H);
-    parent.style.width = `${Math.max(240, Math.floor(w))}px`;
-    parent.style.aspectRatio = `${W} / ${H}`;
-  };
-  size();
-  window.addEventListener('resize', size);
+  ancho(parent);
+}
+function ancho(parent) {
+  if (vertical()) return;
+  const w = Math.min(Math.min(window.innerWidth, 980) - 50, ((window.innerHeight - parent.getBoundingClientRect().top - 24) * W) / H);
+  parent.style.width = `${Math.max(240, Math.floor(w))}px`;
+  parent.style.aspectRatio = `${W} / ${H}`;
+}
+
+// Al girar el móvil cambia el alto del juego: si no, en vertical se queda en una franja diminuta. Las pantallas se
+// colocan al crearse, así que se rehace la que haya si no pierde nada (los menús y el mapa) y, si estás en mitad de un
+// minijuego o de un combate, la siguiente que se abra ya sale bien.
+const SE_REHACE = ['Title', 'Mode', 'Minis', 'World'];
+function alGirar(game, parent) {
+  let antes = vertical(), pendiente = false;
+  const ajusta = () => { pendiente = false; fitGame(parent); game.scale.getParentBounds(); game.scale.setGameSize(W, H); game.scale.refresh(); };
+  window.addEventListener('resize', () => {
+    if (vertical() === antes) { ancho(parent); return; }
+    antes = vertical();
+    parent.style.width = parent.style.aspectRatio = '';
+    pendiente = true;
+    const [s, ...mas] = game.scene.getScenes(true);
+    if (!mas.length && s && SE_REHACE.includes(s.sys.settings.key) && !s.busy) s.scene.restart(s.sys.settings.key === 'World' ? {} : undefined);
+    else if (!vertical()) ancho(parent);
+  });
+  game.scene.scenes.forEach((s) => s.sys.events.on('start', () => {
+    if (pendiente && game.scene.getScenes(true).every((x) => x === s || x.sys.settings.key === 'MiniHost')) ajusta();
+  }));
 }
 
 async function start() {
   sinZoom(); // ninguna pantalla puede hacer zoom ni mover la página
   // La fuente pixelada tiene que estar cargada antes de que Phaser pinte texto.
-  try { await document.fonts.load(`8px ${FONT}`, 'AÑñ'); } catch { /* seguimos con la de reserva */ }
+  try { await document.fonts.load(`8px ${FONT}`, 'AÁÑñà'); } catch { /* seguimos con la de reserva */ }
 
   const parent = document.getElementById('game');
   fitGame(parent);
@@ -87,6 +109,7 @@ async function start() {
   // las pulsaciones duran un fotograma
   game.events.once(Phaser.Core.Events.READY, () => {
     document.getElementById('carga')?.remove();
+    alGirar(game, parent);
     // al abrirse o cerrarse cualquier pantalla, la A descansa un momento
     game.scene.scenes.forEach((s) => {
       const k = s.sys.settings.key;
