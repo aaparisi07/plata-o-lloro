@@ -609,7 +609,8 @@ export default class WorldScene extends Phaser.Scene {
         const [l, t] = [im.x, im.y - im.height];
         return x >= l && y >= t && x < l + im.width && y < im.y && this.textures.getPixelAlpha(Math.floor(x - l), Math.floor(y - t), im.texture.key) > 128;
       };
-      const imgs = this.world.images.filter((im) => im.depth > p.depth && im.x < p.x + 8 && im.x + im.width > p.x - 8 && im.y > p.y - 26 && im.y - im.height < p.y);
+      // una farola o una moto no tapan a nadie entero
+      const imgs = this.world.images.filter((im) => im.width > 20 && im.depth > p.depth && im.x < p.x + 8 && im.x + im.width > p.x - 8 && im.y > p.y - 26 && im.y - im.height < p.y);
       this.tapado = imgs.length > 0 && pts.filter(([dx, dy]) => imgs.some((im) => tapa(im, p.x + dx, p.y + dy))).length >= 3;
     }
     this.silueta.setVisible(this.tapado).setPosition(p.x, p.y).setFrame(p.frame.name).setTintFill(0xffcf3f);

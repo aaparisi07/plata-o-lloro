@@ -2037,7 +2037,7 @@ const pruebas = {
     assert.match(await esc('Battle', 's => s.queue.join(" ")'), /▲[^]*=[^]*▼/);
     for (let i = 0; i < 12 && await esc('Battle', 's => s.mode') === 'msg'; i++) await A(1, 350);
     assert.equal(await esc('Battle', 's => s.mode'), 'moves', 'tras explicarlo no salen los ataques');
-    await B(300); await A(1, 300);
+    await B(300); await hasta(() => __game.scene.getScene('Battle').mode === 'root', 3000); await espera(300); await A(1, 500);
     assert.equal(await esc('Battle', 's => s.mode'), 'moves', 'lo explica dos veces');
   },
   async 'q9 Preguntas: el reloj se para con el acierto o el fallo, y salen siempre todas'() {

@@ -83,7 +83,10 @@ await page.evaluate(() => {
         const id = `${key} · "${t.text.replace(/\n/g, ' / ').slice(0, 60)}"`;
         if (t.fixed && (t.x < -T || t.x + t.w > W + T || (!t.mk && (t.y < -T || t.y + t.h > H + T)))) out.push(`${id} se sale del lienzo`);
         // su caja: el rectángulo más pequeño pintado debajo que contiene su centro
-        const box = rects.filter((r) => r.n < t.n && r.mk === t.mk && has(r, t.x + t.w / 2, t.y + t.h / 2)).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+        // (lo que queda tapado por otra caja que sí contiene el texto entero, no cuenta: un cartel del mapa bajo el marcador)
+        const cabe = (r) => t.x >= r.x && t.y >= r.y && t.x + t.w <= r.x + r.w && t.y + t.h <= r.y + r.h;
+        const debajo = rects.filter((r) => r.n < t.n && r.mk === t.mk && has(r, t.x + t.w / 2, t.y + t.h / 2));
+        const box = debajo.filter((r) => !debajo.some((q) => q.n > r.n && cabe(q))).sort((a, b) => a.w * a.h - b.w * b.h)[0];
         if (box && !t.libre && (t.x < box.x || t.x + t.w > box.x + box.w || t.y < box.y || t.y + t.h > box.y + box.h)) {
           out.push(`${id} se sale de su caja (${Math.round(t.x - box.x)}, ${Math.round(t.y - box.y)}, ${Math.round(box.x + box.w - t.x - t.w)}, ${Math.round(box.y + box.h - t.y - t.h)})`);
         }

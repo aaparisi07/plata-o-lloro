@@ -42,8 +42,8 @@
   "primerCombate": {"alvarito": {"hp": 0.84, "dmg": 0.84}, "otros": {"hp": 0.97, "dmg": 0.97}},
   "_rivales": "lo duro que es cada uno: multiplica su Pereza (hp) y su daño (dmg). Ajustado con npm run sim -- combates: los normales se ganan el 65-75 %; Cis, Félix y Joseja, el 55-60 %",
   "rivales": {
-    "alex": {"hp": 1.70, "dmg": 1.48}, "alvarito": {"hp": 1.61, "dmg": 1.40}, "ra": {"hp": 1.55, "dmg": 1.44},
-    "villa": {"hp": 1.37, "dmg": 1.68}, "juan": {"hp": 1.60, "dmg": 1.70}, "cis": {"hp": 1.67, "dmg": 1.73},
+    "alex": {"hp": 1.75, "dmg": 1.48}, "alvarito": {"hp": 1.61, "dmg": 1.40}, "ra": {"hp": 1.55, "dmg": 1.44},
+    "villa": {"hp": 1.37, "dmg": 1.68}, "juan": {"hp": 1.63, "dmg": 1.70}, "cis": {"hp": 1.67, "dmg": 1.73},
     "gregor": {"hp": 1.57, "dmg": 1.87}, "felix": {"hp": 1.47, "dmg": 2.00}, "javi": {"hp": 1.62, "dmg": 2.09},
     "joseja": {"hp": 1.46, "dmg": 1.77}
   },
