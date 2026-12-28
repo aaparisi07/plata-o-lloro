@@ -7,7 +7,7 @@ export const W = 320;
 export const H_MIN = 240, H_MAX = 528;
 export let H = 240;
 export function setHeight(h) { H = Math.max(H_MIN, Math.min(H_MAX, Math.round(h / 2) * 2)); return H; }
-export const FONT = '"Plata Enye", "Press Start 2P", monospace'; // la primera, solo la Ñ y la ñ (style.css)
+export const FONT = '"Plata Enye", "Press Start 2P", monospace'; // la primera, solo la eñe y las vocales con tilde (style.css)
 // offBg / offInk: botones que no se pueden pulsar (en gris, pero que se lean)
 export const COLORS = { ink: '#f4ead5', acc: '#ffcf3f', soft: '#b9a9e6', dark: '#14101e', fill: '#2b1f4a', offInk: '#d2ccdf' };
 export const OFF_BG = 0x3b3646;
@@ -25,8 +25,21 @@ export function addBox(scene, x, y, w, h) {
 }
 
 export function addText(scene, x, y, str, color = COLORS.ink, size = 8) {
-  return scene.add.text(x, y, str, { fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 4 })
-    .setShadow(1, 1, '#000000', 0, false, true);
+  return conTilde(scene.add.text(x, y, '', { fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 4, testString: '|MEqgy' }), size)
+    .setText(str).setShadow(1, 1, '#000000', 0, false, true);
+}
+
+// La tilde de las mayúsculas (y la de la Ñ) va por encima de la letra (scripts/fuente_enye.py): si hay alguna en la
+// primera línea, un píxel de aire arriba para que no se corte
+const ALTAS = /^[^\n]*[ÁÉÍÓÚÀÈÌÒÙÑ]/;
+export function conTilde(t, size = 8) {
+  const pinta = t.updateText;
+  t.updateText = function () {
+    const aire = Math.ceil(size / 8);
+    if (this.padding.top < aire && ALTAS.test(this.text)) this.padding.top = aire;
+    return pinta.call(this);
+  };
+  return t;
 }
 
 // Encoge un texto si no cabe en w (los nombres largos en sus casillas). Se ve bien con el lienzo ampliado (hiRes).

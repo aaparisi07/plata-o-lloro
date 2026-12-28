@@ -1,5 +1,5 @@
-/* la Ñ y la ñ con la tilde separada (scripts/fuente_enye.py) */
-@font-face { font-family: "Plata Enye"; src: url("./fuente/enye.woff2") format("woff2"); unicode-range: U+D1, U+F1; }
+/* la eñe y las vocales con la tilde separada (scripts/fuente_enye.py) */
+@font-face { font-family: "Plata Enye"; src: url("./fuente/enye.woff2") format("woff2"); unicode-range: U+C0, U+C1, U+C8, U+C9, U+CC, U+CD, U+D1, U+D2, U+D3, U+D9, U+DA, U+E0, U+E1, U+E8, U+E9, U+EC, U+ED, U+F1, U+F2, U+F3, U+F9, U+FA; }
 :root { color-scheme: dark; --bg: #1a1230; --shell: #2b1f4a; --edge: #120c22; --ink: #f4ead5; --acc: #ffcf3f; --red: #e5484d; }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
