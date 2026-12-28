@@ -88,7 +88,8 @@ export default class AvTitleScene extends Phaser.Scene {
       this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos), l: U.mapas[av.mapa] || '' }));
     }
     // la app (docs/aventura-app-instalable.md): cuánto lleva guardado para jugar sin conexión, encima del menú
-    this.appTxt = addText(this, W / 2, oy - 4, '', COLORS.soft).setOrigin(0.5, 1).setDepth(4).setStroke('#14101e', 4);
+    // (en dos líneas si hace falta: a 320 px de juego no cabe en una)
+    this.appTxt = addText(this, W / 2, oy - 4, '', COLORS.soft).setOrigin(0.5, 1).setDepth(4).setStroke('#14101e', 4).setAlign('center').setWordWrapWidth(W - 24, true);
     this.appListaHasta = 0;
     mira(); // ¿hay versión nueva? (solo baja; se pregunta aquí, nunca a mitad de partida)
     this.sel = 0;
