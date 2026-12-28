@@ -1,5 +1,6 @@
 // Carga el mapa de una zona de Marxalenes (Tiled JSON, public/assets/maps/<zona>.json) y lee sus capas de objetos.
 import { FONT } from './dialog.js';
+import { data } from '../data/index.js';
 
 export const TILE = 16;
 
@@ -56,8 +57,10 @@ export const zoneWidth = (scene, zone) => scene.cache.tilemap.get(`mapa_${zone}`
 // cielo de noche por arriba y parque por abajo, para que no queden franjas negras.
 export function frameZone(scene, map, W, H) {
   const mw = map.widthInPixels, mh = map.heightInPixels;
-  const bx = Math.min(0, Math.floor((mw - W) / 2)), by = Math.min(0, Math.floor((mh - H) / 2));
-  const bw = Math.max(mw, W), bh = Math.max(mh, H);
+  // un margen por fuera de la zona: en el borde (o debajo del marcador) no te quedas pegado al canto de la pantalla
+  const M = data.balance.camara;
+  const bx = Math.min(-M.lados, Math.floor((mw - W) / 2)), by = Math.min(-M.arriba, Math.floor((mh - H) / 2));
+  const bw = Math.max(mw + M.lados * 2, W), bh = Math.max(mh + M.abajo - by, H);
   if (by < 0) {
     const g = scene.add.graphics().setDepth(-10);
     g.fillStyle(0x1c1636).fillRect(bx, by, bw, -by);
@@ -65,9 +68,17 @@ export function frameZone(scene, map, W, H) {
     g.fillStyle(0x24522a).fillRect(bx, mh, bw, bh + by - mh);
     for (let x = bx; x < bx + bw; x += 16) g.fillStyle(0x1f4d22).fillRect(x + 2, mh + 2 + ((x / 16) % 3) * 5, 12, 10);
   }
+  // a los lados sigue el suelo del borde, oscurecido: ya no se puede andar por ahí
   if (bx < 0) {
-    const g = scene.add.graphics().setDepth(-10);
-    g.fillStyle(0x24522a).fillRect(bx, by, -bx, bh).fillRect(mw, by, bw + bx - mw, bh);
+    const g = scene.add.graphics().setDepth(-4.2);
+    const dcha = bx + bw - mw;
+    [[0, bx, -bx], [map.width - 1, mw, dcha]].forEach(([col, x, w]) => {
+      const n = Math.ceil(w / TILE), filas = Array.from({ length: map.height }, (_, y) => Array(n).fill(map.getTileAt(col, y, true, 'suelo')?.index ?? -1));
+      const m = scene.make.tilemap({ data: filas, tileWidth: TILE, tileHeight: TILE });
+      const ts = map.tilesets.map((t) => m.addTilesetImage(t.name, t.image.key, TILE, TILE, 0, 0, t.firstgid));
+      m.createLayer(0, ts, col ? mw : -n * TILE, 0).setDepth(-5);
+      g.fillStyle(0x14101e, 0.45).fillRect(x, 0, w, mh);
+    });
   }
   scene.cameras.main.setBounds(bx, by, bw, bh);
 }

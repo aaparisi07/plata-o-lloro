@@ -135,7 +135,7 @@
           "felix": "Ñah, me pido la que tenga el nombre más raro"
         }
       },
-      "go": [["", "Vamos todos al {bar}. El grupo te sigue: ve hasta la puerta."]],
+      "go": [["", "Vamos todos al {bar}. Tira, que ya os lleva la noche."]],
       "hint": "IR: {bar}",
       "tooLate": "Ya habéis elegido bar. Hoy te vas con los que tienes.",
       "enter": [["", "Entráis todos en el {bar}."], ["TODOS", "¡Una de Las Rondas!"]],

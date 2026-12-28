@@ -5,7 +5,7 @@ import { sfx } from '../systems/sfx.js';
 import { emit } from '../systems/events.js';
 import { state, clock, pendingMissions, missionList, parseClock, addMinutes, addPlata } from '../systems/state.js';
 import { fmt, rivalDef } from '../systems/battle.js';
-import { W, H, addBox, addText, COLORS, blink, drawCoin, pagesOf } from '../systems/dialog.js';
+import { W, H, addBox, addText, COLORS, blink, drawCoin, pagesOf, fitText } from '../systems/dialog.js';
 import { save } from '../systems/save.js';
 import { guardarNoche, borrarNoche } from '../systems/noche.js';
 import { guardaMapa, olvidaCurso } from '../systems/encurso.js';
@@ -42,7 +42,7 @@ export default class WorldScene extends Phaser.Scene {
     this.params = params || {};
     this.busy = false;
     this.walk = null; // paso en curso
-    this.pointer = null; this.propTag = null; this.tagA = null; this.objetivoA = null; this.border = null; this.borderT = null; this.dots = null; this.turning = null; this.idleAt = 0;
+    this.pointer = null; this.propTag = null; this.tagA = null; this.objetivoA = null; this.border = null; this.borderT = null; this.dots = null; this.silueta = null; this.soyYo = null; this.metaG = null; this.siluetaEn = null; this.tapado = false; this.avisoAbajo = null; this.turning = null; this.idleAt = 0;
     this.busAntes = 0;
     this.sitio = null; this.grito = null; // el césped de Juan
     this.myCart = null; // carritos de Joseja (la escena se reutiliza: se crean de nuevo en create)
@@ -478,6 +478,8 @@ export default class WorldScene extends Phaser.Scene {
       }
     } else if (this.params.perdida) { // se ha recargado a mitad de un minijuego
       this.dialog([['', fmt(data.texts.perdida, { x: this.params.perdida })]], () => this.checkEvents());
+    } else if (state.final && state.mode === 'noche') { // en la puerta (o de camino, si se ha recargado): para dentro
+      if (after === 'bar') { this.cameras.main.fadeIn(500, 0, 0, 0); this.busy = true; this.makeWay(); this.time.delayedCall(900, () => this.enterBar()); } else this.alBar();
     } else if (after === 'lose') {
       this.dialog(M.lose, () => this.checkEvents());
     } else {
@@ -530,7 +532,7 @@ export default class WorldScene extends Phaser.Scene {
             this.refreshHud();
             this.markDoor();
             worldMusic(state);
-            this.dialog(F.go.map(([n, t]) => [n, fmt(t, { bar: bar.name })]));
+            this.dialog(F.go.map(([n, t]) => [n, fmt(t, { bar: bar.name })]), () => this.alBar());
           },
         },
       });
@@ -563,26 +565,82 @@ export default class WorldScene extends Phaser.Scene {
     return list.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0] || null;
   }
 
+  // La flecha no baila: sigue con el que llevaba hasta que lo bajas o hasta que otro está bastante más cerca
+  elQueToca() {
+    const l = this.buscados(), cerca = this.nearest(l), va = l.find((x) => x.id === this.flechaA);
+    if (!cerca) return null;
+    const t = va && this.nearest([va]), lejos = (o) => Math.hypot(o.dx, o.dy);
+    const r = t && lejos(t) <= lejos(cerca) + data.balance.flecha.cambiar ? t : cerca;
+    this.flechaA = r.id;
+    return r;
+  }
+
+  // Si está en otra zona, la flecha va a la salida que toca (una casilla del borde por la que se pasa), y a nada más
+  salidaDe(t) {
+    if (!t || t.zone === state.zone) return;
+    const Z = data.npcs.zones.order, lado = Math.sign(Z.indexOf(t.zone) - Z.indexOf(state.zone)), next = Z[Z.indexOf(state.zone) + lado];
+    const x = lado > 0 ? this.world.map.width - 1 : 0, nx = lado > 0 ? 0 : zoneWidth(this, next) - 1;
+    const dif = streetRow(this, next) - this.world.calle;
+    const y = Array.from({ length: this.world.map.height }, (_, k) => k)
+      .filter((k) => !this.world.solidAt(x, k) && !this.npcAt(x, k) && walkableIn(this, next, nx, k + dif))
+      .sort((a, b) => Math.abs(a - state.y) - Math.abs(b - state.y))[0] ?? this.world.calle;
+    Object.assign(t, { salida: next, dx: x + lado - state.x, dy: y - state.y });
+  }
+
+  // el que tiene lo que falta ya se ve: un triángulo que bota encima de él
+  marcaMeta(t, time) {
+    this.metaG ||= this.add.graphics().setDepth(8590);
+    this.metaG.setVisible(!!t);
+    if (!t || (this.objetivoA?.npc?.id === t.id)) { this.metaG.clear(); return; }
+    this.metaG.clear().fillStyle(0x14101e).fillTriangle(-8, -11, 8, -11, 0, 1).fillStyle(0xffcf3f).fillTriangle(-6, -10, 6, -10, 0, -1);
+    this.metaG.setPosition(footX(state.x + t.dx), footY(state.y + t.dy) - 42 + Math.round(Math.sin(time / 140) * 2));
+  }
+
+  // tapado por un árbol, una casa o un cartel se te ve la silueta; con los tuyos encima, un triángulo te señala
+  updateSilueta() {
+    const p = this.player;
+    this.silueta ||= this.add.sprite(0, 0, p.texture.key).setOrigin(0.5, 1).setDepth(8400).setAlpha(0.6);
+    this.soyYo ||= this.add.graphics().setDepth(8550).fillStyle(0x14101e).fillTriangle(-6, -8, 6, -8, 0, 1).fillStyle(0x6be3ff).fillTriangle(-4, -7, 4, -7, 0, -1);
+    const k = `${p.x},${p.y}`;
+    if (k !== this.siluetaEn) {
+      this.siluetaEn = k;
+      const pts = [[-4, -24], [4, -24], [0, -18], [-4, -12], [4, -12], [0, -5]];
+      const tapa = (im, x, y) => {
+        const [l, t] = [im.x, im.y - im.height];
+        return x >= l && y >= t && x < l + im.width && y < im.y && this.textures.getPixelAlpha(Math.floor(x - l), Math.floor(y - t), im.texture.key) > 128;
+      };
+      const imgs = this.world.images.filter((im) => im.depth > p.depth && im.x < p.x + 8 && im.x + im.width > p.x - 8 && im.y > p.y - 26 && im.y - im.height < p.y);
+      this.tapado = imgs.length > 0 && pts.filter(([dx, dy]) => imgs.some((im) => tapa(im, p.x + dx, p.y + dy))).length >= 3;
+    }
+    this.silueta.setVisible(this.tapado).setPosition(p.x, p.y).setFrame(p.frame.name).setTintFill(0xffcf3f);
+    const encima = this.followers.some((f) => f.visible && Math.abs(f.x - p.x) < 11 && Math.abs(f.y - p.y) < 14);
+    this.soyYo.setVisible(encima && !this.busy).setPosition(p.x, p.y - 33);
+  }
+
   updatePointer(time) {
     const v = this.cameras.main.worldView;
     const t = this.busy || this.talk.busy ? null
       : state.mode === 'bus' ? this.nearest(this.busTargets())
         : state.mode === 'paella' ? this.paellaMeta()
-        : state.mode === 'noche' && !state.final && save.si('flecha') ? this.nearest(this.buscados()) : null;
+        : state.mode === 'noche' && !state.final && save.si('flecha') ? this.elQueToca() : null;
+    this.salidaDe(t);
     // si ya se le ve en pantalla, sobra
     const tx = t && footX(state.x + t.dx), ty = t && footY(state.y + t.dy) - 12;
     const seen = t && t.zone === state.zone && tx > v.x + 6 && tx < v.right - 6 && ty > v.y + 6 && ty < v.bottom - 6;
+    this.marcaMeta(seen && state.mode === 'paella' ? t : null, time);
     const on = !!t && !seen;
     this.pointer ||= { g: this.add.graphics().setScrollFactor(0).setDepth(9100), name: addText(this, 0, 0, '', COLORS.acc).setScrollFactor(0).setDepth(9101) };
     const { g, name } = this.pointer;
     g.clear();
     name.setVisible(on);
     if (!on) return;
-    name.setText((t.name || charName(t.id)).toUpperCase());
+    const quien = t.name || charName(t.id);
+    name.setText((t.salida ? fmt(data.texts.mapa.salida, { zona: data.npcs.zones.senales[t.salida].replace('\n', ' '), quien }) : quien).toUpperCase());
+    fitText(name, W - 60);
     const px = this.player.x - v.x, py = this.player.y - 14 - v.y;
-    const w = name.width + 10, h = 14;
+    const w = Math.ceil(name.displayWidth) + 10, h = 14;
     // del jugador hacia él, hasta el borde (dejando libre el marcador de arriba)
-    const L0 = 14, R0 = W - 14, T0 = 74, B0 = H - 16;
+    const L0 = 14, R0 = W - 14, T0 = 74, B0 = H - (this.avisoAbajo?.active ? 46 : 16);
     const dx = t.dx, dy = t.dy;
     const k = Math.min(dx > 0 ? (R0 - px) / dx : dx < 0 ? (L0 - px) / dx : 1e9, dy > 0 ? (B0 - py) / dy : dy < 0 ? (T0 - py) / dy : 1e9);
     const bob = Math.round(Math.sin(time / 160) * 1.5);
@@ -600,6 +658,21 @@ export default class WorldScene extends Phaser.Scene {
   finalDoor() {
     if (!state.final || state.final.zone !== state.zone) return null;
     return this.world.doors.find((d) => d.id === state.final.bar) || null;
+  }
+
+  // votado el bar, la noche os lleva sola: fundido y aparecéis todos en la puerta
+  alBar() {
+    this.busy = true;
+    this.stopAnims();
+    sfx.page();
+    const D = this.cache.tilemap.get(`mapa_${state.final.zone}`).data.layers.find((l) => l.name === 'puertas').objects.find((o) => o.name === state.final.bar);
+    this.cameras.main.fadeOut(600, 0, 0, 0);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      Object.assign(state, { zone: state.final.zone, x: Math.floor(D.x / TILE), y: Math.floor(D.y / TILE), dir: 'up' });
+      state.trail = state.rec.map(() => ({ x: state.x, y: state.y, dir: 'up' }));
+      guardarNoche();
+      this.scene.restart({ after: 'bar' });
+    });
   }
 
   // flecha encima de la puerta del bar elegido
@@ -1046,7 +1119,7 @@ export default class WorldScene extends Phaser.Scene {
   // el nombre de la zona arriba, un momento
   zoneBanner() {
     const name = data.npcs.zones.names[state.zone];
-    const t = addText(this, W / 2, 70, name, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
+    const t = this.avisoAbajo = addText(this, W / 2, H - 18, name, COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
       .setBackgroundColor('#14101e').setPadding(6, 4, 6, 4);
     this.tweens.add({ targets: t, alpha: 0, delay: 1300, duration: 400, onComplete: () => t.destroy() });
   }
@@ -1069,6 +1142,7 @@ export default class WorldScene extends Phaser.Scene {
     const t = this.borderT = addText(this, W / 2, H - 14, '', COLORS.acc).setOrigin(0.5).setScrollFactor(0).setDepth(9600)
       .setBackgroundColor('#14101e').setPadding(6, 4, 6, 4).setAlign('center').setWordWrapWidth(W - 24, true).setText(text);
     t.setOrigin(0.5, 1).setY(H - 6);
+    this.avisoAbajo = t;
     this.tweens.add({ targets: t, alpha: 0, delay: 1200, duration: 250, onComplete: () => t.destroy() });
     return false;
   }
@@ -1109,16 +1183,19 @@ export default class WorldScene extends Phaser.Scene {
     const [dx, dy] = DELTA[state.dir];
     const fx = state.x + dx, fy = state.y + dy;
     const N = data.npcs;
-    const front = this.npcAt(fx, fy);
-    // solo una cosa que coger (o alguien que aún no ha salido) justo delante va antes que la gente de al lado
-    const cosa = this.vidaEn(fx, fy); // un cartel o el gato, justo delante
-    const blocked = cosa || this.propAt(fx, fy) || this.absentList().some((n) => n.x === fx && n.y === fy);
-    const npc = front || (blocked ? null : this.someoneNear(fx, fy, dx, dy));
-    if (npc) return { npc, nombre: npc.nombre, x: npc.x, y: npc.y };
-    if (cosa) return { cosa, nombre: cosa.nombre, x: fx, y: fy };
-    // las garrafas (o la nevera) a un paso van antes que el banco o la mesa que tengas delante
+    // Con varias cosas cerca: 1.º uno del grupo por bajar, 2.º lo que hay que coger (garrafas, nevera), 3.º el resto de
+    // la gente y 4.º las cosas y el decorado. En cada escalón, lo que tienes justo delante gana a lo de al lado.
+    const front = this.npcAt(fx, fy), near = this.someoneNear(fx, fy, dx, dy);
+    const esRival = (n) => n?.kind === 'rival' && this.isActiveRival(n.id);
+    const gente = (npc) => ({ npc, nombre: npc.nombre, x: npc.x, y: npc.y });
+    if (esRival(front)) return gente(front);
+    if (esRival(near)) return gente(near);
     const prop = this.propAt(fx, fy) || this.propList().find((p) => !p.puerta && Math.abs(p.x - state.x) <= 1 && Math.abs(p.y - state.y) <= 1);
     if (prop) return { prop, nombre: N.etiquetas[prop.id] || N.etiquetas.mirar, x: fx, y: fy };
+    if (front) return gente(front);
+    const cosa = this.vidaEn(fx, fy); // un cartel o el gato, justo delante, y los carteles de «vuelvo a las 22:00»
+    if (near && !cosa && !this.absentList().some((n) => n.x === fx && n.y === fy)) return gente(near);
+    if (cosa) return { cosa, nombre: cosa.nombre, x: fx, y: fy };
     const absent = this.absentList().find((n) => n.x === fx && n.y === fy);
     if (absent) return { absent, nombre: N.etiquetas.cartel, x: fx, y: fy };
     const sign = this.world.signs.find((s) => N.signs[s.id] && fx >= s.x0 && fx <= s.x1 && fy >= s.y0 && fy <= s.y1);
@@ -1191,7 +1268,7 @@ export default class WorldScene extends Phaser.Scene {
       [fx + dy, fy + dx, 2], [fx - dy, fy - dx, 2],
       [state.x + dy, state.y + dx, 3], [state.x - dy, state.y - dx, 3],
     ];
-    return spots.map(([x, y, r]) => ({ n: this.npcAt(x, y), r })).filter(({ n }) => n && !n.cart)
+    return spots.map(([x, y, r]) => ({ n: this.npcAt(x, y), r })).filter(({ n }) => n && (!n.cart || state.joseja.seen >= n.stayAfter)) // Joseja, cuando ya no se escapa
       .map(({ n, r }) => ({ n, r: r - (n.kind === 'rival' && this.isActiveRival(n.id) ? 1.5 : 0) }))
       .sort((a, b) => a.r - b.r)[0]?.n || null;
   }
@@ -1349,10 +1426,15 @@ export default class WorldScene extends Phaser.Scene {
         const key = `Reto_${id}`;
         this.scene.launch(key, { noche: true, me: state.me, onEnd: ({ win }) => {
           this.busy = false;
+          const sitio = data.rajarse.sitios[id] || fmt(data.rajarse.sitios.zona, { zona: data.npcs.zones.names[this.suSitio(id)?.zone || state.zone] });
           if (!win) this.seBaja(id);
           chat(win ? 'rajarse_gana' : 'rajarse_pierde', { siempre: true, el: id });
           guardarNoche();
           this.refreshHud();
+          // qué ha pasado, en claro: a dónde ha ido, cuántos llevas, que lo puedes volver a bajar y que la plata es tuya
+          if (win) return;
+          const v = { name: quien, sitio, n: state.rec.length, t: missionList().length, plata: data.modos.plata.combate };
+          this.dialog(data.rajarse.textos.seHaIdo.map((l) => ['', fmt(l, v)]));
         } });
         this.scene.bringToTop(key);
       }, null, { tramo: true });
@@ -1378,6 +1460,7 @@ export default class WorldScene extends Phaser.Scene {
     this.updateCarts();
     this.updateTags();
     this.updateSubir();
+    this.updateSilueta();
     this.drawShadows();
     this.senales.tapa([this.player, ...this.followers, ...this.npcs.map((n) => n.sprite)]);
     // la partida se guarda sola, también andando (state lleva ya la casilla a la que vas); y además, en el momento,
