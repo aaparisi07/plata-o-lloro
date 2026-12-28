@@ -1,5 +1,6 @@
 import { data } from '../data/index.js';
 import Phaser from 'phaser';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -116,7 +117,7 @@ export default class MezclaScene extends Phaser.Scene {
     addText(this, W / 2, H / 2 - 8, fmt(J.vasos, { n: vasos }), COLORS.acc).setOrigin(0.5, 0);
     this.done = true;
     input.consume();
-    input.final();
+    pantallaFinal(this, { y: H / 2 + 38 });
   }
 
   finish() {

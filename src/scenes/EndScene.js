@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { state, resetState, missionList } from '../systems/state.js';
 import { fmt } from '../systems/battle.js';
-import { W, H, addText, COLORS, blink } from '../systems/dialog.js';
+import { W, H, addText, COLORS } from '../systems/dialog.js';
 import { hiRes, loadMini, pic } from '../systems/minigfx.js';
 import { clearToasts } from '../systems/chat.js';
 
@@ -17,7 +18,6 @@ export default class EndScene extends Phaser.Scene {
 
   create() {
     hiRes(this);
-    input.final();
     const lineas = []; // lo que va saliendo, en orden
     clearToasts();
     const M = data.missions.main, F = M.final;
@@ -66,18 +66,17 @@ export default class EndScene extends Phaser.Scene {
         lineas.push(lineas.length === 1 ? [titulo, t] : [t]);
       });
     }
-    this.restart = addText(this, 12, H - 12, M.endRestart, COLORS.soft).setVisible(false);
     // sale línea a línea, y hasta que no se ve entero (y da tiempo a leer lo último) la A no lo cierra
     const Fin = data.balance.final;
     this.entero = false;
     [story, ...lineas.flat()].forEach((t) => t.setAlpha(0));
     this.tweens.add({ targets: story, alpha: 1, duration: 200 });
     lineas.forEach((ts, i) => this.tweens.add({ targets: ts, alpha: 1, duration: 200, delay: Fin.lineaMs * (i + 1) }));
+    pantallaFinal(this, { y: H - 1, cuando: () => this.entero, texto: M.endRestart });
     this.time.delayedCall(Fin.lineaMs * lineas.length + Fin.leerMs, () => { this.entero = true; });
   }
 
-  update(time) {
-    this.restart.setVisible(this.entero && blink(time, 830, 570));
+  update() {
     if (input.a && this.entero) {
       sfx.confirm();
       resetState();

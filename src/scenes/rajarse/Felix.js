@@ -112,7 +112,7 @@ export class RetoFelix extends Reto {
       this.globo(ok ? this.fr.gana[0] : this.J.vuelta, { x: cx + 6 * s, y: cy - 14 * s, izq: true, w: 176 });
       return;
     }
-    if (this.paso === 'fin') { this.espera -= dt; if (this.espera <= 0) this.acaba(this.suma >= this.J.llega); return; }
+    if (this.paso === 'fin') { this.espera -= dt; if (this.espera <= 0) this.acaba(this.suma >= this.J.llega, [fmt(this.J.marcador, { n: this.suma, t: this.J.llega })]); return; }
     if (input.dir) this.mueve(input.dir);
     if (input.aTap) {
       const k = this.botones.findIndex((b) => input.tocado(b.x, b.y, b.w, b.h));

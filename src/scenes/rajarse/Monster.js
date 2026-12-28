@@ -157,7 +157,8 @@ export class RetoAlvarito extends Reto {
     this.mano[i].setVisible(false);
     fitPic(this, this.mano[i].x, this.mano[i].y, P('monster/lata_aplastada'), 44, 30);
     sfx.petardo();
-    this.acaba(S.gana, []);
+    const pc = (a) => Math.min(100, Math.round(a * 100));
+    this.acaba(S.gana, [fmt(J.marcador, { a: pc(S.tragos / M.pulsaciones), b: pc(S.el.tragos / M.alvarito.pulsaciones) })]);
   }
 }
 

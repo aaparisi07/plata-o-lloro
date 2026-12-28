@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx, beep, motor } from '../systems/sfx.js';
 import { albumComplete } from '../systems/album.js';
@@ -611,7 +612,6 @@ export default class CarreraScene extends Phaser.Scene {
     this.orden = C.acabar(R);
     motor.stop();
     this.modo = 'podio';
-    input.final();
     this.cameras.main.setScroll(0, 0);
     this.children.list.slice().forEach((o) => o.setVisible(false));
     const y0 = H > 330 ? 24 : 18, alto = Math.min(H - y0 - 58, 270);
@@ -660,9 +660,10 @@ export default class CarreraScene extends Phaser.Scene {
     sfx.page();
     this.cajaT.setText(`${charName(g.id)}: ${g.txt}${this.guion.length ? '' : `\n\n${this.resto}`}`);
     this.sigue = this.time.now + 6000;
+    pantallaFinal(this, { x: W - 50, y: H - 3 }); // cada frase del podio, y sobre todo la última
   }
 
   updatePodio() {
-    if (input.a || input.b) { input.consume(); this.siguiente(); } else if (this.time.now > this.sigue && this.guion.length) this.siguiente();
+    if (input.a || (input.b && input.acepta)) { input.consume(); this.siguiente(); } else if (this.time.now > this.sigue && this.guion.length) this.siguiente();
   }
 }

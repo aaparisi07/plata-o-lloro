@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -552,7 +553,7 @@ export default class TrucScene extends Phaser.Scene {
     }
     if (g.hand.done) {
       this.phase = g.over ? 'gameEnd' : 'handEnd';
-      if (g.over) input.final(); else input.quieta();
+      if (g.over) pantallaFinal(this); else input.quieta();
       this.say = '';
       sfx.page();
     }
@@ -597,7 +598,6 @@ export default class TrucScene extends Phaser.Scene {
     this.text(W / 2 - 50, y0 + 42, U.teams[0], COLORS.acc).setOrigin(1, 0);
     this.text(W / 2 + 50, y0 + 42, U.teams[1], COLORS.soft).setOrigin(0, 0);
     this.text(W / 2, y0 + 64, U.camaPie[a > b ? 'gana' : a < b ? 'pierde' : 'empate']).setOrigin(0.5, 0);
-    this.text(W / 2, y0 + 86, U.camaSigue, COLORS.acc).setOrigin(0.5, 0);
   }
 
   // en grande y un momento: que se note que la mesa te espera a ti
@@ -676,7 +676,7 @@ export default class TrucScene extends Phaser.Scene {
         if (r.ok) this.cheatsOk = (this.cheatsOk || 0) + 1;
         this.cheatMsg = r.ok ? this.U.cheatOk : this.U.cheatCaught;
         if (r.ok) sfx.fanfare(); else { sfx.hitMe(); this.cameras.main.shake(150, 0.006); }
-        if (g.over) { this.phase = 'gameEnd'; input.final(); }
+        if (g.over) { this.phase = 'gameEnd'; pantallaFinal(this); }
         this.endSel = 0;
         return;
       }
@@ -694,7 +694,7 @@ export default class TrucScene extends Phaser.Scene {
         this.camaDe = g.camas[0] > this.camasMias ? 0 : 1;
         this.phase = 'cama';
         input.consume();
-        input.final();
+        pantallaFinal(this, { y: Math.round(this.L.c + 48) });
         if (this.camaDe === 0) sfx.fanfare(); else sfx.bump();
         this.redraw();
         return;

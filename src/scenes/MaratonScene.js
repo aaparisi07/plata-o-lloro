@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -197,7 +198,6 @@ export default class MaratonScene extends Phaser.Scene {
 
   finish() {
     this.phase = 'end';
-    input.final();
     const T = this.T, M = data.minijuegos.maraton;
     const pen = this.dropped ? 180 : 0;
     const secs = Math.round(this.t * T.factorMarca + pen);
@@ -210,6 +210,8 @@ export default class MaratonScene extends Phaser.Scene {
       this.scene.stop();
       cb({ kind: 'min', value: secs, win: !this.dropped, lines });
     });
+    this.cardOn.items[2].setVisible(false);
+    pantallaFinal(this, { y: H / 2 + 47 });
   }
 
   // ---------- pintar ----------

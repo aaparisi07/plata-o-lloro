@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { save } from '../systems/save.js';
@@ -156,7 +157,6 @@ export default class MiniHostScene extends Phaser.Scene {
 
   showResult() {
     olvidaCurso();
-    input.final();
     const T = data.modos.minis;
     const r = this.result;
     const g = this.def();
@@ -176,12 +176,12 @@ export default class MiniHostScene extends Phaser.Scene {
     y += 6;
     if (nuevo) { addText(this, W / 2, y, T.nuevoRecord, COLORS.acc).setOrigin(0.5, 0); y += 14; sfx.fanfare(); }
     addText(this, W / 2, y, fmt(T.record, { r: recordText(g) }), COLORS.soft).setOrigin(0.5, 0).setAlign('center').setLineSpacing(3);
-    addText(this, W / 2, H - 30, T.volver, COLORS.soft).setOrigin(0.5, 0);
+    pantallaFinal(this, { y: H - 18, texto: T.volver });
   }
 
   update() {
     if (!this.result) return;
-    if (input.a || input.b) { input.consume(); sfx.confirm(); this.scene.start('Minis'); }
+    if (input.a || (input.b && input.acepta)) { input.consume(); sfx.confirm(); this.scene.start('Minis'); }
   }
 }
 

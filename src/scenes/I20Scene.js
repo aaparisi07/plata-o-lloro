@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -185,7 +186,6 @@ export default class I20Scene extends Phaser.Scene {
       sfx.fanfare();
     } else sfx.bump();
     this.scores.push(pts);
-    input.final();
     const cm = ok ? null : comenta('i20:cero', null, { siempre: true });
     this.showCard([ok ? `GREGOR: ${I.perfecto}` : why, ...(cm ? [`${cm.nombre.toUpperCase()}: ${cm.texto}`] : []), fmt(T.puntosNivel, { n: this.level + 1, p: pts })], () => {
       this.level++;
@@ -195,6 +195,8 @@ export default class I20Scene extends Phaser.Scene {
       this.scene.stop();
       cb({ kind: 'max', value: total, win: this.scores.every((p) => p > 0), lines: [...this.scores.map((p, i) => fmt(T.puntosNivel, { n: i + 1, p })), fmt(T.total, { n: total })] });
     });
+    this.card.items[2].setVisible(false);
+    pantallaFinal(this, { y: this.card.items[2].y + 11 });
   }
 
   update() {

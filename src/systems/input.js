@@ -21,11 +21,18 @@ let dragY = 0; // lo que se ha arrastrado el dedo por la pantalla en este fotogr
 
 let sinA = 0; // hasta cuándo no cuenta la A
 let rafaga = 400; // ms sin tocar la A para que la siguiente no cuente como ráfaga
+let deFinal = false; // la pantalla final (systems/pantallaFinal.js) sigue ahí: solo la quita una A buena, no la B
 let enFinal = false; // pantalla final (o menú del combate): además, la A solo vale si has parado de machacarla
 let ultimaA = -1e9; // cuándo se pulsó la A por última vez
 let buenaA = true; // la A de este fotograma no viene de una ráfaga
 let tapAt = null; // dónde se ha tocado la pantalla en este fotograma, en medidas del juego (320 de ancho)
 let pressEsc = false; // Esc: además de B, abre la pausa en los minijuegos en los que B hace otra cosa
+
+// una A (o una B) que cuenta: se acabó la espera
+const suelta = () => {
+  const a = pressA && buenaA && performance.now() >= sinA;
+  if (a) { enFinal = false; deFinal = false; } else if (pressB && !deFinal) enFinal = false;
+};
 
 let diag = false; // cruceta en 8 direcciones (Aparcar el i20: girar y dar marcha atrás a la vez)
 
@@ -34,11 +41,15 @@ export const input = {
   held,
   get a() { return pressA && buenaA && performance.now() >= sinA; },
   // al cambiar de pantalla o de menú, la A no cuenta un momento: machacándola no se elige lo que aún no has visto
-  quieta(ms = data.balance.sinAMs) { if (pressA && buenaA && performance.now() >= sinA) enFinal = false; sinA = Math.max(sinA, performance.now() + ms); },
+  quieta(ms = data.balance.sinAMs) { suelta(); sinA = Math.max(sinA, performance.now() + ms); },
   // en las pantallas finales, un segundo entero; y después, una pulsación nueva, no la siguiente de una ráfaga
-  final(ms = data.balance.finalAMs) { this.quieta(ms); enFinal = true; rafaga = data.balance.rafagaAMs; ultimaA = performance.now(); },
+  // (no se llama a pelo: pantallaFinal(scene) la pone y enseña «A: seguir» cuando ya vale)
+  final(ms = data.balance.finalAMs) { this.quieta(ms); enFinal = true; deFinal = true; rafaga = data.balance.rafagaAMs; ultimaA = performance.now(); },
   // al volver a un menú después de unos mensajes: la ráfaga con la que los pasabas no elige nada
   sinRafaga(ms) { sinA = Math.max(sinA, performance.now() + ms); enFinal = true; rafaga = ms; },
+  // en una pantalla final: ¿valdría ya una A? (ha pasado el segundo, está suelta y no se está machacando)
+  get acepta() { const t = performance.now(); return t >= sinA && !holdA && (!enFinal || t - ultimaA >= rafaga); },
+  get finalVisto() { return !deFinal; },
   get b() { return pressB; },
   get dir() { return pressDir; },
   get holdA() { return holdA; },
@@ -52,9 +63,9 @@ export const input = {
   get dragY() { return dragY; },
   // dirección mantenida (para andar)
   heldDir() { return ['up', 'down', 'left', 'right'].find((k) => held[k]) || null; },
-  endFrame() { if ((pressA && buenaA && performance.now() >= sinA) || pressB) enFinal = false; pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; dragY = 0; },
+  endFrame() { suelta(); pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; dragY = 0; },
   // gasta la pulsación de este fotograma para que no la reciba otra escena
-  consume() { if ((pressA && buenaA && performance.now() >= sinA) || pressB) enFinal = false; pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; },
+  consume() { suelta(); pressA = false; pressB = false; pressDir = null; tapA = false; tapAt = null; pressEsc = false; },
 };
 
 function pulsaA() {

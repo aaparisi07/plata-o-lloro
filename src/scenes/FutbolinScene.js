@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { playSfx, jingle } from '../systems/audio.js';
@@ -260,11 +261,12 @@ export default class FutbolinScene extends Phaser.Scene {
   finish() {
     const g = this.g;
     this.phase = 'end';
-    input.final();
     const [a, b] = g.goals;
     const L = this.fb.lines;
     if (g.winner === 0) sfx.fanfare(); else jingle('jingle_derrota');
-    this.card([g.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b })], this.U.end);
+    this.card([g.winner === 0 ? fmt(L.victoria, { a, b }) : fmt(L.derrota, { a, b })], '');
+    this.arrow.setText('');
+    pantallaFinal(this, { y: this.arrow.y + 12 });
   }
 
   update(time, delta) {

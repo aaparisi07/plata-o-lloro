@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../../data/index.js';
+import { pantallaFinal } from '../../systems/pantallaFinal.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { save } from '../../systems/save.js';
@@ -201,9 +202,9 @@ export class Reto extends Phaser.Scene {
     const T = this.T, tit = addText(this, W / 2, y0 + fh + 12, this.noche ? (win ? T.gana : T.pierde) : win ? T.ganaSuelto : T.pierdeSuelto, win ? '#5ad45a' : '#ff6b6b', 16).setOrigin(0.5, 0);
     let y = y0 + fh + 40;
     ts.forEach((t) => { t.setY(y); y += t.height + 8; });
-    c.add([g, this.figura(this.id, W / 2, y0 + fh + 2, fh), fitText(tit, W - 40), ...ts, addText(this, W / 2, y + 2, T.seguir, COLORS.acc).setOrigin(0.5, 0)]);
+    c.add([g, this.figura(this.id, W / 2, y0 + fh + 2, fh), fitText(tit, W - 40), ...ts]);
     if (win) sfx.fanfare(); else sfx.baja();
-    input.final();
+    pantallaFinal(this, { y: y + 13 });
   }
 
   cierra(win) {

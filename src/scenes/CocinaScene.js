@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -226,13 +227,13 @@ export default class CocinaScene extends Phaser.Scene {
     const t = addText(this, W / 2, Math.round(H / 2) - 34, lines.join('\n'), COLORS.ink).setOrigin(0.5, 0).setAlign('center')
       .setWordWrapWidth(W - 60).setDepth(11);
     t.setColor(this.tier === 'concurso' ? COLORS.acc : COLORS.ink);
-    this.help.setText('A').setDepth(11);
+    this.help.setText('');
     void box;
     // el socarrat, de premio
     if (this.socResult === 'ok') fitPic(this, W - 44, Math.round(H / 2) + 24, 'paella/socarrat', 40, 30).setDepth(12);
     if (this.tier === 'concurso') sfx.fanfare(); else sfx.page();
     input.consume();
-    input.final();
+    pantallaFinal(this);
   }
 
   // un leño que cae al fuego

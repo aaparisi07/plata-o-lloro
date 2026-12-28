@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx, beep } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -274,7 +275,6 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.phase = 'end';
     this.card?.forEach((o) => o.destroy());
     this.card = null;
-    input.final();
     this.placeInput();
     this.el.blur();
     const n = this.rosco.filter((q) => q.estado === 'acierto').length;
@@ -289,8 +289,8 @@ export default class PasapalabraScene extends Phaser.Scene {
     this.msg.setText('');
     const box = addBox(this, 12, this.qY - 4, W - 24, H - this.qY).setDepth(60);
     const t = addText(this, W / 2, this.qY + 6, this.lines.join('\n'), COLORS.ink).setOrigin(0.5, 0).setDepth(61).setAlign('center');
-    const a = addText(this, W / 2, H - 18, this.T.seguir, COLORS.acc).setOrigin(0.5, 0).setDepth(61);
-    void box; void t; void a;
+    pantallaFinal(this, { y: H - 6 });
+    void box; void t;
     if (bote) { this.boom(); sfx.fanfare(); } else sfx.page();
     this.endAt = this.time.now + 600;
   }
@@ -326,7 +326,7 @@ export default class PasapalabraScene extends Phaser.Scene {
         this.tweens.add({ targets: this.msg, alpha: 0, duration: 250 });
         this.advance();
       }
-    } else if (this.phase === 'end' && time > this.endAt && (input.a || input.b)) {
+    } else if (this.phase === 'end' && time > this.endAt && (input.a || (input.b && input.acepta))) {
       input.consume();
       const cb = this.onEnd;
       const res = { kind: 'max', value: this.value, lines: this.lines };

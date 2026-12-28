@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { data, charName } from '../data/index.js';
+import { pantallaFinal } from '../systems/pantallaFinal.js';
 import { input } from '../systems/input.js';
 import { sfx } from '../systems/sfx.js';
 import { fmt } from '../systems/battle.js';
@@ -286,8 +287,7 @@ export default class RondasScene extends Phaser.Scene {
     // el orden en que han ido cayendo
     if (caidas.length) this.text(W / 2, y0 + 22, this.U.caidas, COLORS.soft).setOrigin(0.5, 0);
     caidas.forEach((c, i) => this.text(W / 2, y0 + 34 + i * 10, fmt(this.U.caida, c), '#ff9a9a').setOrigin(0.5, 0));
-    this.text(W / 2, y0 + alto - 16, this.U.end).setOrigin(0.5, 0);
-    if (blink(this.time.now)) this.text(W - 34, y0 + alto - 12, '▼', COLORS.acc);
+    this.finalAviso?.t.setY(y0 + alto - 4);
   }
 
   // B: todo lo que se ha dicho y echado en este reparto
@@ -390,7 +390,7 @@ export default class RondasScene extends Phaser.Scene {
         emit('rondas_out', { ids: { out: g.chars[s], ...(mocker ? { mocker } : {}) } });
       });
       if (this.phase === 'sim') {
-        if (g.over) { this.phase = 'end'; input.final(); sfx.fanfare(); }
+        if (g.over) { this.phase = 'end'; pantallaFinal(this, { y: this.L.handY - 2 }); sfx.fanfare(); }
       } else {
         this.phase = 'summary';
         input.quieta();
@@ -489,7 +489,7 @@ export default class RondasScene extends Phaser.Scene {
       if (!input.a) return;
       sfx.confirm();
       this.bubbles.clear();
-      if (g.over) { this.phase = 'end'; input.final(); sfx.fanfare(); this.redraw(); return; }
+      if (g.over) { this.phase = 'end'; pantallaFinal(this, { y: this.L.handY - 2 }); sfx.fanfare(); this.redraw(); return; }
       nextDeal(g);
       // si te han eliminado, el resto de la partida se juega solo
       this.phase = isAlive(g, 0) ? 'play' : 'sim';

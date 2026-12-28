@@ -1,5 +1,6 @@
 // Joseja: el bebé. Pide cosas con un dibujo y hay que dárselas a tiempo; sin dibujo y con pucheros, el osito.
 import { input } from '../../systems/input.js';
+import { fmt } from '../../systems/battle.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, fitText } from '../../systems/dialog.js';
 import { mk, fitPic } from '../../systems/minigfx.js';
@@ -95,7 +96,7 @@ export class RetoJoseja extends Reto {
       this.bebe.setAngle(Math.sin(time / 90) * (f < 0.35 ? 4 : 1.5));
     } else this.bebe.setAngle(0);
     this.ponTiempo(1 - S.t / J.segundos);
-    if (S.fin !== null) this.acaba(S.fin);
+    if (S.fin !== null) this.acaba(S.fin, [fmt(J.marcador, { n: S.lloros, t: J.lloros })]);
   }
 }
 
