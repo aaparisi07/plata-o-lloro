@@ -61,8 +61,11 @@ export function cargar() {
   return null;
 }
 
+let persistPedido = false;
 export function guardar() {
   if (!av) return false;
+  // la primera vez que se guarda: que el navegador no borre la partida por su cuenta
+  if (!persistPedido) { persistPedido = true; persistir(); }
   try {
     const nuevo = JSON.stringify(av);
     const antes = localStorage.getItem(KEY);

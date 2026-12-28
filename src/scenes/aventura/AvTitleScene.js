@@ -3,12 +3,13 @@ import { AV } from '../../data/aventura.js';
 import { input } from '../../systems/input.js';
 import { sfx } from '../../systems/sfx.js';
 import { W, H, addText, COLORS } from '../../systems/dialog.js';
-import { hayPartida, cargar, borrar, persistir, resumen, av, partidaDe, aplicar } from '../../systems/aventura.js';
-import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, tiempoTxt, cargaPorDetras } from './avui.js';
+import { hayPartida, cargar, borrar, resumen, av, partidaDe, aplicar } from '../../systems/aventura.js';
+import { U, preloadAventura, makeAnims, tx, say1, flujoImportar, flujoExportar, tiempoTxt, cargaPorDetras } from './avui.js';
+import { app, mira, actualiza, esperaInstalador, tocaAviso, avisoVisto, instala } from '../../systems/avapp.js';
 import { kbox, kt, kcursor, KC, cover, kitTactil } from './kit.js';
 import { music, prefetchTemas } from '../../systems/avaudio.js';
 
-const KEY_CONSEJO = 'pol-historia-aventura-consejo';
+const KEY_CONSEJO = 'pol-historia-aventura-instalar'; // el aviso de instalar (src/systems/avapp.js), una vez
 
 // Pantalla de título de la Aventura (docs/aventura-fase1.md, sección 0): "PLATA O LLORO — L'AVENTURA".
 // Carga aquí todos los gráficos de la Aventura (una vez) y deja continuar la partida guardada o empezar otra.
@@ -40,7 +41,6 @@ export default class AvTitleScene extends Phaser.Scene {
     this.registry.set('modeSel', 2);
     makeAnims(this);
     cargaPorDetras(this); // lo del mapa y lo demás, bajando por detrás mientras miras el título
-    persistir(); // que el navegador no borre la partida
     kitTactil(true);
     music(AV.audio.titulo);
     prefetchTemas(); // el resto de temas, por detrás
@@ -55,7 +55,7 @@ export default class AvTitleScene extends Phaser.Scene {
     const s = fondo.displayHeight / 213;
     // opciones abajo, en una caja semitransparente
     this.hay = hayPartida() && !!cargar();
-    this.opts = [...(this.hay ? ['continuar'] : []), 'nueva', 'importar', 'volver'];
+    this.opts = [...(this.hay ? ['continuar'] : []), 'nueva', ...(this.hay ? ['exportar'] : []), 'importar', 'volver'];
     const bh = 28 + this.opts.length * 16;
     const oy = H - bh - 6;
     this.boxY = oy;
@@ -87,6 +87,10 @@ export default class AvTitleScene extends Phaser.Scene {
       const r = resumen(av);
       this.resumen.setText(tx(T.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos), l: U.mapas[av.mapa] || '' }));
     }
+    // la app (docs/aventura-app-instalable.md): cuánto lleva guardado para jugar sin conexión, encima del menú
+    this.appTxt = addText(this, W / 2, oy - 4, '', COLORS.soft).setOrigin(0.5, 1).setDepth(4).setStroke('#14101e', 4);
+    this.appListaHasta = 0;
+    mira(); // ¿hay versión nueva? (solo baja; se pregunta aquí, nunca a mitad de partida)
     this.sel = 0;
     this.refresh();
     if (this.tramo) this.cargarTramo(this.tramo);
@@ -122,16 +126,39 @@ export default class AvTitleScene extends Phaser.Scene {
     this.scene.start('AvWorld', { cargada: true });
   }
 
-  // una vez: recomendar añadir la web a la pantalla de inicio (si no se ha abierto ya como app)
+  // una vez: el aviso de instalar la app (Android: botón Instalar; iPhone con Safari: cómo se hace). No sale si ya
+  // está instalada ni donde no se puede instalar
   async consejo() {
-    let visto = true;
-    try { visto = !!localStorage.getItem(KEY_CONSEJO); } catch { /* nada */ }
-    const app = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone;
-    if (visto || app) return;
-    try { localStorage.setItem(KEY_CONSEJO, '1'); } catch { /* nada */ }
+    await esperaInstalador(); // (sin parar el menú mientras)
+    if (!tocaAviso() || !this.scene.isActive() || this.busy) return;
     this.busy = true;
-    await say1(this, this.T.consejo);
+    avisoVisto();
+    const A = U.app;
+    if ((await esperaInstalador(0)) === 'boton') {
+      const k = await say1(this, A.avisoAndroid, {}, [A.instalar, A.luego]);
+      if (k === 0) await instala();
+    } else {
+      await say1(this, A.avisoIphone);
+      if (this.hay) await say1(this, A.avisoIphonePartida);
+    }
     this.busy = false;
+  }
+
+  // la línea de «sin conexión» y, si hay versión nueva bajada, la pregunta (solo aquí, en el título)
+  async appEstado() {
+    const A = U.app;
+    let t = '';
+    if (!app.lista && app.progreso > 0) { t = tx(A.bajando, { p: Math.floor(app.progreso * 100) }); this.appVisto = true; }
+    else if (app.lista && this.appVisto && !this.appListaHasta) this.appListaHasta = this.time.now + 3000;
+    if (this.appListaHasta && this.time.now < this.appListaHasta) t = A.lista;
+    if (this.appTxt.text !== t) this.appTxt.setText(t);
+    if (app.nueva && !this.preguntado && !this.busy) {
+      this.preguntado = true;
+      this.busy = true;
+      const k = await say1(this, A.nueva, {}, [A.nuevaSi, A.nuevaNo]);
+      if (k === 0) { this.appTxt.setText(A.actualizando); actualiza(); return; }
+      this.busy = false;
+    }
   }
 
   refresh() {
@@ -153,6 +180,7 @@ export default class AvTitleScene extends Phaser.Scene {
     const k = this.opts[this.sel];
     if (k === 'volver') { kitTactil(false); this.scene.start('Mode'); return; }
     if (k === 'continuar') { cargar(); this.scene.start('AvWorld', { cargada: true }); return; }
+    if (k === 'exportar') { this.busy = true; await flujoExportar(this); this.busy = false; return; }
     if (k === 'importar') {
       this.busy = true;
       const ok = await flujoImportar(this, this.hay);
@@ -173,6 +201,7 @@ export default class AvTitleScene extends Phaser.Scene {
   }
 
   update() {
+    if (this.appTxt) this.appEstado();
     if (this.busy) return;
     const d = input.dir;
     if (d === 'up' || d === 'down') { this.sel = (this.sel + (d === 'up' ? this.opts.length - 1 : 1)) % this.opts.length; sfx.cursor(); this.refresh(); }

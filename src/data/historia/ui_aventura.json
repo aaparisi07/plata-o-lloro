@@ -26,7 +26,8 @@
       "3": "4 medallas, al salir del gimnasio de Ra",
       "4": "6 medallas, de vuelta de Baleares",
       "5": "campeón de la Liga, después de los créditos"
-    }
+    },
+    "exportar": "EXPORTAR PARTIDA"
   },
   "intro": {
     "premisa": {
@@ -4999,5 +5000,19 @@
     "textos": {
       "carrito": "CARRITO DE JOSEJA"
     }
+  },
+  "app": {
+    "_info": "La app instalable (docs/aventura-app-instalable.md): lo que lleva guardado para jugar sin conexión, el aviso de versión nueva (solo en el título) y el de instalar (una vez).",
+    "bajando": "Descargando para jugar sin conexión: {p} %",
+    "lista": "Lista para jugar sin conexión.",
+    "nueva": "Hay versión nueva. A: actualizar",
+    "nuevaSi": "Actualizar",
+    "nuevaNo": "Luego",
+    "actualizando": "Actualizando…",
+    "avisoAndroid": "Ponla en tu móvil: «La Aventura», con su icono, a pantalla completa y sin necesitar conexión.",
+    "instalar": "Instalar",
+    "luego": "Ahora no",
+    "avisoIphone": "Ponla en tu móvil: toca Compartir (el cuadrado con la flecha hacia arriba; si no lo ves, está en los tres puntos), baja y elige «Añadir a pantalla de inicio».",
+    "avisoIphonePartida": "Ojo: en iPhone la app empieza de cero. Si ya tienes partida aquí, antes ve a EXPORTAR PARTIDA y pega el código en la app con IMPORTAR PARTIDA."
   }
 }

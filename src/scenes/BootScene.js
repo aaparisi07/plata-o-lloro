@@ -3,6 +3,7 @@ import { SPRITE_IDS, FRONT_IDS, data } from '../data/index.js';
 import SHEETS from 'virtual:personajes';
 import { TILESETS, MAP_IMAGES } from '../systems/map.js';
 import { W, H, addText, COLORS } from '../systems/dialog.js';
+import { standalone } from '../systems/avapp.js';
 
 export const DIRS = ['down', 'left', 'right', 'up'];
 // Hoja del mapa: 4 filas (abajo, izquierda, derecha, arriba) x 3 fotogramas [quieto, paso 1, paso 2].
@@ -59,6 +60,8 @@ export default class BootScene extends Phaser.Scene {
     // /historia/?tramo=N (partidas preparadas para probar la Aventura por tramos): directo a la Aventura
     const tramo = Number(new URLSearchParams(location.search).get('tramo'));
     if (tramo >= 1 && tramo <= 5) { this.scene.start('AvTitle', { tramo }); return; }
+    // la app instalada de la Aventura (docs/aventura-app-instalable.md) abre directamente su título; la Noche tiene su app
+    if (standalone()) { this.scene.start('AvTitle'); return; }
     this.scene.start('Title');
   }
 }
