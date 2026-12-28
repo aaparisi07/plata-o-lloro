@@ -1,5 +1,7 @@
 // Lo que se guarda entre partidas en localStorage (docs/fase5.md): el álbum de cromos, los récords de los
 // minijuegos y las eficacias ya vistas. La plata y la mochila NO se guardan: cada noche empieza de cero.
+import { pidePersistencia } from './persistir.js';
+
 const KEY = 'plata-o-lloro:v1';
 // las opciones de sí o no, mientras no las toques: solo se guarda lo que se cambia a mano
 const DE_SERIE = { flecha: true, rapido: false };
@@ -16,6 +18,7 @@ function load() {
 }
 function write() {
   try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* sin almacenamiento: se pierde al cerrar */ }
+  pidePersistencia();
 }
 
 export const save = {

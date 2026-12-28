@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+import { hazSW, huella, lista } from './scripts/haz_sw.mjs';
 
 // Fotos de los combates (public/assets/fotos/<id>.png|jpg|jpeg): 'virtual:fotos' da { id: nombreDelFichero }
 // con las que haya, para cargar solo esas (sin pedir ficheros que no existen).
@@ -74,10 +75,32 @@ function noche() {
   };
 }
 
+// ---------- la app instalable (docs/app-instalable.md) ----------
+// 'virtual:huellas' da { ruta: huella } de los ficheros sueltos de public/assets, para pedirlos con ?h=<huella>: así
+// lo guardado no se mezcla nunca con lo de otra versión. Al acabar el build escribe dist/sw.js con todo lo que hay.
+function app() {
+  const VID = 'virtual:huellas';
+  const pub = path.resolve('public');
+  let compila = false, dist = null;
+  return {
+    name: 'app',
+    configResolved(c) { compila = c.command === 'build'; dist = path.resolve(c.root, c.build.outDir); },
+    resolveId(id) { return id === VID ? `\0${VID}` : null; },
+    load(id) {
+      if (id !== `\0${VID}`) return null;
+      const fs_ = compila ? lista(path.join(pub, 'assets')) : [];
+      return `export default ${JSON.stringify(Object.fromEntries(fs_.map((f) => [f, huella(path.join(pub, 'assets', f))])))};`;
+    },
+    closeBundle() {
+      if (compila && fs.existsSync(path.join(dist, 'index.html'))) hazSW(dist, pub);
+    },
+  };
+}
+
 // En GitHub Pages el juego vive en https://<usuario>.github.io/plata-o-lloro/
 export default defineConfig({
   base: '/plata-o-lloro/',
-  plugins: [fotos(), personajes(), noche()],
+  plugins: [fotos(), personajes(), noche(), app()],
   build: {
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 2000,

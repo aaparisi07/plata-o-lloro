@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import '@fontsource/press-start-2p/400.css';
 import './style.css';
+import './systems/huellas.js';
 import { setupInput, input } from './systems/input.js';
 import { sinZoom } from './systems/sinZoom.js';
 import { state, resetState, startAs } from './systems/state.js';
@@ -38,6 +39,7 @@ import { setupChat, toasts } from './systems/chat.js';
 import * as vida from './systems/vida.js';
 import { empiezaCurso, acabaCurso } from './systems/encurso.js';
 import { initGameAudio } from './systems/audio.js';
+import { app, arrancaApp } from './systems/app.js';
 
 // El alto del juego sale del hueco que hay: en vertical, el 76% de arriba entero (sin franjas);
 // en el ordenador o en horizontal, lo que quepa entre la cabecera y los mandos.
@@ -110,6 +112,7 @@ async function start() {
   game.events.once(Phaser.Core.Events.READY, () => {
     document.getElementById('carga')?.remove();
     alGirar(game, parent);
+    game.scene.getScene('Title').sys.events.once('create', arrancaApp);
     // al abrirse o cerrarse cualquier pantalla, la A descansa un momento
     game.scene.scenes.forEach((s) => {
       const k = s.sys.settings.key;
@@ -122,7 +125,7 @@ async function start() {
   window.__game = game;
   window.__state = state;
   // para las pruebas (scripts/revisar_*.mjs)
-  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs, __save: save, __vida: vida });
+  Object.assign(window, { __toasts: toasts, __data: data, __reset: resetState, __startAs: startAs, __save: save, __vida: vida, __app: app });
 }
 
 start();

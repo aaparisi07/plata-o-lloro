@@ -9,6 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "placeholders": "node scripts/placeholder-sprites.mjs",
+    "iconos": "node scripts/iconos.mjs",
+    "prueba:app": "node scripts/pruebas/app.mjs",
     "mapas": "node scripts/mapas.mjs",
     "sim": "node scripts/simulate.mjs",
     "sim:futbolin": "node scripts/sim_futbolin.mjs",

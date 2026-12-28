@@ -1,0 +1,58 @@
+{
+  "_info": "La app instalable: AJUSTES (menú de elegir modo), aviso de instalar, aviso de versión nueva y pasar la partida de un sitio a otro (docs/app-instalable.md).",
+  "nueva": {"texto": "Hay versión nueva.", "opciones": "A: actualizar   B: luego", "yendo": "Actualizando…"},
+  "menu": "AJUSTES",
+  "titulo": "AJUSTES",
+  "cerrar": "Cerrar",
+  "volver": "Volver",
+  "partida": {
+    "titulo": "TU PARTIDA",
+    "que": "Para llevarte la noche a medias, los récords, los cromos y los ajustes a otro sitio (por ejemplo, de Safari a la app).",
+    "exportar": "Exportar",
+    "importar": "Importar",
+    "exportarTxt": "Este es tu código. Cópialo y guárdatelo o mándatelo por WhatsApp.",
+    "copiar": "Copiar código",
+    "copiado": "¡Copiado!",
+    "copiaMano": "No me deja copiarlo solo: mantén el dedo en el código y dale a Copiar.",
+    "importarTxt": "Pega aquí el código.",
+    "cargar": "Cargar",
+    "seguro": "El código trae: {trae}.\n\nSustituye todo lo que hay aquí ahora: {hay}. ¿Lo cargamos?",
+    "si": "Sí, cargar",
+    "no": "No, déjalo",
+    "hecho": "Partida cargada.",
+    "noche": "noche de {me} a las {h}, con {n} bajados",
+    "sinNoche": "ninguna noche a medias",
+    "cromos": "{n} cromos",
+    "cromo": "1 cromo",
+    "records": "{n} récords",
+    "record": "1 récord",
+    "errores": {
+      "vacio": "Ahí no hay nada. Pega el código primero.",
+      "noEs": "Eso no es un código de Plata o lloro. Cópialo entero, desde POL1.",
+      "roto": "El código está cortado o cambiado. Cópialo otra vez entero. No se ha tocado nada.",
+      "viejo": "Ese código es de otra versión del juego y aquí no vale. No se ha tocado nada.",
+      "navegador": "Este navegador es muy antiguo para leer ese código. No se ha tocado nada.",
+      "sitio": "No queda sitio para guardar la partida. No se ha tocado nada."
+    }
+  },
+  "app": {
+    "titulo": "LA APP",
+    "instalar": "Instalar",
+    "instalada": "Ya la tienes instalada.",
+    "listo": "Sin conexión: lista.",
+    "bajando": "Sin conexión: guardando el juego, {p} %.",
+    "no": "Sin conexión: todavía no. Entra otra vez con cobertura.",
+    "version": "Versión {v}"
+  },
+  "aviso": {
+    "titulo": "PONLO EN TU MÓVIL",
+    "android": "Se instala en un momento: con su icono, a pantalla completa y sin necesitar conexión.",
+    "instalar": "Instalar",
+    "iphone": ["Toca Compartir, el cuadrado con la flecha hacia arriba (si no lo ves, está en los tres puntos).", "Baja y elige «Añadir a pantalla de inicio»."],
+    "iphoneOtro": "En iPhone, abre este enlace en Safari. Luego:",
+    "iphonePartida": "Ojo: la app empieza de cero. Si ya tienes partida aquí, antes ve a AJUSTES > Exportar y pega el código en la app.",
+    "otro": "En el menú del navegador, busca «Instalar app» o «Añadir a pantalla de inicio».",
+    "luego": "Ahora no",
+    "vale": "Vale"
+  }
+}

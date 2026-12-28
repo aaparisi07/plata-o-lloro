@@ -5,6 +5,7 @@
 // En iPhone el audio solo suena tras el primer toque: Phaser desbloquea el AudioContext solo y,
 // al desbloquearse, se vuelve a poner el tema que tocaba.
 import { data } from '../data/index.js';
+import { conHuella } from './huellas.js';
 
 const KEY = 'pol-volumen';
 const A = () => data.audio;
@@ -40,7 +41,7 @@ function fetchTheme(key) {
   const ctx = game.sound.context;
   if (!ctx) return Promise.resolve(false);
   const ext = game.device.audio.ogg ? 'ogg' : 'mp3';
-  const url = `${import.meta.env.BASE_URL}assets/audio/aventura/${key}.${ext}`;
+  const url = conHuella(`${import.meta.env.BASE_URL}assets/audio/aventura/${key}.${ext}`);
   loading[key] = fetch(url).then((r) => r.arrayBuffer())
     .then((buf) => new Promise((ok, ko) => ctx.decodeAudioData(buf, ok, ko)))
     .then((audio) => { if (!game.cache.audio.exists(key)) game.cache.audio.add(key, audio); return true; })

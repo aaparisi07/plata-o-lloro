@@ -5,7 +5,7 @@ import { playSfx, jingle, vol } from './audio.js';
 let ac = null;
 
 export function initAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) { if (ac.state !== 'running') ac.resume(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
 }
 
