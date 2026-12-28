@@ -102,7 +102,7 @@ Preguntas (se sacan 4 al azar; ✔ = correcta):
 12. Alguien paga 30 € y otro 10 €, y sois 2. ¿Quién debe a quién? **El de 10 debe 10 al de 30** ✔ · El de 30 debe 20 al de 10 · Nadie debe nada
 
 ## 5. Villa: batalla de rimas (opción A)
-- Villa suelta una palabra con el `micro` y salen 3 palabras en botones. Eliges la que **rima en consonante** con ella. **6 s por ronda** (`reloj` de 5 trozos), **5 rondas**; aciertas 3 y te sigue.
+- Villa suelta una palabra con el `micro` y salen 3 palabras en botones. Eliges la que **rima en consonante** con ella. **10 s por ronda** (`reloj` de 5 trozos), **5 rondas**; aciertas 3 y te sigue.
 - Las trampas: una rima solo en asonante (mismas vocales, distintas consonantes) y otra no rima. Con cada acierto, `aplausos` del corro; con cada fallo, `abucheo`.
 - Cada ronda tiene la palabra, la correcta, la asonante y la que no rima, en ese orden:
 
@@ -137,7 +137,7 @@ Ojo con la tercera columna: Code tiene que comprobar que de verdad solo rima en 
 - Juan hace **3 preguntas** sobre 3 de los 6 datos, al azar. Para cada una eliges:
   - **"¡Ya te lo he dicho!"** si ese dato estaba en la historia, o
   - **"Pues…"** (contestar) si no lo estaba.
-- Aciertas 2 de 3 y te sigue. Cuando le respondes "¡Ya te lo he dicho!" bien, Juan suelta un "¿Sí? Pues no me he enterado, tío".
+- Salen siempre las 3, con **12 s** cada una, y hay que acertar las 3 (así un jugador normal gana ~65 %). La pregunta lo dice claro: «¿Y dónde era eso? ¿Me lo has dicho?», y los botones, «SÍ: ¡ya te lo he dicho!» y «NO: pues…». Mientras sale el acierto o el fallo, el reloj está parado (en todos los retos de preguntas). Cuando le respondes "¡Ya te lo he dicho!" bien, Juan suelta un "¿Sí? Pues no me he enterado, tío".
 
 Datos de las plantillas, al azar:
 - **quién:** el primo de Villa, una señora del mercado, el camarero del bar de Fu, un guiri con chanclas, el presidente de la falla, un perro con collar de fallera
@@ -164,7 +164,7 @@ Ahí faltan "cómo acabó" y uno de los otros datos. Si Juan pregunta "¿Y cómo
 
 ## 8. Joseja: que no llore el bebé
 - Fondo `bebe/fondo` con el bebé delante de la cuna. El bebé pide cosas con las burbujas `pide_*` (biberón, chupete, sonajero, pañal). Abajo hay 6 botones con los objetos: biberón, chupete, sonajero, pañal, osito y mantita.
-- La burbuja sale grande, en el centro y encima del bebé. Al principio tienes **4 s** para darle lo que pide (al final, 1,5 s). Si aciertas, el bebé se pone en `bebe_feliz`; si tardas o fallas, pasa por `bebe_puchero` y llora (`bebe_llora`).
+- La burbuja sale muy grande, pegada al bebé (encima o, en pantallas bajas, a su lado). La primera petición da **7 s** y durante el primer segundo los botones no cuentan, para que dé tiempo a verla. Luego tienes **4 s** para darle lo que pide (al final, 1,5 s). Si aciertas, el bebé se pone en `bebe_feliz`; si tardas o fallas, pasa por `bebe_puchero` y llora (`bebe_llora`).
 - **Trampa:** de vez en cuando hace puchero sin burbuja; eso es que quiere el **osito**.
 - Dura **35 s**. Los pedidos se aceleran: empieza con uno cada 3,2 s y acaba con uno cada 1,3 s. Si llora **3 veces**, Joseja se baja ("Me voy, que el crío no para").
 

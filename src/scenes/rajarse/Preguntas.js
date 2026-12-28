@@ -50,9 +50,9 @@ export class Preguntas extends Reto {
 
   siguiente() {
     this.sinGlobo();
-    const q = this.lista[++this.i], mal = this.i - this.bien;
-    // se hacen todas las que dice la tarjeta; solo se corta si ya no se puede ganar
-    if (!q || this.total - mal < this.J.aciertos) { this.acaba(this.bien >= this.J.aciertos, [fmt(this.T.aciertos, { n: this.bien, t: Math.min(this.i, this.total) })]); return; }
+    const q = this.lista[++this.i];
+    // se hacen siempre todas las que dice la tarjeta, aunque ya no se pueda ganar
+    if (!q) { this.acaba(this.bien >= this.J.aciertos, [fmt(this.T.aciertos, { n: this.bien, t: Math.min(this.i, this.total) })]); return; }
     this.q = q;
     this.paso = 'pregunta';
     this.t = this.J.segundos;
@@ -91,7 +91,7 @@ export class Preguntas extends Reto {
     if (bien) sfx.confirm(); else sfx.bump();
     const dice = this.alResponder(q, bien, k);
     if (dice) this.habla(k < 0 ? `${this.T.tiempo} ${dice}` : dice);
-    this.espera = 2.3;
+    this.espera = this.T.respuestaS; // mientras sale el acierto o el fallo, el reloj está parado
     input.quieta(500);
   }
 

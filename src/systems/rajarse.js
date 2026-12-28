@@ -190,23 +190,25 @@ export function pasoMonster(S, dt) {
 
 // ---------- Joseja: el bebé (§8) ----------
 
-export function nuevoBebe(J) { return { J, t: 0, lloros: 0, hechos: 0, pide: null, limite: 0, plazo: 0, sig: 0.8, ev: [], fin: null }; }
+export function nuevoBebe(J) { return { J, t: 0, lloros: 0, hechos: 0, pide: null, limite: 0, plazo: 0, visto: 0, pausa: 0, n: 0, sig: 0.8, ev: [], fin: null }; }
 
 export function pasoBebe(S, dt, rng = Math.random) {
   const { J } = S;
   if (S.fin !== null) return;
+  if (S.pausa > 0) { S.pausa -= dt; return; }
   S.t += dt;
   if (S.t >= J.segundos) { S.fin = true; return; }
   const f = S.t / J.segundos;
   S.sig -= dt;
   if (S.pide) {
-    S.limite -= dt;
+    S.limite -= dt; S.visto += dt;
     if (S.limite <= 0) llora(S);
   } else if (S.sig <= 0) {
     const trampa = rng() < J.trampa && S.hechos > 0;
     S.pide = trampa ? J.osito : uno(J.pide, rng);
     S.trampa = trampa;
-    S.plazo = S.limite = mezcla(J.plazo, f);
+    S.plazo = S.limite = S.n++ ? mezcla(J.plazo, f) : J.primera;
+    S.visto = 0;
     S.sig = mezcla(J.cada, f);
     S.ev.push('pide');
   }
@@ -215,6 +217,7 @@ export function pasoBebe(S, dt, rng = Math.random) {
 function llora(S) {
   S.lloros++;
   S.pide = null;
+  S.pausa = S.J.pausa.llora;
   S.sig = Math.max(S.sig, 0.9); // un momento para coger aire
   S.ev.push('llora');
   if (S.lloros >= S.J.lloros) S.fin = false;
@@ -222,9 +225,11 @@ function llora(S) {
 
 export function da(S, cosa) {
   if (!S.pide || S.fin !== null) return null;
+  if (S.visto < S.J.gracia[S.n > 1 ? 1 : 0]) return null; // que dé tiempo a ver lo que pide: machacando no se falla
   if (cosa !== S.pide) { llora(S); return false; }
   S.pide = null;
   S.hechos++;
+  S.pausa = S.J.pausa.feliz;
   S.sig = Math.max(S.sig, 0.35);
   S.ev.push('feliz');
   return true;
