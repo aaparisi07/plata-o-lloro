@@ -107,7 +107,7 @@ export function nuevaPesca(J, mundo, rng = Math.random) {
   const n = Math.floor(entre([J.dorado.cuantos[0], J.dorado.cuantos[1] + 1], rng));
   return {
     J, mundo, t: 0, yo: 0, el: 0, peces: [], sig: J.primero.despues, primero: true, n: 0, ev: [], fin: false,
-    sigRival: J.rival.espera + J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng),
+    sigRival: J.rival.espera + J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng), tanda: Math.round(entre(J.rival.tanda, rng)), pausa: 0,
     dorados: Array.from({ length: n }, () => entre([4, J.segundos - 6], rng)).sort((a, b) => a - b),
   };
 }
@@ -135,8 +135,15 @@ export function pasoPesca(P, dt, rng = Math.random) {
   if (P.dorados.length && P.t >= P.dorados[0]) { P.dorados.shift(); sale('pez_dorado', J.dorado.v); }
   P.peces.forEach((p) => { p.x += p.dir * p.v * dt; });
   P.peces = P.peces.filter((p) => { const dentro = p.dir > 0 ? p.x < M.x1 : p.x > M.x0; if (!dentro) P.ev.push({ t: 'va', pez: p }); return dentro; });
+  // Gregor pesca sin prisa, y cada dos o tres peces se para a contar algo (P.pausa: lo que le queda)
+  P.pausa = Math.max(0, P.pausa - dt);
   P.sigRival -= dt;
-  if (P.sigRival <= 0) { P.sigRival += J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng); P.el++; P.ev.push({ t: 'rival' }); }
+  if (P.sigRival <= 0) {
+    P.sigRival += J.rival.cada * entre([1 - J.rival.azar, 1 + J.rival.azar], rng);
+    P.el++;
+    P.ev.push({ t: 'rival' });
+    if (--P.tanda <= 0) { P.tanda = Math.round(entre(J.rival.tanda, rng)); P.pausa = J.rival.pausa; P.sigRival += J.rival.pausa; P.ev.push({ t: 'pausa' }); }
+  }
   if (P.t >= J.segundos) { P.t = J.segundos; P.fin = true; }
 }
 

@@ -13,21 +13,21 @@ const JUGADORES = {
   torpe: {
     ra: [0.9, 0.5], alex: 0.5, villa: 0.6, cis: 0.5, // ra: en las fáciles y en las difíciles
     juan: 0.65, // de cada dato, si se acuerda bien de si salía
-    pesca: { ve: 0.7, tarda: 1.5, atina: 0.62, basura: 0.14 }, // segundos en verlo y entre toque y toque
+    pesca: { ve: 1, tarda: 2.4, atina: 0.5, basura: 0.15 }, // segundos en verlo y entre toque y toque
     monster: { ritmo: 5.6, frena: 1.2, vuelve: 0.4, mide: 0.25 }, // pulsaciones/s; a qué altura de la barra afloja
     bebe: { tarda: 1.55, varia: 0.45, falla: 0.08, trampa: 0.55 },
     felix: { duda: 4.5, sabe: 0 }, // cuánto se equivoca al calcular lo que despierta cada cosa, y si ya le conoce
   },
   normal: {
     ra: [0.97, 0.62], alex: 0.71, villa: 0.78, cis: 0.71, juan: 0.87,
-    pesca: { ve: 0.45, tarda: 0.95, atina: 0.78, basura: 0.07 },
+    pesca: { ve: 0.7, tarda: 1.9, atina: 0.62, basura: 0.1 },
     monster: { ritmo: 6.6, frena: 0.82, vuelve: 0.45, mide: 0.13 },
     bebe: { tarda: 1.15, varia: 0.33, falla: 0.045, trampa: 0.75 },
     felix: { duda: 2, sabe: 0 },
   },
   bueno: {
     ra: [1, 0.8], alex: 0.92, villa: 0.94, cis: 0.9, juan: 0.96,
-    pesca: { ve: 0.3, tarda: 0.65, atina: 0.9, basura: 0.02 },
+    pesca: { ve: 0.35, tarda: 0.9, atina: 0.88, basura: 0.02 },
     monster: { ritmo: 7.6, frena: 0.85, vuelve: 0.6, mide: 0.05 },
     bebe: { tarda: 0.85, varia: 0.22, falla: 0.015, trampa: 0.93 },
     felix: { duda: 1.2, sabe: 0.8 },
@@ -74,7 +74,8 @@ const JUEGOS = {
       const lejos = Math.hypot(Math.max(0, Math.abs(dx) - 16), Math.max(0, Math.abs(dy) - 9));
       if (lejos > G.anzuelo.radio * 0.8) continue;
       // marcado: pulsa A (a veces tarde, o se lleva la bota de al lado)
-      if (azar() < j.atina) { const mala = P.peces.find((p) => p.puntos < 0 && Math.hypot(p.x - anz.x, p.y - anz.y) < G.anzuelo.radio); R.pesca(P, mala && azar() < j.basura * 3 ? mala : va); }
+      // (el anzuelo se queda pegado al pez que brilla: se falla menos que tocando)
+      if (azar() < Math.min(0.97, j.atina * 1.1)) { const mala = P.peces.find((p) => p.puntos < 0 && Math.hypot(p.x - anz.x, p.y - anz.y) < G.anzuelo.radio); R.pesca(P, mala && azar() < j.basura * 3 ? mala : va); }
       va = null; libre = P.t + j.tarda * 0.75;
     }
     return R.ganaPesca(P);

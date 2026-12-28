@@ -7,7 +7,8 @@ Gráficos: `public/assets/minis/rajarse/` (ver su README). Todo el contenido (fr
 - **Cuándo:** mientras vas andando con gente detrás. Cada uno que te sigue tiene un **30 %** de intentar rajarse en la noche, como mucho **una vez por noche** y nunca dos personas en el mismo tramo. Salta a mitad de un trayecto, no al entrar ni al salir de un sitio. Los números van en `rajarse.json > reglas`.
 - **Aviso:** primero se para y suelta su frase de rajarse (en `frases.<id>.aviso`). Luego sale la pantalla del reto con su nombre, una línea de reglas y el botón EMPEZAR.
 - **Duración:** 30–45 s por reto.
-- **Si ganas:** frase de "va, vale, me quedo" y sigue. **Si pierdes:** frase de despedida, se baja, vuelve a su sitio de siempre y lo puedes reclutar otra vez más tarde como siempre. No hay revancha inmediata.
+- **Si ganas:** frase de "va, vale, me quedo" y sigue. **Si pierdes:** frase de despedida, se baja, vuelve a su sitio de siempre y lo puedes reclutar otra vez más tarde como siempre. No hay revancha inmediata. Al perder sale el marcador y luego un mensaje: a dónde ha vuelto, cuántos llevas, que puedes volver a por él y que la plata del pique te la quedas.
+- La pantalla del resultado, como todas las finales, sigue la regla de `src/systems/pantallaFinal.js`: un segundo sin contar la A, soltarla, y «A: seguir» solo cuando ya vale.
 - **Javi nunca se raja.** Si alguna vez le toca, suelta su frase ("Yo ya estoy aquí, ¿no? Pues ya está") y no pasa nada.
 - **Marz**, si está desbloqueado, tampoco se raja.
 - El kit común de preguntas (`kit/`) se usa en Ra, Alex, Juan, Alvarito y Cis: `panel_pregunta`, botones (azul normal, naranja seleccionado, `boton_pulsado`, verde acierto, rojo fallo), `panel_vs` para comparar dos dibujos, `acierto`/`fallo`, `cronometro` con `barra_llena`/`barra_vacia` y los puntos de aciertos (`punto_vacio`/`punto_oro`).
@@ -17,7 +18,8 @@ Gráficos: `public/assets/minis/rajarse/` (ver su README). Todo el contenido (fr
 - Fondo `pesca/fondo`: el muelle arriba y el mar en corte abajo. Tu caña a la izquierda y la de Gregor a la derecha.
 - Durante **30 s** van cruzando peces por el agua a distintas alturas y velocidades. Tocas un pez para pescarlo: sale la `salpicadura` y cae al `cubo`.
 - Puntos: pez normal **+1**, `pez_dorado` **+3** (raro, rápido, uno o dos por partida), `bota` y `lata` **−1**.
-- Gregor pesca solo a un ritmo fijo: un pez cada **2,8 s** de media, con algo de azar. Le salen sobre todo sardinas.
+- Gregor pesca sin prisa: un pez cada **3 s** de media y, cada dos o tres, se para **3,5 s** a contar algo (sale su globo).
+- El pez que se lleva la A **brilla**; con la cruceta, el anzuelo se queda pegado a él. Tocando, vale con acertar cerca.
 - Ganas si tienes **más** puntos que Gregor. El empate es suyo: "Pa' empatar no me quedo".
 
 ## 3. Ra: ¿cuál es más rápido?

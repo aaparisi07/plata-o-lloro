@@ -7,6 +7,7 @@ import { mk, pic } from '../../systems/minigfx.js';
 import { standFrame } from '../BootScene.js';
 import { nuevaPesca, pasoPesca, pesca, ganaPesca } from '../../systems/rajarse.js';
 import { Phaser, Reto, P } from './Reto.js';
+import { unaDe } from '../../systems/vida.js';
 
 export class RetoGregor extends Reto {
   constructor() { super('gregor'); }
@@ -29,7 +30,7 @@ export class RetoGregor extends Reto {
     const muelle = cielo + (112 - B) * s, e = 2;
     // los dos en el muelle, con su caña
     const gente = (id, x) => this.add.image(x, muelle + 5, `${id}_mapa`, standFrame('right')).setOrigin(0.5, 1).setScale(e);
-    gente('gregor', 26); gente(this.me, 82);
+    this.greg = gente('gregor', 26); gente(this.me, 82);
     pic(this, 56, muelle - 28, P('pesca/cana'), 0.75);
     this.punta = [82 + 44, muelle - 46];
     pic(this, 112, muelle - 28, P('pesca/cana'), 0.75).setCrop(0, 0, 47, 51);
@@ -57,6 +58,7 @@ export class RetoGregor extends Reto {
 
   empieza() {
     this.S = nuevaPesca(this.J, this.mundo);
+    this.brillo = null;
     this.dib = new Map();
     this.como.setVisible(true);
     this.children.bringToTop(this.capa);
@@ -64,10 +66,10 @@ export class RetoGregor extends Reto {
   }
 
   pintaSedal() {
-    const [x, y] = this.punta, { x: ax, y: ay } = this.anz;
+    const [x, y] = this.punta, ax = this.anz.x, ay = this.anz.y - 14; // por encima del pez, para no taparlo
     this.sedal.clear().lineStyle(1, 0xf4ead5, 0.9).lineBetween(x, y, ax, ay - 8)
-      .fillStyle(0xffffff).fillCircle(ax, ay - 8, 4).fillStyle(0xd93b3b).fillRect(ax - 4, ay - 12, 8, 4)
-      .lineStyle(2, 0x14101e).beginPath().arc(ax - 3, ay + 3, 4, 0, Math.PI).strokePath().lineBetween(ax + 1, ay - 4, ax + 1, ay + 3);
+      .fillStyle(0x14101e).fillCircle(ax, ay - 9, 8).fillStyle(0xffffff).fillCircle(ax, ay - 9, 6).fillStyle(0xd93b3b).fillRect(ax - 6, ay - 15, 12, 6);
+    [[5, 0x14101e], [3, 0xffffff]].forEach(([g, c]) => this.sedal.lineStyle(g, c).beginPath().arc(ax - 4, ay + 4, 6, 0, Math.PI).strokePath().lineBetween(ax + 2, ay - 3, ax + 2, ay + 4));
   }
 
   // el pez que hay en (x, y), o el más cercano a menos de r
@@ -75,7 +77,8 @@ export class RetoGregor extends Reto {
     let mejor = null, md = 1e9;
     this.S.peces.forEach((p) => {
       const im = this.dib.get(p);
-      const dx = Math.max(0, Math.abs(p.x - x) - im.displayWidth / 2), dy = Math.max(0, Math.abs(p.y - y) - im.displayHeight / 2), d = Math.hypot(dx, dy);
+      if (!im) return;
+      const dx = Math.max(0, Math.abs(p.x - x) - im.displayWidth / 2), dy = Math.max(0, Math.abs(p.y - y) - im.displayHeight / 2), d = Math.hypot(dx, dy) + (p.puntos > 0 ? 0 : r / 2); // entre un pez y una bota, el pez
       if (d <= r && d < md) { md = d; mejor = p; }
     });
     return mejor;
@@ -84,11 +87,15 @@ export class RetoGregor extends Reto {
   // con la cruceta: el que está al alcance del anzuelo
   alcance() { return this.pezEn(this.anz.x, this.anz.y, this.J.anzuelo.radio); }
 
-  pintaMira() {
+  // el que se lleva la A brilla: se ilumina, late y lleva un marco
+  pintaMira(time) {
     const p = this.alcance(), im = p && this.dib.get(p), g = this.mira.clear();
+    this.brillo ||= pic(this, 0, 0, P('pesca/sardina'), 0.85).setDepth(131).setBlendMode('ADD');
+    this.brillo.setVisible(!!im);
     if (!im) return;
+    this.brillo.setTexture(im.texture.key, im.frame.name).setPosition(im.x, im.y).setFlipX(im.flipX).setScale(im.scale * (1.06 + Math.sin(time / 90) * 0.05)).setAlpha(0.55 + Math.sin(time / 90) * 0.3);
     const w = im.displayWidth / 2 + 5, h = im.displayHeight / 2 + 5;
-    g.lineStyle(2, p.puntos > 0 ? 0xffcf3f : 0xff6b6b).strokeRoundedRect(im.x - w, im.y - h, w * 2, h * 2, 5);
+    g.lineStyle(3, p.puntos > 0 ? 0xffcf3f : 0xff6b6b).strokeRoundedRect(im.x - w, im.y - h, w * 2, h * 2, 5);
   }
 
   saca(pez) {
@@ -112,8 +119,11 @@ export class RetoGregor extends Reto {
         im.setFlipX(e.pez.dir > 0);
         this.capa.add(im);
         this.dib.set(e.pez, im);
+      } else if (e.t === 'pausa') {
+        this.globo(unaDe('pesca:pausa', J.rival.frases), { x: 40, y: Math.max(92, this.agua - 84), izq: true, w: 190, ms: J.rival.pausa * 1000 - 300 });
       } else if (e.t === 'va') { this.dib.get(e.pez)?.destroy(); this.dib.delete(e.pez); } else {
         this.sube(26, this.agua - 74, '+1', COLORS.acc);
+        this.tweens.add({ targets: this.greg, y: this.greg.y - 5, duration: 90, yoyo: true });
         this.marcador(S.yo, S.el);
       }
     });
@@ -123,6 +133,11 @@ export class RetoGregor extends Reto {
     const h = input.held, v = J.anzuelo.v * dt;
     this.anz.x = Phaser.Math.Clamp(this.anz.x + ((h.right ? 1 : 0) - (h.left ? 1 : 0)) * v, 10, W - 10);
     this.anz.y = Phaser.Math.Clamp(this.anz.y + ((h.down ? 1 : 0) - (h.up ? 1 : 0)) * v, M.y0 - 10, M.y1 + 6);
+    // sin tocar la cruceta, el anzuelo se va detrás del pez que brilla
+    if (!h.left && !h.right && !h.up && !h.down) {
+      const p = this.alcance(), k = J.anzuelo.sigue * dt;
+      if (p) { this.anz.x += Phaser.Math.Clamp(p.x - this.anz.x, -k, k); this.anz.y += Phaser.Math.Clamp(p.y - this.anz.y, -k, k); }
+    }
     if (input.aTap && input.tap) {
       const { x, y } = input.tap;
       input.consume();
@@ -130,7 +145,7 @@ export class RetoGregor extends Reto {
     } else if (input.a) { input.consume(); this.saca(this.alcance()); }
     if (S.t > J.comoS) this.como.setVisible(false);
     this.pintaSedal();
-    this.pintaMira();
+    this.pintaMira(time);
   }
 }
 
