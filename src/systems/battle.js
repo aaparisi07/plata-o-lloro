@@ -102,7 +102,8 @@ function especial(b, side, data) {
 }
 
 // lo más que puede quitar un golpe del rival (balance.maxGolpe, en fracción de tu Paciencia máxima)
-const tope = (d, data) => Math.min(d, Math.floor(data.balance.maxHp * data.balance.maxGolpe));
+// el golpe que va con su especial de «pega más» puede algo más (maxGolpeEspecial)
+const tope = (d, data, especial = false) => Math.min(d, Math.floor(data.balance.maxHp * data.balance[especial ? 'maxGolpeEspecial' : 'maxGolpe']));
 
 // Un ataque de duelo. side: quién ataca ('me' = tu amigo en pista, 'foe' = el rival).
 function duelHit(b, m, side, data, rng) {
@@ -175,14 +176,14 @@ function duelHit(b, m, side, data, rng) {
     if (b.guard) { d *= B.guardMultiplier; b.guard = false; }
   }
   d = Math.max(1, Math.round(d));
-  if (side === 'foe') d = tope(d, data);
+  if (side === 'foe') d = tope(d, data, mas > 1);
   if (side === 'me') {
     b.foe.hp = Math.max(0, b.foe.hp - d);
     return { msg, hit: 'foe', ...usa };
   }
   me.hp = Math.max(0, me.hp - d);
   msg.push(fmt(T.hurt, { n: d, name: meName }));
-  return { msg, hit: 'me', ...usa };
+  return { msg, hit: 'me', n: d, normal: mas <= 1, ...usa };
 }
 
 // Pereza inicial: la del rival más un extra por cada amigo del equipo además del primero.

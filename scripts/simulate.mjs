@@ -38,6 +38,7 @@ function noSwitchAction(b) {
   return pick(opts);
 }
 
+let golpeEsp = 0; // el más gordo de los que van con su especial
 let golpeMax = 0; // el golpe más gordo de un rival
 const turnCount = { turns: 0, fights: 0 }; // para ver cuánto duran los combates
 export function fight(rival, team, policy = randomAction, opts = {}) {
@@ -51,7 +52,7 @@ export function fight(rival, team, policy = randomAction, opts = {}) {
     if (r.next === 'win' || r.next === 'lose') return r.next === 'win';
     const quien = b.team[b.active], antes = quien.hp;
     r = foeTurn(b, data);
-    golpeMax = Math.max(golpeMax, antes - quien.hp);
+    if (r.normal === false) golpeEsp = Math.max(golpeEsp, antes - quien.hp); else golpeMax = Math.max(golpeMax, antes - quien.hp);
     if (r.next === 'faint') { forceSwitch(b, pick(switchTargets(b)), data); continue; }
     if (r.next === 'win' || r.next === 'lose') return r.next === 'win';
   }
@@ -100,7 +101,7 @@ function combates() {
   const rivals = ORDER;
   const mide = (r, equipo, opts, politica = aprende) => {
     let w = 0, n = 0;
-    golpeMax = 0;
+    golpeMax = 0; golpeEsp = 0;
     const t0 = turnCount.turns, f0 = turnCount.fights;
     for (let k = 0; k < N; k++) {
       const team = equipo(r);
@@ -108,7 +109,7 @@ function combates() {
       if (r === 'cis') { const x = cisTrap(team[0].id); if (x === 'lose') o.patiencePenalty = data.truc.cisTruquet.loseCost; if (x === 'win') o.foeDmgMult = 1 + data.truc.cisTruquet.winFoeDmgBonus; }
       w += fight(r, team, politica(), o); n++;
     }
-    return { w: w / n, t: (turnCount.turns - t0) / (turnCount.fights - f0), golpe: golpeMax };
+    return { w: w / n, t: (turnCount.turns - t0) / (turnCount.fights - f0), golpe: golpeMax, esp: golpeEsp };
   };
   const otros = (r, k) => ORDER.filter((x) => x !== r).sort(() => Math.random() - 0.5).slice(0, k);
   const P = (x) => `${Math.round(x * 100)}%`.padStart(5);
@@ -124,8 +125,9 @@ function combates() {
     const g = Math.max(a.golpe, b.golpe, c.golpe, z.golpe);
     primero[r] = a.w;
     grupo[r] = [b.w, c.w];
-    if (g > MAX * B.maxGolpe) ok = false;
-    console.log(`${r.padEnd(12)}${P(a.w)}           ${P(z.w)}             ${P(b.w)}          ${P(c.w)}         ${b.t.toFixed(1).padStart(4)}     -${g}`);
+    const e = Math.max(a.esp, b.esp, c.esp, z.esp);
+    if (g > MAX * B.maxGolpe || e > MAX * B.maxGolpeEspecial) ok = false;
+    console.log(`${r.padEnd(12)}${P(a.w)}           ${P(z.w)}             ${P(b.w)}          ${P(c.w)}         ${b.t.toFixed(1).padStart(4)}     -${g}${e ? ` (con su especial, -${e})` : ''}`);
   });
   const facil = Object.entries(primero).every(([r, w]) => r === 'alvarito' || w <= primero.alvarito);
   // Juan cabreado porque le has pisado el césped (balance.cesped): sigue en su franja
@@ -144,7 +146,7 @@ function combates() {
   Object.entries(grupo).forEach(([r, ws]) => ws.forEach((w) => { if (w > 0.91) fuera.push(`${r} con grupo ${P(w).trim()}`); }));
   console.log(`\n${fuera.length ? 'FUERA' : 'OK'}: cada uno en su franja${fuera.length ? ` (${fuera.join(', ')})` : ''}`);
   console.log(`${facil ? 'OK' : 'FUERA'}: es el más fácil de todos los primeros`);
-  console.log(`${ok ? 'OK' : 'FUERA'}: ningún golpe pasa del ${P(B.maxGolpe).trim()} de tu Paciencia máxima`);
+  console.log(`${ok ? 'OK' : 'FUERA'}: ningún golpe normal pasa del ${P(B.maxGolpe).trim()} de tu Paciencia máxima (con su especial, del ${P(B.maxGolpeEspecial).trim()})`);
   return ok && facil && !fuera.length;
 }
 

@@ -182,8 +182,8 @@ export default class BattleScene extends Phaser.Scene {
     this.rootTexts.forEach((t, i) => {
       t.setVisible(m === 'root');
       const on = this.root === i;
-      const label = i < 3 ? TB.menu[i] : data.modos.objeto.boton;
-      t.setText((on ? '▶ ' : '  ') + label).setColor(on ? COLORS.acc : COLORS.ink);
+      const label = i === 2 ? fmt(TB.respirar, { n: this.b.breath }) : i < 3 ? TB.menu[i] : data.modos.objeto.boton;
+      t.setText((on ? '▶ ' : '  ') + label).setColor(i === 2 && !this.b.breath ? COLORS.offInk : on ? COLORS.acc : COLORS.ink);
     });
     const moves = movesOf(this.b, data);
     const bag = this.bagList();
@@ -216,6 +216,18 @@ export default class BattleScene extends Phaser.Scene {
     }
     this.menuPager.set(d); // si no cabe en la línea, va pasando por trozos
     this.drawTeamPanel();
+  }
+
+  // a los ataques; la primera vez que sale alguna marca (▲ = ▼), se explica qué quiere decir
+  aAtaques() {
+    const who = activeMember(this.b).id;
+    if (!save.prefs.marcas && movesOf(this.b, data).some((mv) => save.eff[this.effKey(who, mv)] != null)) {
+      save.pref('marcas', true);
+      this.say(data.texts.battle.marcas, 'moves');
+      return;
+    }
+    this.mode = 'moves';
+    this.showMenus();
   }
 
   effKey(who, mv) { return `${who}>${this.b.rivalId}>${mv.name}`; }
@@ -335,6 +347,7 @@ export default class BattleScene extends Phaser.Scene {
     const a = this.after;
     // la marca vuelve siempre a ATACAR y al primer ataque: machacando A no se repite RESPIRAR
     if (a === 'menu') { this.refreshMe(); this.mode = 'root'; this.root = 0; this.moveSel = 0; this.showMenus(); }
+    else if (a === 'moves') { this.mode = 'moves'; this.showMenus(); }
     else if (a === 'foe') { this.refreshMe(); this.apply(foeTurn(this.b, data)); }
     else if (a === 'faint') {
       this.mode = 'forced';
@@ -446,7 +459,7 @@ export default class BattleScene extends Phaser.Scene {
         if (!input.a) return;
         sfx.confirm();
         const k = this.root;
-        if (k === 0) { this.mode = 'moves'; this.showMenus(); }
+        if (k === 0) this.aAtaques();
         else if (k === 1) {
           const libres = switchTargets(this.b);
           if (this.b.team.length < 2) { this.say([data.texts.battle.teamAlone], 'menu'); return; }
