@@ -2,7 +2,7 @@ Eres la sesión de la Noche: trabajas solo en la rama `main` (desplegada en la r
 
 Primero, dos decisiones sobre la tanda anterior (QA_NOCHE_3):
 - «¿Quiele Whisky?» de Santi es una broma de acento: déjalo.
-- «HUMONNOS» del estanco: [ALEX: pon aquí «déjalo» o «corrígelo a HUMOS»].
+- «HUMONNOS» del estanco es una errata de la imagen: corrígelo a «HUMOS» retocando el PNG con la misma letra y los mismos colores.
 
 ## Tarea: convertir la Noche en una app instalable (PWA)
 
