@@ -1,8 +1,8 @@
 Eres la sesión de la Noche: trabajas solo en la rama `main` (desplegada en la raíz). Antes de nada, `git pull --rebase` y lee CLAUDE.md.
 
-Primero, dos decisiones sobre la tanda anterior (QA_NOCHE_3):
-- «¿Quiele Whisky?» de Santi es una broma de acento: déjalo.
-- «HUMONNOS» del estanco es una errata de la imagen: corrígelo a «HUMOS» retocando el PNG con la misma letra y los mismos colores.
+Primero, tres decisiones sobre la tanda anterior (QA_NOCHE_3):
+- «¿Quiele Whisky?» de Santi y «HUMONNOS» del estanco están así a propósito: no los toques.
+- He cambiado la regla de contenido de CLAUDE.md: las bromas sobre el curro de Cis en el hospital sí valen. Vuelve a poner su frase original del chat de las 22:00, «Salgo del hospi. 12 horas hoy. De aquí a la falla, sin pasar por casa», y deja su especial «Mis horas hospi» y las respuestas de los demás como están.
 
 ## Tarea: convertir la Noche en una app instalable (PWA)
 
