@@ -40,6 +40,8 @@ const G = {
   cesped: 12, cesped2: 13, cesped3: 14, baldosa: 15, borde: 16, muro: 17,
   agua: 18, agua2: 19, aguaBorde: 20, aguaBorde2: 21, escalera: 22,
 };
+// el píxel del pie (tronco, poste o ruedas) dentro del dibujo: se centra en la casilla que no se pisa, para que se vea cuál es
+const PIE = { 'objetos/arbol': 16, 'objetos/palmera': 13, 'objetos/farola': 13, 'objetos/moto': 9 };
 const noise = (x, y) => (x * 73 + y * 151 + x * y * 7) % 11;
 
 function zone(id, W, H, calle) {
@@ -62,10 +64,10 @@ function zone(id, W, H, calle) {
   const put = (key, col, row, o = {}) => {
     const { w, h } = sizeOf(key);
     const cols = Math.max(1, Math.ceil(w / T));
-    const x = col * T + Math.floor((cols * T - w) / 2) + (o.dx || 0);
+    const x = (PIE[key] ? col * T + T / 2 - PIE[key] : col * T + Math.floor((cols * T - w) / 2)) + (o.dx || 0);
     const y = (row + 1) * T + (o.dy || 0);
     const sw = o.sw ?? cols, sh = o.sh ?? 1;
-    const sx0 = col + Math.floor((cols - sw) / 2);
+    const sx0 = PIE[key] ? col : col + Math.floor((cols - sw) / 2);
     const s = sw > 0 && sh > 0 ? [sx0, row - sh + 1, sx0 + sw - 1, row] : null;
     if (s) mark(...s);
     objs.push({ name: key, x, y, w, h, s, depth: o.depth });
@@ -187,7 +189,7 @@ const ZONES = {};
   z.put('objetos/palmera', 23, 9, { sw: 1 });
   z.put('objetos/arbol', 21, 14, { sw: 1 });
   curb(z, [['farola', 18], ['farola', 21], ['papelera', 15]]);
-  z.senal('der', 24, c + 1); z.senal('arriba', 13, c);
+  z.senal('der', 24, c + 1); z.senal('arriba', 13, c - 1); // clavada en el seto: así el poste no quita paso
   // en el césped, por si alguien se despista
   z.senal('cesped', 9, 12); z.senal('cesped', 13, 11);
   curbSouth(z, [['contenedor_verde', 3], ['contenedor_azul', 5], ['farola', 12], ['arbol', 20]]);

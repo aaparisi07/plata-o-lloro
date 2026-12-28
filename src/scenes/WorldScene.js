@@ -1297,6 +1297,13 @@ export default class WorldScene extends Phaser.Scene {
     })) || null;
   }
 
+  // al chocar con un coche, un banco, un árbol… se mueve un poco: se ve qué es lo que no deja pasar
+  tiembla(x, y) {
+    const im = this.world.images.find(({ solido: s }) => s && x >= s[0] && y >= s[1] && x <= s[2] && y <= s[3]);
+    if (!im || im.tiembla) return;
+    im.tiembla = this.tweens.add({ targets: im, x: im.x + (x > state.x ? 1.5 : x < state.x ? -1.5 : 1), duration: 45, yoyo: true, repeat: 1, onComplete: () => { im.tiembla = null; } });
+  }
+
   tryStep(dir, first = false) {
     dir = this.gateSide(dir) || dir;
     state.dir = dir;
@@ -1309,7 +1316,7 @@ export default class WorldScene extends Phaser.Scene {
     if (this.world.solidAt(nx, ny) || this.npcAt(nx, ny) || this.propAt(nx, ny) || this.absentList().some((n) => n.x === nx && n.y === ny)) {
       this.player.stop().setFrame(standFrame(dir));
       if (this.npcAt(nx, ny)?.kind === 'lobo') this.loboAparta();
-      if (input.dir) { sfx.bump(); this.foamStep(dir, true); }
+      if (input.dir) { sfx.bump(); this.tiembla(nx, ny); this.foamStep(dir, true); }
       return;
     }
     this.foamStep(dir, false);

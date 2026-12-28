@@ -33,7 +33,7 @@ export const VidaWorld = {
     const era = this.world.solidAt;
     this.world.solidAt = (x, y) => era(x, y) || this.vidaCosas.some((c) => c.solido && c.x === x && c.y === y);
     const f = E().farola;
-    if (f.zona === state.zone) this.farola = this.add.rectangle(f.x * TILE - 2, (f.y - 2) * TILE + 6, 20, 14, 0x0c0818, 0.72).setDepth(f.y * TILE + 17).setVisible(false);
+    if (f.zona === state.zone) this.farola = this.add.rectangle(f.x * TILE - 14, (f.y - 2) * TILE + 6, 20, 14, 0x0c0818, 0.72).setDepth(f.y * TILE + 17).setVisible(false);
     else this.farola = null;
     if (!entra) { m.zona = state.zone; return; }
     if (m.zona && m.zona !== state.zone) pasa(`cruza:${m.zona}-${state.zone}`);

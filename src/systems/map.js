@@ -113,8 +113,17 @@ export function createZone(scene, zone, offsetY = 0) {
   }
 
   // edificios y objetos: imágenes apoyadas por abajo, ordenadas por la y de su base
-  const images = (map.getObjectLayer('objetos')?.objects || []).map((o) =>
-    scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.name === 'objetos/felpudo' ? -3 : o.y + offsetY)); // el felpudo se pisa
+  const pies = scene.add.graphics().setDepth(-3.6); // la sombra del pie: marca la casilla que no se pisa
+  const images = (map.getObjectLayer('objetos')?.objects || []).map((o) => {
+    const im = scene.add.image(o.x, o.y + offsetY, o.name).setOrigin(0, 1).setDepth(o.name === 'objetos/felpudo' ? -3 : o.y + offsetY); // el felpudo se pisa
+    const s = o.name.startsWith('objetos/') && prop(o, 'solido')?.split(',').map(Number);
+    if (s) {
+      im.solido = s;
+      const w = (s[2] - s[0] + 1) * TILE;
+      pies.fillStyle(0x0c0818, 0.4).fillEllipse(s[0] * TILE + w / 2, o.y + offsetY - 1, w + 2, 8);
+    }
+    return im;
+  });
 
   // el muro de la parcela del chalet es un tile casi del color de la acera: encima va un seto, para que se vea que no se pasa
   const ch = tilesets.find((t) => t.name === 'chalet');

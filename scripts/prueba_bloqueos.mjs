@@ -493,6 +493,7 @@ const pruebas = {
   },
   // 8 ------------------------------------------------------------------
   async '8 Machacar A: no se elige nada en los 0,4 s de después, y el cursor vuelve a ATACAR'() {
+    await page.evaluate(() => __save.pref('marcas', true)); // ya explicadas (q8)
     await noche('ra', { zone: 'bares', x: 24, y: 9 }, ['juan']);
     await page.evaluate(() => { __game.scene.getScenes(true).forEach((s) => __game.scene.stop(s.sys.settings.key)); __game.scene.start('Battle', { rivalId: 'gregor', opts: {} }); });
     await hasta(() => __game.scene.isActive('Battle'));
@@ -2110,6 +2111,82 @@ const pruebas = {
   async 'q13 El gato avisa de los 2 minutos, y son 2'() {
     const c = await page.evaluate(() => [__data.vida.eventos?.gato || __data.vida.gato, __data.balance.vida.gatoMin]);
     assert.match(c[0].caricia, /Os quedáis \{m\} minutos mirándolo/); assert.equal(c[1], 2);
+  },
+  async 'q14 Girar el móvil: el juego ocupa el ancho en vertical y vuelve bien a apaisado'() {
+    const antes = page.viewportSize();
+    const mide = () => page.evaluate(() => { const c = document.querySelector('canvas').getBoundingClientRect(); return { w: c.width, ratio: c.height / c.width, W: innerWidth }; });
+    try {
+      await page.setViewportSize({ width: 390, height: 844 }); await noche('ra', { zone: 'bares', x: 20, y: 12 }); await espera(900);
+      const v = await mide(); assert(v.w >= v.W * 0.95 && v.ratio > 1.1, `vertical: ${JSON.stringify(v)}`);
+      await page.setViewportSize({ width: 844, height: 390 }); await espera(1500);
+      const h = await mide(); assert(h.ratio < 0.8, `apaisado: ${JSON.stringify(h)}`);
+      await page.setViewportSize({ width: 390, height: 844 }); await espera(1500);
+      const otra = await mide(); assert(otra.w >= otra.W * 0.95 && otra.ratio > 1.1, `otra vez vertical: ${JSON.stringify(otra)}`);
+    } finally { await page.setViewportSize(antes); await espera(800); }
+  },
+  async 'q14 Acelerar solo: el Gran Premi y el i20 andan sin tocar el gas'() {
+    await page.evaluate(() => __save.pref('gasSolo', true));
+    try {
+      await escena('I20', {}); await A(1, 500);
+      assert(await esc('I20', 's => s.pausa.opts?.length >= 0 || !!s.pausa'));
+      const x0 = await esc('I20', 's => [s.car.x, s.car.y]');
+      await page.keyboard.down('ArrowUp'); await espera(200); await page.keyboard.up('ArrowUp'); await espera(1100);
+      assert.equal(await esc('I20', 's => s.marcha'), 1);
+      const x1 = await esc('I20', 's => [s.car.x, s.car.y]');
+      assert(Math.hypot(x1[0] - x0[0], x1[1] - x0[1]) > 6, `no se mueve solo: ${x0} -> ${x1}`);
+      await page.keyboard.down('Enter'); await espera(300); await page.keyboard.up('Enter');
+      assert.equal(await esc('I20', 's => s.marcha'), 0, 'la A no lo para');
+      await escena('Carrera', { me: 'cis' }); await A(2, 700);
+      await hasta(() => { const s = __game.scene.getScene('Carrera'); return s.modo === 'corre' && s.R.player.v > 20; }, 12000);
+    } finally { await page.evaluate(() => __save.pref('gasSolo', false)); }
+  },
+  async 'q15 Acentos: las mayúsculas con tilde salen de la fuente del juego, y sin cortar'() {
+    const r = await page.evaluate(async () => {
+      const cara = [...document.fonts].filter((f) => /U\+/.test(f.unicodeRange) && f.status === 'loaded').map((f) => f.unicodeRange.toUpperCase());
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24; const g = c.getContext('2d', { willReadFrequently: true });
+      const fam = [...document.fonts][0].family, filas = {};
+      for (const ch of 'AÁÉÍÓÚÀÈÒ') {
+        g.clearRect(0, 0, 24, 24); g.font = `8px ${fam}, PressStart`; g.textBaseline = 'alphabetic'; g.fillText(ch, 4, 16);
+        const d = g.getImageData(0, 0, 24, 24).data; let min = 99, max = 0;
+        for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if (d[(y * 24 + x) * 4 + 3] > 90) { min = Math.min(min, y); max = Math.max(max, y); }
+        filas[ch] = [min, max];
+      }
+      return { cara, filas };
+    });
+    assert(r.cara.some((u) => u.includes('CD') || u.includes('C0')), `no cargada: ${r.cara}`);
+    const base = r.filas.A;
+    for (const [k, [min, max]] of Object.entries(r.filas)) { assert.equal(max, base[1], `${k} no apoya donde la A`); if (k !== 'A') assert(min < base[0], `${k} sin tilde: ${min}`); }
+  },
+  async 'q16 Combate: «B: PAUSA» se lee y cabe entero'() {
+    await noche('ra', {}, []); await escena('Battle', { rivalId: 'juan', opts: {} }); await espera(900);
+    const b = await esc('Battle', 's => { const r = s.pausaTxt.getBounds(); return { l: r.left, r: r.right, h: r.height, W: s.scale.width }; }');
+    assert(b.l > 0 && b.r <= 320 && b.h >= 11, JSON.stringify(b));
+  },
+  async 'q17 Lo que bloquea se ve: el pie de cada árbol, farola y poste cae en la casilla que no se pisa'() {
+    for (const z of ['bares', 'falla', 'cedro', 'chalet']) {
+      await noche('ra', { zone: z, ...(z === 'chalet' ? { x: 12, y: 19 } : { x: 20, y: 11 }) }); await espera(200);
+      const mal = await esc('World', `s => s.world.images.filter((im) => im.solido).filter((im) => {
+        const [x0, , x1] = im.solido, x = im.x, h = im.height; const pies = [];
+        for (let px = 0; px < im.width; px++) for (let k = 2; k < 6; k++) if (s.textures.getPixelAlpha(px, h - k, im.texture.key) > 128) pies.push(x + px);
+        return !pies.length || Math.min(...pies) < x0 * 16 - 1 || Math.max(...pies) > x1 * 16 + 17;
+      }).map((im) => im.texture.key + ' ' + im.solido)`);
+      assert.deepEqual(mal, [], z);
+    }
+    // delante de la entrada del chalet no hay poste
+    assert.deepEqual(await esc('World', 's => [8, 9, 10, 11, 12, 13, 14].filter((x) => s.world.solidAt(x, 17))'), []);
+  },
+  async 'q17 Al chocar con un banco se mueve el banco, no tú'() {
+    await noche('ra', { zone: 'bares', x: 20, y: 18, dir: 'up' }); await espera(300);
+    await page.keyboard.down('ArrowUp');
+    const im = await hasta(() => __game.scene.getScene('World').world.images.some((i) => i.tiembla), 3000).then(() => true, () => false);
+    await page.keyboard.up('ArrowUp'); await espera(400);
+    assert(im, 'no tiembla'); assert.deepEqual(await page.evaluate(() => [__state.x, __state.y]), [20, 18]);
+  },
+  async 'q18 Las diez frases nuevas están, con su momento'() {
+    const r = await page.evaluate(() => { const f = __data.vida.frases, i = f.findIndex((x) => /TERCERA PASADA/.test(x._ || '')); return f.slice(i + 1, i + 11); });
+    assert.equal(r.length, 10); assert(r.every((x) => x.cuando && x.quien && x.texto && !/hospi|médic/i.test(x.texto)), JSON.stringify(r));
+    await noche('ra', { zone: 'bares', x: 5, y: 12 }, ['villa']);
+    const v = await page.evaluate(() => __data.balance.vida.senyaProb); assert(v > 0 && v < 1);
   },
   async 'l1 Lobo: te ve, te persigue y, sin tabaco, bronca y 15 minutos; luego se aparta'() {
     await conLobo();

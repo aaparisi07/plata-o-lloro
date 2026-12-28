@@ -719,6 +719,7 @@ export default class TrucScene extends Phaser.Scene {
         const real = g.hand.senyas[0];
         senya(g, 0, k, k === real.card ? real.envit : null);
         g.log.push(fmt(this.U.senyaSent, { name: g.charNames[2], text: this.truc.senyes[k].text }));
+        if (Math.random() < data.balance.vida.senyaProb) this.comenta('truc:senya'); // los rivales también miran
         sfx.confirm();
         this.phase = 'play';
         this.optsKey = '';

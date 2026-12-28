@@ -110,7 +110,7 @@ export default class BattleScene extends Phaser.Scene {
     // B: pausa, con el Texto rápido a mano
     const U = data.audio.ui;
     this.pausa = new Pausa(this, { opciones: [[() => fmt(TB.textoRapido, { v: save.si('rapido') ? U.si : U.no }), () => { save.cambia('rapido'); this.leido = 0; }]] });
-    this.pausaTxt = this.add.image(W - 6, by - 11, tinyText(this, TB.pausa, 0xf4ead5)).setOrigin(1, 0);
+    this.pausaTxt = addText(this, W - 5, by - 1, TB.pausa, '#f4ead5').setOrigin(1, 1).setBackgroundColor('#14101ecc').setPadding(4, 2, 4, 2);
 
     this.refreshMe();
     this.enter(this.foeSprite, W + 60);
