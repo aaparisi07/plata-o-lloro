@@ -2184,7 +2184,7 @@ const pruebas = {
   },
   async 'q18 Las diez frases nuevas están, con su momento'() {
     const r = await page.evaluate(() => { const f = __data.vida.frases, i = f.findIndex((x) => /TERCERA PASADA/.test(x._ || '')); return f.slice(i + 1, i + 11); });
-    assert.equal(r.length, 10); assert(r.every((x) => x.cuando && x.quien && x.texto && !/hospi|médic/i.test(x.texto)), JSON.stringify(r));
+    assert.equal(r.length, 10); assert(r.every((x) => x.cuando && x.quien && x.texto), JSON.stringify(r));
     await noche('ra', { zone: 'bares', x: 5, y: 12 }, ['villa']);
     const v = await page.evaluate(() => __data.balance.vida.senyaProb); assert(v > 0 && v < 1);
   },

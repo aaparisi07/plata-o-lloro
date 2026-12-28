@@ -51,10 +51,8 @@ La noche entera: un jugador que pulsa al azar gana el 0 %, uno normal el 35 % y 
 
 - **Alvarito vuelve al Chino Carpa, no al Mini Rioja:** es su sitio en el mapa. El mensaje dice el de verdad.
 - **La lista de ataques enseña 3** porque cada personaje tiene 3. No falta ninguno.
-- **La frase ★ de Cis** hablaba del hospital, y CLAUDE.md lo deja fuera. Entra cambiada: «Salgo de currar y entro en la
-  falla. Mi vida es un turno de noche con petardos.»
-- **«TABACOS HUMONNOS» y «¿Quiele Whisky?»:** sin tocar, lo decide Alex. El primero va dibujado en la imagen del estanco
-  (`public/assets/edificios/estanco.png`); el segundo es la frase de Santi en `src/data/npcs.json`.
+- **La frase ★ de Cis** entró cambiada y ya ha vuelto a la original: CLAUDE.md ahora permite las bromas de su curro.
+- **«TABACOS HUMONNOS» y «¿Quiele Whisky?»** son a propósito (decidido por Alex). No se tocan.
 - **Girar el móvil a mitad de un minijuego o de un combate** no lo recoloca en el momento, para no perder la partida: se
   arregla en la siguiente pantalla.
 

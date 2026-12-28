@@ -102,7 +102,7 @@
   {"cuando": "habla:erika", "quien": "erika", "texto": "Al truc se viene peinado por dentro, aunque por fuera vengáis así."},
   {"cuando": "paso", "quien": "alvarito", "texto": "Voy a por un Monster y vuelvo. Si tardo, es que me he sentado."},
   {"cuando": "habla:juan", "quien": "juan", "texto": "El césped no se pisa. Se mira, se admira y se rodea como persona civilizada."},
-  {"cuando": "paso", "quien": "cis", "texto": "Salgo de currar y entro en la falla. Mi vida es un turno de noche con petardos.", "si": {"zona": "falla"}},
+  {"cuando": "paso", "quien": "cis", "texto": "Salgo del hospi y entro en la falla. Mi vida es un parte médico con petardos.", "si": {"zona": "falla"}},
   {"cuando": "paso", "quien": "joseja", "texto": "El bebé duerme. Si alguien respira fuerte, lo adopta.", "si": {"sitio": "parque"}},
   {"cuando": "paella:fran", "quien": "fran", "texto": "Yo traigo el conejo, vosotros traed las ganas de no discutir."},
   {"cuando": "premi:ultimo", "quien": "gregor", "texto": "El i20 no corre, se desplaza con dignidad."},
