@@ -21,10 +21,11 @@
     "Sonido"
   ],
   "etapas": {
-    "_info": "multiplicador de cada etapa de subir/bajar estadística (de -6 a +6). La precisión va con su propio paso (como siempre: −1 = ×3/4)",
+    "_info": "multiplicador de cada etapa de subir/bajar estadística (de -6 a +6). La precisión va con su propio paso (como siempre: −1 = ×3/4). maxSube: lo más que SUBE cada estadística (QA final: con +6 de Hacer pesas, Ra solo se ganaba con un ninot inmune). Al tope: «¡Ya no puede subir más!».",
     "paso": 0.5,
     "pasoPrecision": 0.3333,
-    "max": 6
+    "max": 6,
+    "maxSube": 2
   },
   "estados": {
     "quemado": {
@@ -67,6 +68,15 @@
         "Petardo"
       ],
       "envenenado": []
+    },
+    "respiro": {
+      "_info": "QA final: después de despertarse, curarse o dejar de estar confuso, durante estos turnos no le pueden volver a dormir, paralizar ni confundir",
+      "turnos": 2,
+      "estados": [
+        "dormido",
+        "paralizado",
+        "confuso"
+      ]
     }
   },
   "exp": {
@@ -88,7 +98,7 @@
     "ratio": {
       "comun": 190,
       "raro": 90,
-      "legendario": 3,
+      "legendario": 42,
       "inicial": 45
     },
     "estado": {
@@ -98,7 +108,8 @@
     "meneos": [
       1,
       3
-    ]
+    ],
+    "_legendario": "QA final: legendario en rojo (15 % de PS) con Llimona ≈ 30 %; a tope de PS con Llimona ≈ 11 %"
   },
   "huir": {
     "base": 0.5,
@@ -123,7 +134,8 @@
       "precio": 60,
       "icono": "objetos/bolas/mandarina",
       "grande": "objetos/bolas/mandarina_grande",
-      "desde": 2
+      "desde": 2,
+      "tono": -8
     },
     "llimona": {
       "tipo": "bola",
@@ -131,7 +143,8 @@
       "precio": 120,
       "icono": "objetos/bolas/llimona",
       "grande": "objetos/bolas/llimona_grande",
-      "desde": 5
+      "desde": 5,
+      "tono": 28
     },
     "taronja_dor": {
       "tipo": "bola",
@@ -775,5 +788,13 @@
     ]
   },
   "mostradorAlza": 9,
-  "espaldaEscala": 1.3
+  "espaldaEscala": 1.3,
+  "revancha": {
+    "_info": "QA final: la 1ª revancha de cada líder, con niveles de Liga repetida (55-60 → 42-47); la 2ª, a medio camino; de la 3ª en adelante, los de verdad",
+    "menosPorVez": [
+      13,
+      6,
+      0
+    ]
+  }
 }

@@ -62,6 +62,9 @@ function prepara(t, base, ini, punto, cambios = {}) {
   s.trastero = [];
   // la mochila: la de la partida, con lo que lleva el jugador normal de la simulación si es más
   for (const [k, n] of Object.entries(f.bag)) if (n > 0 && R.objetos[k]) s.bolsa[k] = Math.max(s.bolsa[k] || 0, n);
+  // QA final: Agua de Valencia en todos los tramos (contra sueño y parálisis) y Llimonas de sobra en el 5 (legendarios)
+  const extra = { 2: { agua_valencia: 4 }, 3: { agua_valencia: 5 }, 4: { agua_valencia: 6 }, 5: { agua_valencia: 8, llimona: 15 } }[t] || {};
+  for (const [k, n] of Object.entries(extra)) s.bolsa[k] = Math.max(s.bolsa[k] || 0, n);
   // la plata, como mucho la del jugador normal (QA del tramo 2: la de los recorridos sobraba y no se gastaba)
   s.plata = Math.min(s.plata, f.plata);
   const ids = eq.flatMap((m) => [...linea(m.id)].filter((x) => x === m.id || especie(x).etapa < especie(m.id).etapa));

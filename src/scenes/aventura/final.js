@@ -1,7 +1,7 @@
 import { av, guardar, flag, setFlag, vencido, addObjeto, nombreBicho } from '../../systems/aventura.js';
 import { crearBicho, especie } from '../../systems/bichos.js';
 import { music, temaDeMapa } from '../../systems/avaudio.js';
-import { U, say, say1 } from './avui.js';
+import { U, say, say1, tx } from './avui.js';
 import { avSfx } from '../../systems/avaudio.js';
 import { escena, cargarEscena } from './escenas.js';
 import { cover, kt } from './kit.js';
@@ -126,7 +126,7 @@ export const final = {
     if (tras.legendario && tras.legendario === av.flags.legPend) { await this.trasLegendario(tras); return true; }
     if (tras.id?.startsWith('rev_')) {
       av.vencidos = av.vencidos.filter((v) => v !== tras.id); // se puede repetir otro día
-      if (tras.resultado === 'victoria') { setFlag(tras.id, hoy()); guardar(); }
+      if (tras.resultado === 'victoria') { setFlag(tras.id, hoy()); av.flags[`${tras.id}_veces`] = (av.flags[`${tras.id}_veces`] || 0) + 1; guardar(); }
       return false;
     }
     if (tras.id === 'campeon_alex' && tras.resultado === 'victoria') { await this.campeon(); return true; }
@@ -318,11 +318,16 @@ export const final = {
     this.retrato(E.retrato);
     const nom = E.nombre.toUpperCase();
     if (av.flags[id] === hoy()) { await this.talk([[nom, R.hoy]]); this.quitarRetrato(); return true; }
-    const r = await say1(this, R.pregunta.replace('{n}: ', ''), {}, [R.si, R.no], nom);
+    // QA final: la primera revancha va al nivel de la Liga repetida y sube con cada victoria (reglas > revancha)
+    const vez = av.flags[`${id}_veces`] || 0, M = AV.reglas.revancha.menosPorVez;
+    const menos = M[Math.min(vez, M.length - 1)];
+    const nvs = E.equipo.map((x) => x[1] - menos);
+    await say(this, R.aviso.map(([q, t]) => [q.replace('{n}', nom), t]));
+    const r = await say1(this, tx(R.pregunta.replace('{n}: ', ''), { a: Math.min(...nvs), b: Math.max(...nvs) }), {}, Object.assign([R.si, R.no], { defecto: 1 }), nom);
     if (r !== 0) { await this.talk([[nom, R.nada]]); this.quitarRetrato(); return true; }
     this.retrato(E.retrato, true);
     await say(this, [[nom, U.entrenadores[id].reto]]);
-    this.battle({ tipo: 'entrenador', id });
+    this.battle({ tipo: 'entrenador', id, menos });
     return true;
   },
 

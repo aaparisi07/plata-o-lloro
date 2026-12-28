@@ -215,6 +215,9 @@ function sucesos() {
   return ev;
 }
 
+// QA final: unos turnos de respiro tras curarse de sueño, parálisis o confusión (reglas > estados > respiro)
+const daRespiro = (m) => { const Rs = R().estados.respiro; if (Rs) m.respiro = Rs.turnos + 1; };
+const conRespiro = (m, st) => m.respiro > 0 && (R().estados.respiro?.estados || []).includes(st);
 const peleador = (m) => ({ m, etapas: {}, confuso: 0, carga: null, recarga: false, atrapado: 0, bostezo: 0, retrocede: false, participo: false });
 
 // tipo: 'salvaje' | 'entrenador'. equipo: tus bichos (los mismos objetos: el combate los cambia).
@@ -222,6 +225,7 @@ const peleador = (m) => ({ m, etapas: {}, confuso: 0, carga: null, recarga: fals
 // (0 sin el Tupper de la iaia; reglas.exp.restoTupper con él activado).
 export function crearCombate({ equipo, rival, tipo, entrenador = null, ia = null, primero = null, expMult = 1, resto = null }) {
   const yo = primero != null && equipo[primero] && vivo(equipo[primero]) ? primero : equipo.findIndex(vivo);
+  [...equipo, ...rival].forEach((m) => { delete m.respiro; });
   const b = {
     tipo, entrenador, equipo, rival, ia: ia ?? (tipo === 'salvaje' ? 0 : R().ia.mejor),
     yo: yo, el: 0, intentosHuir: 0, fin: null, debeCambiar: false,
@@ -252,8 +256,8 @@ export function eligeRival(b, rng = Math.random) {
     } else {
       const e = at.efecto || {};
       v = 0;
-      if ((e.dormir || e.paralizar) && !o.m.estado) v = maxPs(o.m) * 0.25;
-      else if (e.confundir && !o.confuso) v = maxPs(o.m) * 0.15;
+      if ((e.dormir || e.paralizar) && !o.m.estado && !(o.m.respiro > 0)) v = maxPs(o.m) * 0.25;
+      else if (e.confundir && !o.confuso && !(o.m.respiro > 0)) v = maxPs(o.m) * 0.15;
       else if (e.cura && f.m.ps < maxPs(f.m) * 0.4) v = maxPs(f.m) * 0.4;
       else if (e.baja && (o.etapas[e.baja] || 0) > -2) v = maxPs(o.m) * 0.08;
       else if (e.sube && (f.etapas[e.sube] || 0) < 2) v = maxPs(o.m) * 0.08;
@@ -369,9 +373,10 @@ export function usarObjeto(b, id, en, ev) {
     // el Pierogi de Breslavia: además, sube una etapa de una estadística si el que se lo come está luchando
     if (O.sube && m === b.f.yo.m) {
       const f = b.f.yo, st = O.sube, cur = f.etapas[st] || 0;
-      if (cur < R().etapas.max) { f.etapas[st] = cur + 1; ev.push({ t: 'msg', k: 'sube', v: { x: nombreDe(m), s: st }, lado: 'yo' }); }
+      if (cur < (R().etapas.maxSube ?? R().etapas.max)) { f.etapas[st] = cur + 1; ev.push({ t: 'msg', k: 'sube', v: { x: nombreDe(m), s: st }, lado: 'yo' }); }
     }
   } else if (O.tipo === 'estado') {
+    if (m.estado === 'dormido' || m.estado === 'paralizado' || (m === b.f.yo.m && b.f.yo.confuso > 0)) daRespiro(m);
     m.estado = null; m.sueno = 0;
     if (m === b.f.yo.m) b.f.yo.confuso = 0;
     ev.push({ t: 'limpia', m, objeto: id });
@@ -416,7 +421,7 @@ function usar(b, quien, i, ev, rng) {
   // estados que no dejan moverse
   if (f.m.estado === 'dormido') {
     if (f.m.sueno > 0) { f.m.sueno--; ev.push({ t: 'msg', k: 'dormido', v: { x: nombreDe(f.m) }, lado }); return; }
-    f.m.estado = null;
+    f.m.estado = null; daRespiro(f.m);
     ev.push({ t: 'estado', m: f.m, lado, k: 'despierta', v: { x: nombreDe(f.m) } });
   }
   if (f.m.estado === 'paralizado' && rng() < R().estados.paralizado.noSeMueve) {
@@ -424,7 +429,7 @@ function usar(b, quien, i, ev, rng) {
   }
   if (f.confuso > 0) {
     f.confuso--;
-    if (f.confuso === 0) ev.push({ t: 'msg', k: 'yaNoConfuso', v: { x: nombreDe(f.m) }, lado });
+    if (f.confuso === 0) { daRespiro(f.m); ev.push({ t: 'msg', k: 'yaNoConfuso', v: { x: nombreDe(f.m) }, lado }); }
     else {
       ev.push({ t: 'msg', k: 'confuso', v: { x: nombreDe(f.m) }, lado });
       if (rng() < R().estados.confuso.seGolpea) {
@@ -516,6 +521,7 @@ function usar(b, quien, i, ev, rng) {
   const ponEstado = (st, pct) => {
     if (!pasa(pct)) return;
     if (o.m.estado) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); return; }
+    if (conRespiro(o.m, st)) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'respiro', v: { x: nombreDe(o.m) } }); return; }
     if ((R().estados.inmunes[st] || []).some((t) => especie(o.m.id).tipos.includes(t))) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); return; }
     o.m.estado = st;
     if (st === 'dormido') o.m.sueno = rnd(rng, R().estados.dormido.turnos);
@@ -527,18 +533,19 @@ function usar(b, quien, i, ev, rng) {
   if (e.dormir && !e.retardo) ponEstado('dormido', e.dormir);
   if (e.dormir && e.retardo) {
     if (o.m.estado || o.bostezo) ev.push({ t: 'msg', k: 'noFunciona' });
+    else if (conRespiro(o.m, 'dormido')) ev.push({ t: 'msg', k: 'respiro', v: { x: nombreDe(o.m) } });
     else { o.bostezo = 1 + e.retardo; ev.push({ t: 'msg', k: 'bostezo', v: { x: nombreDe(o.m) } }); }
   }
   if (e.confundir && pasa(e.confundir)) {
-    if (o.confuso > 0 || tiene(o, 'cabut')) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
+    if (o.confuso > 0 || tiene(o, 'cabut')) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else if (conRespiro(o.m, 'confuso')) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'respiro', v: { x: nombreDe(o.m) } }); } else {
       o.confuso = rnd(rng, R().estados.confuso.turnos) + 1;
       ev.push({ t: 'msg', k: 'confunde', v: { x: nombreDe(o.m) } });
     }
   }
   if ((e.baja || e.sube) && (e.prob == null || pasa(e.prob))) {
     const st = e.baja || e.sube, d = e.baja ? -1 : 1;
-    const cur = sobre.etapas[st] || 0, max = R().etapas.max;
-    if ((d < 0 && cur <= -max) || (d > 0 && cur >= max)) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
+    const cur = sobre.etapas[st] || 0, max = R().etapas.max, maxSube = R().etapas.maxSube ?? max;
+    if (d > 0 && cur >= maxSube) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noSubeMas', v: { x: nombreDe(sobre.m) } }); } else if (d < 0 && cur <= -max) { if (a.potencia === 0) ev.push({ t: 'msg', k: 'noFunciona' }); } else {
       sobre.etapas[st] = cur + d;
       ev.push({ t: 'msg', k: d < 0 ? 'baja' : 'sube', v: { x: nombreDe(sobre.m), s: st }, lado: ladoSobre });
     }
@@ -618,6 +625,7 @@ function repartirExp(b, ev) {
 function finDeTurno(b, ev, rng) {
   for (const quien of ['yo', 'el']) {
     const f = b.f[quien];
+    if (f.m.respiro > 0) f.m.respiro--;
     if (!vivo(f.m)) continue;
     const st = f.m.estado;
     if (st === 'quemado' || st === 'envenenado') {

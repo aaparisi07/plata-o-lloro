@@ -404,7 +404,7 @@
   "tijera_x": {
    "nombre": "Mordisco",
    "tipo": "Bicho",
-   "potencia": 80,
+   "potencia": 65,
    "precision": 100,
    "pp": 15,
    "texto": "Muerde con ganas."

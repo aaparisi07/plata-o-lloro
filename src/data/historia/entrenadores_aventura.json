@@ -14,9 +14,9 @@
       "sprite": "fredy",
       "retrato": "fredy",
       "segun_inicial": {
-        "anguileta": 3,
+        "anguileta": 2,
         "xufeta": [
-          3,
+          2,
           [
             "placaje",
             "latigo_cepa",
@@ -24,7 +24,7 @@
           ]
         ],
         "brasilla": [
-          3,
+          2,
           [
             "placaje",
             "ascuas",
@@ -735,9 +735,31 @@
       "sprite": "fredy",
       "retrato": "fredy",
       "segun_inicial": {
-        "xufeta": 35,
-        "anguileta": 31,
-        "brasilla": 30
+        "xufeta": [
+          30,
+          [
+            "hoja_afilada",
+            "pedrada",
+            "absorber",
+            "placaje"
+          ]
+        ],
+        "anguileta": [
+          30,
+          [
+            "hidropulso",
+            "burbuja",
+            "placaje"
+          ]
+        ],
+        "brasilla": [
+          30,
+          [
+            "rueda_fuego",
+            "humo",
+            "placaje"
+          ]
+        ]
       },
       "equipo": [
         [
@@ -1177,7 +1199,13 @@
       "equipo": [
         [
           "tirantas",
-          37
+          32,
+          [
+            "golpe_karate",
+            "patada",
+            "placaje",
+            "corpulencia"
+          ]
         ]
       ],
       "plata": 1200,
@@ -1198,9 +1226,9 @@
       "sprite": "fredy",
       "retrato": "fredy",
       "segun_inicial": {
-        "anguileta": 39,
+        "anguileta": 37,
         "xufeta": [
-          38,
+          37,
           [
             "tormenta_hojas",
             "hoja_afilada",
@@ -1467,7 +1495,13 @@
       "equipo": [
         [
           "dolcainot",
-          35
+          32,
+          [
+            "eco_voz",
+            "canto",
+            "placaje",
+            "chirrido"
+          ]
         ]
       ],
       "vista": 3,

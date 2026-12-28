@@ -98,7 +98,7 @@ async function bloque2() {
   const plata0 = await T.ev(() => window.__av.plata);
   await J.lucha({}); await J.resuelve();
   const plata1 = await T.ev(() => window.__av.plata);
-  ok(!o1 && plata1 > plata0, `primera victoria contra el vecino: con premio (${plata0} → ${plata1})`);
+  ok(o1 && plata1 === plata0, `victoria contra el vecino tras fallar: sin premio, ni la primera vez (QA final) (${plata0} → ${plata1})`);
   // otra vez mal: sin premio
   await T.ir('gimnasio_juan', 7, 22, 'up'); await T.p.waitForTimeout(300);
   await T.k('ArrowUp', 1, 600);

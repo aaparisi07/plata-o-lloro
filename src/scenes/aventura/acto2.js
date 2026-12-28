@@ -156,6 +156,8 @@ export const acto2 = {
     const P = lista[k % lista.length];
     this.retrato('lider_juan');
     await say(this, [[J.altavoz, J.pregunta]]);
+    // QA final: la primera vez se explica la pizarra antes de preguntar
+    if (!flag('juanPizarra')) { setFlag('juanPizarra'); await say(this, [[J.altavoz, J.pizarraAviso]]); }
     // B cancela la pregunta: das un paso atrás y puedes ir a leer la pizarra antes de contestar
     const r = await say1(this, P.p, {}, Object.assign([...P.o], { conB: true }), J.altavoz);
     if (r === -1) {
@@ -179,11 +181,11 @@ export const acto2 = {
     await say(this, J.mal);
     av.flags[`juan_q${q.sala}`] = k + 1;
     this.retrato('clase_labrador', true);
-    // el vecino de cada sala solo da experiencia y plata la primera vez que le ganas (si no, fallar servía para farmear)
+    // el vecino no da experiencia ni plata (QA final: fallar servía para farmear); juan_vecinoN solo cambia lo que dice
     const yaGanado = flag(`juan_vecino${q.sala}`);
     this.salaVecino = q.sala;
     await say(this, [[AV.entrenadores.entrenadores.vecino_juan.nombre.toUpperCase(), yaGanado ? J.vecinoOtra : U.entrenadores.vecino_juan.reto]]);
-    this.battle({ tipo: 'entrenador', id: 'vecino_juan', sinPremio: yaGanado });
+    this.battle({ tipo: 'entrenador', id: 'vecino_juan', sinPremio: true }); // QA final: fallar nunca da experiencia ni plata
   },
 
   // ---------- hablar ----------
