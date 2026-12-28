@@ -61,7 +61,7 @@ async function partida(extra = {}, nivel = 20) {
   const s = { ...SAVE, medallas: ['careta', 'coixi'], plata: 3000, bolsa: { taronja: 10, horchata: 5, farto: 3 },
     flags: { inicial: true, fredyPorta: false, fredyEligio: 'anguileta', fredy1: true, bitxodex: true, tupper: true, tupperOn: true, valenbisi: true, fredy3: true, visto_burjassot: true, felixDespierto: true, repelente: 99999 },
     vencidos: ['iaia', 'marz', 'felix', 'fredy2', 'fredy3'], gimnasio: 3, mapa: 'paterna', x: 5, y: 23, dir: 'down', ...extra };
-  await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-consejo', '1'); }, JSON.stringify(s));
+  await T.ev((x) => { localStorage.setItem('pol-historia-aventura', x); localStorage.setItem('pol-historia-aventura-instalar', '1'); }, JSON.stringify(s));
   await T.p.reload(); await T.p.waitForTimeout(1500);
   await aHistoria(T);
   for (let i = 0; i < 40; i++) { const sc = await T.scenes(); if (sc.startsWith('AvWorld')) break; if (i % 5 === 4) await T.k('Enter', 1, 300); await T.p.waitForTimeout(300); }

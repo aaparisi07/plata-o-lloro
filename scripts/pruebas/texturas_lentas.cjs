@@ -22,7 +22,7 @@ const URL = `http://localhost:${PUERTO}/plata-o-lloro/historia/`;
     if (!localStorage.getItem('pol-historia-aventura')) {
       localStorage.setItem('pol-historia-aventura', JSON.stringify({ v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalenes', x: 23, y: 12, dir: 'down', equipo: [], trastero: [], bolsa: {}, plata: 300, medallas: ['careta'], flags: { inicial: true, fredy1: true, bitxodex: true, tupper: true }, vencidos: [], vistos: ['brasilla'], capturados: ['brasilla'], lugares: [], recibidos: [], centro: { mapa: 'centro' }, gimnasio: 1, segundos: 600 }));
     }
-    localStorage.setItem('pol-historia-aventura-consejo', '1'); localStorage.setItem('pol-modo', '2');
+    localStorage.setItem('pol-historia-aventura-instalar', '1'); localStorage.setItem('pol-modo', '2');
     // las claves que se piden sin que exista la textura (y en qué pantallas): el gráfico se crea en negro
     window.__faltan = {};
     const t = setInterval(() => {
@@ -114,7 +114,7 @@ const URL = `http://localhost:${PUERTO}/plata-o-lloro/historia/`;
   // anterior, o el móvil sin memoria para recortarlas): cada gráfico sale de su PNG suelto
   {
     const c2 = await b.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' });
-    await c2.addInitScript((s) => { localStorage.setItem('pol-historia-aventura', s); localStorage.setItem('pol-historia-aventura-consejo', '1'); localStorage.setItem('pol-modo', '2'); }, await p.evaluate(() => localStorage.getItem('pol-historia-aventura')).catch(() => null) || JSON.stringify({ v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalenes', x: 23, y: 12, dir: 'down', equipo: [], trastero: [], bolsa: { horchata: 3 }, plata: 300, medallas: [], flags: { inicial: true, fredy1: true, bitxodex: true }, vencidos: [], vistos: [], capturados: [], lugares: [], recibidos: [], centro: { mapa: 'centro' }, gimnasio: 1, segundos: 60 }));
+    await c2.addInitScript((s) => { localStorage.setItem('pol-historia-aventura', s); localStorage.setItem('pol-historia-aventura-instalar', '1'); localStorage.setItem('pol-modo', '2'); }, await p.evaluate(() => localStorage.getItem('pol-historia-aventura')).catch(() => null) || JSON.stringify({ v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalenes', x: 23, y: 12, dir: 'down', equipo: [], trastero: [], bolsa: { horchata: 3 }, plata: 300, medallas: [], flags: { inicial: true, fredy1: true, bitxodex: true }, vencidos: [], vistos: [], capturados: [], lugares: [], recibidos: [], centro: { mapa: 'centro' }, gimnasio: 1, segundos: 60 }));
     await c2.route(/\/atlas\/[^/]+\.png$/, (r) => r.abort());
     const p2 = await c2.newPage();
     p2.on('pageerror', (e) => errs.push(e.message));

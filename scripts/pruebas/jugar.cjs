@@ -301,7 +301,7 @@ function jugador(T) {
   // partida nueva de verdad: borrar lo guardado, Aventura → PARTIDA NUEVA, la intro (chico, nombre por defecto, modo
   // normal) y hasta que se manda en el mapa
   J.nuevaPartida = async () => {
-    await T.ev(() => { localStorage.removeItem('pol-historia-aventura'); localStorage.setItem('pol-historia-aventura-consejo', '1'); });
+    await T.ev(() => { localStorage.removeItem('pol-historia-aventura'); localStorage.setItem('pol-historia-aventura-instalar', '1'); });
     await p.reload(); await p.waitForTimeout(1800);
     await aHistoria(T);
     for (let i = 0; i < 60 && !(await escenas()).includes('AvTitle'); i++) await p.waitForTimeout(300);

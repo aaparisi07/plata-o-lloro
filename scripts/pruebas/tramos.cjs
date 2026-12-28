@@ -26,7 +26,7 @@ const ok = (t, c, x = '') => { console.log((c ? 'OK    ' : 'FALLA ') + t, x); if
     const t0 = Date.now();
     // una partida cualquiera ya guardada (la del tramo 2 en el 3, 4 y 5): tiene que preguntar antes de cambiarla
     const otra = t >= 3 ? await (await fetch(`${URL0}aventura/tramos/tramo2.json`)).text() : null;
-    await T.ev((s) => { localStorage.setItem('pol-historia-aventura-consejo', '1'); if (s) localStorage.setItem('pol-historia-aventura', s); else localStorage.removeItem('pol-historia-aventura'); }, otra);
+    await T.ev((s) => { localStorage.setItem('pol-historia-aventura-instalar', '1'); if (s) localStorage.setItem('pol-historia-aventura', s); else localStorage.removeItem('pol-historia-aventura'); }, otra);
     await p.goto(`${URL0}?tramo=${t}`); await p.waitForTimeout(2500);
     for (let i = 0; i < 40 && !/AvTitle|AvIntro/.test(await T.scenes()); i++) await p.waitForTimeout(300);
     // (el 1 sin partida guardada empieza la intro sin preguntar)

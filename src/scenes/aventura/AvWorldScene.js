@@ -66,7 +66,7 @@ export default class AvWorldScene extends Phaser.Scene {
 
   create() {
     window.__av = av; // para depurar desde la consola, como __state
-    window.__avCrear = crearBicho; window.__avDano = calcDano; window.__AV = AV; window.__UAV = U; window.__esc = escena; // para las pruebas
+    window.__avCrear = crearBicho; window.__avDano = calcDano; window.__avGuardar = guardar; window.__AV = AV; window.__UAV = U; window.__esc = escena; // para las pruebas
     const onLinea = (e) => this.caraLinea(e);
     const onFin = (e) => { if (e.desde === 'AvWorld' && this.retAuto) this.quitarRetrato(); };
     this.game.events.on('dialogo-linea', onLinea);

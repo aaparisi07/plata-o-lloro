@@ -10,7 +10,7 @@ const SAVE = { v: 1, prota: { sexo: 'chico', nombre: 'Prota' }, mapa: 'marxalene
   const ctx = await b.newContext({ ...devices['iPhone 13'], ignoreHTTPSErrors: true, serviceWorkers: 'allow' });
   await ctx.addInitScript((s) => {
     if (!localStorage.getItem('pol-historia-aventura')) localStorage.setItem('pol-historia-aventura', s);
-    localStorage.setItem('pol-historia-aventura-consejo', '1'); localStorage.setItem('pol-modo', '2');
+    localStorage.setItem('pol-historia-aventura-instalar', '1'); localStorage.setItem('pol-modo', '2');
   }, JSON.stringify(SAVE));
   const p = await ctx.newPage();
   // la red lenta: en local, con el proxy de red_lenta.cjs (también frena al service worker); en la web, la
