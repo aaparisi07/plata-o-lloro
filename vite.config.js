@@ -48,24 +48,25 @@ function personajes() {
 
 // Atlas de texturas (scripts/atlas.mjs, docs/aventura-carga.md): se generan en public/atlas/ al arrancar o construir
 // (si no ha cambiado nada, no se rehacen) y 'virtual:atlas' da qué trozo de qué hoja es cada PNG. Al construir,
-// además, el service worker (scripts/sw.js) con la lista de ficheros con huella de esta versión.
+// además, el service worker de la app (scripts/sw.js) con la lista de todo lo que sale del build.
 function atlas() {
   const VID = 'virtual:atlas';
-  let man = null;
+  let man = null, salida = null;
   return {
     name: 'atlas',
+    configResolved(c) { if (c.command === 'build') salida = path.resolve(c.root, c.build.outDir); },
     async buildStart() { man = await generarAtlas(process.cwd()); },
     resolveId(id) { return id === VID ? `\0${VID}` : null; },
     load(id) {
       if (id !== `\0${VID}`) return null;
       return `export default ${JSON.stringify({ hojas: man.hojas, trozos: man.trozos })};`;
     },
-    generateBundle(_, bundle) {
-      const guardar = [...Object.keys(bundle).filter((f) => /\.(js|css|woff2?)$/.test(f)), ...man.hojas.map((h) => `atlas/${h.f}`)];
-      const src = fs.readFileSync(path.resolve('scripts/sw.js'), 'utf8')
-        .replace('__VERSION__', `${man.entrada}-${Date.now().toString(36)}`)
-        .replace('__GUARDAR__', JSON.stringify(guardar));
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: src });
+    // al acabar el build (ya con public/ copiado): el service worker con la lista de todo (scripts/haz_sw.mjs)
+    async closeBundle() {
+      if (!salida) return;
+      const { hazSW } = await import('./scripts/haz_sw.mjs');
+      const r = hazSW(salida);
+      console.log(`sw.js: versión ${r.version}, ${r.ficheros} ficheros, ${(r.bytes / 1e6).toFixed(1)} MB`);
     },
   };
 }

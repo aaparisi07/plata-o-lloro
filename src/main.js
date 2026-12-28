@@ -58,6 +58,7 @@ import { AvTiposScene, AvGrupoScene, AvOpcionesScene } from './scenes/aventura/A
 import { setupChat } from './systems/chat.js';
 import { initAvAudio } from './systems/avaudio.js';
 import { av as avViva } from './systems/aventura.js';
+import { arrancaApp } from './systems/avapp.js';
 const avPartida = () => avViva;
 
 // El alto del juego sale del hueco que hay: en vertical, el 70% de arriba entero (sin franjas);
@@ -92,11 +93,9 @@ async function start() {
   setupChat();
 
   instalarAtlas(); // los PNG pequeños salen de unas pocas hojas (docs/aventura-carga.md)
-  // la segunda vez, las hojas y el juego salen de la caché del service worker (solo en la web construida)
-  if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(location.search).has('sinSW')) {
-    // (pronto: así ya pasan por él las hojas que se piden al arrancar)
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
-  }
+  // la app instalable (docs/aventura-app-instalable.md): el service worker lo guarda todo para jugar sin conexión
+  // (solo en la web construida; pronto, para que ya pasen por él las hojas que se piden al arrancar)
+  arrancaApp();
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

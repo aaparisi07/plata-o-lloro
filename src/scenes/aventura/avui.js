@@ -556,7 +556,6 @@ export class AvFondoScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.STEP, () => { if (L.isLoading()) L.update(); });
     // primero las hojas (el ancho de banda es lo que manda con red lenta), luego sonidos y fotos
     precargarGrupos(['inicio', 'mundo', 'noche', 'caras']).then(() => {
-      navigator.serviceWorker?.controller?.postMessage('recoger'); // (que el service worker se las quede)
       L.setPath(`${import.meta.env.BASE_URL}assets/`);
       preloadAvAudio(this);
       loadPhotos(this);
