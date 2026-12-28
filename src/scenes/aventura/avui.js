@@ -8,12 +8,12 @@ import { W, FONT, addText, COLORS } from '../../systems/dialog.js';
 import { openDialog } from '../DialogScene.js';
 import { DIRS } from '../BootScene.js';
 import { debilidades } from '../../systems/bichos.js';
-import { av, exportar, importar, aplicar, resumen } from '../../systems/aventura.js';
+import { av, exportar, leerCodigo, aplicar, resumen, CodigoMalo } from '../../systems/aventura.js';
 import { input } from '../../systems/input.js';
 import { preloadKit, makeKitAnims, tipoKey } from './kit.js';
 import { iconosApps } from './AvApps.js';
 import { sfx } from '../../systems/sfx.js';
-import { preloadAvAudio, avJingle } from '../../systems/avaudio.js';
+import { preloadAvAudio, avJingle, setVolume } from '../../systems/avaudio.js';
 import { loadPhotos } from '../../systems/photos.js';
 import { grupoDeRuta, precargarGrupos } from '../../systems/atlas.js';
 
@@ -464,20 +464,23 @@ export function panelRecibirBicho(scene) {
 
 export const tiempoTxt = (seg) => tx(U.partida.tiempo, { h: Math.floor(seg / 3600), m: Math.floor((seg % 3600) / 60) });
 
-// el flujo entero de importar: código → resumen → "¿Sustituir?" → aplicar. Devuelve true si se ha importado.
+// el flujo entero de importar: código → revisarlo → resumen → "¿Sustituir?" → aplicar (la de antes queda como copia).
+// Si el código no vale, se dice por qué y no se toca nada. Devuelve true si se ha importado.
 export async function flujoImportar(scene, hayActual) {
   const P = U.partida;
   const txt = await panelImportar(scene);
-  if (!txt) return false;
-  const s = await importar(txt);
-  if (!s) { await say1(scene, P.mal); return false; }
-  const r = resumen(s);
+  if (txt === null) return false;
+  let o;
+  try { o = await leerCodigo(txt); } catch (e) { await say1(scene, P.errores[e instanceof CodigoMalo ? e.tipo : 'roto'] || P.mal); return false; }
+  const r = resumen(o.partida);
   await say1(scene, tx(P.resumen, { p: r.nombre, n: r.medallas, b: r.bichos, t: tiempoTxt(r.segundos) }));
-  if (hayActual) {
-    const k = await say1(scene, P.sustituir, {}, [P.si, P.no]);
+  if (hayActual && av) {
+    const a = resumen(av);
+    const k = await say1(scene, P.sustituir, { p: a.nombre, n: a.medallas }, [P.si, P.no]);
     if (k !== 0) return false;
   }
-  aplicar(s);
+  if (!aplicar(o.partida)) { await say1(scene, P.errores.sitio); return false; }
+  if (o.volumen) for (const [k, v] of Object.entries(o.volumen)) setVolume(k, v);
   sfx.fanfare();
   await say1(scene, P.hecho);
   return true;
