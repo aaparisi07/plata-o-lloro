@@ -12,7 +12,8 @@
     "mapas": "node scripts/mapas.mjs",
     "sim": "node scripts/simulate.mjs",
     "sim:aventura": "node scripts/sim_aventura.mjs",
-    "mapas:aventura": "python3 scripts/mapas_aventura.py"
+    "mapas:aventura": "python3 scripts/mapas_aventura.py",
+    "iconos": "node scripts/iconos_aventura.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",

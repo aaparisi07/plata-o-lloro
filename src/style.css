@@ -43,6 +43,8 @@ header p { margin: 0; font-size: 10px; opacity: .75; }
   body { background: var(--bg); }
   header, .keys { display: none; }
   .shell { width: 100%; height: 100vh; height: 100dvh; padding: 0; display: grid; grid-template-rows: 7fr 3fr; }
+  /* instalada (pantalla completa): el notch y la barra de gestos no tapan ni el juego ni los mandos */
+  .shell { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
   .screen {
     display: flex; align-items: center; justify-content: center;
     padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #000;
