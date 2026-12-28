@@ -1,0 +1,19 @@
+{
+  "id": "/plata-o-lloro/noche",
+  "name": "Plata o lloro",
+  "short_name": "Plata o lloro",
+  "description": "Un viernes en Marxalenes: baja a todo el grupo antes de las 02:00. Con sus minijuegos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1230",
+  "theme_color": "#1a1230",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/noche-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/noche-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/noche-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
