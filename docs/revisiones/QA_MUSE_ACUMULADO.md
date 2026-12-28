@@ -8,6 +8,8 @@ Informes de QA acumulados de Muse (Ale). Cada informe nuevo se añade al final, 
 - **TRAMO 4 — 25/12**: puzle contrarreloj de la mascletà del gimnasio 8 no superado en esta sesión (las franjas rojas explotan antes de cruzarlas con pulsaciones discretas), con 7 medallas y sin llegar a la medalla 8, la Liga ni los créditos.
 - **TRAMO 5 — 25/12**: el post-juego no se explica y la primera revancha (Alvarito Nv55-60 contra equipo Nv41-50) es un muro que cuesta la mitad del dinero; solo se capturó 1 de 4 legendarios y el combate secreto quedó sin desbloquear.
 - **REPASO 1-2 — 25/12**: la A machacada sigue colándose en el menú de combate y el gimnasio de Marz nuevo a oscuras bloquea el acceso al líder en dos intentos, sin 1ª medalla; la Parte 2 sí cerró hasta la 4ª medalla.
+- **NOCHE 3 — 25/12**: rajarse puede deshacer un bajado sin explicarlo (Alvarito 1/9→0/9 conservando los +10), la pesca de Gregor sigue 11–1 y Paellas dice quién tiene cada ingrediente pero no se llega a cocinar (1/6); secundarios sin coste, estanco sin retroceder y lobo desde las 23:00 sí verificados.
+- **AVENTURA FINAL 12H — 26/12**: escalera de la torre de Joseja sólida, Pep bloqueando el paso a Marz y puerta de ritmo 4 de Villa sin superar; ganadas jugando la 3ª y la 4ª medalla, revancha de Alvarito perdida y nota provisional 7/10.
 
 ---
 
@@ -368,3 +370,376 @@ NO probado / no dio tiempo: revanchas de Villa, Gregor y resto de líderes (0/8 
 
 - **Parte 1 (continuación):** 0 medallas. Equipo Brasilla Nv9 29/29 PS, único bicho. Dinero 552. Horchata x3 según la mochila antes de la última curación, recuento no fiable por el refresco. Dentro del gimnasio de Marz, en la fila alta oeste, con Marz visible arriba en el centro; sin guardado manual en la continuación. Objetivo siguiente: «Gana a Marz en su gimnasio».
 - **Parte 2:** 4 medallas. Equipo final Fogueret Nv26 0/76, Mosquitigre Nv23 0/69, Ratassa Nv23 0/80, Ratpenat Nv23 0/67, Masclet Nv22 0/57, Ninotet Nv23 56/56. Dinero 3951. Guardado/autoguardado en el gimnasio de Ra, Mislata, tras ganar la medalla 4. Objetivo siguiente: «Ve a Torrent. Te espera Joseja, el último gran reto del Team Visto».
+
+---
+
+# NOCHE 3 — 25/12
+
+# QA_NOCHE_3 — PLATA O LLORO (modo noche y minijuegos)
+
+Juego probado: https://aaparisi07.github.io/plata-o-lloro/ (modo noche y minijuegos, no `/historia/`). Sesión del 25-12-2026, unas 2 h 45 min de juego en tres pasadas, dentro del máximo de 3 horas.
+
+**Limitación de formato, importante:** la primera parte se jugó en vertical real de 540×1171 (no 400×850 exactos; proporción parecida, más alto), con cruceta y A/B en pantalla pulsados con el ratón como dedo. A mitad de la sesión el navegador cambió a ventana apaisada de escritorio 1920×959 sin controles táctiles y ahí se cerró lo que faltaba de la noche, los rajarse repetidos y la última pasada de minijuegos, con teclado; solo hubo unos minutos más en vertical 500×845 con cruceta. Estimación global: la primera parte fue táctil de verdad, el resto mayoritariamente teclado. Por tanto, las comprobaciones de lógica/reloj/diálogos de la segunda mitad **no** validan el formato móvil real, y el táctil vertical sostenido en minijuegos sigue sin validar del todo. No se miró código. Los diálogos coloquiales no se cuentan como fallo.
+
+## 0. Resumen: los 10 problemas más graves
+
+1. **Rajarse puede deshacer un bajado sin explicarlo en pantalla final legible.** Bajé a Alvarito en combate (1/9, 21:27, +10, de 20 a 30), me siguió, saltó «¡ALVARITO SE QUIERE RAJAR!» / «El Monster», machaqué A y al volver estaba 0/9, sin seguidor y con el mismo reloj 21:27 y el mismo dinero 30. Si es diseño, no se entiende; si es bug, borra progreso y deja el dinero.
+2. **La pesca de Gregor sigue injusta.** Reglas claras en texto (30 s, dorado vale 3, bota/lata restan), pero tocar peces/pulpo no pescó nada en la primera pasada («Gregor 11 · Tú 0») y moviendo el anzuelo con flechas y pulsando A en la repetición solo pesqué 1 («Tú 1 · Gregor 11»). Gregor suma de forma automática y rápida (6 a mitad de partida) mientras el jugador depende de acertar el momento exacto con latencia; no se entiende bien cuándo el pez está «marcado».
+3. **Paellas dice quién tiene cada ingrediente, pero no se llega a cocinar.** «Falta: conejo · Lo tiene: FRAN», luego «Falta: dos cañas · Lo tiene: FU»; aun así acabé encajado tras el Mini Rioja/contenedor con NPC apilados, y en la última pasada seguí la flecha de Fran en un bucle Los Bares↔La Falla de unos 7 minutos sin pasar de 1/6, con el marcador cortado («FRA»/«FRI») bajo el cartel de zona y el jugador medio fuera de pantalla.
+4. **Prompts que tapan al objetivo, patrón repetido.** «A: BANCO» prioriza sobre «GARRAFAS» en el Bus fallero (A junto a las garrafas no las cogió en el intento visto); «A: CAMARERA» prioriza sobre Alvarito pegado al Chino; «A: PISCINA» sobre Joseja. Acercarse a un amigo junto a un interactuable secundario es frustrante.
+5. **Combate muy injusto por varianza y vida arrastrada.** Gregor entró contra Villa con 65/100 tras Alvarito, Villa hizo golpes de 35, 19 y 11, yo fallé ataques y «Respirar» (+25) se agotó sin mostrar usos restantes; perdí con Villa aún a 25/97. La derrota costó pasar de 21:34 a 21:46. Las flechas verde/roja de eficacia siguen sin explicarse en pantalla y cambiar de personaje cuesta el turno y el que entra recibe el golpe.
+6. **Cámara y posición del protagonista.** Juan queda fuera de pantalla al oeste en el camino sur de Los Bares y la posición persiste tras recargar; también queda tapado por el HUD superior, árboles, carteles y la casa del chalet, sin indicador de dónde está. Con seguidores apilados (Juan+Villa+Joseja con bebé) a veces no se sabe quién es quién.
+7. **Pantallas finales que se saltan machacando A/Enter.** En El Monster no vi explicación de derrota; en El bebé de Joseja el resultado se saltó al seguir pulsando y volví al menú sin saber el marcador. En la repetición del bebé sí leí el «HAS PERDIDO», pero ya llevaba dos X cuando pude reaccionar.
+8. **Varios minijuegos en vertical quedan como una franja apaisada diminuta** en mitad de la pantalla (Futbolín, Gran Premi, Aparcar i20, Media maratón), con mucho vacío y texto pequeño; en Gran Premi/i20 girar y acelerar a la vez con un solo ratón es prácticamente imposible.
+9. **Tiempos de respuesta cortos en rajarse.** Rimas 6 s por rima y La historia 7 s; con latencia de captura perdí turnos aunque sabía la respuesta. La historia de Juan dice «3 aciertos para ganar» pero la partida terminó con 2 preguntas y 1 acierto («1 de 2», «Me he perdido, me voy pa' casa.»), y la distinción entre «no lo ha dicho» y «lo ha dicho de pasada» sigue siendo tramposa.
+10. **Solapes y cortes en vertical y navegación entre zonas.** HUD «BAJADOS 2/9» con iconos encima en partida guardada, «B: PAUSA» cortado a la derecha en combate, cuarto jugador/nombres cortados en Las Rondas, «A: FU» cortado en Paellas, «JOE» cortado por el aviso de zona, «PROHIBIDO PISAR» tapado por el HUD y acentos rotos tipo «FUTBOLíN», «DIFiCIL», «i20». Coches, contenedores, bancos, árboles y el poste del cartel «CHALET DE JUAN» bloquean pasos que parecen abiertos y la flecha de objetivo cambia de sentido al cruzar zonas.
+
+## 1. Qué de lo arreglado tras QA_NOCHE_2 funciona y qué no
+
+- **Hablar con gente de fuera del grupo ya no gasta tiempo: FUNCIONA.** Erika 21:27 antes/durante/después de «Ahora no»; Santi (Bar Santi) 21:27→21:27; cartel de Félix 21:27 antes/después; camarera 21:00→21:00; Fu 21:00→21:00; Sonia 21:46→21:46. En cambio hablar con del grupo sí gasta: Alvarito 21:00→21:07 al iniciar; Villa 21:27→21:34 y 21:00→21:07 con Juan; derrota contra Alvarito dejó el reloj en 21:46. Excepción no avisada: **el gato del barrio cura pero cuesta 2 minutos** (21:46→21:48).
+- **Lobo solo desde las 23:00: FUNCIONA en lo visto.** Buscado antes de las 23:00 en El Cedro/Club Birra sin verlo, y en la noche de Gregor (21:00–21:46) tampoco en Los Bares/Mini Rioja/Chino Carpa/Bar Santi. En la noche de Juan, tras esperar a las 23:08, el evento saltó en La Falla al caminar: bocadillo «¡No corras, que te veo!» y, llevando tabaco, «Le das un piti. El lobo te deja en paz 45 minutos.» con marcador «EL LOBO». El castigo sin tabaco no se verificó en esta sesión.
+- **Seguidores no disparan el césped de Juan: PARCIALMENTE verificado.** Entré al Chalet de Juan por el camino de ladrillo con Villa siguiéndome y no saltó evento de césped; también caminé por césped con seguidores sin diálogo de césped. Ojo: el protagonista era el propio Juan, así que puede que el evento no aplique; no es una verificación limpia con otro protagonista.
+- **Reloj del estanco no retrocede: ARREGLADO y verificado de principio a fin.** Entré a las 21:46 en La Falla («A: ESTANQUERO»), dentro el reloj marcaba 21:46, compré «Paquete de tabaco» por 10 (dinero 30→20), al salir seguía 21:46 y tras recargar el menú decía «Sigue: JUAN, 21:46, 1 bajados». Precios vistos: Bonobús 15, tabaco 10, Vaper 12, Mechero 5, Monster sardina 8, Pipas 6, Chicles 7, Rasca 5, Quiniela 10, Pack Tinder 15, cromos 5.
+- **«Ahora no» de Erika cancela de verdad: FUNCIONA.** Opciones «Al truc» / «Ahora no»; elegí «Ahora no», respondió «Vale, vale. Pero luego no digas que no te he avisado.» y seguí en la calle a las 21:27, sin entrar al truc y sin gastar tiempo. En la noche de Juan no la volví a encontrar antes de adelantar el reloj, así que no hay segunda evidencia.
+- **Frases nuevas de gente/seguidores, gato, carteles: VISTAS VARIAS.** Seguidor Alvarito al bajarlo: «¡Alvarito bajado! +10»; caminando: «Voy a por un Monster y ahora vengo... o no.» Cartel «FÉLIX / VUELVO A LAS 22:00» y al leerlo «La silla está fría. Félix no está. Todavía.»; con Juan protagonista coexistían «FÉLIX / VUELVO A LAS 22:00», «GREGOR / VUELVO A LAS 22:00» y luego «CIS / VUELVO A LAS 22:00», «PROHIBIDO PISAR» en el chalet, «TABACOS» con «HUMONNOS» (parece errata), «T'KEDAS», «CHALET DE JUAN», «JOSEJA» con flecha y avisos de zona «LOS BARES / LA FALLA». Camarera: «¡Juan! El de siempre, ¿no? Te lo pongo y ni te pregunto.» / «¿Has visto a Gregor? Hoy viene con la caña, seguro.» / «Si ves a Félix, dile que la silla sigue fría.» Fu: «¿Dos cañas? Ahora mismo, que hoy la noche promete.» / «Si ves a Alvarito, dile que el Monster no es cena.» Villa seguidor: «Vale, vale, me bajo. Pero si hay paella, yo repito.» / «¿Seguimos? Que la noche es joven y yo ya estoy dentro.» / al huir Joseja: «Joseja ha hecho puf otra vez. Ni el bus fallero desaparece tan rápido.» y «Se nos ha ido otra vez, papi. Es humo con carrito». Chat: «Ra: Estoy en el Tkedas. Venid ya macarras», «Alex: Estoy pensando, panda de vagos» (primera línea parcialmente tapada), «Joseja: El estanco cierra a las 22:00, que luego lloráis», «Cis: Salgo del hospi. 12 horas hoy. De aquí a la falla, sin pasar por casa», Alex «Tres fugas. A la cuarta se queda» sobre Joseja y avisos de llegada de Cis, Gregor en el i20, Félix en el Bar Santi y Javi a las 23:30.
+- **Gato del barrio: HABLADO.** En La Falla, «A: EL GATO» a las 21:46; diálogo «El gato del barrio se te restriega» y cura al equipo, pero el reloj pasó 21:46→21:48 (+2 min). Villa comentó algo en la línea de que el gato cura más que un Monster (no se cita literal porque no se leyó completo con seguridad).
+- **Paellas dice quién tiene cada ingrediente: SÍ, pero no se cocinó.** «Falta: conejo · Lo tiene: FRAN» y «Falta: dos cañas · Lo tiene: FU» se leen; la navegación hasta el personaje sigue sin ser fiable (atasco tras Mini Rioja y bucle Los Bares↔La Falla siguiendo la flecha, 1/6 en ambas pasadas).
+- **Récords se guardan: SÍ, por navegador/perfil.** En el primer perfil se veían «Las Rondas: 1 ganada», «Media maratón: 2:18:48», «Pasapalabra: 5 aciertos»; en otro perfil, Las Rondas 1 ganada, Media maratón 1:58:17, Pasapalabra 1 acierto y el resto «Sin récord». El Bus fallero se completó con «NUEVO RÉCORD: 2», el menú pasó de «Sin récord» a «Bus fallero: 2 puntos» y tras recargar seguía «2 puntos». No se verificó un récord nuevo en los demás minijuegos porque no se completaron con marca nueva.
+- **Pantallas finales no se saltan machacando A: NO del todo.** En El Monster y El bebé el resultado se saltó; la final del Bus sí se leyó sin machacar («HAS PERDIDO · Vasos repartidos 0 · Impactos en la guerra 5 · Pillado 3 · Amigos en la parada 0 · Todos a bordo 0 · Total 2 · NUEVO RÉCORD: 2»).
+
+## 2. Bugs nuevos
+
+- **[Alta] Noche/Alvarito:** ganar el combate y perder El Monster deja 0/9 y conserva los +10, con reloj 21:27 intacto. Esperado: o no contar el bajado hasta superar rajarse, o explicar «se ha rajado y ya no cuenta» y retirar/justificar el dinero. Real: 1/9→0/9, 30 se queda.
+- **[Alta] Combate/Villa:** daño enemigo 35 en un golpe y fallos propios sin porcentaje visible; «Respirar» deja de curar con «Ya has respirado bastante. A pegar.» sin contador previo. Esperado: ver usos y precisión. Real: Gregor 65→30→36→25→4→KO, Villa aún a 25/97.
+- **[Alta] La pesca de Gregor:** tocar directamente peces no pescó en la primera pasada; con anzuelo y A solo 1 frente a 11. Esperado: tocar pez lo pesca o mover el anzuelo de forma evidente con señal de «marcado». Real: el anzuelo se fue a un borde y el marcador rival subía solo.
+- **[Alta] Paellas:** atasco tras Mini Rioja/contenedor con NPC apilados y marcador FU cortado; en la última pasada, bucle Los Bares↔La Falla siguiendo la flecha de Fran durante unos 7 minutos, jugador medio fuera de pantalla en la esquina inferior izquierda y marcador «FRA»/«FRI» bajo el cartel «LA FALLA». Esperado: poder rodear y ver la flecha. Real: 1/6 y sin cocinar.
+- **[Alta] Cámara/posición:** protagonista fuera de pantalla al oeste en el camino sur de Los Bares, posición persistente tras recargar; tapado por HUD, árboles, carteles y casa del chalet sin indicador. Seguidores apilados indistinguibles.
+- **[Alta] Prompts que tapan al objetivo:** «A: BANCO» sobre garrafas en Bus; «A: CAMARERA» sobre Alvarito junto al Chino; «A: PISCINA» sobre Joseja; «A: BANCO» tapando al jugador junto al banco de la entrada en Paellas.
+- **[Media] Truc en vertical:** las cajas de señas tapan cartas/mesa y el marcador cantó «Falta querido: +12 piedras para ellos» pero el total quedó «NOSOTROS 0 · ELLOS 0 1», incomprensible.
+- **[Media] Finales saltables** machacando A/Enter en El Monster y El bebé. Esperado: bloqueo breve o «pulsa para seguir» tras leer. Real: vuelta a calle/menú sin resultado claro.
+- **[Media] La historia de Juan:** reglas «10 s para leer, 3 aciertos para ganar», pero la partida terminó con 2 preguntas: «¿Y cuándo fue?» → «Pues...» correcto; «¿Y dónde era eso?» → «Pues...» incorrecto, el juego esperaba el lugar (en el bus 6) aunque la pregunta suena a dato no dicho. Final «HAS PERDIDO», «1 de 2». En la primera pasada, tras acertar «¡Ya te lo he dicho!» en «¿Yo te he dicho lo del césped?», la siguiente «¿Te he dicho lo del paraguas?» caducó a «¡Se te ha ido el santo al cielo!»; final «Juan se ha ido: 1/2». El temporizador parece correr durante el feedback/latencia.
+- **[Media] Rimas:** 6 s por rima; acerté «trenes», luego «gol» caducó («¡Se te ha ido la rima! Era sol») y «fiesta» también; final «Villa se ha ido: 1/3».
+- **[Media] Navegación entre zonas y final:** la flecha de objetivo apunta al amigo más cercano y cambia al cruzar zonas; a las 02:00, con objetivo «IR: TEU LLOC» y votación ganada por Teu Lloc, no llegué a entrar físicamente al local tras varios minutos yendo y viniendo entre Los Bares/La Falla/Chalet. Entrada del chalet (hueco entre seto y piscina, junto al poste) poco legible.
+- **[Media] El gato cuesta 2 min sin avisar;** si la regla es «secundarios no gastan tiempo», es una excepción no comunicada (aunque cura, puede ser intencional; conviene decirlo en el diálogo).
+- **[Baja] Acentos/glifos y erratas:** «FUTBOLíN», «DIFiCIL», «Masclet» con la à cortada, «i20», «HUMONNOS» en el estanco, «¿Quiele Whisky?» en Santi (puede ser habla intencional, pero se lee como errata), «lo tiene» en minúscula y «B: Móvil» en minijuego suelto de Paellas.
+- **[Baja] Combate:** elegí «Deja el Monster» y se vio «Gregor: Me voy a pescar» antes de bajar Alvarito de 67 a 51; puede ser variante, pero confunde. Repetir ataque penaliza con «Repetir el mismo pique ya no cuela. Cambia de ataque.», bien, pero las flechas de eficacia no se explican.
+- **[Baja] Bus fallero:** llenar garrafas acepta machacar A además de mantener («AGUA DE VALENCIA · Garrafa 1 de 3 · Mantén A para llenar hasta la marca»); junto a las garrafas ya hechas, pulsar A repite «Las garrafas ya están hechas» en vez de recogerlas y el prompt «A: GARRAFA» se seguía mostrando lejos de ellas. En la guerra de cosas el sprite grande tapa el centro del pasillo.
+- **[Baja] Diálogo mecanografiado:** primer Enter completa el texto y el siguiente avanza; pulsando rápido parece que la frase se repite.
+
+## 3. Textos que se cortan o solapan en vertical, uno por uno
+
+- Título/menú: bien en 540×1171; «LA NOCHE / MINIJUEGOS / LA AVENTURA» legibles.
+- HUD noche: en partida guardada «BAJADOS 2/9» quedaba bajo iconos; «B: MÓVIL» se mete dentro de la caja de objetivo en Paellas.
+- Calle: rótulos del mundo se cortan por borde de cámara («MINI RI…», «LA FA…», «VUELVO» tapado por farola); es cámara, pero en vertical se pierde más.
+- Diálogos: la primera línea a veces queda tapada por el HUD superior (Alex/Ra) y el retrato grande de Santi se corta con la caja de diálogo.
+- Combate: «B: PAUSA» cortado a la derecha; enorme vacío beige bajo los sprites; lista de ataques solo muestra 3 y obliga a desplazar.
+- Truc: cajas «SEÑAS» tapan cartas; texto de Ra a la izquierda se sale («cierra los ojos: va ciego (pillada)» parcialmente oculto).
+- Futbolín/Gran Premi/i20/Media: franja apaisada pequeña, marcadores diminutos, mucho negro vacío arriba/abajo.
+- Las Rondas: nombres RA/ALEX/ALVARITO arriba y cuarto hueco/corazones cortados a la derecha; cartas de abajo se leen, pero la mesa queda baja.
+- Paellas: «Falta: dos cañas · Lo tiene: FU» se lee, pero marcador «A: FU»/flecha se cortan en el borde; NPC apilados tapan prompts; marcador «FRA»/«FRI» bajo el cartel de zona.
+- Bus fallero: «GARRAFAS» y «A: BANCO» compiten; el objetivo no manda.
+- Pasapalabra: rosco legible en vertical, pero exige escribir; botones «RESPONDER»/«PASAPALABRA» sí son tocables.
+- Rajarse en vertical: La pesca y Animales se leen bien; El Monster solo muestra barras «Tú/Alvarito» sin números.
+- Marcadores en apaisado que también se cortan: «JOE» por el aviso «Sigue para ir a: LOS BARES»; «EL LOBO» bajo el cartel de zona; «PROHIBIDO PISAR» tapado por el HUD; dos carteles «VUELVO A LAS 22:00» a la vez (Gregor y Félix) pueden confundir aunque sea intencional.
+
+## 4. Controles táctiles: qué va bien y qué no
+
+- **Menús/noche:** cruceta y A/B grandes, responden; mantener dirección mueve de forma continua. Problema: con un solo ratón no hay multitáctil real. En el rato vertical 500×845 de la continuación la cruceta y A/B también se veían grandes y respondían al ratón.
+- **Diálogos/combate:** A avanza, cruceta elige; pero machacar A salta finales y la lista de ataques recuerda selección y desplaza, fácil equivocarse.
+- **Truc:** elegir carta/responder con cruceta+A funciona; las señas tapan.
+- **Futbolín:** arriba/abajo mueve barras y A chuta; en vertical la mesa es pequeña y cuesta seguir la bola.
+- **Las Rondas:** pujar/jugar carta con cruceta+A funciona.
+- **Paellas/Bus:** moverse funciona, pero prompts vecinos y atascos arruinan el toque preciso.
+- **Gran Premi:** mantener A acelera; girar a la vez con el mismo ratón no se puede de verdad. Alternar A/dirección pierde velocidad y el coche se va a la hierba.
+- **Aparcar i20:** arriba avanza, izquierda/derecha sola no gira en parado; sin multitáctil, aparcar en línea es muy difícil.
+- **Media maratón:** alternar izquierda/derecha funciona y es de lo mejor en vertical; llegué a KM 2.9.
+- **Pasapalabra:** no es solo táctil; hay que escribir la respuesta (en móvil saldría teclado, aquí rellené el campo y toqué RESPONDER).
+- **Rajarse:** Animales/Alex/Villa/Juan/Cis/Félix con cruceta+A se entienden; La pesca tocar peces no funcionó; El Monster machacar A sí sube la barra pero salta el final; El bebé icono pequeño y opciones en rejilla, con latencia se falla.
+- En la segunda mitad y la última pasada no había controles en pantalla (1920×959), así que lo táctil de minijuegos queda como en la primera parte: sin validar sostenido.
+
+## 5. UX y equilibrio con números
+
+- **Reloj:** noche 21:00–02:00 («A las 02:00 se acaba la noche»). Grupo +7 min al hablar, combate de Alvarito hasta 21:27, derrota con Villa +12 min (21:34→21:46), derrota contra Alvarito con Juan también +12 aprox. (21:34→21:46) con respawn curado y dinero intacto. Secundarios/cartel/Erika «Ahora no»: 0 min en lo visto; gato +2 min curando. «Esperar 15 min» del móvil: +15 por pulsación, útil pero puede saltarse eventos de las 22:00/23:00 sin aviso claro.
+- **Dinero:** empecé con 20, Alvarito +10 = 30 y se quedó tras rajarse; con Juan, 20 iniciales, tabaco −10 (30→20) y victoria contra Joseja hasta 30 finales. Precios del estanco en la sección 1.
+- **Combates:** Alvarito 96 PV sin equipo y 141 PV cuando ya llevaba 1 bajado (escala con el equipo); Gregor 100; daños propios 29/16/29 y un fallo; enemigo 9–35. Villa 94 PV con Juan y 97 en la otra noche; propio 7, luego 41, 15, 9 y fallos; enemigo hasta 35. Joseja 131 PV con 1 bajado previo: huye con «*PUF*» tres veces y a la cuarta se queda y combate; en combate «desaparece» un turno («¡Joseja ha desaparecido!») y vuelve. Juan bajó a 19/100, Villa cayó KO, Respirar curó +25 (19→44) y gané; diálogo a las 21:48 y victoria con reloj 22:08, bajados 2/9. Respirar +25 con usos limitados no mostrados. Al unirse, Villa entró curado a 100/100.
+- **Minijuegos:** Truc no terminé la partida; Futbolín 0–0 al salir; Rondas pujé 2 y jugué una carta; Paellas 1/6 en dos pasadas y sin cocinar; Bus fallero completado hasta final: inicio «3:00 · Vasos 0», 3 garrafas llenadas, bus alcanzado con 0:50 restantes, «Eres el 41. Estás empanado.», guerra de cosas pillado 3, parada Convento Jerusalén resuelta («Irene: Bien por esta vez»), parada Na Jordana sin recoger a nadie («EL BUS NO ESPERA A NADIE») y final «HAS PERDIDO · Vasos repartidos 0 · Impactos en la guerra 5 · Pillado 3 · Amigos en la parada 0 · Todos a bordo 0 · Total 2 · NUEVO RÉCORD: 2», récord verificado tras recargar. Gran Premi sin vuelta completa; i20 sin aparcar; Media KM 2.9 antes de salir; Pasapalabra acerté «bus» en la B tras pasar la A.
+- **Rajarse:** Gregor pesca 11–0 y 11–1 derrotas; Ra Animales 1 acierto y 1 fallo en lo jugado (rinoceronte 55 km/h bien, hipopótamo 30 vs pingüino 36 nadando mal); Alex Excel/Tricount 4/4 victoria; Villa Rimas 1/3 derrota por tiempo; Juan Historia 1/2 derrota por tiempo y por criterio; Alvarito Monster derrota y pérdida del bajado; Joseja Bebé resultado saltado la primera vez y «HAS PERDIDO» leído en la repetición, con reglas ahora muy claras incluida la trampa «si pucheros sin pedir nada, quiere el osito», pero dos X ya marcadas cuando pude reaccionar; Félix Despiértale victoria con Masclet+Gallo+Trompeta; Cis Real o inventado 4/4 victoria.
+
+## 6. Más propuestas de diálogos y de vida
+
+Ordenadas por zona/personaje, cada una con dónde, quién y frase concreta. ★ en las 10 favoritas.
+
+- ★ Los Bares / Santi: «Si pedís agua, os la pongo con hielo y con pena.»
+- ★ Chino Carpa / Erika: «Al truc se viene peinado por dentro, aunque por fuera vengáis así.»
+- Mini Rioja / Fu: «Dos cañas y una conversación que no se acabe nunca, ¿vale?»
+- Bar Santi / camarero: «La terraza cierra cuando lo dice la silla, no yo.»
+- ★ Calle / Alvarito seguidor: «Voy a por un Monster y vuelvo. Si tardo, es que me he sentado.»
+- Calle / Villa seguidor: «Esto rima con hambre, pero no pienso decirlo en alto.»
+- ★ Chalet de Juan / Juan: «El césped no se pisa. Se mira, se admira y se rodea como persona civilizada.»
+- Chalet de Juan / Villa seguidor: «Piso el camino, ¿eh? El césped ni mirarlo, que Juan se pone como un basilisco.»
+- Camino al chalet / gato del barrio: «Miau. (Traducción: llegáis tarde otra vez.)»
+- Gato / camarera: «Al gato no le cobro. Es el único cliente que paga en ronroneos.»
+- ★ La Falla / Cis: «Salgo del hospi y entro en la falla. Mi vida es un parte médico con petardos.»
+- La Falla / Ra: «Si suena la mascletà y no estoy, empezad sin mí pero grabadlo mal.»
+- El Cedro / Gregor: «Aquí el silencio pesca más que yo, y eso me duele.»
+- ★ Parque / Joseja: «El bebé duerme. Si alguien respira fuerte, lo adopta.»
+- Parque / Félix: «Cinco minutos más. Cinco minutos de ayer, no de hoy.»
+- Estanco / dependiente: «Cierro a las diez. A las diez y un minuto ya es literatura.»
+- Estanco / estanquero: «Tabaco, mechero y dignidad: el pack completo de la noche.»
+- Estanco / Alex: «He hecho una hoja de cálculo del tabaco que no fumo.»
+- Club Birra / camarera: «La birra de la casa se llama Paciencia. Tarda, pero llega.»
+- Mini Rioja / Sara: «El conejo estaba aquí, luego allí, luego en la paella. Como todos.»
+- ★ Paellas / Fran: «Yo traigo el conejo, vosotros traed las ganas de no discutir.»
+- Bus fallero / conductor: «Garrafas sí, dramas no. El bus no es un confesionario.»
+- Lobo / Joseja con bebé: «Con el carrito no corro. Si viene el lobo, negociamos con un piti y un sonajero.»
+- Teu Lloc / Juan: «A las dos, o entramos o nos quedamos mirando la puerta como pasmarotes.»
+- ★ Gran Premi / Gregor: «El i20 no corre, se desplaza con dignidad.»
+- Media maratón / Alex: «Kilómetro tres y ya estoy negociando con mis rodillas.»
+- Pasapalabra / Cis: «Con la B: bus. Con la vergüenza: nosotros llegando tarde.»
+- ★ Truc / Erika: «Esa seña la ha visto hasta el contenedor.»
+- Futbolín / Ra: «Ese gol era de rebote y de justicia poética.»
+- Las Rondas / Alvarito: «Yo no pierdo bazas, las dejo ir para que vuelvan.»
+- ★ Despertar a Félix / Villa: «Félix, que la noche no se va a bajar sola.»
+- Real o inventado / Cis: «Si suena a medicamento y a excusa, probablemente es real.»
+
+## 7. Cobertura
+
+- **Formato:** primera parte en vertical 540×1171 con controles en pantalla pulsados con el ratón; no fue 400×850 exacto. Después, ventana apaisada 1920×959 sin controles táctiles para la noche completa, los rajarse repetidos y la última pasada, con solo unos minutos en vertical 500×845. Estimación: primera parte táctil, resto mayoritariamente teclado. Pasapalabra requirió escribir.
+- **Noche:** protagonista nuevo Gregor en la primera parte, desde 21:00 hasta la derrota con Villa a las 21:46; bajé a Alvarito en combate y lo perdí en rajarse, hablé con Erika/Santi, leí el cartel y exploré Los Bares/Mini Rioja/Chino Carpa/Bar Santi. Noche completa con Juan, también protagonista no usado, hasta las 02:00 con votación final ganada por Teu Lloc; bajados Villa y Joseja (2/9), derrota contra Alvarito, secundarios Camarera/Fu/Sonia sin gasto, estanco dentro/fuera/recargar con compra de tabaco, gato hablado con cura y +2 min, césped con seguidor entrando por el camino (con Juan protagonista, verificación parcial), lobo a las 23:08 en La Falla neutralizado con tabaco, llegadas de Cis/Gregor/Félix anunciadas y menú de minijuegos y récords tras recargar. El resto de la noche se adelantó con «Esperar 15 min» tras el lobo.
+- **No probado / no cerrado en la noche:** Erika «Ahora no» por segunda vez en la noche de Juan; lobo sin tabaco; césped con protagonista distinto de Juan; bajar a Alvarito/Alex/Ra/Cis/Gregor/Félix/Javi en la noche de Juan; entrar físicamente al Teu Lloc; final PLATA ni bajar a los 9.
+- **Minijuegos:** entré y jugué algo en los 9 (Truc, Futbolín, Las Rondas, Paellas, Bus fallero, Aparcar i20, Media maratón, Pasapalabra, Gran Premi). Completado hasta final con récord verificado tras recargar: Bus fallero (2 puntos). Con récord previo en ese perfil: Las Rondas (1 ganada), Media maratón (1:58:17), Pasapalabra (1 acierto), sin completar en esta sesión. Sin completar ni récord: Paellas (atasco en 1/6, no cocinado), Truc, Futbolín, Gran Premi y Aparcar i20.
+- **Rajarse:** intenté los 9 una vez (Pesca Gregor, Animales Ra, Excel/Tricount Alex, Rimas Villa, Historia Juan, Monster Alvarito, Bebé Joseja, Despiértale Félix, Real o inventado Cis) y repetí los tres injustos (pesca, bebé e historia) con resultado leído. Victorias claras: Alex, Félix, Cis. Derrotas claras: Gregor, Villa, Juan, Alvarito, Joseja en la repetición. Ra parcial.
+- **Estado final de la noche completa:** protagonista Juan, bajados 2/9 (Villa y Joseja), final visto a las 02:00 con votación Teu Lloc sin entrar al local, dinero 30, reloj 02:00. La noche de Gregor quedó en 0/9 tras perder a Alvarito, dinero 30, reloj 21:46.
+
+---
+
+# AVENTURA FINAL 12H — 26/12
+
+# QA_AVENTURA_FINAL_12H — PLATA O LLORO (Historia)
+
+Juego probado: https://aaparisi07.github.io/plata-o-lloro/historia/ — prueba final encargada la noche del 25-12-2026, jugada por bloques entre el 25 y el 26-12-2026, de partida nueva (`?tramo=1`) al post-juego (`?tramo=5`), con saltos de tramo cuando un bloqueo superó los 20 minutos, según la regla de Alex. No se miró código. Los diálogos coloquiales no se cuentan como fallo.
+
+**Limitación de formato, importante:** casi todo se jugó en ventana de escritorio 1920×959 con lienzo casi cuadrado centrado y teclado, no en vertical 400×850 ni con botones táctiles, que no aparecían en escritorio y quedan **sin validar**. El desplazamiento exige mantener tecla/botón; con pulsaciones discretas se avanza ~1 casilla cada 15-50 pulsaciones y mantener con ratón el botón táctil 4 s no movió al personaje en las primeras sesiones. La forma fiable encontrada fue pulsaciones largas en programa en tandas cortas en el mapa y pulsaciones cortas en menús. Eso puede ser limitación de la herramienta de entrada y no del juego con dedo o teclado real, pero condiciona navegación, puzles de ritmo y mascletà. Todo lo no visto va marcado NO PROBADO.
+
+**Cobertura honesta en una frase:** ganadas jugando la 3ª medalla de Juan y la 4ª de Ra; sin probar en secuencia la 1ª de Marz, la 5ª de Joseja, la 6ª de Gregor, la 7ª de Villa, la 8ª de Alvarito, la Liga en secuencia ni el campeón; post-juego probado con revancha de Alvarito perdida, Sala de la fama, campanario de El Micalet y Liga repetida hasta la 3ª élite.
+
+## 0. Resumen: los 15 problemas más graves y valoración general
+
+1. **Escalera de la torre de Joseja sólida.** Con la nave del Team Visto despejada, Marc y Lucía vencidos y kebab comprado, en partida propia y en tramo 3, la escalera de caracol sureste no dispara el cambio de planta por ningún lado. Marc dice «Joseja está arriba. Sube despacito.» y el objetivo en pausa no se actualiza tras despejar la nave. Joseja y la 5ª medalla quedan sin probar.
+2. **Gimnasio de Marz a oscuras: Pep bloquea el paso al líder.** Con la luz ya encendida («ya hay luz, figura»), Pep seguidor se coloca en el hueco del pasillo norte y también tapa el hueco de la valla sur de Ruta 1 al volver. Más de 20 minutos entre bloques sin llegar a Marz. La pausa ofrece «Reiniciar la sala», pero reiniciar no debería ser la salida normal.
+3. **Puerta de ritmo 4 de Villa sin superar en más de 20 minutos.** Las puertas 1-3 cedieron a intervalos deducidos de ~620/560/500 ms; la 4, a ~440 ms esperados, no cedió con intervalos de 380-575 ms y desfases de 0-320 ms tras el destello. El indicador visual es casi invisible —las baldosas oscilan de brillo con periodo medido de ~1190 ms— y en la práctica es ritmo de audio: problema UX/accesibilidad serio si juegas sin sonido.
+4. **Hacer pesas se acumula sin tope visible y rompe líderes.** El Pilotari Nv27 de Ra pasó a tumbar de un golpe a Ratpenat, Mosquitigre curado entero, Ratassa y Masclet; solo se ganó porque Ninotet es inmune a Patada/Empujón y desgastó a Pilotari y Pilotàs con ~25 Muecas sin recibir daño. Sin un bicho ninot, Ra parece casi imposible al nivel que se llega. Mismo patrón con Tirantàs del Team Visto.
+5. **Picos de equilibrio en entrenadores y rival.** Mordisco BICHO pot80 con STAB a Nv27 tumbó de un golpe a Ratpenat 70/70 y Masclet 61/61 en un recluta corriente; Fredy a la salida de Mislata con Anguileta Nv31 pegando 44-51 PS por golpe justo tras un líder que deja el equipo destrozado; Dolçainot de ruta bajó a Cremàdrac de 108 a 41 de un golpe mientras Sombrilleta/Gavinot/Altaveuet caían de una Cremà.
+6. **Revancha de Alvarito Nv55-60 contra equipo de tramo Nv41-50 y castigo sin aviso.** Se llegó al cuarto bicho gastando 3 Cremaets y 3 Cocas; Bengalàs Nv57 dejó a Orxatot de 168 a 7 PS de un golpe. Al perder, mitad del dinero: 32.717→16.358, sin aviso en la oferta «¿Revancha? Mis bichos van a nivel 55-60, campeón. ¿Seguro?». Además queda muy por encima de la propia Liga repetida Nv40-47: incoherencia de escalado post-juego.
+7. **Post-juego sin explicar y legendarios sin pista.** Objetivo literal «Eres el campeón. Revanchas, legendarios y viajes te esperan.» sin lugares ni cantidades. En tramo 5, El Micalet ya viene capturado («El Micalet ha vuelto a su campanario. La campana tiembla un poco.») pero la Bichodex muestra las entradas 107-110 como «???» y 0/4 legendarios, con denominadores incoherentes: «De 110» y «Capturados 14/83».
+8. **Colisiones y profundidad mal en todo el mundo.** El personaje camina sobre tejados de casas, Cis, nave y tienda, sobre fachada del Casal, carretilla, barriles, cajas, antorchas y espejos; farolas, carteles y carritos bloquean aceras y puertas; entrar en edificios exige paridad exacta de casilla con la flecha. Atasco junto al mostrador del kebab tras comprar, reproducible tres veces, resuelto recargando.
+9. **Textos cortados, solapados y duplicados en casi cada pantalla.** Rótulos «CASAL DE LA FALLA» x2, «TORRENT» x2, «GIMNASIO DE VILLA» + «CLUB DE VILLA», «RUTA 6 · TORRENT» + «TORRENT», rótulos de objetivo dibujados dentro de interiores, «RUTA 7 · L'A…» recortado, ficha con título/cabeceras/ayuda recortados, «Ratpenat ReialNv41» solapado, nombres de la Sala de la fama desbordando tarjetas e IDs internos visibles: «PLAZA_CATEDRAL», «RUTA_VICTORIA», «CIUDAD_ARTES».
+10. **Contadores que mienten.** Saldo de tienda una compra por detrás, confirmado en Mislata y Torrent; contador de Horchata/Bunyol/Cremaet que no baja tras usarlos; tiempo guardado «0h0» tras minutos jugados; pestaña MEDALLAS dice «8 de 8 medallas» pero solo se ven 4 iconos.
+11. **Pausa/móvil con clic peligroso e iconos no seleccionables con teclado en interiores.** Clicar un icono actúa como A sobre la opción seleccionada: con SALIR seleccionado abrió «¿Salir al menú principal?» y en interior guardó la partida en vez de abrir la mochila. Los iconos sí se seleccionan con Izquierda/Derecha en la pausa normal y muestran etiqueta; en interior/gimnasio solo responden GUARDAR/SALIR.
+12. **Diálogo de carga de tramo solapado con el menú.** Al cargar `?tramo=2..5`, el diálogo de sustitución tapa título y parte del texto; la primera línea queda cortada («tu partida (Vicent, 0 medallas). La tuya queda como copia. ¿Seguro?»). Al cargar tramo 5 el título seguía mostrando el guardado anterior de 6 medallas.
+13. **Elección de inicial sin confirmación y nombre por defecto silencioso.** Avanzar diálogos con Enter en ráfaga elige el primer inicial sin ver su ficha; pulsar VALE sin escribir nombre te llama Vicent sin aviso. Mamá en casa sin diálogo al hablarle de frente y personaje oculto tras ella o tras el rótulo «MARXALENES».
+14. **Sprites ausentes o reutilizados.** Cuadrados negros con diagonal verde en el título de escritorio y en el portero de los penaltis de Ra, que se estira al tirarse; sprite trasero del bicho activo que desaparece y deja el círculo vacío; sprite trasero de Fogueret/Masclet que es el frontal reutilizado; barra de PS rival en negro vacío con el bicho aún en pie un turno más; retratos enormes que tapan media pantalla y quedan semitransparentes tras cerrar.
+15. **Sueño, parálisis y confusión reaplicados sin salida limpia.** Tila duerme a 4 bichos seguidos, la mochila de tramo 3 sin Agua de Valencia contra sueño reaplicado, Humareda de Fumarola haciendo fallar repetidamente y Siesta que cura pero duerme con el cursor volviendo a ella —usada por error 3 veces contra Claudia—. Agua/Bunyol son casi obligatorios y el bucle se hace repetitivo.
+
+**Valoración general: 7/10 provisional.** El juego tiene identidad valenciana clarísima —fallas, casal, mascletà, horchata, nombres en valenciano, Team Visto de los mensajes sin contestar, kebab de Sam, torre-guardería de Joseja— y humor de grupo que funciona en los diálogos vistos, con objetivo siempre consultable en pausa, Bichodex de 110 y curva de niveles/dinero coherente en los equipos de tramo. Baja la nota que tres gimnasios seguidos se bloqueen por navegación o ritmo antes que por combate, los picos de equilibrio que se resuelven por inmunidad y paciencia más que por estrategia, y una presentación con textos cortados o solapados en casi cada pantalla. No puedo puntuar en secuencia Marz, Joseja, Gregor, Villa, Alvarito, Liga ni campeón porque no los jugué así.
+
+## 1. Bugs confirmados
+
+- **[Alta] Torre de Joseja, escalera sólida.** Dónde: torre de Joseja en Torrent, escalera de caracol sureste. Pasos: despejar la nave del Team Visto, vencer a Marc y Lucía, hablar con Marc («Joseja está arriba. Sube despacito.»), empujar la escalera por oeste, norte, este y sur, con pulsaciones largas y cortas, WASD y flechas, clic y Enter. Esperado: subir a la planta de Joseja. Real: ninguna casilla dispara el cambio de planta, sin mensaje ni condición señalizada; el kebab de Sam no es la llave ni aparece en la mochila; objetivo en pausa desactualizado.
+- **[Alta] Gimnasio de Marz, Pep bloquea el pasillo norte.** Dónde: gimnasio a oscuras de Marxalenes tras vencer a Toni y encender antorchas. Pasos: entrar con Pep lejos, rodear por este y oeste oscuros, columna central, diagonales por la escalera de antorchas, hablar con el guía y recargar. Esperado: llegar a Marz. Real: Pep se coloca en el hueco, el suelo iluminado no distingue muro de suelo y los textos amarillos de Marz se cortan («Te espero arriba. O no. Tú no me has vis…»).
+- **[Alta] Puerta de ritmo 4 de Villa.** Dónde: gimnasio de Villa en Benimaclet, planta 4. Pasos: «Pulsa A con el bombo: 4 veces seguidas» con clics sincronizados al destello, intervalos 380-575 ms y desfases 0-320 ms. Esperado: abrir como las puertas 1-3. Real: devolución a la planta anterior con mensajes «Eso no es ritmo, eso es un portazo. Vuelve atrás y escucha el bombazo», «Te has ido antes del bombo» y «Tarde y sin gracia…» aprox.
+- **[Media] Clic en pausa/móvil actúa como A.** Dónde: pausa normal e interior. Pasos: seleccionar SALIR y clicar el icono de la huella; o clicar mochila en interior. Esperado: abrir el icono o nada. Real: «¿Salir al menú principal?» o guardar la partida.
+- **[Media] Atasco tras comprar kebab.** Dónde: Kebab de Sam en Torrent. Pasos: comprar kebab mixto por 100 e intentar bajar. Esperado: salir. Real: atascado junto al mostrador, tres veces, resuelto recargando con guardado correcto.
+- **[Media] Diálogo de tramo solapado.** Dónde: título al cargar `?tramo=2..5`. Esperado: un solo diálogo legible. Real: solape con CONTINUAR/NUEVA PARTIDA y primera línea cortada.
+- **[Media] Colisiones/profundidad.** Dónde: Marxalenes, Riba-roja, Mislata, Torrent, nave, El Saler, Benimaclet, Liga. Real: personaje sobre tejados, fachadas, carretilla, barriles, cajas, antorchas y espejos; farolas y carteles bloqueando aceras; paridad exacta para entrar.
+- **[Media] Portero de penaltis sin sprite y sprites que desaparecen.** Dónde: gimnasio de Ra y combates varios. Real: cuadrado negro con diagonal verde que se estira; círculo vacío al salir el bicho activo; barra de PS en negro con el rival en pie.
+- **[Baja] Contadores y saldo con retraso.** Tienda: saldo una compra por detrás. Mochila: Horchata ×13 reales frente a contador anterior; Bunyol ×5 tras usarlo cuando tocaban 4; Cremaet y Bunyol en ×2 tras usarlos. Tiempo «0h0». Medallas 8/8 con 4 iconos.
+- **[Baja] Rótulos duplicados, cortados e IDs internos.** «CASAL DE LA FALLA» x2, «TORRENT» x2, «GIMNASIO DE» cortado, «RUTA 7 · L'A…», «PLAZA_CATEDRAL», «RUTA_VICTORIA», «CIUDAD_ARTES», rótulo de objetivo dentro de interiores.
+- **[Baja] Ficha y nombres recortados.** Título, «ATAQUE/ATAQUES» y ayuda «…otro bicho» recortados; «Humareda» cortada en Brasilla; «Ratpenat ReialNv41»; «Panerolassa» y «Ratpenat Reial» desbordando la Sala de la fama; tipo «Fuego» en Brasilla y «Foc» en Fogueret; debilidades solo con iconos sin nombre.
+- **[Baja] Nombre vacío y mamá sin diálogo.** VALE sin escribir → Vicent sin aviso. Mamá junto a la librería sin respuesta de frente y personaje oculto tras ella.
+- **[Baja] Bichodex incoherente en tramo 5.** «De 110» frente a «Capturados 14/83»; legendarios 107-110 en «???» pese al texto de El Micalet ya capturado.
+- **[Baja] Fondo de combate de estadio en la calle** contra Fredy en Mislata; caja de texto vacía al presentarse entrenadores; sprite de Fredy recortado por la cintura flotando sobre la caja vacía; confirmación del kebab en «Sí, con todo» por defecto frente a «No» en tiendas; nombre «Antimosquits» partido e icono de Horchata recortado a franja vertical; cursor de tienda que envuelve de SALIR a Taronja sin aviso; Escape que no sale de forma fiable de selector de cantidad, catálogo ni pausa de interior.
+
+## 2. Posibles bugs
+
+- Movimiento por toques cortos que no registra paso: puede ser sondeo de tecla mantenida y limitación de la herramienta, mismo patrón que la mascletà ya detectada en pruebas anteriores.
+- Ninotet sobrevive a 1 PS ante golpes letales repetidos: ¿habilidad tipo aguante intencionada? NO PROBADO.
+- Etiqueta de lugar guardada incoherente con la aparición del tramo (PATERNA/MISLATA apareciendo en Riba-roja/interior): puede ser último pueblo visitado y no aparición; si es intencionado, confunde.
+- Persistencia/perfil: al reanudar el último bloque, el guardado cargado era antiguo (Vicent, 2 medallas, Riba-roja) y no el del campanario; recargar `?tramo=5` reinició el post-juego y se perdió el castigo de dinero y la captura de Sombrillot. A revisar si es perfil de navegador o guardado del juego.
+- Objetos junto a bancos/templete/isla sin mensaje claro de recogida o inalcanzables a pie: contenido NO PROBADO.
+- Una Cremà contra Mantàs pareció no bajar la barra en una captura: posible fallo, curación por sueño o lectura errónea, NO PROBADO.
+- Tirantet Nv27 debilitó a Ratassa Nv27 92/92 en unos 3 golpes: posible crítico no señalado, NO PROBADO.
+- Escalera de la torre como decoración o condición no señalizada: si exige otra condición, el juego no la dice.
+
+## 3. Romper la secuencia
+
+- **Este del primer mapa: bloqueado en esta versión.** Nota de Alex verificada: desde el Casal al este por acera norte, calzada y acera sur salta un vecino, «¡Alto, zagal! La Ruta 8 de Benimaclet está cortada por la carrera» / «…tendrás que dar un rodeo…», y no deja pasar; por el norte, árboles y seto cierran el paso junto al Casal. Rivales potentes al este: NO PROBADO porque no se puede llegar. Matiz: el diálogo se dispara por casilla invisible antes de llegar al vecino, que está en mitad de la calzada.
+- **Ruta 7 abierta sin 5ª medalla.** La salida sur de Torrent está abierta con 4 medallas, sin aviso ni bloqueo: arrozales, canales, barracas con puerta sin respuesta, embarcadero, isla de arena con objeto naranja inalcanzable a pie y entrenadores Nv29-30. Es ruptura de secuencia de diseño si Joseja debería cerrar el paso.
+- **Encierro práctico en Marz:** Pep en el pasillo entre antorchas moradas bajo el líder impide llegar a Marz; salida ofrecida «Reiniciar la sala» en pausa.
+- **Encierro práctico en la torre de Joseja:** escalera sólida por los cuatro lados con Joseja arriba según Marc; sin salida señalizada.
+- **Casa inicial:** se puede caminar por encima del sofá; el cartel «MARXALENES» oculta al personaje y la alfombra de salida.
+- **Marxalenes:** hierba sur y cruzar fuera del paso de cebra sin impedimento; no se entró por la fachada/cartel del Casal ni hubo encierro ahí. El personaje entró caminando sobre la fachada del Casal en otro intento.
+- **Puzzle de flechas de la nave:** personaje dentro/sobre jaulas y un punto junto a la pared de servidores donde izquierda no movía con suelo libre, probable Pep invisible, resuelto recargando.
+- **No probado:** rodear entrenadores obligatorios en general, gimnasios antes de tiempo salvo Ruta 7, perder a propósito en combates importantes salvo rival inicial y revancha, salir de puzles/minijuegos a medias de forma sistemática, bordes de agua/vallas/esquinas en todos los mapas.
+
+## 4. UX y claridad
+
+Bien: objetivo actual en pausa con medallas, dinero y gemas; flecha de objetivo en pantalla; intro que explica torneo de fallas y campeón; elección «¿Has jugado ya a Pokémon?» con modo fácil confesado («vale, modo fácil: más objetos en la mochila y alguna ayuda extra»); iconos del móvil con etiqueta al seleccionarlos con Izquierda/Derecha en pausa normal; Pep avisando «Marz está ahí arriba»; guía de Marz que dice tipo y debilidad; carteles de Juan con las respuestas del examen; petardero de Alvarito explicando las tiras rojas; aviso de copia al sustituir partida.
+
+Mal: post-juego sin lugares ni cantidades; objetivo desactualizado tras despejar la nave; carteles que parecen edificios; nombre por defecto silencioso; elección de inicial sin confirmación; debilidades solo con iconos; indicador de ritmo casi invisible; tiras rojas de la mascletà poco distinguibles en captura; rótulos duplicados que tapan al personaje; retratos enormes; pausa de interior distinta sin explicación; «Reiniciar la sala» como red de seguridad que en Marz se vuelve salida normal; castigo de mitad de dinero sin aviso antes de la revancha.
+
+## 5. Equilibrio con números
+
+- **Inicio:** Brasilla Nv5 20/20 perdió contra Anguileta Nv3 de Fredy usando Chispa, con turnos perdidos por doble paso de menú; perder no bloquea, Fredy cura y da 5 Tarjetas + 5 Horchatas. Toni Nv6 en Marz obliga a curar en combate con inicial Nv5; Amparo Nv4+Nv5 también obliga a Horchata si vas solo con el inicial. Capturas a mitad de PS: Rateta y Gatet a la primera Taronja, Mosquit a la segunda. EXP generosa: 128 por Toni, subida por combate de entrenador.
+- **Ruta 4 y Juan:** entrenadores Nv17-19 exigentes con el principal tocado; sueño reaplicado durante muchísimos turnos; cambiar de bicho regala golpe de 8-16 PS; EXP de reparto muy generosa. Juan: Garrofó Nv22 duerme con Tila, Carxofeta Nv23 cae con 2 Ruedas y quemadura, Taronger Nv24 aguanta 4 Ruedas y pega 18-23 PS; gastadas 4 Aguas y 2 Fartons en el combate. Líder bien tenso, bucle sueño+Agua repetitivo. Nota provisional del gimnasio 7/10.
+- **Ruta 5 y Ra:** entrenadores Nv21-23 pegan 16-27 PS; cambiar puede costar el bicho que entra. Ra: Mosquitigre Nv26, Pilotari Nv27 y Pilotàs Nv28 con Hacer pesas acumulativo; victoria solo por inmunidad de Ninotet y ~25 Muecas. Equipo al cerrar: solo Ninotet Nv22 en pie. Gimnasio 6/10 provisional; penaltis de azar puro.
+- **Fredy, Ruta 6 y nave:** Fredy Anguileta Nv31, Colom de Plaça Nv24 y Bunyolàs Nv24 contra equipo Nv22-27; gastados 4 Fartons y 1 Bunyol. Jordi y Nelo Nv25-26 con EXP de reparto 321-334 por bicho. Reclutas Nv26-28; Mordisco pot80 con STAB OHKO a dos bichos; Tirantàs con Hacer pesas desgastado con ~25 Muecas de Ninotet a 1/60. Cremà de Fogueret Nv27-29 respuesta a casi todo en 2 golpes.
+- **Ruta 7 sin 5ª medalla:** Barraqueta Nv30 con Hacer un hoyo tumbó a Fogueret Nv29 de 74/84 a 0; Garrofó Nv30 pegaba 22-40; Sardineta Nv29 29-31 por golpe; Musclet Nv29 25-29. Granoteta salvaje Nv31 capturada con 1 Taronja a ~82% de PS: muy fácil para su nivel.
+- **Tramo 4, Ruta 8 y Villa:** Cremà de Cremàdrac Nv37-39 OHKO a Sombrilleta, Gavinot, Altaveuet x2 y Xirimiteta Nv33-35; Dolçainot Nv35 bajó a Cremàdrac de 108 a 41 de un golpe. Entrenadores de Villa flojos para el principal salvo Tabalet Nv34. Puertas de ritmo 1-3 a ~620/560/500 ms; puerta 4 sin superar.
+- **Post-juego:** revancha de Alvarito Nv55-57 vista hasta el cuarto bicho contra equipo Nv41-50; EXP 1414 para Orxatot y 707 de reparto por Bunyolàs. Liga repetida Nv40-47, justa para equipo Nv41-52 pero con desgaste sin curación entre salas y sin Agua en mochila de tramo: se agotaron las 9 Cocas de llanda entre las dos primeras élites. Premios de élite 4200 y 4400. Dinero sobra en tramos (21.630 en tramo 4, 32.717 en tramo 5) y precios claros: Taronja 20, Mandarina 60, Horchata 30 (+20 PS), Fartó 70 (+50 PS), Bunyol 150 (cura al máximo/+120), Agua de Valencia 25, Cremaet 200, Antimosquits 35, Bitllet de metro 50, kebab 100.
+
+## 6. Lo que funciona bien, para no romperlo
+
+Identidad y humor: «Pues a por las ocho medallas, figura», Pep como guía cómica, «TABACOS HUMONNOS», estanquero que despide «Gracias, no fumes» aprox., Ra hablando de LinkedIn al perder, Team Visto de los mensajes sin contestar y Javi escapando. Objetivo siempre consultable en pausa con medallas y dinero. Guardado persistente tras recarga en la mayoría de comprobaciones y aviso de copia al sustituir partida. Bichodex de 110 con vistos/capturados. Líneas evolutivas usadas en equipos de tramo. Fondo de combate del estadio al atardecer y de la Albufera con embarcadero, muy bonitos. Flechas de efectividad en ataques e inmunidades de tipo coherentes. Cremà como recompensa de nivel que cambia el combate. Examen de Juan con respuestas en carteles y mascletà de Alvarito legible por huecos. «Reiniciar la sala» como red de seguridad en puzles. Bloqueo del este del primer mapa con aviso y motivo.
+
+## 7. Cobertura
+
+| Zona / sistema | Probado de verdad | No probado |
+|---|---|---|
+| Título, modos, partida nueva tramo 1 | Intro, fallero/fallera, nombre, modo fácil/normal, casa, mamá, Marxalenes, Casal, inicial Brasilla, rival Fredy, pausa, recarga | Fichas de los otros dos iniciales |
+| Marxalenes y este | Casal, Cis, tienda, bloqueo este Ruta 8, gimnasio de Marz parcial con Toni | Marz y 1ª medalla, gimnasio de Alvarito en secuencia |
+| Ruta 1 | Capturas Rateta/Gatet/Mosquit, Amparo, Tupper de EXP, huida | Ruta 1 norte/Benicalap en partida propia |
+| Tramo 2, Paterna, Ruta 4, Riba-roja | Ruta 4 completa, tienda y Cis, gimnasio de Juan completo y 3ª medalla | 2ª medalla en partida propia, interiores de Paterna |
+| Ruta 5, Mislata, Ra | Ruta 5 completa, captura Llauneta, Cis, gimnasio de Ra completo y 4ª medalla | Tienda de Mislata en ese bloque (sí en el siguiente), casas |
+| Fredy, Ruta 6, Torrent, nave | Fredy rival, Jordi, Nelo, nave 14 completa, Javi, Paella, Cis, kebab, estanco, torre con Marc/Lucía | Joseja y 5ª medalla, uso de kebab/Paella |
+| Ruta 7 y Albufera parcial | Salida sin 5ª medalla, Granoteta capturada, agricultor y pescador | Albufera completa, Gregor y 6ª medalla, llave pescando, barracas por dentro |
+| Tramo 4, Puerto, El Saler, Ruta 8, Benimaclet | Puerto y taquillera, El Saler exterior y casa, Ruta 8, Benimaclet exterior, Villa plantas 1-4 y puertas 1-3 | Viaje a Baleares, gimnasio de Gregor por dentro, tienda/Cis de Benimaclet, puerta 4, Villa y 7ª medalla |
+| Tramo 5 post-juego | Casa, Casal, Marxalenes sur, gimnasio de Alvarito y mascletà cruzada, revancha perdida, Sala de la fama, carnet, Ruta Victoria, Catedral y campanario, Liga repetida hasta 3ª élite | Ganar revancha, otras revanchas, 4ª élite y campeón repetido, combate secreto, otros 3 legendarios |
+| Sistemas | Captura, huida, evolución por reparto, aprender/olvidar ataques, tienda, objetos, pausa/móvil, Bichodex, mochila, medallas, guardado/recarga | Vertical 400×850, botones táctiles, tecla/botón mantenidos, pesca de llave, viajes avión/barco |
+
+## 8. Valoración de calidad
+
+### 8.1 Los bichos
+
+| Bicho | Tipo visto | Dónde sale / se vio | Capturado y usado |
+|---|---|---|---|
+| Brasilla | Fuego | Inicial en Casal | Sí, inicial Nv5-7 |
+| Anguileta | Agua aprox. | Fredy rival | No |
+| Rateta → Ratassa | Normal en Ratassa | Ruta 1, Ruta 6, equipos | Sí, Rateta capturada; Ratassa en equipos |
+| Gatet | Sin confirmar | Ruta 1 | Sí, capturado |
+| Mosquit → Mosquitigre | Bicho/Lucha en Mosquitigre | Ruta 1, equipos, recluta | Sí, Mosquit capturado |
+| Ninotet | Ninot | Toni en Marz, equipos | En equipo de tramo, clave contra Ra |
+| Fogueret → Cremàdrac | Foc / Fuego/Ninot | Equipos tramo 2 y 4 | Usado en tramo, principal |
+| Ratpenat → Ratpenat Reial | Sin confirmar / aprox. | Equipos | Usado en tramo |
+| Petardet → Masclet | Petardo aprox. | Equipos | Usado, evolucionó |
+| Bajoqueta | Planta | Ruta 4 | Sí, capturada con 3 Taronjas |
+| Llauneta → Llaunàs | Petardo/Lucha en Llaunàs | Ruta 5, nave, equipos | Sí, Llauneta capturada |
+| Anguilot | Agua aprox. | Equipo tramo 3 | Usado en tramo |
+| Taronger | Huerta aprox. | Equipo tramo 3, Juan | Usado/visto |
+| Granoteta | Agua | Ruta 7, pescadores | Sí, capturada Nv31 |
+| Barraqueta | Tierra/Huerta | Ruta 7 | Vista salvaje y de entrenador |
+| Xufeta | Huerta | Fredy tramo 3 Nv35 | Vista |
+| Tirantet / Tirantàs | Lucha / ? | Team Visto | Vistos |
+| Colom de Plaça / Colomet | Normal/Volador | Fredy, Jordi, Marc | Vistos |
+| Bunyolàs | ? tanque | Fredy, Alvarito revancha, Élite 1 | Visto |
+| Carxofeta / Carxofa | Planta / ? | Juan, Nelo | Vistos |
+| Garrofó | Huerta | Juan, Nelo, Ruta 7 | Visto |
+| Pilotet / Pilotari / Pilotàs | Lucha en Pilotàs | Ra, Ruta 5, equipos | Pilotàs usado |
+| Panerolassa | Bicho/Tierra | Dani, equipos | Usada |
+| Còdol → Penyal | Sin confirmar | Equipo tramo 4 | Usado, evolucionó |
+| Granota, Gatàs | Sin confirmar | Equipos | Usados en tramo |
+| Sombrilleta, Gavinot, Altaveuet, Mantàs, Dolçainot, Xirimiteta, Tabalet | Música probable en varios | Ruta 8 y Villa | Vistos |
+| Orxatot | Huerta/Agua | Equipo tramo 5 Nv50 | Usado en post-juego |
+| Gambot, Fumarola, Bengalàs | Agua/Fuego, Fuego/Ninot, Petardo/Fuego | Revancha Alvarito | Vistos Nv56-57 |
+| Sombrillot | Estrella/Agua aprox. | Ruta Victoria Nv46 | Sí, capturado en bloque anterior |
+| Polpàs, Clòtxina, Sardinot, Tortugàs, Garsa Reial, Medusot, Traca, Sargantanot | Varios | Liga repetida | Vistos |
+| El Micalet | Legendario campana | Campanario Catedral | Ya capturado en tramo 5, sin combate |
+
+Diseño y nombres: excelentes en concepto valenciano —fogueret, ninotet, petardet, orxatot, panerolassa, pilotàs, ratpenat, xufeta, bunyolàs, carxofeta— y 110 en la Bichodex es ambicioso. Los mejores por lo jugado: Ninotet, porque su inmunidad decide combates enteros; Fogueret/Cremàdrac, porque Cremà cambia el juego; Orxatot, líder claro del equipo campeón. Los más flojos o de relleno en lo visto: entrenadores con un solo bicho que cae de una Cremà en Ruta 8/Villa y bichos de ruta que apenas se distinguen sin ficha de tipo clara. Tipos vistos en tabla: FUEGO, AGUA, HUERTA, PETARDO, TIERRA, VOLADOR, BICHO, LUCHA, MÚSICA, SIESTA, NINOT, NORMAL. Fuego fuerte contra Huerta/Bicho/Ninot y débil contra Agua/Tierra según la tabla. Sobran respuestas de fuego y falta cobertura mixta en varios sets; Ninot como inmunidad a Lucha/Normal aprox. es demasiado decisivo sin contrapeso claro. Iniciales: solo Brasilla jugada; Anguileta y Taronger vistos en rivales/equipos, equilibrio entre las tres NO PROBADO. Legendarios: El Micalet como campana-robot dorada tiene presencia, pero sin combate ni registro en Bichodex en tramo 5 no está a la altura como recompensa; los otros 3 sin pista. Variedad por zona suficiente sobre el papel, con repetición de Rateta/Colomet/Garrofó en varias rutas.
+
+### 8.2 Los ataques
+
+| Ataque | Tipo | Potencia | Precisión | Efecto / nota |
+|---|---|---|---|---|
+| Chispa | Fuego | 40 | 100 | PP25, inicial |
+| Empujón | Normal | 40 | 100 | PP35 |
+| Humareda | ? | NO PROBADO | NO PROBADO | Baja precisión en Fumarola |
+| Cremà | Fuego | 90 | 100 | PP15, quema; aprendida Nv26 |
+| Rueda de fuego | Fuego aprox. | NO PROBADO | NO PROBADO | Respuesta principal de Fogueret |
+| Nit del Foc | Fuego | 110 | 85 | PP5, quema a menudo; daño no probado |
+| Masclet | Fuego/Petardo aprox. | 70 | 90 | Puede retroceder/paralizar según contexto |
+| Colp de foc | Foc | 55 | 100 | Fogueret |
+| Cendra | Foc | — | 100 | Baja precisión |
+| Mossegada / Mordisco | Normal / Bicho | 60 / 80 | 100 | Mordisco PP15, OHKO con STAB |
+| Gota fría | Agua | 90 | 100 | PP15 |
+| Ola | Agua | 60 | NO PROBADO | Anguilot |
+| Hoja afilada | Huerta | 55 | 95 | PP25, sube críticos |
+| Tila | ? | NO PROBADO | NO PROBADO | Duerme, reaplicable |
+| Hacer pesas | Lucha | — | 100 | Sube ataque, acumulativo sin tope visible |
+| Mueca | Ninot | 30 | NO PROBADO | Paraliza aprox.; desgasta inmunes |
+| Indulto | Ninot | 80 | 100 | PP15, baja defensa a veces |
+| Almorzar | Normal | — | 100 | PP10, cura la mitad |
+| Trueno | Petardo | — | 90 | PP20, paraliza |
+| Mareo | Siesta | 50 | 100 | PP25, confunde |
+| Tormenta de hojas | Huerta | 90 | NO PROBADO | Orxatot |
+| Sol de la huerta | Huerta aprox. | 120 | NO PROBADO | A 2 turnos |
+| Vuelo en picado | Volador | 100 | NO PROBADO | Retroceso de 1/3 aprox. |
+| Placaje | Lucha | 85 | NO PROBADO | Pilotàs |
+| Traca final | Petardo | 120 | 90 | PP5 |
+| Puñetazo | Lucha | 75 | NO PROBADO | Liga |
+
+Nombres geniales: Masclet, Cremà, Cendra, Nit del Foc, Gota fría, Almorzar, Indulto. Flojos o genéricos: Empujón, Ola, Placaje, Puñetazo. Rotura clara: Hacer pesas acumulativo y Mordisco pot80 con STAB a mitad de juego; Cremà pot90 prec100 quema y se vuelve respuesta a casi todo. Efectos explicados en una línea y claros cuando la ficha no se corta. Variedad suficiente de estados, mejoras y curas, pero sueño/parálisis/confusión se reaplican demasiado y varios bichos aprenden casi todo de su tipo, así que la cobertura depende de llevar seis bichos distintos y no de sets mixtos.
+
+### 8.3 Gimnasios y puzles
+
+- **Marz, Marxalenes: 5/10 por lo visto.** Antorchas moradas y oscuridad con luz que se enciende es buena idea; Pep bloqueando el pasillo y suelo que no distingue muro de suelo lo arruinan. Arreglo: Pep sin colisión o apartado junto a la pared y borde claro de muro iluminado. Líder y equipo: NO PROBADOS.
+- **Félix, 2ª medalla: sin nota.** No jugada en secuencia; solo fachada y equipo de tramo posterior.
+- **Juan, Riba-roja: 7/10.** Invernadero de 3 salas, mangueras temporizadas y examen por altavoz con respuestas en carteles; fallar manda al vecino sin premio. Entrenadores flojos para el nivel y bucle sueño+Agua en el líder. Equipo Garrofó/Carxofeta/Taronger bien tenso.
+- **Ra, Mislata: 6/10.** Campo de fútbol con benjamines y penaltis graciosos pero de azar puro y portero sin sprite. Líder roto por Hacer pesas acumulativo; sin ninot parece casi imposible.
+- **Joseja, Torrent: sin nota.** Torre-guardería con mucha personalidad, pero escalera sólida impide llegar al líder.
+- **Gregor, El Saler/Albufera: sin nota.** Edificio azul con cubierta de barco visto por fuera; interior, llave pescando y líder NO PROBADOS en esta prueba.
+- **Villa, Benimaclet: sin nota cerrada.** Identidad visual muy buena —4 plantas, altavoces, notas, DJ Nando— y diálogos con tono («eso es un portazo»), pero puerta de ritmo con indicador casi invisible y ventana estrecha en la última puerta. Líder y equipo NO PROBADOS.
+- **Alvarito, Marxalenes: identidad alta, sin nota de líder en secuencia.** Mascletà con vallas, huecos alternos, cubos de arena y petardero claro; cruzada en post-juego sin explosión. Revancha Nv55-60 muy por encima del equipo de tramo y de la Liga repetida.
+
+### 8.4 Historia, personajes y diálogos
+
+Lo visto engancha por tono: campeón de fallas, ocho medallas, Team Visto como amenaza de mensajes sin contestar, Villa con la música en Benimaclet, Joseja con carrito y kebab, Javi escapando por la puerta trasera y Fredy como rival fallero que reaparece. Pep funciona como guía cómica en Marz; Ra, Juan y Alvarito tienen personalidad visible en gimnasio y revancha; Cis cura gratis en todas partes y también quita la mitad del dinero al perder en post-juego. Diálogos que funcionan: «Pues a por las ocho medallas, figura», «Eso no es ritmo, eso es un portazo», «Joseja está arriba. Sube despacito.», «¿Revancha? Mis bichos van a nivel 55-60, campeón. ¿Seguro?» y «Cuando quieras la revancha de verdad, entra en la Liga y gana otra vez. Entonces hablamos.» Sobran o se repiten: rótulos de objetivo dentro de interiores, retratos enormes con texto cortado, objetivo post-juego vago y diálogos de entrenador que se presentan con caja vacía.
+
+Propuestas concretas en el tono del grupo:
+- Tienda: «—Xe, ¿tenéis horchata fría o de la de sufrir?»
+- Derrota: «—Nada, a curar y a fingir que ha sido estrategia.»
+- Albufera: «—Aquí el que no pesca, se moja. Literal.»
+- Torre de Joseja, Marc junto a la escalera: «—Sube despacito, que el crío duerme y Joseja hace como que no.»
+- Villa, puerta de ritmo: «—Si no oyes el bombo, mira las baldosas, figura, que para eso brillan.»
+- Revancha: «—Aviso: si pierdes, Cis te cura y te deja la cartera a dieta.»
+
+### 8.5 Mapas y mundo
+
+Memorables: Marxalenes como barrio con casal, tienda, Cis y gimnasios; Torrent con kebab, torre-guardería y nave 14; Albufera/Ruta 7 con arrozales, canales y embarcadero; Benimaclet con plaza, iglesia y Club de Villa; Catedral y campanario de El Micalet; Liga y Ruta Victoria. Se confunden: pueblos con la misma estructura de calle y rótulos duplicados —Riba-roja, Mislata y Benimaclet se parecen demasiado en captura— y rutas con hierba alta y entrenadores que se repiten. Falta vida reactiva: NPCs que cambien de diálogo tras cada medalla, un ninot escondido con objeto por pueblo, carteles direccionales inequívocos que no parezcan edificios, vecinos que comenten al Team Visto tras despejar la nave y pistas de legendarios en el mundo. Secretos a añadir: objeto tras la barca de la Albufera, ninot en el campanario tras El Micalet, carrito de Joseja como objeto clave visible y una puerta de ritmo con modo accesible.
+
+### 8.6 Las 20 mejoras que más subirían la calidad
+
+1. Arreglar la escalera de la torre de Joseja y actualizar el objetivo tras despejar la nave.
+2. Pep sin colisión en Marz y en huecos de paso; suelo iluminado que distinga muro de suelo.
+3. Puertas de ritmo de Villa con indicador visual grande, cuenta o ventana clara y modo accesible sin audio.
+4. Tope visible a Hacer pesas y a mejoras acumulativas; que Ra no exija un ninot inmune.
+5. Suavizar picos: Mordisco pot80 con STAB, Fredy Nv31 tras Ra, Dolçainot de ruta y reclutas más duros que líderes.
+6. Avisar antes de la revancha del castigo de mitad de dinero y escalar revanchas respecto a la Liga repetida.
+7. Post-juego explicado al ser campeón: revanchas x/8, legendarios x/4 con pistas, viajes y combate secreto.
+8. Bichodex coherente: denominador único y legendarios registrados o con pista si ya están capturados en tramo.
+9. Colisiones y profundidad: nada de caminar sobre tejados, fachadas, cajas, antorchas o espejos; puertas sin paridad exacta.
+10. Textos sin cortes ni solapes: fichas, rótulos, Sala de la fama, «Ratpenat ReialNv41» e IDs internos traducidos.
+11. Contadores al instante: saldo de tienda, objetos de mochila, tiempo y iconos de medallas.
+12. Pausa/móvil seguro: clic que no equivalga a A e iconos seleccionables con teclado también en interiores.
+13. Diálogo de tramo sin solapar el menú y título que se actualice al cargar.
+14. Confirmación al elegir inicial y aviso o exigencia de nombre; diálogo para mamá.
+15. Sprites completos: portero de penaltis, traseros de bicho, barra de PS y retratos que no tapen media pantalla.
+16. Sueño/parálisis/confusión con límite de reaplicación o Agua disponible en mochilas de tramo.
+17. Sets de ataques con cobertura no monotipo y debilidades con nombre, no solo iconos; tipo siempre en el mismo idioma.
+18. Carteles-señal claros y rótulos únicos por mapa, sin objetivo dibujado dentro de interiores.
+19. NPCs que reaccionen a medallas y a la nave despejada; un secreto u objeto escondido por pueblo.
+20. Guardado/persistencia revisado entre perfiles y recargas, con estado exacto visible antes de sustituir partida.
+
+## Estado final exacto
+
+Al cerrar el último bloque, sala de Claudia en la Liga tras ganarle en Liga repetida: medallas 8/8, gemas 8, dinero 47.057, objetivo «Eres el campeón. Revanchas, legendarios y viajes te esperan.» Equipo: Orxatot Nv52 debilitado y paralizado, Panerolassa Nv46 debilitada y paralizada, Ratassa Nv46 debilitada, Pilotàs Nv44 2/141, Llaunàs Nv43 debilitado, Ratpenat Reial Nv43 68/159. Bichodex: 14 capturados, denominador 110 en cabecera y 83 en contador; legendarios 107-110 en «???», 0/4 según Bichodex. Revanchas 0/8 ganadas, Alvarito intentada y perdida. Combate secreto no desbloqueado y NO PROBADO. Tiempo de carnet de tramo 12 h 23 min aprox., no tiempo de sesión. Objetos: Coca de llanda agotada, Bunyol y Fartó casi agotados, Horchata ×1 aprox., Cremaet ×8 sin usar en el último bloque.
